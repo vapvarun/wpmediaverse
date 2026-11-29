@@ -126,6 +126,24 @@ class DirectDeliveryTest extends WP_UnitTestCase {
 	}
 
 	/**
+	 * Open to all means public, published AND approved: a public item still held for review gets no plain file link,
+	 * not even for its owner.
+	 */
+	public function test_a_public_item_held_for_review_gets_no_file_link(): void {
+		$this->probe_passed();
+		$signer = \WPMediaVerse\Core\Plugin::container()->get( 'signed_urls' );
+		$repo   = \WPMediaVerse\Core\Plugin::container()->get( 'media_repository' );
+		$id     = $this->media( 'public' );
+		$owner  = (int) $repo->get( $id, 'post_author' );
+
+		$this->assertStringContainsString( '/uploads/wpmediaverse/', (string) $signer->generate( $id, $owner ), 'Approved and public: file link.' );
+
+		$repo->set( $id, 'moderation_status', 'pending' );
+		$held = (string) $signer->generate( $id, $owner );
+		$this->assertStringNotContainsString( '/uploads/wpmediaverse/', $held, 'Held: the owner gets a signed link only.' );
+	}
+
+	/**
 	 * A caller that skips the privacy check must not get a direct URL for a viewer
 	 * who cannot see the item: /serve re-checks on fetch, a direct URL cannot.
 	 */
@@ -298,7 +316,7 @@ class DirectDeliveryTest extends WP_UnitTestCase {
 				'privacy'     => 'public',
 			)
 		);
-		$src = trailingslashit( get_temp_dir() ) . 'Family Holiday.jpg';
+		$src  = trailingslashit( get_temp_dir() ) . 'Family Holiday.jpg';
 		copy( DIR_TESTDATA . '/images/canola.jpg', $src );
 
 		$rel = \WPMediaVerse\Core\Plugin::container()->get( 'upload' )->sideload_external_file( $id, $src, 'image', 'image/jpeg' );
@@ -318,7 +336,15 @@ class DirectDeliveryTest extends WP_UnitTestCase {
 		}
 		MediaFileRotator::flush();
 		$queued = function_exists( 'as_get_scheduled_actions' )
-			? count( as_get_scheduled_actions( array( 'hook' => MediaFileRotator::HOOK, 'status' => 'pending' ), 'ids' ) )
+			? count(
+				as_get_scheduled_actions(
+					array(
+						'hook'   => MediaFileRotator::HOOK,
+						'status' => 'pending',
+					),
+					'ids'
+				)
+			)
 			: count( array_filter( (array) _get_cron_array(), static fn( $e ) => isset( $e[ MediaFileRotator::HOOK ] ) ) );
 		$this->assertSame( 1, $queued, 'One background chunk for 25 items.' );
 	}
@@ -402,7 +428,14 @@ class DirectDeliveryTest extends WP_UnitTestCase {
 		$this->assertFileExists( $this->base . '2026/10/my-holiday-640x480.jpg', 'A file this item does not record is never moved.' );
 		$this->assertSame( 'my-holiday.jpg', (string) $repo->get_raw( $id, 'original_filename' ) );
 
-		$doc = $this->media( 'public', '', array( 'file_path' => '2026/10/contract.pdf', 'file_type' => 'application/pdf' ) );
+		$doc = $this->media(
+			'public',
+			'',
+			array(
+				'file_path' => '2026/10/contract.pdf',
+				'file_type' => 'application/pdf',
+			)
+		);
 		$this->put_file( '2026/10/contract.pdf' );
 		$this->assertFalse( \WPMediaVerse\Services\MediaFileRotator::convert_legacy( $doc ), 'Documents keep their names.' );
 	}

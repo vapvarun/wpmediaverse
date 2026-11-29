@@ -632,13 +632,6 @@ class Plugin {
 		);
 
 		self::$container->register(
-			'storage_router',
-			function ( ServiceContainer $c ) {
-				return new \WPMediaVerse\Services\StorageRouter( $c->get( 'storage' ) );
-			}
-		);
-
-		self::$container->register(
 			'variant_writer',
 			function ( ServiceContainer $c ) {
 				return new \WPMediaVerse\Services\MediaVariantWriter( $c->get( 'media_repository' ) );

@@ -63,6 +63,24 @@ class DmScopeIsServerSetTest extends WP_UnitTestCase {
 		$this->assertSame( 'mvs_invalid_type', $result->get_error_code(), 'The owner allows images only; a video must be refused.' );
 	}
 
+	public function test_chat_scope_without_the_server_flag_fails_closed(): void {
+		$img = imagecreatetruecolor( 30, 20 );
+		$tmp = $this->tmp_dir . '/php' . wp_generate_password( 6, false );
+		imagejpeg( $img, $tmp );
+		$file = array(
+			'name'     => 'p.jpg',
+			'tmp_name' => $tmp,
+			'type'     => 'image/jpeg',
+			'error'    => UPLOAD_ERR_OK,
+			'size'     => filesize( $tmp ),
+		);
+
+		$result = Plugin::container()->get( 'upload' )->handle( $file, get_current_user_id(), array( 'privacy' => 'dm' ) );
+
+		$this->assertWPError( $result );
+		$this->assertSame( 'mvs_invalid_privacy', $result->get_error_code(), 'A caller that forgets the flag must not get a public file.' );
+	}
+
 	public function test_the_messaging_flow_still_gets_the_chat_list(): void {
 		$result = Plugin::container()->get( 'upload' )->handle(
 			$this->video(),

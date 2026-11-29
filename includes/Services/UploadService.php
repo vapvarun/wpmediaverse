@@ -337,7 +337,8 @@ class UploadService {
 		}
 
 		if ( 'dm' === $requested_privacy && ! $is_dm ) {
-			$requested_privacy = '';
+			// Fail closed: a caller that asked for chat scope without the server flag must not get a public file.
+			return new WP_Error( 'mvs_invalid_privacy', __( 'Chat attachments are uploaded through the messages route.', 'wpmediaverse' ), array( 'status' => 400 ) );
 		}
 
 		if ( 'dm' === $requested_privacy ) {

@@ -145,7 +145,8 @@ class StorageService {
 	 * @return StorageDriverInterface
 	 */
 	/**
-	 * Whether a media item may live on cloud storage: public, published and approved.
+	 * Whether a media item may live on cloud storage: open to all (PrivacyService::is_open_to_all), or published and
+	 * approved on a private bucket the owner opted in for (mvs_cloudops_allow_non_public_to_cloud).
 	 *
 	 * The one rule. A held, rejected or flagged item, a draft and anything narrower than public stays on the server
 	 * (served through the signed route), so the CDN only ever holds what anyone may see.
@@ -156,10 +157,17 @@ class StorageService {
 	 * @return bool
 	 */
 	public function is_cloud_eligible( int $media_id ): bool {
-		$repo = \WPMediaVerse\Core\Plugin::container()->get( 'media_repository' );
-		return 'public' === (string) $repo->get_raw( $media_id, 'privacy' )
-			&& 'publish' === (string) $repo->get_raw( $media_id, 'status' )
-			&& 'approved' === (string) ( $repo->get_raw( $media_id, 'moderation_status' ) ?: 'approved' );
+		$container = \WPMediaVerse\Core\Plugin::container();
+		if ( $container->get( 'privacy' )->is_open_to_all( $media_id ) ) {
+			return true;
+		}
+		// An owner with a PRIVATE bucket may allow narrower privacy there (documented filter); a held, rejected,
+		// flagged or draft item still never goes up.
+		$repo = $container->get( 'media_repository' );
+		$privacy = (string) $repo->get_raw( $media_id, 'privacy' );
+		return 'publish' === (string) $repo->get_raw( $media_id, 'status' )
+			&& 'approved' === (string) $repo->get_raw( $media_id, 'moderation_status' )
+			&& (bool) apply_filters( 'mvs_cloudops_allow_non_public_to_cloud', false, $media_id, $privacy, '' );
 	}
 
 	/**

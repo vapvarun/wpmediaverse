@@ -533,7 +533,7 @@ class SignedUrlService {
 		// stays on the signed route, which re-checks the viewer on every fetch: a plain link is reachable by anyone
 		// who holds it, and nothing revokes it when someone is unfriended or blocked. Public media is the cheap path
 		// by design (no PHP per image); the signed route's cost is what keeps non-public media safe.
-		if ( 'public' !== (string) $repo->get_raw( $media_id, 'privacy' ) || 'image/svg+xml' === (string) $repo->get_raw( $media_id, 'file_type' ) ) {
+		if ( ! $this->privacy->is_open_to_all( $media_id ) || 'image/svg+xml' === (string) $repo->get_raw( $media_id, 'file_type' ) ) {
 			return '';
 		}
 		$rel_path = '' === $size ? (string) $repo->get_raw( $media_id, 'file_path' ) : $this->thumbnail_rel_path( $media_id, $size );
@@ -1100,8 +1100,7 @@ class SignedUrlService {
 			return false;
 		}
 
-		$repo = \WPMediaVerse\Core\Plugin::container()->get( 'media_repository' );
-		return 'public' === (string) $repo->get_raw( $media_id, 'privacy' );
+		return $this->privacy->is_open_to_all( $media_id );
 	}
 
 	/**
