@@ -63,6 +63,9 @@ The most-reached-for hooks. This table is not the full list - [section 23](#23-a
 | `mvs_mentions_created` | action | Free | 1.0 |
 | `mvs_user_followed` | action | Free | 1.0 |
 | `mvs_user_unfollowed` | action | Free | 1.0 |
+| `mvs_can_upload` | filter | Free | 2.7.1 |
+| `mvs_max_image_pixels` | filter | Free | 2.7.1 |
+| `mvs_max_image_side` | filter | Free | 2.7.1 |
 | `mvs_can_create_conversation` | filter | Free | 2.7.1 |
 | `mvs_can_follow` | filter | Free | 2.7.0 |
 | `mvs_follow_is_requested` | filter | Free | 2.7.0 |
@@ -3660,3 +3663,21 @@ A gallery is a set of media uploaded together. Listings show it as one tile with
 
 `TemplateLoader::serve_as_found()` answers `200` for a MediaVerse virtual page that WordPress resolved as a 404. It never lowers a 4xx status that something else already set, so a members-only `403` stays a `403`.
 
+### `mvs_can_upload` **(New in 2.7.1)**
+
+Lets a host plugin refuse an upload through the media route, the dashboard or the feed composer. It can only deny. Chat attachments use `mvs_can_send_message` and `mvs_message_content_check` instead.
+
+```php
+add_filter( 'mvs_can_upload', function ( $allowed, $user_id, $file, $args ) {
+	if ( my_host_member_is_suspended( $user_id ) ) {
+		return new WP_Error( 'account_suspended', 'Your account is suspended.', array( 'status' => 403 ) );
+	}
+	return $allowed;
+}, 10, 4 );
+```
+
+Returning `false` gives the stock 403 `mvs_upload_forbidden` ("You cannot upload right now.").
+
+### `mvs_max_image_pixels` and `mvs_max_image_side` **(New in 2.7.1)**
+
+The largest image an upload may have, as a pixel count (default 64,000,000) and as a longest side (default 20,000). The size is read from the file header before anything decodes it; a larger image is refused with 400 `mvs_image_too_large`. Raise them only if the server has the memory.
