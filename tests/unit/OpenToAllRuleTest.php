@@ -62,4 +62,40 @@ class OpenToAllRuleTest extends WP_UnitTestCase {
 		$this->assertFalse( $storage->is_cloud_eligible( $held ), 'A held item never goes up, whatever the owner allows.' );
 		remove_filter( 'mvs_cloudops_allow_non_public_to_cloud', '__return_true' );
 	}
+
+	public function test_an_album_cover_is_picked_only_from_items_open_to_all(): void {
+		global $wpdb;
+		$repo    = Plugin::container()->get( 'media_repository' );
+		$album   = (int) wp_insert_post(
+			array(
+				'post_type'   => 'mvs_album',
+				'post_status' => 'publish',
+				'post_title'  => 'Cover rule',
+			)
+		);
+		$friends = $this->item( array( 'privacy' => 'friends' ) );
+		$held    = $this->item( array( 'moderation_status' => 'pending' ) );
+		$open    = $this->item();
+		foreach ( array( $friends, $held, $open ) as $position => $media_id ) {
+			$wpdb->insert(
+				$wpdb->prefix . 'mvs_album_items',
+				array(
+					'album_id' => $album,
+					'media_id' => $media_id,
+					'position' => $position,
+				)
+			); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+		}
+
+		$rows = $repo->album_items(
+			$album,
+			array(
+				'open_to_all' => true,
+				'limit'       => 1,
+			)
+		);
+
+		$this->assertSame( $open, (int) $rows[0]['media_id'], 'The first item is friends-only and the second is held: the cover is the open one.' );
+		$this->assertCount( 3, $repo->album_items( $album ), 'Without the option the list is unchanged.' );
+	}
 }

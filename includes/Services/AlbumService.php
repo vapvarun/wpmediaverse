@@ -1133,8 +1133,9 @@ class AlbumService {
 		$rows = $repo->album_items(
 			$album_id,
 			array(
-				'mime_like' => 'image/%',
-				'limit'     => 1,
+				'mime_like'   => 'image/%',
+				'limit'       => 1,
+				'open_to_all' => true,
 			)
 		);
 
@@ -1150,8 +1151,9 @@ class AlbumService {
 		$rows = $repo->album_items(
 			$album_id,
 			array(
-				'types' => \WPMediaVerse\Core\MediaTypes::MEDIA,
-				'limit' => 1,
+				'types'       => \WPMediaVerse\Core\MediaTypes::MEDIA,
+				'limit'       => 1,
+				'open_to_all' => true,
 			)
 		);
 

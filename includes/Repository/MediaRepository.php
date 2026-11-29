@@ -1085,7 +1085,8 @@ class MediaRepository implements MediaRepositoryInterface {
 		$allowed_compare = array( '=', '!=', '>', '>=', '<', '<=' );
 
 		$joins   = array();
-		$where   = array( "idx.status = 'publish'" );
+		// Published AND approved: a flagged, rejected or pending story is not listed (stories bar, REST, block).
+		$where   = array( "idx.status = 'publish'", "idx.moderation_status = 'approved'" );
 		$params  = array();
 		$selects = array( 'idx.media_id', 'idx.post_author', 'idx.title', 'idx.media_type', 'idx.privacy', 'idx.created_at' );
 
@@ -4020,6 +4021,31 @@ class MediaRepository implements MediaRepositoryInterface {
 	}
 
 	/**
+	 * Status and moderation limits for listing one author's media to a viewer.
+	 *
+	 * The ONE place, used by query_by_author() and count_visible_by_author() so a count can never exceed the tiles.
+	 * The author and moderators also see the author's held (draft, pending) items; everyone else sees only published
+	 * AND approved ones. A caller that names a moderation status keeps it.
+	 *
+	 * @since 2.7.1
+	 *
+	 * @param int    $user_id    Author.
+	 * @param int    $viewer     Viewer (0 = visitor).
+	 * @param string $status     Requested status (BuddyNext passes publish).
+	 * @param string $moderation Requested moderation status, '' for the default.
+	 * @return array{status:string, status_in:string[], moderation_status:string}
+	 */
+	private function author_listing_scope( int $user_id, int $viewer, string $status, string $moderation ): array {
+		$sees_all = $viewer > 0 && ( $viewer === $user_id || user_can( $viewer, 'moderate_mvs_media' ) );
+
+		return array(
+			'status'            => $status,
+			'status_in'         => ( $sees_all && 'publish' === $status ) ? array( 'publish', 'draft' ) : array(),
+			'moderation_status' => '' !== $moderation ? $moderation : ( $sees_all ? '' : 'approved' ),
+		);
+	}
+
+	/**
 	 * Query media rows filtered by author, with optional status + moderation
 	 * + pagination. Returns full mvs_media_index rows in created_at DESC order.
 	 *
@@ -4081,11 +4107,13 @@ class MediaRepository implements MediaRepositoryInterface {
 		// explicit-opt-in callers still see everything; sites can restore the
 		// old discoverability via the `mvs_profile_privacy_levels` filter.
 		$privacy = $this->resolve_profile_privacy_mode( $user_id, $viewer, ! empty( $args['include_private'] ) );
+		$scope   = $this->author_listing_scope( $user_id, $viewer, (string) $args['status'], (string) $args['moderation_status'] );
 
 		$query_args = array(
 			'author_id'               => $user_id,
-			'status'                  => (string) $args['status'],
-			'moderation_status'       => (string) $args['moderation_status'],
+			'status'                  => $scope['status'],
+			'status_in'               => $scope['status_in'],
+			'moderation_status'       => $scope['moderation_status'],
 			'limit'                   => (int) $args['limit'],
 			'offset'                  => (int) $args['offset'],
 			'orderby'                 => (string) $args['orderby'],
@@ -4221,10 +4249,12 @@ class MediaRepository implements MediaRepositoryInterface {
 			)
 		);
 
+		$scope      = $this->author_listing_scope( $user_id, $viewer, (string) $args['status'], (string) $args['moderation_status'] );
 		$count_args = array(
 			'author_id'               => $user_id,
-			'status'                  => (string) $args['status'],
-			'moderation_status'       => (string) $args['moderation_status'],
+			'status'                  => $scope['status'],
+			'status_in'               => $scope['status_in'],
+			'moderation_status'       => $scope['moderation_status'],
 			'privacy'                 => $this->resolve_profile_privacy_mode(
 				$user_id,
 				$viewer,
@@ -7380,6 +7410,7 @@ class MediaRepository implements MediaRepositoryInterface {
 				'mime_like'      => '',
 				'author'         => 0,
 				'exclude_author' => 0,
+				'open_to_all'    => false,
 			)
 		);
 
@@ -7400,6 +7431,12 @@ class MediaRepository implements MediaRepositoryInterface {
 		if ( '' !== (string) $args['mime_like'] ) {
 			$where[]  = 'idx.file_type LIKE %s';
 			$params[] = (string) $args['mime_like'];
+		}
+
+		// Only items anyone may see (the SQL twin of PrivacyService::is_open_to_all). For a cover: it is shown to every
+		// viewer, so it must never be a friends-only, held or flagged item.
+		if ( ! empty( $args['open_to_all'] ) ) {
+			$where[] = "idx.privacy = 'public' AND idx.moderation_status = 'approved'";
 		}
 
 		$types                          = is_array( $args['types'] ) ? $args['types'] : MediaTypes::MEDIA_LIBRARY;
