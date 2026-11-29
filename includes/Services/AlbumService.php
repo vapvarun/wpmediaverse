@@ -610,17 +610,11 @@ class AlbumService {
 			}
 		}
 		if ( $pins ) {
-			global $wpdb;
-			$pairs = implode( ',', array_fill( 0, count( $pins ), '(%d,%d)' ) );
-			$args  = array();
 			foreach ( $pins as $album_id => $pin ) {
-				array_push( $args, $album_id, $pin );
 				$this->primed['member'][ $album_id . ':' . $pin ] = false;
 			}
-			// phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- pair placeholders built above.
-			$found = $wpdb->get_results( $wpdb->prepare( "SELECT album_id, media_id FROM {$wpdb->prefix}mvs_album_items WHERE (album_id, media_id) IN ({$pairs})", $args ), ARRAY_A );
-			foreach ( (array) $found as $row ) {
-				$this->primed['member'][ (int) $row['album_id'] . ':' . (int) $row['media_id'] ] = true;
+			foreach ( $repo->album_membership( $pins ) as $key => $yes ) {
+				$this->primed['member'][ $key ] = $yes;
 			}
 		}
 

@@ -7646,6 +7646,74 @@ class MediaRepository implements MediaRepositoryInterface {
 	}
 
 	/**
+	 * Which of these (album, media) pairs exist in album_items: one query for every pinned cover on a page.
+	 *
+	 * @since 2.7.1
+	 *
+	 * @param array<int, int> $pairs album_id => media_id.
+	 * @return array<string, bool> "album_id:media_id" => true for each pair that is in the album.
+	 */
+	public function album_membership( array $pairs ): array {
+		global $wpdb;
+
+		if ( ! $pairs ) {
+			return array();
+		}
+
+		$in   = implode( ',', array_fill( 0, count( $pairs ), '(%d,%d)' ) );
+		$args = array();
+		foreach ( $pairs as $album_id => $media_id ) {
+			array_push( $args, (int) $album_id, (int) $media_id );
+		}
+
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- pair placeholders built above.
+		$found = $wpdb->get_results( $wpdb->prepare( "SELECT album_id, media_id FROM {$wpdb->prefix}mvs_album_items WHERE (album_id, media_id) IN ({$in})", $args ), ARRAY_A );
+
+		$out = array();
+		foreach ( (array) $found as $row ) {
+			$out[ (int) $row['album_id'] . ':' . (int) $row['media_id'] ] = true;
+		}
+		return $out;
+	}
+
+	/**
+	 * The newest approved top-level comments of each media in a list, as comment id => media id.
+	 *
+	 * One bounded "newest N per media" query: a LIMIT per media glued with UNION ALL (no window functions, so it
+	 * runs on every MySQL WordPress supports).
+	 *
+	 * @since 2.7.1
+	 *
+	 * @param int[]  $media_ids Media ids (a page of cards).
+	 * @param int    $per_media Comments per media.
+	 * @param string $meta_key  Comment meta key that holds the media id.
+	 * @param string $type      Comment type.
+	 * @return array<int, int> comment_ID => media_id, newest first within each media.
+	 */
+	public function newest_comment_ids_per_media( array $media_ids, int $per_media, string $meta_key, string $type ): array {
+		global $wpdb;
+
+		$parts  = array();
+		$params = array();
+		foreach ( $media_ids as $id ) {
+			$parts[] = "(SELECT c.comment_ID, cm.meta_value AS media_id FROM {$wpdb->comments} c INNER JOIN {$wpdb->commentmeta} cm ON cm.comment_id = c.comment_ID WHERE cm.meta_key = %s AND cm.meta_value = %s AND c.comment_type = %s AND c.comment_approved = '1' AND c.comment_parent = 0 ORDER BY c.comment_date_gmt DESC, c.comment_ID DESC LIMIT %d)";
+			array_push( $params, $meta_key, (string) (int) $id, $type, $per_media );
+		}
+		if ( ! $parts ) {
+			return array();
+		}
+
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.NotPrepared -- every part is a placeholder template built above.
+		$rows = $wpdb->get_results( $wpdb->prepare( implode( ' UNION ALL ', $parts ), $params ), ARRAY_A );
+
+		$out = array();
+		foreach ( (array) $rows as $row ) {
+			$out[ (int) $row['comment_ID'] ] = (int) $row['media_id'];
+		}
+		return $out;
+	}
+
+	/**
 	 * album_items() for a page of albums in one query.
 	 *
 	 * Same filter as album_items() (one builder), keyed by album and in album

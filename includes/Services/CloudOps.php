@@ -266,18 +266,37 @@ class CloudOps {
 
 		// Only files the destination verifiably holds. A variant skipped as
 		// "absent on both sides" is never deleted on the source's word alone.
+		$leftover = $keep_source ? array() : self::remove_from_source( $media_id, $source_driver, $on_dest );
+
+		self::cleanup_tmp_dirs( $tmp_dirs );
+
+		return array(
+			'ok'       => true,
+			'status'   => $moved_any ? 'migrated' : 'skipped',
+			'leftover' => $leftover,
+		);
+	}
+
+	/**
+	 * Delete the files a destination verifiably holds from the old storage.
+	 *
+	 * A delete that fails is tried again (a cloud that is briefly down) and then recorded; it is never reported as
+	 * done, because an object left on the source keeps serving the old link.
+	 *
+	 * @param int                    $media_id Media id (for the log line).
+	 * @param StorageDriverInterface $driver   The old storage.
+	 * @param string[]               $paths    Files the destination holds.
+	 * @return string[] Paths that could not be deleted.
+	 */
+	private static function remove_from_source( int $media_id, $driver, array $paths ): array {
 		$leftover = array();
-		if ( ! $keep_source ) {
-			foreach ( $on_dest as $path ) {
-				// A delete that fails is tried again (a cloud that is briefly down) and then recorded; it is never
-				// reported as done, because an object left on the source keeps serving the old link.
-				$gone = false;
-				for ( $try = 0; $try < self::DELETE_TRIES && ! $gone; $try++ ) {
-					$gone = self::remove_object( $source_driver, (string) $path );
-				}
-				if ( ! $gone ) {
-					$leftover[] = (string) $path;
-				}
+		foreach ( $paths as $path ) {
+			$gone = false;
+			for ( $try = 0; $try < self::DELETE_TRIES && ! $gone; $try++ ) {
+				$gone = self::remove_object( $driver, (string) $path );
+			}
+			if ( ! $gone ) {
+				$leftover[] = (string) $path;
 			}
 		}
 
@@ -289,13 +308,7 @@ class CloudOps {
 			);
 		}
 
-		self::cleanup_tmp_dirs( $tmp_dirs );
-
-		return array(
-			'ok'       => true,
-			'status'   => $moved_any ? 'migrated' : 'skipped',
-			'leftover' => $leftover,
-		);
+		return $leftover;
 	}
 
 	/**

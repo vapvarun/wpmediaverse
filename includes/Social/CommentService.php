@@ -425,31 +425,15 @@ class CommentService {
 	 * @return array<int, array<int, array<string, mixed>>> media_id => formatted comments.
 	 */
 	public function get_previews_for_media( array $media_ids, int $per_media = 2 ): array {
-		global $wpdb;
-
 		$ids       = array_values( array_unique( array_filter( array_map( 'intval', $media_ids ) ) ) );
 		$per_media = max( 1, $per_media );
 		if ( ! $ids ) {
 			return array();
 		}
 
-		// One bounded "newest N per media" query: a LIMIT per media, glued with
-		// UNION ALL (no window functions, so it runs on every MySQL WordPress supports).
-		$parts  = array();
-		$params = array();
-		foreach ( $ids as $id ) {
-			$parts[] = "(SELECT c.comment_ID, cm.meta_value AS media_id FROM {$wpdb->comments} c INNER JOIN {$wpdb->commentmeta} cm ON cm.comment_id = c.comment_ID WHERE cm.meta_key = %s AND cm.meta_value = %s AND c.comment_type = %s AND c.comment_approved = '1' AND c.comment_parent = 0 ORDER BY c.comment_date_gmt DESC, c.comment_ID DESC LIMIT %d)";
-			array_push( $params, self::MEDIA_META_KEY, (string) $id, self::COMMENT_TYPE, $per_media );
-		}
-		// phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.NotPrepared -- every part is a placeholder template built above.
-		$rows = $wpdb->get_results( $wpdb->prepare( implode( ' UNION ALL ', $parts ), $params ), ARRAY_A );
-		if ( ! $rows ) {
+		$media_of = \WPMediaVerse\Core\Plugin::container()->get( 'media_repository' )->newest_comment_ids_per_media( $ids, $per_media, self::MEDIA_META_KEY, self::COMMENT_TYPE );
+		if ( ! $media_of ) {
 			return array();
-		}
-
-		$media_of = array();
-		foreach ( $rows as $row ) {
-			$media_of[ (int) $row['comment_ID'] ] = (int) $row['media_id'];
 		}
 
 		// Through WP_Comment_Query, so comment filters still apply; one batch for the objects.
