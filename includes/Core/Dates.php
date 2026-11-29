@@ -29,6 +29,53 @@ final class Dates {
 	private const NAMESPACES = array( '/mvs/v1/', '/mvs-pro/v1/' );
 
 	/**
+	 * The one place that picks the timezone a time is SHOWN in.
+	 *
+	 * Stored times are UTC; this is the site's timezone unless a site (or Pro) shows each member their own.
+	 *
+	 * @param int $user_id Member the time is shown to, or 0.
+	 * @return \DateTimeZone
+	 */
+	public static function display_timezone( int $user_id = 0 ): \DateTimeZone {
+		/**
+		 * Filters the timezone MediaVerse shows times in.
+		 *
+		 * @since 2.7.1
+		 *
+		 * @param \DateTimeZone $timezone The site timezone.
+		 * @param int           $user_id  Member the time is shown to, or 0.
+		 */
+		return apply_filters( 'mvs_display_timezone', wp_timezone(), $user_id );
+	}
+
+	/**
+	 * The one formatter for every time shown (admin screens, member pages, emails).
+	 *
+	 * @param string|int|null $utc      Stored UTC "Y-m-d H:i:s" (a naive string is read as UTC) or a Unix timestamp.
+	 * @param string          $fallback Returned when the value is empty or unparseable.
+	 * @param string|null     $format   PHP date format; the site's date format when null.
+	 * @param int             $user_id  Member the time is shown to, or 0.
+	 * @return string
+	 */
+	public static function date_label( $utc, string $fallback = '', ?string $format = null, int $user_id = 0 ): string {
+		$ts = is_int( $utc ) ? $utc : ( is_string( $utc ) && '' !== $utc ? strtotime( $utc . ( preg_match( '/(Z|[+-]\d{2}:?\d{2})$/', $utc ) ? '' : ' UTC' ) ) : false );
+		if ( ! $ts ) {
+			return $fallback;
+		}
+		return wp_date( $format ?? (string) get_option( 'date_format' ), $ts, self::display_timezone( $user_id ) );
+	}
+
+	/**
+	 * A stored UTC time as the value of a datetime-local field, in the display timezone.
+	 *
+	 * @param string|null $utc Stored UTC "Y-m-d H:i:s".
+	 * @return string "Y-m-d\TH:i", or '' when empty.
+	 */
+	public static function datetime_local_input( ?string $utc ): string {
+		return self::date_label( (string) $utc, '', 'Y-m-d\TH:i' );
+	}
+
+	/**
 	 * Resolve an optional caller-supplied backdated timestamp.
 	 *
 	 * Importer seam: a migration

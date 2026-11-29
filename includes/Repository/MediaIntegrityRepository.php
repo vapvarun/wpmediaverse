@@ -69,10 +69,10 @@ class MediaIntegrityRepository {
 	public function count_absolute_file_paths(): int {
 		global $wpdb;
 
-		$index = $wpdb->prefix . 'mvs_media_index';
+		$index_table = $wpdb->prefix . 'mvs_media_index';
 
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
-		return (int) $wpdb->get_var( "SELECT COUNT(*) FROM {$index} WHERE status IN ('publish','draft') AND LEFT(file_path,1) = '/'" );
+		return (int) $wpdb->get_var( "SELECT COUNT(*) FROM {$index_table} WHERE status IN ('publish','draft') AND LEFT(file_path,1) = '/'" );
 	}
 
 	/**
@@ -95,12 +95,12 @@ class MediaIntegrityRepository {
 	public function has_stranded_public_thumbnail(): bool {
 		global $wpdb;
 
-		$index = $wpdb->prefix . 'mvs_media_index';
+		$index_table = $wpdb->prefix . 'mvs_media_index';
 		$meta  = $wpdb->prefix . 'mvs_media_meta';
 		$keys  = implode( ', ', array_fill( 0, count( self::THUMB_KEYS ), '%s' ) );
 
 		$sql = "SELECT i.media_id
-		          FROM {$index} i
+		          FROM {$index_table} i
 		          JOIN {$meta} m ON m.media_id = i.media_id AND m.meta_key IN ({$keys})
 		         WHERE i.status IN ('publish','draft')
 		           AND i.privacy = 'public'
@@ -136,7 +136,7 @@ class MediaIntegrityRepository {
 	public function storage_repair_candidate_ids( int $cursor, bool $is_cloud, int $limit ): array {
 		global $wpdb;
 
-		$index = $wpdb->prefix . 'mvs_media_index';
+		$index_table = $wpdb->prefix . 'mvs_media_index';
 		$meta  = $wpdb->prefix . 'mvs_media_meta';
 		$limit = max( 1, $limit );
 
@@ -144,7 +144,7 @@ class MediaIntegrityRepository {
 			// phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
 			$ids = $wpdb->get_col(
 				$wpdb->prepare(
-					"SELECT media_id FROM {$index}
+					"SELECT media_id FROM {$index_table}
 					  WHERE status IN ('publish','draft') AND media_id > %d AND LEFT(file_path,1) = '/'
 					  ORDER BY media_id ASC LIMIT %d",
 					$cursor,
@@ -158,7 +158,7 @@ class MediaIntegrityRepository {
 		$keys = implode( ', ', array_fill( 0, count( self::THUMB_KEYS ), '%s' ) );
 
 		$sql = "SELECT DISTINCT i.media_id
-		          FROM {$index} i
+		          FROM {$index_table} i
 		     LEFT JOIN {$meta} m ON m.media_id = i.media_id AND m.meta_key IN ({$keys})
 		         WHERE i.status IN ('publish','draft')
 		           AND i.media_id > %d
@@ -196,7 +196,7 @@ class MediaIntegrityRepository {
 	public function cpt_collision_totals( array $cpt_types ): array {
 		global $wpdb;
 
-		$index  = $wpdb->prefix . 'mvs_media_index';
+		$index_table  = $wpdb->prefix . 'mvs_media_index';
 		$types  = $this->placeholders( $cpt_types );
 		$counts = array();
 
@@ -207,7 +207,7 @@ class MediaIntegrityRepository {
 
 		$counts['cpt_indexed'] = (int) $wpdb->get_var(
 			$wpdb->prepare(
-				"SELECT COUNT(*) FROM {$index} m
+				"SELECT COUNT(*) FROM {$index_table} m
 				 INNER JOIN {$wpdb->posts} p ON p.ID = m.media_id
 				 WHERE p.post_type IN ({$types})",
 				$cpt_types
@@ -216,14 +216,14 @@ class MediaIntegrityRepository {
 
 		$counts['collisions'] = (int) $wpdb->get_var(
 			$wpdb->prepare(
-				"SELECT COUNT(*) FROM {$index} m
+				"SELECT COUNT(*) FROM {$index_table} m
 				 INNER JOIN {$wpdb->posts} p ON p.ID = m.media_id
 				 WHERE p.post_type IN ({$types}) AND m.media_type <> ''",
 				$cpt_types
 			)
 		);
 
-		$counts['real_media_rows'] = (int) $wpdb->get_var( "SELECT COUNT(*) FROM {$index} WHERE media_type <> ''" );
+		$counts['real_media_rows'] = (int) $wpdb->get_var( "SELECT COUNT(*) FROM {$index_table} WHERE media_type <> ''" );
 		// phpcs:enable
 
 		$counts['privacy_only'] = $counts['cpt_indexed'] - $counts['collisions'];
@@ -313,7 +313,7 @@ class MediaIntegrityRepository {
 		global $wpdb;
 
 		$meta  = $wpdb->prefix . 'mvs_media_meta';
-		$index = $wpdb->prefix . 'mvs_media_index';
+		$index_table = $wpdb->prefix . 'mvs_media_index';
 		$types = $this->placeholders( $cpt_types );
 
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
@@ -324,7 +324,7 @@ class MediaIntegrityRepository {
 				             THEN 1 ELSE 0 END AS shares_with_media
 				   FROM {$meta} mm
 				   INNER JOIN {$wpdb->posts} p ON p.ID = mm.media_id
-				   LEFT JOIN {$index} mi ON mi.media_id = mm.media_id
+				   LEFT JOIN {$index_table} mi ON mi.media_id = mm.media_id
 				  WHERE p.post_type IN ({$types})
 				  ORDER BY p.ID, mm.meta_key",
 				$cpt_types
@@ -345,7 +345,7 @@ class MediaIntegrityRepository {
 	public function cpt_taxonomy_spread( array $cpt_types, array $taxonomies ): array {
 		global $wpdb;
 
-		$index = $wpdb->prefix . 'mvs_media_index';
+		$index_table = $wpdb->prefix . 'mvs_media_index';
 		$types = $this->placeholders( $cpt_types );
 		$taxes = $this->placeholders( $taxonomies );
 
@@ -360,7 +360,7 @@ class MediaIntegrityRepository {
 				   FROM {$wpdb->term_relationships} tr
 				   INNER JOIN {$wpdb->term_taxonomy} tt ON tt.term_taxonomy_id = tr.term_taxonomy_id
 				   LEFT JOIN {$wpdb->posts} p ON p.ID = tr.object_id AND p.post_type IN ({$types})
-				   LEFT JOIN {$index} m ON m.media_id = tr.object_id
+				   LEFT JOIN {$index_table} m ON m.media_id = tr.object_id
 				  WHERE tt.taxonomy IN ({$taxes})
 				  GROUP BY tt.taxonomy",
 				array_merge( $cpt_types, $taxonomies )
@@ -390,14 +390,14 @@ class MediaIntegrityRepository {
 	private function cpt_rows( array $cpt_types, string $select, string $extra_where = '' ): array {
 		global $wpdb;
 
-		$index = $wpdb->prefix . 'mvs_media_index';
+		$index_table = $wpdb->prefix . 'mvs_media_index';
 		$types = $this->placeholders( $cpt_types );
 
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
 		return (array) $wpdb->get_results(
 			$wpdb->prepare(
 				"SELECT {$select}
-				   FROM {$index} m
+				   FROM {$index_table} m
 				   INNER JOIN {$wpdb->posts} p ON p.ID = m.media_id
 				  WHERE p.post_type IN ({$types}) {$extra_where}
 				  ORDER BY p.ID",

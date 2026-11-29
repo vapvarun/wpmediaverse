@@ -721,7 +721,7 @@ class CollectionController extends WP_REST_Controller {
 				// A calendar date the owner typed, not a stored instant: format it as that date in any timezone.
 				$when = strtotime( $value . ' 12:00:00 UTC' );
 				if ( $when ) {
-					$rule['label'] = wp_date( (string) get_option( 'date_format' ), $when, new \DateTimeZone( 'UTC' ) );
+					$rule['label'] = wp_date( (string) get_option( 'date_format' ), $when, new \DateTimeZone( 'UTC' ) ); // time-ok: a calendar date typed by the owner, formatted in UTC so it never shifts.
 				}
 				break;
 			case 'tag':

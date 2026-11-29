@@ -1542,7 +1542,7 @@ if ( class_exists( '\WPMediaVersePro\Streaks\StreakService' ) && ! empty( $demo_
 		),
 	);
 
-	$today = wp_date( 'Y-m-d' );
+	$today = \WPMediaVerse\Core\Dates::date_label( time(), '', 'Y-m-d' );
 	foreach ( $demo_user_ids as $i => $uid ) {
 		if ( ! isset( $streak_data[ $i ] ) ) {
 			continue;

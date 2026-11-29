@@ -9466,9 +9466,19 @@ a.mvs-dashboard-tab:focus-visible {
    The border itself lives with the theme-defense block, which is the only
    place that can outrank its own `border: 0 !important`; spacing is free to
    live here. One border, one implementation. */
-.mvs-dashboard-tabs .mvs-dashboard-tab--group-start {
-    margin-block-start: var(--mvs-space-2);
-    padding-block-start: var(--mvs-space-2);
+@media (min-width: 861px) {
+    .mvs-dashboard-tabs .mvs-dashboard-tab--group-start {
+        margin-block-start: var(--mvs-space-2);
+        padding-block-start: var(--mvs-space-2);
+    }
+}
+
+/* Below that the tabs are one row: the vertical rail break pushed the last tab 9px lower than the others
+   on tablets. The row keeps only a little extra space before the group instead. */
+@media (max-width: 860px) {
+    .mvs-dashboard-tabs .mvs-dashboard-tab--group-start {
+        margin-inline-start: var(--mvs-space-2);
+    }
 }
 
 
@@ -9784,4 +9794,26 @@ a.mvs-dashboard-tab:focus-visible {
    narrow phone column that holds a full gallery keeps its paging. */
 :where(.widget, .widget_block, aside) .mvs-media-grid-block .mvs-grid-pagination {
     display: none;
+}
+
+/*
+ * Touch floor (2.7.1): one rule for the stand-alone controls that sat under 44px on tablets and phones,
+ * found by measuring the member surfaces at 820px with a coarse pointer. Desktop keeps the compact sizes.
+ * New stand-alone controls go in this list instead of getting a patch of their own.
+ */
+@media (pointer: coarse), (max-width: 640px) {
+    #mvs-search-input,
+    .mvs-chat-search__input,
+    .mvs-comment-form button {
+        min-height: var(--mvs-touch-min, 44px);
+    }
+
+    .mvs-profile-prompt-close {
+        min-width: var(--mvs-touch-min, 44px);
+        min-height: var(--mvs-touch-min, 44px);
+    }
+
+    a.mvs-dashboard-card-title {
+        line-height: var(--mvs-touch-min, 44px);
+    }
 }

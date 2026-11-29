@@ -5,7 +5,7 @@
  * Update downloads are authorised by a preset key that must be activated once
  * per site. The activation is a remote POST to wbcomdesigns.com, so it must
  * never run on the owner's admin page load: the original code fired a blocking
- * wp_remote_post( timeout: 15 ) on EVERY admin_init until it succeeded, adding
+ * 15 second remote POST on EVERY admin_init until it succeeded, adding
  * up to 15s to every wp-admin page forever when the store was unreachable.
  *
  * The same class ships in every Wbcom free plugin (standard:

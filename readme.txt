@@ -149,6 +149,9 @@ A host plugin can stop a suspended member on every message path, phone-recorded 
 * Fix      - Chat attachment limits can no longer be picked by sending privacy=dm to the media upload, and the optional cover image sent with an upload is checked by its content.
 * Improve  - One list of allowed file types and one size limit now drive the upload check, every file picker and the settings screen; an unsaved size limit follows the server instead of a fixed 100 MB, and a saved one can never exceed the server.
 * Fix      - Replacing a file applies the same type check as a new upload, and a profile avatar is judged by its content, not its file name.
+* Fix      - On tablets and phones the search fields, the comment Post button, the profile prompt Dismiss button and dashboard card titles reach the 44px touch size, and the My Media tab row stays level.
+* Improve  - Block styles print through WordPress's own style handle instead of a hand-written style tag, and the album playlist data rides in a data attribute instead of an inline script.
+* Dev      - One display timezone and one date formatter for every time shown: Dates::display_timezone(), Dates::date_label() and Dates::datetime_local_input(), with the mvs_display_timezone filter.
 * Improve  - Move to cloud and Free up server space walk the whole library instead of re-reading the first rows.
 * Fix      - A reaction or comment that fails to save (offline, a server error) no longer looks saved in the lightbox: the old state stays and an error shows.
 * Fix      - If adding uploads to an album fails after an upload, the upload message now says so.

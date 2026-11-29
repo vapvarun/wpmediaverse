@@ -1,0 +1,2 @@
+# Format: TM1 path-fragment  # reason
+TM1 populate-showcase.php  # developer showcase script, listed in .distignore: never in the release zip, never runs on a customer site

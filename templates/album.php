@@ -319,9 +319,7 @@ $mvs_archive_url = \WPMediaVerse\Core\Plugin::container()->get( 'template_helper
 					// wp_footer outside the region and be stale (or absent)
 					// after a client-side navigation into this album.
 					?>
-					<script type="application/json" class="mvs-playlist-data">
-						<?php echo wp_json_encode( $tracks ); ?>
-					</script>
+					<div class="mvs-playlist-data" data-tracks="<?php echo esc_attr( (string) wp_json_encode( $tracks ) ); ?>" hidden></div>
 				</div>
 			<?php elseif ( ! empty( $items ) ) : ?>
 				<?php

@@ -1,3 +1,13 @@
 # Gate exceptions. Format: ID  path-fragment  [ceiling in KB gzipped]   # reason
 # A number holds that file at an agreed size (the gate still fails if it grows); no number skips the check.
 P2 assets/css/frontend.css 80   # Owner 2026-11-21: ceiling held at today's 73 KB plus ~10% until the per-surface CSS split is planned as its own release task (default is 35 KB).
+P9 includes/Integrations/WebhookService.php  # delivery is queued as a background job; the inline call is the fallback when no scheduler is ready
+P9 includes/Integrations/Companions/CompanionInstaller.php  # runs only when the owner clicks Install in wp-admin
+P9 includes/Services/HealthCheckService.php  # a loopback request to the site's own uploads URL, inside WordPress Site Health's async test
+P9 includes/Services/OpenAIProvider.php  # called from the mvs_ai_process_media background job, or a moderator's manual re-run
+P9 includes/Services/DirectDelivery.php  # loopback probe of the site's own uploads URL, run from admin page loads and cron only, result stored
+P9 includes/Services/ServerFileOffload.php  # loopback probe of the site's own uploads URL, run from admin page loads and cron only, result stored
+S4 includes/Core/Migrator.php  # schema migrations: only this plugin's own table identifiers and fixed DDL, never request data (reviewed)
+S4 includes/Repository/MediaRepository.php  # ranking_condition() returns a fragment built from constants and $wpdb->prepare(); the window is allowlisted (reviewed)
+S4 includes/Services/AdminAggregatesService.php  # the interpolated SUM list is a fixed constant string (reviewed)
+
