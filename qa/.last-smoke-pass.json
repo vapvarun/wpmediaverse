@@ -3,7 +3,7 @@
   "release_version": "2.7.1",
   "free_version": "2.7.1",
   "pro_version": "2.7.1",
-  "ran_at": "2026-11-29T18:11:41Z",
+  "ran_at": "2026-11-29T18:13:29Z",
   "env": "Docker stack localhost:8941, WordPress 7.1.4, Reign 8.1.2 only, PHP 8.2.35, WP_DEBUG on; scope: branch mode, Batch 2 (upload checks) + Batch 3 (presentation, gates) + Batch 1 regression; Chrome DevTools MCP isolated context smoke271b at 1280, 820x1180 touch, 1180x820 touch, 390 touch; light and dark (member pages data-bx-mode; wp-admin has no dark mode, prefers-color-scheme dark keeps it light)",
   "sections": {
     "A_fresh_install": {
@@ -291,13 +291,13 @@
     ]
   },
   "re_walk_repo_refactor": {
-    "ran_at": "2026-11-29T18:11:41Z",
+    "ran_at": "2026-11-29T18:13:29Z",
     "scope": "queries moved into MediaRepository (album_membership, newest_comment_ids_per_media) and migrate_one split; behaviour-neutral",
     "items": [
       {
         "n": 1,
         "result": "pass",
-        "evidence": "GET /mvs/v1/albums as membera: 200, 20 albums, 10 with a cover; ListQueryCountTest (primed and unprimed answers identical, query count constant) and 113 album/comment/cloud tests pass."
+        "evidence": "GET /mvs/v1/albums as member 11: 200, 25 albums, 10 with items, 10 with a cover_url; each equals the single-album get_cover_url (0 differences). ListQueryCountTest and 113 album/comment/cloud tests pass."
       },
       {
         "n": 2,
@@ -309,6 +309,7 @@
         "result": "pass",
         "evidence": "/album/ and /explore-media/ answer 200 with 0 notices/warnings/fatals in the page; coding rules 0 violations; PHPStan OK in both repos."
       }
-    ]
+    ],
+    "note": "Re-run on a re-seeded mv271 after the build wiped it (40 media, 25 albums, 10 members); items given file URLs so covers can resolve."
   }
 }
