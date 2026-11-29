@@ -62,9 +62,9 @@ class UploadService {
 	 *
 	 * @since 2.7.1
 	 *
-	 * @param array $args    handle() args (privacy).
-	 * @param int   $user_id Uploader.
-	 * @param bool  $is_dm   True when the server set chat scope.
+	 * @param array<string,mixed> $args handle() args (privacy).
+	 * @param int                 $user_id Uploader.
+	 * @param bool                $is_dm   True when the server set chat scope.
 	 * @return string|WP_Error Privacy level, or a 400 error.
 	 */
 	private function resolve_privacy( array $args, int $user_id, bool $is_dm ) {
