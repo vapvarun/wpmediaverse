@@ -9804,8 +9804,14 @@ a.mvs-dashboard-tab:focus-visible {
 @media (pointer: coarse), (max-width: 640px) {
     #mvs-search-input,
     .mvs-chat-search__input,
-    .mvs-comment-form button {
+    .mvs-comment-form button,
+    .mvs-lightbox-comment-input,
+    .mvs-lightbox-author-link {
         min-height: var(--mvs-touch-min, 44px);
+    }
+
+    .mvs-lightbox-reaction {
+        min-width: var(--mvs-touch-min, 44px);
     }
 
     .mvs-profile-prompt-close {
