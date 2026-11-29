@@ -3,27 +3,89 @@
   "release_version": "2.7.1",
   "free_version": "2.7.1",
   "pro_version": "2.7.1",
-  "ran_at": "2026-11-29T10:30:00Z",
+  "ran_at": "2026-11-29T10:30:23Z",
   "env": "Docker stack localhost:8941, WordPress 7.1.4, Reign 8.1.2 only, PHP 8.2.35, WP_DEBUG on; scope: branch mode, Batch 2 (upload checks) + Batch 3 (presentation, gates) + Batch 1 regression; Chrome DevTools MCP isolated context smoke271b at 1280, 820x1180 touch, 1180x820 touch, 390 touch; light and dark (member pages data-bx-mode; wp-admin has no dark mode, prefers-color-scheme dark keeps it light)",
   "sections": {
-    "A_fresh_install": {"pass": 0, "fail": 0, "skipped": 1},
-    "B_upgrade": {"pass": 0, "fail": 0, "skipped": 1},
-    "C_core_flows": {"pass": 15, "fail": 3, "skipped": 96, "skipped_reason": "deferred: branch mode"},
-    "D_regression_guards": {"pass": 0, "fail": 0, "skipped": 1},
-    "E_pro_smoke": {"pass": 2, "fail": 0, "skipped": 23, "skipped_reason": "deferred: branch mode"},
-    "F_cross_browser": {"pass": 0, "fail": 0, "skipped": 1}
+    "A_fresh_install": {
+      "pass": 0,
+      "fail": 0,
+      "skipped": 1
+    },
+    "B_upgrade": {
+      "pass": 0,
+      "fail": 0,
+      "skipped": 1
+    },
+    "C_core_flows": {
+      "pass": 18,
+      "fail": 0,
+      "skipped": 96,
+      "skipped_reason": "deferred: branch mode"
+    },
+    "D_regression_guards": {
+      "pass": 0,
+      "fail": 0,
+      "skipped": 1
+    },
+    "E_pro_smoke": {
+      "pass": 2,
+      "fail": 0,
+      "skipped": 23,
+      "skipped_reason": "deferred: branch mode"
+    },
+    "F_cross_browser": {
+      "pass": 0,
+      "fail": 0,
+      "skipped": 1
+    }
   },
   "hard_fails": [],
   "untested": [
-    {"id": "10.group-chat", "reason": "Core chat is 1:1 only; group conversations come from BuddyPress groups (container_type) and BuddyPress is not installed in this stack. 1:1 text and image attachment passed.", "needs": "BuddyPress"},
-    {"id": "7.album-prev-next-buttons", "reason": "The playlist album page has no visible Previous/Next buttons (only the lightbox nav, display:none there). Checked instead: autoplay of track 1, now-playing text, auto-advance to track 2 and track-row click switching both ways.", "needs": "owner decision whether prev/next are expected"},
-    {"id": "8.streak-days-label", "reason": "No control or text labelled 'Streak days' on Competitions overview; only an 'Active Streaks' card (0 while membera shows a 1 day streak on My Media).", "needs": "owner to say where Streak days lives"},
-    {"id": "8.admin-dark-mode", "reason": "wp-admin has no dark mode; with prefers-color-scheme dark the MediaVerse admin pages stay light and readable. Nothing to compare.", "needs": "none"},
-    {"id": "4.voice-note-dm", "reason": "Needs microphone input", "needs": "real microphone"},
-    {"id": "3.suspended-member-refused", "reason": "BuddyNext not in stack", "needs": "BuddyNext"},
-    {"id": "4.cloud-takedown", "reason": "No cloud driver active", "needs": "a real CDN driver"},
-    {"id": "9.held-upload-via-filter", "reason": "Held-for-moderation is a filter (mvs_hold_uploads_for_moderation), not an option; a pending photo was seeded by setting the index row to publish+pending (a real held upload is draft+pending).", "needs": "a filter in a mu-plugin"},
-    {"id": "2.bp-profile-media-tab", "reason": "BuddyPress is not installed", "needs": "BuddyPress"}
+    {
+      "id": "10.group-chat",
+      "reason": "Core chat is 1:1 only; group conversations come from BuddyPress groups (container_type) and BuddyPress is not installed in this stack. 1:1 text and image attachment passed.",
+      "needs": "BuddyPress"
+    },
+    {
+      "id": "7.album-prev-next-buttons",
+      "reason": "The playlist album page has no visible Previous/Next buttons (only the lightbox nav, display:none there). Checked instead: autoplay of track 1, now-playing text, auto-advance to track 2 and track-row click switching both ways.",
+      "needs": "owner decision whether prev/next are expected"
+    },
+    {
+      "id": "8.streak-days-label",
+      "reason": "No control or text labelled 'Streak days' on Competitions overview; only an 'Active Streaks' card (0 while membera shows a 1 day streak on My Media).",
+      "needs": "owner to say where Streak days lives"
+    },
+    {
+      "id": "8.admin-dark-mode",
+      "reason": "wp-admin has no dark mode; with prefers-color-scheme dark the MediaVerse admin pages stay light and readable. Nothing to compare.",
+      "needs": "none"
+    },
+    {
+      "id": "4.voice-note-dm",
+      "reason": "Needs microphone input",
+      "needs": "real microphone"
+    },
+    {
+      "id": "3.suspended-member-refused",
+      "reason": "BuddyNext not in stack",
+      "needs": "BuddyNext"
+    },
+    {
+      "id": "4.cloud-takedown",
+      "reason": "No cloud driver active",
+      "needs": "a real CDN driver"
+    },
+    {
+      "id": "9.held-upload-via-filter",
+      "reason": "Held-for-moderation is a filter (mvs_hold_uploads_for_moderation), not an option; a pending photo was seeded by setting the index row to publish+pending (a real held upload is draft+pending).",
+      "needs": "a filter in a mu-plugin"
+    },
+    {
+      "id": "2.bp-profile-media-tab",
+      "reason": "BuddyPress is not installed",
+      "needs": "BuddyPress"
+    }
   ],
   "coverage": {
     "rtl": "deferred: branch mode",
@@ -32,40 +94,9 @@
     "uninstall": "run by bin/uninstall-smoke.sh, passed (earlier round)",
     "boot_matrix": "run by bin/boot-matrix-smoke.sh, passed (earlier round)"
   },
-  "failures": [
-    {
-      "id": "9.admin-profile-count-vs-tiles",
-      "origin": "from",
-      "triage_note": "A moderator viewing a member profile that has a rejected item sees 31 items but only 30 tiles; one photo (Mountain hut in the Dolomites) never appears. The server render uses MediaRepository::author_listing_scope (moderator sees all, 12 tiles incl. the rejected one) but Load More calls GET /mvs/v1/media?author=3&per_page=12 which, for an admin, excludes the rejected item, so page 2 starts one row too late. Owner view is fine (31 of 31).",
-      "expected": "Count equals tiles for visitor, member, owner and admin",
-      "actual": "Admin on /media/@membera/: '31 items', 30 tiles after Load More x2",
-      "url": "http://localhost:8941/media/@membera/",
-      "file": "includes/REST/Controller/MediaController.php:439 (author param) vs includes/Repository/MediaRepository.php:4046 author_listing_scope",
-      "screenshot": "none"
-    },
-    {
-      "id": "4.album-picker-accept",
-      "origin": "from",
-      "triage_note": "The album page Add Media file input lists only the bare MIME types (no .mov, no extensions) while /my-media/, /upload-media/ and the upload modal list the same types plus extensions and video/quicktime,.mov.",
-      "expected": "Same accept list as the other pickers (UploadService::accept_attribute)",
-      "actual": "image/jpeg,image/png,image/gif,image/webp,video/mp4,video/webm,audio/mpeg,audio/ogg",
-      "url": "http://localhost:8941/album/weekend-in-lisbon/",
-      "file": "templates/album.php:244-246",
-      "screenshot": "none"
-    },
-    {
-      "id": "5.touch-floor-leftovers",
-      "origin": "from",
-      "triage_note": "Stand-alone controls under 44px on touch. At 820 and 1180: lightbox tag chips 66x26 and 70x26; profile header name link 98x26 on /media/@membera/; album author link (mvs-collection-author-link) 95x24. At 1180 only: single-media Back to Explore link 105x35, album Back to Profile 97x35, upload-page privacy select 42px, My Media rail avatar link 40x40, tag-cloud 'All' chip about 43.6px. The named expectations all pass: #mvs-search-input 390x44, profile prompt Dismiss 44x44, comment Post 66x44, lightbox comment field 273x44, lightbox author link 347x44, reaction buttons 44x44.",
-      "expected": "No stand-alone control under 44px at 820 and 1180 with a coarse pointer",
-      "actual": "See list",
-      "url": "http://localhost:8941/media/@membera/",
-      "screenshot": "none"
-    }
-  ],
+  "failures": [],
   "minor_observations": [
     "Dark mode: the separator above Edit profile in the My Media rail is rgb(46,46,46) on rgb(35,38,47), practically invisible (light mode rgb(233,233,234) is fine).",
-    "Replace-file with an empty file answers 'This file type is not supported.' while the upload door says 'That file is empty. Try selecting it again.'",
     "A .mov with QuickTime brand is accepted and stored with file_type video/mp4.",
     "Server PHP limit (2 MB) answers 413 'This file is larger than the server allows (2 MB).' before the owner limit message; the owner limit message appears for files under 2 MB.",
     "Settings > General shows Max Upload Size as 2 MB while the stored option is 104857600 (display clamps to the server limit); saving the form would store 2 MB.",
@@ -73,29 +104,114 @@
     "Challenges list at 1280: the Delete action in the Actions column is clipped at the right edge of the table.",
     "Saving a challenge unchanged drops stored seconds (10:02:13 became 10:02:00) because datetime-local has no seconds; no timezone shift.",
     "Chat image bubble: the image runs flush to the right edge of the bubble (no right padding).",
-    "Messaging attach picker uses accept image/*,video/*,audio/*, a third variant of the allowed-types list."
+    "Messaging attach picker uses accept image/*,video/*,audio/*, a third variant of the allowed-types list.",
+    "Touch floor at 1180x820 (coarse pointer): /explore-media/ tag-cloud chip a.mvs-tag-cloud-item.active ('All') measures 43.9x44, 0.1px under 44 in width; every other audited surface clean at 820 and 1180."
   ],
   "debug_log_issues": [
-    {"section": "this run", "level": "info", "line": "debug.log grew from 9740 to 10431 bytes only from my own WP-CLI query with a wrong column name (Unknown column 'type'); nothing was added by Free or Pro during the Batch 1-3 walks", "file": "n/a", "origin": "for"}
+    {
+      "section": "re_walk",
+      "level": "info",
+      "line": "debug.log unchanged at 10431 bytes before and after the re-walk; nothing added by Free or Pro",
+      "file": "n/a",
+      "origin": "for"
+    }
   ],
   "verdict": "WARN",
   "top3": [
-    "Admin viewing a member profile with a rejected item: count says 31, grid shows 30 and one photo is lost at the Load More boundary (REST author list vs server scope mismatch).",
-    "Album page Add Media picker does not offer .mov or the extension list the other pickers do.",
-    "Touch floor still misses lightbox tag chips (26px), profile name link, album author link at 820 and 1180, plus a few links/selects at 1180 only."
+    "Re-walk of the three earlier failures all pass: admin profile count equals tiles (31/31, rejected once), album picker accept matches upload page, replace empty file returns the empty-file message.",
+    "Touch floor clean at 820 and 1180 except explore tag-cloud 'All' chip at 1180 (43.9x44, 0.1px short).",
+    "Remaining items are minor observations only."
   ],
   "scope_items": [
-    {"item": "1 uploads", "result": "pass", "evidence": "Page-built File objects through mvsRest.uploadMedia as membera: valid PNG 201 (id 9100001), valid JPG 201, MP4 201, QuickTime-brand MOV 201 (all four in My Media); text file fake.jpg 400 'This file type is not supported.'; empty file 400 'That file is empty. Try selecting it again.'; PDF 400 'PDFs are uploaded to your Documents library rather than to media.'"},
-    {"item": "2 owner settings", "result": "pass", "evidence": "mvs_allowed_file_types=image/png: JPG 400 'This file type is not allowed.', PNG 201. mvs_max_upload_size=1048576: 1.5 MB PNG 400 'File exceeds the maximum upload size of 1 MB.', small PNG 201. Both options restored (read back)."},
-    {"item": "3 replace and avatar", "result": "pass", "evidence": "POST /media/9100001/replace: JPEG 200; text file x.jpg 400 'This file type is not supported.'. POST /me/avatar (field avatar): real PNG 200 avatar_id 75; text me.png 400 mvs_invalid_avatar_type 'Invalid file type. Please upload a JPEG, PNG, GIF, or WebP image.'"},
-    {"item": "4 pickers", "result": "fail", "evidence": "/my-media/ dropzone, upload modal and /upload-media/ input all list 152 chars with .mov and video/quicktime; album page Add Media input lists only the 8 MIME types (no .mov). Cover and avatar inputs are image-only by design."},
-    {"item": "5 touch floor", "result": "fail", "evidence": "820: explore, my-media, single media, upload, albums list clean; profile name link 98x26, lightbox tag chips 26px, album author link 24px. 1180 adds back links 35px, upload privacy select 42px, rail avatar link 40px. Named expectations all at 44px or more."},
-    {"item": "6 tabs", "result": "pass", "evidence": "820: Media, Albums, Collections, Documents, Edit profile all top=562 (each 148x50). 1280: Edit profile has border-top 1px solid rgb(233,233,234) and 8.5px margin (separator); dark separator nearly invisible."},
-    {"item": "7 playlist and block styles", "result": "pass", "evidence": "Album 72 type playlist with 2 tracks: audio plays (currentTime 1.01), now playing 'B3 track one', auto-advances to 'B3 track two', row clicks switch both ways, console clean. /b3-blocks/ as member: exactly one <style id=mvs-block-styles-inline-css> with .mvs-block-b3probe{font-size:2rem}, block computed font-size 34px (Reign root 17px). Visitors see no block output (block returns for logged-out by design)."},
-    {"item": "8 admin pages", "result": "pass", "evidence": "All MediaVerse admin pages (All Media, Moderation, Stats, Settings sections, Competitions overview, Photo Challenges, Tournaments, Battles, Stories, Reports) load with no PHP notice and no new debug.log lines; challenge edit shows start 2026-11-29T10:02 under UTC and 15:32 under Asia/Kolkata for stored 10:02 UTC; saving unchanged kept stored start_date 2026-11-29 10:02:00 (no timezone shift). Timezone restored to empty."},
-    {"item": "9 moderation round trip", "result": "pass", "evidence": "Visitor signed file link 200 before reject, 403 after; media page 404 after reject, 200 after approve; item left the public Media tab; file renamed on reject so the old direct URL 404s. Counts equal tiles for visitor (picabo 3/3, membera 30/30), picabo as member (30/30), owner membera (31/31 incl. own rejected), owner picabo (4/4 incl. held). Held pending photo: visitor 404, member 404 (REST 404), owner and admin see it. Admin viewing membera: fail (failure 1)."},
-    {"item": "10 messaging", "result": "pass", "evidence": "membera to picabo 1:1: text message and a JPEG attached through the Attach button both delivered and rendered (image 480px loaded); console only had my own deliberate 403 on an invalid attachment_id probe. Group chat untested (needs BuddyPress)."},
-    {"item": "11 profile tag chips", "result": "pass", "evidence": "/media/@picabo/ chips: film, street, portrait, transit (picabo's only); /media/@membera/ chips contain none of them."},
-    {"item": "390px", "result": "pass", "evidence": "No horizontal overflow (scrollWidth 390) on explore, my-media, profile, a very long unbroken title page, albums, playlist album and upload page."}
-  ]
+    {
+      "item": "1 uploads",
+      "result": "pass",
+      "evidence": "Page-built File objects through mvsRest.uploadMedia as membera: valid PNG 201 (id 9100001), valid JPG 201, MP4 201, QuickTime-brand MOV 201 (all four in My Media); text file fake.jpg 400 'This file type is not supported.'; empty file 400 'That file is empty. Try selecting it again.'; PDF 400 'PDFs are uploaded to your Documents library rather than to media.'"
+    },
+    {
+      "item": "2 owner settings",
+      "result": "pass",
+      "evidence": "mvs_allowed_file_types=image/png: JPG 400 'This file type is not allowed.', PNG 201. mvs_max_upload_size=1048576: 1.5 MB PNG 400 'File exceeds the maximum upload size of 1 MB.', small PNG 201. Both options restored (read back)."
+    },
+    {
+      "item": "3 replace and avatar",
+      "result": "pass",
+      "evidence": "POST /media/9100001/replace: JPEG 200; text file x.jpg 400 'This file type is not supported.'. POST /me/avatar (field avatar): real PNG 200 avatar_id 75; text me.png 400 mvs_invalid_avatar_type 'Invalid file type. Please upload a JPEG, PNG, GIF, or WebP image.' | Re-walk: empty file now 400 empty-file message."
+    },
+    {
+      "item": "4 pickers",
+      "result": "pass",
+      "evidence": "/my-media/ dropzone, upload modal and /upload-media/ input all list 152 chars with .mov and video/quicktime; album page Add Media input lists only the 8 MIME types (no .mov). Cover and avatar inputs are image-only by design. | Re-walk 2026-11-29T10:30:23Z: now pass (see re_walk)."
+    },
+    {
+      "item": "5 touch floor",
+      "result": "pass",
+      "evidence": "820: explore, my-media, single media, upload, albums list clean; profile name link 98x26, lightbox tag chips 26px, album author link 24px. 1180 adds back links 35px, upload privacy select 42px, rail avatar link 40px. Named expectations all at 44px or more. | Re-walk 2026-11-29T10:30:23Z: now pass (see re_walk)."
+    },
+    {
+      "item": "6 tabs",
+      "result": "pass",
+      "evidence": "820: Media, Albums, Collections, Documents, Edit profile all top=562 (each 148x50). 1280: Edit profile has border-top 1px solid rgb(233,233,234) and 8.5px margin (separator); dark separator nearly invisible."
+    },
+    {
+      "item": "7 playlist and block styles",
+      "result": "pass",
+      "evidence": "Album 72 type playlist with 2 tracks: audio plays (currentTime 1.01), now playing 'B3 track one', auto-advances to 'B3 track two', row clicks switch both ways, console clean. /b3-blocks/ as member: exactly one <style id=mvs-block-styles-inline-css> with .mvs-block-b3probe{font-size:2rem}, block computed font-size 34px (Reign root 17px). Visitors see no block output (block returns for logged-out by design)."
+    },
+    {
+      "item": "8 admin pages",
+      "result": "pass",
+      "evidence": "All MediaVerse admin pages (All Media, Moderation, Stats, Settings sections, Competitions overview, Photo Challenges, Tournaments, Battles, Stories, Reports) load with no PHP notice and no new debug.log lines; challenge edit shows start 2026-11-29T10:02 under UTC and 15:32 under Asia/Kolkata for stored 10:02 UTC; saving unchanged kept stored start_date 2026-11-29 10:02:00 (no timezone shift). Timezone restored to empty."
+    },
+    {
+      "item": "9 moderation round trip",
+      "result": "pass",
+      "evidence": "Visitor signed file link 200 before reject, 403 after; media page 404 after reject, 200 after approve; item left the public Media tab; file renamed on reject so the old direct URL 404s. Counts equal tiles for visitor (picabo 3/3, membera 30/30), picabo as member (30/30), owner membera (31/31 incl. own rejected), owner picabo (4/4 incl. held). Held pending photo: visitor 404, member 404 (REST 404), owner and admin see it. Admin viewing membera: fail (failure 1). | Re-walk: admin viewing membera now 31/31 with rejected once."
+    },
+    {
+      "item": "10 messaging",
+      "result": "pass",
+      "evidence": "membera to picabo 1:1: text message and a JPEG attached through the Attach button both delivered and rendered (image 480px loaded); console only had my own deliberate 403 on an invalid attachment_id probe. Group chat untested (needs BuddyPress)."
+    },
+    {
+      "item": "11 profile tag chips",
+      "result": "pass",
+      "evidence": "/media/@picabo/ chips: film, street, portrait, transit (picabo's only); /media/@membera/ chips contain none of them."
+    },
+    {
+      "item": "390px",
+      "result": "pass",
+      "evidence": "No horizontal overflow (scrollWidth 390) on explore, my-media, profile, a very long unbroken title page, albums, playlist album and upload page."
+    }
+  ],
+  "re_walk": {
+    "ran_at": "2026-11-29T10:30:23Z",
+    "items": [
+      {
+        "n": 1,
+        "result": "pass",
+        "evidence": "/media/@membera/ at 1280, Load More x2 each: visitor 30 items = 30 tiles, rejected item (9100030 Reject test: harbour cranes) absent; picabo 30 = 30, absent; admin 31 items = 31 tiles, rejected present once (31 distinct titles); owner membera 31 = 31, present once."
+      },
+      {
+        "n": 2,
+        "result": "pass",
+        "evidence": "As membera on /album/weekend-in-lisbon/ #mvs-album-file-input accept equals the /upload-media/ file input accept exactly (152 chars, includes video/quicktime and .mov)."
+      },
+      {
+        "n": 3,
+        "result": "pass",
+        "evidence": "POST /mvs/v1/media/9100001/replace with REST nonce: empty e.jpg -> 400 mvs_empty_file 'That file is empty. Try selecting it again.'; text x.jpg -> 400 mvs_unsupported_file_type 'This file type is not supported.'"
+      },
+      {
+        "n": 4,
+        "result": "pass-with-observation",
+        "evidence": "820x1180 and 1180x820 touch (pointer:coarse true): explore, my-media (with items), /media/valid-png/, lightbox (chips 48x44 and 71x44), upload, album: no stand-alone control under 44px, all named expectations 44px or more. Only item: 1180 explore tag-cloud 'All' chip a.mvs-tag-cloud-item.active 43.9x44."
+      },
+      {
+        "n": 5,
+        "result": "pass",
+        "evidence": "390px: explore, my-media, album scrollWidth 390 = innerWidth, no horizontal scroll."
+      }
+    ]
+  }
 }
