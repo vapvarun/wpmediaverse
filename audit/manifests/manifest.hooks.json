@@ -3679,6 +3679,17 @@
       ],
       "where": "includes/Core/PresetActivation.php:194",
       "consumed_by": []
+    },
+    {
+      "name": "mvs_display_timezone",
+      "type": "filter",
+      "args_count": 2,
+      "args_signature": [
+        "DateTimeZone $timezone",
+        "int $user_id"
+      ],
+      "where": "includes/Core/Dates.php:48",
+      "consumed_by": []
     }
   ],
   "generated": {
