@@ -1299,7 +1299,7 @@ class MediaController extends WP_REST_Controller {
 
 		// The SAME type check as a new upload (one door: UploadService::reject_disallowed_type()).
 		$upload_service = Plugin::container()->get( 'upload' );
-		$mime           = MediaTypes::canonical_mime( MediaTypes::sniff( $file['tmp_name'], (string) ( $file['name'] ?? '' ) ) );
+		$mime           = $upload_service->detect_mime( $file['tmp_name'], (string) ( $file['name'] ?? '' ) );
 		$mvs_refusal    = $upload_service->reject_disallowed_type( $mime, get_current_user_id() );
 		if ( $mvs_refusal ) {
 			return $mvs_refusal;

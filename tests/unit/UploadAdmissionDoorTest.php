@@ -94,4 +94,22 @@ class UploadAdmissionDoorTest extends WP_UnitTestCase {
 		$this->assertStringNotContainsString( "'mvs_invalid_type'", $src );
 		$this->assertStringContainsString( 'reject_disallowed_type(', $src );
 	}
+
+	public function test_an_avatar_is_judged_by_its_content_not_its_name(): void {
+		$tmp = wp_tempnam( 'mvs-avatar' );
+		file_put_contents( $tmp, 'plain text, not a picture' ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_file_put_contents -- test fixture.
+		$res = \WPMediaVerse\Core\Plugin::container()->get( 'profile' )->upload_avatar(
+			1,
+			array(
+				'name'     => 'me.png',
+				'tmp_name' => $tmp,
+				'size'     => filesize( $tmp ),
+				'type'     => 'image/png',
+				'error'    => 0,
+			)
+		);
+		wp_delete_file( $tmp );
+		$this->assertWPError( $res );
+		$this->assertSame( 'mvs_invalid_avatar_type', $res->get_error_code() );
+	}
 }

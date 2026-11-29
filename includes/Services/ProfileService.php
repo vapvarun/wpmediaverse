@@ -398,8 +398,9 @@ class ProfileService {
 		 */
 		$allowed_types = apply_filters( 'mvs_avatar_allowed_types', $allowed_types, $user_id );
 
-		$filetype = wp_check_filetype( $file['name'] );
-		if ( ! $filetype['type'] || ! in_array( $filetype['type'], $allowed_types, true ) ) {
+		// Judged by the file's CONTENT like every other upload, never by its name.
+		$mime = \WPMediaVerse\Core\MediaTypes::canonical_mime( \WPMediaVerse\Core\MediaTypes::sniff( (string) ( $file['tmp_name'] ?? '' ), (string) ( $file['name'] ?? '' ) ) );
+		if ( '' === $mime || ! in_array( $mime, $allowed_types, true ) ) {
 			return new \WP_Error(
 				'mvs_invalid_avatar_type',
 				__( 'Invalid file type. Please upload a JPEG, PNG, GIF, or WebP image.', 'wpmediaverse' ),

@@ -960,11 +960,7 @@ class UploadService {
 	 * @param string $name      Original file name (used when fileinfo is missing).
 	 * @return string MIME type.
 	 */
-	private function detect_mime( string $file_path, string $name = '' ): string {
-		$check = wp_check_filetype_and_ext( $file_path, $file_path );
-		if ( ! empty( $check['type'] ) ) {
-			return MediaTypes::canonical_mime( $check['type'] );
-		}
+	public function detect_mime( string $file_path, string $name = '' ): string {
 		$mime = MediaTypes::sniff( $file_path, $name );
 		return '' !== $mime ? MediaTypes::canonical_mime( $mime ) : '';
 	}
