@@ -174,10 +174,13 @@ class MessagingService {
 	 * Apps may localize from the code instead; the string is filterable via
 	 * `mvs_dm_denial_message` for per-site / per-locale overrides.
 	 *
-	 * @param string $reason Reason code.
+	 * @param string $reason   Reason code.
+	 * @param string $fallback Sentence a host gave with its own code (a WP_Error message from
+	 *                         mvs_message_content_check). Used only for a code this plugin does not know,
+	 *                         so a host's "Your account is suspended" is not replaced by a generic line.
 	 * @return string Default human-readable message.
 	 */
-	public function denial_message( string $reason ): string {
+	public function denial_message( string $reason, string $fallback = '' ): string {
 		$messages = array(
 			'blocked'                => __( 'You can no longer message this member.', 'wpmediaverse' ),
 			'dms_disabled'           => __( 'This member isn’t accepting messages right now.', 'wpmediaverse' ),
@@ -193,7 +196,7 @@ class MessagingService {
 			'attachment_unavailable' => __( 'That file can’t be sent. It may have been removed or made private.', 'wpmediaverse' ),
 		);
 
-		$message = $messages[ $reason ] ?? __( 'This message could not be delivered.', 'wpmediaverse' );
+		$message = $messages[ $reason ] ?? ( '' !== $fallback ? $fallback : __( 'This message could not be delivered.', 'wpmediaverse' ) );
 
 		/**
 		 * Filters the human-readable message for a DM denial reason code.

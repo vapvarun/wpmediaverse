@@ -147,7 +147,37 @@ class UploadService {
 
 		// Chat scope is set by the messaging flow through a server-side flag, never by the client's privacy field.
 		$is_dm = ! empty( $args['_dm_context'] );
-		$mime  = $this->admit( $file, $user_id, $is_dm );
+
+		if ( ! $is_dm ) {
+			/**
+			 * Filters whether a member may upload media right now.
+			 *
+			 * A seam for a host plugin that has stopped a member (a suspension): it can only deny. Return false
+			 * for the stock refusal, or a WP_Error to give the member the host's own sentence. Fires before the
+			 * file is read, for every upload through this door (the media route, the dashboard, the composer).
+			 * Chat attachments have their own seams (mvs_can_send_message, mvs_message_content_check).
+			 *
+			 * @since 2.7.1
+			 *
+			 * @param bool|\WP_Error $allowed Default true.
+			 * @param int            $user_id Uploading member.
+			 * @param array          $file    The $_FILES entry.
+			 * @param array          $args    Upload args (title, privacy, description).
+			 */
+			$allowed = apply_filters( 'mvs_can_upload', true, $user_id, $file, $args );
+			if ( is_wp_error( $allowed ) ) {
+				return $allowed;
+			}
+			if ( ! $allowed ) {
+				return new \WP_Error(
+					'mvs_upload_forbidden',
+					__( 'You cannot upload right now.', 'wpmediaverse' ),
+					array( 'status' => 403 )
+				);
+			}
+		}
+
+		$mime = $this->admit( $file, $user_id, $is_dm );
 		if ( is_wp_error( $mime ) ) {
 			return $mime;
 		}

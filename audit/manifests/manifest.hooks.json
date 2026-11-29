@@ -3690,6 +3690,19 @@
       ],
       "where": "includes/Core/Dates.php:48",
       "consumed_by": []
+    },
+    {
+      "name": "mvs_can_upload",
+      "type": "filter",
+      "args_count": 4,
+      "args_signature": [
+        "bool|WP_Error $allowed",
+        "int $user_id",
+        "array $file",
+        "array $args"
+      ],
+      "where": "includes/Services/UploadService.php:167",
+      "consumed_by": []
     }
   ],
   "generated": {

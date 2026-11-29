@@ -723,7 +723,7 @@ class MessagingController extends WP_REST_Controller {
 			return new WP_REST_Response(
 				array(
 					'error'   => $result['error'],
-					'message' => $this->service->denial_message( $result['error'] ),
+					'message' => $this->service->denial_message( (string) $result['error'], (string) ( $result['message'] ?? '' ) ),
 				),
 				$status
 			);

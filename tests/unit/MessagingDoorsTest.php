@@ -88,4 +88,16 @@ class MessagingDoorsTest extends WP_UnitTestCase {
 		$this->assertFalse( $result['success'] );
 		$this->assertSame( 'suspended', $result['error'] );
 	}
+
+	/**
+	 * A host that refuses a send with its own code and sentence (a suspended member) keeps its sentence;
+	 * this plugin's own codes keep this plugin's wording; an unknown code with no sentence stays generic.
+	 */
+	public function test_a_hosts_refusal_sentence_is_not_replaced_by_the_generic_line(): void {
+		$service = Plugin::container()->get( 'messaging' );
+
+		$this->assertSame( 'Your account is suspended.', $service->denial_message( 'account_suspended', 'Your account is suspended.' ) );
+		$this->assertSame( $service->denial_message( 'blocked' ), $service->denial_message( 'blocked', 'ignored' ) );
+		$this->assertSame( 'This message could not be delivered.', $service->denial_message( 'something_else' ) );
+	}
 }
