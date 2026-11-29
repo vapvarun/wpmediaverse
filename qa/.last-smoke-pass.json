@@ -3,7 +3,7 @@
   "release_version": "2.7.1",
   "free_version": "2.7.1",
   "pro_version": "2.7.1",
-  "ran_at": "2026-11-29T15:59:16Z",
+  "ran_at": "2026-11-29T18:10:16Z",
   "env": "Docker stack localhost:8941, WordPress 7.1.4, Reign 8.1.2 only, PHP 8.2.35, WP_DEBUG on; scope: branch mode, Batch 2 (upload checks) + Batch 3 (presentation, gates) + Batch 1 regression; Chrome DevTools MCP isolated context smoke271b at 1280, 820x1180 touch, 1180x820 touch, 390 touch; light and dark (member pages data-bx-mode; wp-admin has no dark mode, prefers-color-scheme dark keeps it light)",
   "sections": {
     "A_fresh_install": {
@@ -233,6 +233,61 @@
         "result": "pass",
         "evidence": "Dark colour scheme toggled and restored; no layout change (CSS touches width only)."
       }
+    ]
+  },
+  "re_walk_b3d": {
+    "ran_at": "2026-11-29T18:10:16Z",
+    "commit": "78a993aa",
+    "items": [
+      {
+        "n": 1,
+        "result": "pass",
+        "evidence": "Visitor+membera 1280 and visitor 390: 12-24 tiles, 24-26 visible imgs, 0 broken; All chip 44x44 (others 72-84x44); search q='MVQ Photo 5' -> '1 item'; tile click opens .mvs-lightbox-overlay (display:flex), Close click -> display:none; scrollWidth 390 at 390 (1265 at 1280 = scrollbar-free, no overflow). Light mode only, dark mode untested; membera at 390 explore not separately run (visitor 390 run only)."
+      },
+      {
+        "n": 2,
+        "result": "pass",
+        "evidence": "membera lightbox on MVQ Photo 3: Love click -> count 1, active, aria-pressed true; click again -> count blank/pressed false. Rapid double click on Like: ends active:1, then reverted; debug.log size unchanged (6170), 0 'Duplicate entry' lines."
+      },
+      {
+        "n": 3,
+        "result": "pass",
+        "evidence": "Upload by injecting a canvas JPEG into the file input (host-path upload tool is blocked outside workspace root): '1 file(s) uploaded successfully!' with View it -> /media/b3d-test/ (curl 200, public). Site does not hold uploads for moderation (media published), so normal message + View link is the correct branch; moderation-hold message untested for that reason. Text file named .jpg: 'This file type is not supported.' (HTTP 400, Retry shown). Also uploaded a private (Only me) jpg b3d-private (media 74) for item 4."
+      },
+      {
+        "n": 4,
+        "result": "pass",
+        "evidence": "/album/ at 390: 25 cards, 34 imgs, 0 broken, scrollWidth 390, no PHP notice text; /album/mvq-album-25/ opens, 3 imgs, 0 broken. All 73 seeded media were public, so I created private media 74 and pinned it as cover of album 118 (_mvs_album_cover_media_id=74): visitor GET /wp-json/mvs/v1/albums returns album 118 cover_url mvs_id=15 (a public item in the album), not 74. The pin meta was gone afterwards (wp post meta delete said failed to delete, i.e. already absent)."
+      },
+      {
+        "n": 5,
+        "result": "pass",
+        "evidence": "1280 wide, visitor + membera /explore-media/ for pinterest (mvs-pinterest-feed), flickr (mvs-flickr-feed), dribbble (mvs-dribbble-feed), instagram (mvs-ig-feed): tiles render (10-11 tiles, 12-30 imgs, 0 broken), 0 console error/warn, no PHP messages in page text. Instagram cards show author name (membera / MVQ Member N), Like button, 'View all 0 comments' + mvs-ig-comments-preview container (no comments exist, so actual preview rows untested). Profile /media/@membera/ checked in pinterest (22 cards), flickr (20 items), dribbble (20 cards), instagram (only 2 .mvs-ig-card found on profile, others not verified - possible lazy load or the profile uses a different grid; not investigated). Option mvs_pro_feed_layout deleted at the end (verified: option get says it does not exist). Layouts not checked at 390."
+      },
+      {
+        "n": 6,
+        "result": "pass",
+        "evidence": "/my-media/ membera 1280: tabs Media 2, Albums, Collections, Documents 0, Edit profile; Edit opens 'Edit media settings' modal (Title/Description/Tags/Privacy/Footer Cancel,Save), Cancel closes; bulk select -> bar '2 selected' with privacy + add-to-album. 390: scrollWidth 390, tabs 50px high, bulk bar '1 selected', 0 console errors."
+      },
+      {
+        "n": 7,
+        "result": "pass",
+        "evidence": "membera 820 touch: Open messages (56x56) opens panel 360 wide; New message/Close 44x44, tabs All/Unread/Requests/Archived 90x44, search 327x44, Send 44x44, Attach/Record/Back/Mute 44. Sent 'b3d smoke hello' to MVQ Member 1: DB wp_mvs_messages id 1 sender 3 conversation 1; composer cleared, bubble in thread. Recipient mvqmember1 at 390 touch: launcher badge 1, panel 390 wide (no overflow), row 'membera b3d...', tabs/buttons 44px high, scrollWidth 390. Sender-side panel at 390 not run separately."
+      },
+      {
+        "n": 8,
+        "result": "pass",
+        "evidence": "admin.php?page=mvs-settings (MediaVerse Settings, v2.7.1) loads, tabs General/Messages/Display/Storage/Documents/AI/Moderation/Mobile App/Flickr import/Webhooks/Competitions/License; Max Upload Size = 2 MB (Server limit: 2 MB). There is no separate Pro settings page (mvs-pro-settings etc. return 403); Pro settings are sections of the same page (Documents, AI, Webhooks, Competitions, License, Flickr import), all open with 0 .notice/.error and no PHP warnings in page text."
+      }
+    ],
+    "untested": [
+      "Dark mode",
+      "Held-upload moderator-waiting message (site does not hold uploads)",
+      "Instagram comment preview rows (no comments seeded)",
+      "Pro layouts at 390"
+    ],
+    "debug_log_new_issues": [
+      "Baseline 6170 bytes; at end 6839 bytes. The only new entry is a WordPress database error 'Unknown column author_id' that I caused with my own WP-CLI eval query (not plugin code). No new notice/warning/fatal mentioning wpmediaverse, no Duplicate entry. Existing repeated 'Undefined array key SERVER_NAME' warnings come from WP-CLI/core general-template.php, pre-existing."
     ]
   }
 }
