@@ -41,7 +41,11 @@ class ListQueryCountTest extends WP_UnitTestCase {
 				'privacy'     => $privacy,
 			)
 		);
-		$repo->set_meta_many( 'thumb_medium', array( $id => 'http://example.test/qc-' . $id . '.jpg' ) );
+		// Per-row thumbnail meta, as on a real site: the cover reads thumb_large.
+		foreach ( array( 'large', 'medium' ) as $size ) {
+			$repo->set_meta_many( 'thumb_' . $size, array( $id => 'http://example.test/qc-' . $id . '-' . $size . '.jpg' ) );
+			$repo->set_meta_many( 'thumb_' . $size . '_path', array( $id => '2026/11/qc-' . $id . '-' . $size . '.jpg' ) );
+		}
 		return $id;
 	}
 
@@ -115,9 +119,11 @@ class ListQueryCountTest extends WP_UnitTestCase {
 			self::factory()->user->create( array( 'role' => 'author' ) ),
 		);
 		$stranger = self::factory()->user->create( array( 'role' => 'author' ) );
+		$member   = self::factory()->user->create( array( 'role' => 'subscriber' ) );
 		$this->albums( 16, $owners, $stranger );
 
-		foreach ( array( 0, $owners[0] ) as $viewer ) {
+		// A visitor, an album owner, and a member who owns none of them.
+		foreach ( array( 0, $owners[0], $member ) as $viewer ) {
 			list( $small, $four ) = $this->list_albums( 4, $viewer );
 			list( $large, $all )  = $this->list_albums( 16, $viewer );
 			$this->assertCount( 16, $all );

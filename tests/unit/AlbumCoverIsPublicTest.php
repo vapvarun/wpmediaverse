@@ -56,4 +56,18 @@ class AlbumCoverIsPublicTest extends WP_UnitTestCase {
 
 		$this->assertStringContainsString( 'mvs_id=' . $pinned . '&', (string) $albums->get_cover_url( $album ) . '&' );
 	}
+
+	public function test_choosing_a_private_photo_as_cover_does_not_publish_it(): void {
+		$user   = self::factory()->user->create( array( 'role' => 'author' ) );
+		$albums = Plugin::container()->get( 'albums' );
+		$album  = $albums->create( $user, array( 'title' => 'Open', 'privacy' => 'public' ) );
+		$secret = $this->photo( $user, 'private', 'outsider-photo' );
+
+		$result = $albums->set_cover( $album, $secret );
+
+		$this->assertWPError( $result );
+		$this->assertSame( 'mvs_cover_would_publish', $result->get_error_code() );
+		$this->assertSame( 'private', (string) Plugin::container()->get( 'media_repository' )->get_raw( $secret, 'privacy' ), 'The photo stays private.' );
+		$this->assertNotContains( $secret, array_map( 'intval', array_column( $albums->get_items( $album ), 'media_id' ) ), 'It was not added to the album on the way.' );
+	}
 }

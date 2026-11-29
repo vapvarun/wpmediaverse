@@ -86,5 +86,7 @@ class HostileImageTest extends WP_UnitTestCase {
 		$result = $this->upload( $this->jpeg( 30, 20 ) );
 
 		$this->assertSame( 'mvs_image_too_large', is_wp_error( $result ) ? $result->get_error_code() : '' );
+		$this->assertStringContainsString( 'on a side', $result->get_error_message(), 'The side limit has its own sentence, not the megapixel one.' );
+		$this->assertStringNotContainsString( 'megapixels', $result->get_error_message() );
 	}
 }

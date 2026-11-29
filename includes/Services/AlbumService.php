@@ -1115,6 +1115,16 @@ class AlbumService {
 		// the client-side ordering dance (add_items before /cover) that caused
 		// FAB and dashboard edit flows to 400 when choosing a new cover.
 		if ( ! $this->is_item_in_album( $album_id, $media_id ) ) {
+			// Choosing a cover must never publish a photo: joining a public album makes an item public, so a photo
+			// that is not open to everyone is refused instead of being added on the way.
+			$mvs_priv = \WPMediaVerse\Core\Plugin::container()->get( 'privacy' );
+			if ( 'public' === $this->get_privacy( $album_id ) && ! $mvs_priv->is_open_to_all( $media_id ) ) {
+				return new \WP_Error(
+					'mvs_cover_would_publish',
+					__( 'That photo is not public. Add it to the album first, or make it public, then choose it as the cover.', 'wpmediaverse' ),
+					array( 'status' => 409 )
+				);
+			}
 			$this->add_items( $album_id, array( $media_id ) );
 			if ( ! $this->is_item_in_album( $album_id, $media_id ) ) {
 				return new \WP_Error(

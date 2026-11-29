@@ -21,6 +21,30 @@
 	var i18n = cfg.i18n || {};
 
 	/**
+	 * Tell the member a request did not go through. The button keeps its old state, and the reason is not
+	 * hidden: offline, a server error and an HTML 502 page all end here.
+	 */
+	function showFailure() {
+		var message = i18n.actionFailed || 'That did not go through. Check your connection and try again.';
+		if ( window.mvsSharedUI && typeof window.mvsSharedUI.showToast === 'function' ) {
+			window.mvsSharedUI.showToast( message, 'error' );
+		}
+	}
+
+	/**
+	 * Settled response to data, or a rejection when the server did not accept the request.
+	 *
+	 * @param {{ok: boolean, data: *}} r Result of mvsRest.restFetch (it never throws).
+	 * @return {*} The response data.
+	 */
+	function acceptedData( r ) {
+		if ( ! r || ! r.ok ) {
+			throw new Error( 'request failed' );
+		}
+		return r.data;
+	}
+
+	/**
 	 * Paint one Follow button: Follow, Following or Requested.
 	 *
 	 * @param {HTMLElement} btn       The button.
@@ -79,9 +103,7 @@
 		window.mvsRest.restFetch( restUrl + 'users/' + userId + '/follow', {
 			method: isFollowing ? 'DELETE' : 'POST',
 		} )
-			.then( function ( r ) {
-				return r.data;
-			} )
+			.then( acceptedData )
 			.then( function ( data ) {
 				fbtn.classList.remove( 'is-loading' );
 				fbtn.disabled = false;
@@ -114,6 +136,7 @@
 			.catch( function () {
 				fbtn.classList.remove( 'is-loading' );
 				fbtn.disabled = false;
+				showFailure();
 			} );
 	} );
 
@@ -139,9 +162,7 @@
 		window.mvsRest.restFetch( restUrl + 'users/' + userId + '/block', {
 			method: isBlocked ? 'DELETE' : 'POST',
 		} )
-			.then( function ( r ) {
-				return r.data;
-			} )
+			.then( acceptedData )
 			.then( function ( data ) {
 				bbtn.classList.remove( 'is-loading' );
 				bbtn.disabled = false;
@@ -160,6 +181,7 @@
 			.catch( function () {
 				bbtn.classList.remove( 'is-loading' );
 				bbtn.disabled = false;
+				showFailure();
 			} );
 	} );
 
@@ -259,8 +281,12 @@
 			.then( function ( r ) {
 				sbtn.classList.remove( 'is-loading' );
 				sbtn.disabled = false;
-				// Any server response (200, or a 4xx "already reported" dedup) means
-				// the member is reported from the user's view — show done, never hang.
+				// A 200, or the 400 mvs_report_failed "already reported" dedup, means the member is reported
+				// from the user's view. Offline, a 5xx or an HTML 502 is NOT done: say so and let them try again.
+				if ( ! r || ( ! r.ok && ! ( r.data && 'mvs_report_failed' === r.data.code ) ) ) {
+					showFailure();
+					return;
+				}
 				if ( r ) {
 					// Swap to the success state, then auto-close.
 					var form = dlg.querySelector( '.mvs-report-form' );
@@ -285,6 +311,7 @@
 			.catch( function () {
 				sbtn.classList.remove( 'is-loading' );
 				sbtn.disabled = false;
+				showFailure();
 			} );
 	} );
 }() );

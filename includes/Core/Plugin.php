@@ -1914,6 +1914,7 @@ add_action(
 					'unblock'     => __( 'Unblock', 'wpmediaverse' ),
 					'blockAria'   => __( 'Block this member', 'wpmediaverse' ),
 					'unblockAria' => __( 'Unblock this member', 'wpmediaverse' ),
+					'actionFailed' => __( 'That did not go through. Check your connection and try again.', 'wpmediaverse' ),
 				),
 			)
 		);

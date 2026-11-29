@@ -3665,7 +3665,7 @@ A gallery is a set of media uploaded together. Listings show it as one tile with
 
 ### `mvs_can_upload` **(New in 2.7.1)**
 
-Lets a host plugin refuse an upload through the media route, the dashboard or the feed composer. It can only deny. Chat attachments use `mvs_can_send_message` and `mvs_message_content_check` instead.
+Lets a host plugin refuse an upload through the media route, the dashboard or the feed composer. It can only deny. It also fires for chat attachments (`$args['_dm_context']` is true for those), so a stopped member leaves no orphan file; the message itself is still refused by `mvs_can_send_message` and `mvs_message_content_check`.
 
 ```php
 add_filter( 'mvs_can_upload', function ( $allowed, $user_id, $file, $args ) {

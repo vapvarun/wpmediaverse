@@ -72,11 +72,21 @@ class UploadHostRefusalTest extends WP_UnitTestCase {
 		$this->assertNotWPError( $result );
 	}
 
-	public function test_a_chat_attachment_does_not_ask_this_filter(): void {
-		add_filter( 'mvs_can_upload', '__return_false' );
+	public function test_a_chat_attachment_asks_the_filter_too(): void {
+		$seen = null;
+		add_filter(
+			'mvs_can_upload',
+			static function ( $allowed, $user_id, $file, $args ) use ( &$seen ) {
+				$seen = $args;
+				return false;
+			},
+			10,
+			4
+		);
 
 		$result = Plugin::container()->get( 'upload' )->handle( $this->photo(), self::factory()->user->create( array( 'role' => 'author' ) ), array( '_dm_context' => true ) );
 
-		$this->assertNotSame( 'mvs_upload_forbidden', is_wp_error( $result ) ? $result->get_error_code() : '' );
+		$this->assertSame( 'mvs_upload_forbidden', is_wp_error( $result ) ? $result->get_error_code() : '', 'A stopped member leaves no orphan chat file.' );
+		$this->assertTrue( ! empty( $seen['_dm_context'] ), 'The host can tell a chat attachment from a library upload.' );
 	}
 }

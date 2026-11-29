@@ -9,7 +9,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-11-29T18:14:00+00:00\n"
+"POT-Creation-Date: 2026-11-29T18:49:47+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: wpmediaverse\n"
@@ -133,7 +133,7 @@ msgstr ""
 #: includes/Admin/MediaListPage.php:1632
 #: includes/Admin/Settings/FieldRenderer.php:165
 #: includes/Core/Plugin.php:131
-#: includes/Core/Plugin.php:2961
+#: includes/Core/Plugin.php:2962
 #: includes/Messaging/MessagingService.php:2461
 #: includes/REST/Controller/CollectionController.php:707
 #: templates/partials/dashboard-content.php:193
@@ -147,7 +147,7 @@ msgstr ""
 #: includes/Admin/CollectionMetaBox.php:260
 #: includes/Admin/MediaListPage.php:1633
 #: includes/Admin/Settings/FieldRenderer.php:169
-#: includes/Core/Plugin.php:2962
+#: includes/Core/Plugin.php:2963
 #: includes/Core/TemplateHelpers.php:2151
 #: includes/Messaging/MessagingService.php:2462
 #: includes/REST/Controller/CollectionController.php:708
@@ -375,7 +375,7 @@ msgstr ""
 #. translators: 1: current file number, 2: total files
 #. translators: 1: current file number, 2: total files.
 #: build/blocks/media-upload/render.php:104
-#: includes/Core/Plugin.php:1964
+#: includes/Core/Plugin.php:1965
 #: includes/Integrations/BuddyPress/BaseBPTabIntegration.php:525
 #: templates/partials/dashboard-content.php:256
 #, php-format
@@ -400,14 +400,15 @@ msgstr ""
 msgid "%d file(s) uploaded successfully!"
 msgstr ""
 
-#: build/blocks/media-upload/render.php:111
+#. translators: %d: number of files uploaded and waiting for a moderator
+#: build/blocks/media-upload/render.php:112
 #, php-format
 msgid "%d file(s) uploaded. They will appear after a moderator approves them."
 msgstr ""
 
 #. translators: %1$d: number uploaded, %2$d: total number of files.
 #. translators: 1: uploaded count, 2: total files.
-#: build/blocks/media-upload/render.php:113
+#: build/blocks/media-upload/render.php:114
 #: templates/partials/dashboard-content.php:260
 #, php-format
 msgid "%1$d of %2$d file(s) uploaded."
@@ -415,7 +416,7 @@ msgstr ""
 
 #. translators: %1$d: number of duplicate files, %2$d: existing media ID.
 #. translators: 1: number of duplicate files, 2: existing media ID.
-#: build/blocks/media-upload/render.php:115
+#: build/blocks/media-upload/render.php:116
 #: templates/partials/dashboard-content.php:264
 #: templates/partials/shared-ui-frame.php:115
 #, php-format
@@ -423,59 +424,59 @@ msgid "You had already uploaded %1$d of these files."
 msgstr ""
 
 #. translators: %d: number of files picked, followed by their names.
-#: build/blocks/media-upload/render.php:117
+#: build/blocks/media-upload/render.php:118
 #, php-format
 msgid "%d files: "
 msgstr ""
 
-#: build/blocks/media-upload/render.php:118
+#: build/blocks/media-upload/render.php:119
 msgid "images, videos, and audio files"
 msgstr ""
 
 #. translators: %1$s: rejected file names, %2$s: supported formats.
-#: build/blocks/media-upload/render.php:120
+#: build/blocks/media-upload/render.php:121
 #, php-format
 msgid "File type not allowed: %1$s. Supported formats: %2$s."
 msgstr ""
 
 #. translators: 1: storage used, 2: storage limit, e.g. "48 MB of 500 MB".
-#: build/blocks/media-upload/render.php:122
+#: build/blocks/media-upload/render.php:123
 #: includes/Core/TemplateHelpers.php:785
 #, php-format
 msgid "Used %1$s of %2$s"
 msgstr ""
 
-#: build/blocks/media-upload/render.php:156
+#: build/blocks/media-upload/render.php:157
 #: templates/partials/dashboard-content.php:811
 msgid "Upload media files"
 msgstr ""
 
-#: build/blocks/media-upload/render.php:171
+#: build/blocks/media-upload/render.php:172
 #: templates/partials/shared-ui-frame.php:265
 msgid "Drag & drop files here or click to browse"
 msgstr ""
 
-#: build/blocks/media-upload/render.php:175
+#: build/blocks/media-upload/render.php:176
 msgid "Choose files to upload"
 msgstr ""
 
-#: build/blocks/media-upload/render.php:184
+#: build/blocks/media-upload/render.php:185
 #: includes/Integrations/BuddyPress/BaseBPTabIntegration.php:488
 msgid "Who can see this media"
 msgstr ""
 
 #. translators: %s: link to the member's Documents library.
-#: build/blocks/media-upload/render.php:196
+#: build/blocks/media-upload/render.php:197
 #, php-format
 msgid "Looking to upload a document? Use your %s."
 msgstr ""
 
-#: build/blocks/media-upload/render.php:197
+#: build/blocks/media-upload/render.php:198
 msgid "Documents library"
 msgstr ""
 
-#: build/blocks/media-upload/render.php:205
 #: build/blocks/media-upload/render.php:206
+#: build/blocks/media-upload/render.php:207
 #: includes/Integrations/BuddyPress/BaseBPTabIntegration.php:472
 #: includes/Integrations/BuddyPress/BaseBPTabIntegration.php:473
 #: templates/partials/dashboard-content.php:836
@@ -483,16 +484,16 @@ msgstr ""
 msgid "Title (optional)"
 msgstr ""
 
-#: build/blocks/media-upload/render.php:209
 #: build/blocks/media-upload/render.php:210
+#: build/blocks/media-upload/render.php:211
 #: includes/Integrations/BuddyPress/BaseBPTabIntegration.php:554
 #: templates/partials/dashboard-content.php:839
 #: templates/partials/shared-ui-frame.php:314
 msgid "Description (optional)"
 msgstr ""
 
-#: build/blocks/media-upload/render.php:213
 #: build/blocks/media-upload/render.php:214
+#: build/blocks/media-upload/render.php:215
 #: includes/Integrations/BuddyPress/BaseBPTabIntegration.php:478
 #: includes/Integrations/BuddyPress/BaseBPTabIntegration.php:479
 #: templates/partials/dashboard-content.php:843
@@ -500,15 +501,15 @@ msgstr ""
 msgid "Tags (comma separated)"
 msgstr ""
 
-#: build/blocks/media-upload/render.php:221
+#: build/blocks/media-upload/render.php:222
 #: templates/partials/dashboard-content.php:858
 msgid "Add details above (optional), then upload."
 msgstr ""
 
-#: build/blocks/media-upload/render.php:224
+#: build/blocks/media-upload/render.php:225
 #: includes/Admin/MemberModeration.php:294
 #: includes/Core/Plugin.php:1851
-#: includes/Core/Plugin.php:2987
+#: includes/Core/Plugin.php:2988
 #: includes/Integrations/BuddyPress/BaseBPTabIntegration.php:497
 #: includes/Integrations/BuddyPress/BaseBPTabIntegration.php:559
 #: includes/Integrations/BuddyPress/BaseBPTabIntegration.php:812
@@ -530,21 +531,21 @@ msgstr ""
 msgid "Cancel"
 msgstr ""
 
-#: build/blocks/media-upload/render.php:229
+#: build/blocks/media-upload/render.php:230
 msgid "Dismiss error"
 msgstr ""
 
-#: build/blocks/media-upload/render.php:233
+#: build/blocks/media-upload/render.php:234
 #: templates/partials/dashboard-content.php:876
 #: templates/partials/shared-ui-frame.php:273
 msgid "Upload progress"
 msgstr ""
 
-#: build/blocks/media-upload/render.php:239
+#: build/blocks/media-upload/render.php:240
 msgid "View it"
 msgstr ""
 
-#: build/blocks/media-upload/render.php:240
+#: build/blocks/media-upload/render.php:241
 msgid "Go to My Media"
 msgstr ""
 
@@ -840,7 +841,7 @@ msgid "Public"
 msgstr ""
 
 #: includes/Admin/CollectionMetaBox.php:270
-#: includes/Core/Plugin.php:2991
+#: includes/Core/Plugin.php:2992
 #: includes/REST/Controller/CollectionController.php:715
 #: templates/partials/chat-conversation.php:88
 #: templates/partials/follows-modal.php:30
@@ -1865,7 +1866,7 @@ msgstr ""
 #: includes/Admin/OverviewPage.php:229
 #: includes/Core/Plugin.php:1386
 #: includes/Core/Plugin.php:1387
-#: includes/Core/Plugin.php:2544
+#: includes/Core/Plugin.php:2545
 #: includes/Core/TemplateHelpers.php:1830
 #: includes/Integrations/BuddyPress/ProfileTabIntegration.php:128
 #: includes/Integrations/BuddyPress/ProfileTabIntegration.php:206
@@ -2010,7 +2011,7 @@ msgid "Explore Media"
 msgstr ""
 
 #: includes/Admin/OverviewPage.php:577
-#: includes/Core/Plugin.php:2278
+#: includes/Core/Plugin.php:2279
 #: includes/Services/HealthCheckService.php:270
 msgid "My Media"
 msgstr ""
@@ -2337,7 +2338,7 @@ msgid "Maximum file size per upload. Server limit: %s MB."
 msgstr ""
 
 #: includes/Admin/Settings/FieldRenderer.php:351
-#: includes/Core/Plugin.php:2997
+#: includes/Core/Plugin.php:2998
 #: templates/partials/chat-new.php:52
 #: templates/partials/dashboard-content.php:1222
 #: templates/partials/profile-edit-panel.php:90
@@ -2578,7 +2579,7 @@ msgstr ""
 #: includes/Admin/Settings/MessagingSettingsRegistrar.php:38
 #: includes/Admin/Settings/MessagingSettingsRegistrar.php:57
 #: includes/Admin/Settings/SettingsPage.php:329
-#: includes/Core/Plugin.php:3795
+#: includes/Core/Plugin.php:3796
 #: includes/Privacy/MemberDataMap.php:146
 #: templates/messages.php:26
 #: templates/partials/chat-list.php:14
@@ -3191,7 +3192,7 @@ msgid "Track views, downloads, reactions, and AI usage across your media library
 msgstr ""
 
 #: includes/Admin/StatsPage.php:232
-#: includes/Core/Plugin.php:2967
+#: includes/Core/Plugin.php:2968
 #: assets/js/messaging.js:129
 msgid "Today"
 msgstr ""
@@ -3285,7 +3286,7 @@ msgstr ""
 #: includes/Admin/TagManagementPage.php:295
 #: includes/Admin/TagManagementPage.php:346
 #: includes/Core/Plugin.php:1852
-#: includes/Core/Plugin.php:3003
+#: includes/Core/Plugin.php:3004
 #: includes/Core/TemplateHelpers.php:2637
 #: templates/explore.php:456
 #: templates/media-single.php:795
@@ -3864,20 +3865,24 @@ msgstr ""
 msgid "Unblock this member"
 msgstr ""
 
-#: includes/Core/Plugin.php:1965
+#: includes/Core/Plugin.php:1917
+msgid "That did not go through. Check your connection and try again."
+msgstr ""
+
+#: includes/Core/Plugin.php:1966
 #: includes/Integrations/BuddyPress/BaseBPTabIntegration.php:528
 msgid "Adding to album..."
 msgstr ""
 
 #. translators: %d: number of files added
 #. translators: %d: number of files.
-#: includes/Core/Plugin.php:1967
+#: includes/Core/Plugin.php:1968
 #: includes/Integrations/BuddyPress/BaseBPTabIntegration.php:530
 #, php-format
 msgid "%d file(s) added to album!"
 msgstr ""
 
-#: includes/Core/Plugin.php:1968
+#: includes/Core/Plugin.php:1969
 #: includes/Integrations/BuddyPress/BaseBPTabIntegration.php:531
 #: templates/partials/dashboard-content.php:258
 #: templates/partials/shared-ui-frame.php:113
@@ -3888,181 +3893,181 @@ msgstr ""
 
 #. translators: 1: files uploaded, 2: files that failed
 #. translators: 1: uploaded count, 2: failed count.
-#: includes/Core/Plugin.php:1970
+#: includes/Core/Plugin.php:1971
 #: includes/Integrations/BuddyPress/BaseBPTabIntegration.php:533
 #: templates/partials/shared-ui-frame.php:112
 #, php-format
 msgid "%1$d uploaded, %2$d failed."
 msgstr ""
 
-#: includes/Core/Plugin.php:2076
+#: includes/Core/Plugin.php:2077
 #: templates/partials/shared-ui-frame.php:393
 msgid "Saving…"
 msgstr ""
 
-#: includes/Core/Plugin.php:2077
+#: includes/Core/Plugin.php:2078
 #: templates/album.php:368
 #: templates/album.php:394
 msgid "Set as cover"
 msgstr ""
 
-#: includes/Core/Plugin.php:2078
+#: includes/Core/Plugin.php:2079
 msgid "Could not set cover"
 msgstr ""
 
-#: includes/Core/Plugin.php:2419
+#: includes/Core/Plugin.php:2420
 msgid "Only the owner"
 msgstr ""
 
-#: includes/Core/Plugin.php:2420
+#: includes/Core/Plugin.php:2421
 msgid "Only me"
 msgstr ""
 
-#: includes/Core/Plugin.php:2421
+#: includes/Core/Plugin.php:2422
 msgid "Everyone on this drive"
 msgstr ""
 
-#: includes/Core/Plugin.php:2422
+#: includes/Core/Plugin.php:2423
 msgid "All site members"
 msgstr ""
 
-#: includes/Core/Plugin.php:2423
+#: includes/Core/Plugin.php:2424
 msgid "Anyone"
 msgstr ""
 
-#: includes/Core/Plugin.php:2946
+#: includes/Core/Plugin.php:2947
 #: assets/js/messaging.js:76
 msgid "Request failed"
 msgstr ""
 
-#: includes/Core/Plugin.php:2947
+#: includes/Core/Plugin.php:2948
 msgid "File too large."
 msgstr ""
 
-#: includes/Core/Plugin.php:2948
+#: includes/Core/Plugin.php:2949
 #: assets/js/messaging.js:803
 msgid "Could not open conversation."
 msgstr ""
 
-#: includes/Core/Plugin.php:2949
+#: includes/Core/Plugin.php:2950
 #: assets/js/messaging.js:906
 msgid "Could not share media."
 msgstr ""
 
-#: includes/Core/Plugin.php:2950
+#: includes/Core/Plugin.php:2951
 #: assets/js/messaging.js:1629
 #: assets/js/messaging.js:1748
 msgid "Upload failed"
 msgstr ""
 
 #. translators: %s: file name
-#: includes/Core/Plugin.php:2952
+#: includes/Core/Plugin.php:2953
 #, php-format
 msgid "Uploading %s…"
 msgstr ""
 
-#: includes/Core/Plugin.php:2953
+#: includes/Core/Plugin.php:2954
 msgid "Only image, video, and audio files can be shared in messages."
 msgstr ""
 
-#: includes/Core/Plugin.php:2954
+#: includes/Core/Plugin.php:2955
 #: assets/js/messaging.js:1701
 msgid "Microphone access denied"
 msgstr ""
 
-#: includes/Core/Plugin.php:2955
+#: includes/Core/Plugin.php:2956
 #: assets/js/messaging.js:295
 msgid "You reacted. Tap to remove."
 msgstr ""
 
-#: includes/Core/Plugin.php:2956
+#: includes/Core/Plugin.php:2957
 #: assets/js/messaging.js:296
 msgid "Reacted"
 msgstr ""
 
-#: includes/Core/Plugin.php:2959
+#: includes/Core/Plugin.php:2960
 #: includes/Messaging/MessagingService.php:2459
 msgid "Voice message"
 msgstr ""
 
-#: includes/Core/Plugin.php:2960
+#: includes/Core/Plugin.php:2961
 #: includes/Messaging/MessagingService.php:2460
 msgid "Photo"
 msgstr ""
 
-#: includes/Core/Plugin.php:2963
+#: includes/Core/Plugin.php:2964
 #: includes/Messaging/MessagingService.php:2463
 #: templates/media-single.php:513
 #: templates/media-single.php:516
 msgid "File"
 msgstr ""
 
-#: includes/Core/Plugin.php:2964
+#: includes/Core/Plugin.php:2965
 #: includes/Messaging/MessagingService.php:2464
 msgid "Shared a media"
 msgstr ""
 
-#: includes/Core/Plugin.php:2965
+#: includes/Core/Plugin.php:2966
 #: includes/Messaging/MessagingService.php:2478
 msgid "Attachment"
 msgstr ""
 
-#: includes/Core/Plugin.php:2968
+#: includes/Core/Plugin.php:2969
 #: assets/js/messaging.js:131
 msgid "Yesterday"
 msgstr ""
 
-#: includes/Core/Plugin.php:2970
+#: includes/Core/Plugin.php:2971
 #: assets/js/messaging.js:520
 msgid "Mute notifications"
 msgstr ""
 
-#: includes/Core/Plugin.php:2971
+#: includes/Core/Plugin.php:2972
 #: assets/js/messaging.js:519
 msgid "Unmute notifications"
 msgstr ""
 
-#: includes/Core/Plugin.php:2972
+#: includes/Core/Plugin.php:2973
 #: assets/js/messaging.js:1669
 msgid "Voice messages need a secure (https) connection."
 msgstr ""
 
-#: includes/Core/Plugin.php:2976
+#: includes/Core/Plugin.php:2977
 msgid "Online"
 msgstr ""
 
 #. translators: %s: a relative time in the page language, such as "5 minutes ago".
-#: includes/Core/Plugin.php:2978
+#: includes/Core/Plugin.php:2979
 #, php-format
 msgid "Active %s"
 msgstr ""
 
 #. translators: %s: a date, formatted for the viewer's locale.
-#: includes/Core/Plugin.php:2980
+#: includes/Core/Plugin.php:2981
 #, php-format
 msgid "Active on %s"
 msgstr ""
 
-#: includes/Core/Plugin.php:2982
+#: includes/Core/Plugin.php:2983
 #: templates/partials/chat-new.php:17
 msgid "New Message"
 msgstr ""
 
-#: includes/Core/Plugin.php:2983
+#: includes/Core/Plugin.php:2984
 msgid "New Group"
 msgstr ""
 
-#: includes/Core/Plugin.php:2984
+#: includes/Core/Plugin.php:2985
 #: templates/partials/chat-new.php:32
 msgid "New group"
 msgstr ""
 
-#: includes/Core/Plugin.php:2985
+#: includes/Core/Plugin.php:2986
 #: templates/partials/chat-new.php:40
 msgid "Group name (optional)"
 msgstr ""
 
-#: includes/Core/Plugin.php:2986
+#: includes/Core/Plugin.php:2987
 #: includes/Integrations/BuddyPress/BaseBPTabIntegration.php:558
 #: templates/partials/chat-new.php:67
 #: templates/partials/dashboard-content.php:1534
@@ -4071,19 +4076,19 @@ msgstr ""
 msgid "Create"
 msgstr ""
 
-#: includes/Core/Plugin.php:2988
+#: includes/Core/Plugin.php:2989
 #: templates/partials/chat-conversation.php:31
 #: templates/partials/chat-conversation.php:32
 #: templates/partials/chat-conversation.php:58
 msgid "Group info"
 msgstr ""
 
-#: includes/Core/Plugin.php:2989
+#: includes/Core/Plugin.php:2990
 #: templates/partials/chat-conversation.php:73
 msgid "Rename"
 msgstr ""
 
-#: includes/Core/Plugin.php:2990
+#: includes/Core/Plugin.php:2991
 #: templates/album.php:222
 #: templates/media-single.php:693
 #: templates/media-single.php:737
@@ -4100,75 +4105,75 @@ msgstr ""
 msgid "Save"
 msgstr ""
 
-#: includes/Core/Plugin.php:2992
+#: includes/Core/Plugin.php:2993
 #: templates/partials/chat-conversation.php:120
 msgid "Admin"
 msgstr ""
 
-#: includes/Core/Plugin.php:2993
+#: includes/Core/Plugin.php:2994
 #: templates/partials/chat-conversation.php:94
 msgid "Add people"
 msgstr ""
 
-#: includes/Core/Plugin.php:2994
+#: includes/Core/Plugin.php:2995
 #: templates/partials/chat-conversation.php:103
 msgid "Search users…"
 msgstr ""
 
-#: includes/Core/Plugin.php:2995
+#: includes/Core/Plugin.php:2996
 #: templates/partials/chat-conversation.php:126
 #: templates/partials/chat-conversation.php:127
 msgid "Remove member"
 msgstr ""
 
-#: includes/Core/Plugin.php:2996
+#: includes/Core/Plugin.php:2997
 msgid "Remove this member from the group?"
 msgstr ""
 
-#: includes/Core/Plugin.php:2998
+#: includes/Core/Plugin.php:2999
 #: templates/partials/chat-conversation.php:141
 msgid "Leave group"
 msgstr ""
 
-#: includes/Core/Plugin.php:2999
+#: includes/Core/Plugin.php:3000
 msgid "Leave this group? You will no longer receive its messages."
 msgstr ""
 
-#: includes/Core/Plugin.php:3000
+#: includes/Core/Plugin.php:3001
 msgid "Leave"
 msgstr ""
 
-#: includes/Core/Plugin.php:3001
+#: includes/Core/Plugin.php:3002
 msgid "Delete this message for everyone? This cannot be undone."
 msgstr ""
 
-#: includes/Core/Plugin.php:3002
+#: includes/Core/Plugin.php:3003
 msgid "Unsend this message for everyone? Any attached file is deleted too."
 msgstr ""
 
-#: includes/Core/Plugin.php:3004
+#: includes/Core/Plugin.php:3005
 msgid "Unsend"
 msgstr ""
 
 #. translators: %d: number of active group members.
-#: includes/Core/Plugin.php:3006
+#: includes/Core/Plugin.php:3007
 #, php-format
 msgid "%d members"
 msgstr ""
 
-#: includes/Core/Plugin.php:3007
+#: includes/Core/Plugin.php:3008
 msgid "A group can have at most 50 members."
 msgstr ""
 
-#: includes/Core/Plugin.php:3008
+#: includes/Core/Plugin.php:3009
 msgid "Could not create the group."
 msgstr ""
 
-#: includes/Core/Plugin.php:3668
+#: includes/Core/Plugin.php:3669
 msgid "Messages is turned off"
 msgstr ""
 
-#: includes/Core/Plugin.php:3670
+#: includes/Core/Plugin.php:3671
 msgid "Turn it on in Settings > Messages"
 msgstr ""
 
@@ -6869,7 +6874,9 @@ msgstr ""
 
 #: templates/admin/document-single.php:157
 #: templates/admin/document-single.php:161
+#: templates/admin/document-single.php:165
 #: templates/admin/documents.php:304
+#: templates/admin/documents.php:307
 #: templates/admin/documents.php:308
 #: templates/documents.php:246
 #: templates/media-single.php:108

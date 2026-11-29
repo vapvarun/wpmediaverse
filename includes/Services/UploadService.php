@@ -148,33 +148,31 @@ class UploadService {
 		// Chat scope is set by the messaging flow through a server-side flag, never by the client's privacy field.
 		$is_dm = ! empty( $args['_dm_context'] );
 
-		if ( ! $is_dm ) {
-			/**
-			 * Filters whether a member may upload media right now.
-			 *
-			 * A seam for a host plugin that has stopped a member (a suspension): it can only deny. Return false
-			 * for the stock refusal, or a WP_Error to give the member the host's own sentence. Fires before the
-			 * file is read, for every upload through this door (the media route, the dashboard, the composer).
-			 * Chat attachments have their own seams (mvs_can_send_message, mvs_message_content_check).
-			 *
-			 * @since 2.7.1
-			 *
-			 * @param bool|\WP_Error $allowed Default true.
-			 * @param int            $user_id Uploading member.
-			 * @param array          $file    The $_FILES entry.
-			 * @param array          $args    Upload args (title, privacy, description).
-			 */
-			$allowed = apply_filters( 'mvs_can_upload', true, $user_id, $file, $args );
-			if ( is_wp_error( $allowed ) ) {
-				return $allowed;
-			}
-			if ( ! $allowed ) {
-				return new \WP_Error(
-					'mvs_upload_forbidden',
-					__( 'You cannot upload right now.', 'wpmediaverse' ),
-					array( 'status' => 403 )
-				);
-			}
+		/**
+		 * Filters whether a member may upload media right now.
+		 *
+		 * A seam for a host plugin that has stopped a member (a suspension): it can only deny. Return false
+		 * for the stock refusal, or a WP_Error to give the member the host's own sentence. Fires before the
+		 * file is read, for every upload through this door: the media route, the dashboard, the composer and
+		 * chat attachments ($args['_dm_context'] is true for those), so a stopped member leaves no orphan file.
+		 *
+		 * @since 2.7.1
+		 *
+		 * @param bool|\WP_Error $allowed Default true.
+		 * @param int            $user_id Uploading member.
+		 * @param array          $file    The $_FILES entry.
+		 * @param array          $args    Upload args (title, privacy, description).
+		 */
+		$allowed = apply_filters( 'mvs_can_upload', true, $user_id, $file, $args );
+		if ( is_wp_error( $allowed ) ) {
+			return $allowed;
+		}
+		if ( ! $allowed ) {
+			return new \WP_Error(
+				'mvs_upload_forbidden',
+				__( 'You cannot upload right now.', 'wpmediaverse' ),
+				array( 'status' => 403 )
+			);
 		}
 
 		$mime = $this->admit( $file, $user_id, $is_dm );
@@ -1029,18 +1027,25 @@ class UploadService {
 			 * @param int $side Default 20000.
 			 */
 			$max_side = (int) apply_filters( 'mvs_max_image_side', 20000 );
-			if ( ( $max_pixels > 0 && (int) $size[0] * (int) $size[1] > $max_pixels ) || ( $max_side > 0 && max( (int) $size[0], (int) $size[1] ) > $max_side ) ) {
-				return new WP_Error(
-					'mvs_image_too_large',
-					sprintf(
+			$too_long = $max_side > 0 && max( (int) $size[0], (int) $size[1] ) > $max_side;
+			$too_big  = $max_pixels > 0 && (int) $size[0] * (int) $size[1] > $max_pixels;
+			if ( $too_long || $too_big ) {
+				$message = $too_big
+					? sprintf(
 						/* translators: 1: width, 2: height, 3: megapixels allowed */
 						__( 'This image is %1$d x %2$d pixels, which is too large to process. Resize it to under %3$d megapixels and try again.', 'wpmediaverse' ),
 						(int) $size[0],
 						(int) $size[1],
 						(int) floor( $max_pixels / 1000000 )
-					),
-					array( 'status' => 400 )
-				);
+					)
+					: sprintf(
+						/* translators: 1: width, 2: height, 3: longest side allowed in pixels */
+						__( 'This image is %1$d x %2$d pixels, and its longest side is too long to process. Resize it to under %3$s pixels on a side and try again.', 'wpmediaverse' ),
+						(int) $size[0],
+						(int) $size[1],
+						number_format_i18n( $max_side )
+					);
+				return new WP_Error( 'mvs_image_too_large', $message, array( 'status' => 400 ) );
 			}
 		}
 

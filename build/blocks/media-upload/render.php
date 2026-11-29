@@ -108,6 +108,7 @@ wp_interactivity_state(
 			'networkError'       => __( 'Network error uploading %s.', 'wpmediaverse' ),
 			/* translators: %d: number of files uploaded. */
 			'uploadSuccess'      => __( '%d file(s) uploaded successfully!', 'wpmediaverse' ),
+			/* translators: %d: number of files uploaded and waiting for a moderator */
 			'uploadHeld'         => __( '%d file(s) uploaded. They will appear after a moderator approves them.', 'wpmediaverse' ),
 			/* translators: %1$d: number uploaded, %2$d: total number of files. */
 			'uploadPartial'      => __( '%1$d of %2$d file(s) uploaded.', 'wpmediaverse' ),
