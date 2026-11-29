@@ -561,6 +561,9 @@ const { state, actions } = store( 'mvs/shared-ui', {
 		lightboxComments: [],
 		lightboxTotalComments: 0,
 		lightboxReactions: {},
+		// True while a reaction request is in flight: a second click then would toggle the server again and leave the
+		// screen out of step with what is stored.
+		lightboxReactionBusy: false,
 		lightboxUserReaction: '',
 		lightboxIsFavorited: false,
 		lightboxStats: {},
@@ -2019,6 +2022,8 @@ const { state, actions } = store( 'mvs/shared-ui', {
 				}
 				return;
 			}
+			if ( state.lightboxReactionBusy ) return;
+			state.lightboxReactionBusy = true;
 			const isActive = state.lightboxUserReaction === type;
 			try {
 				const res = await window.mvsRest.restFetch( ctx.restUrl + 'media/' + state.lightboxMediaId + '/reactions', {
@@ -2046,6 +2051,8 @@ const { state, actions } = store( 'mvs/shared-ui', {
 				}
 			} catch {
 				actions.showToast( ( state.i18n?.reactionFailed || 'Could not save your reaction. Try again.' ), 'error' );
+			} finally {
+				state.lightboxReactionBusy = false;
 			}
 		},
 		async lightboxToggleFavorite() {
