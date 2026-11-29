@@ -160,14 +160,14 @@ A host plugin can stop a suspended member on every message path, phone-recorded 
 * Fix      - Keyboard focus rings show on the lightbox Close and Fullscreen buttons, dashboard thumbnails, the edit dialog checkboxes and chat rows.
 * Fix      - On the BuddyPress profile the Upload Media and Create Album buttons have about 24px of space above them on every theme and profile layout, so they no longer touch the sub-tabs.
 * Fix      - Making a photo private, or rejecting, flagging or trashing it, now really removes its CDN copy: the clean-up job kept losing the list of files to delete when the site ran it through Action Scheduler.
-* Fix      - A CDN delete that fails while moving files between storages is tried three times and then logged, instead of being reported as done.
+* Fix      - A CDN delete that fails while moving or taking down a photo is tried three times, then again later (after 5 minutes, 10 minutes, 1 hour, 6 hours and a day) and logged if it still fails, instead of being reported as done.
 * Fix      - A held upload that is rejected gets a new file name like any other taken-down photo.
 * Fix      - Tapping React or Save twice quickly no longer logs a database error.
-* Fix      - Uploading a photo larger than 64 megapixels (or 20000 pixels on a side) is refused up front with a clear message instead of exhausting the server; a file with a PHP tag inside an image is refused.
-* Fix      - A real JPEG named avatar.php is refused with the type message instead of a server error.
+* Fix      - A photo larger than 64 megapixels (or 20000 pixels on a side) is refused up front with a clear message instead of exhausting the server, and an image that carries a PHP tag in its metadata or after the image is refused on the upload, replace and avatar routes; real photos are never refused for what their compressed pixels happen to contain.
+* Fix      - A real JPEG named avatar.php is accepted and stored under a safe .jpg name instead of failing with a server error; a file that is not an image is still refused.
 * Fix      - A held upload says it is waiting for a moderator and offers no View link that would lead to a 404.
 * Fix      - An album cover is never a private or friends-only item; the next public item stands in.
-* Fix      - A host plugin's own refusal sentence, for example for a suspended member, reaches the member in chat instead of "This message could not be delivered."
+* Fix      - When a host plugin refuses a chat message with its own sentence, that sentence reaches the sender instead of "This message could not be delivered." (it needs the host's own route to let the request through).
 * Fix      - Global grids no longer run the gallery-hiding query on a site that has no galleries.
 * Dev      - One display timezone and one date formatter for every time shown: Dates::display_timezone(), Dates::date_label() and Dates::datetime_local_input(), with the mvs_display_timezone filter.
 * Dev      - New `PrivacyService::is_open_to_all()`, `StorageService::is_cloud_eligible()`, `StorageService::is_local_url()` and `UploadService::reconcile_cloud()`; a storage driver can offer an optional `purge( $path )` that is called after every cloud delete.
@@ -176,7 +176,7 @@ A host plugin can stop a suspended member on every message path, phone-recorded 
 * Dev      - New `MessagingService::may_create_group()`, `UploadService::allows_quicktime()` and `UploadService::client_mimes()`.
 * Dev      - Templates updated (2.7.1): cpt-archive.php, partials/dashboard-content.php, partials/explore-tag-cloud.php, partials/shared-ui-frame.php.
 * Dev      - New `AlbumService::prime_list()`, `MediaRepository::album_items_for_albums()` and `CommentService::get_previews_for_media()` load a page of album cards or comment previews in one batch.
-* Dev      - New filter `mvs_can_upload( $allowed, $user_id, $file, $args )` lets a host plugin refuse an upload, chat attachments included; return false or a WP_Error. It does nothing until a host uses it.
+* Dev      - New filter `mvs_can_upload( $allowed, $user_id, $file, $args )` lets a host plugin refuse an upload, a replacement, an avatar or a chat attachment; return false or a WP_Error. It does nothing until a host uses it.
 * Dev      - New filters `mvs_max_image_pixels` (default 64000000) and `mvs_max_image_side` (default 20000).
 * Compat   - Aligned with WPMediaVerse Pro 2.7.1. Install both updates together.
 

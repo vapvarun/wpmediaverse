@@ -148,31 +148,9 @@ class UploadService {
 		// Chat scope is set by the messaging flow through a server-side flag, never by the client's privacy field.
 		$is_dm = ! empty( $args['_dm_context'] );
 
-		/**
-		 * Filters whether a member may upload media right now.
-		 *
-		 * A seam for a host plugin that has stopped a member (a suspension): it can only deny. Return false
-		 * for the stock refusal, or a WP_Error to give the member the host's own sentence. Fires before the
-		 * file is read, for every upload through this door: the media route, the dashboard, the composer and
-		 * chat attachments ($args['_dm_context'] is true for those), so a stopped member leaves no orphan file.
-		 *
-		 * @since 2.7.1
-		 *
-		 * @param bool|\WP_Error $allowed Default true.
-		 * @param int            $user_id Uploading member.
-		 * @param array          $file    The $_FILES entry.
-		 * @param array          $args    Upload args (title, privacy, description).
-		 */
-		$allowed = apply_filters( 'mvs_can_upload', true, $user_id, $file, $args );
-		if ( is_wp_error( $allowed ) ) {
-			return $allowed;
-		}
-		if ( ! $allowed ) {
-			return new \WP_Error(
-				'mvs_upload_forbidden',
-				__( 'You cannot upload right now.', 'wpmediaverse' ),
-				array( 'status' => 403 )
-			);
+		$mvs_refusal = $this->host_refusal( $file, $user_id, $args );
+		if ( $mvs_refusal ) {
+			return $mvs_refusal;
 		}
 
 		$mime = $this->admit( $file, $user_id, $is_dm );
@@ -986,7 +964,7 @@ class UploadService {
 		}
 
 		if ( 0 === strpos( $mime, 'image/' ) ) {
-			$mvs_refusal = $this->reject_hostile_image( $file['tmp_name'] );
+			$mvs_refusal = $this->reject_hostile_image( $file['tmp_name'], $mime );
 			if ( $mvs_refusal ) {
 				return $mvs_refusal;
 			}
@@ -996,20 +974,70 @@ class UploadService {
 	}
 
 	/**
+	 * Ask the host plugin whether this member may put a file on the site right now.
+	 *
+	 * One door for every way a member sends bytes: a new upload, a replacement, an avatar. Fires before the file is
+	 * read. A WP_Error from the host keeps its own code and sentence.
+	 *
+	 * @since 2.7.1
+	 *
+	 * @param array<string, mixed> $file    The $_FILES entry.
+	 * @param int                  $user_id Member sending the file.
+	 * @param array<string, mixed> $args    Context: upload args (title, privacy, description), `_dm_context` for chat, `_replace` or
+	 *                       `_avatar` for those routes.
+	 * @return WP_Error|null Null when allowed.
+	 */
+	public function host_refusal( array $file, int $user_id, array $args = array() ): ?WP_Error {
+		/**
+		 * Filters whether a member may upload media right now.
+		 *
+		 * A seam for a host plugin that has stopped a member (a suspension): it can only deny. Return false
+		 * for the stock refusal, or a WP_Error to give the member the host's own sentence. Fires before the
+		 * file is read, for every file a member sends: the media route, the dashboard, the composer, chat
+		 * attachments ($args['_dm_context'] is true for those), a replacement ($args['_replace']) and an avatar
+		 * ($args['_avatar']), so a stopped member leaves no orphan file and cannot swap one in.
+		 *
+		 * @since 2.7.1
+		 *
+		 * @param bool|\WP_Error $allowed Default true.
+		 * @param int            $user_id Member sending the file.
+		 * @param array          $file    The $_FILES entry.
+		 * @param array          $args    Context.
+		 */
+		$allowed = apply_filters( 'mvs_can_upload', true, $user_id, $file, $args );
+		if ( is_wp_error( $allowed ) ) {
+			return $allowed;
+		}
+		if ( ! $allowed ) {
+			return new WP_Error(
+				'mvs_upload_forbidden',
+				__( 'You cannot upload right now.', 'wpmediaverse' ),
+				array( 'status' => 403 )
+			);
+		}
+		return null;
+	}
+
+	/**
 	 * Refuse an image that is too large to decode safely, or that carries a PHP tag.
 	 *
 	 * Size is read from the header, before anything decodes the pixels: a 65000 x 65000 file is a few KB on disk and
 	 * needs gigabytes to open. The defaults (64 megapixels, 20000 px a side) pass every phone and camera photo; a
 	 * site with the memory for more raises them with mvs_max_image_pixels / mvs_max_image_side.
-	 * A PHP opening tag anywhere in an image is never legitimate, so it is refused rather than stored.
+	 * A PHP opening tag in an image is never legitimate, so it is refused rather than stored; ImageGuard says where
+	 * each kind of tag is looked for (a short tag inside compressed pixels is chance, not a payload).
 	 *
 	 * @since 2.7.1
 	 *
 	 * @param string $path Temp file.
+	 * @param string $mime Sniffed MIME type of the file.
 	 * @return WP_Error|null
 	 */
-	private function reject_hostile_image( string $path ): ?WP_Error {
-		$size = function_exists( 'wp_getimagesize' ) ? wp_getimagesize( $path ) : @getimagesize( $path ); // phpcs:ignore WordPress.PHP.NoSilencedErrors
+	public function reject_hostile_image( string $path, string $mime = 'image/jpeg' ): ?WP_Error {
+		// A slightly malformed JPEG makes the header reader complain (Corrupt JPEG data); that is not worth a log line.
+		set_error_handler( static fn(): bool => true ); // phpcs:ignore WordPress.PHP.DevelopmentFunctions.prevent_path_disclosure_error_reporting
+		$size = function_exists( 'wp_getimagesize' ) ? wp_getimagesize( $path ) : getimagesize( $path );
+		restore_error_handler();
 		if ( is_array( $size ) && ! empty( $size[0] ) && ! empty( $size[1] ) ) {
 			/**
 			 * Filters the largest image, in pixels, an upload may have.
@@ -1049,24 +1077,13 @@ class UploadService {
 			}
 		}
 
-		$handle = fopen( $path, 'rb' ); // phpcs:ignore WordPress.WP.AlternativeFunctions
-		if ( ! $handle ) {
-			return null;
+		if ( \WPMediaVerse\Core\ImageGuard::carries_php_tag( $path, $mime ) ) {
+			return new WP_Error(
+				'mvs_invalid_image',
+				__( 'This image contains data that is not allowed. Save it again from a photo editor and try again.', 'wpmediaverse' ),
+				array( 'status' => 400 )
+			);
 		}
-		$carry = '';
-		while ( ! feof( $handle ) ) {
-			$chunk = (string) fread( $handle, 1048576 ); // phpcs:ignore WordPress.WP.AlternativeFunctions
-			if ( false !== stripos( $carry . $chunk, '<?php' ) || false !== strpos( $carry . $chunk, '<?=' ) ) {
-				fclose( $handle ); // phpcs:ignore WordPress.WP.AlternativeFunctions
-				return new WP_Error(
-					'mvs_invalid_image',
-					__( 'This image contains data that is not allowed. Save it again from a photo editor and try again.', 'wpmediaverse' ),
-					array( 'status' => 400 )
-				);
-			}
-			$carry = substr( $chunk, -4 );
-		}
-		fclose( $handle ); // phpcs:ignore WordPress.WP.AlternativeFunctions
 
 		return null;
 	}
@@ -2684,7 +2701,7 @@ class UploadService {
 	 * @param mixed $paths   Older job: original paths.
 	 * @param mixed $rotate  Older job: whether to rotate the local names.
 	 * @param mixed $attempt Older job: attempt number.
-	 * @return array{media_id:int,paths:string[],rotate:bool,attempt:int}
+	 * @return array{media_id:int,paths:string[],rotate:bool,attempt:int,exact:bool}
 	 */
 	public static function repatriation_job_args( $first, $paths = null, $rotate = null, $attempt = null ): array {
 		$job = is_array( $first )
@@ -2701,6 +2718,7 @@ class UploadService {
 			'paths'    => array_values( array_map( 'strval', (array) ( $job['paths'] ?? array() ) ) ),
 			'rotate'   => ! empty( $job['rotate'] ),
 			'attempt'  => max( 1, (int) ( $job['attempt'] ?? 1 ) ),
+			'exact'    => ! empty( $job['exact'] ),
 		);
 	}
 
@@ -2738,10 +2756,22 @@ class UploadService {
 	 * @param int      $attempt        1-based attempt, for the retry on failure.
 	 * @return void
 	 */
-	public static function run_cloud_repatriation( int $media_id, array $original_paths = array(), bool $rotate = false, int $attempt = 1 ): void {
+	public static function run_cloud_repatriation( int $media_id, array $original_paths = array(), bool $rotate = false, int $attempt = 1, bool $exact = false ): void {
 		$source = (string) get_option( 'mvs_storage_driver', 'local' );
 
 		if ( '' === $source || 'local' === $source ) {
+			return;
+		}
+
+		$paths = array_values( array_map( 'strval', $original_paths ) );
+
+		// A retry that only has deletes left: delete exactly these objects, nothing else.
+		if ( $exact ) {
+			$failed = array();
+			CloudOps::delete_stale_objects( $source, $paths, $failed );
+			if ( $failed ) {
+				self::retry_repatriation( $media_id, $failed, false, $attempt, true );
+			}
 			return;
 		}
 
@@ -2749,30 +2779,21 @@ class UploadService {
 
 		if ( ! empty( $result['ok'] ) ) {
 			$current = \WPMediaVerse\Core\Plugin::container()->get( 'media_repository' )->get_stored_file_paths( $media_id );
-			CloudOps::delete_stale_objects( $source, array_diff( array_map( 'strval', $original_paths ), array_map( 'strval', $current ) ) );
+			$failed  = array();
+			CloudOps::delete_stale_objects( $source, array_diff( $paths, array_map( 'strval', $current ) ), $failed );
 			if ( $rotate ) {
 				MediaFileRotator::rotate( $media_id );
+			}
+			// A delete the old storage refused is not done: the object keeps serving the old link. Keep trying, later.
+			$failed = array_values( array_unique( array_merge( $failed, array_map( 'strval', (array) ( $result['leftover'] ?? array() ) ) ) ) );
+			if ( $failed ) {
+				self::retry_repatriation( $media_id, $failed, false, $attempt, true );
 			}
 			return;
 		}
 
 		// Try again a few times before giving up: a cloud that is briefly down must not leave the copy public.
-		if ( $attempt < 3 ) {
-			\WPMediaVerse\Core\Jobs::at(
-				time() + ( 300 * $attempt ),
-				'mvs_cloud_repatriate_media',
-				// One array, wrapped: Action Scheduler and WP-Cron both hand a payload to the hook as separate
-				// arguments, so a bare associative array would reach the handler as its first value only.
-				array(
-					array(
-						'media_id' => $media_id,
-						'paths'    => array_values( array_map( 'strval', $original_paths ) ),
-						'rotate'   => $rotate,
-						'attempt'  => $attempt + 1,
-					),
-				)
-			);
-		}
+		self::retry_repatriation( $media_id, $paths, $rotate, $attempt, false );
 
 		LoggerService::warning(
 			'storage',
@@ -2782,6 +2803,55 @@ class UploadService {
 				'source'   => $source,
 				'status'   => $result['status'] ?? 'unknown',
 				'error'    => $result['error'] ?? '',
+			)
+		);
+	}
+
+	/**
+	 * Delays before each later try of a repatriation: 5 and 10 minutes, then 1 hour, 6 hours and a day.
+	 * Six tries in all; after the last one the failure stays in the log for the owner.
+	 *
+	 * @var int[]
+	 */
+	private const REPATRIATION_DELAYS = array( 300, 600, 3600, 21600, 86400 );
+
+	/**
+	 * Schedule the next try of a repatriation, unless the tries are used up.
+	 *
+	 * @param int      $media_id Media id.
+	 * @param string[] $paths    Original paths (or, for an exact retry, the objects still to delete).
+	 * @param bool     $rotate   Rotate the local names when the job succeeds.
+	 * @param int      $attempt  The try that just ran.
+	 * @param bool     $exact    Delete exactly $paths and do nothing else.
+	 * @return void
+	 */
+	private static function retry_repatriation( int $media_id, array $paths, bool $rotate, int $attempt, bool $exact ): void {
+		$delay = self::REPATRIATION_DELAYS[ $attempt - 1 ] ?? 0;
+		if ( $delay <= 0 ) {
+			LoggerService::warning(
+				'storage',
+				'A cloud copy of a now-private media could not be removed after every retry; it may still be reachable at its old CDN URL.',
+				array(
+					'media_id' => $media_id,
+					'paths'    => $paths,
+				)
+			);
+			return;
+		}
+
+		\WPMediaVerse\Core\Jobs::at(
+			time() + $delay,
+			'mvs_cloud_repatriate_media',
+			// One array, wrapped: Action Scheduler and WP-Cron both hand a payload to the hook as separate
+			// arguments, so a bare associative array would reach the handler as its first value only.
+			array(
+				array(
+					'media_id' => $media_id,
+					'paths'    => $paths,
+					'rotate'   => $rotate,
+					'attempt'  => $attempt + 1,
+					'exact'    => $exact,
+				),
 			)
 		);
 	}

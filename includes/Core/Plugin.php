@@ -545,7 +545,7 @@ add_action(
 			'mvs_cloud_repatriate_media',
 			static function ( $args, $paths = null, $rotate = null, $attempt = null ) {
 				$job = \WPMediaVerse\Services\UploadService::repatriation_job_args( $args, $paths, $rotate, $attempt );
-				\WPMediaVerse\Services\UploadService::run_cloud_repatriation( $job['media_id'], $job['paths'], $job['rotate'], $job['attempt'] );
+				\WPMediaVerse\Services\UploadService::run_cloud_repatriation( $job['media_id'], $job['paths'], $job['rotate'], $job['attempt'], $job['exact'] );
 			},
 			10,
 			4

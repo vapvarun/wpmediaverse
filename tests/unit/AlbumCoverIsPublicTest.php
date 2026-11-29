@@ -70,4 +70,23 @@ class AlbumCoverIsPublicTest extends WP_UnitTestCase {
 		$this->assertSame( 'private', (string) Plugin::container()->get( 'media_repository' )->get_raw( $secret, 'privacy' ), 'The photo stays private.' );
 		$this->assertNotContains( $secret, array_map( 'intval', array_column( $albums->get_items( $album ), 'media_id' ) ), 'It was not added to the album on the way.' );
 	}
+
+	public function test_the_rest_cover_id_of_a_private_pin_is_not_shown_to_guests(): void {
+		$user   = self::factory()->user->create( array( 'role' => 'author' ) );
+		$albums = Plugin::container()->get( 'albums' );
+		$album  = $albums->create( $user, array( 'title' => 'Open', 'privacy' => 'public' ) );
+		$open   = $this->photo( $user, 'public', 'open2' );
+		$secret = $this->photo( $user, 'private', 'secret2' );
+		$albums->add_items( $album, array( $open, $secret ) );
+		Plugin::container()->get( 'media_repository' )->set( $secret, 'privacy', 'private' );
+		update_post_meta( $album, \WPMediaVerse\Services\AlbumService::COVER_META_KEY, $secret );
+
+		wp_set_current_user( 0 );
+		$guest = rest_do_request( new \WP_REST_Request( 'GET', '/mvs/v1/albums/' . $album ) )->get_data();
+		$this->assertSame( 0, (int) $guest['cover_media_id'], 'A guest does not learn the id of a private photo.' );
+
+		wp_set_current_user( $user );
+		$owner = rest_do_request( new \WP_REST_Request( 'GET', '/mvs/v1/albums/' . $album ) )->get_data();
+		$this->assertSame( $secret, (int) $owner['cover_media_id'], 'The owner keeps their pin.' );
+	}
 }

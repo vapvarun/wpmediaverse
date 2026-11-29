@@ -27,14 +27,14 @@ MediaVerse 2.7.1 lets a host plugin stop a suspended member on every message pat
 - Public media is served from your CDN or as a plain file link, and everything else (members, friends, private, held, rejected) through signed links. Making a photo private or taking it down now deletes the copy the CDN really holds.
 - How private media is protected: MediaVerse never hands out a plain file link for a photo that is not public, published and approved; members, friends, private, held and taken-down items are given signed links that expire. The stored file name itself is long and random, and the file is renamed when it is taken down or made private, but a web server will still answer a request for the exact stored name, so a link someone already saved keeps working until that rename happens. If you need signed-only delivery for every file, add `add_filter( 'mvs_direct_media_delivery', '__return_false' );`, which keeps every local file on the signed route.
 - A member's Media tab shows and counts the same items for each viewer. Owners and moderators also see held uploads.
-- Photos larger than 64 megapixels (or 20000 px on a side) are refused with a clear message instead of exhausting the server. Raise the limits with `mvs_max_image_pixels` and `mvs_max_image_side`.
+- Photos larger than 64 megapixels (or 20000 px on a side) are refused with a clear message instead of exhausting the server, and an image that carries a PHP tag in its metadata or after the image is refused on the upload, replace and avatar routes. Real photos are never refused for what their compressed pixels contain. Raise the limits with `mvs_max_image_pixels` and `mvs_max_image_side`.
 - A cloud sync no longer records a CDN link for a photo size the CDN does not hold.
 
 ## Developers
 
 - New filter `mvs_can_create_conversation` lets a host plugin refuse group creation. See [Hooks and filters](../developer-guide/hooks-filters.md).
 - `mvs_message_content_check` now also runs for attachment-only messages, with an empty text.
-- New filter `mvs_can_upload( $allowed, $user_id, $file, $args )` lets a host plugin refuse an upload; return false or a WP_Error with your own sentence.
+- New filter `mvs_can_upload( $allowed, $user_id, $file, $args )` lets a host plugin refuse an upload, a replacement, an avatar or a chat attachment; return false or a WP_Error with your own sentence.
 - A host plugin such as BuddyNext can use these seams to stop a suspended member. They do nothing until a host registers a callback.
 
 ## Pro

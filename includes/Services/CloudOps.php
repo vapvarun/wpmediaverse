@@ -337,20 +337,41 @@ class CloudOps {
 	 *
 	 * @since 2.7.1
 	 *
-	 * @param string   $slug  Driver slug the objects live on.
-	 * @param string[] $paths Relative paths to delete.
+	 * @param string   $slug   Driver slug the objects live on.
+	 * @param string[] $paths  Relative paths to delete.
+	 * @param string[] $failed Filled with the paths that could not be deleted after the retries.
 	 * @return int Number deleted.
 	 */
-	public static function delete_stale_objects( string $slug, array $paths ): int {
+	public static function delete_stale_objects( string $slug, array $paths, array &$failed = array() ): int {
 		$driver = self::resolve_driver( $slug );
 		if ( ! $driver ) {
+			$failed = array_values( array_filter( array_map( 'strval', $paths ) ) );
 			return 0;
 		}
 		$deleted = 0;
+		$failed  = array();
 		foreach ( $paths as $path ) {
-			if ( '' !== (string) $path && '/' !== ( (string) $path )[0] && self::remove_object( $driver, (string) $path ) ) {
-				++$deleted;
+			$path = (string) $path;
+			if ( '' === $path || '/' === $path[0] ) {
+				continue;
 			}
+			$gone = false;
+			for ( $try = 0; $try < self::DELETE_TRIES && ! $gone; $try++ ) {
+				$gone = self::remove_object( $driver, $path );
+			}
+			if ( $gone ) {
+				++$deleted;
+			} else {
+				$failed[] = $path;
+			}
+		}
+
+		if ( $failed ) {
+			LoggerService::warning(
+				'storage',
+				sprintf( '%d cloud file(s) could not be deleted after %d tries; a later retry is scheduled.', count( $failed ), self::DELETE_TRIES ),
+				array( 'paths' => $failed )
+			);
 		}
 		return $deleted;
 	}

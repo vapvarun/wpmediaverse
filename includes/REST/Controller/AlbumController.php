@@ -761,7 +761,7 @@ class AlbumController extends WP_REST_Controller {
 			'album_type'     => $album_type ? $album_type : 'default',
 			'media_count'    => $this->albums->viewable_item_count( $album_id ),
 			'cover_url'      => $this->albums->get_cover_url( $album_id ),
-			'cover_media_id' => $this->albums->get_cover_media_id( $album_id ),
+			'cover_media_id' => $this->visible_cover_media_id( $album_id, $can_edit ),
 			'is_owner'       => $is_owner,
 			'can_edit'       => $can_edit,
 			'can_delete'     => $is_owner || ( $viewer > 0 && current_user_can( 'moderate_mvs_media' ) ),
@@ -843,5 +843,23 @@ class AlbumController extends WP_REST_Controller {
 				'enum'    => array( 'asc', 'desc' ),
 			),
 		);
+	}
+
+	/**
+	 * The pinned cover's media id, for the people who may see it.
+	 *
+	 * The editors of the album get their pin back (the edit dialog highlights it). Everyone else gets it only when
+	 * that photo is public: the id of a private photo pinned in a public album is not theirs to learn.
+	 *
+	 * @param int  $album_id Album id.
+	 * @param bool $can_edit Whether the viewer may edit the album.
+	 * @return int Media id, or 0.
+	 */
+	private function visible_cover_media_id( int $album_id, bool $can_edit ): int {
+		$pinned = $this->albums->get_cover_media_id( $album_id );
+		if ( $pinned > 0 && ! $can_edit && ! \WPMediaVerse\Core\Plugin::container()->get( 'privacy' )->is_open_to_all( $pinned ) ) {
+			return 0;
+		}
+		return $pinned;
 	}
 }

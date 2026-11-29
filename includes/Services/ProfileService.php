@@ -408,6 +408,13 @@ class ProfileService {
 			);
 		}
 
+		// The same two doors as every other file a member sends: the host's say, and an image that is safe to open.
+		$mvs_uploads  = \WPMediaVerse\Core\Plugin::container()->get( 'upload' );
+		$mvs_refusal  = $mvs_uploads->host_refusal( $file, $user_id, array( '_avatar' => true ) ) ?? $mvs_uploads->reject_hostile_image( (string) ( $file['tmp_name'] ?? '' ), $mime );
+		if ( $mvs_refusal ) {
+			return $mvs_refusal;
+		}
+
 		// Max file size: 2MB default.
 		$max_size = apply_filters( 'mvs_avatar_max_size', 2 * MB_IN_BYTES, $user_id );
 		if ( $file['size'] > $max_size ) {

@@ -127,6 +127,9 @@ class PosterService {
 		if ( ! in_array( $mime, array( 'image/jpeg', 'image/png', 'image/webp' ), true ) ) {
 			return null;
 		}
+		if ( null !== \WPMediaVerse\Core\Plugin::container()->get( 'upload' )->reject_hostile_image( $tmp_path, $mime ) ) {
+			return null;
+		}
 		$size = filesize( $tmp_path );
 		if ( false === $size || $size > min( 5 * MB_IN_BYTES, \WPMediaVerse\Core\SettingsHelper::get_max_upload_size() ) ) {
 			return null;

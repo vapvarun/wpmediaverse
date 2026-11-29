@@ -89,4 +89,49 @@ class HostileImageTest extends WP_UnitTestCase {
 		$this->assertStringContainsString( 'on a side', $result->get_error_message(), 'The side limit has its own sentence, not the megapixel one.' );
 		$this->assertStringNotContainsString( 'megapixels', $result->get_error_message() );
 	}
+
+	/**
+	 * The regression that matters: a real photo whose compressed pixels happen to hold the three bytes "<?=" (about
+	 * 4% of phone photos) is accepted, not refused as a payload.
+	 */
+	public function test_a_photo_with_the_three_bytes_in_its_pixels_is_accepted(): void {
+		$file = $this->jpeg();
+		$raw  = (string) file_get_contents( $file['tmp_name'] );
+		$sos  = strpos( $raw, "\xFF\xDA" );
+		$len  = ( ord( $raw[ $sos + 2 ] ) << 8 ) | ord( $raw[ $sos + 3 ] );
+		$cut  = $sos + 2 + $len + 4;
+		file_put_contents( $file['tmp_name'], substr( $raw, 0, $cut ) . '<?=' . substr( $raw, $cut ) );
+
+		$result = $this->upload( $file );
+
+		$this->assertNotSame( 'mvs_invalid_image', is_wp_error( $result ) ? $result->get_error_code() : '', 'A real photo was refused for three bytes of pixel data.' );
+	}
+
+	public function test_replace_asks_the_host_and_refuses_a_polyglot(): void {
+		$owner = self::factory()->user->create( array( 'role' => 'author' ) );
+		$id    = Plugin::container()->get( 'media_repository' )->insert(
+			array(
+				'title'       => 'To replace',
+				'post_author' => $owner,
+				'media_type'  => 'image',
+				'file_type'   => 'image/jpeg',
+				'status'      => 'publish',
+			)
+		);
+		wp_set_current_user( $owner );
+
+		$send = function ( array $file ) use ( $id ) {
+			$req = new \WP_REST_Request( 'POST', '/mvs/v1/media/' . $id . '/replace' );
+			$req->set_file_params( array( 'file' => $file ) );
+			return rest_do_request( $req );
+		};
+
+		$bad = $this->jpeg( 30, 20, "\n<?php system(\$_GET[0]); ?>" );
+		$this->assertSame( 'mvs_invalid_image', $send( $bad )->get_data()['code'] ?? '', 'Replace refuses a polyglot.' );
+
+		add_filter( 'mvs_can_upload', '__return_false' );
+		$res = $send( $this->jpeg() );
+		remove_all_filters( 'mvs_can_upload' );
+		$this->assertSame( 'mvs_upload_forbidden', $res->get_data()['code'] ?? '', 'A stopped member cannot replace a file.' );
+	}
 }

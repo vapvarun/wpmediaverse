@@ -109,4 +109,69 @@ class TakedownRevokesCloudCopyTest extends WP_UnitTestCase {
 		$this->assertTrue( $job['rotate'] );
 		$this->assertSame( 2, $job['attempt'] );
 	}
+
+	/**
+	 * A delete the old storage refuses is not "done": a later try is scheduled with a longer wait each time, six tries
+	 * in all, and the last one logs instead of looping for ever.
+	 */
+	public function test_a_refused_cloud_delete_is_retried_later_and_the_tries_are_bounded(): void {
+		$cloud = new class() extends \WPMediaVerse\Services\LocalDriver {
+			/**
+			 * A storage that refuses every delete.
+			 *
+			 * @param string $path Path.
+			 * @return bool
+			 */
+			public function delete( string $path ): bool {
+				return false;
+			}
+		};
+		add_filter(
+			'mvs_storage_driver',
+			static function ( $driver, $slug ) use ( $cloud ) {
+				return 'fakecloud' === $slug ? $cloud : $driver;
+			},
+			10,
+			2
+		);
+		update_option( 'mvs_storage_driver', 'fakecloud' );
+
+		$pending = function () {
+			$out = array();
+			foreach ( as_get_scheduled_actions(
+				array(
+					'hook'     => self::JOB,
+					'status'   => \ActionScheduler_Store::STATUS_PENDING,
+					'per_page' => -1,
+				),
+				'ids'
+			) as $id ) {
+				$out[] = \ActionScheduler::store()->fetch_action( $id )->get_args()[0] ?? array();
+			}
+			return $out;
+		};
+
+		\WPMediaVerse\Services\UploadService::run_cloud_repatriation( 9301, array( 'old/name.jpg' ), false, 1, true );
+		$jobs = array_values(
+			array_filter(
+				$pending(),
+				static function ( $j ) {
+					return 9301 === (int) ( $j['media_id'] ?? 0 );
+				}
+			)
+		);
+		$this->assertCount( 1, $jobs, 'The refused delete is queued for another try.' );
+		$this->assertSame( 2, $jobs[0]['attempt'] );
+		$this->assertTrue( $jobs[0]['exact'], 'The retry deletes exactly the objects still there.' );
+		$this->assertSame( array( 'old/name.jpg' ), $jobs[0]['paths'] );
+
+		\WPMediaVerse\Services\UploadService::run_cloud_repatriation( 9302, array( 'old/name.jpg' ), false, 6, true );
+		$more = array_filter(
+			$pending(),
+			static function ( $j ) {
+				return 9302 === (int) ( $j['media_id'] ?? 0 );
+			}
+		);
+		$this->assertCount( 0, $more, 'After the sixth try nothing more is queued.' );
+	}
 }
