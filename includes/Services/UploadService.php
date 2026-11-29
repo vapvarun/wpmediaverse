@@ -80,7 +80,10 @@ class UploadService {
 
 		// Validate MIME type. A chat attachment ('dm', conversation-scoped) follows
 		// the message rules, not the media library's.
-		$is_dm   = 'dm' === ( $args['privacy'] ?? '' );
+		// Chat scope is set by the messaging flow through a server-side flag, never by the client's privacy field:
+		// a member who sent privacy=dm to POST /media used to swap the owner's type list and size limit for the
+		// chat ones.
+		$is_dm   = ! empty( $args['_dm_context'] );
 		$allowed = $is_dm ? \WPMediaVerse\Messaging\MessagingController::allowed_attachment_types() : $this->get_allowed_types();
 		$mime    = $this->detect_mime( $file['tmp_name'], (string) ( $file['name'] ?? '' ) );
 
@@ -331,6 +334,10 @@ class UploadService {
 		// level instead - the same call Pro's document sanitizer makes.
 		if ( ! in_array( $default_privacy, PrivacyService::supported_levels(), true ) ) {
 			$default_privacy = 'private';
+		}
+
+		if ( 'dm' === $requested_privacy && ! $is_dm ) {
+			$requested_privacy = '';
 		}
 
 		if ( 'dm' === $requested_privacy ) {
@@ -2465,7 +2472,7 @@ class UploadService {
 	 * @param int $media_id Media ID.
 	 * @return void
 	 */
-	public static function queue_cloud_repatriation( int $media_id ): void {
+	public static function queue_cloud_repatriation( int $media_id, bool $rotate = false ): void {
 		// Same test run_cloud_repatriation() starts with: on local storage there
 		// is no cloud copy to bring home, so do not queue a job per photo that
 		// would only return (an album of thousands made private queued
@@ -2475,10 +2482,18 @@ class UploadService {
 			return;
 		}
 
+		// The paths as they are NOW: the local rotation that follows in this request renames the local files and
+		// rewrites the stored paths, so the job could not otherwise tell which objects the CDN actually holds.
+		$paths = \WPMediaVerse\Core\Plugin::container()->get( 'media_repository' )->get_stored_file_paths( $media_id );
+
 		// A privacy flipped twice before the job runs needs one trip home, not two.
-		$args = array( 'media_id' => $media_id );
+		$args = array(
+			'media_id' => $media_id,
+			'paths'    => array_values( array_map( 'strval', $paths ) ),
+			'rotate'   => $rotate,
+		);
 		if ( ! \WPMediaVerse\Core\Jobs::async_once( 'mvs_cloud_repatriate_media', $args ) ) {
-			self::run_cloud_repatriation( $media_id );
+			self::run_cloud_repatriation( $media_id, $args['paths'], $rotate );
 		}
 	}
 
@@ -2501,10 +2516,22 @@ class UploadService {
 	 *
 	 * @since 2.5.1
 	 *
-	 * @param int $media_id Media ID.
+	 * Two things beyond the move home, both found by the 2.7.1 audit:
+	 *
+	 * - The objects the CDN really holds are the ones named in $original_paths (read when the change happened).
+	 *   Local rotation may have renamed the local files since, so deleting by the current paths alone left the
+	 *   original CDN objects public. Once the files are verified home, every original path that differs from a
+	 *   current one is deleted from the cloud too.
+	 * - A take-down ($rotate) also rotates the local copies now: at the end of the request the item still looked
+	 *   cloud-backed, so the rotation had nothing to rename.
+	 *
+	 * @param int      $media_id       Media ID.
+	 * @param string[] $original_paths Stored paths when the change happened (empty: current paths only).
+	 * @param bool     $rotate         Rotate the local files after the move (take-downs).
+	 * @param int      $attempt        1-based attempt, for the retry on failure.
 	 * @return void
 	 */
-	public static function run_cloud_repatriation( int $media_id ): void {
+	public static function run_cloud_repatriation( int $media_id, array $original_paths = array(), bool $rotate = false, int $attempt = 1 ): void {
 		$source = (string) get_option( 'mvs_storage_driver', 'local' );
 
 		if ( '' === $source || 'local' === $source ) {
@@ -2513,18 +2540,39 @@ class UploadService {
 
 		$result = CloudOps::migrate_one( (int) $media_id, $source, 'local', false );
 
-		if ( empty( $result['ok'] ) ) {
-			LoggerService::warning(
-				'storage',
-				'Could not bring a now-private media back from cloud; its bytes may still be reachable at the old CDN URL.',
+		if ( ! empty( $result['ok'] ) ) {
+			$current = \WPMediaVerse\Core\Plugin::container()->get( 'media_repository' )->get_stored_file_paths( $media_id );
+			CloudOps::delete_stale_objects( $source, array_diff( array_map( 'strval', $original_paths ), array_map( 'strval', $current ) ) );
+			if ( $rotate ) {
+				MediaFileRotator::rotate( $media_id );
+			}
+			return;
+		}
+
+		// Try again a few times before giving up: a cloud that is briefly down must not leave the copy public.
+		if ( $attempt < 3 ) {
+			\WPMediaVerse\Core\Jobs::at(
+				time() + ( 300 * $attempt ),
+				'mvs_cloud_repatriate_media',
 				array(
-					'media_id' => (int) $media_id,
-					'source'   => $source,
-					'status'   => $result['status'] ?? 'unknown',
-					'error'    => $result['error'] ?? '',
+					'media_id' => $media_id,
+					'paths'    => array_values( array_map( 'strval', $original_paths ) ),
+					'rotate'   => $rotate,
+					'attempt'  => $attempt + 1,
 				)
 			);
 		}
+
+		LoggerService::warning(
+			'storage',
+			'Could not bring a now-private media back from cloud; its bytes may still be reachable at the old CDN URL.',
+			array(
+				'media_id' => (int) $media_id,
+				'source'   => $source,
+				'status'   => $result['status'] ?? 'unknown',
+				'error'    => $result['error'] ?? '',
+			)
+		);
 	}
 
 	/**

@@ -202,7 +202,7 @@ final class MediaFileRotator {
 	 */
 	public static function take_down( int $media_id ): void {
 		self::queue( $media_id );
-		UploadService::queue_cloud_repatriation( $media_id );
+		UploadService::queue_cloud_repatriation( $media_id, true );
 	}
 
 	/**

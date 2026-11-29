@@ -355,7 +355,10 @@ class Plugin {
 			'mvs_cloud_repatriate_media',
 			static function ( $args ) {
 				$media_id = is_array( $args ) ? (int) ( $args['media_id'] ?? 0 ) : (int) $args;
-				\WPMediaVerse\Services\UploadService::run_cloud_repatriation( $media_id );
+				$paths    = is_array( $args ) ? (array) ( $args['paths'] ?? array() ) : array();
+				$rotate   = is_array( $args ) && ! empty( $args['rotate'] );
+				$attempt  = is_array( $args ) ? max( 1, (int) ( $args['attempt'] ?? 1 ) ) : 1;
+				\WPMediaVerse\Services\UploadService::run_cloud_repatriation( $media_id, $paths, $rotate, $attempt );
 			},
 			10,
 			1

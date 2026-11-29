@@ -283,6 +283,29 @@ class CloudOps {
 	}
 
 	/**
+	 * Delete objects from a cloud driver by path, after their bytes are verified home.
+	 *
+	 * @since 2.7.1
+	 *
+	 * @param string   $slug  Driver slug the objects live on.
+	 * @param string[] $paths Relative paths to delete.
+	 * @return int Number deleted.
+	 */
+	public static function delete_stale_objects( string $slug, array $paths ): int {
+		$driver = self::resolve_driver( $slug );
+		if ( ! $driver ) {
+			return 0;
+		}
+		$deleted = 0;
+		foreach ( $paths as $path ) {
+			if ( '' !== (string) $path && '/' !== ( (string) $path )[0] && $driver->delete( (string) $path ) ) {
+				++$deleted;
+			}
+		}
+		return $deleted;
+	}
+
+	/**
 	 * Repoint stored variant URL metas at a driver after a migration.
 	 *
 	 * Walks every `<key>_path` meta and rewrites its sibling `<key>` URL meta

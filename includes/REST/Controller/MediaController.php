@@ -876,6 +876,15 @@ class MediaController extends WP_REST_Controller {
 
 		// Only set privacy if explicitly provided; otherwise UploadService uses the default option.
 		$privacy_param = $request->get_param( 'privacy' );
+		if ( 'dm' === $privacy_param ) {
+			// Chat attachments have their own route, with the chat type list and size limit. Sending dm here used to
+			// pick those limits instead of the owner's.
+			return new \WP_Error(
+				'mvs_invalid_privacy',
+				__( 'Chat attachments are uploaded through the messages route.', 'wpmediaverse' ),
+				array( 'status' => 400 )
+			);
+		}
 		if ( ! empty( $privacy_param ) ) {
 			$args['privacy'] = sanitize_text_field( $privacy_param );
 		}

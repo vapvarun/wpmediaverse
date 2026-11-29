@@ -418,6 +418,37 @@ class CloudOpsLocalOnlyTest extends WP_UnitTestCase {
 	}
 
 	/**
+	 * The CDN objects that were really handed out are deleted, even though local rotation renamed the local files first.
+	 *
+	 * On a privacy change the local files are renamed at the end of the request, before the queued job runs, and the job
+	 * used to delete by the NEW names: the original CDN objects stayed public.
+	 */
+	public function test_original_cloud_objects_are_deleted_after_the_local_files_were_rotated(): void {
+		$rel = '2026/09/' . bin2hex( random_bytes( 8 ) ) . '.jpg';
+		$this->put( 'wpmediaverse/' . $rel );
+		update_option( 'mvs_storage_driver', 'fakecloud' );
+
+		$id                         = $this->insert(
+			array(
+				'privacy'   => 'private',
+				'file_path' => $rel,
+				'file_url'  => ( new LocalDriver() )->url( $rel ), // What the relocalize step leaves behind.
+			)
+		);
+		$this->cloud->files[ $rel ] = true; // The CDN still holds the original object.
+		$original_paths             = $this->repo->get_stored_file_paths( $id );
+		$this->assertContains( $rel, $original_paths );
+
+		\WPMediaVerse\Services\MediaFileRotator::rotate( $id ); // The shutdown rotation: renames the local files.
+		$this->assertNotContains( $rel, $this->repo->get_stored_file_paths( $id ), 'The local file was renamed.' );
+
+		\WPMediaVerse\Services\UploadService::run_cloud_repatriation( $id, $original_paths, false );
+
+		$this->assertContains( $rel, $this->cloud->deleted, 'The original CDN object must be deleted.' );
+		$this->assertArrayNotHasKey( $rel, $this->cloud->files );
+	}
+
+	/**
 	 * In-memory driver that records every call.
 	 *
 	 * @return StorageDriverInterface

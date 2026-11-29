@@ -1006,7 +1006,10 @@ class MessagingController extends WP_REST_Controller {
 		$media_id = \WPMediaVerse\Core\Plugin::container()->get( 'upload' )->handle(
 			$file,
 			get_current_user_id(),
-			array( 'privacy' => 'dm' )
+			array(
+				'privacy'     => 'dm',
+				'_dm_context' => true,
+			)
 		);
 		if ( is_wp_error( $media_id ) ) {
 			$status = (int) ( $media_id->get_error_data()['status'] ?? 400 );
