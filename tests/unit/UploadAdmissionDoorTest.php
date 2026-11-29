@@ -77,4 +77,21 @@ class UploadAdmissionDoorTest extends WP_UnitTestCase {
 		$this->assertWPError( $res );
 		$this->assertSame( 'mvs_empty_file', $res->get_error_code() );
 	}
+
+	public function test_a_type_off_the_owner_list_is_refused_by_the_one_type_check(): void {
+		update_option( 'mvs_allowed_file_types', 'image/jpeg' );
+		$upload = \WPMediaVerse\Core\Plugin::container()->get( 'upload' );
+		$this->assertNull( $upload->reject_disallowed_type( 'image/jpeg', 1 ) );
+		$err = $upload->reject_disallowed_type( 'video/mp4', 1 );
+		$this->assertWPError( $err );
+		$this->assertSame( 'mvs_invalid_type', $err->get_error_code() );
+	}
+
+	public function test_replace_has_no_type_check_of_its_own(): void {
+		$src = (string) file_get_contents( // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- reading a source file in a test.
+			dirname( __DIR__, 2 ) . '/includes/REST/Controller/MediaController.php'
+		);
+		$this->assertStringNotContainsString( "'mvs_invalid_type'", $src );
+		$this->assertStringContainsString( 'reject_disallowed_type(', $src );
+	}
 }

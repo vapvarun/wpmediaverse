@@ -845,35 +845,15 @@ class UploadService {
 	}
 
 	/**
-	 * The ONE admission check for a new file: not empty, a type the owner allows (chat has its own list),
-	 * and not over the size limit. Returns the detected MIME, or the refusal to hand back unchanged.
+	 * The ONE type check for any file going in (new upload, replace, chat): refused outright, or not on the
+	 * owner's list (chat uses its own list).
 	 *
-	 * @param array<string,mixed> $file    Uploaded file ($_FILES shape).
-	 * @param int                 $user_id Uploading user.
-	 * @param bool                $is_dm   True for a chat attachment (server-set, never client input).
-	 * @return string|WP_Error Detected MIME type, or the error.
+	 * @param string $mime    Detected MIME type.
+	 * @param int    $user_id Acting user, for the log.
+	 * @param bool   $is_dm   True for a chat attachment.
+	 * @return WP_Error|null Refusal, or null to proceed.
 	 */
-	private function admit( array $file, int $user_id, bool $is_dm ) {
-		// An empty file has no detectable MIME, so without this it is refused as
-		// "This file type is not supported" - untrue, and unactionable for the
-		// usual cause: an interrupted or failed file selection. `false` (missing
-		// temp file) deliberately falls through to the existing handling.
-		if ( 0 === @filesize( $file['tmp_name'] ) ) { // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged
-			return new WP_Error(
-				'mvs_empty_file',
-				__( 'That file is empty. Try selecting it again.', 'wpmediaverse' ),
-				array( 'status' => 400 )
-			);
-		}
-
-		// Validate MIME type. A chat attachment ('dm', conversation-scoped) follows
-		// the message rules, not the media library's.
-		// Chat scope is set by the messaging flow through a server-side flag, never by the client's privacy field:
-		// a member who sent privacy=dm to POST /media used to swap the owner's type list and size limit for the
-		// chat ones.
-		$allowed = $is_dm ? \WPMediaVerse\Messaging\MessagingController::allowed_attachment_types() : $this->get_allowed_types();
-		$mime    = $this->detect_mime( $file['tmp_name'], (string) ( $file['name'] ?? '' ) );
-
+	public function reject_disallowed_type( string $mime, int $user_id, bool $is_dm = false ): ?WP_Error {
 		// Hard guard: PDF and unrecognised uploads are refused (owner decision). This is the real enforcement — it fires even
 		// when a legacy site still has `application/pdf` in its stored
 		// `mvs_allowed_file_types` option (1.2.3 dropped it from the default but
@@ -882,6 +862,7 @@ class UploadService {
 		// (pdf-viewer block, legacy_document rows, /serve content-type
 		// whitelist) is intentionally left intact so historical PDF media keeps
 		// rendering. We only block NEW uploads here.
+		$allowed    = $is_dm ? \WPMediaVerse\Messaging\MessagingController::allowed_attachment_types() : $this->get_allowed_types();
 		$mvs_refusal = $this->reject_unsupported_mime( $mime );
 		if ( $mvs_refusal ) {
 			LoggerService::error(
@@ -910,6 +891,43 @@ class UploadService {
 				__( 'This file type is not allowed.', 'wpmediaverse' ),
 				array( 'status' => 400 )
 			);
+		}
+
+		return null;
+	}
+
+	/**
+	 * The ONE admission check for a new file: not empty, a type the owner allows (chat has its own list),
+	 * and not over the size limit. Returns the detected MIME, or the refusal to hand back unchanged.
+	 *
+	 * @param array<string,mixed> $file    Uploaded file ($_FILES shape).
+	 * @param int                 $user_id Uploading user.
+	 * @param bool                $is_dm   True for a chat attachment (server-set, never client input).
+	 * @return string|WP_Error Detected MIME type, or the error.
+	 */
+	private function admit( array $file, int $user_id, bool $is_dm ) {
+		// An empty file has no detectable MIME, so without this it is refused as
+		// "This file type is not supported" - untrue, and unactionable for the
+		// usual cause: an interrupted or failed file selection. `false` (missing
+		// temp file) deliberately falls through to the existing handling.
+		if ( 0 === @filesize( $file['tmp_name'] ) ) { // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged
+			return new WP_Error(
+				'mvs_empty_file',
+				__( 'That file is empty. Try selecting it again.', 'wpmediaverse' ),
+				array( 'status' => 400 )
+			);
+		}
+
+		// Validate MIME type. A chat attachment ('dm', conversation-scoped) follows
+		// the message rules, not the media library's.
+		// Chat scope is set by the messaging flow through a server-side flag, never by the client's privacy field:
+		// a member who sent privacy=dm to POST /media used to swap the owner's type list and size limit for the
+		// chat ones.
+		$mime = $this->detect_mime( $file['tmp_name'], (string) ( $file['name'] ?? '' ) );
+
+		$mvs_refusal = $this->reject_disallowed_type( $mime, $user_id, $is_dm );
+		if ( $mvs_refusal ) {
+			return $mvs_refusal;
 		}
 
 		// Check file size using server-side measurement (not client-reported).

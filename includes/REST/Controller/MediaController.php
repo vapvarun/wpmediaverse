@@ -1297,20 +1297,12 @@ class MediaController extends WP_REST_Controller {
 
 		$file = $files['file'];
 
-		// Validate MIME type using UploadService.
+		// The SAME type check as a new upload (one door: UploadService::reject_disallowed_type()).
 		$upload_service = Plugin::container()->get( 'upload' );
-		$allowed        = $upload_service->get_allowed_types_public();
 		$mime           = MediaTypes::canonical_mime( MediaTypes::sniff( $file['tmp_name'], (string) ( $file['name'] ?? '' ) ) );
-
-		// The SAME guard as UploadService::handle(), not a mirror of it: a second
-		// copy would have to be edited in lockstep to stay correct.
-		$mvs_refusal = $upload_service->reject_unsupported_mime( $mime );
+		$mvs_refusal    = $upload_service->reject_disallowed_type( $mime, get_current_user_id() );
 		if ( $mvs_refusal ) {
 			return $mvs_refusal;
-		}
-
-		if ( ! in_array( $mime, $allowed, true ) ) {
-			return new \WP_Error( 'mvs_invalid_type', __( 'This file type is not allowed.', 'wpmediaverse' ), array( 'status' => 400 ) );
 		}
 
 		// The SAME quota gate as a fresh upload, for the same reason as the MIME
