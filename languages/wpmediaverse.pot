@@ -9,7 +9,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-11-28T17:22:01+00:00\n"
+"POT-Creation-Date: 2026-11-29T03:34:24+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: wpmediaverse\n"
@@ -121,7 +121,7 @@ msgid "All"
 msgstr ""
 
 #: build/blocks/explore-feed/render.php:151
-#: includes/Admin/Settings/FieldRenderer.php:156
+#: includes/Admin/Settings/FieldRenderer.php:159
 #: build/blocks/explore-feed/index.js:1
 #: build/blocks/media-grid/index.js:1
 #: build/blocks/member-photos/index.js:1
@@ -131,7 +131,7 @@ msgstr ""
 #: build/blocks/explore-feed/render.php:152
 #: includes/Admin/CollectionMetaBox.php:259
 #: includes/Admin/MediaListPage.php:1632
-#: includes/Admin/Settings/FieldRenderer.php:162
+#: includes/Admin/Settings/FieldRenderer.php:165
 #: includes/Core/Plugin.php:131
 #: includes/Core/Plugin.php:2935
 #: includes/Messaging/MessagingService.php:2458
@@ -146,7 +146,7 @@ msgstr ""
 #: build/blocks/explore-feed/render.php:153
 #: includes/Admin/CollectionMetaBox.php:260
 #: includes/Admin/MediaListPage.php:1633
-#: includes/Admin/Settings/FieldRenderer.php:166
+#: includes/Admin/Settings/FieldRenderer.php:169
 #: includes/Core/Plugin.php:2936
 #: includes/Core/TemplateHelpers.php:2145
 #: includes/Messaging/MessagingService.php:2459
@@ -224,13 +224,13 @@ msgstr ""
 
 #: build/blocks/media-grid/render.php:339
 #: templates/documents.php:264
-#: templates/partials/shared-ui-frame.php:447
+#: templates/partials/shared-ui-frame.php:449
 msgid "Previous"
 msgstr ""
 
 #: build/blocks/media-grid/render.php:340
 #: templates/documents.php:281
-#: templates/partials/shared-ui-frame.php:485
+#: templates/partials/shared-ui-frame.php:487
 msgid "Next"
 msgstr ""
 
@@ -258,13 +258,13 @@ msgstr ""
 
 #: build/blocks/media-player/render.php:163
 #: templates/media-single.php:409
-#: templates/partials/shared-ui-frame.php:463
+#: templates/partials/shared-ui-frame.php:465
 msgid "This video cannot play here."
 msgstr ""
 
 #: build/blocks/media-player/render.php:165
 #: templates/media-single.php:411
-#: templates/partials/shared-ui-frame.php:466
+#: templates/partials/shared-ui-frame.php:468
 msgid "Download it instead"
 msgstr ""
 
@@ -275,7 +275,7 @@ msgstr ""
 
 #: build/blocks/media-player/render.php:195
 #: templates/media-single.php:535
-#: templates/partials/shared-ui-frame.php:607
+#: templates/partials/shared-ui-frame.php:609
 msgid "Download"
 msgstr ""
 
@@ -303,7 +303,7 @@ msgstr ""
 #: includes/Privacy/MemberDataMap.php:89
 #: includes/Services/GDPRService.php:248
 #: templates/media-single.php:664
-#: templates/partials/shared-ui-frame.php:524
+#: templates/partials/shared-ui-frame.php:526
 msgid "Reactions"
 msgstr ""
 
@@ -446,7 +446,7 @@ msgid "Upload media files"
 msgstr ""
 
 #: build/blocks/media-upload/render.php:170
-#: templates/partials/shared-ui-frame.php:263
+#: templates/partials/shared-ui-frame.php:265
 msgid "Drag & drop files here or click to browse"
 msgstr ""
 
@@ -474,7 +474,7 @@ msgstr ""
 #: includes/Integrations/BuddyPress/BaseBPTabIntegration.php:472
 #: includes/Integrations/BuddyPress/BaseBPTabIntegration.php:473
 #: templates/partials/dashboard-content.php:836
-#: templates/partials/shared-ui-frame.php:309
+#: templates/partials/shared-ui-frame.php:311
 msgid "Title (optional)"
 msgstr ""
 
@@ -482,7 +482,7 @@ msgstr ""
 #: build/blocks/media-upload/render.php:209
 #: includes/Integrations/BuddyPress/BaseBPTabIntegration.php:554
 #: templates/partials/dashboard-content.php:839
-#: templates/partials/shared-ui-frame.php:312
+#: templates/partials/shared-ui-frame.php:314
 msgid "Description (optional)"
 msgstr ""
 
@@ -491,7 +491,7 @@ msgstr ""
 #: includes/Integrations/BuddyPress/BaseBPTabIntegration.php:478
 #: includes/Integrations/BuddyPress/BaseBPTabIntegration.php:479
 #: templates/partials/dashboard-content.php:843
-#: templates/partials/shared-ui-frame.php:315
+#: templates/partials/shared-ui-frame.php:317
 msgid "Tags (comma separated)"
 msgstr ""
 
@@ -518,10 +518,10 @@ msgstr ""
 #: templates/partials/dashboard-content.php:1655
 #: templates/partials/profile-actions.php:147
 #: templates/partials/profile-edit-panel.php:172
-#: templates/partials/shared-ui-frame.php:352
-#: templates/partials/shared-ui-frame.php:387
-#: templates/partials/shared-ui-frame.php:689
-#: templates/partials/shared-ui-frame.php:762
+#: templates/partials/shared-ui-frame.php:354
+#: templates/partials/shared-ui-frame.php:389
+#: templates/partials/shared-ui-frame.php:691
+#: templates/partials/shared-ui-frame.php:764
 msgid "Cancel"
 msgstr ""
 
@@ -531,7 +531,7 @@ msgstr ""
 
 #: build/blocks/media-upload/render.php:232
 #: templates/partials/dashboard-content.php:876
-#: templates/partials/shared-ui-frame.php:271
+#: templates/partials/shared-ui-frame.php:273
 msgid "Upload progress"
 msgstr ""
 
@@ -788,7 +788,7 @@ msgstr ""
 #: templates/partials/dashboard-content.php:1495
 #: templates/partials/dashboard-content.php:1577
 #: templates/partials/media-edit-form.php:77
-#: templates/partials/shared-ui-frame.php:289
+#: templates/partials/shared-ui-frame.php:291
 msgid "Privacy"
 msgstr ""
 
@@ -2128,7 +2128,7 @@ msgstr ""
 #: includes/Admin/ReportsPage.php:309
 #: templates/explore.php:42
 #: templates/partials/dashboard-content.php:370
-#: templates/partials/shared-ui-frame.php:742
+#: templates/partials/shared-ui-frame.php:744
 msgid "Dismiss"
 msgstr ""
 
@@ -2326,12 +2326,12 @@ msgid "Shows a Download button on media. Members can turn it off for their own i
 msgstr ""
 
 #. translators: %s: server upload limit in MB
-#: includes/Admin/Settings/FieldRenderer.php:134
+#: includes/Admin/Settings/FieldRenderer.php:137
 #, php-format
 msgid "Maximum file size per upload. Server limit: %s MB."
 msgstr ""
 
-#: includes/Admin/Settings/FieldRenderer.php:348
+#: includes/Admin/Settings/FieldRenderer.php:351
 #: includes/Core/Plugin.php:2971
 #: templates/partials/chat-new.php:52
 #: templates/partials/dashboard-content.php:1222
@@ -2339,87 +2339,87 @@ msgstr ""
 msgid "Remove"
 msgstr ""
 
-#: includes/Admin/Settings/FieldRenderer.php:349
+#: includes/Admin/Settings/FieldRenderer.php:352
 msgid "Undo"
 msgstr ""
 
 #. translators: %s: PHP constant name.
-#: includes/Admin/Settings/FieldRenderer.php:366
+#: includes/Admin/Settings/FieldRenderer.php:369
 #, php-format
 msgid "Set in wp-config.php (%s)."
 msgstr ""
 
 #. translators: %s: masked form of the stored key.
 #. translators: %s: masked form of the stored secret.
-#: includes/Admin/Settings/FieldRenderer.php:382
-#: includes/Admin/Settings/FieldRenderer.php:666
+#: includes/Admin/Settings/FieldRenderer.php:385
+#: includes/Admin/Settings/FieldRenderer.php:669
 #, php-format
 msgid "Current: %s"
 msgstr ""
 
-#: includes/Admin/Settings/FieldRenderer.php:386
+#: includes/Admin/Settings/FieldRenderer.php:389
 msgid "Leave empty to keep the current key."
 msgstr ""
 
-#: includes/Admin/Settings/FieldRenderer.php:587
+#: includes/Admin/Settings/FieldRenderer.php:590
 msgid "Select a page"
 msgstr ""
 
-#: includes/Admin/Settings/FieldRenderer.php:597
+#: includes/Admin/Settings/FieldRenderer.php:600
 msgid "View Page"
 msgstr ""
 
-#: includes/Admin/Settings/FieldRenderer.php:627
+#: includes/Admin/Settings/FieldRenderer.php:630
 msgid "Events are saved only when a destination URL is set above. Without a URL the webhook is removed and the event selection resets to \"All events\"."
 msgstr ""
 
-#: includes/Admin/Settings/FieldRenderer.php:655
+#: includes/Admin/Settings/FieldRenderer.php:658
 msgid "URL:"
 msgstr ""
 
-#: includes/Admin/Settings/FieldRenderer.php:662
+#: includes/Admin/Settings/FieldRenderer.php:665
 msgid "Secret:"
 msgstr ""
 
 #. translators: %s: masked form of the stored secret.
-#: includes/Admin/Settings/FieldRenderer.php:666
+#: includes/Admin/Settings/FieldRenderer.php:669
 msgid "Shared secret for signing"
 msgstr ""
 
-#: includes/Admin/Settings/FieldRenderer.php:670
+#: includes/Admin/Settings/FieldRenderer.php:673
 msgid "Leave empty to keep the current secret."
 msgstr ""
 
-#: includes/Admin/Settings/FieldRenderer.php:674
+#: includes/Admin/Settings/FieldRenderer.php:677
 msgid "Events:"
 msgstr ""
 
-#: includes/Admin/Settings/FieldRenderer.php:678
+#: includes/Admin/Settings/FieldRenderer.php:681
 msgid "All events"
 msgstr ""
 
-#: includes/Admin/Settings/FieldRenderer.php:700
+#: includes/Admin/Settings/FieldRenderer.php:703
 msgid "Media uploaded"
 msgstr ""
 
-#: includes/Admin/Settings/FieldRenderer.php:701
+#: includes/Admin/Settings/FieldRenderer.php:704
 msgid "Media deleted"
 msgstr ""
 
-#: includes/Admin/Settings/FieldRenderer.php:702
+#: includes/Admin/Settings/FieldRenderer.php:705
 msgid "Moderation status changed"
 msgstr ""
 
-#: includes/Admin/Settings/FieldRenderer.php:703
+#: includes/Admin/Settings/FieldRenderer.php:706
 msgid "Someone reacted to media"
 msgstr ""
 
-#: includes/Admin/Settings/FieldRenderer.php:704
+#: includes/Admin/Settings/FieldRenderer.php:707
 msgid "Someone commented on media"
 msgstr ""
 
-#: includes/Admin/Settings/FieldRenderer.php:724
-#: includes/Admin/Settings/FieldRenderer.php:737
+#: includes/Admin/Settings/FieldRenderer.php:727
+#: includes/Admin/Settings/FieldRenderer.php:740
 #: includes/Admin/Settings/SettingsPage.php:551
 #: includes/Admin/Settings/SettingsPage.php:580
 #: includes/Admin/Settings/SettingsPage.php:678
@@ -2667,7 +2667,7 @@ msgstr ""
 #: includes/Admin/Settings/PermissionsManager.php:75
 #: templates/partials/dashboard-content.php:863
 #: templates/partials/shared-ui-frame.php:103
-#: templates/partials/shared-ui-frame.php:355
+#: templates/partials/shared-ui-frame.php:357
 msgid "Upload"
 msgstr ""
 
@@ -3290,8 +3290,8 @@ msgstr ""
 #: templates/partials/dashboard-content.php:971
 #: templates/partials/dashboard-content.php:1102
 #: templates/partials/dashboard-content.php:1356
-#: templates/partials/shared-ui-frame.php:704
-#: templates/partials/shared-ui-frame.php:705
+#: templates/partials/shared-ui-frame.php:706
+#: templates/partials/shared-ui-frame.php:707
 msgid "Delete"
 msgstr ""
 
@@ -3340,9 +3340,9 @@ msgstr ""
 #: templates/partials/dashboard-content.php:967
 #: templates/partials/dashboard-content.php:1099
 #: templates/partials/dashboard-content.php:1352
-#: templates/partials/shared-ui-frame.php:597
-#: templates/partials/shared-ui-frame.php:697
-#: templates/partials/shared-ui-frame.php:698
+#: templates/partials/shared-ui-frame.php:599
+#: templates/partials/shared-ui-frame.php:699
+#: templates/partials/shared-ui-frame.php:700
 msgid "Edit"
 msgstr ""
 
@@ -3750,7 +3750,7 @@ msgstr ""
 
 #: includes/Core/Plugin.php:136
 #: templates/media-single.php:839
-#: templates/partials/shared-ui-frame.php:640
+#: templates/partials/shared-ui-frame.php:642
 msgid "Comments"
 msgstr ""
 
@@ -3891,7 +3891,7 @@ msgid "%1$d uploaded, %2$d failed."
 msgstr ""
 
 #: includes/Core/Plugin.php:2050
-#: templates/partials/shared-ui-frame.php:391
+#: templates/partials/shared-ui-frame.php:393
 msgid "Saving…"
 msgstr ""
 
@@ -4089,9 +4089,9 @@ msgstr ""
 #: templates/partials/dashboard-content.php:1661
 #: templates/partials/profile-edit-panel.php:167
 #: templates/partials/shared-ui-frame.php:92
-#: templates/partials/shared-ui-frame.php:570
-#: templates/partials/shared-ui-frame.php:573
-#: templates/partials/shared-ui-frame.php:687
+#: templates/partials/shared-ui-frame.php:572
+#: templates/partials/shared-ui-frame.php:575
+#: templates/partials/shared-ui-frame.php:689
 msgid "Save"
 msgstr ""
 
@@ -4218,7 +4218,7 @@ msgid "Never show the slide-out (use only the dedicated /messages/ page)"
 msgstr ""
 
 #: includes/Core/TemplateHelpers.php:308
-#: templates/partials/shared-ui-frame.php:459
+#: templates/partials/shared-ui-frame.php:461
 msgid "Captions"
 msgstr ""
 
@@ -4276,7 +4276,7 @@ msgid "Select for bulk actions"
 msgstr ""
 
 #: includes/Core/TemplateHelpers.php:1497
-#: templates/partials/shared-ui-frame.php:369
+#: templates/partials/shared-ui-frame.php:371
 msgid "Edit media settings"
 msgstr ""
 
@@ -4506,7 +4506,7 @@ msgstr ""
 #: templates/media-single.php:650
 #: templates/media-single.php:759
 #: templates/media-single.php:762
-#: templates/partials/shared-ui-frame.php:602
+#: templates/partials/shared-ui-frame.php:604
 msgid "Share"
 msgstr ""
 
@@ -6832,7 +6832,7 @@ msgid "People the owner shared it with directly keep their access whatever this 
 msgstr ""
 
 #: templates/admin/document-single.php:122
-#: templates/partials/shared-ui-frame.php:390
+#: templates/partials/shared-ui-frame.php:392
 msgid "Save changes"
 msgstr ""
 
@@ -7258,7 +7258,7 @@ msgstr ""
 
 #: templates/media-single.php:693
 #: templates/partials/shared-ui-frame.php:94
-#: templates/partials/shared-ui-frame.php:561
+#: templates/partials/shared-ui-frame.php:563
 #: assets/js/bp-activity-media.js:1263
 msgid "Favorite"
 msgstr ""
@@ -7277,12 +7277,12 @@ msgid "Save to a collection"
 msgstr ""
 
 #: templates/media-single.php:760
-#: templates/partials/shared-ui-frame.php:600
+#: templates/partials/shared-ui-frame.php:602
 msgid "Share this media"
 msgstr ""
 
 #: templates/media-single.php:789
-#: templates/partials/shared-ui-frame.php:595
+#: templates/partials/shared-ui-frame.php:597
 msgid "Edit this media"
 msgstr ""
 
@@ -7298,8 +7298,8 @@ msgstr ""
 #: templates/partials/profile-actions.php:108
 #: templates/partials/profile-actions.php:148
 #: templates/partials/shared-ui-frame.php:91
-#: templates/partials/shared-ui-frame.php:620
-#: templates/partials/shared-ui-frame.php:712
+#: templates/partials/shared-ui-frame.php:622
+#: templates/partials/shared-ui-frame.php:714
 msgid "Report"
 msgstr ""
 
@@ -7316,7 +7316,7 @@ msgid "Post comment"
 msgstr ""
 
 #: templates/media-single.php:845
-#: templates/partials/shared-ui-frame.php:654
+#: templates/partials/shared-ui-frame.php:656
 msgid "Post"
 msgstr ""
 
@@ -7325,7 +7325,7 @@ msgid "Log in to leave a comment"
 msgstr ""
 
 #: templates/media-single.php:896
-#: templates/partials/shared-ui-frame.php:711
+#: templates/partials/shared-ui-frame.php:713
 msgid "Report comment"
 msgstr ""
 
@@ -7376,9 +7376,9 @@ msgstr ""
 #: templates/partials/dashboard-content.php:1556
 #: templates/partials/follows-modal.php:40
 #: templates/partials/profile-actions.php:128
-#: templates/partials/shared-ui-frame.php:191
-#: templates/partials/shared-ui-frame.php:371
-#: templates/partials/shared-ui-frame.php:430
+#: templates/partials/shared-ui-frame.php:193
+#: templates/partials/shared-ui-frame.php:373
+#: templates/partials/shared-ui-frame.php:432
 msgid "Close"
 msgstr ""
 
@@ -7625,7 +7625,7 @@ msgstr ""
 
 #. translators: 1: album name, 2: privacy level.
 #: templates/partials/dashboard-content.php:231
-#: templates/partials/shared-ui-frame.php:131
+#: templates/partials/shared-ui-frame.php:133
 #, php-format
 msgid "This photo follows album \"%1$s\" (%2$s). Change the album's privacy, or take the photo out of the album."
 msgstr ""
@@ -7746,12 +7746,12 @@ msgid "Search your media"
 msgstr ""
 
 #: templates/partials/dashboard-content.php:835
-#: templates/partials/shared-ui-frame.php:309
+#: templates/partials/shared-ui-frame.php:311
 msgid "Media title"
 msgstr ""
 
 #: templates/partials/dashboard-content.php:838
-#: templates/partials/shared-ui-frame.php:312
+#: templates/partials/shared-ui-frame.php:314
 msgid "Media description"
 msgstr ""
 
@@ -7786,7 +7786,7 @@ msgstr ""
 
 #: templates/partials/dashboard-content.php:997
 #: templates/partials/shared-ui-frame.php:97
-#: templates/partials/shared-ui-frame.php:176
+#: templates/partials/shared-ui-frame.php:178
 msgid "Upload media"
 msgstr ""
 
@@ -8044,12 +8044,12 @@ msgid "Already reported or error occurred."
 msgstr ""
 
 #: templates/partials/shared-ui-frame.php:93
-#: templates/partials/shared-ui-frame.php:573
+#: templates/partials/shared-ui-frame.php:575
 msgid "Saved"
 msgstr ""
 
 #: templates/partials/shared-ui-frame.php:95
-#: templates/partials/shared-ui-frame.php:561
+#: templates/partials/shared-ui-frame.php:563
 #: assets/js/bp-activity-media.js:1262
 msgid "Favorited"
 msgstr ""
@@ -8099,120 +8099,128 @@ msgid "Failed to post comment."
 msgstr ""
 
 #: templates/partials/shared-ui-frame.php:120
-msgid "Link copied!"
+msgid "Could not save your reaction. Try again."
 msgstr ""
 
 #: templates/partials/shared-ui-frame.php:121
-msgid "Could not copy link. Use the Open button to view this media in a new tab."
+msgid "They could not be added to the album; add them from the album screen."
 msgstr ""
 
 #: templates/partials/shared-ui-frame.php:122
+msgid "Link copied!"
+msgstr ""
+
+#: templates/partials/shared-ui-frame.php:123
+msgid "Could not copy link. Use the Open button to view this media in a new tab."
+msgstr ""
+
+#: templates/partials/shared-ui-frame.php:124
 msgid "This media is not available for download."
 msgstr ""
 
 #. translators: 1: album name, 2: privacy level.
-#: templates/partials/shared-ui-frame.php:129
+#: templates/partials/shared-ui-frame.php:131
 #, php-format
 msgid "Follows album \"%1$s\" (%2$s)"
 msgstr ""
 
-#: templates/partials/shared-ui-frame.php:246
+#: templates/partials/shared-ui-frame.php:248
 msgid "Remove this file from upload"
 msgstr ""
 
-#: templates/partials/shared-ui-frame.php:306
+#: templates/partials/shared-ui-frame.php:308
 msgid "Add details"
 msgstr ""
 
-#: templates/partials/shared-ui-frame.php:317
+#: templates/partials/shared-ui-frame.php:319
 msgid "Matching tags"
 msgstr ""
 
-#: templates/partials/shared-ui-frame.php:318
+#: templates/partials/shared-ui-frame.php:320
 msgid "Matching tags:"
 msgstr ""
 
-#: templates/partials/shared-ui-frame.php:324
+#: templates/partials/shared-ui-frame.php:326
 msgid "Add to album"
 msgstr ""
 
-#: templates/partials/shared-ui-frame.php:325
+#: templates/partials/shared-ui-frame.php:327
 msgid "Add to album (optional)"
 msgstr ""
 
-#: templates/partials/shared-ui-frame.php:326
+#: templates/partials/shared-ui-frame.php:328
 msgid "+ Create new album…"
 msgstr ""
 
-#: templates/partials/shared-ui-frame.php:333
+#: templates/partials/shared-ui-frame.php:335
 msgid "New album name"
 msgstr ""
 
-#: templates/partials/shared-ui-frame.php:335
+#: templates/partials/shared-ui-frame.php:337
 msgid "Popular tags"
 msgstr ""
 
-#: templates/partials/shared-ui-frame.php:336
+#: templates/partials/shared-ui-frame.php:338
 msgid "Popular tags:"
 msgstr ""
 
-#: templates/partials/shared-ui-frame.php:414
+#: templates/partials/shared-ui-frame.php:416
 msgid "Media viewer"
 msgstr ""
 
-#: templates/partials/shared-ui-frame.php:421
+#: templates/partials/shared-ui-frame.php:423
 msgid "Toggle fullscreen"
 msgstr ""
 
-#: templates/partials/shared-ui-frame.php:561
+#: templates/partials/shared-ui-frame.php:563
 msgid "Favorite this media"
 msgstr ""
 
-#: templates/partials/shared-ui-frame.php:568
+#: templates/partials/shared-ui-frame.php:570
 msgid "Save this media to a collection"
 msgstr ""
 
-#: templates/partials/shared-ui-frame.php:573
+#: templates/partials/shared-ui-frame.php:575
 msgid "Save to your Favorites"
 msgstr ""
 
-#: templates/partials/shared-ui-frame.php:605
+#: templates/partials/shared-ui-frame.php:607
 msgid "Download this media to your device"
 msgstr ""
 
-#: templates/partials/shared-ui-frame.php:610
+#: templates/partials/shared-ui-frame.php:612
 msgid "Open this media in a new tab"
 msgstr ""
 
-#: templates/partials/shared-ui-frame.php:612
+#: templates/partials/shared-ui-frame.php:614
 msgid "Open"
 msgstr ""
 
-#: templates/partials/shared-ui-frame.php:618
+#: templates/partials/shared-ui-frame.php:620
 msgid "Report this media for review"
 msgstr ""
 
-#: templates/partials/shared-ui-frame.php:646
+#: templates/partials/shared-ui-frame.php:648
 msgid "Add a comment"
 msgstr ""
 
-#: templates/partials/shared-ui-frame.php:647
+#: templates/partials/shared-ui-frame.php:649
 msgid "Add a comment…"
 msgstr ""
 
-#: templates/partials/shared-ui-frame.php:660
+#: templates/partials/shared-ui-frame.php:662
 msgid "Log in to comment"
 msgstr ""
 
-#: templates/partials/shared-ui-frame.php:681
+#: templates/partials/shared-ui-frame.php:683
 msgid "Edit comment"
 msgstr ""
 
-#: templates/partials/shared-ui-frame.php:721
+#: templates/partials/shared-ui-frame.php:723
 msgid "No comments yet. Be the first to say something!"
 msgstr ""
 
-#: templates/partials/shared-ui-frame.php:724
+#: templates/partials/shared-ui-frame.php:726
 msgid "View all comments"
 msgstr ""
 
@@ -8245,11 +8253,11 @@ msgstr ""
 #. translators: 1: required PHP version, 2: PHP version this site runs.
 #: wpmediaverse.php:66
 #, php-format
-msgid "MediaVerse needs PHP %1$s or later, and this site is running PHP %2$s. The plugin has stopped itself rather than take the site down. Ask your host to update PHP — your media and settings are untouched."
+msgid "MediaVerse needs PHP %1$s or later, and this site is running PHP %2$s. The plugin has stopped itself rather than take the site down. Ask your host to update PHP. Your media and settings are untouched."
 msgstr ""
 
 #: wpmediaverse.php:71
-msgid "MediaVerse could not load: part of the plugin is missing, which usually means an upload or update did not finish. Re-install the plugin from a complete copy. Nothing has been deleted — your media, settings and members are untouched."
+msgid "MediaVerse could not load: part of the plugin is missing, which usually means an upload or update did not finish. Re-install the plugin from a complete copy. Nothing has been deleted. Your media, settings and members are untouched."
 msgstr ""
 
 #: wpmediaverse.php:172
@@ -8257,7 +8265,7 @@ msgid "MediaVerse: the bundled licensing and update SDK is incomplete, so automa
 msgstr ""
 
 #. translators: 1: free version, 2: Pro version present, 3: required Pro version.
-#: wpmediaverse.php:285
+#: wpmediaverse.php:287
 #, php-format
 msgid "MediaVerse %1$s works best with MediaVerse Pro %3$s or later (you have Pro %2$s). Please update MediaVerse Pro for full compatibility."
 msgstr ""
