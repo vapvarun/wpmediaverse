@@ -280,7 +280,7 @@ class CloudOps {
 		// "absent on both sides" is never deleted on the source's word alone.
 		if ( ! $keep_source ) {
 			foreach ( $on_dest as $path ) {
-				$source_driver->delete( $path );
+				self::remove_object( $source_driver, (string) $path );
 			}
 		}
 
@@ -290,6 +290,27 @@ class CloudOps {
 			'ok'     => true,
 			'status' => $moved_any ? 'migrated' : 'skipped',
 		);
+	}
+
+	/**
+	 * Delete one object from a cloud driver and, where the driver can, purge its CDN edge copy.
+	 *
+	 * Deleting the stored object does not remove what a CDN has cached: the old link keeps working until the edge
+	 * expires it. A driver that can purge (a Bunny pull zone, a CloudFront distribution) offers a purge( $path )
+	 * method; one that cannot is simply not asked, so existing and third-party drivers are unaffected.
+	 *
+	 * @since 2.7.1
+	 *
+	 * @param StorageDriverInterface $driver Driver holding the object.
+	 * @param string                 $path   Relative path.
+	 * @return bool Whether the object was deleted.
+	 */
+	private static function remove_object( $driver, string $path ): bool {
+		$deleted = (bool) $driver->delete( $path );
+		if ( $deleted && method_exists( $driver, 'purge' ) ) {
+			$driver->purge( $path );
+		}
+		return $deleted;
 	}
 
 	/**
@@ -308,7 +329,7 @@ class CloudOps {
 		}
 		$deleted = 0;
 		foreach ( $paths as $path ) {
-			if ( '' !== (string) $path && '/' !== ( (string) $path )[0] && $driver->delete( (string) $path ) ) {
+			if ( '' !== (string) $path && '/' !== ( (string) $path )[0] && self::remove_object( $driver, (string) $path ) ) {
 				++$deleted;
 			}
 		}

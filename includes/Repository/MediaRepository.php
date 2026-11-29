@@ -3684,13 +3684,19 @@ class MediaRepository implements MediaRepositoryInterface {
 	 * @param int  $limit          Max rows to return.
 	 * @param bool $local_url_only When true, restrict to rows whose file_url
 	 *                              still points at the local uploads dir.
+	 * @param int  $after_id       Only rows with a larger media id: the cursor that lets a batch screen walk the
+	 *                              whole library instead of re-reading the same first rows.
 	 * @return array<int, array{media_id:int,file_path:string,file_url:string}>
 	 */
-	public function query_public_cloud_candidates( int $limit, bool $local_url_only = false ): array {
+	public function query_public_cloud_candidates( int $limit, bool $local_url_only = false, int $after_id = 0 ): array {
 		global $wpdb;
 
 		list( $where, $params ) = $this->public_cloud_candidate_where( $local_url_only, false );
-		$params[]               = max( 1, $limit );
+		if ( $after_id > 0 ) {
+			$where[]  = 'media_id > %d';
+			$params[] = $after_id;
+		}
+		$params[] = max( 1, $limit );
 
 		$sql = "SELECT media_id, file_path, file_url FROM {$wpdb->prefix}mvs_media_index WHERE " . implode( ' AND ', $where ) . ' ORDER BY media_id ASC LIMIT %d';
 

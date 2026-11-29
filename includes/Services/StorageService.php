@@ -92,7 +92,11 @@ class StorageService {
 
 		$active = $this->get_driver();
 		if ( ! $active instanceof LocalDriver ) {
-			$ok = $active->delete( $rel_path ) && $ok;
+			$deleted = (bool) $active->delete( $rel_path );
+			if ( $deleted && method_exists( $active, 'purge' ) ) {
+				$active->purge( $rel_path ); // A driver that can clear its CDN edge copy does; see CloudOps::remove_object().
+			}
+			$ok = $deleted && $ok;
 		}
 
 		return $ok;
