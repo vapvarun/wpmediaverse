@@ -2068,7 +2068,7 @@ class UploadService {
 		if ( is_wp_error( $editor ) ) {
 			LoggerService::warning(
 				'upload',
-				sprintf( 'Image editor unavailable for media #%d — using file_url fallback', $media_id ),
+				sprintf( 'Image editor unavailable for media #%d - using file_url fallback', $media_id ),
 				array(
 					'media_id' => $media_id,
 					'error'    => $editor->get_error_message(),
@@ -2094,7 +2094,7 @@ class UploadService {
 		if ( empty( $generated ) ) {
 			LoggerService::warning(
 				'upload',
-				sprintf( 'multi_resize returned empty for media #%d — using file_url fallback', $media_id ),
+				sprintf( 'multi_resize returned empty for media #%d - using file_url fallback', $media_id ),
 				array( 'media_id' => $media_id )
 			);
 			return $this->ensure_fallback_thumbs( $media_id );
@@ -2205,7 +2205,7 @@ class UploadService {
 				} else {
 					LoggerService::warning(
 						'upload',
-						sprintf( 'Cloud thumbnail upload failed for media #%d size %s — falling back to local URL', $media_id, $size_name ),
+						sprintf( 'Cloud thumbnail upload failed for media #%d size %s - falling back to local URL', $media_id, $size_name ),
 						array(
 							'media_id' => $media_id,
 							'size'     => $size_name,

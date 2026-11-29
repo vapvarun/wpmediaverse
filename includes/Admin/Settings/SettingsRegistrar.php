@@ -379,7 +379,7 @@ class SettingsRegistrar {
 					'drugs'     => __( 'Drugs', 'wpmediaverse' ),
 					'spam'      => __( 'Spam', 'wpmediaverse' ),
 				),
-				'description' => __( 'Which content categories the AI flags. At least one stays enabled — unchecking all restores every category.', 'wpmediaverse' ),
+				'description' => __( 'Which content categories the AI flags. At least one stays enabled - unchecking all restores every category.', 'wpmediaverse' ),
 			)
 		);
 
@@ -405,7 +405,7 @@ class SettingsRegistrar {
 			array(
 				'option'      => 'mvs_ai_moderation_custom_terms',
 				'show_when'   => 'mvs_ai_auto_moderate',
-				'description' => __( 'Optional. Comma-separated terms the AI should also flag, in addition to the categories above — e.g. weapons, gambling, political content, competitor logos. Leave blank to use only the built-in categories.', 'wpmediaverse' ),
+				'description' => __( 'Optional. Comma-separated terms the AI should also flag, in addition to the categories above - e.g. weapons, gambling, political content, competitor logos. Leave blank to use only the built-in categories.', 'wpmediaverse' ),
 			)
 		);
 

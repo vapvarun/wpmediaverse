@@ -162,4 +162,46 @@ class FavoriteServiceTest extends WP_UnitTestCase {
 		$this->assertEquals( $this->media_id, $favs['items'][0]['media_id'] );
 		$this->assertEquals( $collection_id, $favs['items'][0]['collection_id'] );
 	}
+
+	/**
+	 * A double tap races past the "already saved?" check. The second write must be a quiet no-op:
+	 * no database error, one row, the "added" action fired once.
+	 */
+	public function test_a_lost_race_is_not_a_database_error(): void {
+		global $wpdb;
+		$table = $wpdb->prefix . 'mvs_favorites';
+
+		$wpdb->insert(
+			$table,
+			array(
+				'media_id' => $this->media_id,
+				'user_id'  => $this->user_id,
+			)
+		);
+
+		$blind = static function ( $query ) use ( $table ) {
+			return 0 === strpos( $query, "SELECT id FROM {$table}" ) ? "SELECT id FROM {$table} WHERE 1 = 0" : $query;
+		};
+		add_filter( 'query', $blind );
+
+		$fired = 0;
+		$count = static function () use ( &$fired ) {
+			++$fired;
+		};
+		add_action( 'mvs_favorite_added', $count );
+
+		$wpdb->last_error = '';
+		$result           = $this->service->toggle( $this->media_id, $this->user_id );
+
+		remove_filter( 'query', $blind );
+		remove_action( 'mvs_favorite_added', $count );
+
+		$this->assertSame( '', $wpdb->last_error );
+		$this->assertSame( 'added', $result['action'] );
+		$this->assertSame( 0, $fired );
+		$this->assertSame(
+			1,
+			(int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM {$table} WHERE media_id = %d AND user_id = %d", $this->media_id, $this->user_id ) ) // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+		);
+	}
 }

@@ -3,7 +3,7 @@
  * Admin media listing page.
  *
  * Custom admin page replacing the CPT edit.php listing.
- * Queries mvs_media_index directly — no wp_posts dependency.
+ * Queries mvs_media_index directly - no wp_posts dependency.
  *
  * @package WPMediaVerse
  */
@@ -51,14 +51,14 @@ class MediaListPage {
 		// in Plugin::register_admin_menu(), before any output. render() only
 		// displays here.
 
-		// Detail mini-page — read-only view + per-image actions.
+		// Detail mini-page - read-only view + per-image actions.
 		$view = isset( $_GET['view'] ) ? sanitize_key( wp_unslash( $_GET['view'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification
 		if ( 'details' === $view ) {
 			self::render_detail();
 			return;
 		}
 
-		// AI Review mini-page — view/edit/accept/reject/re-run AI results.
+		// AI Review mini-page - view/edit/accept/reject/re-run AI results.
 		if ( 'ai-review' === $view ) {
 			self::render_ai_review();
 			return;
@@ -114,7 +114,7 @@ class MediaListPage {
 		$paged    = isset( $_GET['paged'] ) ? max( 1, (int) $_GET['paged'] ) : 1; // phpcs:ignore WordPress.Security.NonceVerification
 		$offset   = ( $paged - 1 ) * $per_page;
 
-		// The whole query — filters, page, total and the tab counts — lives in the
+		// The whole query - filters, page, total and the tab counts - lives in the
 		// repository (Rule 7). It is its own method rather than `query()` because
 		// this screen needs an exact `privacy` value and a "everything but trash"
 		// default, neither of which a member-facing listing expresses. See
@@ -755,7 +755,7 @@ class MediaListPage {
 	 * Capability gate: the menu page is registered with `manage_options`
 	 * in {@see Plugin::register_admin_menu()}, so WordPress already blocks
 	 * lower-privilege users from reaching this handler. We re-check here
-	 * for defense-in-depth — a bug in page registration, role plugin, or
+	 * for defense-in-depth - a bug in page registration, role plugin, or
 	 * future menu-cap change cannot expose destructive actions. Plugin
 	 * Check requires this inline pairing alongside `check_admin_referer()`.
 	 *
@@ -768,14 +768,14 @@ class MediaListPage {
 		// Entry gate: media moderators (moderate_mvs_media) reach this handler
 		// for the AI-review actions; full admins (manage_options) reach every
 		// action. Each case below ALSO re-checks the capability it requires
-		// inline next to its nonce — the destructive non-AI actions still hard
+		// inline next to its nonce - the destructive non-AI actions still hard
 		// require manage_options there, so relaxing this entry gate does not
 		// widen access to trash/delete/optimize.
 		if ( ! current_user_can( 'manage_options' ) && ! current_user_can( 'moderate_mvs_media' ) ) {
 			return;
 		}
 
-		// Bulk path — new in 1.2.0. Toolbar dropdown + checkboxes; the
+		// Bulk path - new in 1.2.0. Toolbar dropdown + checkboxes; the
 		// "Apply" submit button is named "do_bulk" so we know it was a
 		// bulk submission (vs a Filter submit which has its own button).
 		if ( isset( $_GET['do_bulk'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended
@@ -783,7 +783,7 @@ class MediaListPage {
 			return;
 		}
 
-		// Single-item legacy path — row-action links pass action+media_id
+		// Single-item legacy path - row-action links pass action+media_id
 		// via GET with their own per-row nonce.
 		$action   = isset( $_GET['action'] ) ? sanitize_text_field( wp_unslash( $_GET['action'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification
 		$media_id = isset( $_GET['media_id'] ) ? (int) $_GET['media_id'] : 0; // phpcs:ignore WordPress.Security.NonceVerification
@@ -793,7 +793,7 @@ class MediaListPage {
 		}
 
 		// Status writes go through the repository (Rule 7), which also invalidates
-		// the row's request cache — a raw UPDATE did not, so a trash and a re-read
+		// the row's request cache - a raw UPDATE did not, so a trash and a re-read
 		// in the same request could disagree.
 		$mvs_repo = \WPMediaVerse\Core\Plugin::container()->get( 'media_repository' );
 
@@ -935,7 +935,7 @@ class MediaListPage {
 	/**
 	 * Repair a single media item's thumbnail.
 	 *
-	 * Non-destructive — only writes new meta when a regeneration succeeds.
+	 * Non-destructive - only writes new meta when a regeneration succeeds.
 	 * If no repair path is available for this media (e.g. a video with no
 	 * embedded cover, or an image whose original is cloud-only), the existing
 	 * meta is left untouched and the action returns ok=false so the user
@@ -950,7 +950,7 @@ class MediaListPage {
 	 *      type-specific work. Nothing in the suite shells out to FFmpeg -
 	 *      that path was removed in 2.4.0 (Coding Rule 21); a video poster
 	 *      comes from the file's own embedded cover atom, or not at all.
-	 *   3. Report to the user. Never wipe meta as a side-effect — the
+	 *   3. Report to the user. Never wipe meta as a side-effect - the
 	 *      previous "clear meta then hope" approach killed working thumbs
 	 *      on systems where the cloud URL was actually reachable.
 	 *
@@ -971,7 +971,7 @@ class MediaListPage {
 		$regenerated = 0;
 
 		// Image: regenerate size variants through the shared generator so repair
-		// produces exactly the same rungs as a fresh upload — including the
+		// produces exactly the same rungs as a fresh upload - including the
 		// owner-configured "Large image size" (mvs_large_image_size). Hardcoding
 		// its own 200/600/1280 sizes would both diverge
 		// from the upload pipeline (1024 large) and ignore the setting + the
@@ -1016,8 +1016,8 @@ class MediaListPage {
 				'message' => sprintf(
 					/* translators: 1: media id, 2: count of regenerated thumbs */
 					_n(
-						'Media #%1$d — regenerated %2$d size variant.',
-						'Media #%1$d — regenerated %2$d size variants.',
+						'Media #%1$d - regenerated %2$d size variant.',
+						'Media #%1$d - regenerated %2$d size variants.',
 						$regenerated,
 						'wpmediaverse'
 					),
@@ -1064,7 +1064,7 @@ class MediaListPage {
 		 * (above); an integration may answer true for other types if it can
 		 * actually regenerate them, but it must also subscribe to
 		 * mvs_repair_media_thumb. MediaVerse itself no longer frame-grabs videos
-		 * (no ffmpeg — it embeds media, it does not process it), so a cover-less
+		 * (no ffmpeg - it embeds media, it does not process it), so a cover-less
 		 * video is not repairable by core and keeps its default poster.
 		 *
 		 * @since 1.2.3
@@ -1310,7 +1310,7 @@ class MediaListPage {
 	 *  - Every thumb_<size> URL
 	 *  - Inline action buttons: Re-optimize, Repair thumb, Trash
 	 *
-	 * No field editing in 1.2.2 — titles/descriptions/privacy editing lands in 1.3.0.
+	 * No field editing in 1.2.2 - titles/descriptions/privacy editing lands in 1.3.0.
 	 */
 	private static function render_detail(): void {
 		$media_id = isset( $_GET['media_id'] ) ? (int) $_GET['media_id'] : 0; // phpcs:ignore WordPress.Security.NonceVerification

@@ -132,6 +132,9 @@ A host plugin can stop a suspended member on every message path, phone-recorded 
 * New      - A member's profile tag chips filter that member's media, stay on the profile and offer only the tags that member used.
 * Improve  - Videos recorded on phones or screen recorders (a QuickTime-branded .mp4, or a .mov) upload wherever MP4 is allowed, from the feed, the dashboard and the Upload Media page.
 * Improve  - The file dialog on every upload surface lists .mov wherever MP4 is allowed.
+* Improve  - One list of allowed file types and one size limit now drive the upload check, every file picker and the settings screen; an unsaved size limit follows the server instead of a fixed 100 MB, and a saved one can never exceed the server.
+* Improve  - Block styles print through WordPress's own style handle instead of a hand-written style tag, and the album playlist data rides in a data attribute instead of an inline script.
+* Improve  - Move to cloud and Free up server space walk the whole library instead of re-reading the first rows.
 * Fix      - Rejecting, flagging or trashing a public photo on cloud storage removes its CDN copy, so the old link stops working.
 * Fix      - A cloud sync no longer records a CDN link for a photo size the CDN does not hold.
 * Fix      - Creating a collection or saving an album that the server refuses no longer shows a success message; the dialog stays open and says why.
@@ -147,18 +150,15 @@ A host plugin can stop a suspended member on every message path, phone-recorded 
 * Fix      - A held upload becomes visible when it is approved, and album covers, the stories list and the media stats ignore held, rejected and non-public items.
 * Fix      - The AI auto-action you chose (reject or delete) applies in every request, including background runs.
 * Fix      - Chat attachment limits can no longer be picked by sending privacy=dm to the media upload, and the optional cover image sent with an upload is checked by its content.
-* Improve  - One list of allowed file types and one size limit now drive the upload check, every file picker and the settings screen; an unsaved size limit follows the server instead of a fixed 100 MB, and a saved one can never exceed the server.
 * Fix      - Replacing a file applies the same type check as a new upload, and a profile avatar is judged by its content, not its file name.
 * Fix      - On tablets and phones the search fields, the comment Post button, the profile prompt Dismiss button and dashboard card titles reach the 44px touch size, and the My Media tab row stays level.
-* Improve  - Block styles print through WordPress's own style handle instead of a hand-written style tag, and the album playlist data rides in a data attribute instead of an inline script.
-* Dev      - One display timezone and one date formatter for every time shown: Dates::display_timezone(), Dates::date_label() and Dates::datetime_local_input(), with the mvs_display_timezone filter.
-* Improve  - Move to cloud and Free up server space walk the whole library instead of re-reading the first rows.
 * Fix      - A reaction or comment that fails to save (offline, a server error) no longer looks saved in the lightbox: the old state stays and an error shows.
 * Fix      - If adding uploads to an album fails after an upload, the upload message now says so.
 * Fix      - The Max Upload Size field shows a value the server can take, so the first Save on the General tab works, and a new install defaults to the lower of 100 MB and the host limit.
 * Fix      - Update packages are verified under the store product names, so the signature check can match them.
 * Fix      - Keyboard focus rings show on the lightbox Close and Fullscreen buttons, dashboard thumbnails, the edit dialog checkboxes and chat rows.
 * Fix      - On the BuddyPress profile the Upload Media and Create Album buttons have about 24px of space above them on every theme and profile layout, so they no longer touch the sub-tabs.
+* Dev      - One display timezone and one date formatter for every time shown: Dates::display_timezone(), Dates::date_label() and Dates::datetime_local_input(), with the mvs_display_timezone filter.
 * Dev      - New `PrivacyService::is_open_to_all()`, `StorageService::is_cloud_eligible()`, `StorageService::is_local_url()` and `UploadService::reconcile_cloud()`; a storage driver can offer an optional `purge( $path )` that is called after every cloud delete.
 * Dev      - New filter `mvs_can_create_conversation` lets a host plugin refuse group creation, for example for a suspended member. It does nothing until a host plugin such as BuddyNext registers a callback.
 * Dev      - `mvs_message_content_check` now also runs for attachment-only messages, with an empty text.

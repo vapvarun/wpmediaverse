@@ -42,11 +42,11 @@ switch ( $mvs_context ) {
 		break;
 	case 'album':
 		$mvs_title   = __( 'Album not found', 'wpmediaverse' );
-		$mvs_message = __( 'This album doesn\'t exist or has been removed. Keep exploring — there\'s plenty more to see.', 'wpmediaverse' );
+		$mvs_message = __( 'This album doesn\'t exist or has been removed. Keep exploring - there\'s plenty more to see.', 'wpmediaverse' );
 		break;
 	case 'collection':
 		$mvs_title   = __( 'Collection not found', 'wpmediaverse' );
-		$mvs_message = __( 'This collection doesn\'t exist or has been removed. Keep exploring — there\'s plenty more to see.', 'wpmediaverse' );
+		$mvs_message = __( 'This collection doesn\'t exist or has been removed. Keep exploring - there\'s plenty more to see.', 'wpmediaverse' );
 		break;
 	case 'media':
 	default:

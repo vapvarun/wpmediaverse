@@ -436,7 +436,7 @@ class ProfileService {
 		// Create attachment.
 		$attachment_id = wp_insert_attachment(
 			array(
-				'post_title'     => sprintf( 'MVS Avatar — User %d', $user_id ),
+				'post_title'     => sprintf( 'MVS Avatar - User %d', $user_id ),
 				'post_mime_type' => $upload['type'],
 				'post_status'    => 'inherit',
 			),

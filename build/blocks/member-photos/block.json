@@ -6,7 +6,7 @@
   "title": "Member Photos",
   "category": "wpmediaverse",
   "icon": "id",
-  "description": "Display a member's photos. Auto-detects the displayed BuddyPress member, the post author, or the current user — or pick a specific user. Drop into any sidebar, FSE template part, or BuddyPress profile area.",
+  "description": "Display a member's photos. Auto-detects the displayed BuddyPress member, the post author, or the current user - or pick a specific user. Drop into any sidebar, FSE template part, or BuddyPress profile area.",
   "keywords": [
     "member",
     "user",
