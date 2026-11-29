@@ -3,7 +3,7 @@
   "release_version": "2.7.1",
   "free_version": "2.7.1",
   "pro_version": "2.7.1",
-  "ran_at": "2026-11-29T18:57:53Z",
+  "ran_at": "2026-11-29T19:06:03Z",
   "env": "Docker stack localhost:8941, WordPress 7.1.4, Reign 8.1.2 only, PHP 8.2.35, WP_DEBUG on; scope: branch mode, Batch 2 (upload checks) + Batch 3 (presentation, gates) + Batch 1 regression; Chrome DevTools MCP isolated context smoke271b at 1280, 820x1180 touch, 1180x820 touch, 390 touch; light and dark (member pages data-bx-mode; wp-admin has no dark mode, prefers-color-scheme dark keeps it light)",
   "sections": {
     "A_fresh_install": {
@@ -329,6 +329,21 @@
         "n": 3,
         "result": "pass",
         "evidence": "Unit and integration: Free 1084 tests and Pro 780, 0 failures; Free alone (MVS_TEST_NO_PRO=1) 1083 tests, 0 failures, 10 skipped with a message; PHPStan, coding rules and gate-check clean in both repos."
+      }
+    ]
+  },
+  "re_walk_editor": {
+    "ran_at": "2026-11-29T19:06:03Z",
+    "items": [
+      {
+        "n": 1,
+        "result": "pass",
+        "evidence": "Block editor (post-new.php?post_type=page) as admin after the dead editor components were removed: 23 mvs/ blocks registered, no console errors, mvs/media-grid inserted is valid and renders in the editor canvas, 0 block warnings. Bundle comparison: after normalising minified names, the only difference in all 8 rebuilt editor bundles is the removed components own module-level translation calls (Default, Uppercase ...)."
+      },
+      {
+        "n": 2,
+        "result": "untested",
+        "evidence": "Set as cover pill colour in dark: the dev site loads the previous minified stylesheet; verified on the built zip instead (see build notes)."
       }
     ]
   }
