@@ -3,7 +3,7 @@
   "release_version": "2.7.1",
   "free_version": "2.7.1",
   "pro_version": "2.7.1",
-  "ran_at": "2026-11-29T19:26:01Z",
+  "ran_at": "2026-11-29T19:26:40Z",
   "env": "Docker stack localhost:8941, WordPress 7.1.4, Reign 8.1.2 only, PHP 8.2.35, WP_DEBUG on; scope: branch mode, Batch 2 (upload checks) + Batch 3 (presentation, gates) + Batch 1 regression; Chrome DevTools MCP isolated context smoke271b at 1280, 820x1180 touch, 1180x820 touch, 390 touch; light and dark (member pages data-bx-mode; wp-admin has no dark mode, prefers-color-scheme dark keeps it light)",
   "sections": {
     "A_fresh_install": {
@@ -348,7 +348,7 @@
     ]
   },
   "re_walk_image_guard": {
-    "ran_at": "2026-11-29T19:26:01Z",
+    "ran_at": "2026-11-29T19:26:40Z",
     "items": [
       {
         "n": 1,
@@ -365,6 +365,7 @@
         "result": "pass",
         "evidence": "Unit tests: ImageGuardTest (12 cases incl. 30 high-entropy photos, a third carrying the three bytes, all accepted; COM, APPn, trailing, PNG text, GIF comment, WebP EXIF refused; 1 MiB boundary), HostileImageTest::test_a_photo_with_the_three_bytes_in_its_pixels_is_accepted fails on the previous check, replace and avatar and cover-image doors refuse a polyglot and ask mvs_can_upload."
       }
-    ]
+    ],
+    "note": "Real-photo uploads re-run after the commit on a freshly reactivated site."
   }
 }
