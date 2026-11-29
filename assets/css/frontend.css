@@ -1568,7 +1568,11 @@ body.dark-mode .mvs-skeleton::after {
 .mvs-single-album {
     max-width: var(--mvs-content-width, 1200px);
     margin: 0 auto;
-    padding: 20px;
+    /* No inline padding under a classic theme: get_header() opens the theme's content container, which
+       already sets the page gutter, so 20px more put the album 20px inside the theme header at every
+       width (35 vs 15 on an iPad under Reign). The block shell has no such container, so it keeps 20px
+       (--mvs-shell-gutter, set on .wp-site-blocks in the Explore section). Same reasoning as .mvs-dashboard. */
+    padding: 20px var(--mvs-shell-gutter, 0px);
 }
 
 .mvs-album-article {
@@ -1611,9 +1615,17 @@ body.dark-mode .mvs-skeleton::after {
     max-width: var(--mvs-content-width, 1200px);
     margin: 0 auto;
     padding-block-start: 20px; /* Not the bottom: §7 owns it (FAB safe area). */
-    padding-inline: 20px;
+    /* The theme's container sets the gutter (see .mvs-single-album); the block shell sets 20px below. */
+    padding-inline: var(--mvs-shell-gutter, 0px);
     box-sizing: border-box;
     width: 100%;
+}
+
+/* Block-theme shell (TemplateHelpers::site_header): no theme content container around the template,
+   so the full-page wrappers (Explore, album, collection) and the visitor banner supply their own gutter.
+   Under a classic theme it stays 0 and the theme's container is the gutter. */
+.wp-site-blocks {
+    --mvs-shell-gutter: 20px;
 }
 
 .mvs-explore-header {
@@ -4984,7 +4996,8 @@ a.mvs-dashboard-card-title:hover {
 .mvs-single-collection {
     max-width: var(--mvs-content-width, 1200px);
     margin: 0 auto;
-    padding: 24px 16px 0;
+    /* Inline gutter from the theme container, or --mvs-shell-gutter under the block shell. */
+    padding: 24px var(--mvs-shell-gutter, 0px) 0;
 }
 
 /* Info Card */
@@ -6548,16 +6561,16 @@ a.mvs-dashboard-card-title:hover {
     padding-inline-end: 56px;
     border-radius: var(--mvs-radius-md);
     margin: 0 auto 20px;
-    /* Same edges as the Explore content under it: .mvs-explore-page pads 20px a side inside the same
-       width cap. Full width, the banner stuck out 20px past the heading and grid at every width. */
+    /* Same edges as the Explore content under it: .mvs-explore-page pads --mvs-shell-gutter a side (0 under
+       a classic theme, 20px in the block shell) inside the same width cap. */
     box-sizing: border-box;
-    width: calc(100% - 40px);
-    max-width: calc(var(--mvs-content-width, 1200px) - 40px);
+    width: calc(100% - 2 * var(--mvs-shell-gutter, 0px));
+    max-width: calc(var(--mvs-content-width, 1200px) - 2 * var(--mvs-shell-gutter, 0px));
     position: relative;
 }
 
 .wb-grid>.mvs-logged-out-banner {
-    flex: 0 0 calc(100% - 40px);
+    flex: 0 0 calc(100% - 2 * var(--mvs-shell-gutter, 0px));
 }
 
 .mvs-logged-out-banner__content {
@@ -6566,6 +6579,9 @@ a.mvs-dashboard-card-title:hover {
 
 .mvs-logged-out-banner__content strong {
     font-weight: 700;
+    /* Heading over its line, not run into it: inline, the two sentences read as one
+       ("Join the community Upload, share, ...") with nothing between them. */
+    display: block;
 }
 
 .mvs-logged-out-banner__actions {
