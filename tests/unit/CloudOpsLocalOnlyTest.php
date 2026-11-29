@@ -449,6 +449,28 @@ class CloudOpsLocalOnlyTest extends WP_UnitTestCase {
 	}
 
 	/**
+	 * New bytes for an item (a replacement, a new size) go where the one eligibility rule says.
+	 *
+	 * A held public item used to be stored straight on the CDN by the replace endpoint.
+	 */
+	public function test_new_bytes_for_a_held_public_item_go_to_this_server(): void {
+		update_option( 'mvs_storage_driver', 'fakecloud' );
+		$storage = Plugin::container()->get( 'storage' );
+		( new \ReflectionProperty( $storage, 'driver' ) )->setValue( $storage, null ); // Drop the cached driver.
+
+		$open = $this->insert( array( 'file_path' => '2026/11/open-' . wp_rand() . '.jpg' ) );
+		$held = $this->insert(
+			array(
+				'file_path'         => '2026/11/held-' . wp_rand() . '.jpg',
+				'moderation_status' => 'pending',
+			)
+		);
+
+		$this->assertSame( $this->cloud, $storage->get_driver_for_media( $open ), 'An open item uses the active cloud driver.' );
+		$this->assertInstanceOf( LocalDriver::class, $storage->get_driver_for_media( $held ), 'A held item stays on this server.' );
+	}
+
+	/**
 	 * In-memory driver that records every call.
 	 *
 	 * @return StorageDriverInterface

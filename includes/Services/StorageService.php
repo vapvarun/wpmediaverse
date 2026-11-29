@@ -122,11 +122,9 @@ class StorageService {
 	 * @return StorageDriverInterface
 	 */
 	public function get_driver_for_media( int $media_id ): StorageDriverInterface {
-		$privacy = (string) \WPMediaVerse\Core\Plugin::container()
-			->get( 'media_repository' )
-			->get_raw( $media_id, 'privacy' );
-
-		return $this->get_driver_for_privacy( $privacy );
+		// The same rule as everywhere else (is_cloud_eligible): a held, rejected, flagged or draft item, and anything
+		// narrower than public, gets its new bytes (a replacement, a new size) on this server, not on the CDN.
+		return $this->is_cloud_eligible( $media_id ) ? $this->get_driver() : $this->get_local_driver();
 	}
 
 	/**
