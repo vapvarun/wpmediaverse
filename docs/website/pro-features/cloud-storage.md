@@ -164,6 +164,7 @@ If you serve your bucket through CloudFront or a custom domain, enter the hostna
 |--------|-----------|-------------|
 | Storage Zone Name | `mvs_pro_bunny_zone` | Your BunnyCDN storage zone name |
 | Storage Zone Password | `mvs_pro_bunny_api_key` | The read+write password from "FTP & API Access" in the storage zone. Not your account login |
+| Account API Key (clear the cache) | `mvs_pro_bunny_account_api_key` | Optional. From your Bunny account settings (API), not the storage zone password. With it, taking a photo down or making it private also clears it from the CDN cache straight away; without it the old link keeps working until the cache expires |
 | Storage Region | `mvs_pro_bunny_region` | Where the storage zone lives. Must match the zone, or BunnyCDN refuses the upload |
 | Pull Zone Hostname | `mvs_pro_bunny_cdn_hostname` | Your pull zone hostname, e.g. `media.yoursite.b-cdn.net`. Not the storage endpoint URL |
 
