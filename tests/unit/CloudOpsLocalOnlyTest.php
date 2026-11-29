@@ -277,6 +277,54 @@ class CloudOpsLocalOnlyTest extends WP_UnitTestCase {
 	}
 
 	/**
+	 * A delete that fails on the old storage is tried again and then reported, never counted as done.
+	 */
+	public function test_a_failed_delete_on_the_old_storage_is_retried_and_reported(): void {
+		$source = new class() extends LocalDriver {
+			/**
+			 * Delete attempts.
+			 *
+			 * @var int
+			 */
+			public $attempts = 0;
+
+			/**
+			 * A storage that refuses every delete.
+			 *
+			 * @param string $path Path.
+			 * @return bool
+			 */
+			public function delete( string $path ): bool {
+				++$this->attempts;
+				return false;
+			}
+		};
+		add_filter(
+			'mvs_storage_driver',
+			static function ( $driver, $slug ) use ( $source ) {
+				return 'local' === $slug ? $source : $driver;
+			},
+			10,
+			2
+		);
+
+		$rel = 'mvstest-' . wp_rand( 1000, 9999 ) . '/stuck.jpg';
+		$this->put( 'wpmediaverse/' . $rel );
+		$id = $this->insert(
+			array(
+				'file_path' => $rel,
+				'file_url'  => content_url( '/uploads/wpmediaverse/' . $rel ),
+			)
+		);
+
+		$result = CloudOps::migrate_one( $id, 'local', 'fakecloud', false );
+
+		$this->assertTrue( $result['ok'] );
+		$this->assertSame( array( $rel ), $result['leftover'], 'The file the old storage would not delete is reported.' );
+		$this->assertSame( 3, $source->attempts, 'A failed delete is tried three times, then recorded.' );
+	}
+
+	/**
 	 * Control: an ordinary media still migrates, flips and cleans its source.
 	 */
 	public function test_media_still_migrates(): void {

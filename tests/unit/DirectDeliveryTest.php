@@ -285,7 +285,13 @@ class DirectDeliveryTest extends WP_UnitTestCase {
 		$before  = $repo->get_stored_file_paths( $pending );
 		MediaFileRotator::on_moderation_changed( $pending, 'rejected', 'pending' );
 		MediaFileRotator::flush();
-		$this->assertSame( $before, $repo->get_stored_file_paths( $pending ) );
+		$this->assertNotSame( $before, $repo->get_stored_file_paths( $pending ), 'A rejected held file does not keep the name it was stored under.' );
+
+		$held   = $this->media( 'public' );
+		$before = $repo->get_stored_file_paths( $held );
+		MediaFileRotator::on_moderation_changed( $held, 'pending', 'pending' );
+		MediaFileRotator::flush();
+		$this->assertSame( $before, $repo->get_stored_file_paths( $held ), 'A held item that stays held is not touched.' );
 	}
 
 	/**

@@ -1,0 +1,157 @@
+{
+  "known": [],
+  "_note": "known[] is read by wppqa_run_checks ({guard, match, card}); it is empty because no run_checks finding is open. The blocks below record tool false positives of other wppqa tools that have no baseline of their own, with the evidence, so they are not re-triaged every release. Re-check when the MCP is fixed and delete what stops appearing.",
+  "_tool_false_positives": {
+    "wppqa_check_api": {
+      "checked": "2026-11-29 on mv271 (combo 2.7.1, http://localhost:8941)",
+      "result": "Passed 81, Failed 16: all 16 are false positives",
+      "evidence": "Unauthenticated curl on each real route: writes refused (POST /albums 403, POST|DELETE /albums/90 401, POST /albums/90/items with media_ids 401, POST /media 403, POST|DELETE /media/1 403, POST /media/1/comments 401, POST /media/1/reactions 401, POST /tags with name 403, POST /collections 401); GET /moderation and /moderation/counts 403. A 400 on an empty-body POST is WordPress argument validation, which runs before permission_callback. Reachability smoke (bin/rest-api-gate.sh reach): 175 routes, 0 without permission_callback, 0 GET 5xx.",
+      "tool_bug": "~/.mcp-servers/wp-plugin-qa-mcp-server/src/api-checker.ts:120-128 probes with route.methods[0] instead of the write method, and route paths built from $this->rest_base resolve to \"/\"",
+      "items": [
+        {
+          "code": "rest-unauth-write",
+          "file": "includes/REST/Controller/AlbumController.php",
+          "line": 75,
+          "real_route": "mvs/v1/albums",
+          "why": "scanner cannot resolve '/' . $this->rest_base, so it requested the namespace index (GET /wp-json/mvs/v1/ is public by design) instead of this route"
+        },
+        {
+          "code": "rest-unauth-write",
+          "file": "includes/REST/Controller/AlbumController.php",
+          "line": 93,
+          "real_route": "mvs/v1/albums/{id}",
+          "why": "scanner cannot resolve '/' . $this->rest_base, so it requested the namespace index (GET /wp-json/mvs/v1/ is public by design) instead of this route"
+        },
+        {
+          "code": "rest-unauth-write",
+          "file": "includes/REST/Controller/AlbumController.php",
+          "line": 158,
+          "real_route": "mvs/v1/albums/{id}/items",
+          "why": "scanner cannot resolve '/' . $this->rest_base, so it requested the namespace index (GET /wp-json/mvs/v1/ is public by design) instead of this route"
+        },
+        {
+          "code": "rest-unauth-write",
+          "file": "includes/REST/Controller/CollectionController.php",
+          "line": 60,
+          "real_route": "mvs/v1/collections",
+          "why": "scanner cannot resolve '/' . $this->rest_base, so it requested the namespace index (GET /wp-json/mvs/v1/ is public by design) instead of this route"
+        },
+        {
+          "code": "rest-unauth-write",
+          "file": "includes/REST/Controller/CollectionController.php",
+          "line": 91,
+          "real_route": "mvs/v1/collections/{id}",
+          "why": "scanner cannot resolve '/' . $this->rest_base, so it requested the namespace index (GET /wp-json/mvs/v1/ is public by design) instead of this route"
+        },
+        {
+          "code": "rest-unauth-write",
+          "file": "includes/REST/Controller/CollectionController.php",
+          "line": 135,
+          "real_route": "mvs/v1/collections/{id}/items",
+          "why": "scanner cannot resolve '/' . $this->rest_base, so it requested the namespace index (GET /wp-json/mvs/v1/ is public by design) instead of this route"
+        },
+        {
+          "code": "rest-unauth-write",
+          "file": "includes/REST/Controller/CommentController.php",
+          "line": 65,
+          "real_route": "mvs/v1/media/{media_id}/comments",
+          "why": "scanner cannot resolve '/' . $this->rest_base, so it requested the namespace index (GET /wp-json/mvs/v1/ is public by design) instead of this route"
+        },
+        {
+          "code": "rest-unauth-write",
+          "file": "includes/REST/Controller/MediaController.php",
+          "line": 81,
+          "real_route": "mvs/v1/media",
+          "why": "scanner cannot resolve '/' . $this->rest_base, so it requested the namespace index (GET /wp-json/mvs/v1/ is public by design) instead of this route"
+        },
+        {
+          "code": "rest-unauth-write",
+          "file": "includes/REST/Controller/MediaController.php",
+          "line": 101,
+          "real_route": "mvs/v1/media/{id}",
+          "why": "scanner cannot resolve '/' . $this->rest_base, so it requested the namespace index (GET /wp-json/mvs/v1/ is public by design) instead of this route"
+        },
+        {
+          "code": "rest-unauth-write",
+          "file": "includes/REST/Controller/MediaController.php",
+          "line": 241,
+          "real_route": "mvs/v1/media/{id}/group",
+          "why": "scanner cannot resolve '/' . $this->rest_base, so it requested the namespace index (GET /wp-json/mvs/v1/ is public by design) instead of this route"
+        },
+        {
+          "code": "rest-unauth-write",
+          "file": "includes/REST/Controller/ModerationController.php",
+          "line": 68,
+          "real_route": "mvs/v1/moderation",
+          "why": "scanner cannot resolve '/' . $this->rest_base, so it requested the namespace index (GET /wp-json/mvs/v1/ is public by design) instead of this route"
+        },
+        {
+          "code": "rest-unauth-write",
+          "file": "includes/REST/Controller/ModerationController.php",
+          "line": 81,
+          "real_route": "mvs/v1/moderation/counts",
+          "why": "scanner cannot resolve '/' . $this->rest_base, so it requested the namespace index (GET /wp-json/mvs/v1/ is public by design) instead of this route"
+        },
+        {
+          "code": "rest-unauth-write",
+          "file": "includes/REST/Controller/ReactionController.php",
+          "line": 66,
+          "real_route": "mvs/v1/media/{media_id}/reactions",
+          "why": "scanner cannot resolve '/' . $this->rest_base, so it requested the namespace index (GET /wp-json/mvs/v1/ is public by design) instead of this route"
+        },
+        {
+          "code": "rest-unauth-write",
+          "file": "includes/REST/Controller/InterestsController.php",
+          "line": 52,
+          "real_route": "mvs/v1/app/interests",
+          "why": "api-checker.ts:122 sends route.methods[0] (GET, the public READABLE handler) unauthenticated, not the write method; the GET is a public read by design"
+        },
+        {
+          "code": "rest-unauth-write",
+          "file": "includes/REST/Controller/TagController.php",
+          "line": 41,
+          "real_route": "mvs/v1/tags",
+          "why": "api-checker.ts:122 sends route.methods[0] (GET, the public READABLE handler) unauthenticated, not the write method; the GET is a public read by design"
+        },
+        {
+          "code": "rest-unauth-write",
+          "file": "includes/REST/Controller/TagController.php",
+          "line": 102,
+          "real_route": "mvs/v1/tags/cloud",
+          "why": "api-checker.ts:122 sends route.methods[0] (GET, the public READABLE handler) unauthenticated, not the write method; the GET is a public read by design"
+        }
+      ]
+    },
+    "wppqa_probe_roles": {
+      "checked": "2026-11-29 on mv271, roles guest, subscriber marta, author picabo, admin (application passwords in qa-config.local.json)",
+      "result": "Free: 107 match, 131 mismatch, 538 unknown, 56 skipped. Pro: 20 match, 55 mismatch, 441 unknown, 156 skipped. No mismatch is a permission leak.",
+      "classes": [
+        {
+          "count": "112 Free + 44 Pro",
+          "observed": "404 rest_no_route",
+          "why": "unresolved $this->rest_base paths (POST /mvs/v1/) and Pro competition routes that only register with competitions on (off on mv271)"
+        },
+        {
+          "count": "16 Free + 4 Pro",
+          "observed": "400 rest_missing_callback_param",
+          "why": "probe sends no body; WordPress validates required args before the permission check"
+        },
+        {
+          "count": "3 Free",
+          "observed": "401 for guest on /auth/nonce, /me/media, /media/{id}/signed-url",
+          "why": "scanner reports __return_true but the live permission_callback is a closure requiring login (checked with rest_get_server()->get_routes()); refusing a guest is correct"
+        },
+        {
+          "count": "4 Pro",
+          "observed": "404 on /boosts for guest",
+          "why": "boosts register only with competitions on"
+        },
+        {
+          "count": "3 Pro",
+          "observed": "503 mvs_gamification_unavailable on /streaks/buy-freeze",
+          "why": "WB Gamification is not installed on mv271; the route refuses with 503 by design"
+        }
+      ]
+    }
+  }
+}

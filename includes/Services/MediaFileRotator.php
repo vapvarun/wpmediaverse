@@ -192,6 +192,13 @@ final class MediaFileRotator {
 		$was_live = in_array( $old_status, array( '', ModerationService::STATUS_APPROVED ), true );
 		if ( $was_live || Plugin::container()->get( 'storage' )->is_on_cloud( $media_id ) ) {
 			self::take_down( $media_id );
+			return;
+		}
+
+		// A held item that is REJECTED never had a link handed out, but a rejected file has no reason to stay
+		// reachable at the name it was stored under: rotate the local names. No cloud trip: it was never public.
+		if ( ModerationService::STATUS_REJECTED === $status ) {
+			self::queue( $media_id );
 		}
 	}
 

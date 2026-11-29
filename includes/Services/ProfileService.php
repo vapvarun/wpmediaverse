@@ -426,11 +426,23 @@ class ProfileService {
 		require_once ABSPATH . 'wp-admin/includes/file.php';
 		require_once ABSPATH . 'wp-admin/includes/media.php';
 
+		// Name the file for what it IS: a real JPEG called avatar.php would otherwise be stopped by WordPress's own
+		// name check and answered as a server error. The type was already judged by content above.
+		$ext = array(
+			'image/jpeg' => 'jpg',
+			'image/png'  => 'png',
+			'image/gif'  => 'gif',
+			'image/webp' => 'webp',
+		);
+		if ( isset( $ext[ $mime ] ) ) {
+			$file['name'] = sanitize_file_name( pathinfo( (string) ( $file['name'] ?? 'avatar' ), PATHINFO_FILENAME ) . '.' . $ext[ $mime ] );
+		}
+
 		// Handle upload.
 		$upload = wp_handle_upload( $file, array( 'test_form' => false ) );
 
 		if ( isset( $upload['error'] ) ) {
-			return new \WP_Error( 'mvs_avatar_upload_failed', $upload['error'], array( 'status' => 500 ) );
+			return new \WP_Error( 'mvs_avatar_upload_failed', $upload['error'], array( 'status' => 400 ) );
 		}
 
 		// Create attachment.

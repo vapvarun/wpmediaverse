@@ -1035,13 +1035,19 @@ class AlbumService {
 	public function get_cover_url( int $album_id, string $size = 'large' ): ?string {
 		$pinned_id = (int) get_post_meta( $album_id, self::COVER_META_KEY, true );
 		if ( $pinned_id && $this->is_item_in_album( $album_id, $pinned_id ) ) {
-			$url = $this->resolve_media_image_url( $pinned_id, $size );
-			if ( $url ) {
-				return $url;
+			// A cover is shown to everyone who sees the album, so it must be an item everyone may see: a private or
+			// friends-only photo inside a public album stays out of the cover (the pin is kept, not deleted).
+			if ( ! \WPMediaVerse\Core\Plugin::container()->get( 'privacy' )->is_open_to_all( $pinned_id ) ) {
+				$pinned_id = -1;
+			} else {
+				$url = $this->resolve_media_image_url( $pinned_id, $size );
+				if ( $url ) {
+					return $url;
+				}
 			}
 		}
 
-		if ( $pinned_id ) {
+		if ( $pinned_id > 0 ) {
 			delete_post_meta( $album_id, self::COVER_META_KEY );
 		}
 

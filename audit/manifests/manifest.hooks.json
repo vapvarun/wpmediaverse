@@ -3703,6 +3703,26 @@
       ],
       "where": "includes/Services/UploadService.php:167",
       "consumed_by": []
+    },
+    {
+      "name": "mvs_max_image_pixels",
+      "type": "filter",
+      "args_count": 1,
+      "args_signature": [
+        "int $pixels"
+      ],
+      "where": "includes/Services/UploadService.php:1023",
+      "consumed_by": []
+    },
+    {
+      "name": "mvs_max_image_side",
+      "type": "filter",
+      "args_count": 1,
+      "args_signature": [
+        "int $side"
+      ],
+      "where": "includes/Services/UploadService.php:1031",
+      "consumed_by": []
     }
   ],
   "generated": {

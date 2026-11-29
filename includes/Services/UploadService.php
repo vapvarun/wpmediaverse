@@ -987,7 +987,83 @@ class UploadService {
 			return $mvs_refusal;
 		}
 
+		if ( 0 === strpos( $mime, 'image/' ) ) {
+			$mvs_refusal = $this->reject_hostile_image( $file['tmp_name'] );
+			if ( $mvs_refusal ) {
+				return $mvs_refusal;
+			}
+		}
+
 		return $mime;
+	}
+
+	/**
+	 * Refuse an image that is too large to decode safely, or that carries a PHP tag.
+	 *
+	 * Size is read from the header, before anything decodes the pixels: a 65000 x 65000 file is a few KB on disk and
+	 * needs gigabytes to open. The defaults (64 megapixels, 20000 px a side) pass every phone and camera photo; a
+	 * site with the memory for more raises them with mvs_max_image_pixels / mvs_max_image_side.
+	 * A PHP opening tag anywhere in an image is never legitimate, so it is refused rather than stored.
+	 *
+	 * @since 2.7.1
+	 *
+	 * @param string $path Temp file.
+	 * @return WP_Error|null
+	 */
+	private function reject_hostile_image( string $path ): ?WP_Error {
+		$size = function_exists( 'wp_getimagesize' ) ? wp_getimagesize( $path ) : @getimagesize( $path ); // phpcs:ignore WordPress.PHP.NoSilencedErrors
+		if ( is_array( $size ) && ! empty( $size[0] ) && ! empty( $size[1] ) ) {
+			/**
+			 * Filters the largest image, in pixels, an upload may have.
+			 *
+			 * @since 2.7.1
+			 *
+			 * @param int $pixels Default 64,000,000.
+			 */
+			$max_pixels = (int) apply_filters( 'mvs_max_image_pixels', 64000000 );
+			/**
+			 * Filters the longest side, in pixels, an uploaded image may have.
+			 *
+			 * @since 2.7.1
+			 *
+			 * @param int $side Default 20000.
+			 */
+			$max_side = (int) apply_filters( 'mvs_max_image_side', 20000 );
+			if ( ( $max_pixels > 0 && (int) $size[0] * (int) $size[1] > $max_pixels ) || ( $max_side > 0 && max( (int) $size[0], (int) $size[1] ) > $max_side ) ) {
+				return new WP_Error(
+					'mvs_image_too_large',
+					sprintf(
+						/* translators: 1: width, 2: height, 3: megapixels allowed */
+						__( 'This image is %1$d x %2$d pixels, which is too large to process. Resize it to under %3$d megapixels and try again.', 'wpmediaverse' ),
+						(int) $size[0],
+						(int) $size[1],
+						(int) floor( $max_pixels / 1000000 )
+					),
+					array( 'status' => 400 )
+				);
+			}
+		}
+
+		$handle = fopen( $path, 'rb' ); // phpcs:ignore WordPress.WP.AlternativeFunctions
+		if ( ! $handle ) {
+			return null;
+		}
+		$carry = '';
+		while ( ! feof( $handle ) ) {
+			$chunk = (string) fread( $handle, 1048576 ); // phpcs:ignore WordPress.WP.AlternativeFunctions
+			if ( false !== stripos( $carry . $chunk, '<?php' ) || false !== strpos( $carry . $chunk, '<?=' ) ) {
+				fclose( $handle ); // phpcs:ignore WordPress.WP.AlternativeFunctions
+				return new WP_Error(
+					'mvs_invalid_image',
+					__( 'This image contains data that is not allowed. Save it again from a photo editor and try again.', 'wpmediaverse' ),
+					array( 'status' => 400 )
+				);
+			}
+			$carry = substr( $chunk, -4 );
+		}
+		fclose( $handle ); // phpcs:ignore WordPress.WP.AlternativeFunctions
+
+		return null;
 	}
 
 	/**
@@ -2585,9 +2661,42 @@ class UploadService {
 			'paths'    => array_values( array_map( 'strval', $paths ) ),
 			'rotate'   => $rotate,
 		);
-		if ( ! \WPMediaVerse\Core\Jobs::async_once( 'mvs_cloud_repatriate_media', $args ) ) {
+		if ( ! \WPMediaVerse\Core\Jobs::async_once( 'mvs_cloud_repatriate_media', array( $args ) ) ) {
 			self::run_cloud_repatriation( $media_id, $args['paths'], $rotate );
 		}
+	}
+
+	/**
+	 * The four values of a repatriation job, whichever way the scheduler delivered them.
+	 *
+	 * Current jobs carry ONE array (media_id, paths, rotate, attempt). A job queued by an earlier 2.7.1 build
+	 * carried the same four values as separate arguments, because Action Scheduler and WP-Cron both spread a
+	 * payload into the hook's arguments; those still run.
+	 *
+	 * @since 2.7.1
+	 *
+	 * @param mixed $first   The array, or the media id of an older job.
+	 * @param mixed $paths   Older job: original paths.
+	 * @param mixed $rotate  Older job: whether to rotate the local names.
+	 * @param mixed $attempt Older job: attempt number.
+	 * @return array{media_id:int,paths:string[],rotate:bool,attempt:int}
+	 */
+	public static function repatriation_job_args( $first, $paths = null, $rotate = null, $attempt = null ): array {
+		$job = is_array( $first )
+			? $first
+			: array(
+				'media_id' => $first,
+				'paths'    => $paths,
+				'rotate'   => $rotate,
+				'attempt'  => $attempt,
+			);
+
+		return array(
+			'media_id' => (int) ( $job['media_id'] ?? 0 ),
+			'paths'    => array_values( array_map( 'strval', (array) ( $job['paths'] ?? array() ) ) ),
+			'rotate'   => ! empty( $job['rotate'] ),
+			'attempt'  => max( 1, (int) ( $job['attempt'] ?? 1 ) ),
+		);
 	}
 
 	/**
@@ -2647,11 +2756,15 @@ class UploadService {
 			\WPMediaVerse\Core\Jobs::at(
 				time() + ( 300 * $attempt ),
 				'mvs_cloud_repatriate_media',
+				// One array, wrapped: Action Scheduler and WP-Cron both hand a payload to the hook as separate
+				// arguments, so a bare associative array would reach the handler as its first value only.
 				array(
-					'media_id' => $media_id,
-					'paths'    => array_values( array_map( 'strval', $original_paths ) ),
-					'rotate'   => $rotate,
-					'attempt'  => $attempt + 1,
+					array(
+						'media_id' => $media_id,
+						'paths'    => array_values( array_map( 'strval', $original_paths ) ),
+						'rotate'   => $rotate,
+						'attempt'  => $attempt + 1,
+					),
 				)
 			);
 		}

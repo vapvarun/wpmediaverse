@@ -284,6 +284,7 @@ const { state, actions } = store( 'mvs/media-upload', {
 			ctx.uploadError = '';
 			ctx.uploadMessage = ( state.i18n?.uploadingNFiles || 'Uploading %d file(s)...' ).replace( '%d', files.length );
 			let successCount = 0;
+			let heldCount = 0;
 			let duplicateCount = 0;
 			let lastDuplicateId = 0;
 
@@ -321,7 +322,12 @@ const { state, actions } = store( 'mvs/media-upload', {
 					if ( resp.ok ) {
 						successCount++;
 						const mediaData = resp.data;
-						ctx.lastLink = ( mediaData && mediaData.link ) || '';
+						// A held upload has no page anyone can open yet: no "View it" link for it.
+						const held = !! mediaData && 'pending' === mediaData.moderation_status;
+						if ( held ) {
+							heldCount++;
+						}
+						ctx.lastLink = held ? '' : ( ( mediaData && mediaData.link ) || '' );
 						if ( mediaData && mediaData.duplicate_warning ) {
 							duplicateCount++;
 							lastDuplicateId = mediaData.existing_media_id || 0;
@@ -345,7 +351,9 @@ const { state, actions } = store( 'mvs/media-upload', {
 			if ( successCount !== 1 ) {
 				ctx.lastLink = '';
 			}
-			if ( successCount === files.length ) {
+			if ( heldCount > 0 && heldCount === successCount && successCount === files.length ) {
+				ctx.successMessage = ( state.i18n?.uploadHeld || '%d file(s) uploaded. They will appear after a moderator approves them.' ).replace( '%d', successCount );
+			} else if ( successCount === files.length ) {
 				ctx.successMessage = ( state.i18n?.uploadSuccess || '%d file(s) uploaded successfully!' ).replace( '%d', successCount );
 			} else if ( successCount > 0 ) {
 				ctx.successMessage = ( state.i18n?.uploadPartial || '%1$d of %2$d file(s) uploaded.' )

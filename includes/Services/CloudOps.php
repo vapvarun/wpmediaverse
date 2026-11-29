@@ -20,6 +20,11 @@ defined( 'ABSPATH' ) || exit;
 class CloudOps {
 
 	/**
+	 * How many times a failed delete on the old storage is tried before it is recorded as left behind.
+	 */
+	private const DELETE_TRIES = 3;
+
+	/**
 	 * The media repository.
 	 *
 	 * @return \WPMediaVerse\Repository\MediaRepository
@@ -261,17 +266,35 @@ class CloudOps {
 
 		// Only files the destination verifiably holds. A variant skipped as
 		// "absent on both sides" is never deleted on the source's word alone.
+		$leftover = array();
 		if ( ! $keep_source ) {
 			foreach ( $on_dest as $path ) {
-				self::remove_object( $source_driver, (string) $path );
+				// A delete that fails is tried again (a cloud that is briefly down) and then recorded; it is never
+				// reported as done, because an object left on the source keeps serving the old link.
+				$gone = false;
+				for ( $try = 0; $try < self::DELETE_TRIES && ! $gone; $try++ ) {
+					$gone = self::remove_object( $source_driver, (string) $path );
+				}
+				if ( ! $gone ) {
+					$leftover[] = (string) $path;
+				}
 			}
+		}
+
+		if ( $leftover ) {
+			LoggerService::warning(
+				'storage',
+				sprintf( 'Media #%d moved, but %d file(s) could not be deleted from the old storage after %d tries.', $media_id, count( $leftover ), self::DELETE_TRIES ),
+				array( 'paths' => $leftover )
+			);
 		}
 
 		self::cleanup_tmp_dirs( $tmp_dirs );
 
 		return array(
-			'ok'     => true,
-			'status' => $moved_any ? 'migrated' : 'skipped',
+			'ok'       => true,
+			'status'   => $moved_any ? 'migrated' : 'skipped',
+			'leftover' => $leftover,
 		);
 	}
 

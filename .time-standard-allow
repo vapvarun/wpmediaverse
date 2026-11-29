@@ -1,2 +1,2 @@
-# Format: TM1 path-fragment  # reason
-TM1 populate-showcase.php  # developer showcase script, listed in .distignore: never in the release zip, never runs on a customer site
+# Format: TM1 path-fragment [scope]  # reason   (scope = text the flagged code line must contain)
+TM1 populate-showcase.php get_date_from_gmt(  # developer showcase script, listed in .distignore: never in the release zip, never runs on a customer site

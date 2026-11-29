@@ -543,15 +543,12 @@ add_action(
 		// cloud copy. Queued by the privacy-change listener below.
 		add_action(
 			'mvs_cloud_repatriate_media',
-			static function ( $args ) {
-				$media_id = is_array( $args ) ? (int) ( $args['media_id'] ?? 0 ) : (int) $args;
-				$paths    = is_array( $args ) ? (array) ( $args['paths'] ?? array() ) : array();
-				$rotate   = is_array( $args ) && ! empty( $args['rotate'] );
-				$attempt  = is_array( $args ) ? max( 1, (int) ( $args['attempt'] ?? 1 ) ) : 1;
-				\WPMediaVerse\Services\UploadService::run_cloud_repatriation( $media_id, $paths, $rotate, $attempt );
+			static function ( $args, $paths = null, $rotate = null, $attempt = null ) {
+				$job = \WPMediaVerse\Services\UploadService::repatriation_job_args( $args, $paths, $rotate, $attempt );
+				\WPMediaVerse\Services\UploadService::run_cloud_repatriation( $job['media_id'], $job['paths'], $job['rotate'], $job['attempt'] );
 			},
 			10,
-			1
+			4
 		);
 
 		// Put the item where the cloud rule says after it comes back (restore), is approved, or becomes public again.

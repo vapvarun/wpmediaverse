@@ -35,67 +35,184 @@
   "pro_runbook_path": "qa/runbooks/MANUAL-UX-QA-pro.md",
   "report_path_free": "qa/.last-smoke-pass-free.json",
   "qa_root": "qa",
-  "personas": [
-    {
-      "login": "journey_subscriber",
+  "personas": {
+    "journey_subscriber": {
+      "autologin": "journey_subscriber",
       "role": "subscriber",
       "ladder": "member-owner",
       "note": "default member; 22 journey refs"
     },
-    {
-      "login": "journey_owner",
+    "journey_owner": {
+      "autologin": "journey_owner",
       "role": "subscriber",
       "ladder": "member-owner",
       "note": "privacy journeys: the item owner"
     },
-    {
-      "login": "journey_other",
+    "journey_other": {
+      "autologin": "journey_other",
       "role": "subscriber",
       "ladder": "member-other",
-      "note": "same role, NOT the owner \u2014 the two-member rule"
+      "note": "same role, NOT the owner - the two-member rule"
     },
-    {
-      "login": "journey_author",
+    "journey_author": {
+      "autologin": "journey_author",
       "role": "author",
       "ladder": "member-owner",
       "note": "author-role journeys"
     },
-    {
-      "login": "journey_editor",
+    "journey_editor": {
+      "autologin": "journey_editor",
       "role": "editor",
       "ladder": "elevated",
       "note": "since 2.7.0 an editor holds author-level media caps only (no moderation, no *_others_*, no access grants); use it to prove those are refused"
     },
-    {
-      "login": "journey_avatar",
+    "journey_avatar": {
+      "autologin": "journey_avatar",
       "role": "subscriber",
       "ladder": "member-owner",
       "note": "avatar/profile journeys"
     },
-    {
-      "login": "journey_reporter",
+    "journey_reporter": {
+      "autologin": "journey_reporter",
       "role": "subscriber",
       "ladder": "member-other",
       "note": "files reports against others' media"
     },
-    {
-      "login": "journey_bystander",
+    "journey_bystander": {
+      "autologin": "journey_bystander",
       "role": "subscriber",
       "ladder": "member-other",
       "note": "uninvolved third member"
     },
-    {
-      "login": "journey_blocker",
+    "journey_blocker": {
+      "autologin": "journey_blocker",
       "role": "subscriber",
       "ladder": "member-owner",
       "note": "block journeys: the one who blocks"
     },
-    {
-      "login": "journey_blocked",
+    "journey_blocked": {
+      "autologin": "journey_blocked",
       "role": "subscriber",
       "ladder": "member-other",
       "note": "block journeys: the one who is blocked"
+    },
+    "admin": {
+      "autologin": "1",
+      "role": "administrator",
+      "ladder": "admin",
+      "note": "user ID 1; last rung of the ladder, never the first"
     }
-  ],
-  "_personas_notes": "anonymous = no login. admin = ?autologin=1 (user ID 1), last rung of the ladder, never the first. Bootstrap: bash bin/qa-fixtures.sh. Oracle: audit/ROLE_MATRIX.md."
+  },
+  "_personas_notes": "anonymous = no login. admin = ?autologin=1 (user ID 1), last rung of the ladder, never the first. Bootstrap: bash bin/qa-fixtures.sh. Oracle: audit/ROLE_MATRIX.md. Keyed by persona name (the wppqa live-check format: name -> autologin); bin/qa-fixtures.sh reads role and autologin from the same entries. Passwords never go here: docs/qa/qa-config.local.json (gitignored).",
+  "probe_roles": {
+    "_note": "Role profiles for wppqa_probe_roles (pass them as roles[]; the tool does not read this file). Logins are the real users on the mv271 Docker QA site (http://localhost:8941). Application passwords live in docs/qa/qa-config.local.json under probe_roles, never here. Over plain http the site needs the wp_is_application_passwords_available filter (mv271: mu-plugins/qa-app-passwords.php).",
+    "site": "http://localhost:8941",
+    "roles": [
+      {
+        "id": "guest",
+        "label": "Not logged in",
+        "authType": "none",
+        "expectedCapability": ""
+      },
+      {
+        "id": "subscriber",
+        "label": "Subscriber (marta)",
+        "authType": "application-password",
+        "credentials": {
+          "username": "marta"
+        },
+        "expectedCapability": "read"
+      },
+      {
+        "id": "author",
+        "label": "Author (picabo)",
+        "authType": "application-password",
+        "credentials": {
+          "username": "picabo"
+        },
+        "expectedCapability": "read"
+      },
+      {
+        "id": "admin",
+        "label": "Administrator (admin)",
+        "authType": "application-password",
+        "credentials": {
+          "username": "admin"
+        },
+        "expectedCapability": "manage_options"
+      }
+    ]
+  },
+  "themes": [],
+  "checks": {
+    "_note": "wppqa_run_checks. Static guards replay in the plugin dir with $WP_CLI set to the wp_cli argument. phpunit-* guards need a real WP test library (WP_TESTS_DIR, see bin/local-ci.sh). The crawl needs a URL: pass fresh_site_url (base_url stays \"auto\" for wp-plugin-smoke).",
+    "release": {
+      "pot": "languages/wpmediaverse.pot",
+      "domain": "wpmediaverse",
+      "build_scripts": [
+        "bin/build-release.sh"
+      ],
+      "excluded": [
+        "bin/",
+        "tools/",
+        "tests/",
+        "docs/",
+        "audit/",
+        "qa/",
+        "plan/",
+        "plans/",
+        "marketing/",
+        "vendor/",
+        "node_modules/",
+        "dist/",
+        "populate-showcase.php",
+        "Gruntfile.js"
+      ],
+      "allow_refs": [
+        "'audit/"
+      ],
+      "_allow_refs_note": "Only includes/Cert/CertRunner.php names audit/ paths: wp mvs cert (a dev gate) reads them through read_json(), which returns [] when the file is absent, as it is in the zip. src/ ships (Gruntfile copy.dist), so it is not excluded."
+    },
+    "static": [
+      {
+        "id": "gate-check",
+        "run": "bash ~/.claude/skills/wp-plugin-development/scripts/gate-check.sh ."
+      },
+      {
+        "id": "rest-api-reach",
+        "run": "MVS_WP=\"$WP_CLI\" bash bin/rest-api-gate.sh reach"
+      },
+      {
+        "id": "qa-ledger",
+        "run": "test -s audit/escapes.json && test -s docs/qa/FIRST_HOUR.md && grep -q '\"static\"' docs/qa/qa-config.json || { echo \"FAIL QA gate scaffolding missing (escapes.json, FIRST_HOUR.md or checks)\"; exit 1; }"
+      },
+      {
+        "id": "phpunit-delivery-and-cdn",
+        "run": "php -d opcache.enable_cli=0 vendor/bin/phpunit --filter 'DirectDeliveryTest|OpenToAllRuleTest|TakedownRevokesCloudCopyTest|CloudOpsLocalOnlyTest|SignedProductsSlugTest'"
+      },
+      {
+        "id": "phpunit-upload-admission",
+        "run": "php -d opcache.enable_cli=0 vendor/bin/phpunit --filter 'UploadAdmissionDoorTest|UploadHostRefusalTest|MaxUploadFieldTest|DmScopeIsServerSetTest|ClientPosterIsCheckedTest'"
+      },
+      {
+        "id": "phpunit-collection-title",
+        "run": "php -d opcache.enable_cli=0 vendor/bin/phpunit --filter 'CollectionTitleRuleTest|FavoriteServiceTest'"
+      },
+      {
+        "id": "phpunit-dates",
+        "run": "php -d opcache.enable_cli=0 vendor/bin/phpunit --filter 'DatesDisplayTest'"
+      }
+    ],
+    "crawl": [
+      {
+        "url": "/explore-media/",
+        "persona": "anonymous"
+      },
+      {
+        "url": "/wp-admin/admin.php?page=mvs-settings",
+        "persona": "admin",
+        "root": "#wpbody-content"
+      }
+    ]
+  }
 }
