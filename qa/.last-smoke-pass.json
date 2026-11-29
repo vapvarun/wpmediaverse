@@ -3,7 +3,7 @@
   "release_version": "2.7.1",
   "free_version": "2.7.1",
   "pro_version": "2.7.1",
-  "ran_at": "2026-11-29T10:30:23Z",
+  "ran_at": "2026-11-29T15:59:16Z",
   "env": "Docker stack localhost:8941, WordPress 7.1.4, Reign 8.1.2 only, PHP 8.2.35, WP_DEBUG on; scope: branch mode, Batch 2 (upload checks) + Batch 3 (presentation, gates) + Batch 1 regression; Chrome DevTools MCP isolated context smoke271b at 1280, 820x1180 touch, 1180x820 touch, 390 touch; light and dark (member pages data-bx-mode; wp-admin has no dark mode, prefers-color-scheme dark keeps it light)",
   "sections": {
     "A_fresh_install": {
@@ -211,6 +211,27 @@
         "n": 5,
         "result": "pass",
         "evidence": "390px: explore, my-media, album scrollWidth 390 = innerWidth, no horizontal scroll."
+      }
+    ]
+  },
+  "re_walk_css": {
+    "ran_at": "2026-11-29T15:59:16Z",
+    "commit": "34c7ff94",
+    "items": [
+      {
+        "n": 1,
+        "result": "pass",
+        "evidence": "Explore at 1180: All chip 44x44 (was 43.9). At 500 (narrowest the headless window allows) chips All 44, family 62.5, sunset 66.6, travel 59.5; scrollWidth 485 <= innerWidth 500, no horizontal scroll; lightbox opens, scrollWidth 500."
+      },
+      {
+        "n": 2,
+        "result": "pass",
+        "evidence": "Lightbox audio item at 820: player 263px wide, 68px clear of each edge; prev/next buttons need 56px."
+      },
+      {
+        "n": 3,
+        "result": "pass",
+        "evidence": "Dark colour scheme toggled and restored; no layout change (CSS touches width only)."
       }
     ]
   }
