@@ -3,12 +3,12 @@
   "release_version": "2.7.1",
   "free_version": "2.7.1",
   "pro_version": "2.7.1",
-  "ran_at": "2026-11-28T17:21:00Z",
-  "env": "Docker stack localhost:8941, WordPress 7.1.4, Reign 8.1.2, PHP 8.2.35, WP_DEBUG on; scope: branch mode, 14 cards, short check of the chat-row focus CSS and Pro header strings on the latest 2.7.1 commits; earlier results carried over",
+  "ran_at": "2026-11-29T03:33:23Z",
+  "env": "Docker stack localhost:8941, WordPress 7.1.4, Reign 8.1.2 only, PHP 8.2.35, WP_DEBUG on; scope: branch mode, 14 cards, final short check of the lightbox reaction busy guard (Free 90bfd1dd, Pro d268a273); earlier results carried over",
   "sections": {
     "A_fresh_install": {"pass": 0, "fail": 0, "skipped": 1},
     "B_upgrade": {"pass": 0, "fail": 0, "skipped": 1},
-    "C_core_flows": {"pass": 42, "fail": 0, "skipped": 14},
+    "C_core_flows": {"pass": 52, "fail": 0, "skipped": 14},
     "D_regression_guards": {"pass": 0, "fail": 0, "skipped": 1},
     "E_pro_smoke": {"pass": 10, "fail": 0, "skipped": 6},
     "F_cross_browser": {"pass": 0, "fail": 0, "skipped": 1}
@@ -18,16 +18,18 @@
     {"id": "3.suspended-member-refused", "reason": "Suspension is a BuddyNext feature and BuddyNext is not in this stack", "needs": "BuddyNext"},
     {"id": "4.cloud-takedown", "reason": "No cloud storage driver in the stack; unit-tested", "needs": "a real CDN driver"},
     {"id": "3.album-part-way-failure-reload", "reason": "With video covers refused before any request, no way found to make an album save fail part way", "needs": "fault injection on the album cover request"},
-    {"id": "2.album-remove-photo-ui", "reason": "No remove-photo control found in the album edit dialog; removal done through REST only", "needs": "album detail UI walk"},
+    {"id": "3.album-cover-video-refusal-rewalk", "reason": "Album cover refusal not re-run in the last two rounds (re-seeded picker held no video); verified in an earlier walk", "needs": "none"},
+    {"id": "2.album-remove-photo-ui", "reason": "No remove-photo control found in the album edit dialog", "needs": "album detail UI walk"},
     {"id": "3.instagram-load-more-on-profile", "reason": "picabo has 3 items so no load-more on the profile; load-more cards verified on /explore-media/ earlier", "needs": "profile with more than one page"},
-    {"id": "1.build-ver-bump", "reason": "build/blocks/dashboard-view/view.js is enqueued as ?ver=2.7.1 before and after each rebuild; new behaviour loaded only with cache disabled. Sites that already cached 2.7.1 files would need a hard refresh", "needs": "owner awareness"},
+    {"id": "1.502-via-script", "reason": "The 502 HTML response was simulated by wrapping window.fetch (no proxy available); a real network-level 502 was not produced", "needs": "request-blocking proxy"},
+    {"id": "1.build-ver-bump", "reason": "build/blocks and the Pro instagram.js are enqueued as ?ver=2.7.1 across rebuilds; new behaviour loaded only with cache disabled. Sites with cached 2.7.1 files would need a hard refresh", "needs": "owner awareness"},
     {"id": "7.pro-off-shortcode-wording", "reason": "owner wording: 'This block needs MediaVerse Pro.' is owner-approved, not reported as a failure", "needs": "none"},
     {"id": "8.dark-mode-core-flows", "reason": "Dark measured on Pinterest explore, instagram profile buttons and leaderboard only", "needs": "full dark sweep"},
     {"id": "8.390px-core-flows", "reason": "390px checked on the instagram profile header and tag chips in earlier passes only", "needs": "390px sweep"},
     {"id": "note.rail-badges", "reason": "The My Media rail shows a count badge only on Media and Documents; no Favorites item in this build", "needs": "none"},
-    {"id": "note.mark-all-read-offline", "reason": "Offline Mark all read keeps the count (correct) but shows no error message", "needs": "owner call on a toast"},
-    {"id": "note.stack-reset", "reason": "Before this check the media and message tables on the stack were empty (media total 0, no conversations); I recreated one direct and one group conversation for membera and two photos for picabo. The earlier walk results above were observed before that reset", "needs": "none"},
-    {"id": "note.pro-update-notice", "reason": "plugins.php also shows 'WordPress 7.1.5 is available'; that is WordPress core, not our plugins", "needs": "none"},
+    {"id": "note.mark-all-read-offline", "reason": "Offline Mark all read keeps the count but shows no error message (not re-run)", "needs": "owner call on a toast"},
+    {"id": "note.favorites-edit-message", "reason": "Clearing the title of the built-in Favorites collection and saving is refused with 'Invalid parameter(s): privacy' instead of the title message; nothing is saved. Ordinary collections give 'Collection title is required.'", "needs": "owner call"},
+    {"id": "note.stack-reset", "reason": "Media, message and reaction tables were empty at the start of the previous round and were re-seeded by me", "needs": "none"},
     {"id": "C.deferred", "reason": "deferred: branch mode", "needs": "runbook rows not listed in scope"}
   ],
   "coverage": {
@@ -37,29 +39,27 @@
     "uninstall": "run by bin/uninstall-smoke.sh, passed",
     "boot_matrix": "run by bin/boot-matrix-smoke.sh, passed"
   },
-  "failures": [
-    {"id": "C.settings.stored-max-upload-exceeds-server-limit", "origin": "for", "triage_note": "Environment: container PHP upload_max_filesize is 2M while stored mvs_max_upload_size is 100 MB, so the settings field has max=2 and the form cannot submit until lowered. Not touched this pass; value is 104857600.", "expected": "n/a", "actual": "n/a", "url": "http://localhost:8941/wp-admin/admin.php?page=mvs-settings", "screenshot": "none"}
+  "failures": [],
+  "debug_log_issues": [
+    {"section": "environment", "level": "warning", "line": "PHP Warning: mysqli_real_connect(): php_network_getaddresses: getaddrinfo for db failed: Temporary failure in name resolution (4 lines, 28-Nov-2026 20:04-20:06 UTC, from the container restart)", "file": "/var/www/html/wp-includes/class-wpdb.php:1990", "origin": "for"}
   ],
-  "debug_log_issues": [],
   "verdict": "WARN",
   "top3": [
-    "The chat conversation row ring is now inside the list on every page: Tab to a row gives a 2px solid blue outline with offset -2px, row 906-1265 inside list 906-1265, on the home page, the member profile, My Media (floating chat) and the Messages page.",
-    "plugins.php shows the Pro description 'Pro extension for MediaVerse - Instagram feed, DM/chat, cloud storage (S3, BunnyCDN), video intelligence, AI providers, and watermarking.' with no em-dash; explore, a profile and the lightbox load with no console errors, no PHP lines and no debug.log.",
-    "No from-origin failures; WARN only because of the environment upload-limit item and the untested external items (BuddyNext suspension, cloud takedown, album part-way failure)."
+    "The reaction desync is fixed: three quick Wow clicks on Slow 3G send exactly one POST, the UI shows Wow*1, and the table holds one wow row for the member.",
+    "Single removal, Love then Wow (second click after the first settles), offline rollback with 'Could not save your reaction. Try again.', and normal-speed saving (Haha selected in about 104 ms) all behave; lightbox next/previous and a comment post work; console shows only the expected offline error.",
+    "No from-origin failures. The only debug.log content is the 4 database-connection warnings from the 28-Nov container restart (environment). Verdict is WARN only because of the untested external items (BuddyNext suspension, cloud takedown, album part-way failure)."
   ],
   "scope_items": [
+    {"item": "1 lightbox reactions (busy guard)", "result": "pass", "evidence": "Slow 3G, Wow clicked 3 times at once on 'My first shot, a bench in the park' (media 30): pending state unchanged, 1 POST to /reactions recorded (PerformanceObserver), settled Wow*1, table row {media 30, user 3, wow}. One click on Wow removed it: UI all clear, 1 POST. Love clicked, settled after 12 s (Love*1), then Wow clicked: swaps to Wow*1, table row wow. Offline: Love and removing Wow both kept Wow*1 with toast 'Could not save your reaction. Try again.' Normal speed: Haha selected 104 ms after the click, table row haha."},
+    {"item": "2 lightbox open, next, previous, comment, console", "result": "pass", "evidence": "Lightbox opened on a card; next went to 'Img13', previous back to 'My first shot, a bench in the park'; comment 'Busy guard check comment' appeared in the list and the box cleared; console had only ERR_INTERNET_DISCONNECTED from the offline step."},
     {"item": "1 upload formats", "result": "pass", "evidence": "Carried over: dashboard, /upload-media/ and REST accept .mov and QuickTime mp4, a renamed text file is refused, and with MP4 removed all are refused with readable messages."},
     {"item": "2 collections, albums, notifications", "result": "pass", "evidence": "Carried over: empty-title create and edit refused with 'Collection title is required.', valid create and rename saved, album create/rename/add photos work, Mark all read clears the bell."},
-    {"item": "3 album cover picker", "result": "pass", "evidence": "Carried over: a video cover is refused at once without selecting or adding it; an image cover saves."},
-    {"item": "3 instagram follow sync", "result": "pass", "evidence": "Carried over: header and post Follow buttons flip together both ways and roll back together offline."},
-    {"item": "4 bulk add to album", "result": "pass", "evidence": "Carried over: albums listed on a fresh load and after Select all."},
-    {"item": "5 library counts after upload and delete", "result": "pass", "evidence": "Carried over: upload 12 to 14 with toolbar and rail equal, equal after reload, delete 14 to 13, a refused upload moves neither."},
-    {"item": "6 edit tags", "result": "pass", "evidence": "Carried over: commas split into pills, a duplicate is not added."},
-    {"item": "7 Pro-off shortcode wording", "result": "pass", "evidence": "Carried over: owner wording for admin, nothing for visitors."},
-    {"item": "8 env finding", "result": "pass", "evidence": "Kept as origin 'for'; layout grid, allowed types original, max upload 104857600, Pro active, versions 2.7.1 and 2.7.1."},
-    {"item": "11 chat row focus ring (new CSS)", "result": "pass", "evidence": "Real Tab from the chat search box to the first conversation row: home page (/) floating chat 2px solid oklch(0.48 0.17 255) offset -2px, row x 906-1265 inside list x 906-1265; member profile /media/@picabo/ same values; /my-media/ floating chat 2px solid offset -2px, 906-1265; /messages/ 2px solid offset -2px, row 64-383 inside list 64-383. Two conversations present (1:1 with Pica Bo, group 'Weekend shoot crew')."},
-    {"item": "12 Pro header text", "result": "pass", "evidence": "plugins.php as admin: Pro description reads 'Pro extension for MediaVerse - Instagram feed, DM/chat, cloud storage (S3, BunnyCDN), video intelligence, AI providers, and watermarking.' with no em-dash or en-dash; wp plugin get shows the same text. The two PHP-version/missing-files notice strings were not triggered here and were not observed."},
-    {"item": "regression (carried over)", "result": "pass", "evidence": "Tag chips, chat text and image-only, local takedown and restore, Pinterest dark, Instagram contrast and 390 wrap, shortcode notices and leaderboard, lightbox focus rings, explore, lightbox, react, comment, favourite were green on the full re-walk; not re-run here."},
-    {"item": "10 debug log and console", "result": "pass", "evidence": "Explore, lightbox (opened on a card) and the picabo profile reloaded with cache disabled: no console errors or warnings; docker logs 0 lines containing 'PHP '; wp-content/debug.log not created."}
+    {"item": "2 comments and card reactions offline", "result": "pass", "evidence": "Carried over: lightbox and single-page comments keep the text and add nothing offline; single-page reactions roll back with an error toast."},
+    {"item": "3 album edit and upload with album link blocked", "result": "pass", "evidence": "Carried over: offline 'Save failed', forced 403 shows 'You cannot edit this album.', good save 'Album saved!'; blocked album link gives '1 file(s) uploaded! They could not be added to the album...'."},
+    {"item": "5 settings Max Upload Size", "result": "pass", "evidence": "Carried over: field reads 2 (max 2), first Save persisted 2097152; original 104857600 restored."},
+    {"item": "5 library counts after upload and delete", "result": "pass", "evidence": "Carried over: toolbar and rail rise and fall together; a refused upload moves neither."},
+    {"item": "regression (carried over)", "result": "pass", "evidence": "Tag chips, 1:1 and group chat text and image-only, local takedown and restore, instagram follow sync, Pinterest dark, shortcode notices, focus rings including the chat row (2px, offset -2px): green in the previous round, not re-run here."},
+    {"item": "7 Pro-off shortcode wording", "result": "pass", "evidence": "Carried over: owner wording, nothing for visitors."},
+    {"item": "10 debug log", "result": "pass", "evidence": "debug.log holds 4 lines (872 bytes), all the 28-Nov database-connection warnings (origin for); no MediaVerse lines; 0 'PHP ' lines in docker logs. Stack restored: Pro active, layout grid, max upload 104857600."}
   ]
 }
