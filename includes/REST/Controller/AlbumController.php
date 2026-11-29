@@ -327,6 +327,8 @@ class AlbumController extends WP_REST_Controller {
 		 */
 		$with_items = (bool) $request->get_param( 'with_items' ) || (bool) apply_filters( 'mvs_album_list_include_items', false, $request );
 		$items      = array();
+		// Counts, covers and their thumbnails for the whole page in a fixed handful of queries.
+		$this->albums->prime_list( wp_list_pluck( $query->posts, 'ID' ) );
 		foreach ( $query->posts as $post ) {
 			$items[] = $this->prepare_album_response( $post, $with_items );
 		}

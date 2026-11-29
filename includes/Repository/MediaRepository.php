@@ -1084,7 +1084,7 @@ class MediaRepository implements MediaRepositoryInterface {
 
 		$allowed_compare = array( '=', '!=', '>', '>=', '<', '<=' );
 
-		$joins   = array();
+		$joins = array();
 		// Published AND approved: a flagged, rejected or pending story is not listed (stories bar, REST, block).
 		$where   = array( "idx.status = 'publish'", "idx.moderation_status = 'approved'" );
 		$params  = array();
@@ -7408,11 +7408,11 @@ class MediaRepository implements MediaRepositoryInterface {
 	 *
 	 * @since 2.4.0
 	 *
-	 * @param int   $album_id Album post id.
-	 * @param array $args     status, types, mime_like, author / exclude_author (user id).
+	 * @param int|int[] $album_id Album post id, or several (2.7.1, album_items_for_albums()).
+	 * @param array     $args     status, types, mime_like, author / exclude_author (user id).
 	 * @return array{0:string,1:array} WHERE fragment (after the JOIN) and its params.
 	 */
-	private function album_items_parts( int $album_id, array $args ): array {
+	private function album_items_parts( $album_id, array $args ): array {
 		global $wpdb;
 
 		$args = wp_parse_args(
@@ -7433,8 +7433,9 @@ class MediaRepository implements MediaRepositoryInterface {
 			$where_author = array( 'idx.post_author <> %d', (int) $args['exclude_author'] );
 		}
 
-		$where  = array( 'ai.album_id = %d' );
-		$params = array( $album_id );
+		$album_ids = array_map( 'intval', (array) $album_id );
+		$where     = array( 1 === count( $album_ids ) ? 'ai.album_id = %d' : 'ai.album_id IN (' . implode( ',', array_fill( 0, count( $album_ids ), '%d' ) ) . ')' );
+		$params    = $album_ids;
 
 		if ( '' !== (string) $args['status'] ) {
 			$where[]  = 'idx.status = %s';
@@ -7642,6 +7643,52 @@ class MediaRepository implements MediaRepositoryInterface {
 		);
 
 		return is_array( $rows ) ? $rows : array();
+	}
+
+	/**
+	 * album_items() for a page of albums in one query.
+	 *
+	 * Same filter as album_items() (one builder), keyed by album and in album
+	 * order, so a listing of twenty albums reads their items with one query
+	 * instead of one per album. No limit: callers that want "the first match"
+	 * take the first row of each album.
+	 *
+	 * @since 2.7.1
+	 *
+	 * @param int[] $album_ids Album post ids.
+	 * @param array $args      Same args as album_items(), minus limit.
+	 * @return array<int, array<int, array{media_id:int, position:int}>> album_id => rows; albums with no match are absent.
+	 */
+	public function album_items_for_albums( array $album_ids, array $args = array() ): array {
+		global $wpdb;
+
+		$album_ids = array_values( array_unique( array_filter( array_map( 'intval', $album_ids ) ) ) );
+		if ( ! $album_ids ) {
+			return array();
+		}
+
+		list( $where, $params ) = $this->album_items_parts( $album_ids, $args );
+
+		$rows = $wpdb->get_results( // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+			$wpdb->prepare(
+				"SELECT ai.album_id, ai.media_id, ai.position
+				FROM {$wpdb->prefix}mvs_album_items ai
+				INNER JOIN {$wpdb->prefix}mvs_media_index idx ON idx.media_id = ai.media_id
+				WHERE {$where}
+				ORDER BY ai.album_id ASC, ai.position ASC", // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+				...$params
+			),
+			ARRAY_A
+		);
+
+		$out = array();
+		foreach ( (array) $rows as $row ) {
+			$out[ (int) $row['album_id'] ][] = array(
+				'media_id' => $row['media_id'],
+				'position' => $row['position'],
+			);
+		}
+		return $out;
 	}
 
 	/**

@@ -135,6 +135,7 @@ A host plugin can stop a suspended member on every message path, phone-recorded 
 * Improve  - One list of allowed file types and one size limit now drive the upload check, every file picker and the settings screen; an unsaved size limit follows the server instead of a fixed 100 MB, and a saved one can never exceed the server.
 * Improve  - Block styles print through WordPress's own style handle instead of a hand-written style tag, and the album playlist data rides in a data attribute instead of an inline script.
 * Improve  - Move to cloud and Free up server space walk the whole library instead of re-reading the first rows.
+* Improve  - The album list, the albums archive and the BuddyPress Albums tab load every card's count and cover for the whole page in a few database queries instead of several per album.
 * Fix      - Rejecting, flagging or trashing a public photo on cloud storage removes its CDN copy, so the old link stops working.
 * Fix      - A cloud sync no longer records a CDN link for a photo size the CDN does not hold.
 * Fix      - Creating a collection or saving an album that the server refuses no longer shows a success message; the dialog stays open and says why.
@@ -173,7 +174,8 @@ A host plugin can stop a suspended member on every message path, phone-recorded 
 * Dev      - New filter `mvs_can_create_conversation` lets a host plugin refuse group creation, for example for a suspended member. It does nothing until a host plugin such as BuddyNext registers a callback.
 * Dev      - `mvs_message_content_check` now also runs for attachment-only messages, with an empty text.
 * Dev      - New `MessagingService::may_create_group()`, `UploadService::allows_quicktime()` and `UploadService::client_mimes()`.
-* Dev      - Templates updated (2.7.1): partials/dashboard-content.php, partials/explore-tag-cloud.php, partials/shared-ui-frame.php.
+* Dev      - Templates updated (2.7.1): cpt-archive.php, partials/dashboard-content.php, partials/explore-tag-cloud.php, partials/shared-ui-frame.php.
+* Dev      - New `AlbumService::prime_list()`, `MediaRepository::album_items_for_albums()` and `CommentService::get_previews_for_media()` load a page of album cards or comment previews in one batch.
 * Dev      - New filter `mvs_can_upload( $allowed, $user_id, $file, $args )` lets a host plugin refuse an upload; return false or a WP_Error. It does nothing until a host uses it.
 * Dev      - New filters `mvs_max_image_pixels` (default 64000000) and `mvs_max_image_side` (default 20000).
 * Compat   - Aligned with WPMediaVerse Pro 2.7.1. Install both updates together.

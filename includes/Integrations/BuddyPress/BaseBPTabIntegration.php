@@ -651,6 +651,9 @@ abstract class BaseBPTabIntegration {
 		$privacy   = \WPMediaVerse\Core\Plugin::container()->get( 'privacy' );
 		$viewer_id = get_current_user_id();
 
+		// Counts, covers and their thumbnails for the whole page in a fixed handful of queries.
+		$album_svc->prime_list( wp_list_pluck( $query->posts, 'ID' ), $viewer_id );
+
 		echo '<div class="mvs-media-grid mvs-cols-3 mvs-feed">';
 		while ( $query->have_posts() ) {
 			$query->the_post();

@@ -11,7 +11,7 @@
  * Override by copying to your-theme/wpmediaverse/cpt-archive.php
  *
  * @package WPMediaVerse
- * @version 2.6.1
+ * @version 2.7.1
  */
 
 defined( 'ABSPATH' ) || exit;
@@ -82,6 +82,10 @@ $mvs_tpl_helpers    = $mvs_container->get( 'template_helpers' );
 		<div class="mvs-media-grid mvs-cols-<?php echo (int) $mvs_grid_cols; ?> mvs-feed">
 
 		<?php
+		if ( $mvs_album_svc ) {
+			// Counts, covers and their thumbnails for the whole page in a fixed handful of queries.
+			$mvs_album_svc->prime_list( wp_list_pluck( $mvs_archive_query->posts, 'ID' ) );
+		}
 		while ( $mvs_archive_query->have_posts() ) :
 			$mvs_archive_query->the_post();
 			$mvs_post_id    = (int) get_the_ID();
@@ -94,8 +98,8 @@ $mvs_tpl_helpers    = $mvs_container->get( 'template_helpers' );
 			// MediaUrl::thumb (consistent with the explore.php
 			// card markup, avoids a raw image URL write).
 			// Collections: first published media item in the collection.
-			// Per-card cover lookups are accepted here — there is no
-			// batch cover API yet; each card is O(1) cached DB reads.
+			// Album cards read from AlbumService::prime_list() above;
+			// collection covers are still one cached lookup per card.
 			// -------------------------------------------------------
 			$mvs_cover_url  = '';
 			$mvs_item_count = 0;

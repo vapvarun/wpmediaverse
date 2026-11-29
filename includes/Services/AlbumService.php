@@ -534,6 +534,138 @@ class AlbumService {
 	private array $viewable_cache = array();
 
 	/**
+	 * What prime_list() loaded for a page of albums; cleared with $viewable_cache.
+	 *
+	 * 'items' album => item ids (get_items() filter), 'first' album => cover
+	 * pick (get_first_image_item()), 'member' "album:media" => bool (pinned covers).
+	 *
+	 * @var array{items: array<int, int[]>, first: array<int, int|null>, member: array<string, bool>}
+	 */
+	private array $primed = array(
+		'items'  => array(),
+		'first'  => array(),
+		'member' => array(),
+	);
+
+	/**
+	 * Drop every request-scope answer; called by each item write.
+	 */
+	private function flush_request_cache(): void {
+		$this->viewable_cache = array();
+		$this->primed         = array(
+			'items'  => array(),
+			'first'  => array(),
+			'member' => array(),
+		);
+	}
+
+	/**
+	 * Load what an album card reads, for a whole page of albums at once.
+	 *
+	 * Each card reads its item count (the viewable items), its cover (the pinned
+	 * one or the first image) and the cover's thumbnail. Read one album at a
+	 * time that is three to six queries per card, so a list of twenty albums ran
+	 * seventy-plus (QA 2.7.1, 100k media). This answers all of them in a fixed
+	 * handful of queries; viewable_item_count(), get_cover_url() and
+	 * get_cover_media_id() then read the request cache. Same rules, same answers.
+	 *
+	 * @since 2.7.1
+	 *
+	 * @param int[]    $album_ids Album post ids on the page.
+	 * @param int|null $viewer_id Viewer, or null for the current user.
+	 * @return void
+	 */
+	public function prime_list( array $album_ids, ?int $viewer_id = null ): void {
+		$viewer    = null === $viewer_id ? get_current_user_id() : (int) $viewer_id;
+		$album_ids = array_values( array_unique( array_filter( array_map( 'intval', $album_ids ) ) ) );
+		if ( ! $album_ids ) {
+			return;
+		}
+		$repo = \WPMediaVerse\Core\Plugin::container()->get( 'media_repository' );
+
+		// The two passes of get_first_image_item(), one query each for the page.
+		$images   = $repo->album_items_for_albums(
+			$album_ids,
+			array(
+				'mime_like'   => 'image/%',
+				'open_to_all' => true,
+			)
+		);
+		$missing  = array_values( array_diff( $album_ids, array_keys( $images ) ) );
+		$fallback = $missing ? $repo->album_items_for_albums(
+			$missing,
+			array(
+				'types'       => \WPMediaVerse\Core\MediaTypes::MEDIA,
+				'open_to_all' => true,
+			)
+		) : array();
+
+		// Pinned covers: one membership query for every pin on the page.
+		update_postmeta_cache( $album_ids );
+		$pins = array();
+		foreach ( $album_ids as $album_id ) {
+			$pin = (int) get_post_meta( $album_id, self::COVER_META_KEY, true );
+			if ( $pin > 0 ) {
+				$pins[ $album_id ] = $pin;
+			}
+		}
+		if ( $pins ) {
+			global $wpdb;
+			$pairs = implode( ',', array_fill( 0, count( $pins ), '(%d,%d)' ) );
+			$args  = array();
+			foreach ( $pins as $album_id => $pin ) {
+				array_push( $args, $album_id, $pin );
+				$this->primed['member'][ $album_id . ':' . $pin ] = false;
+			}
+			// phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- pair placeholders built above.
+			$found = $wpdb->get_results( $wpdb->prepare( "SELECT album_id, media_id FROM {$wpdb->prefix}mvs_album_items WHERE (album_id, media_id) IN ({$pairs})", $args ), ARRAY_A );
+			foreach ( (array) $found as $row ) {
+				$this->primed['member'][ (int) $row['album_id'] . ':' . (int) $row['media_id'] ] = true;
+			}
+		}
+
+		// Every album's items (the get_items() filter), then every row and meta
+		// the cards read (privacy, author, cover thumbnail) in one prefetch.
+		$items = $repo->album_items_for_albums( $album_ids );
+		$all   = array_values( $pins );
+		foreach ( $album_ids as $album_id ) {
+			$this->primed['items'][ $album_id ] = array_map( 'intval', array_column( $items[ $album_id ] ?? array(), 'media_id' ) );
+			$all                                = array_merge( $all, $this->primed['items'][ $album_id ] );
+
+			$first                              = $images[ $album_id ][0] ?? ( $fallback[ $album_id ][0] ?? null );
+			$this->primed['first'][ $album_id ] = $first ? (int) $first['media_id'] : null;
+		}
+		$repo->prefetch( $all );
+
+		foreach ( $album_ids as $album_id ) {
+			$key = $album_id . ':' . $viewer;
+			if ( ! isset( $this->viewable_cache[ $key ] ) ) {
+				$this->viewable_cache[ $key ] = $this->filter_listable( $this->primed['items'][ $album_id ], $viewer );
+			}
+		}
+	}
+
+	/**
+	 * The ids among these that the viewer may list (the one per-item rule).
+	 *
+	 * @param int[] $mvs_ids    Media ids, rows already prefetched.
+	 * @param int   $mvs_viewer Viewer.
+	 * @return int[]
+	 */
+	private function filter_listable( array $mvs_ids, int $mvs_viewer ): array {
+		$mvs_privacy = \WPMediaVerse\Core\Plugin::container()->get( 'privacy' );
+
+		return array_values(
+			array_filter(
+				$mvs_ids,
+				static function ( $mvs_media_id ) use ( $mvs_privacy, $mvs_viewer ) {
+					return $mvs_privacy->can_list( (int) $mvs_media_id, $mvs_viewer );
+				}
+			)
+		);
+	}
+
+	/**
 	 * The uncached half of viewable_item_ids().
 	 *
 	 * @param int $album_id   Album post id.
@@ -547,17 +679,9 @@ class AlbumService {
 			return array();
 		}
 
-		$mvs_privacy = \WPMediaVerse\Core\Plugin::container()->get( 'privacy' );
 		\WPMediaVerse\Core\Plugin::container()->get( 'media_repository' )->prefetch( $mvs_ids );
 
-		return array_values(
-			array_filter(
-				$mvs_ids,
-				static function ( $mvs_media_id ) use ( $mvs_privacy, $mvs_viewer ) {
-					return $mvs_privacy->can_list( (int) $mvs_media_id, $mvs_viewer );
-				}
-			)
-		);
+		return $this->filter_listable( $mvs_ids, $mvs_viewer );
 	}
 
 	/**
@@ -652,9 +776,21 @@ class AlbumService {
 		// list their OWN items, so those are one COUNT, and only other people's
 		// items go through the per-item rule.
 		$owner = (int) get_post_field( 'post_author', $album_id );
+		if ( $mvs_viewer > 0 && $mvs_viewer === $owner && isset( $this->primed['items'][ $album_id ] ) ) {
+			// prime_list() loaded the items: the same own + others split, from the request cache.
+			$repo    = \WPMediaVerse\Core\Plugin::container()->get( 'media_repository' );
+			$privacy = \WPMediaVerse\Core\Plugin::container()->get( 'privacy' );
+
+			return count(
+				array_filter(
+					$this->primed['items'][ $album_id ],
+					static fn( $id ) => (int) $repo->get( $id, 'post_author' ) === $owner || $privacy->can_list( $id, $mvs_viewer )
+				)
+			);
+		}
 		if ( $mvs_viewer > 0 && $mvs_viewer === $owner ) {
-			$repo   = \WPMediaVerse\Core\Plugin::container()->get( 'media_repository' );
-			$others = array_map( 'intval', array_column( $repo->album_items( $album_id, array( 'exclude_author' => $owner ) ), 'media_id' ) );
+			$repo    = \WPMediaVerse\Core\Plugin::container()->get( 'media_repository' );
+			$others  = array_map( 'intval', array_column( $repo->album_items( $album_id, array( 'exclude_author' => $owner ) ), 'media_id' ) );
 			$privacy = \WPMediaVerse\Core\Plugin::container()->get( 'privacy' );
 
 			return $repo->count_album_items( $album_id, array( 'author' => $owner ) )
@@ -690,7 +826,7 @@ class AlbumService {
 	 * @return int Number of items successfully added.
 	 */
 	public function add_items( int $album_id, array $media_ids, array $args = array() ): int {
-		$this->viewable_cache = array();
+		$this->flush_request_cache();
 		global $wpdb;
 
 		$is_playlist = 'playlist' === $this->get_album_type( $album_id );
@@ -826,7 +962,7 @@ class AlbumService {
 	 * @return bool True if removed, false if not found.
 	 */
 	public function remove_item( int $album_id, int $media_id ): bool {
-		$this->viewable_cache = array();
+		$this->flush_request_cache();
 		global $wpdb;
 
 		$deleted = $wpdb->delete( // phpcs:ignore WordPress.DB.DirectDatabaseQuery
@@ -921,7 +1057,7 @@ class AlbumService {
 	 * @param int[] $order    Ordered array of media IDs.
 	 */
 	public function reorder( int $album_id, array $order ): void {
-		$this->viewable_cache = array();
+		$this->flush_request_cache();
 		global $wpdb;
 
 		foreach ( $order as $position => $media_id ) {
@@ -1113,6 +1249,9 @@ class AlbumService {
 	 * @param int $media_id Media ID.
 	 */
 	private function is_item_in_album( int $album_id, int $media_id ): bool {
+		if ( isset( $this->primed['member'][ $album_id . ':' . $media_id ] ) ) {
+			return $this->primed['member'][ $album_id . ':' . $media_id ];
+		}
 		global $wpdb;
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery
 		return (int) $wpdb->get_var(
@@ -1133,6 +1272,9 @@ class AlbumService {
 	 * @return int|null Media post ID or null.
 	 */
 	private function get_first_image_item( int $album_id ): ?int {
+		if ( array_key_exists( $album_id, $this->primed['first'] ) ) {
+			return $this->primed['first'][ $album_id ];
+		}
 		$repo = \WPMediaVerse\Core\Plugin::container()->get( 'media_repository' );
 
 		// Prefer a real image.
@@ -1216,7 +1358,7 @@ class AlbumService {
 	 * @return int Number of rows deleted.
 	 */
 	public function delete_all_items( int $album_id ): int {
-		$this->viewable_cache = array();
+		$this->flush_request_cache();
 		global $wpdb;
 
 		// Read the members before the rows go, then release them (see
