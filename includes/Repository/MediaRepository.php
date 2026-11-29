@@ -7656,7 +7656,7 @@ class MediaRepository implements MediaRepositoryInterface {
 	 * @since 2.7.1
 	 *
 	 * @param int[] $album_ids Album post ids.
-	 * @param array $args      Same args as album_items(), minus limit.
+	 * @param array<string, mixed> $args Same args as album_items(), minus limit.
 	 * @return array<int, array<int, array{media_id:int, position:int}>> album_id => rows; albums with no match are absent.
 	 */
 	public function album_items_for_albums( array $album_ids, array $args = array() ): array {

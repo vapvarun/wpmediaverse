@@ -1687,7 +1687,7 @@ class MessagingService {
 	 * @param int   $sender_id       Sender user ID.
 	 * @param array $data            Message data: content, message_type, attachment_id, media_id, parent_id, metadata,
 	 *                               created_at (optional backdated UTC timestamp - importer seam, see Core\Dates::resolve_backdate()).
-	 * @return array{success: bool, message_id: int, error: string}
+	 * @return array{success: bool, message_id: int, error: string, message?: string}
 	 */
 	public function send_message( int $conversation_id, int $sender_id, array $data ): array {
 		global $wpdb;
