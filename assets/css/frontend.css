@@ -4017,6 +4017,8 @@ a.mvs-dashboard-card-title:hover {
 
 .mvs-tag-cloud-item {
     display: inline-block;
+    min-width: 44px;
+    text-align: center;
     padding: 4px 14px;
     background: var(--mvs-surface-2);
     border-radius: 16px;
@@ -7482,7 +7484,8 @@ a.mvs-dashboard-card-thumb:focus-visible {
 }
 
 .mvs-lightbox-audio {
-    width: min(400px, 80%);
+    /* Clears the 44px prev/next buttons (12px in from each edge) so the player never sits under them. */
+    width: min(400px, calc(100% - 136px));
     display: block;
     border-radius: var(--mvs-radius-lg);
     padding: 8px;
