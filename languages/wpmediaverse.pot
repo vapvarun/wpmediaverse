@@ -9,7 +9,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-11-29T05:50:17+00:00\n"
+"POT-Creation-Date: 2026-11-29T10:31:17+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: wpmediaverse\n"
@@ -78,7 +78,7 @@ msgstr ""
 #: build/blocks/album-viewer/render.php:148
 #: includes/Integrations/BuddyPress/GroupTabIntegration.php:207
 #: includes/Integrations/BuddyPress/ProfileTabIntegration.php:406
-#: templates/album.php:407
+#: templates/album.php:405
 msgid "This album is empty."
 msgstr ""
 
@@ -161,7 +161,7 @@ msgstr ""
 
 #: build/blocks/explore-feed/render.php:200
 #: includes/Integrations/BuddyPress/BaseBPTabIntegration.php:637
-#: templates/album.php:398
+#: templates/album.php:396
 #: templates/collection.php:153
 #: templates/explore.php:514
 #: templates/partials/dashboard-content.php:1021
@@ -660,7 +660,7 @@ msgid "Playlist (audio only)"
 msgstr ""
 
 #: includes/Admin/AlbumMetaBox.php:134
-#: templates/album.php:364
+#: templates/album.php:362
 #: templates/partials/dashboard-content.php:1642
 msgid "Cover"
 msgstr ""
@@ -3896,8 +3896,8 @@ msgid "Saving…"
 msgstr ""
 
 #: includes/Core/Plugin.php:2080
-#: templates/album.php:370
-#: templates/album.php:396
+#: templates/album.php:368
+#: templates/album.php:394
 msgid "Set as cover"
 msgstr ""
 
@@ -4786,7 +4786,7 @@ msgid "Album description..."
 msgstr ""
 
 #: includes/Integrations/BuddyPress/BaseBPTabIntegration.php:641
-#: templates/album.php:403
+#: templates/album.php:401
 #: templates/collection.php:158
 #: templates/explore.php:519
 msgid "You're all caught up!"
@@ -5240,7 +5240,7 @@ msgstr ""
 
 #: includes/REST/Controller/AlbumController.php:489
 #: includes/REST/Controller/BulkController.php:151
-#: includes/REST/Controller/MediaController.php:1056
+#: includes/REST/Controller/MediaController.php:1058
 msgid "Privacy is set by the site owner, so it cannot be edited here."
 msgstr ""
 
@@ -5321,7 +5321,7 @@ msgid "privacy is required for change_privacy."
 msgstr ""
 
 #: includes/REST/Controller/BulkController.php:147
-#: includes/REST/Controller/MediaController.php:1075
+#: includes/REST/Controller/MediaController.php:1077
 #: includes/Services/UploadService.php:128
 msgid "That privacy level is not available on this site."
 msgstr ""
@@ -5391,24 +5391,24 @@ msgstr ""
 #: includes/REST/Controller/CommentController.php:225
 #: includes/REST/Controller/FavoriteController.php:186
 #: includes/REST/Controller/FavoriteController.php:194
-#: includes/REST/Controller/MediaController.php:738
-#: includes/REST/Controller/MediaController.php:746
-#: includes/REST/Controller/MediaController.php:802
-#: includes/REST/Controller/MediaController.php:815
-#: includes/REST/Controller/MediaController.php:983
-#: includes/REST/Controller/MediaController.php:1276
-#: includes/REST/Controller/MediaController.php:1629
-#: includes/REST/Controller/MediaController.php:1715
-#: includes/REST/Controller/MediaController.php:1722
-#: includes/REST/Controller/MediaController.php:1817
-#: includes/REST/Controller/MediaController.php:1824
+#: includes/REST/Controller/MediaController.php:740
+#: includes/REST/Controller/MediaController.php:748
+#: includes/REST/Controller/MediaController.php:804
+#: includes/REST/Controller/MediaController.php:817
+#: includes/REST/Controller/MediaController.php:985
+#: includes/REST/Controller/MediaController.php:1278
+#: includes/REST/Controller/MediaController.php:1623
+#: includes/REST/Controller/MediaController.php:1709
+#: includes/REST/Controller/MediaController.php:1716
+#: includes/REST/Controller/MediaController.php:1811
+#: includes/REST/Controller/MediaController.php:1818
+#: includes/REST/Controller/MediaController.php:1913
 #: includes/REST/Controller/MediaController.php:1919
-#: includes/REST/Controller/MediaController.php:1925
-#: includes/REST/Controller/MediaController.php:1987
-#: includes/REST/Controller/MediaController.php:2009
-#: includes/REST/Controller/MediaController.php:2075
-#: includes/REST/Controller/MediaController.php:2082
-#: includes/REST/Controller/MediaController.php:2124
+#: includes/REST/Controller/MediaController.php:1981
+#: includes/REST/Controller/MediaController.php:2003
+#: includes/REST/Controller/MediaController.php:2069
+#: includes/REST/Controller/MediaController.php:2076
+#: includes/REST/Controller/MediaController.php:2118
 #: includes/REST/Controller/ReactionController.php:125
 #: includes/REST/Controller/ReactionController.php:132
 #: includes/REST/Controller/ReactionController.php:173
@@ -5504,92 +5504,87 @@ msgstr ""
 msgid "Category term IDs. Send [] to clear."
 msgstr ""
 
-#: includes/REST/Controller/MediaController.php:504
+#: includes/REST/Controller/MediaController.php:506
 msgid "Documents are not served by the media feed. Use the document routes instead."
 msgstr ""
 
-#: includes/REST/Controller/MediaController.php:851
+#: includes/REST/Controller/MediaController.php:853
 msgid "No file was uploaded."
 msgstr ""
 
 #. translators: %s: the server's maximum upload size, e.g. 2 MB.
-#: includes/REST/Controller/MediaController.php:860
+#: includes/REST/Controller/MediaController.php:862
 #, php-format
 msgid "This file is larger than the server allows (%s). Choose a smaller file."
 msgstr ""
 
-#: includes/REST/Controller/MediaController.php:865
+#: includes/REST/Controller/MediaController.php:867
 msgid "The upload was interrupted. Please try again."
 msgstr ""
 
-#: includes/REST/Controller/MediaController.php:867
+#: includes/REST/Controller/MediaController.php:869
 msgid "File upload error."
 msgstr ""
 
-#: includes/REST/Controller/MediaController.php:884
+#: includes/REST/Controller/MediaController.php:886
 #: includes/Services/UploadService.php:97
 msgid "Chat attachments are uploaded through the messages route."
 msgstr ""
 
-#: includes/REST/Controller/MediaController.php:1006
+#: includes/REST/Controller/MediaController.php:1008
 msgid "Media title cannot be empty."
 msgstr ""
 
-#: includes/REST/Controller/MediaController.php:1067
+#: includes/REST/Controller/MediaController.php:1069
 msgid "A file sent in a message keeps the privacy of its conversation."
 msgstr ""
 
-#: includes/REST/Controller/MediaController.php:1092
-#: includes/Services/UploadService.php:410
+#: includes/REST/Controller/MediaController.php:1094
+#: includes/Services/UploadService.php:350
 msgid "This media is not in a Space, so it cannot be limited to a Space's members."
 msgstr ""
 
-#: includes/REST/Controller/MediaController.php:1169
+#: includes/REST/Controller/MediaController.php:1171
 msgid "Could not save categories for this media item."
 msgstr ""
 
-#: includes/REST/Controller/MediaController.php:1288
+#: includes/REST/Controller/MediaController.php:1290
 msgid "Documents are replaced through the document routes, not the media routes."
 msgstr ""
 
-#: includes/REST/Controller/MediaController.php:1295
+#: includes/REST/Controller/MediaController.php:1297
 msgid "No file provided."
 msgstr ""
 
-#: includes/REST/Controller/MediaController.php:1313
-#: includes/Services/UploadService.php:202
-msgid "This file type is not allowed."
-msgstr ""
-
-#: includes/REST/Controller/MediaController.php:1424
+#: includes/REST/Controller/MediaController.php:1418
 msgid "Failed to store the file."
 msgstr ""
 
-#: includes/REST/Controller/MediaController.php:1804
+#: includes/REST/Controller/MediaController.php:1798
 msgid "Downloads are disabled on this site."
 msgstr ""
 
-#: includes/REST/Controller/MediaController.php:1831
+#: includes/REST/Controller/MediaController.php:1825
 msgid "The owner has disabled downloads for this media."
 msgstr ""
 
-#: includes/REST/Controller/MediaController.php:2031
+#: includes/REST/Controller/MediaController.php:2025
 msgid "You do not have permission to upload media."
 msgstr ""
 
-#: includes/REST/Controller/MediaController.php:2094
+#: includes/REST/Controller/MediaController.php:2088
 msgid "You do not have permission to edit this media item."
 msgstr ""
 
-#: includes/REST/Controller/MediaController.php:2104
+#: includes/REST/Controller/MediaController.php:2098
 msgid "You do not have permission to delete this media item."
 msgstr ""
 
-#: includes/REST/Controller/MediaController.php:2611
+#: includes/REST/Controller/MediaController.php:2605
 msgid "Resolve specific media IDs to full objects in one call (e.g. album items). Max 100, privacy-gated, order preserved."
 msgstr ""
 
-#: includes/REST/Controller/MediaController.php:2709
+#: includes/REST/Controller/MediaController.php:2703
 msgid "Limit to one BuddyPress group's media. Group members also get items shared with the group."
 msgstr ""
 
@@ -6234,12 +6229,12 @@ msgstr ""
 msgid "Edit your community profile"
 msgstr ""
 
-#: includes/Services/ProfileService.php:405
+#: includes/Services/ProfileService.php:406
 msgid "Invalid file type. Please upload a JPEG, PNG, GIF, or WebP image."
 msgstr ""
 
 #. translators: %s: maximum file size
-#: includes/Services/ProfileService.php:417
+#: includes/Services/ProfileService.php:418
 #, php-format
 msgid "Avatar file is too large. Maximum size is %s."
 msgstr ""
@@ -6254,37 +6249,41 @@ msgstr ""
 msgid "You have used %1$s of %2$s. Delete something to upload more."
 msgstr ""
 
-#: includes/Services/UploadService.php:155
-msgid "That file is empty. Try selecting it again."
-msgstr ""
-
-#: includes/Services/UploadService.php:229
+#: includes/Services/UploadService.php:169
 msgid "This file has already been uploaded."
 msgstr ""
 
-#: includes/Services/UploadService.php:273
-#: includes/Services/UploadService.php:285
+#: includes/Services/UploadService.php:213
+#: includes/Services/UploadService.php:225
 msgid "This file extension is not allowed."
 msgstr ""
 
-#: includes/Services/UploadService.php:453
+#: includes/Services/UploadService.php:393
 msgid "Failed to store the uploaded file."
 msgstr ""
 
-#: includes/Services/UploadService.php:564
+#: includes/Services/UploadService.php:504
 msgid "Failed to create media record."
 msgstr ""
 
-#: includes/Services/UploadService.php:1022
+#: includes/Services/UploadService.php:862
+msgid "That file is empty. Try selecting it again."
+msgstr ""
+
+#: includes/Services/UploadService.php:914
+msgid "This file type is not allowed."
+msgstr ""
+
+#: includes/Services/UploadService.php:1063
 msgid "PDFs are uploaded to your Documents library rather than to media."
 msgstr ""
 
-#: includes/Services/UploadService.php:1030
+#: includes/Services/UploadService.php:1071
 msgid "This file type is not supported."
 msgstr ""
 
 #. translators: %s: max size in MB
-#: includes/Services/UploadService.php:1071
+#: includes/Services/UploadService.php:1112
 #, php-format
 msgid "File exceeds the maximum upload size of %s MB."
 msgstr ""
