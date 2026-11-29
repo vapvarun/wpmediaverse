@@ -8443,7 +8443,9 @@ a.mvs-dashboard-card-thumb:focus-visible {
     padding: 6px 10px;
     font-size: 12px;
     font-weight: 500;
-    color: var(--mvs-surface, #fff);
+    /* The pill is a fixed dark scrim over the photo in every colour mode, so its text is fixed light: the theme
+       surface token turns dark in dark mode and left dark text on a dark pill. */
+    color: #fff;
     background: rgba(17, 17, 17, 0.72);
     border: 1px solid rgba(255, 255, 255, 0.18);
     border-radius: 999px;
