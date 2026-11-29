@@ -147,6 +147,8 @@ A host plugin can stop a suspended member on every message path, phone-recorded 
 * Fix      - A held upload becomes visible when it is approved, and album covers, the stories list and the media stats ignore held, rejected and non-public items.
 * Fix      - The AI auto-action you chose (reject or delete) applies in every request, including background runs.
 * Fix      - Chat attachment limits can no longer be picked by sending privacy=dm to the media upload, and the optional cover image sent with an upload is checked by its content.
+* Improve  - One list of allowed file types and one size limit now drive the upload check, every file picker and the settings screen; an unsaved size limit follows the server instead of a fixed 100 MB, and a saved one can never exceed the server.
+* Fix      - Replacing a file applies the same type check as a new upload, and a profile avatar is judged by its content, not its file name.
 * Improve  - Move to cloud and Free up server space walk the whole library instead of re-reading the first rows.
 * Fix      - A reaction or comment that fails to save (offline, a server error) no longer looks saved in the lightbox: the old state stays and an error shows.
 * Fix      - If adding uploads to an album fails after an upload, the upload message now says so.
