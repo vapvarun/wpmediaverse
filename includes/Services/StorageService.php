@@ -196,7 +196,7 @@ class StorageService {
 		if ( '' === $url ) {
 			return true;
 		}
-		$base = (string) preg_replace( '#^https?://#i', '', (string) ( wp_upload_dir()['baseurl'] ?? '' ) );
+		$base = (string) preg_replace( '#^https?://#i', '', wp_upload_dir()['baseurl'] );
 		return '' !== $base && 0 === strpos( (string) preg_replace( '#^https?://#i', '', $url ), $base );
 	}
 
@@ -209,7 +209,7 @@ class StorageService {
 	 */
 	public static function local_url_like(): string {
 		global $wpdb;
-		return 'http%://' . $wpdb->esc_like( (string) preg_replace( '#^https?://#i', '', (string) ( wp_upload_dir()['baseurl'] ?? '' ) ) ) . '%';
+		return 'http%://' . $wpdb->esc_like( (string) preg_replace( '#^https?://#i', '', wp_upload_dir()['baseurl'] ) ) . '%';
 	}
 
 	public function get_driver_for_location( int $media_id ): StorageDriverInterface {

@@ -468,6 +468,10 @@ class CloudOpsLocalOnlyTest extends WP_UnitTestCase {
 
 		$this->assertSame( $this->cloud, $storage->get_driver_for_media( $open ), 'An open item uses the active cloud driver.' );
 		$this->assertInstanceOf( LocalDriver::class, $storage->get_driver_for_media( $held ), 'A held item stays on this server.' );
+
+		// The service is shared by every test: do not leave the fake cloud as its cached driver.
+		update_option( 'mvs_storage_driver', 'local' );
+		( new \ReflectionProperty( $storage, 'driver' ) )->setValue( $storage, null );
 	}
 
 	/**

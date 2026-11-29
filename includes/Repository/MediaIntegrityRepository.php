@@ -53,12 +53,6 @@ class MediaIntegrityRepository {
 	 */
 	private const THUMB_KEYS = array( 'thumb_large', 'thumb_medium', 'thumb_thumb' );
 
-	/**
-	 * The uploads-directory marker used to tell a local URL from a cloud one.
-	 *
-	 * @var string
-	 */
-
 	// ------------------------------------------------------------ storage --
 
 	/**

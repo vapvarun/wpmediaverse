@@ -397,7 +397,7 @@ class AdminAggregatesService {
 		$services = array(
 			'local'    => array(
 				'label'    => __( 'This server (WordPress uploads)', 'wpmediaverse' ),
-				'patterns' => array( (string) preg_replace( '#^https?://#i', '', (string) ( wp_upload_dir()['baseurl'] ?? '' ) ) ?: '/wp-content/uploads/' ),
+				'patterns' => array( (string) preg_replace( '#^https?://#i', '', wp_upload_dir()['baseurl'] ) ?: '/wp-content/uploads/' ),
 			),
 			's3'       => array(
 				'label'    => __( 'Amazon S3', 'wpmediaverse' ),
