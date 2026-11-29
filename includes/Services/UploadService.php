@@ -145,75 +145,15 @@ class UploadService {
 		// Reset the duplicate warning flag at the start of every call.
 		$this->last_duplicate_warning = 0;
 
-		// An empty file has no detectable MIME, so without this it is refused as
-		// "This file type is not supported" - untrue, and unactionable for the
-		// usual cause: an interrupted or failed file selection. `false` (missing
-		// temp file) deliberately falls through to the existing handling.
-		if ( 0 === @filesize( $file['tmp_name'] ) ) { // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged
-			return new WP_Error(
-				'mvs_empty_file',
-				__( 'That file is empty. Try selecting it again.', 'wpmediaverse' ),
-				array( 'status' => 400 )
-			);
+		// Chat scope is set by the messaging flow through a server-side flag, never by the client's privacy field.
+		$is_dm = ! empty( $args['_dm_context'] );
+		$mime  = $this->admit( $file, $user_id, $is_dm );
+		if ( is_wp_error( $mime ) ) {
+			return $mime;
 		}
 
-		// Validate MIME type. A chat attachment ('dm', conversation-scoped) follows
-		// the message rules, not the media library's.
-		// Chat scope is set by the messaging flow through a server-side flag, never by the client's privacy field:
-		// a member who sent privacy=dm to POST /media used to swap the owner's type list and size limit for the
-		// chat ones.
-		$is_dm   = ! empty( $args['_dm_context'] );
-		$allowed = $is_dm ? \WPMediaVerse\Messaging\MessagingController::allowed_attachment_types() : $this->get_allowed_types();
-		$mime    = $this->detect_mime( $file['tmp_name'], (string) ( $file['name'] ?? '' ) );
-
-		// Hard guard: PDF and unrecognised uploads are refused (owner decision). This is the real enforcement — it fires even
-		// when a legacy site still has `application/pdf` in its stored
-		// `mvs_allowed_file_types` option (1.2.3 dropped it from the default but
-		// did not strip it from existing installs) or when the
-		// `mvs_allowed_file_types` filter re-adds it. The read/display side
-		// (pdf-viewer block, legacy_document rows, /serve content-type
-		// whitelist) is intentionally left intact so historical PDF media keeps
-		// rendering. We only block NEW uploads here.
-		$mvs_refusal = $this->reject_unsupported_mime( $mime );
-		if ( $mvs_refusal ) {
-			LoggerService::error(
-				'upload',
-				'Unsupported upload rejected',
-				array(
-					'mime'    => $mime,
-					'code'    => $mvs_refusal->get_error_code(),
-					'user_id' => $user_id,
-				)
-			);
-			return $mvs_refusal;
-		}
-
-		if ( ! in_array( $mime, $allowed, true ) ) {
-			LoggerService::error(
-				'upload',
-				'Invalid file type rejected',
-				array(
-					'mime'    => $mime,
-					'user_id' => $user_id,
-				)
-			);
-			return new WP_Error(
-				'mvs_invalid_type',
-				__( 'This file type is not allowed.', 'wpmediaverse' ),
-				array( 'status' => 400 )
-			);
-		}
-
-		// Check file size using server-side measurement (not client-reported).
-		// One reader for the limit, shared with Pro's document ingest.
+		// Measured on the server (not client-reported); admit() already refused an oversized file.
 		$actual_size = filesize( $file['tmp_name'] );
-		$mvs_refusal = $is_dm ? null : $this->reject_oversized_file( $actual_size, $user_id );
-		if ( $is_dm && ( false === $actual_size || $actual_size > \WPMediaVerse\Messaging\MessagingController::max_attachment_size() ) ) {
-			$mvs_refusal = new WP_Error( 'mvs_file_too_large', \WPMediaVerse\Messaging\MessagingController::attachment_too_large_message(), array( 'status' => 400 ) );
-		}
-		if ( $mvs_refusal ) {
-			return $mvs_refusal;
-		}
 
 		// Compute SHA-256 hash.
 		$hash = hash_file( 'sha256', $file['tmp_name'] );
@@ -905,23 +845,94 @@ class UploadService {
 	}
 
 	/**
+	 * The ONE admission check for a new file: not empty, a type the owner allows (chat has its own list),
+	 * and not over the size limit. Returns the detected MIME, or the refusal to hand back unchanged.
+	 *
+	 * @param array<string,mixed> $file    Uploaded file ($_FILES shape).
+	 * @param int                 $user_id Uploading user.
+	 * @param bool                $is_dm   True for a chat attachment (server-set, never client input).
+	 * @return string|WP_Error Detected MIME type, or the error.
+	 */
+	private function admit( array $file, int $user_id, bool $is_dm ) {
+		// An empty file has no detectable MIME, so without this it is refused as
+		// "This file type is not supported" - untrue, and unactionable for the
+		// usual cause: an interrupted or failed file selection. `false` (missing
+		// temp file) deliberately falls through to the existing handling.
+		if ( 0 === @filesize( $file['tmp_name'] ) ) { // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged
+			return new WP_Error(
+				'mvs_empty_file',
+				__( 'That file is empty. Try selecting it again.', 'wpmediaverse' ),
+				array( 'status' => 400 )
+			);
+		}
+
+		// Validate MIME type. A chat attachment ('dm', conversation-scoped) follows
+		// the message rules, not the media library's.
+		// Chat scope is set by the messaging flow through a server-side flag, never by the client's privacy field:
+		// a member who sent privacy=dm to POST /media used to swap the owner's type list and size limit for the
+		// chat ones.
+		$allowed = $is_dm ? \WPMediaVerse\Messaging\MessagingController::allowed_attachment_types() : $this->get_allowed_types();
+		$mime    = $this->detect_mime( $file['tmp_name'], (string) ( $file['name'] ?? '' ) );
+
+		// Hard guard: PDF and unrecognised uploads are refused (owner decision). This is the real enforcement — it fires even
+		// when a legacy site still has `application/pdf` in its stored
+		// `mvs_allowed_file_types` option (1.2.3 dropped it from the default but
+		// did not strip it from existing installs) or when the
+		// `mvs_allowed_file_types` filter re-adds it. The read/display side
+		// (pdf-viewer block, legacy_document rows, /serve content-type
+		// whitelist) is intentionally left intact so historical PDF media keeps
+		// rendering. We only block NEW uploads here.
+		$mvs_refusal = $this->reject_unsupported_mime( $mime );
+		if ( $mvs_refusal ) {
+			LoggerService::error(
+				'upload',
+				'Unsupported upload rejected',
+				array(
+					'mime'    => $mime,
+					'code'    => $mvs_refusal->get_error_code(),
+					'user_id' => $user_id,
+				)
+			);
+			return $mvs_refusal;
+		}
+
+		if ( ! in_array( $mime, $allowed, true ) ) {
+			LoggerService::error(
+				'upload',
+				'Invalid file type rejected',
+				array(
+					'mime'    => $mime,
+					'user_id' => $user_id,
+				)
+			);
+			return new WP_Error(
+				'mvs_invalid_type',
+				__( 'This file type is not allowed.', 'wpmediaverse' ),
+				array( 'status' => 400 )
+			);
+		}
+
+		// Check file size using server-side measurement (not client-reported).
+		// One reader for the limit, shared with Pro's document ingest.
+		$actual_size = filesize( $file['tmp_name'] );
+		$mvs_refusal = $is_dm ? null : $this->reject_oversized_file( $actual_size, $user_id );
+		if ( $is_dm && ( false === $actual_size || $actual_size > \WPMediaVerse\Messaging\MessagingController::max_attachment_size() ) ) {
+			$mvs_refusal = new WP_Error( 'mvs_file_too_large', \WPMediaVerse\Messaging\MessagingController::attachment_too_large_message(), array( 'status' => 400 ) );
+		}
+		if ( $mvs_refusal ) {
+			return $mvs_refusal;
+		}
+
+		return $mime;
+	}
+
+	/**
 	 * Get allowed MIME types from settings.
 	 *
 	 * @return string[]
 	 */
 	private function get_allowed_types(): array {
-		// Default matches SettingsRegistrar::DEFAULT_ALLOWED_FILE_TYPES. PDF
-		// dropped from the default in 1.2.3 — see scope decision note there.
-		$types = get_option( 'mvs_allowed_file_types', 'image/jpeg,image/png,image/gif,image/webp,video/mp4,video/webm,audio/mpeg,audio/ogg' );
-
-		/**
-		 * Filters the allowed file MIME types for upload.
-		 *
-		 * @since 1.1.0
-		 *
-		 * @param string[] $types Array of allowed MIME type strings.
-		 */
-		return apply_filters( 'mvs_allowed_file_types', array_map( 'trim', explode( ',', $types ) ) );
+		return \WPMediaVerse\Core\SettingsHelper::get_allowed_file_types();
 	}
 
 	/**

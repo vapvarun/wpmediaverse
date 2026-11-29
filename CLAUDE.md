@@ -446,4 +446,5 @@ Ask these places instead of deciding again; plan: `plan/2026-11-29-271-one-door-
 - **Which URL a viewer gets** (CDN link, file link, signed link): `SignedUrlService::generate()` / `generate_thumbnail()` through `Core\MediaUrl`; callers never choose. File links only for open-to-all media.
 - **Is a file local**: `StorageService::is_local_url()` and `local_url_like()`.
 - **What a member's Media tab lists and counts**: `MediaRepository::author_listing_scope()` (used by `query_by_author()` and `count_visible_by_author()`).
+- **Which file types and how big**: `SettingsHelper::get_allowed_file_types()` (option plus the `mvs_allowed_file_types` filter; default `DEFAULT_ALLOWED_FILE_TYPES`) and `SettingsHelper::get_max_upload_size()` (never above the server; unsaved default `default_max_upload_size()`). The upload check is `UploadService::admit()`; templates and pickers never read the option themselves.
 - **Chat scope** is set by the server (`_dm_context`), never by the client's privacy field.

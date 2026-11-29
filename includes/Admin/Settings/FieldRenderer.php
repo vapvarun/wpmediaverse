@@ -121,7 +121,7 @@ class FieldRenderer {
 		// A stored value above what the server allows (the 100 MB default on a smaller host) can never be uploaded,
 		// and as the field's own value it fails the browser's max check, so the very first Save was blocked. Show
 		// the largest value that works.
-		$bytes    = min( (int) get_option( $args['option'], 104857600 ), $server_max );
+		$bytes    = min( (int) get_option( $args['option'], \WPMediaVerse\Core\SettingsHelper::default_max_upload_size() ), $server_max );
 		$mb_value = round( $bytes / MB_IN_BYTES );
 
 		printf(

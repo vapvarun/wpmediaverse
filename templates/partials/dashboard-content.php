@@ -106,7 +106,7 @@ $mvs_dash_ctx['profileError']    = '';
 $mvs_dash_ctx['defaultPrivacy']  = get_option( 'mvs_default_privacy', 'public' );
 
 // Allowed file extensions for client-side upload validation.
-$mvs_allowed_mimes = array_map( 'trim', explode( ',', get_option( 'mvs_allowed_file_types', 'image/jpeg,image/png,image/gif,image/webp,video/mp4,video/webm,audio/mpeg,audio/ogg' ) ) );
+$mvs_allowed_mimes = \WPMediaVerse\Core\SettingsHelper::get_allowed_file_types();
 
 // NEVER offer what the server refuses outright. This list was echoed verbatim
 // from the stored option, so every install predating 1.2.3 — where the option

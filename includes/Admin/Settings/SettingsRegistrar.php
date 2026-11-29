@@ -29,7 +29,7 @@ class SettingsRegistrar {
 	// reject PDF uploads out of the box. The 'document' media_type and
 	// the PDF-serve content-type whitelist stay in place so historical
 	// PDF rows still display + download.
-	public const DEFAULT_ALLOWED_FILE_TYPES = 'image/jpeg,image/png,image/gif,image/webp,video/mp4,video/webm,audio/mpeg,audio/ogg';
+	public const DEFAULT_ALLOWED_FILE_TYPES = \WPMediaVerse\Core\SettingsHelper::DEFAULT_ALLOWED_FILE_TYPES;
 
 	// The Allowed File Types picker universe + presence sentinel live on
 	// Sanitizers (Sanitizers::KNOWN_FILE_TYPES / ::FILE_TYPES_PRESENT_FIELD),

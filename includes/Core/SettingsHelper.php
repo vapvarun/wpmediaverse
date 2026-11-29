@@ -444,6 +444,39 @@ class SettingsHelper {
 	}
 
 	/**
+	 * The file types a new install allows. PDF is not in it (owner decision, 1.2.3).
+	 */
+	public const DEFAULT_ALLOWED_FILE_TYPES = 'image/jpeg,image/png,image/gif,image/webp,video/mp4,video/webm,audio/mpeg,audio/ogg';
+
+	/**
+	 * The upload ceiling when the owner never saved one: 100 MB, or what the server allows.
+	 *
+	 * @return int Bytes.
+	 */
+	public static function default_max_upload_size(): int {
+		return min( 100 * MB_IN_BYTES, wp_max_upload_size() );
+	}
+
+	/**
+	 * The MIME types a member may upload, already filtered. The ONE reader: the upload check, the file
+	 * pickers and the settings screen all ask here, so none of them can offer a type another refuses.
+	 *
+	 * @return string[] MIME types.
+	 */
+	public static function get_allowed_file_types(): array {
+		$types = (string) get_option( 'mvs_allowed_file_types', self::DEFAULT_ALLOWED_FILE_TYPES );
+
+		/**
+		 * Filters the allowed file MIME types for upload.
+		 *
+		 * @since 1.1.0
+		 *
+		 * @param string[] $types Array of allowed MIME type strings.
+		 */
+		return (array) apply_filters( 'mvs_allowed_file_types', array_map( 'trim', explode( ',', $types ) ) );
+	}
+
+	/**
 	 * The maximum upload size in bytes, already filtered.
 	 *
 	 * Exists so Pro's document ingest reads this the same way Free's media
@@ -459,7 +492,8 @@ class SettingsHelper {
 	 * @return int Bytes.
 	 */
 	public static function get_max_upload_size( int $user_id = 0 ): int {
-		$max_size = (int) get_option( 'mvs_max_upload_size', 104857600 );
+		// Never above what the server accepts: a larger number could only fail after the whole upload.
+		$max_size = min( (int) get_option( 'mvs_max_upload_size', self::default_max_upload_size() ), wp_max_upload_size() );
 
 		/**
 		 * Filters the maximum upload file size in bytes.

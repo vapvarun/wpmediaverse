@@ -144,7 +144,7 @@ wp_interactivity_state(
 	// `UploadService::hard_refused_mimes()` documents for the dashboard input).
 	$mvs_allowed_mimes = array_values(
 		array_diff(
-			array_map( 'trim', explode( ',', get_option( 'mvs_allowed_file_types', 'image/jpeg,image/png,image/gif,image/webp,video/mp4,video/webm,audio/mpeg,audio/ogg' ) ) ),
+			\WPMediaVerse\Core\SettingsHelper::get_allowed_file_types(),
 			\WPMediaVerse\Services\UploadService::hard_refused_mimes()
 		)
 	);

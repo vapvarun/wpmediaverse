@@ -49,7 +49,7 @@ class GeneralSettingsRegistrar {
 			array(
 				'type'              => 'integer',
 				'sanitize_callback' => array( Sanitizers::class, 'sanitize_size_mb' ),
-				'default'           => 104857600,
+				'default'           => \WPMediaVerse\Core\SettingsHelper::default_max_upload_size(),
 			)
 		);
 		FieldRenderer::add_field(
