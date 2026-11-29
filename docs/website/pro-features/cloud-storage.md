@@ -174,7 +174,7 @@ Both a Storage Zone and a Pull Zone (with the storage zone as its origin) must e
 
 | Value | Location |
 |-------|----------|
-| `de` | Falkenstein, Germany (default) |
+| `de` | Frankfurt, Germany (default) |
 | `uk` | London, UK |
 | `se` | Stockholm, Sweden |
 | `ny` | New York, USA |
