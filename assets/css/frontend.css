@@ -9822,4 +9822,24 @@ a.mvs-dashboard-tab:focus-visible {
     a.mvs-dashboard-card-title {
         line-height: var(--mvs-touch-min, 44px);
     }
+
+    .mvs-back-link,
+    .mvs-collection-author-link,
+    .mvs-lightbox-overlay .mvs-tag-pill,
+    .mvs-lightbox-overlay .mvs-tag,
+    select.mvs-upload-privacy {
+        display: inline-flex;
+        align-items: center;
+        min-height: var(--mvs-touch-min, 44px);
+    }
+
+    select.mvs-upload-privacy {
+        display: block;
+    }
+
+    .mvs-dashboard-rail-head__avatar-link,
+    .mvs-bulk-check {
+        min-width: var(--mvs-touch-min, 44px);
+        min-height: var(--mvs-touch-min, 44px);
+    }
 }

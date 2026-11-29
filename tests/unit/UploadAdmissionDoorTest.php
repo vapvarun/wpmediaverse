@@ -112,4 +112,19 @@ class UploadAdmissionDoorTest extends WP_UnitTestCase {
 		$this->assertWPError( $res );
 		$this->assertSame( 'mvs_invalid_avatar_type', $res->get_error_code() );
 	}
+
+	public function test_replace_and_a_new_upload_share_the_empty_file_check(): void {
+		$tmp = wp_tempnam( 'mvs-empty2' );
+		$res = \WPMediaVerse\Core\Plugin::container()->get( 'upload' )->reject_empty_file( array( 'tmp_name' => $tmp ) );
+		wp_delete_file( $tmp );
+		$this->assertWPError( $res );
+		$this->assertSame( 'mvs_empty_file', $res->get_error_code() );
+		$src = (string) file_get_contents( dirname( __DIR__, 2 ) . '/includes/REST/Controller/MediaController.php' ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- reading a source file in a test.
+		$this->assertStringContainsString( 'reject_empty_file(', $src );
+	}
+
+	public function test_the_album_picker_uses_the_shared_accept_list(): void {
+		$src = (string) file_get_contents( dirname( __DIR__, 2 ) . '/templates/album.php' ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- reading a source file in a test.
+		$this->assertStringContainsString( 'UploadService::accept_attribute(', $src );
+	}
 }

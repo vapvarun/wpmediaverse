@@ -241,7 +241,7 @@ $mvs_archive_url = \WPMediaVerse\Core\Plugin::container()->get( 'template_helper
 					<div id="mvs-album-upload-wrap" class="mvs-bp-upload-wrap" style="display:none;"
 						data-album-id="<?php echo esc_attr( (string) get_the_ID() ); ?>">
 						<?php
-						$mvs_album_mimes = implode( ',', array_diff( \WPMediaVerse\Core\SettingsHelper::get_allowed_file_types(), \WPMediaVerse\Services\UploadService::hard_refused_mimes() ) );
+						$mvs_album_mimes = \WPMediaVerse\Services\UploadService::accept_attribute( array_values( array_diff( \WPMediaVerse\Core\SettingsHelper::get_allowed_file_types(), \WPMediaVerse\Services\UploadService::hard_refused_mimes() ) ) );
 						?>
 						<input type="file" multiple accept="<?php echo esc_attr( $mvs_album_mimes ); ?>" id="mvs-album-file-input" style="display:none" />
 						<div class="mvs-bp-dropzone" id="mvs-album-dropzone">

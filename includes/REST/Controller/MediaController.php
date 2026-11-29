@@ -462,8 +462,10 @@ class MediaController extends WP_REST_Controller {
 		// the grid and could not find their upload (QA, 2.6.0). A rejected item
 		// that stayed published is listed to its owner too, marked "Not
 		// approved", so the tab count and the grid agree.
+		// Same rule as the profile's server-rendered tiles and count (MediaRepository::author_listing_scope()):
+		// the owner and moderators see held and rejected items too, so Load More cannot start a row late.
 		$mvs_viewer_id = get_current_user_id();
-		if ( $mvs_viewer_id && (int) $author === $mvs_viewer_id ) {
+		if ( $author && '' === \WPMediaVerse\Core\Plugin::container()->get( 'media_repository' )->author_listing_scope( (int) $author, $mvs_viewer_id, 'publish', '' )['moderation_status'] ) {
 			$where[1] = "moderation_status IN ( 'approved', 'flagged', 'pending', 'rejected' )";
 			array_pop( $params );
 		}
@@ -1300,7 +1302,7 @@ class MediaController extends WP_REST_Controller {
 		// The SAME type check as a new upload (one door: UploadService::reject_disallowed_type()).
 		$upload_service = Plugin::container()->get( 'upload' );
 		$mime           = $upload_service->detect_mime( $file['tmp_name'], (string) ( $file['name'] ?? '' ) );
-		$mvs_refusal    = $upload_service->reject_disallowed_type( $mime, get_current_user_id() );
+		$mvs_refusal    = $upload_service->reject_empty_file( $file ) ?? $upload_service->reject_disallowed_type( $mime, get_current_user_id() );
 		if ( $mvs_refusal ) {
 			return $mvs_refusal;
 		}

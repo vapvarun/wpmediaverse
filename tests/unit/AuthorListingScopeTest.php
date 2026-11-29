@@ -87,4 +87,26 @@ class AuthorListingScopeTest extends WP_UnitTestCase {
 		$this->assertSame( $all, $this->listed( $this->owner ), 'The owner sees every published item of theirs; the held draft stays in the moderation queue.' );
 		$this->assertSame( $all, $this->listed( $moderator ), 'A moderator sees the same.' );
 	}
+
+	/**
+	 * The REST list (profile Load More) must use the same rule as the server-rendered tiles, or page 2 starts a row late.
+	 */
+	public function test_the_rest_author_list_matches_the_tiles_for_a_moderator_and_a_visitor(): void {
+		$ids_for = function ( int $viewer ): array {
+			wp_set_current_user( $viewer );
+			$req = new \WP_REST_Request( 'GET', '/mvs/v1/media' );
+			$req->set_param( 'author', $this->owner );
+			$req->set_param( 'per_page', 50 );
+			$data = rest_do_request( $req )->get_data();
+			$keys = array_flip( $this->ids );
+			$out  = array_map( static fn( $r ) => $keys[ (int) ( $r['id'] ?? 0 ) ] ?? 'other', (array) $data );
+			sort( $out );
+			return $out;
+		};
+
+		$moderator = self::factory()->user->create( array( 'role' => 'administrator' ) );
+		$this->assertContains( 'rejected', $ids_for( $moderator ), 'A moderator sees the rejected published item, like the tiles.' );
+		$this->assertNotContains( 'rejected', $ids_for( 0 ), 'A visitor does not.' );
+		$this->assertContains( 'rejected', $ids_for( $this->owner ), 'The owner does.' );
+	}
 }

@@ -845,6 +845,29 @@ class UploadService {
 	}
 
 	/**
+	 * Refuse an empty file with its own message (an empty file has no detectable type, so it would
+	 * otherwise be called "not supported"). One check for a new upload and for replace.
+	 *
+	 * @param array<string,mixed> $file Uploaded file ($_FILES shape).
+	 * @return WP_Error|null Refusal, or null to proceed.
+	 */
+	public function reject_empty_file( array $file ): ?WP_Error {
+		// An empty file has no detectable MIME, so without this it is refused as
+		// "This file type is not supported" - untrue, and unactionable for the
+		// usual cause: an interrupted or failed file selection. `false` (missing
+		// temp file) deliberately falls through to the existing handling.
+		if ( 0 === @filesize( $file['tmp_name'] ) ) { // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged
+			return new WP_Error(
+				'mvs_empty_file',
+				__( 'That file is empty. Try selecting it again.', 'wpmediaverse' ),
+				array( 'status' => 400 )
+			);
+		}
+
+		return null;
+	}
+
+	/**
 	 * The ONE type check for any file going in (new upload, replace, chat): refused outright, or not on the
 	 * owner's list (chat uses its own list).
 	 *
@@ -906,16 +929,9 @@ class UploadService {
 	 * @return string|WP_Error Detected MIME type, or the error.
 	 */
 	private function admit( array $file, int $user_id, bool $is_dm ) {
-		// An empty file has no detectable MIME, so without this it is refused as
-		// "This file type is not supported" - untrue, and unactionable for the
-		// usual cause: an interrupted or failed file selection. `false` (missing
-		// temp file) deliberately falls through to the existing handling.
-		if ( 0 === @filesize( $file['tmp_name'] ) ) { // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged
-			return new WP_Error(
-				'mvs_empty_file',
-				__( 'That file is empty. Try selecting it again.', 'wpmediaverse' ),
-				array( 'status' => 400 )
-			);
+		$mvs_refusal = $this->reject_empty_file( $file );
+		if ( $mvs_refusal ) {
+			return $mvs_refusal;
 		}
 
 		// Validate MIME type. A chat attachment ('dm', conversation-scoped) follows
