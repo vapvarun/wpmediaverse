@@ -311,7 +311,7 @@ class StorageRepairService {
 		if ( 'local' !== $slug
 			&& 'public' === (string) $repo->get_raw( $media_id, 'privacy' )
 			&& '' !== $file_url
-			&& false === strpos( $file_url, '/wp-content/uploads/' )
+			&& ! StorageService::is_local_url( $file_url )
 		) {
 			$result = CloudOps::migrate_one( $media_id, 'local', $slug, false );
 			if ( ! empty( $result['ok'] ) ) {

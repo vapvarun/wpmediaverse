@@ -58,7 +58,6 @@ class MediaIntegrityRepository {
 	 *
 	 * @var string
 	 */
-	private const LOCAL_URL_LIKE = '%/wp-content/uploads/%';
 
 	// ------------------------------------------------------------ storage --
 
@@ -117,7 +116,7 @@ class MediaIntegrityRepository {
 		           AND m.meta_value LIKE %s
 		         LIMIT 1";
 
-		$params = array_merge( self::THUMB_KEYS, array( self::LOCAL_URL_LIKE, self::LOCAL_URL_LIKE ) );
+		$params = array_merge( self::THUMB_KEYS, array( \WPMediaVerse\Services\StorageService::local_url_like(), \WPMediaVerse\Services\StorageService::local_url_like() ) );
 
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
 		return ! empty( $wpdb->get_var( $wpdb->prepare( $sql, ...$params ) ) );
@@ -178,7 +177,7 @@ class MediaIntegrityRepository {
 
 		$params = array_merge(
 			self::THUMB_KEYS,
-			array( $cursor, self::LOCAL_URL_LIKE, self::LOCAL_URL_LIKE, $limit )
+			array( $cursor, \WPMediaVerse\Services\StorageService::local_url_like(), \WPMediaVerse\Services\StorageService::local_url_like(), $limit )
 		);
 
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.PreparedSQL.InterpolatedNotPrepared

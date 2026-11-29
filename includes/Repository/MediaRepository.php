@@ -3728,7 +3728,7 @@ class MediaRepository implements MediaRepositoryInterface {
 
 		if ( $local_url_only ) {
 			$where[]  = $invert ? 'file_url NOT LIKE %s' : 'file_url LIKE %s';
-			$params[] = 'http%/wp-content/uploads/%';
+			$params[] = \WPMediaVerse\Services\StorageService::local_url_like();
 		}
 
 		return array( $where, $params );

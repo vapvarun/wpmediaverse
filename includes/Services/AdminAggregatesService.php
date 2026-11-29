@@ -397,7 +397,7 @@ class AdminAggregatesService {
 		$services = array(
 			'local'    => array(
 				'label'    => __( 'This server (WordPress uploads)', 'wpmediaverse' ),
-				'patterns' => array( '/wp-content/uploads/' ),
+				'patterns' => array( (string) preg_replace( '#^https?://#i', '', (string) ( wp_upload_dir()['baseurl'] ?? '' ) ) ?: '/wp-content/uploads/' ),
 			),
 			's3'       => array(
 				'label'    => __( 'Amazon S3', 'wpmediaverse' ),
@@ -446,7 +446,7 @@ class AdminAggregatesService {
 
 		// `other`: has file_path, not local, and matches no known cloud host.
 		$other_where  = $base . ' AND file_url NOT LIKE %s';
-		$other_params = array( $like( '/wp-content/uploads/' ) );
+		$other_params = array( \WPMediaVerse\Services\StorageService::local_url_like() );
 		foreach ( $accounted as $pat ) {
 			$other_where   .= ' AND file_url NOT LIKE %s';
 			$other_params[] = $pat;

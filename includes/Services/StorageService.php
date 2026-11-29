@@ -182,13 +182,45 @@ class StorageService {
 		return ! $this->get_driver_for_location( $media_id ) instanceof LocalDriver;
 	}
 
+	/**
+	 * Whether a stored URL points at this site's own uploads folder (the file is on this server).
+	 *
+	 * The one answer, over wp_upload_dir(): a site with a custom uploads path or URL (UPLOADS, upload_url_path) is
+	 * judged by where its uploads really are, not by a hard-coded /wp-content/uploads/. Scheme-insensitive, so an
+	 * http/https switch does not turn local files into "cloud" ones.
+	 *
+	 * @since 2.7.1
+	 *
+	 * @param string $url Stored file or thumbnail URL.
+	 * @return bool True for no URL or a URL under the uploads folder.
+	 */
+	public static function is_local_url( string $url ): bool {
+		if ( '' === $url ) {
+			return true;
+		}
+		$base = (string) preg_replace( '#^https?://#i', '', (string) ( wp_upload_dir()['baseurl'] ?? '' ) );
+		return '' !== $base && 0 === strpos( (string) preg_replace( '#^https?://#i', '', $url ), $base );
+	}
+
+	/**
+	 * The SQL LIKE pattern for is_local_url(), from the same source: a column holding a local URL matches it.
+	 *
+	 * @since 2.7.1
+	 *
+	 * @return string Pattern for $wpdb->prepare( '... LIKE %s' ).
+	 */
+	public static function local_url_like(): string {
+		global $wpdb;
+		return 'http%://' . $wpdb->esc_like( (string) preg_replace( '#^https?://#i', '', (string) ( wp_upload_dir()['baseurl'] ?? '' ) ) ) . '%';
+	}
+
 	public function get_driver_for_location( int $media_id ): StorageDriverInterface {
 		$file_url = (string) \WPMediaVerse\Core\Plugin::container()
 			->get( 'media_repository' )
 			->get_raw( $media_id, 'file_url' );
 
 		// Still on local disk (or no URL recorded) — serve locally.
-		if ( '' === $file_url || false !== strpos( $file_url, '/wp-content/uploads/' ) ) {
+		if ( self::is_local_url( $file_url ) ) {
 			return $this->get_local_driver();
 		}
 

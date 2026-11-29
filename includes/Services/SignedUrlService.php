@@ -1136,16 +1136,7 @@ class SignedUrlService {
 			return false;
 		}
 
-		$upload_dir = wp_upload_dir();
-		if ( is_array( $upload_dir ) && ! empty( $upload_dir['baseurl'] ) ) {
-			$base = (string) preg_replace( '#^https?://#i', '', (string) $upload_dir['baseurl'] );
-			$bare = (string) preg_replace( '#^https?://#i', '', $url );
-			if ( '' !== $base && 0 === strpos( $bare, $base ) ) {
-				return false;
-			}
-		}
-
-		return true;
+		return ! \WPMediaVerse\Services\StorageService::is_local_url( $url );
 	}
 
 	/**
