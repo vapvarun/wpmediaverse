@@ -1033,6 +1033,16 @@
         "permission": "link_permissions_check",
         "purpose": "Link a file into a space by URL, slug or id (2.5.1)",
         "file": "includes/REST/DocumentController.php:246"
+      },
+      {
+        "route": "/mvs-pro/v1/me/streak",
+        "methods": [
+          "GET"
+        ],
+        "handler": "StreakController::get_my_streak",
+        "permission": "is_user_logged_in",
+        "purpose": "The signed-in member's streak",
+        "file": "includes/Streaks/StreakController.php:47"
       }
     ],
     "generated": null

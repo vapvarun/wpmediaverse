@@ -2241,7 +2241,7 @@
   "generated": {
     "at": "2026-09-30T00:00:00Z",
     "from": "targeted delta 2026-09-30 (hand-verified; deterministic generator deliberately not run)",
-    "branch": "2.7.0",
+    "branch": "2.7.1",
     "schema_version": "v2.2",
     "scan_scope": "distignore",
     "scan_path": ".",
