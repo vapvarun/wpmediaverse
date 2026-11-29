@@ -436,3 +436,14 @@ What the gate runs (in order, see `bin/local-ci.sh`):
 Bug fixes that survive a refactor are journey-covered. See `audit/journeys/README.md` for the schema and the executor contract. When a new bug is fixed, add or update the journey that would have caught it. The journey IS the regression test.
 
 **And prove it fails.** A journey added alongside a fix must be run against the PRE-fix code and required to FAIL. A journey that never fetched the private URL it claimed to protect, or that policed a 40px floor against a 44px token, passes while the bug is live. Skipping the revert-check is how that happens.
+
+## One door per concern (2.7.1)
+
+Ask these places instead of deciding again; plan: `plan/2026-11-29-271-one-door-plan.md`.
+
+- **Open to all** (public + published + approved): `PrivacyService::is_open_to_all()`. Cloud placement: `StorageService::is_cloud_eligible()` (= open to all, or an opted-in private bucket). Grep: `is_open_to_all\|is_cloud_eligible`.
+- **Cloud copy removed** when an item stops being eligible: every state change calls `UploadService::reconcile_cloud()`; only `UploadService::run_cloud_repatriation()` deletes CDN objects (and calls a driver's optional `purge()`).
+- **Which URL a viewer gets** (CDN link, file link, signed link): `SignedUrlService::generate()` / `generate_thumbnail()` through `Core\MediaUrl`; callers never choose. File links only for open-to-all media.
+- **Is a file local**: `StorageService::is_local_url()` and `local_url_like()`.
+- **What a member's Media tab lists and counts**: `MediaRepository::author_listing_scope()` (used by `query_by_author()` and `count_visible_by_author()`).
+- **Chat scope** is set by the server (`_dm_context`), never by the client's privacy field.

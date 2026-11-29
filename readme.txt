@@ -140,12 +140,21 @@ A host plugin can stop a suspended member on every message path, phone-recorded 
 * Fix      - Tags typed or pasted with commas in the edit dialog become separate tags.
 * Fix      - Editing a collection can no longer blank its title, and a video or audio file can no longer be picked as an album cover.
 * Fix      - Following from a profile header or from a post in the Instagram layout updates every Follow button for that member.
+* Fix      - Making a public photo private, or rejecting, flagging or trashing it, deletes the CDN objects that were actually handed out, not only the local files, and retries if the cloud is briefly down.
+* Fix      - A held, rejected, flagged or draft photo is never pushed to the CDN, and is brought home if it was; restoring, approving or making a photo public again puts it where the rule says.
+* Fix      - Only public, published and approved media gets a plain file link; everything else is served through signed links.
+* Fix      - A member's Media tab lists and counts the same items for each viewer: visitors and other members see published and approved items their privacy allows, the owner and moderators also see held ones.
+* Fix      - A held upload becomes visible when it is approved, and album covers, the stories list and the media stats ignore held, rejected and non-public items.
+* Fix      - The AI auto-action you chose (reject or delete) applies in every request, including background runs.
+* Fix      - Chat attachment limits can no longer be picked by sending privacy=dm to the media upload, and the optional cover image sent with an upload is checked by its content.
+* Improve  - Move to cloud and Free up server space walk the whole library instead of re-reading the first rows.
 * Fix      - A reaction or comment that fails to save (offline, a server error) no longer looks saved in the lightbox: the old state stays and an error shows.
 * Fix      - If adding uploads to an album fails after an upload, the upload message now says so.
 * Fix      - The Max Upload Size field shows a value the server can take, so the first Save on the General tab works, and a new install defaults to the lower of 100 MB and the host limit.
 * Fix      - Update packages are verified under the store product names, so the signature check can match them.
 * Fix      - Keyboard focus rings show on the lightbox Close and Fullscreen buttons, dashboard thumbnails, the edit dialog checkboxes and chat rows.
 * Fix      - On the BuddyPress profile the Upload Media and Create Album buttons have about 24px of space above them on every theme and profile layout, so they no longer touch the sub-tabs.
+* Dev      - New `PrivacyService::is_open_to_all()`, `StorageService::is_cloud_eligible()`, `StorageService::is_local_url()` and `UploadService::reconcile_cloud()`; a storage driver can offer an optional `purge( $path )` that is called after every cloud delete.
 * Dev      - New filter `mvs_can_create_conversation` lets a host plugin refuse group creation, for example for a suspended member. It does nothing until a host plugin such as BuddyNext registers a callback.
 * Dev      - `mvs_message_content_check` now also runs for attachment-only messages, with an empty text.
 * Dev      - New `MessagingService::may_create_group()`, `UploadService::allows_quicktime()` and `UploadService::client_mimes()`.

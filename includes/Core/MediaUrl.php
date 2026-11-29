@@ -25,7 +25,8 @@ use WPMediaVerse\Services\VariantSpec;
 final class MediaUrl {
 
 	/**
-	 * Signed `/serve` URL for a thumb variant. Same signature as
+	 * URL for a thumb variant: a CDN or file link for media open to all, a signed `/serve` link otherwise (chosen by
+	 * SignedUrlService from the item, never by the caller). Same signature as
 	 * `TemplateHelpers::get_thumb_url()` so callers can switch with no
 	 * behavior change.
 	 *
