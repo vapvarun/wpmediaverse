@@ -3,7 +3,7 @@
  * What a member's Media tab lists and counts, per viewer. One rule for the tiles and the count.
  *
  * Visitors and other members see only published AND approved items their privacy allows; the owner and moderators
- * also see the owner's held, pending and rejected items. BuddyNext's calls (status publish, a viewer id) are unchanged.
+ * also see the owner's published items that are pending or rejected. A draft has no page to open, so it is never listed. BuddyNext's calls (status publish, a viewer id) are unchanged.
  *
  * @package WPMediaVerse
  */
@@ -80,11 +80,11 @@ class AuthorListingScopeTest extends WP_UnitTestCase {
 		$this->assertSame( array( 'open' ), $this->listed( $other ), 'Another member: no held, rejected or private item.' );
 	}
 
-	public function test_the_owner_and_a_moderator_also_see_held_pending_and_private_items(): void {
+	public function test_the_owner_and_a_moderator_also_see_rejected_and_private_but_never_a_draft(): void {
 		$moderator = self::factory()->user->create( array( 'role' => 'administrator' ) );
-		$all       = array( 'held', 'open', 'private', 'rejected' );
+		$all       = array( 'open', 'private', 'rejected' );
 
-		$this->assertSame( $all, $this->listed( $this->owner ), 'The owner sees everything of theirs.' );
-		$this->assertSame( $all, $this->listed( $moderator ), 'A moderator sees everything.' );
+		$this->assertSame( $all, $this->listed( $this->owner ), 'The owner sees every published item of theirs; the held draft stays in the moderation queue.' );
+		$this->assertSame( $all, $this->listed( $moderator ), 'A moderator sees the same.' );
 	}
 }

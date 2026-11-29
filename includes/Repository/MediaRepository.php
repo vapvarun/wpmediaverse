@@ -4029,9 +4029,11 @@ class MediaRepository implements MediaRepositoryInterface {
 	/**
 	 * Status and moderation limits for listing one author's media to a viewer.
 	 *
-	 * The ONE place, used by query_by_author() and count_visible_by_author() so a count can never exceed the tiles.
-	 * The author and moderators also see the author's held (draft, pending) items; everyone else sees only published
-	 * AND approved ones. A caller that names a moderation status keeps it.
+	 * The ONE place, used by query_by_author(), count_visible_by_author() and the profile grids so a count can never
+	 * exceed the tiles. Only PUBLISHED items are listed (a draft has no page to open and the tile renderer skips it).
+	 * The author and moderators also see published items that are pending, flagged or rejected; everyone else sees
+	 * only the approved ones. A caller that names a moderation status keeps it.
+	 * Public so a template that builds its own query() args (the profile grid) asks this instead of repeating it.
 	 *
 	 * @since 2.7.1
 	 *
@@ -4039,14 +4041,13 @@ class MediaRepository implements MediaRepositoryInterface {
 	 * @param int    $viewer     Viewer (0 = visitor).
 	 * @param string $status     Requested status (BuddyNext passes publish).
 	 * @param string $moderation Requested moderation status, '' for the default.
-	 * @return array{status:string, status_in:string[], moderation_status:string}
+	 * @return array{status:string, moderation_status:string}
 	 */
-	private function author_listing_scope( int $user_id, int $viewer, string $status, string $moderation ): array {
+	public function author_listing_scope( int $user_id, int $viewer, string $status, string $moderation ): array {
 		$sees_all = $viewer > 0 && ( $viewer === $user_id || user_can( $viewer, 'moderate_mvs_media' ) );
 
 		return array(
 			'status'            => $status,
-			'status_in'         => ( $sees_all && 'publish' === $status ) ? array( 'publish', 'draft' ) : array(),
 			'moderation_status' => '' !== $moderation ? $moderation : ( $sees_all ? '' : 'approved' ),
 		);
 	}
@@ -4118,7 +4119,6 @@ class MediaRepository implements MediaRepositoryInterface {
 		$query_args = array(
 			'author_id'               => $user_id,
 			'status'                  => $scope['status'],
-			'status_in'               => $scope['status_in'],
 			'moderation_status'       => $scope['moderation_status'],
 			'limit'                   => (int) $args['limit'],
 			'offset'                  => (int) $args['offset'],
@@ -4259,7 +4259,6 @@ class MediaRepository implements MediaRepositoryInterface {
 		$count_args = array(
 			'author_id'               => $user_id,
 			'status'                  => $scope['status'],
-			'status_in'               => $scope['status_in'],
 			'moderation_status'       => $scope['moderation_status'],
 			'privacy'                 => $this->resolve_profile_privacy_mode(
 				$user_id,

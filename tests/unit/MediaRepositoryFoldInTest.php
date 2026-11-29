@@ -130,12 +130,12 @@ class MediaRepositoryFoldInTest extends WP_UnitTestCase {
 		$this->seed_mixed();
 		$index = $wpdb->prefix . 'mvs_media_index';
 
-		// The owner (and moderators) see the author's published and held items whatever their moderation status; since
-		// 2.7.1 everyone else sees published AND approved ones only (AuthorListingScopeTest covers the viewers).
+		// The owner (and moderators) see the author's published items whatever their moderation status (a draft has no page, so it
+		// is not listed); since 2.7.1 everyone else sees published AND approved ones only (AuthorListingScopeTest covers the viewers).
 		// phpcs:disable WordPress.DB
 		$legacy_owner = $wpdb->get_results(
 			$wpdb->prepare(
-				"SELECT * FROM {$index} WHERE post_author = %d AND status IN ('publish','draft') ORDER BY created_at DESC LIMIT %d OFFSET %d",
+				"SELECT * FROM {$index} WHERE post_author = %d AND status = 'publish' ORDER BY created_at DESC LIMIT %d OFFSET %d",
 				$this->author_a,
 				20,
 				0
