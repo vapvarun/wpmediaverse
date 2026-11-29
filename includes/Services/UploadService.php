@@ -55,6 +55,85 @@ class UploadService {
 	}
 
 	/**
+	 * Decide the privacy an upload is stored with, or refuse it.
+	 *
+	 * Resolved BEFORE store() because the destination driver depends on it. Moved out of handle() unchanged in 2.7.1
+	 * so the length rule holds.
+	 *
+	 * @since 2.7.1
+	 *
+	 * @param array $args    handle() args (privacy).
+	 * @param int   $user_id Uploader.
+	 * @param bool  $is_dm   True when the server set chat scope.
+	 * @return string|WP_Error Privacy level, or a 400 error.
+	 */
+	private function resolve_privacy( array $args, int $user_id, bool $is_dm ) {
+		// Privacy — honour the user's choice only when the admin setting allows
+		// it. When mvs_allow_user_privacy is off, every upload is forced to the
+		// configured default, so a client cannot bypass the admin control by
+		// sending a crafted privacy field directly to the REST API. Resolved
+		// BEFORE store() because the destination driver depends on it: private
+		// and other restricted media must never leave the local server.
+		$allow_user_privacy = PrivacyService::user_may_choose_privacy( $user_id );
+		$default_privacy    = \WPMediaVerse\Core\SettingsHelper::get_default_privacy();
+		$requested_privacy  = isset( $args['privacy'] ) ? sanitize_text_field( $args['privacy'] ) : '';
+
+		// 'dm' is conversation-scoped media (DM attachments) — a system-level
+		// scope set by the messaging flow, not a user privacy preference. It must
+		// be honoured even when mvs_allow_user_privacy is off; otherwise DM
+		// uploads would be forced to the public default and become viewable by
+		// anyone. It is the most restrictive level (participants + owner only),
+		// so honouring it can never widen access.
+		// The SITE default is not user input and must never break an upload. It
+		// comes from an option plus the mvs_default_privacy filter, neither of
+		// which is validated, so a bogus stored value or a filter typo would
+		// otherwise 400 every upload on the site. It falls back to the tightest
+		// level instead - the same call Pro's document sanitizer makes.
+		if ( ! in_array( $default_privacy, PrivacyService::supported_levels(), true ) ) {
+			$default_privacy = 'private';
+		}
+
+		if ( 'dm' === $requested_privacy && ! $is_dm ) { // Fail closed: chat scope is set by the server, not the client.
+			return new WP_Error( 'mvs_invalid_privacy', __( 'Chat attachments are uploaded through the messages route.', 'wpmediaverse' ), array( 'status' => 400 ) );
+		}
+
+		if ( 'dm' === $requested_privacy ) {
+			$privacy = 'dm';
+		} elseif ( $allow_user_privacy && '' !== $requested_privacy ) {
+			$privacy = $requested_privacy;
+		} else {
+			$privacy = $default_privacy;
+		}
+		// Reject unknown privacy values so a typo or hostile input cannot slip
+		// through. The vocabulary is PrivacyService's, not a second copy here —
+		// the copy was the bug on the update route, which had no list at all.
+		//
+		// FAIL CLOSED, not to the site default. Substituting the default meant an
+		// unrecognised level was stored as whatever the site publishes with -
+		// usually 'public' - so a safety field guessed toward the most open
+		// setting and said nothing. Pro already states the principle for exactly
+		// this decision, in Sanitizers::sanitize_documents_default_privacy():
+		// "Falls back to the tightest value, not the nearest one: guessing wrong
+		// here publishes a file somebody expected to be private."
+		//
+		// The update route (MediaController::update_item) has always answered a
+		// bad level with a 400 rather than guessing. Create now matches it: a
+		// client sending a level this site does not support has a bug, and the
+		// honest answer is to say so, not to publish.
+		if ( ! in_array( $privacy, PrivacyService::supported_levels(), true ) ) {
+			// Only ever reached for a level the CLIENT sent - the site default is
+			// already sanitised above - so answering 400 blames the right party.
+			return new \WP_Error(
+				'mvs_privacy_unsupported',
+				__( 'That privacy level is not available on this site.', 'wpmediaverse' ),
+				array( 'status' => 400 )
+			);
+		}
+
+		return $privacy;
+	}
+
+	/**
 	 * Handle a file upload.
 	 *
 	 * @param array $file    $_FILES array element (tmp_name, name, size, type).
@@ -311,67 +390,9 @@ class UploadService {
 			$avif_local  = $image_opt->emit_avif_sibling( $file['tmp_name'], $opt_context );
 		}
 
-		// Privacy — honour the user's choice only when the admin setting allows
-		// it. When mvs_allow_user_privacy is off, every upload is forced to the
-		// configured default, so a client cannot bypass the admin control by
-		// sending a crafted privacy field directly to the REST API. Resolved
-		// BEFORE store() because the destination driver depends on it: private
-		// and other restricted media must never leave the local server.
-		$allow_user_privacy = PrivacyService::user_may_choose_privacy( $user_id );
-		$default_privacy    = \WPMediaVerse\Core\SettingsHelper::get_default_privacy();
-		$requested_privacy  = isset( $args['privacy'] ) ? sanitize_text_field( $args['privacy'] ) : '';
-
-		// 'dm' is conversation-scoped media (DM attachments) — a system-level
-		// scope set by the messaging flow, not a user privacy preference. It must
-		// be honoured even when mvs_allow_user_privacy is off; otherwise DM
-		// uploads would be forced to the public default and become viewable by
-		// anyone. It is the most restrictive level (participants + owner only),
-		// so honouring it can never widen access.
-		// The SITE default is not user input and must never break an upload. It
-		// comes from an option plus the mvs_default_privacy filter, neither of
-		// which is validated, so a bogus stored value or a filter typo would
-		// otherwise 400 every upload on the site. It falls back to the tightest
-		// level instead - the same call Pro's document sanitizer makes.
-		if ( ! in_array( $default_privacy, PrivacyService::supported_levels(), true ) ) {
-			$default_privacy = 'private';
-		}
-
-		if ( 'dm' === $requested_privacy && ! $is_dm ) {
-			// Fail closed: a caller that asked for chat scope without the server flag must not get a public file.
-			return new WP_Error( 'mvs_invalid_privacy', __( 'Chat attachments are uploaded through the messages route.', 'wpmediaverse' ), array( 'status' => 400 ) );
-		}
-
-		if ( 'dm' === $requested_privacy ) {
-			$privacy = 'dm';
-		} elseif ( $allow_user_privacy && '' !== $requested_privacy ) {
-			$privacy = $requested_privacy;
-		} else {
-			$privacy = $default_privacy;
-		}
-		// Reject unknown privacy values so a typo or hostile input cannot slip
-		// through. The vocabulary is PrivacyService's, not a second copy here —
-		// the copy was the bug on the update route, which had no list at all.
-		//
-		// FAIL CLOSED, not to the site default. Substituting the default meant an
-		// unrecognised level was stored as whatever the site publishes with -
-		// usually 'public' - so a safety field guessed toward the most open
-		// setting and said nothing. Pro already states the principle for exactly
-		// this decision, in Sanitizers::sanitize_documents_default_privacy():
-		// "Falls back to the tightest value, not the nearest one: guessing wrong
-		// here publishes a file somebody expected to be private."
-		//
-		// The update route (MediaController::update_item) has always answered a
-		// bad level with a 400 rather than guessing. Create now matches it: a
-		// client sending a level this site does not support has a bug, and the
-		// honest answer is to say so, not to publish.
-		if ( ! in_array( $privacy, PrivacyService::supported_levels(), true ) ) {
-			// Only ever reached for a level the CLIENT sent - the site default is
-			// already sanitised above - so answering 400 blames the right party.
-			return new \WP_Error(
-				'mvs_privacy_unsupported',
-				__( 'That privacy level is not available on this site.', 'wpmediaverse' ),
-				array( 'status' => 400 )
-			);
+		$privacy = $this->resolve_privacy( $args, $user_id, $is_dm );
+		if ( is_wp_error( $privacy ) ) {
+			return $privacy;
 		}
 
 		// WHICH DRIVE this lands on. Resolved BEFORE the file is stored so a

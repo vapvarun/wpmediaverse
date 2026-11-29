@@ -164,32 +164,15 @@ class CloudOps {
 			return $refusal;
 		}
 
-		// Defense in depth — privacy gate. Cloud buckets we support today
-		// (S3, BunnyCDN) are public-readable. Uploading a non-public media's
-		// original to such a bucket leaks it to anyone with the URL. Callers
-		// MUST gate at the query level (`WHERE privacy = 'public'`); this
-		// check is the safety net if a caller forgets. Filter override
-		// `mvs_cloudops_allow_non_public_to_cloud` lets customers with
-		// private cloud buckets bypass after they've taken responsibility
-		// for restricting public access at the bucket / CDN layer.
-		if ( 'public' !== (string) $row['privacy'] && 'local' !== $to ) {
-			$allow = (bool) apply_filters( 'mvs_cloudops_allow_non_public_to_cloud', false, $media_id, (string) $row['privacy'], $to );
-			if ( ! $allow ) {
-				return array(
-					'ok'     => false,
-					'status' => 'skipped-non-public',
-					'error'  => 'non-public media not migrated to cloud (would leak via public bucket); set mvs_cloudops_allow_non_public_to_cloud filter if your cloud bucket is private',
-				);
-			}
-		}
-
-		// Public alone is not enough: a held, rejected, flagged or draft item must not be pushed to the CDN by Migrate
-		// all, the CLI or a replace. Bringing it HOME is always allowed.
+		// Defense in depth: the one placement rule (StorageService::is_cloud_eligible) also covers a caller that forgot
+		// to gate its query. It honours mvs_cloudops_allow_non_public_to_cloud for owners with a private bucket, and
+		// refuses a held, rejected, flagged or draft item. Bringing an item HOME is always allowed.
 		if ( 'local' !== $to && ! \WPMediaVerse\Core\Plugin::container()->get( 'storage' )->is_cloud_eligible( $media_id ) ) {
+			$non_public = 'public' !== (string) $row['privacy'];
 			return array(
 				'ok'     => false,
-				'status' => 'skipped-not-eligible',
-				'error'  => 'item is not public, published and approved; it stays on this server',
+				'status' => $non_public ? 'skipped-non-public' : 'skipped-not-eligible',
+				'error'  => $non_public ? 'non-public media is not sent to a public bucket; set the mvs_cloudops_allow_non_public_to_cloud filter if your bucket is private' : 'item is not published and approved; it stays on this server',
 			);
 		}
 
