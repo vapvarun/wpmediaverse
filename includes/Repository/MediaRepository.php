@@ -3716,7 +3716,9 @@ class MediaRepository implements MediaRepositoryInterface {
 	 * @return array{0:string[],1:array} WHERE fragments and bound params.
 	 */
 	private function public_cloud_candidate_where( bool $local_url_only, bool $invert ): array {
-		$where  = array( "status IN ('publish','draft')", 'file_path IS NOT NULL', "file_path != ''", 'privacy = %s' );
+		// The same rule as StorageService::is_cloud_eligible(): public, published AND approved. A draft or a held,
+		// rejected or flagged item is never a cloud candidate.
+		$where  = array( "status = 'publish'", "moderation_status = 'approved'", 'file_path IS NOT NULL', "file_path != ''", 'privacy = %s' );
 		$params = array( 'public' );
 
 		foreach ( self::local_only_like_patterns() as $pattern ) {

@@ -118,7 +118,10 @@ class DirectDeliveryTest extends WP_UnitTestCase {
 
 		$members = $this->media( 'members' );
 		$member  = self::factory()->user->create();
-		$this->assertStringContainsString( '/uploads/wpmediaverse/', (string) $signer->generate( $members, $member ) );
+		// Non-public media never gets a plain file link: a signed link that /serve re-checks on every fetch.
+		$members_url = (string) $signer->generate( $members, $member );
+		$this->assertStringNotContainsString( '/uploads/wpmediaverse/', $members_url );
+		$this->assertStringContainsString( 'mvs_sig=', $members_url );
 		$this->assertFalse( $signer->generate( $members, 0 ), 'A guest gets no URL at all for members media.' );
 	}
 

@@ -184,7 +184,13 @@ final class MediaFileRotator {
 	 * @return void
 	 */
 	public static function on_moderation_changed( int $media_id, string $status, string $old_status = '' ): void {
-		if ( ModerationService::STATUS_APPROVED !== $status && in_array( $old_status, array( '', ModerationService::STATUS_APPROVED ), true ) ) {
+		if ( ModerationService::STATUS_APPROVED === $status ) {
+			return;
+		}
+		// From approved there may be links out there; from a held state there are none, unless the item was already
+		// pushed to the cloud (held uploads used to be synced at upload), in which case the CDN copy must go too.
+		$was_live = in_array( $old_status, array( '', ModerationService::STATUS_APPROVED ), true );
+		if ( $was_live || Plugin::container()->get( 'storage' )->is_on_cloud( $media_id ) ) {
 			self::take_down( $media_id );
 		}
 	}

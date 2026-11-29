@@ -144,6 +144,36 @@ class StorageService {
 	 * @param int $media_id Media ID.
 	 * @return StorageDriverInterface
 	 */
+	/**
+	 * Whether a media item may live on cloud storage: public, published and approved.
+	 *
+	 * The one rule. A held, rejected or flagged item, a draft and anything narrower than public stays on the server
+	 * (served through the signed route), so the CDN only ever holds what anyone may see.
+	 *
+	 * @since 2.7.1
+	 *
+	 * @param int $media_id Media ID.
+	 * @return bool
+	 */
+	public function is_cloud_eligible( int $media_id ): bool {
+		$repo = \WPMediaVerse\Core\Plugin::container()->get( 'media_repository' );
+		return 'public' === (string) $repo->get_raw( $media_id, 'privacy' )
+			&& 'publish' === (string) $repo->get_raw( $media_id, 'status' )
+			&& 'approved' === (string) ( $repo->get_raw( $media_id, 'moderation_status' ) ?: 'approved' );
+	}
+
+	/**
+	 * Whether the item's files are on a cloud driver now (its URL points off this server).
+	 *
+	 * @since 2.7.1
+	 *
+	 * @param int $media_id Media ID.
+	 * @return bool
+	 */
+	public function is_on_cloud( int $media_id ): bool {
+		return ! $this->get_driver_for_location( $media_id ) instanceof LocalDriver;
+	}
+
 	public function get_driver_for_location( int $media_id ): StorageDriverInterface {
 		$file_url = (string) \WPMediaVerse\Core\Plugin::container()
 			->get( 'media_repository' )

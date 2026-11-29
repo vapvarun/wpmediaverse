@@ -630,7 +630,7 @@ class UploadService {
 		// busy site) moved the original alone, flipped file_url to the CDN mid-upload and left the original's
 		// WebP behind. Fire-and-forget: a failure to ENQUEUE never fails an upload that has already
 		// succeeded; if Action Scheduler is absent the media stays local, which is a working state.
-		if ( $defer_cloud ) {
+		if ( $defer_cloud && $this->storage->is_cloud_eligible( $media_id ) ) {
 			self::queue_cloud_sync( $media_id );
 		}
 
@@ -2573,6 +2573,33 @@ class UploadService {
 				'error'    => $result['error'] ?? '',
 			)
 		);
+	}
+
+	/**
+	 * Put one item where the rule says: eligible and local goes to the cloud, ineligible and on the cloud comes home.
+	 *
+	 * Called after a restore, an approval and a change back to public, which used to leave the item where it was
+	 * (a restored or re-approved item stayed local until an admin ran Migrate all; a held item synced at upload kept
+	 * its public CDN copy).
+	 *
+	 * @since 2.7.1
+	 *
+	 * @param int $media_id Media ID.
+	 * @return void
+	 */
+	public static function reconcile_cloud( int $media_id ): void {
+		$driver = (string) get_option( 'mvs_storage_driver', 'local' );
+		if ( $media_id <= 0 || '' === $driver || 'local' === $driver ) {
+			return;
+		}
+		$storage  = \WPMediaVerse\Core\Plugin::container()->get( 'storage' );
+		$eligible = $storage->is_cloud_eligible( $media_id );
+		$on_cloud = $storage->is_on_cloud( $media_id );
+		if ( $eligible && ! $on_cloud ) {
+			self::queue_cloud_sync( $media_id );
+		} elseif ( ! $eligible && $on_cloud ) {
+			self::queue_cloud_repatriation( $media_id, true );
+		}
 	}
 
 	/**

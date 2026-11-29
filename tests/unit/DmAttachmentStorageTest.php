@@ -53,7 +53,14 @@ class DmAttachmentStorageTest extends WP_UnitTestCase {
 	}
 
 	private function store( array $file ) {
-		return Plugin::container()->get( 'upload' )->handle( $file, $this->sender, array( 'privacy' => 'dm' ) );
+		return Plugin::container()->get( 'upload' )->handle(
+			$file,
+			$this->sender,
+			array(
+				'privacy'     => 'dm',
+				'_dm_context' => true, // Set by the messaging flow, never by a client.
+			)
+		);
 	}
 
 	public function test_a_voice_note_is_stored_as_private_dm_media_and_is_not_an_upload(): void {
@@ -67,7 +74,18 @@ class DmAttachmentStorageTest extends WP_UnitTestCase {
 		$this->assertSame( 'dm', $repo->get( $media_id, 'privacy' ) );
 		$this->assertMatchesRegularExpression( '~^\d{4}/\d{2}/[0-9a-f]{16,}\.webm$~', (string) $repo->get( $media_id, 'file_path' ), 'Random name in the protected folder, not the original name.' );
 		$this->assertSame( $uploads_before, did_action( 'mvs_media_uploaded' ), 'No feed, points, streaks or export for a chat file.' );
-		$this->assertSame( 0, (int) ( new \WP_Query( array( 'post_type' => 'attachment', 'post_status' => 'any', 'author' => $this->sender, 'fields' => 'ids' ) ) )->found_posts, 'No WordPress attachment is created.' );
+		$this->assertSame(
+			0,
+			(int) ( new \WP_Query(
+				array(
+					'post_type'   => 'attachment',
+					'post_status' => 'any',
+					'author'      => $this->sender,
+					'fields'      => 'ids',
+				)
+			) )->found_posts,
+			'No WordPress attachment is created.'
+		);
 	}
 
 	/**

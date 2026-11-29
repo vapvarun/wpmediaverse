@@ -183,6 +183,16 @@ class CloudOps {
 			}
 		}
 
+		// Public alone is not enough: a held, rejected, flagged or draft item must not be pushed to the CDN by Migrate
+		// all, the CLI or a replace. Bringing it HOME is always allowed.
+		if ( 'local' !== $to && ! \WPMediaVerse\Core\Plugin::container()->get( 'storage' )->is_cloud_eligible( $media_id ) ) {
+			return array(
+				'ok'     => false,
+				'status' => 'skipped-not-eligible',
+				'error'  => 'item is not public, published and approved; it stays on this server',
+			);
+		}
+
 		$source_driver = self::resolve_driver( $from );
 		$dest_driver   = self::resolve_driver( $to );
 

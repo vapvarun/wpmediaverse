@@ -364,6 +364,29 @@ class Plugin {
 			1
 		);
 
+		// Put the item where the cloud rule says after it comes back (restore), is approved, or becomes public again.
+		add_action( 'mvs_media_restored', array( \WPMediaVerse\Services\UploadService::class, 'reconcile_cloud' ), 30, 1 );
+		add_action(
+			'mvs_moderation_changed',
+			static function ( $media_id, $status ) {
+				if ( 'approved' === $status ) {
+					\WPMediaVerse\Services\UploadService::reconcile_cloud( (int) $media_id );
+				}
+			},
+			30,
+			2
+		);
+		add_action(
+			'mvs_media_privacy_changed',
+			static function ( $media_id, $new_privacy ) {
+				if ( 'public' === $new_privacy ) {
+					\WPMediaVerse\Services\UploadService::reconcile_cloud( (int) $media_id );
+				}
+			},
+			30,
+			2
+		);
+
 		// can_view() memoises per request; a privacy change must not keep
 		// answering with the old level (a bulk "make private" followed by a
 		// listing in the same request listed the items to everyone).

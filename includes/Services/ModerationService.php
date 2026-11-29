@@ -76,7 +76,14 @@ class ModerationService {
 		}
 
 		$old_status = $this->get_status( $media_id );
-		\WPMediaVerse\Core\Plugin::container()->get( 'media_repository' )->set( $media_id, 'moderation_status', $status );
+		$repo       = \WPMediaVerse\Core\Plugin::container()->get( 'media_repository' );
+		$repo->set( $media_id, 'moderation_status', $status );
+
+		// A held upload is stored as draft plus pending. Approving it must also publish it: left as a draft every feed
+		// and safety_refuses() kept hiding it from everyone but the owner and moderators.
+		if ( self::STATUS_APPROVED === $status && self::STATUS_PENDING === $old_status && 'draft' === (string) $repo->get_raw( $media_id, 'status' ) ) {
+			$repo->set( $media_id, 'status', 'publish' );
+		}
 
 		// Log moderation action.
 		$this->log_action( $media_id, $status, $user_id );
