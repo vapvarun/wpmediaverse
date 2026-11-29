@@ -19,6 +19,7 @@ MediaVerse 2.7.1 lets a host plugin stop a suspended member on every message pat
 
 - Rejecting, flagging or trashing a public photo on cloud storage (Bunny, S3, R2, Spaces) now brings its files back to the server and removes the CDN copy, so the old link stops working. This is the same thing that already happened when a photo was made private.
 - The Max Upload Size field shows a value your server can take, so the first Save on the General tab works. A new install defaults to the lower of 100 MB and your host's limit.
+- BunnyCDN setup is now a guided step-by-step with screenshots, the settings use Bunny's own wording for each value, and the connection test checks the storage zone, the pull zone and the optional Account API Key one by one with a fix for each. The new Account API Key clears a removed or private photo from the CDN cache straight away.
 - Public media is served from your CDN or as a plain file link, and everything else (members, friends, private, held, rejected) through signed links. Making a photo private or taking it down now deletes the copy the CDN really holds.
 - A member's Media tab shows and counts the same items for each viewer. Owners and moderators also see held uploads.
 - A cloud sync no longer records a CDN link for a photo size the CDN does not hold.
