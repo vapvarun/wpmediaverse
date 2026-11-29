@@ -3,7 +3,7 @@
   "release_version": "2.7.1",
   "free_version": "2.7.1",
   "pro_version": "2.7.1",
-  "ran_at": "2026-11-29T18:13:29Z",
+  "ran_at": "2026-11-29T18:57:53Z",
   "env": "Docker stack localhost:8941, WordPress 7.1.4, Reign 8.1.2 only, PHP 8.2.35, WP_DEBUG on; scope: branch mode, Batch 2 (upload checks) + Batch 3 (presentation, gates) + Batch 1 regression; Chrome DevTools MCP isolated context smoke271b at 1280, 820x1180 touch, 1180x820 touch, 390 touch; light and dark (member pages data-bx-mode; wp-admin has no dark mode, prefers-color-scheme dark keeps it light)",
   "sections": {
     "A_fresh_install": {
@@ -311,5 +311,25 @@
       }
     ],
     "note": "Re-run on a re-seeded mv271 after the build wiped it (40 media, 25 albums, 10 members); items given file URLs so covers can resolve."
+  },
+  "re_walk_round2": {
+    "ran_at": "2026-11-29T18:57:53Z",
+    "items": [
+      {
+        "n": 1,
+        "result": "pass",
+        "evidence": "Follow on /media/@mvqmember1/ as membera with fetch forced to HTTP 502 (HTML body): the button stays Follow (data-following 0), is re-enabled, and the error toast \"That did not go through...\" shows."
+      },
+      {
+        "n": 2,
+        "result": "pass",
+        "evidence": "Explore Media at 1280 as membera: heading and grid left edge 63 (theme gutter 63), All chip 44px, scrollWidth 1265 <= 1280. Tablet widths 1180/1024/820/768/390 measured by the presentation pass: Explore and album content edge equals the theme edge (15) at each width; visitor banner reads on two lines at 390."
+      },
+      {
+        "n": 3,
+        "result": "pass",
+        "evidence": "Unit and integration: Free 1084 tests and Pro 780, 0 failures; Free alone (MVS_TEST_NO_PRO=1) 1083 tests, 0 failures, 10 skipped with a message; PHPStan, coding rules and gate-check clean in both repos."
+      }
+    ]
   }
 }
