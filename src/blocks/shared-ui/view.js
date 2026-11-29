@@ -1708,13 +1708,19 @@ const { state, actions } = store( 'mvs/shared-ui', {
 
 			// "Add to album" (chosen in Add details) — link the uploads to that
 			// existing album. Doesn't touch the album cover.
+			let albumLinkFailed = false;
 			if ( state.uploadModalAlbum && uploadedMediaIds.length ) {
 				try {
-					await window.mvsRest.restFetch( restUrl + 'albums/' + state.uploadModalAlbum + '/items', {
+					const linked = await window.mvsRest.restFetch( restUrl + 'albums/' + state.uploadModalAlbum + '/items', {
 						method: 'POST',
 						body: { media_ids: uploadedMediaIds },
 					} );
-				} catch { /* linking failed — media still uploaded */ }
+					if ( ! linked || ! linked.ok ) {
+						albumLinkFailed = true;
+					}
+				} catch {
+					albumLinkFailed = true; // The media is uploaded either way.
+				}
 			}
 
 			// Link uploaded media to album, then set the first image as the cover.
@@ -1723,11 +1729,16 @@ const { state, actions } = store( 'mvs/shared-ui', {
 			// so this is a single PUT. Non-fatal if cover setting fails.
 			if ( state._pendingAlbumId && uploadedMediaIds.length ) {
 				try {
-					await window.mvsRest.restFetch( restUrl + 'albums/' + state._pendingAlbumId + '/items', {
+					const linkedNew = await window.mvsRest.restFetch( restUrl + 'albums/' + state._pendingAlbumId + '/items', {
 						method: 'POST',
 						body: { media_ids: uploadedMediaIds },
 					} );
-				} catch { /* linking failed — media still uploaded */ }
+					if ( ! linkedNew || ! linkedNew.ok ) {
+						albumLinkFailed = true;
+					}
+				} catch {
+					albumLinkFailed = true; // The media is uploaded either way.
+				}
 				const firstImageId = uploadedMediaIds.find( ( id, idx ) => {
 					const f = files[ idx ];
 					return f && f.type && f.type.startsWith( 'image/' );
@@ -1767,11 +1778,16 @@ const { state, actions } = store( 'mvs/shared-ui', {
 					msg = uploadedMsg;
 					toastType = 'success';
 				}
+				if ( albumLinkFailed ) {
+					// The files went up; only the album step failed. Say so, and give the message time to be read.
+					msg += ' ' + ( state.i18n?.albumLinkFailed || 'They could not be added to the album; add them from the album screen.' );
+					toastType = 'error';
+				}
 				actions.showToast( msg, toastType );
 				setTimeout( () => {
 					actions.closeUploadModal();
 					window.location.reload();
-				}, state.uploadModalDuplicates > 0 ? 2500 : 800 );
+				}, ( state.uploadModalDuplicates > 0 || albumLinkFailed ) ? 3500 : 800 );
 			} else {
 				// Nothing went up (over quota, too large, wrong type): say why IN the
 				// window the member is looking at, not only in a toast that is gone
@@ -2005,10 +2021,16 @@ const { state, actions } = store( 'mvs/shared-ui', {
 			}
 			const isActive = state.lightboxUserReaction === type;
 			try {
-				await window.mvsRest.restFetch( ctx.restUrl + 'media/' + state.lightboxMediaId + '/reactions', {
+				const res = await window.mvsRest.restFetch( ctx.restUrl + 'media/' + state.lightboxMediaId + '/reactions', {
 					method: isActive ? 'DELETE' : 'POST',
 					body: { reaction_type: type },
 				} );
+				// The REST client never throws on an HTTP error or a dead network: only a good answer changes
+				// what the member sees, so a refused or failed reaction leaves the old one in place and says so.
+				if ( ! res || ! res.ok ) {
+					actions.showToast( res?.data?.message || ( state.i18n?.reactionFailed || 'Could not save your reaction. Try again.' ), 'error' );
+					return;
+				}
 				if ( isActive ) {
 					state.lightboxUserReaction = '';
 					const c = state.lightboxReactions[ type ];
@@ -2022,7 +2044,9 @@ const { state, actions } = store( 'mvs/shared-ui', {
 					state.lightboxUserReaction = type;
 					state.lightboxReactions = { ...state.lightboxReactions, [ type ]: ( state.lightboxReactions[ type ] || 0 ) + 1 };
 				}
-			} catch { /* ignore */ }
+			} catch {
+				actions.showToast( ( state.i18n?.reactionFailed || 'Could not save your reaction. Try again.' ), 'error' );
+			}
 		},
 		async lightboxToggleFavorite() {
 			const ctx = getContext();
@@ -2117,10 +2141,13 @@ const { state, actions } = store( 'mvs/shared-ui', {
 					body: { content: text },
 				} );
 				const comment = r.data;
-				if ( comment && comment.id ) {
+				if ( r.ok && comment && comment.id ) {
 					// Map so the just-posted comment carries its own edit/delete flags.
 					state.lightboxComments = [ ...state.lightboxComments, mapLightboxComment( comment ) ];
 					state.lightboxCommentText = '';
+				} else {
+					// Keep what they typed so they can retry, and say why nothing was posted.
+					actions.showToast( r?.data?.message || ( state.i18n?.failedComment || 'Failed to post comment.' ), 'error' );
 				}
 			} catch {
 				actions.showToast( ( state.i18n?.failedComment || 'Failed to post comment.' ), 'error' );

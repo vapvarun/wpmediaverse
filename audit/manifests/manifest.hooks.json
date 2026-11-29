@@ -1482,6 +1482,18 @@
       "consumed_by": []
     },
     {
+      "name": "mvs_follow_is_requested",
+      "type": "filter",
+      "args_count": 3,
+      "args_signature": [
+        "bool $requested",
+        "int $follower",
+        "int $following"
+      ],
+      "where": "templates/partials/profile-actions.php:45",
+      "consumed_by": []
+    },
+    {
       "name": "mvs_follow_request_withdrawn",
       "type": "action",
       "args_count": 2,

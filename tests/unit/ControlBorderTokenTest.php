@@ -80,6 +80,6 @@ class ControlBorderTokenTest extends WP_UnitTestCase {
 		// Faded to 0.8 the x measured 3.89:1 on the filled pill (TT25).
 		$this->assertStringNotContainsString( 'opacity', $this->rule( $css, '.mvs-tag-pill-remove' ) );
 		// Reign sets outline: none on buttons: the upload FAB needs its own ring.
-		$this->assertMatchesRegularExpression( '/\.mvs-fab:focus-visible,[^{]*\{\s*outline: 2px solid var\(--mvs-primary\)/', $css );
+		$this->assertMatchesRegularExpression( '/\.mvs-fab:focus-visible,[^{]*\{\s*outline: 2px solid var\(--mvs-focus-ring, var\(--mvs-primary\)\)/', $css );
 	}
 }

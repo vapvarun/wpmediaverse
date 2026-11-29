@@ -65,6 +65,7 @@ The most-reached-for hooks. This table is not the full list - [section 23](#23-a
 | `mvs_user_unfollowed` | action | Free | 1.0 |
 | `mvs_can_create_conversation` | filter | Free | 2.7.1 |
 | `mvs_can_follow` | filter | Free | 2.7.0 |
+| `mvs_follow_is_requested` | filter | Free | 2.7.0 |
 | `mvs_follow_request_withdrawn` | action | Free | 2.7.0 |
 | `mvs_blocked_either_way_ids` | filter | Free | 2.7.0 |
 | `mvs_display_timezone` | filter | Free | 2.7.0 |
@@ -1164,6 +1165,22 @@ add_filter( 'mvs_can_follow', function ( $can, $follower_id, $following_id ) {
 | `$can` | `bool\|string` | True to record the follow, false to refuse it, `'pending'` for a request. |
 | `$follower_id` | `int` | The member doing the following. |
 | `$following_id` | `int` | The member being followed. |
+
+### `mvs_follow_is_requested` **(New in 2.7.0)**
+
+Filters whether the viewer already has a follow request waiting for a member, so the profile Follow button shows Requested when the page loads. The plugin that holds the request (see `mvs_can_follow`) answers here.
+
+```php
+add_filter( 'mvs_follow_is_requested', function ( $requested, $follower_id, $following_id ) {
+    return my_has_pending_follow_request( $follower_id, $following_id ) ? true : $requested;
+}, 10, 3 );
+```
+
+| Parameter | Type | Description |
+|---|---|---|
+| `$requested` | `bool` | Whether a request is pending. Default false. |
+| `$follower_id` | `int` | The viewer. |
+| `$following_id` | `int` | The member whose profile this is. |
 
 ### `mvs_follow_request_withdrawn` **(New in 2.7.0)**
 

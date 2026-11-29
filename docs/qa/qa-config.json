@@ -64,7 +64,7 @@
       "login": "journey_editor",
       "role": "editor",
       "ladder": "elevated",
-      "note": "moderator: moderate_mvs_media, *_others_*, manage_mvs_access"
+      "note": "since 2.7.0 an editor holds author-level media caps only (no moderation, no *_others_*, no access grants); use it to prove those are refused"
     },
     {
       "login": "journey_avatar",

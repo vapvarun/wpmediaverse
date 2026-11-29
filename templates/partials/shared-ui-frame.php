@@ -9,7 +9,7 @@
  * - Toast notifications
  *
  * @package WPMediaVerse
- * @version 2.7.0
+ * @version 2.7.1
  */
 
 defined( 'ABSPATH' ) || exit;
@@ -117,6 +117,8 @@ wp_interactivity_state(
 			'albumCreated'         => __( 'Album "%s" created!', 'wpmediaverse' ),
 			'failedLoad'           => __( 'Failed to load media.', 'wpmediaverse' ),
 			'failedComment'        => __( 'Failed to post comment.', 'wpmediaverse' ),
+			'reactionFailed'       => __( 'Could not save your reaction. Try again.', 'wpmediaverse' ),
+			'albumLinkFailed'      => __( 'They could not be added to the album; add them from the album screen.', 'wpmediaverse' ),
 			'linkCopied'           => __( 'Link copied!', 'wpmediaverse' ),
 			'copyFailed'           => __( 'Could not copy link. Use the Open button to view this media in a new tab.', 'wpmediaverse' ),
 			'notDownloadable'      => __( 'This media is not available for download.', 'wpmediaverse' ),

@@ -343,7 +343,7 @@ class Activator {
 	private static function set_defaults(): void {
 		$defaults = array(
 			// General.
-			'mvs_max_upload_size'     => 104857600, // 100MB in bytes.
+			'mvs_max_upload_size'     => min( 104857600, wp_max_upload_size() ), // 100MB in bytes, or what the host allows.
 			// PDF dropped from default in 1.2.3 — see SettingsRegistrar::DEFAULT_ALLOWED_FILE_TYPES note.
 			'mvs_allowed_file_types'  => 'image/jpeg,image/png,image/gif,image/webp,video/mp4,video/webm,audio/mpeg,audio/ogg',
 			// Members Only on a private community: public files are reachable by

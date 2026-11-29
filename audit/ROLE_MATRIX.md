@@ -23,12 +23,12 @@ One row per capability, straight from `get_role_caps()`. Legacy plural caps
 | `upload_mvs_media` | N | Y | Y | Y | Y | Y |
 | `publish_mvs_media` | N | Y | Y | Y | Y | Y |
 | `use_mvs_documents` | N | Y | Y | Y | Y | Y |
-| `edit_mvs_media` | N | O | O | O | Y | Y |
-| `delete_mvs_media` | N | O | O | O | Y | Y |
-| `edit_others_mvs_media` | N | N | N | N | Y | Y |
-| `delete_others_mvs_media` | N | N | N | N | Y | Y |
-| `moderate_mvs_media` | N | N | N | N | Y | Y |
-| `manage_mvs_access` | N | N | N | N | Y | Y |
+| `edit_mvs_media` | N | O | O | O | O | Y |
+| `delete_mvs_media` | N | O | O | O | O | Y |
+| `edit_others_mvs_media` | N | N | N | N | N | Y |
+| `delete_others_mvs_media` | N | N | N | N | N | Y |
+| `moderate_mvs_media` | N | N | N | N | N | Y |
+| `manage_mvs_access` | N | N | N | N | N | Y |
 | `manage_mvs_settings` | N | N | N | N | N | Y |
 
 Community model, not a blog: **every member role uploads and publishes
@@ -107,7 +107,7 @@ and were not derived for this matrix. Walk them, then replace the `?`.
 | Bypass | Applies to | Why it is correct |
 |---|---|---|
 | Administrator | every capability, ownership and privacy gate | WP core `manage_options` + all `mvs_*` caps. **A privacy or permission card confirmed only as admin is not confirmed.** |
-| Editor | ownership gates (`*_others_*`), moderation, access grants | Deliberate: editor is the moderator role in this plugin |
+| Editor | none | Since 2.7.0 a plain WordPress Editor holds the same own-media caps as an Author, not the moderation caps: a blog editor is not a community moderator. Owners grant moderation per role in Settings > Permissions. |
 
 ## Deliberate denials and known gaps
 
@@ -115,4 +115,4 @@ and were not derived for this matrix. Walk them, then replace the `?`.
 |---|---|---|
 | Publish without review | any member | Not denied — community model. Card claiming otherwise is a defect |
 | `friends` / `group` visibility | member-other, no BuddyPress | Falls back to `private` by design |
-| Moderation queue (wp-admin) | editor | **Gap, not design.** Editor holds `moderate_mvs_media` but the page is gated on `manage_options`, so the cap is unreachable from wp-admin. Frontend/REST moderation paths should be walked before filing; if none exist, this is a defect against the three-entry-points rule |
+| Moderation queue (wp-admin) | editor | Not a gap since 2.7.0: an Editor no longer holds `moderate_mvs_media`, so the page gated on `manage_options` is correctly out of reach. A role the owner grants moderation in Settings > Permissions reaches the frontend and REST moderation paths. |

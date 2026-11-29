@@ -116,10 +116,13 @@ class FieldRenderer {
 	 * @param array $args Field arguments.
 	 */
 	public static function render_size_field( array $args ): void {
-		$bytes      = (int) get_option( $args['option'], 104857600 );
-		$mb_value   = round( $bytes / MB_IN_BYTES );
 		$server_max = wp_max_upload_size();
 		$server_mb  = round( $server_max / MB_IN_BYTES );
+		// A stored value above what the server allows (the 100 MB default on a smaller host) can never be uploaded,
+		// and as the field's own value it fails the browser's max check, so the very first Save was blocked. Show
+		// the largest value that works.
+		$bytes    = min( (int) get_option( $args['option'], 104857600 ), $server_max );
+		$mb_value = round( $bytes / MB_IN_BYTES );
 
 		printf(
 			'<input type="number" name="%1$s" id="%1$s" value="%2$s" class="small-text" min="1" max="%3$s" step="1" /> <strong>MB</strong>',

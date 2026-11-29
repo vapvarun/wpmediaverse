@@ -11,12 +11,14 @@ MediaVerse 2.7.1 lets a host plugin stop a suspended member on every message pat
 - Creating a collection or saving an album the server refuses no longer says it worked; the dialog stays open and shows the reason.
 - In My Media the bulk Add to album list is ready when you select items, the item count drops straight after a delete, and tags typed with commas in the edit dialog become separate tags.
 - Following someone from their profile header or from a post in the Instagram layout updates every Follow button for that member.
+- A reaction or comment that fails to save no longer looks saved in the lightbox, and a failed Add to album step after an upload says so.
 - Keyboard focus rings show on the lightbox Close and Fullscreen buttons, dashboard thumbnails, the edit dialog checkboxes and chat rows.
 - On the BuddyPress profile, the Upload Media and Create Album buttons have about 24px of space above them on every theme and profile layout, so they no longer touch the sub-tabs.
 
 ## Site owners
 
 - Rejecting, flagging or trashing a public photo on cloud storage (Bunny, S3, R2, Spaces) now brings its files back to the server and removes the CDN copy, so the old link stops working. This is the same thing that already happened when a photo was made private.
+- The Max Upload Size field shows a value your server can take, so the first Save on the General tab works. A new install defaults to the lower of 100 MB and your host's limit.
 - A cloud sync no longer records a CDN link for a photo size the CDN does not hold.
 
 ## Developers

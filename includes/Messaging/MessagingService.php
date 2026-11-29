@@ -984,9 +984,9 @@ class MessagingService {
 	 * mvs_can_create_conversation seam a host uses to refuse a member, for
 	 * example a suspended one.
 	 *
-	 * @param int   $creator_id Member creating the group.
-	 * @param int[] $members    Other members, creator excluded.
-	 * @param array $opts       Create options (container_type, container_id).
+	 * @param int                  $creator_id Member creating the group.
+	 * @param int[]                $members    Other members, creator excluded.
+	 * @param array<string, mixed> $opts       Create options (container_type, container_id).
 	 * @return bool
 	 */
 	public function may_create_group( int $creator_id, array $members, array $opts = array() ): bool {

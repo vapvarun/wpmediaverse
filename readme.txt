@@ -140,12 +140,16 @@ A host plugin can stop a suspended member on every message path, phone-recorded 
 * Fix      - Tags typed or pasted with commas in the edit dialog become separate tags.
 * Fix      - Editing a collection can no longer blank its title, and a video or audio file can no longer be picked as an album cover.
 * Fix      - Following from a profile header or from a post in the Instagram layout updates every Follow button for that member.
+* Fix      - A reaction or comment that fails to save (offline, a server error) no longer looks saved in the lightbox: the old state stays and an error shows.
+* Fix      - If adding uploads to an album fails after an upload, the upload message now says so.
+* Fix      - The Max Upload Size field shows a value the server can take, so the first Save on the General tab works, and a new install defaults to the lower of 100 MB and the host limit.
+* Fix      - Update packages are verified under the store product names, so the signature check can match them.
 * Fix      - Keyboard focus rings show on the lightbox Close and Fullscreen buttons, dashboard thumbnails, the edit dialog checkboxes and chat rows.
 * Fix      - On the BuddyPress profile the Upload Media and Create Album buttons have about 24px of space above them on every theme and profile layout, so they no longer touch the sub-tabs.
 * Dev      - New filter `mvs_can_create_conversation` lets a host plugin refuse group creation, for example for a suspended member. It does nothing until a host plugin such as BuddyNext registers a callback.
 * Dev      - `mvs_message_content_check` now also runs for attachment-only messages, with an empty text.
 * Dev      - New `MessagingService::may_create_group()`, `UploadService::allows_quicktime()` and `UploadService::client_mimes()`.
-* Dev      - Templates updated (2.7.1): partials/dashboard-content.php, partials/explore-tag-cloud.php.
+* Dev      - Templates updated (2.7.1): partials/dashboard-content.php, partials/explore-tag-cloud.php, partials/shared-ui-frame.php.
 * Compat   - Aligned with WPMediaVerse Pro 2.7.1. Install both updates together.
 
 = 2.7.0 - November 2026 =
