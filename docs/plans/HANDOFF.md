@@ -1,0 +1,51 @@
+# Continue here (handoff, 2026-11-30)
+
+Read this first in a new terminal. State after the 2.7.1 release.
+
+## State
+
+| Item | Value |
+|---|---|
+| Free 2.7.1 | Tag `v2.7.1` = `main` 600506f4 (PR 89). Re-rolled the same day for the BuddyBoss fatal. Zip sha256 `bc16dd54f5f1f6cb1d23078e9a5096ba6efa14e7b54f0aa268dd17154a1dbedb`. Signed, store slug `mediaverse`, published |
+| Pro 2.7.1 | Tag `v2.7.1` = dc18c897 (PR 37). Zip sha256 `ba843c4f...`. Store slug `mediaverse-pro` |
+| QA | Verdict GO on the re-roll (BuddyBoss Media on/off, plain BuddyPress 14.5.7, Free alone, BuddyNext combo). Report: `~/Documents/sites/buddynext/reports/mv271/BBX-REPORT.md` |
+| Zips and build output | `~/work-artifacts/keep/mediaverse-271-release-bb-fix/` (Free), earlier builds `mediaverse-271-release-b*` |
+| Next version | 2.7.2, not started: [2.7.2-PLAN.md](2.7.2-PLAN.md) |
+| Direction | [PRODUCT-DIRECTION.md](PRODUCT-DIRECTION.md) |
+
+## Still open (not done)
+
+1. QA's manual green tick on the Slack release posts (channel C01MN2298JW). The customer changelog publish waits for it (`wbcom-services` skill).
+2. `SIGNED-PRODUCTS.md` rows once the store has the zips.
+3. Docs hub rebuild (`wbcom-documentation`).
+4. Cleanup only when the owner says: the mv271 Docker test data (BuddyBoss 3.8.1 is installed but deactivated there), Bunny test objects, QA seed data.
+
+## Release procedure (what 2.7.1 used)
+
+1. Build with `bin/build-release.sh` (needs a smoke report newer than the last source commit; deactivate BuddyBoss on the test site first, its notices fail the uninstall smoke). Env: `MVS_WP`, `MVS_SITE_URL`, `MVS_LOGIN_PARAM=autologin=1`, `MVS_UNINSTALL_WP`.
+2. Pristine Docker install of the built zips (Free + Pro).
+3. Merge the release PR (needs the owner's yes), tag, create the release as a draft with the zip, sign it, then publish:
+   `~/.claude/skills/wp-plugin-release/scripts/sign-release.sh <org/repo> vX.Y.Z <store-slug> <zip>` (store slugs `mediaverse`, `mediaverse-pro`; repo `wpmediaverse`).
+4. Release body = readme bullets + known-for-next list + cross-link to the pair + `Full changelog:` URL from `node ~/code/wbcom-services/scripts/changelog-url.mjs <org/repo>`.
+5. Slack: one new top-level message per product in `#ready-for-release` (C01MN2298JW), pair posted together. Never retag or release without the owner's word.
+6. GitHub Actions are off on both repos; run the checks locally. Free `main` is protected but needs 0 approvals.
+
+## Test environment (recreate, it lives in a scratchpad)
+
+- Unit tests: MySQL container `mvs-test-db` (mysql:8.0, root/root, DB `wordpress_test`, 127.0.0.1:33307), then `bin/install-wp-tests.sh` and set `WP_TESTS_DIR`. `MVS_TEST_NO_PRO=1` runs Free alone. Baseline: 1105 tests, 0 failures.
+- Docker site for browser and release builds: `mv271` at http://localhost:8941 (containers `mv271-wpcli-1`, `mv271-wordpress-1`, `mv271-db-1`, compose file was in the session scratchpad). Rebuild from `bin/` or `~/work-artifacts/docker-smoke/` if missing. Browser tests run on Reign 8.1.2.
+- Never write to buddynext.local; use Docker.
+
+## Rules that bite (owner)
+
+- Verify the root cause in code; add a test that fails on the old code.
+- Free and Pro paired. No attribution or co-author lines on commits (verify with `git log -1 --format=%B`).
+- Strings translatable; no em-dashes anywhere.
+- No new DB table, column or option without the owner's yes.
+- BuddyNext uses MediaVerse as its media source: never rename or remove a hook, route or field it reads.
+- Cards are evidence, not the plan. Bug and feature request are different things. Do not over-cook.
+- Lessons from 2.7.1: independent QA found real bugs in four builds (cloud take-down job lost its arguments under Action Scheduler; the image PHP-tag guard refused real camera photos twice; a GIF memory blowup). Test jobs through the real scheduler and test content filters against thousands of real files before QA.
+
+## Basecamp
+
+Project 46336461 (BuddyNext board; MediaVerse cards live here). Use the CLI, not curl: `basecamp cards list|create|update|move --in 46336461`, `basecamp comments create <id> - --in 46336461 < file`. Move by column id, not title. Ready for Development holds the 2.7.2 cards; Ready for Testing is where a dev puts a fix, only QA moves cards to Done.
