@@ -467,7 +467,11 @@ class ProfileService {
 		}
 
 		// Generate metadata (thumbnails).
-		$metadata = wp_generate_attachment_metadata( $attachment_id, $upload['file'] );
+		$metadata = \WPMediaVerse\Services\UploadService::quiet(
+			static function () use ( $attachment_id, $upload ) {
+				return wp_generate_attachment_metadata( $attachment_id, $upload['file'] );
+			}
+		);
 		wp_update_attachment_metadata( $attachment_id, $metadata );
 
 		// Delete old avatar attachment if exists.

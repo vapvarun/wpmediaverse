@@ -983,9 +983,28 @@ class UploadService {
 	 * @return array<int|string, mixed>|false The header information, or false.
 	 */
 	private static function image_size( string $path ) {
-		set_error_handler( static fn(): bool => true ); // phpcs:ignore WordPress.PHP.DevelopmentFunctions.prevent_path_disclosure_error_reporting
+		return self::quiet(
+			static function () use ( $path ) {
+				return function_exists( 'wp_getimagesize' ) ? wp_getimagesize( $path ) : getimagesize( $path );
+			}
+		);
+	}
+
+	/**
+	 * Run a callback with PHP warnings and notices from it kept out of the log.
+	 *
+	 * Core's image functions complain about a slightly malformed photo (Corrupt JPEG data, an unreadable EXIF tag)
+	 * under WP_DEBUG even though the file is fine. Errors and fatals still surface; the handler is always restored.
+	 *
+	 * @since 2.7.1
+	 *
+	 * @param callable $callback What to run.
+	 * @return mixed What the callback returns.
+	 */
+	public static function quiet( callable $callback ) {
+		set_error_handler( static fn(): bool => true, E_WARNING | E_NOTICE | E_DEPRECATED ); // phpcs:ignore WordPress.PHP.DevelopmentFunctions.prevent_path_disclosure_error_reporting
 		try {
-			return function_exists( 'wp_getimagesize' ) ? wp_getimagesize( $path ) : getimagesize( $path );
+			return $callback();
 		} finally {
 			restore_error_handler();
 		}
@@ -1001,8 +1020,8 @@ class UploadService {
 	 *
 	 * @param array<string, mixed> $file    The $_FILES entry.
 	 * @param int                  $user_id Member sending the file.
-	 * @param array<string, mixed> $args    Context: upload args (title, privacy, description), `_dm_context` for chat, `_replace` or
-	 *                       `_avatar` for those routes.
+	 * @param array<string, mixed> $args    Context: upload args (title, privacy, description), `_dm_context` for chat, `_replace`,
+	 *                                      `_avatar` or `_document` for those routes.
 	 * @return WP_Error|null Null when allowed.
 	 */
 	public function host_refusal( array $file, int $user_id, array $args = array() ): ?WP_Error {
@@ -1052,6 +1071,14 @@ class UploadService {
 	 * @return WP_Error|null
 	 */
 	public function reject_hostile_image( string $path, string $mime = 'image/jpeg' ): ?WP_Error {
+		if ( \WPMediaVerse\Core\ImageGuard::has_too_many_segments( $path, $mime ) ) {
+			return new WP_Error(
+				'mvs_invalid_image',
+				__( 'This image is not a normal photo file. Save it again from a photo editor and try again.', 'wpmediaverse' ),
+				array( 'status' => 400 )
+			);
+		}
+
 		$size = self::image_size( $path );
 
 		if ( is_array( $size ) && ! empty( $size[0] ) && ! empty( $size[1] ) ) {

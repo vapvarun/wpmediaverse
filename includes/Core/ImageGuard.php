@@ -16,8 +16,10 @@ defined( 'ABSPATH' ) || exit;
  * deny-all rule, so a tag inside a .jpg is inert. The check exists so that nothing obviously hostile is stored, and
  * its cost is a member's real photo refused, so it is built to be wrong in the safe direction:
  *
- *  - "<?php" (case-insensitive) is five bytes. It does not occur by chance in compressed data, so it is looked for
- *    in the whole file, whatever the type.
+ *  - "<?php" (case-insensitive) is looked for in the whole file, whatever the type, but only when whitespace or the
+ *    end of the file follows it, because that is the only way PHP opens a tag. Those six bytes occur in compressed
+ *    data by chance about once per 10^8 photos; the bare five bytes
+ *    occurred in 2 of 4,119 real photos, which is why the next character is part of the test.
  *  - "<?=" is three bytes and occurs by chance about once per 16 MB of compressed data. It is looked for ONLY in
  *    small, structured metadata: JPEG comment and the first 4 KB of each APPn segment, PNG chunks other than the
  *    pixel data, GIF comment and application extensions, WebP metadata chunks. It is NOT looked for in pixel data,
@@ -40,6 +42,11 @@ final class ImageGuard {
 	 * Most segments, chunks or blocks walked in one file; past it the structure test stops.
 	 */
 	private const MAX_STEPS = 100000;
+
+	/**
+	 * Most segments a JPEG may have before its image ends (cameras write well under 100).
+	 */
+	private const MAX_JPEG_SEGMENTS = 2000;
 
 	/**
 	 * Most metadata ranges kept for the "<?=" test.
@@ -109,14 +116,98 @@ final class ImageGuard {
 			}
 			$remaining -= strlen( $chunk );
 			$hay        = $carry . $chunk;
+			$last       = $remaining <= 0 || feof( $handle );
 			foreach ( $needles as $needle ) {
-				if ( false !== ( $nocase ? stripos( $hay, $needle ) : strpos( $hay, $needle ) ) ) {
+				if ( self::contains( $hay, $needle, $nocase, $last ) ) {
 					return true;
 				}
 			}
-			$carry = substr( $hay, -4 );
+			$carry = substr( $hay, -6 );
 		}
 		return false;
+	}
+
+	/**
+	 * Is the needle in the text? The opening tag counts only as PHP reads it: "<?php" followed by whitespace, or by the
+	 * end of the data (when this is the last piece).
+	 *
+	 * @param string $hay    Text.
+	 * @param string $needle What to look for.
+	 * @param bool   $nocase Ignore case.
+	 * @param bool   $last   Whether $hay ends the data being searched.
+	 * @return bool
+	 */
+	private static function contains( string $hay, string $needle, bool $nocase, bool $last ): bool {
+		if ( '<?php' === $needle ) {
+			return 1 === preg_match( $last ? '/<\?php(?:[ \t\r\n]|\z)/i' : '/<\?php[ \t\r\n]/i', $hay );
+		}
+		return false !== ( $nocase ? stripos( $hay, $needle ) : strpos( $hay, $needle ) );
+	}
+
+	/**
+	 * Does a JPEG have an absurd number of segments before its image ends?
+	 *
+	 * A camera file has well under a hundred. A file with hundreds of thousands of tiny segments is a way to make the
+	 * EXIF reader burn minutes and gigabytes (600,000 segments took 71 s and 133 MB, 1.5 million ended in an
+	 * exhausted-memory error), so it is refused before anything reads its metadata.
+	 *
+	 * @param string $path Image file.
+	 * @param string $mime Sniffed MIME type.
+	 * @return bool
+	 */
+	public static function has_too_many_segments( string $path, string $mime ): bool {
+		if ( 'image/jpeg' !== $mime ) {
+			return false;
+		}
+		$handle = @fopen( $path, 'rb' ); // phpcs:ignore WordPress.WP.AlternativeFunctions, WordPress.PHP.NoSilencedErrors
+		if ( ! $handle ) {
+			return false;
+		}
+		try {
+			$size = (int) filesize( $path );
+			if ( "\xFF\xD8" !== self::bytes( $handle, 0, 2 ) ) {
+				return false;
+			}
+			$pos      = 2;
+			$segments = 0;
+			while ( $pos + 2 <= $size && $segments <= self::MAX_JPEG_SEGMENTS ) {
+				$head = self::bytes( $handle, $pos, 2 );
+				if ( 2 !== strlen( $head ) || "\xFF" !== $head[0] ) {
+					return false;
+				}
+				$marker = ord( $head[1] );
+				if ( 0xFF === $marker ) {
+					++$pos;
+					continue;
+				}
+				if ( 0xD9 === $marker ) {
+					return false;
+				}
+				if ( 0x01 === $marker || ( $marker >= 0xD0 && $marker <= 0xD7 ) ) {
+					$pos += 2;
+					continue;
+				}
+				$len_raw = self::bytes( $handle, $pos + 2, 2 );
+				if ( 2 !== strlen( $len_raw ) ) {
+					return false;
+				}
+				$len = ( ord( $len_raw[0] ) << 8 ) | ord( $len_raw[1] );
+				if ( $len < 2 ) {
+					return false;
+				}
+				++$segments;
+				$pos += 2 + $len;
+				if ( 0xDA === $marker ) {
+					$pos = self::jpeg_after_scan( $handle, $pos, $size );
+					if ( $pos < 0 ) {
+						return false;
+					}
+				}
+			}
+			return $segments > self::MAX_JPEG_SEGMENTS;
+		} finally {
+			fclose( $handle ); // phpcs:ignore WordPress.WP.AlternativeFunctions
+		}
 	}
 
 	/**

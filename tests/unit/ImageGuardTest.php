@@ -253,4 +253,52 @@ class ImageGuardTest extends WP_UnitTestCase {
 			$this->assertLessThan( 16 * 1048576, max( 0, $grew - strlen( $case[0] ) ), "$name used memory in proportion to its structure." );
 		}
 	}
+
+	/**
+	 * PHP opens a tag only when whitespace (or the end of the file) follows "<?php". The five bytes alone occur by
+	 * chance in compressed pixels: 2 of 4,119 real photos held "<?pHP" followed by a byte that is not whitespace.
+	 */
+	public function test_the_long_tag_counts_only_as_php_reads_it(): void {
+		$jpeg          = $this->jpeg();
+		list( $a, $b ) = $this->jpeg_scan( $jpeg );
+		$at            = static function ( string $tag ) use ( $jpeg, $b ): string {
+			return substr( $jpeg, 0, $b ) . $tag . substr( $jpeg, $b );
+		};
+
+		$this->assertFalse( $this->guard( $at( "<?pHP\xEA:" ), 'image/jpeg' ), 'The five bytes by chance in pixel data.' );
+		$this->assertFalse( $this->guard( $at( '<?phpx' ), 'image/jpeg' ), 'Not an opening tag.' );
+		foreach ( array( "<?php\n", '<?PHP ', "<?php\r\n", "<?Php\t" ) as $tag ) {
+			$this->assertTrue( $this->guard( $at( $tag . 'echo 1;' ), 'image/jpeg' ), 'A real opening tag: ' . json_encode( $tag ) );
+		}
+		$this->assertTrue( $this->guard( $jpeg . '<?php', 'image/jpeg' ), 'The tag at the very end of the file.' );
+
+		$boundary = substr( $jpeg, 0, $b ) . str_repeat( 'A', 1048576 - 5 ) . "<?php\nsystem(1);" . substr( $jpeg, $b );
+		$this->assertTrue( $this->guard( $boundary, 'image/jpeg' ), 'A tag whose newline falls in the next read.' );
+		$boundary = substr( $jpeg, 0, $b ) . str_repeat( 'A', 1048576 - 5 ) . "<?phpQ" . substr( $jpeg, $b );
+		$this->assertFalse( $this->guard( $boundary, 'image/jpeg' ), 'The same split with a non-whitespace byte after it.' );
+	}
+
+	/**
+	 * Hundreds of thousands of tiny segments make the EXIF reader burn minutes and gigabytes. Refused before
+	 * anything reads the metadata, in negligible time.
+	 */
+	public function test_a_jpeg_with_an_absurd_number_of_segments_is_refused_quickly(): void {
+		$upload = Plugin::container()->get( 'upload' );
+		$make   = function ( int $n ): string {
+			return $this->file( "\xFF\xD8" . str_repeat( "\xFF\xFE\x00\x03a", $n ) . "\xFF\xD9" );
+		};
+
+		foreach ( array( 2500, 150000, 600000, 1500000 ) as $n ) {
+			$t    = microtime( true );
+			$path = $make( $n );
+			$res  = $upload->reject_hostile_image( $path, 'image/jpeg' );
+			$this->assertWPError( $res, "$n segments" );
+			$this->assertSame( 'mvs_invalid_image', $res->get_error_code() );
+			$this->assertLessThan( 5.0, microtime( true ) - $t, "$n segments took too long." );
+		}
+
+		$ok = $upload->reject_hostile_image( $this->file( $this->jpeg() ), 'image/jpeg' );
+		$this->assertNull( $ok, 'A normal photo is untouched.' );
+		$this->assertFalse( ImageGuard::has_too_many_segments( $make( 100 ), 'image/jpeg' ), 'A hundred segments is still a plausible file.' );
+	}
 }
