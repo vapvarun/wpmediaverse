@@ -3,7 +3,7 @@
   "release_version": "2.7.1",
   "free_version": "2.7.1",
   "pro_version": "2.7.1",
-  "ran_at": "2026-11-29T19:26:40Z",
+  "ran_at": "2026-11-30T04:16:14Z",
   "env": "Docker stack localhost:8941, WordPress 7.1.4, Reign 8.1.2 only, PHP 8.2.35, WP_DEBUG on; scope: branch mode, Batch 2 (upload checks) + Batch 3 (presentation, gates) + Batch 1 regression; Chrome DevTools MCP isolated context smoke271b at 1280, 820x1180 touch, 1180x820 touch, 390 touch; light and dark (member pages data-bx-mode; wp-admin has no dark mode, prefers-color-scheme dark keeps it light)",
   "sections": {
     "A_fresh_install": {
@@ -367,5 +367,25 @@
       }
     ],
     "note": "Real-photo uploads re-run after the commit on a freshly reactivated site."
+  },
+  "re_walk_guard_v2": {
+    "ran_at": "2026-11-30T04:16:14Z",
+    "items": [
+      {
+        "n": 1,
+        "result": "pass",
+        "evidence": "QA corpus of 360 real JPEGs (Samsung SM-N920G, Canon EOS 1200D, Nikon D7200, iPhone 6 Plus, Coolpix): the 24 photos b3g refused are all accepted now, 0 of 360 refused; hostile samples still refused (a trailing or inline \"<?php\" tag)."
+      },
+      {
+        "n": 2,
+        "result": "pass",
+        "evidence": "On a re-activated mv271: real photos through POST /mvs/v1/media 201; a JPEG with a trailing PHP tag 400 mvs_invalid_image."
+      },
+      {
+        "n": 3,
+        "result": "pass",
+        "evidence": "ImageGuardTest 17 cases pass, including a 5 MB GIF of one-byte sub-blocks, 150,000 JPEG/PNG/WebP segments (bounded memory and time) and an appended second photo, a motion-photo video and an EXIF thumbnail with the three bytes (accepted); the memory and appended-photo tests fail on the previous guard."
+      }
+    ]
   }
 }
