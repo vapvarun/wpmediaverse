@@ -1013,7 +1013,13 @@ class MessagingController extends WP_REST_Controller {
 		);
 		if ( is_wp_error( $media_id ) ) {
 			$status = (int) ( $media_id->get_error_data()['status'] ?? 400 );
-			return new WP_REST_Response( array( 'message' => $media_id->get_error_message() ), $status );
+			return new WP_REST_Response(
+				array(
+					'code'    => $media_id->get_error_code(),
+					'message' => $media_id->get_error_message(),
+				),
+				$status
+			);
 		}
 
 		$repo   = \WPMediaVerse\Core\Plugin::container()->get( 'media_repository' );

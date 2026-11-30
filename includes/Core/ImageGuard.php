@@ -1,6 +1,6 @@
 <?php
 /**
- * Finds a PHP tag hidden in an image file.
+ * Finds a PHP tag in a file a member uploads.
  *
  * @package WPMediaVerse
  */
@@ -10,13 +10,22 @@ namespace WPMediaVerse\Core;
 defined( 'ABSPATH' ) || exit;
 
 /**
- * Looks for a PHP opening tag where a payload can hide in a JPEG, PNG, GIF or WebP.
+ * Looks for a PHP opening tag in an uploaded file.
  *
- * "<?php" is five bytes and appears in compressed pixel data about never, so it is looked for in the whole file.
- * "<?=" is three bytes: in compressed pixels it appears by chance about once per 16 MB, so a plain search refuses
- * real photos. It is looked for only in the parts of a file that are not pixels: metadata segments, text and
- * extension chunks, and any bytes after the image ends. A file whose structure cannot be read gets the "<?php"
- * test only; it is not refused for a tag nobody can show is there.
+ * This is defense in depth, not a boundary. A stored file gets a random name and a sniffed extension under a
+ * deny-all rule, so a tag inside a .jpg is inert. The check exists so that nothing obviously hostile is stored, and
+ * its cost is a member's real photo refused, so it is built to be wrong in the safe direction:
+ *
+ *  - "<?php" (case-insensitive) is five bytes. It does not occur by chance in compressed data, so it is looked for
+ *    in the whole file, whatever the type.
+ *  - "<?=" is three bytes and occurs by chance about once per 16 MB of compressed data. It is looked for ONLY in
+ *    small, structured metadata: JPEG comment and the first 4 KB of each APPn segment, PNG chunks other than the
+ *    pixel data, GIF comment and application extensions, WebP metadata chunks. It is NOT looked for in pixel data,
+ *    in anything after the end of the image (an appended second photo, a camera preview, a motion-photo video
+ *    all live there), or in large segments such as an EXIF thumbnail.
+ *
+ * What this means plainly: a "<?=" payload hidden in pixel data, in a trailer, behind junk bytes, past the segment
+ * and chunk limits, or in a type with no parser is not found. Memory and time are bounded for any input.
  *
  * @since 2.7.1
  */
@@ -28,9 +37,29 @@ final class ImageGuard {
 	private const CHUNK = 1048576;
 
 	/**
-	 * Does this image carry a PHP opening tag?
+	 * Most segments, chunks or blocks walked in one file; past it the structure test stops.
+	 */
+	private const MAX_STEPS = 100000;
+
+	/**
+	 * Most metadata ranges kept for the "<?=" test.
+	 */
+	private const MAX_REGIONS = 512;
+
+	/**
+	 * Largest part of one metadata range that is searched.
+	 */
+	private const REGION_BYTES = 65536;
+
+	/**
+	 * Part of an APPn or WebP metadata range that is searched: tags sit up front, thumbnails and previews after.
+	 */
+	private const APP_BYTES = 4096;
+
+	/**
+	 * Does this file carry a PHP opening tag?
 	 *
-	 * @param string $path Image file.
+	 * @param string $path Uploaded file.
 	 * @param string $mime Sniffed MIME type.
 	 * @return bool
 	 */
@@ -91,7 +120,7 @@ final class ImageGuard {
 	}
 
 	/**
-	 * The byte ranges of a file that are not pixel data.
+	 * The small metadata ranges of a file where a short tag is looked for. Never more than MAX_REGIONS of them.
 	 *
 	 * @param resource $handle Open file.
 	 * @param int      $size   File size.
@@ -129,7 +158,7 @@ final class ImageGuard {
 	}
 
 	/**
-	 * JPEG: every segment except the compressed scan, and everything after the end-of-image marker.
+	 * JPEG: comment segments, and the first part of each APPn segment (EXIF, XMP, vendor data).
 	 *
 	 * @param resource $handle Open file.
 	 * @param int      $size   File size.
@@ -141,10 +170,10 @@ final class ImageGuard {
 		}
 		$regions = array();
 		$pos     = 2;
-		for ( $guard = 0; $guard < 100000 && $pos + 2 <= $size; $guard++ ) {
+		for ( $step = 0; $step < self::MAX_STEPS && $pos + 2 <= $size && count( $regions ) < self::MAX_REGIONS; $step++ ) {
 			$head = self::bytes( $handle, $pos, 2 );
 			if ( 2 !== strlen( $head ) || "\xFF" !== $head[0] ) {
-				return $regions; // Not a structure we can read past here: scan what was found, test no further.
+				return $regions;
 			}
 			$marker = ord( $head[1] );
 			if ( 0xFF === $marker ) {
@@ -152,11 +181,10 @@ final class ImageGuard {
 				continue;
 			}
 			if ( 0xD9 === $marker ) {
-				$regions[] = array( $pos + 2, $size - $pos - 2 ); // Everything after the image.
-				return $regions;
+				return $regions; // The image ends here; what follows is not searched for a short tag.
 			}
 			if ( 0x01 === $marker || ( $marker >= 0xD0 && $marker <= 0xD7 ) ) {
-				$pos += 2; // Standalone markers carry no length.
+				$pos += 2;
 				continue;
 			}
 			$len_raw = self::bytes( $handle, $pos + 2, 2 );
@@ -167,12 +195,16 @@ final class ImageGuard {
 			if ( $len < 2 ) {
 				return $regions;
 			}
-			$regions[] = array( $pos + 4, $len - 2 );
-			$pos      += 2 + $len;
+			if ( 0xFE === $marker ) {
+				$regions[] = array( $pos + 4, min( $len - 2, self::REGION_BYTES ) );
+			} elseif ( $marker >= 0xE0 && $marker <= 0xEF ) {
+				$regions[] = array( $pos + 4, min( $len - 2, self::APP_BYTES ) );
+			}
+			$pos += 2 + $len;
 			if ( 0xDA === $marker ) {
 				$pos = self::jpeg_after_scan( $handle, $pos, $size );
 				if ( $pos < 0 ) {
-					return $regions; // The scan ran to the end of the file; nothing follows it.
+					return $regions;
 				}
 			}
 		}
@@ -191,23 +223,19 @@ final class ImageGuard {
 		$offset = $pos;
 		while ( $offset < $size ) {
 			$chunk = self::bytes( $handle, $offset, self::CHUNK );
-			if ( '' === $chunk ) {
+			if ( strlen( $chunk ) < 2 ) {
 				return -1;
 			}
 			if ( preg_match( '/\xFF[^\x00\xD0-\xD7\xFF]/s', $chunk, $m, PREG_OFFSET_CAPTURE ) ) {
 				return $offset + $m[0][1];
 			}
-			// Step back one byte so a marker split across two reads is seen.
-			$offset += strlen( $chunk ) - 1;
-			if ( strlen( $chunk ) < 2 ) {
-				return -1;
-			}
+			$offset += strlen( $chunk ) - 1; // One byte back, so a marker split across two reads is seen.
 		}
 		return -1;
 	}
 
 	/**
-	 * PNG: every chunk except IDAT, and everything after IEND.
+	 * PNG: chunks other than the pixel data (text, EXIF, profile), the first part of each.
 	 *
 	 * @param resource $handle Open file.
 	 * @param int      $size   File size.
@@ -219,29 +247,29 @@ final class ImageGuard {
 		}
 		$regions = array();
 		$pos     = 8;
-		for ( $guard = 0; $guard < 100000 && $pos + 12 <= $size; $guard++ ) {
+		for ( $step = 0; $step < self::MAX_STEPS && $pos + 12 <= $size && count( $regions ) < self::MAX_REGIONS; $step++ ) {
 			$head = self::bytes( $handle, $pos, 8 );
 			if ( 8 !== strlen( $head ) ) {
 				return $regions;
 			}
 			$len  = ( ord( $head[0] ) << 24 ) | ( ord( $head[1] ) << 16 ) | ( ord( $head[2] ) << 8 ) | ord( $head[3] );
 			$type = substr( $head, 4, 4 );
-			if ( 'IDAT' !== $type ) {
-				$regions[] = array( $pos + 8, $len );
+			if ( 'IDAT' !== $type && 'IEND' !== $type ) {
+				$regions[] = array( $pos + 8, min( $len, self::REGION_BYTES ) );
 			}
-			$pos += 12 + $len;
 			if ( 'IEND' === $type ) {
-				if ( $pos < $size ) {
-					$regions[] = array( $pos, $size - $pos );
-				}
 				return $regions;
 			}
+			$pos += 12 + $len;
 		}
 		return $regions;
 	}
 
 	/**
-	 * GIF: extension blocks, and everything after the trailer.
+	 * GIF: comment and application extension blocks. Pixel data and the bytes after the trailer are not searched.
+	 *
+	 * Sub-blocks are walked one at a time and only their first and last offsets are kept, so memory does not grow
+	 * with the number of sub-blocks (a file of one-byte sub-blocks costs the same as any other).
 	 *
 	 * @param resource $handle Open file.
 	 * @param int      $size   File size.
@@ -255,29 +283,34 @@ final class ImageGuard {
 		$flags   = ord( $head[10] );
 		$pos     = 13 + ( ( $flags & 0x80 ) ? 3 * ( 1 << ( ( $flags & 7 ) + 1 ) ) : 0 );
 		$regions = array();
-		for ( $guard = 0; $guard < 1000000 && $pos < $size; $guard++ ) {
+		$steps   = 0;
+		while ( $pos < $size && $steps < self::MAX_STEPS && count( $regions ) < self::MAX_REGIONS ) {
 			$b = ord( self::bytes( $handle, $pos, 1 ) ?: "\0" );
 			if ( 0x3B === $b ) {
-				if ( $pos + 1 < $size ) {
-					$regions[] = array( $pos + 1, $size - $pos - 1 );
-				}
 				return $regions;
 			}
 			if ( 0x21 === $b ) {
-				$pos += 2; // Introducer and label.
-				$pos  = self::gif_sub_blocks( $handle, $pos, $size, $regions, true );
+				$label = ord( self::bytes( $handle, $pos + 1, 1 ) ?: "\0" );
+				$start = $pos + 2;
+				$pos   = self::gif_skip_sub_blocks( $handle, $start, $size, $steps );
+				if ( $pos < 0 ) {
+					return $regions;
+				}
+				if ( 0xFE === $label || 0xFF === $label ) {
+					$regions[] = array( $start, min( $pos - $start, self::REGION_BYTES ) );
+				}
 			} elseif ( 0x2C === $b ) {
 				$desc = self::bytes( $handle, $pos, 10 );
 				if ( 10 !== strlen( $desc ) ) {
 					return $regions;
 				}
-				$lf   = ord( $desc[9] );
-				$pos += 10 + ( ( $lf & 0x80 ) ? 3 * ( 1 << ( ( $lf & 7 ) + 1 ) ) : 0 ) + 1; // Local table and LZW code size byte.
-				$pos  = self::gif_sub_blocks( $handle, $pos, $size, $regions, false );
+				$lf  = ord( $desc[9] );
+				$pos = $pos + 10 + ( ( $lf & 0x80 ) ? 3 * ( 1 << ( ( $lf & 7 ) + 1 ) ) : 0 ) + 1; // Local table, LZW size byte.
+				$pos = self::gif_skip_sub_blocks( $handle, $pos, $size, $steps );
+				if ( $pos < 0 ) {
+					return $regions;
+				}
 			} else {
-				return $regions;
-			}
-			if ( $pos < 0 ) {
 				return $regions;
 			}
 		}
@@ -285,23 +318,22 @@ final class ImageGuard {
 	}
 
 	/**
-	 * Walk GIF data sub-blocks; record them only when they are not pixel data.
+	 * Skip GIF data sub-blocks without keeping any of them.
 	 *
-	 * @param resource                        $handle  Open file.
-	 * @param int                             $pos     First sub-block.
-	 * @param int                             $size    File size.
-	 * @param array<int, array{0:int,1:int}> &$regions Ranges found so far.
-	 * @param bool                            $record  Whether to record the blocks.
-	 * @return int Offset after the block terminator, or -1.
+	 * @param resource $handle Open file.
+	 * @param int      $pos    First sub-block.
+	 * @param int      $size   File size.
+	 * @param int      $steps  Steps used so far (shared budget, updated).
+	 * @return int Offset after the block terminator, or -1 when the walk should stop.
 	 */
-	private static function gif_sub_blocks( $handle, int $pos, int $size, array &$regions, bool $record ): int {
-		for ( $guard = 0; $guard < 10000000 && $pos < $size; $guard++ ) {
+	private static function gif_skip_sub_blocks( $handle, int $pos, int $size, int &$steps ): int {
+		while ( $pos < $size ) {
+			if ( ++$steps > self::MAX_STEPS ) {
+				return -1;
+			}
 			$n = ord( self::bytes( $handle, $pos, 1 ) ?: "\0" );
 			if ( 0 === $n ) {
 				return $pos + 1;
-			}
-			if ( $record ) {
-				$regions[] = array( $pos + 1, $n );
 			}
 			$pos += 1 + $n;
 		}
@@ -309,7 +341,8 @@ final class ImageGuard {
 	}
 
 	/**
-	 * WebP: every RIFF chunk that is not image data, and anything after the declared end of the file.
+	 * WebP: metadata chunks (EXIF, XMP and anything unknown), the first part of each. Image data and what follows the
+	 * declared end are not searched.
 	 *
 	 * @param resource $handle Open file.
 	 * @param int      $size   File size.
@@ -324,19 +357,16 @@ final class ImageGuard {
 		$end      = min( $size, 8 + (int) $declared[1] );
 		$regions  = array();
 		$pos      = 12;
-		for ( $guard = 0; $guard < 100000 && $pos + 8 <= $end; $guard++ ) {
+		for ( $step = 0; $step < self::MAX_STEPS && $pos + 8 <= $end && count( $regions ) < self::MAX_REGIONS; $step++ ) {
 			$ch = self::bytes( $handle, $pos, 8 );
 			if ( 8 !== strlen( $ch ) ) {
 				break;
 			}
 			$len = (int) unpack( 'V', substr( $ch, 4, 4 ) )[1];
-			if ( ! in_array( substr( $ch, 0, 4 ), array( 'VP8 ', 'VP8L', 'ALPH', 'ANMF' ), true ) ) {
-				$regions[] = array( $pos + 8, $len );
+			if ( ! in_array( substr( $ch, 0, 4 ), array( 'VP8 ', 'VP8L', 'ALPH', 'ANMF', 'VP8X' ), true ) ) {
+				$regions[] = array( $pos + 8, min( $len, self::APP_BYTES ) );
 			}
 			$pos += 8 + $len + ( $len & 1 );
-		}
-		if ( $end < $size ) {
-			$regions[] = array( $end, $size - $end );
 		}
 		return $regions;
 	}

@@ -68,7 +68,8 @@ class ImageGuardTest extends WP_UnitTestCase {
 		$payload = '<?= `id`; ?> ';
 		$comment = "\xFF\xFE" . pack( 'n', 2 + strlen( $payload ) ) . $payload;
 		$this->assertTrue( $this->guard( substr( $jpeg, 0, 2 ) . $comment . substr( $jpeg, 2 ), 'image/jpeg' ), 'A COM segment.' );
-		$this->assertTrue( $this->guard( $jpeg . "\n<?= system(\$_GET[0]); ?>", 'image/jpeg' ), 'Bytes after the image.' );
+		$this->assertFalse( $this->guard( $jpeg . "\n<?= system(\$_GET[0]); ?>", 'image/jpeg' ), 'Bytes after the image are an appended photo or a camera preview: the short tag is not searched there.' );
+		$this->assertTrue( $this->guard( $jpeg . "\n<?php system(\$_GET[0]); ?>", 'image/jpeg' ), 'The long tag is refused there.' );
 		$exif = 'Exif<?=  ';
 		$app1 = "\xFF\xE1" . pack( 'n', 2 + strlen( $exif ) ) . $exif;
 		$this->assertTrue( $this->guard( substr( $jpeg, 0, 2 ) . $app1 . substr( $jpeg, 2 ), 'image/jpeg' ), 'An APPn segment.' );
@@ -97,7 +98,8 @@ class ImageGuardTest extends WP_UnitTestCase {
 
 		$text = substr( $png, 0, $iend ) . $chunk( 'tEXt', 'Comment' . "\0" . '<?= x ?>' ) . substr( $png, $iend );
 		$this->assertTrue( $this->guard( $text, 'image/png' ), 'A text chunk.' );
-		$this->assertTrue( $this->guard( $png . '<?= x ?>', 'image/png' ), 'Bytes after IEND.' );
+		$this->assertFalse( $this->guard( $png . '<?= x ?>', 'image/png' ), 'Bytes after IEND: not searched for the short tag.' );
+		$this->assertTrue( $this->guard( $png . '<?php x ?>', 'image/png' ) );
 
 		$idat = substr( $png, 0, $iend ) . $chunk( 'IDAT', 'xx<?=xx' ) . substr( $png, $iend );
 		$this->assertFalse( $this->guard( $idat, 'image/png' ), 'Three bytes inside an IDAT chunk are pixels.' );
@@ -113,7 +115,8 @@ class ImageGuardTest extends WP_UnitTestCase {
 
 		$comment = "\x21\xFE" . chr( 8 ) . '<?= x ?>' . "\x00";
 		$this->assertTrue( $this->guard( substr( $gif, 0, $end ) . $comment . substr( $gif, $end ), 'image/gif' ), 'A comment extension.' );
-		$this->assertTrue( $this->guard( $gif . '<?= x ?>', 'image/gif' ), 'Bytes after the trailer.' );
+		$this->assertFalse( $this->guard( $gif . '<?= x ?>', 'image/gif' ), 'Bytes after the trailer: not searched for the short tag.' );
+		$this->assertTrue( $this->guard( $gif . '<?php x ?>', 'image/gif' ) );
 		$this->assertFalse( $this->guard( $gif, 'image/gif' ) );
 	}
 
@@ -132,7 +135,8 @@ class ImageGuardTest extends WP_UnitTestCase {
 		};
 
 		$this->assertTrue( $this->guard( $add( $webp, 'EXIF', 'ab<?=cd' ), 'image/webp' ), 'A metadata chunk.' );
-		$this->assertTrue( $this->guard( $webp . '<?= x ?>', 'image/webp' ), 'Bytes after the declared end.' );
+		$this->assertFalse( $this->guard( $webp . '<?= x ?>', 'image/webp' ), 'Bytes after the declared end: not searched for the short tag.' );
+		$this->assertTrue( $this->guard( $webp . '<?php x ?>', 'image/webp' ) );
 		$this->assertFalse( $this->guard( $webp, 'image/webp' ) );
 	}
 
@@ -199,5 +203,54 @@ class ImageGuardTest extends WP_UnitTestCase {
 		);
 		remove_all_filters( 'mvs_can_upload' );
 		$this->assertSame( 'mvs_upload_forbidden', is_wp_error( $av ) ? $av->get_error_code() : '', 'A stopped member cannot set an avatar.' );
+	}
+
+	/**
+	 * Real cameras append a second photo (dual-image phones), a preview (Nikon) or a video (motion photos) after the
+	 * first image ends, and put a thumbnail inside EXIF. Those are compressed data, where "<?=" turns up by chance.
+	 */
+	public function test_an_appended_photo_a_preview_and_an_exif_thumbnail_are_not_refused(): void {
+		$jpeg          = $this->jpeg();
+		list( $a, $b ) = $this->jpeg_scan( $jpeg );
+		$second        = substr( $jpeg, 0, $a ) . str_replace( "\xFF", "\xFF\x00", random_bytes( 300000 ) ) . '<?=' . "\xFF\xD9";
+		$this->assertFalse( $this->guard( $jpeg . $second, 'image/jpeg' ), 'A second image after EOI.' );
+		$this->assertFalse( $this->guard( $jpeg . 'ftypmp42' . random_bytes( 2000 ) . '<?=', 'image/jpeg' ), 'A motion-photo video after EOI.' );
+
+		$thumb = str_repeat( 'x', 6000 ) . '<?=' . str_repeat( 'y', 4000 );
+		$exif  = "Exif\0\0" . $thumb;
+		$app1  = "\xFF\xE1" . pack( 'n', 2 + strlen( $exif ) ) . $exif;
+		$this->assertFalse( $this->guard( substr( $jpeg, 0, 2 ) . $app1 . substr( $jpeg, 2 ), 'image/jpeg' ), 'A tag past the first 4 KB of an APPn segment (a thumbnail).' );
+	}
+
+	/**
+	 * Memory and time stay bounded whatever the structure: one-byte GIF sub-blocks, 100,000 JPEG segments, many PNG
+	 * and WebP chunks. A first version kept an array entry per GIF sub-block and exhausted memory on a 5 MB file.
+	 */
+	public function test_hostile_structure_costs_bounded_memory_and_time(): void {
+		$gif = 'GIF89a' . pack( 'vvCCC', 1, 1, 0x00, 0, 0 ) . "\x2C" . pack( 'vvvvC', 0, 0, 1, 1, 0 ) . "\x08" . str_repeat( "\x01X", 2500000 ) . "\x00" . "\x3B";
+		$jpg = "\xFF\xD8" . str_repeat( "\xFF\xFE\x00\x03a", 150000 ) . "\xFF\xD9";
+		$chunk = static function ( string $type, string $data ): string {
+			return pack( 'N', strlen( $data ) ) . $type . $data . pack( 'N', 0 );
+		};
+		$png  = "\x89PNG\r\n\x1A\n" . str_repeat( $chunk( 'tEXt', 'k' ), 150000 ) . $chunk( 'IEND', '' );
+		$body = 'WEBP' . str_repeat( 'JUNK' . pack( 'V', 1 ) . "a\0", 150000 );
+		$webp = 'RIFF' . pack( 'V', strlen( $body ) ) . $body;
+
+		foreach ( array(
+			'gif'  => array( $gif, 'image/gif' ),
+			'jpeg' => array( $jpg, 'image/jpeg' ),
+			'png'  => array( $png, 'image/png' ),
+			'webp' => array( $webp, 'image/webp' ),
+		) as $name => $case ) {
+			$path   = $this->file( $case[0] );
+			$before = memory_get_usage();
+			$t      = microtime( true );
+			ImageGuard::carries_php_tag( $path, $case[1] );
+			$spent = microtime( true ) - $t;
+			$grew  = memory_get_peak_usage() - $before;
+
+			$this->assertLessThan( 10.0, $spent, "$name took too long." );
+			$this->assertLessThan( 16 * 1048576, max( 0, $grew - strlen( $case[0] ) ), "$name used memory in proportion to its structure." );
+		}
 	}
 }

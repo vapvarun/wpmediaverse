@@ -974,6 +974,24 @@ class UploadService {
 	}
 
 	/**
+	 * Width and height of an image from its header, without a log line for a slightly malformed file.
+	 *
+	 * A JPEG with a few stray bytes makes the header reader complain (Corrupt JPEG data). The file is still a photo,
+	 * and a warning per upload is noise in a site's log.
+	 *
+	 * @param string $path Image file.
+	 * @return array<int|string, mixed>|false The header information, or false.
+	 */
+	private static function image_size( string $path ) {
+		set_error_handler( static fn(): bool => true ); // phpcs:ignore WordPress.PHP.DevelopmentFunctions.prevent_path_disclosure_error_reporting
+		try {
+			return function_exists( 'wp_getimagesize' ) ? wp_getimagesize( $path ) : getimagesize( $path );
+		} finally {
+			restore_error_handler();
+		}
+	}
+
+	/**
 	 * Ask the host plugin whether this member may put a file on the site right now.
 	 *
 	 * One door for every way a member sends bytes: a new upload, a replacement, an avatar. Fires before the file is
@@ -1034,10 +1052,8 @@ class UploadService {
 	 * @return WP_Error|null
 	 */
 	public function reject_hostile_image( string $path, string $mime = 'image/jpeg' ): ?WP_Error {
-		// A slightly malformed JPEG makes the header reader complain (Corrupt JPEG data); that is not worth a log line.
-		set_error_handler( static fn(): bool => true ); // phpcs:ignore WordPress.PHP.DevelopmentFunctions.prevent_path_disclosure_error_reporting
-		$size = function_exists( 'wp_getimagesize' ) ? wp_getimagesize( $path ) : getimagesize( $path );
-		restore_error_handler();
+		$size = self::image_size( $path );
+
 		if ( is_array( $size ) && ! empty( $size[0] ) && ! empty( $size[1] ) ) {
 			/**
 			 * Filters the largest image, in pixels, an upload may have.
@@ -2076,7 +2092,7 @@ class UploadService {
 				break;
 
 			case 'image':
-				$size = getimagesize( $file_path );
+				$size = self::image_size( $file_path );
 				if ( $size ) {
 					$metadata['width']  = (int) $size[0];
 					$metadata['height'] = (int) $size[1];

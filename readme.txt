@@ -163,11 +163,11 @@ A host plugin can stop a suspended member on every message path, phone-recorded 
 * Fix      - A CDN delete that fails while moving or taking down a photo is tried three times, then again later (after 5 minutes, 10 minutes, 1 hour, 6 hours and a day) and logged if it still fails, instead of being reported as done.
 * Fix      - A held upload that is rejected gets a new file name like any other taken-down photo.
 * Fix      - Tapping React or Save twice quickly no longer logs a database error.
-* Fix      - A photo larger than 64 megapixels (or 20000 pixels on a side) is refused up front with a clear message instead of exhausting the server, and an image that carries a PHP tag in its metadata or after the image is refused on the upload, replace and avatar routes; real photos are never refused for what their compressed pixels happen to contain.
+* Fix      - A photo larger than 64 megapixels (or 20000 pixels on a side) is refused up front with a clear message instead of exhausting the server. An image or PDF that carries a PHP tag is refused on the upload, chat, replace, avatar and document routes; a short PHP tag is looked for only in small metadata, never in pixel data or in what follows the image, so real camera photos with a second image, a preview or a motion video attached are accepted.
 * Fix      - A real JPEG named avatar.php is accepted and stored under a safe .jpg name instead of failing with a server error; a file that is not an image is still refused.
 * Fix      - A held upload says it is waiting for a moderator and offers no View link that would lead to a 404.
 * Fix      - An album cover is never a private or friends-only item; the next public item stands in.
-* Fix      - When a host plugin refuses a chat message with its own sentence, that sentence reaches the sender instead of "This message could not be delivered." (it needs the host's own route to let the request through).
+* Fix      - If a host plugin refuses a chat message and gives its own reason, the member sees that reason instead of "This message could not be delivered."; the upload route now also returns an error code.
 * Fix      - Global grids no longer run the gallery-hiding query on a site that has no galleries.
 * Dev      - One display timezone and one date formatter for every time shown: Dates::display_timezone(), Dates::date_label() and Dates::datetime_local_input(), with the mvs_display_timezone filter.
 * Dev      - New `PrivacyService::is_open_to_all()`, `StorageService::is_cloud_eligible()`, `StorageService::is_local_url()` and `UploadService::reconcile_cloud()`; a storage driver can offer an optional `purge( $path )` that is called after every cloud delete.
