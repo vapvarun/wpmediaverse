@@ -3,7 +3,7 @@
   "release_version": "2.7.1",
   "free_version": "2.7.1",
   "pro_version": "2.7.1",
-  "ran_at": "2026-11-30T05:40:20Z",
+  "ran_at": "2026-11-30T11:42:50Z",
   "env": "Docker stack localhost:8941, WordPress 7.1.4, Reign 8.1.2 only, PHP 8.2.35, WP_DEBUG on; scope: branch mode, Batch 2 (upload checks) + Batch 3 (presentation, gates) + Batch 1 regression; Chrome DevTools MCP isolated context smoke271b at 1280, 820x1180 touch, 1180x820 touch, 390 touch; light and dark (member pages data-bx-mode; wp-admin has no dark mode, prefers-color-scheme dark keeps it light)",
   "sections": {
     "A_fresh_install": {
@@ -405,6 +405,27 @@
         "n": 3,
         "result": "pass",
         "evidence": "ImageGuardTest 19 cases: \"<?pHP\" + non-whitespace in pixel data accepted, \"<?php\" + newline refused, tag split across a 1 MiB read refused/accepted by the next byte, 2,500/150,000/600,000/1,500,000-segment JPEGs refused in under 5 s each."
+      }
+    ]
+  },
+  "re_walk_buddyboss": {
+    "ran_at": "2026-11-30T11:42:50Z",
+    "commit": "770c67a4",
+    "items": [
+      {
+        "n": 1,
+        "result": "pass",
+        "evidence": "Reproduced first: BuddyBoss Platform 3.8.1 + Reign 8.1.2 on mv271 with the BuddyBoss Media component off (active components activity, members, settings, xprofile, notifications): /members/admin/media/, /albums/ and /documents/ each logged \"Call to undefined function bp_media_get_visibility_levels()\" in buddyboss-platform readylaunch/media/theatre.php:46 (3 fatals for 3 requests). After the fix, the same 3 pages plus /members/admin/, /members/admin/activity/, /activity/, /my-media/, /explore-media/ and /media/@admin/ answer 200 with 0 \"critical error\" and 0 PHP fatals in debug.log."
+      },
+      {
+        "n": 2,
+        "result": "pass",
+        "evidence": "Root cause: our profile tab slug \"media\" collides with BuddyBoss's own Media screen; its member template loader (bp_nouveau_member_template_part) loads its Media template. BuddyBoss 3.8.1 no longer defines buddyboss_platform_plugin_basename(), so the old detection said \"not BuddyBoss\"; the new one reads BP_PLATFORM_VERSION. The guard sits in BuddyPressManager::init(), the one place the BuddyPress integration boots."
+      },
+      {
+        "n": 3,
+        "result": "pass",
+        "evidence": "BuddyBossGuardTest (4 tests, fail on the previous manager); Free+Pro 1105 tests and Free alone 1105 tests 0 failures; PHPStan OK; coding rules 0; gate-check only E6 (version already tagged, expected for the re-roll)."
       }
     ]
   }
