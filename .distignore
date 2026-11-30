@@ -35,10 +35,10 @@
 /.claude
 /playwright.config.ts
 
-# Source we don't ship (src/blocks/ block CSS is loaded from build/ at runtime,
-# so src/ stays excluded). RTL + minified CSS/JS are produced by Grunt into
-# assets/ and bundled there instead.
-/src
+# src/ SHIPS: Gruntfile copy.dist includes it, and Plugin.php loads the
+# Interactivity script modules from src/blocks/*/view.js (dist/wpmediaverse-2.7.1.zip
+# carries src/blocks/shared-ui/view.js). Listing /src here made every
+# .distignore reader (wppqa, Plugin Check, packagers) see a zip without it.
 
 # Dev config files
 /.editorconfig

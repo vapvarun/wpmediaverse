@@ -1056,7 +1056,7 @@ class Commands {
 
 		$total = count( $rows );
 		if ( 0 === $total ) {
-			WP_CLI::success( $include_non_public ? 'No media rows match. Nothing to migrate.' : 'No PUBLIC media rows match. Nothing to migrate. (Pass --include-non-public to also migrate non-public media — only do this if your cloud bucket is private.)' );
+			WP_CLI::success( $include_non_public ? 'No media rows match. Nothing to migrate.' : 'No PUBLIC media rows match. Nothing to migrate. (Pass --include-non-public to also migrate non-public media - only do this if your cloud bucket is private.)' );
 			return;
 		}
 
@@ -1152,7 +1152,7 @@ class Commands {
 		);
 
 		if ( ! $dry_run && $failed > 0 ) {
-			WP_CLI::warning( 'Some files failed to migrate. Review log lines above and re-run for retry. The mvs_storage_driver option has NOT been changed — flip it manually after a clean run: wp option update mvs_storage_driver ' . $to );
+			WP_CLI::warning( 'Some files failed to migrate. Review log lines above and re-run for retry. The mvs_storage_driver option has NOT been changed - flip it manually after a clean run: wp option update mvs_storage_driver ' . $to );
 		} elseif ( ! $dry_run && 0 === $failed ) {
 			WP_CLI::log( "Next step: flip the active driver to '{$to}':" );
 			WP_CLI::log( "  wp option update mvs_storage_driver {$to}" );
@@ -1209,7 +1209,7 @@ class Commands {
 
 		$driver_slug = (string) get_option( 'mvs_storage_driver', 'local' );
 		if ( 'local' === $driver_slug ) {
-			WP_CLI::error( 'Active driver is "local" — nothing to push to cloud. Set mvs_storage_driver to s3 or bunnycdn first.' );
+			WP_CLI::error( 'Active driver is "local" - nothing to push to cloud. Set mvs_storage_driver to s3 or bunnycdn first.' );
 		}
 
 		$driver = apply_filters( 'mvs_storage_driver', null, $driver_slug );
@@ -1435,7 +1435,7 @@ class Commands {
 			}
 
 			if ( null === $local || '' === $local ) {
-				WP_CLI::warning( sprintf( 'Original not readable for media #%d — skipped.', $id ) );
+				WP_CLI::warning( sprintf( 'Original not readable for media #%d - skipped.', $id ) );
 				++$failed;
 				return;
 			}
@@ -1445,7 +1445,7 @@ class Commands {
 			} elseif ( '' !== $service->record_placeholder_color( $id, $local ) ) {
 				++$set;
 			} else {
-				WP_CLI::warning( sprintf( 'Could not decode media #%d — no colour written.', $id ) );
+				WP_CLI::warning( sprintf( 'Could not decode media #%d - no colour written.', $id ) );
 				++$failed;
 			}
 
@@ -1593,7 +1593,7 @@ class Commands {
 
 		$driver_slug = (string) get_option( 'mvs_storage_driver', 'local' );
 		if ( 'local' === $driver_slug ) {
-			WP_CLI::error( 'Active driver is "local" — cleaning local files would break the site. Migrate to a cloud driver first.' );
+			WP_CLI::error( 'Active driver is "local" - cleaning local files would break the site. Migrate to a cloud driver first.' );
 		}
 
 		$driver = apply_filters( 'mvs_storage_driver', null, $driver_slug );
@@ -1620,7 +1620,7 @@ class Commands {
 
 		$total = count( $rows );
 		if ( 0 === $total ) {
-			WP_CLI::success( 'No public media rows match. Nothing to clean. (Non-public media is intentionally not cleaned — see 1.3.0 for cloud-aware /serve.)' );
+			WP_CLI::success( 'No public media rows match. Nothing to clean. (Non-public media is intentionally not cleaned - see 1.3.0 for cloud-aware /serve.)' );
 			return;
 		}
 
@@ -1655,7 +1655,7 @@ class Commands {
 			// one. A failed exists() check means we keep the local copy —
 			// never create an orphan.
 			if ( ! $driver->exists( $rel_path ) ) {
-				WP_CLI::warning( sprintf( 'Cloud verify FAILED for media #%d (%s) — keeping local file as safety', $row['media_id'], $rel_path ) );
+				WP_CLI::warning( sprintf( 'Cloud verify FAILED for media #%d (%s) - keeping local file as safety', $row['media_id'], $rel_path ) );
 				++$skipped_no_cloud;
 				$progress->tick();
 				continue;

@@ -55,6 +55,85 @@ class UploadService {
 	}
 
 	/**
+	 * Decide the privacy an upload is stored with, or refuse it.
+	 *
+	 * Resolved BEFORE store() because the destination driver depends on it. Moved out of handle() unchanged in 2.7.1
+	 * so the length rule holds.
+	 *
+	 * @since 2.7.1
+	 *
+	 * @param array<string,mixed> $args handle() args (privacy).
+	 * @param int                 $user_id Uploader.
+	 * @param bool                $is_dm   True when the server set chat scope.
+	 * @return string|WP_Error Privacy level, or a 400 error.
+	 */
+	private function resolve_privacy( array $args, int $user_id, bool $is_dm ) {
+		// Privacy — honour the user's choice only when the admin setting allows
+		// it. When mvs_allow_user_privacy is off, every upload is forced to the
+		// configured default, so a client cannot bypass the admin control by
+		// sending a crafted privacy field directly to the REST API. Resolved
+		// BEFORE store() because the destination driver depends on it: private
+		// and other restricted media must never leave the local server.
+		$allow_user_privacy = PrivacyService::user_may_choose_privacy( $user_id );
+		$default_privacy    = \WPMediaVerse\Core\SettingsHelper::get_default_privacy();
+		$requested_privacy  = isset( $args['privacy'] ) ? sanitize_text_field( $args['privacy'] ) : '';
+
+		// 'dm' is conversation-scoped media (DM attachments) — a system-level
+		// scope set by the messaging flow, not a user privacy preference. It must
+		// be honoured even when mvs_allow_user_privacy is off; otherwise DM
+		// uploads would be forced to the public default and become viewable by
+		// anyone. It is the most restrictive level (participants + owner only),
+		// so honouring it can never widen access.
+		// The SITE default is not user input and must never break an upload. It
+		// comes from an option plus the mvs_default_privacy filter, neither of
+		// which is validated, so a bogus stored value or a filter typo would
+		// otherwise 400 every upload on the site. It falls back to the tightest
+		// level instead - the same call Pro's document sanitizer makes.
+		if ( ! in_array( $default_privacy, PrivacyService::supported_levels(), true ) ) {
+			$default_privacy = 'private';
+		}
+
+		if ( 'dm' === $requested_privacy && ! $is_dm ) { // Fail closed: chat scope is set by the server, not the client.
+			return new WP_Error( 'mvs_invalid_privacy', __( 'Chat attachments are uploaded through the messages route.', 'wpmediaverse' ), array( 'status' => 400 ) );
+		}
+
+		if ( 'dm' === $requested_privacy ) {
+			$privacy = 'dm';
+		} elseif ( $allow_user_privacy && '' !== $requested_privacy ) {
+			$privacy = $requested_privacy;
+		} else {
+			$privacy = $default_privacy;
+		}
+		// Reject unknown privacy values so a typo or hostile input cannot slip
+		// through. The vocabulary is PrivacyService's, not a second copy here —
+		// the copy was the bug on the update route, which had no list at all.
+		//
+		// FAIL CLOSED, not to the site default. Substituting the default meant an
+		// unrecognised level was stored as whatever the site publishes with -
+		// usually 'public' - so a safety field guessed toward the most open
+		// setting and said nothing. Pro already states the principle for exactly
+		// this decision, in Sanitizers::sanitize_documents_default_privacy():
+		// "Falls back to the tightest value, not the nearest one: guessing wrong
+		// here publishes a file somebody expected to be private."
+		//
+		// The update route (MediaController::update_item) has always answered a
+		// bad level with a 400 rather than guessing. Create now matches it: a
+		// client sending a level this site does not support has a bug, and the
+		// honest answer is to say so, not to publish.
+		if ( ! in_array( $privacy, PrivacyService::supported_levels(), true ) ) {
+			// Only ever reached for a level the CLIENT sent - the site default is
+			// already sanitised above - so answering 400 blames the right party.
+			return new \WP_Error(
+				'mvs_privacy_unsupported',
+				__( 'That privacy level is not available on this site.', 'wpmediaverse' ),
+				array( 'status' => 400 )
+			);
+		}
+
+		return $privacy;
+	}
+
+	/**
 	 * Handle a file upload.
 	 *
 	 * @param array $file    $_FILES array element (tmp_name, name, size, type).
@@ -66,72 +145,21 @@ class UploadService {
 		// Reset the duplicate warning flag at the start of every call.
 		$this->last_duplicate_warning = 0;
 
-		// An empty file has no detectable MIME, so without this it is refused as
-		// "This file type is not supported" - untrue, and unactionable for the
-		// usual cause: an interrupted or failed file selection. `false` (missing
-		// temp file) deliberately falls through to the existing handling.
-		if ( 0 === @filesize( $file['tmp_name'] ) ) { // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged
-			return new WP_Error(
-				'mvs_empty_file',
-				__( 'That file is empty. Try selecting it again.', 'wpmediaverse' ),
-				array( 'status' => 400 )
-			);
-		}
+		// Chat scope is set by the messaging flow through a server-side flag, never by the client's privacy field.
+		$is_dm = ! empty( $args['_dm_context'] );
 
-		// Validate MIME type. A chat attachment ('dm', conversation-scoped) follows
-		// the message rules, not the media library's.
-		$is_dm   = 'dm' === ( $args['privacy'] ?? '' );
-		$allowed = $is_dm ? \WPMediaVerse\Messaging\MessagingController::allowed_attachment_types() : $this->get_allowed_types();
-		$mime    = $this->detect_mime( $file['tmp_name'], (string) ( $file['name'] ?? '' ) );
-
-		// Hard guard: PDF and unrecognised uploads are refused (owner decision). This is the real enforcement — it fires even
-		// when a legacy site still has `application/pdf` in its stored
-		// `mvs_allowed_file_types` option (1.2.3 dropped it from the default but
-		// did not strip it from existing installs) or when the
-		// `mvs_allowed_file_types` filter re-adds it. The read/display side
-		// (pdf-viewer block, legacy_document rows, /serve content-type
-		// whitelist) is intentionally left intact so historical PDF media keeps
-		// rendering. We only block NEW uploads here.
-		$mvs_refusal = $this->reject_unsupported_mime( $mime );
+		$mvs_refusal = $this->host_refusal( $file, $user_id, $args );
 		if ( $mvs_refusal ) {
-			LoggerService::error(
-				'upload',
-				'Unsupported upload rejected',
-				array(
-					'mime'    => $mime,
-					'code'    => $mvs_refusal->get_error_code(),
-					'user_id' => $user_id,
-				)
-			);
 			return $mvs_refusal;
 		}
 
-		if ( ! in_array( $mime, $allowed, true ) ) {
-			LoggerService::error(
-				'upload',
-				'Invalid file type rejected',
-				array(
-					'mime'    => $mime,
-					'user_id' => $user_id,
-				)
-			);
-			return new WP_Error(
-				'mvs_invalid_type',
-				__( 'This file type is not allowed.', 'wpmediaverse' ),
-				array( 'status' => 400 )
-			);
+		$mime = $this->admit( $file, $user_id, $is_dm );
+		if ( is_wp_error( $mime ) ) {
+			return $mime;
 		}
 
-		// Check file size using server-side measurement (not client-reported).
-		// One reader for the limit, shared with Pro's document ingest.
+		// Measured on the server (not client-reported); admit() already refused an oversized file.
 		$actual_size = filesize( $file['tmp_name'] );
-		$mvs_refusal = $is_dm ? null : $this->reject_oversized_file( $actual_size, $user_id );
-		if ( $is_dm && ( false === $actual_size || $actual_size > \WPMediaVerse\Messaging\MessagingController::max_attachment_size() ) ) {
-			$mvs_refusal = new WP_Error( 'mvs_file_too_large', \WPMediaVerse\Messaging\MessagingController::attachment_too_large_message(), array( 'status' => 400 ) );
-		}
-		if ( $mvs_refusal ) {
-			return $mvs_refusal;
-		}
 
 		// Compute SHA-256 hash.
 		$hash = hash_file( 'sha256', $file['tmp_name'] );
@@ -308,62 +336,9 @@ class UploadService {
 			$avif_local  = $image_opt->emit_avif_sibling( $file['tmp_name'], $opt_context );
 		}
 
-		// Privacy — honour the user's choice only when the admin setting allows
-		// it. When mvs_allow_user_privacy is off, every upload is forced to the
-		// configured default, so a client cannot bypass the admin control by
-		// sending a crafted privacy field directly to the REST API. Resolved
-		// BEFORE store() because the destination driver depends on it: private
-		// and other restricted media must never leave the local server.
-		$allow_user_privacy = PrivacyService::user_may_choose_privacy( $user_id );
-		$default_privacy    = \WPMediaVerse\Core\SettingsHelper::get_default_privacy();
-		$requested_privacy  = isset( $args['privacy'] ) ? sanitize_text_field( $args['privacy'] ) : '';
-
-		// 'dm' is conversation-scoped media (DM attachments) — a system-level
-		// scope set by the messaging flow, not a user privacy preference. It must
-		// be honoured even when mvs_allow_user_privacy is off; otherwise DM
-		// uploads would be forced to the public default and become viewable by
-		// anyone. It is the most restrictive level (participants + owner only),
-		// so honouring it can never widen access.
-		// The SITE default is not user input and must never break an upload. It
-		// comes from an option plus the mvs_default_privacy filter, neither of
-		// which is validated, so a bogus stored value or a filter typo would
-		// otherwise 400 every upload on the site. It falls back to the tightest
-		// level instead - the same call Pro's document sanitizer makes.
-		if ( ! in_array( $default_privacy, PrivacyService::supported_levels(), true ) ) {
-			$default_privacy = 'private';
-		}
-
-		if ( 'dm' === $requested_privacy ) {
-			$privacy = 'dm';
-		} elseif ( $allow_user_privacy && '' !== $requested_privacy ) {
-			$privacy = $requested_privacy;
-		} else {
-			$privacy = $default_privacy;
-		}
-		// Reject unknown privacy values so a typo or hostile input cannot slip
-		// through. The vocabulary is PrivacyService's, not a second copy here —
-		// the copy was the bug on the update route, which had no list at all.
-		//
-		// FAIL CLOSED, not to the site default. Substituting the default meant an
-		// unrecognised level was stored as whatever the site publishes with -
-		// usually 'public' - so a safety field guessed toward the most open
-		// setting and said nothing. Pro already states the principle for exactly
-		// this decision, in Sanitizers::sanitize_documents_default_privacy():
-		// "Falls back to the tightest value, not the nearest one: guessing wrong
-		// here publishes a file somebody expected to be private."
-		//
-		// The update route (MediaController::update_item) has always answered a
-		// bad level with a 400 rather than guessing. Create now matches it: a
-		// client sending a level this site does not support has a bug, and the
-		// honest answer is to say so, not to publish.
-		if ( ! in_array( $privacy, PrivacyService::supported_levels(), true ) ) {
-			// Only ever reached for a level the CLIENT sent - the site default is
-			// already sanitised above - so answering 400 blames the right party.
-			return new \WP_Error(
-				'mvs_privacy_unsupported',
-				__( 'That privacy level is not available on this site.', 'wpmediaverse' ),
-				array( 'status' => 400 )
-			);
+		$privacy = $this->resolve_privacy( $args, $user_id, $is_dm );
+		if ( is_wp_error( $privacy ) ) {
+			return $privacy;
 		}
 
 		// WHICH DRIVE this lands on. Resolved BEFORE the file is stored so a
@@ -623,7 +598,7 @@ class UploadService {
 		// busy site) moved the original alone, flipped file_url to the CDN mid-upload and left the original's
 		// WebP behind. Fire-and-forget: a failure to ENQUEUE never fails an upload that has already
 		// succeeded; if Action Scheduler is absent the media stays local, which is a working state.
-		if ( $defer_cloud ) {
+		if ( $defer_cloud && $this->storage->is_cloud_eligible( $media_id ) ) {
 			self::queue_cloud_sync( $media_id );
 		}
 
@@ -876,23 +851,293 @@ class UploadService {
 	}
 
 	/**
+	 * Refuse an empty file with its own message (an empty file has no detectable type, so it would
+	 * otherwise be called "not supported"). One check for a new upload and for replace.
+	 *
+	 * @param array<string,mixed> $file Uploaded file ($_FILES shape).
+	 * @return WP_Error|null Refusal, or null to proceed.
+	 */
+	public function reject_empty_file( array $file ): ?WP_Error {
+		// An empty file has no detectable MIME, so without this it is refused as
+		// "This file type is not supported" - untrue, and unactionable for the
+		// usual cause: an interrupted or failed file selection. `false` (missing
+		// temp file) deliberately falls through to the existing handling.
+		if ( 0 === @filesize( $file['tmp_name'] ) ) { // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged
+			return new WP_Error(
+				'mvs_empty_file',
+				__( 'That file is empty. Try selecting it again.', 'wpmediaverse' ),
+				array( 'status' => 400 )
+			);
+		}
+
+		return null;
+	}
+
+	/**
+	 * The ONE type check for any file going in (new upload, replace, chat): refused outright, or not on the
+	 * owner's list (chat uses its own list).
+	 *
+	 * @param string $mime    Detected MIME type.
+	 * @param int    $user_id Acting user, for the log.
+	 * @param bool   $is_dm   True for a chat attachment.
+	 * @return WP_Error|null Refusal, or null to proceed.
+	 */
+	public function reject_disallowed_type( string $mime, int $user_id, bool $is_dm = false ): ?WP_Error {
+		// Hard guard: PDF and unrecognised uploads are refused (owner decision). This is the real enforcement — it fires even
+		// when a legacy site still has `application/pdf` in its stored
+		// `mvs_allowed_file_types` option (1.2.3 dropped it from the default but
+		// did not strip it from existing installs) or when the
+		// `mvs_allowed_file_types` filter re-adds it. The read/display side
+		// (pdf-viewer block, legacy_document rows, /serve content-type
+		// whitelist) is intentionally left intact so historical PDF media keeps
+		// rendering. We only block NEW uploads here.
+		$allowed    = $is_dm ? \WPMediaVerse\Messaging\MessagingController::allowed_attachment_types() : $this->get_allowed_types();
+		$mvs_refusal = $this->reject_unsupported_mime( $mime );
+		if ( $mvs_refusal ) {
+			LoggerService::error(
+				'upload',
+				'Unsupported upload rejected',
+				array(
+					'mime'    => $mime,
+					'code'    => $mvs_refusal->get_error_code(),
+					'user_id' => $user_id,
+				)
+			);
+			return $mvs_refusal;
+		}
+
+		if ( ! in_array( $mime, $allowed, true ) ) {
+			LoggerService::error(
+				'upload',
+				'Invalid file type rejected',
+				array(
+					'mime'    => $mime,
+					'user_id' => $user_id,
+				)
+			);
+			return new WP_Error(
+				'mvs_invalid_type',
+				__( 'This file type is not allowed.', 'wpmediaverse' ),
+				array( 'status' => 400 )
+			);
+		}
+
+		return null;
+	}
+
+	/**
+	 * The ONE admission check for a new file: not empty, a type the owner allows (chat has its own list),
+	 * and not over the size limit. Returns the detected MIME, or the refusal to hand back unchanged.
+	 *
+	 * @param array<string,mixed> $file    Uploaded file ($_FILES shape).
+	 * @param int                 $user_id Uploading user.
+	 * @param bool                $is_dm   True for a chat attachment (server-set, never client input).
+	 * @return string|WP_Error Detected MIME type, or the error.
+	 */
+	private function admit( array $file, int $user_id, bool $is_dm ) {
+		$mvs_refusal = $this->reject_empty_file( $file );
+		if ( $mvs_refusal ) {
+			return $mvs_refusal;
+		}
+
+		// Validate MIME type. A chat attachment ('dm', conversation-scoped) follows
+		// the message rules, not the media library's.
+		// Chat scope is set by the messaging flow through a server-side flag, never by the client's privacy field:
+		// a member who sent privacy=dm to POST /media used to swap the owner's type list and size limit for the
+		// chat ones.
+		$mime = $this->detect_mime( $file['tmp_name'], (string) ( $file['name'] ?? '' ) );
+
+		$mvs_refusal = $this->reject_disallowed_type( $mime, $user_id, $is_dm );
+		if ( $mvs_refusal ) {
+			return $mvs_refusal;
+		}
+
+		// Check file size using server-side measurement (not client-reported).
+		// One reader for the limit, shared with Pro's document ingest.
+		$actual_size = filesize( $file['tmp_name'] );
+		$mvs_refusal = $is_dm ? null : $this->reject_oversized_file( $actual_size, $user_id );
+		if ( $is_dm && ( false === $actual_size || $actual_size > \WPMediaVerse\Messaging\MessagingController::max_attachment_size() ) ) {
+			$mvs_refusal = new WP_Error( 'mvs_file_too_large', \WPMediaVerse\Messaging\MessagingController::attachment_too_large_message(), array( 'status' => 400 ) );
+		}
+		if ( $mvs_refusal ) {
+			return $mvs_refusal;
+		}
+
+		if ( 0 === strpos( $mime, 'image/' ) ) {
+			$mvs_refusal = $this->reject_hostile_image( $file['tmp_name'], $mime );
+			if ( $mvs_refusal ) {
+				return $mvs_refusal;
+			}
+		}
+
+		return $mime;
+	}
+
+	/**
+	 * Width and height of an image from its header, without a log line for a slightly malformed file.
+	 *
+	 * A JPEG with a few stray bytes makes the header reader complain (Corrupt JPEG data). The file is still a photo,
+	 * and a warning per upload is noise in a site's log.
+	 *
+	 * @param string $path Image file.
+	 * @return array<int|string, mixed>|false The header information, or false.
+	 */
+	private static function image_size( string $path ) {
+		return self::quiet(
+			static function () use ( $path ) {
+				return function_exists( 'wp_getimagesize' ) ? wp_getimagesize( $path ) : getimagesize( $path );
+			}
+		);
+	}
+
+	/**
+	 * Run a callback with PHP warnings and notices from it kept out of the log.
+	 *
+	 * Core's image functions complain about a slightly malformed photo (Corrupt JPEG data, an unreadable EXIF tag)
+	 * under WP_DEBUG even though the file is fine. Errors and fatals still surface; the handler is always restored.
+	 *
+	 * @since 2.7.1
+	 *
+	 * @param callable $callback What to run.
+	 * @return mixed What the callback returns.
+	 */
+	public static function quiet( callable $callback ) {
+		set_error_handler( static fn(): bool => true, E_WARNING | E_NOTICE | E_DEPRECATED ); // phpcs:ignore WordPress.PHP.DevelopmentFunctions.prevent_path_disclosure_error_reporting
+		try {
+			return $callback();
+		} finally {
+			restore_error_handler();
+		}
+	}
+
+	/**
+	 * Ask the host plugin whether this member may put a file on the site right now.
+	 *
+	 * One door for every way a member sends bytes: a new upload, a replacement, an avatar. Fires before the file is
+	 * read. A WP_Error from the host keeps its own code and sentence.
+	 *
+	 * @since 2.7.1
+	 *
+	 * @param array<string, mixed> $file    The $_FILES entry.
+	 * @param int                  $user_id Member sending the file.
+	 * @param array<string, mixed> $args    Context: upload args (title, privacy, description), `_dm_context` for chat, `_replace`,
+	 *                                      `_avatar` or `_document` for those routes.
+	 * @return WP_Error|null Null when allowed.
+	 */
+	public function host_refusal( array $file, int $user_id, array $args = array() ): ?WP_Error {
+		/**
+		 * Filters whether a member may upload media right now.
+		 *
+		 * A seam for a host plugin that has stopped a member (a suspension): it can only deny. Return false
+		 * for the stock refusal, or a WP_Error to give the member the host's own sentence. Fires before the
+		 * file is read, for every file a member sends: the media route, the dashboard, the composer, chat
+		 * attachments ($args['_dm_context'] is true for those), a replacement ($args['_replace']) and an avatar
+		 * ($args['_avatar']), so a stopped member leaves no orphan file and cannot swap one in.
+		 *
+		 * @since 2.7.1
+		 *
+		 * @param bool|\WP_Error $allowed Default true.
+		 * @param int            $user_id Member sending the file.
+		 * @param array          $file    The $_FILES entry.
+		 * @param array          $args    Context.
+		 */
+		$allowed = apply_filters( 'mvs_can_upload', true, $user_id, $file, $args );
+		if ( is_wp_error( $allowed ) ) {
+			return $allowed;
+		}
+		if ( ! $allowed ) {
+			return new WP_Error(
+				'mvs_upload_forbidden',
+				__( 'You cannot upload right now.', 'wpmediaverse' ),
+				array( 'status' => 403 )
+			);
+		}
+		return null;
+	}
+
+	/**
+	 * Refuse an image that is too large to decode safely, or that carries a PHP tag.
+	 *
+	 * Size is read from the header, before anything decodes the pixels: a 65000 x 65000 file is a few KB on disk and
+	 * needs gigabytes to open. The defaults (64 megapixels, 20000 px a side) pass every phone and camera photo; a
+	 * site with the memory for more raises them with mvs_max_image_pixels / mvs_max_image_side.
+	 * A PHP opening tag in an image is never legitimate, so it is refused rather than stored; ImageGuard says where
+	 * each kind of tag is looked for (a short tag inside compressed pixels is chance, not a payload).
+	 *
+	 * @since 2.7.1
+	 *
+	 * @param string $path Temp file.
+	 * @param string $mime Sniffed MIME type of the file.
+	 * @return WP_Error|null
+	 */
+	public function reject_hostile_image( string $path, string $mime = 'image/jpeg' ): ?WP_Error {
+		if ( \WPMediaVerse\Core\ImageGuard::has_too_many_segments( $path, $mime ) ) {
+			return new WP_Error(
+				'mvs_invalid_image',
+				__( 'This image is not a normal photo file. Save it again from a photo editor and try again.', 'wpmediaverse' ),
+				array( 'status' => 400 )
+			);
+		}
+
+		$size = self::image_size( $path );
+
+		if ( is_array( $size ) && ! empty( $size[0] ) && ! empty( $size[1] ) ) {
+			/**
+			 * Filters the largest image, in pixels, an upload may have.
+			 *
+			 * @since 2.7.1
+			 *
+			 * @param int $pixels Default 64,000,000.
+			 */
+			$max_pixels = (int) apply_filters( 'mvs_max_image_pixels', 64000000 );
+			/**
+			 * Filters the longest side, in pixels, an uploaded image may have.
+			 *
+			 * @since 2.7.1
+			 *
+			 * @param int $side Default 20000.
+			 */
+			$max_side = (int) apply_filters( 'mvs_max_image_side', 20000 );
+			$too_long = $max_side > 0 && max( (int) $size[0], (int) $size[1] ) > $max_side;
+			$too_big  = $max_pixels > 0 && (int) $size[0] * (int) $size[1] > $max_pixels;
+			if ( $too_long || $too_big ) {
+				$message = $too_big
+					? sprintf(
+						/* translators: 1: width, 2: height, 3: megapixels allowed */
+						__( 'This image is %1$d x %2$d pixels, which is too large to process. Resize it to under %3$d megapixels and try again.', 'wpmediaverse' ),
+						(int) $size[0],
+						(int) $size[1],
+						(int) floor( $max_pixels / 1000000 )
+					)
+					: sprintf(
+						/* translators: 1: width, 2: height, 3: longest side allowed in pixels */
+						__( 'This image is %1$d x %2$d pixels, and its longest side is too long to process. Resize it to under %3$s pixels on a side and try again.', 'wpmediaverse' ),
+						(int) $size[0],
+						(int) $size[1],
+						number_format_i18n( $max_side )
+					);
+				return new WP_Error( 'mvs_image_too_large', $message, array( 'status' => 400 ) );
+			}
+		}
+
+		if ( \WPMediaVerse\Core\ImageGuard::carries_php_tag( $path, $mime ) ) {
+			return new WP_Error(
+				'mvs_invalid_image',
+				__( 'This image contains data that is not allowed. Save it again from a photo editor and try again.', 'wpmediaverse' ),
+				array( 'status' => 400 )
+			);
+		}
+
+		return null;
+	}
+
+	/**
 	 * Get allowed MIME types from settings.
 	 *
 	 * @return string[]
 	 */
 	private function get_allowed_types(): array {
-		// Default matches SettingsRegistrar::DEFAULT_ALLOWED_FILE_TYPES. PDF
-		// dropped from the default in 1.2.3 — see scope decision note there.
-		$types = get_option( 'mvs_allowed_file_types', 'image/jpeg,image/png,image/gif,image/webp,video/mp4,video/webm,audio/mpeg,audio/ogg' );
-
-		/**
-		 * Filters the allowed file MIME types for upload.
-		 *
-		 * @since 1.1.0
-		 *
-		 * @param string[] $types Array of allowed MIME type strings.
-		 */
-		return apply_filters( 'mvs_allowed_file_types', array_map( 'trim', explode( ',', $types ) ) );
+		return \WPMediaVerse\Core\SettingsHelper::get_allowed_file_types();
 	}
 
 	/**
@@ -902,11 +1147,7 @@ class UploadService {
 	 * @param string $name      Original file name (used when fileinfo is missing).
 	 * @return string MIME type.
 	 */
-	private function detect_mime( string $file_path, string $name = '' ): string {
-		$check = wp_check_filetype_and_ext( $file_path, $file_path );
-		if ( ! empty( $check['type'] ) ) {
-			return MediaTypes::canonical_mime( $check['type'] );
-		}
+	public function detect_mime( string $file_path, string $name = '' ): string {
 		$mime = MediaTypes::sniff( $file_path, $name );
 		return '' !== $mime ? MediaTypes::canonical_mime( $mime ) : '';
 	}
@@ -1102,6 +1343,33 @@ class UploadService {
 	}
 
 	/**
+	 * Whether QuickTime files (.mov, and phone recordings) upload under this allowed list.
+	 *
+	 * They upload wherever MP4 does (MediaTypes::canonical_mime) while WordPress itself allows
+	 * video/quicktime, so every surface that lists or checks the allowed types asks here.
+	 *
+	 * @since 2.7.1
+	 *
+	 * @param string[] $mimes Allowed MIME types.
+	 * @return bool
+	 */
+	public static function allows_quicktime( array $mimes ): bool {
+		return in_array( 'video/mp4', $mimes, true ) && in_array( 'video/quicktime', get_allowed_mime_types(), true );
+	}
+
+	/**
+	 * The allowed MIME types as a client sees them: QuickTime added where MP4 is allowed.
+	 *
+	 * @since 2.7.1
+	 *
+	 * @param string[] $mimes Allowed MIME types.
+	 * @return string[]
+	 */
+	public static function client_mimes( array $mimes ): array {
+		return self::allows_quicktime( $mimes ) ? array_values( array_unique( array_merge( $mimes, array( 'video/quicktime' ) ) ) ) : array_values( $mimes );
+	}
+
+	/**
 	 * Build a file input's `accept` value from a list of allowed MIME types.
 	 *
 	 * Emits BOTH the MIME types and their file extensions. A MIME-only `accept`
@@ -1128,7 +1396,12 @@ class UploadService {
 			}
 		}
 
-		return implode( ',', array_merge( $mimes, $exts ) );
+		if ( self::allows_quicktime( $mimes ) ) {
+			$exts[] = 'video/quicktime';
+			$exts[] = '.mov';
+		}
+
+		return implode( ',', array_unique( array_merge( $mimes, $exts ) ) );
 	}
 
 	/**
@@ -1846,7 +2119,7 @@ class UploadService {
 				break;
 
 			case 'image':
-				$size = getimagesize( $file_path );
+				$size = self::image_size( $file_path );
 				if ( $size ) {
 					$metadata['width']  = (int) $size[0];
 					$metadata['height'] = (int) $size[1];
@@ -1966,7 +2239,7 @@ class UploadService {
 		if ( is_wp_error( $editor ) ) {
 			LoggerService::warning(
 				'upload',
-				sprintf( 'Image editor unavailable for media #%d — using file_url fallback', $media_id ),
+				sprintf( 'Image editor unavailable for media #%d - using file_url fallback', $media_id ),
 				array(
 					'media_id' => $media_id,
 					'error'    => $editor->get_error_message(),
@@ -1992,7 +2265,7 @@ class UploadService {
 		if ( empty( $generated ) ) {
 			LoggerService::warning(
 				'upload',
-				sprintf( 'multi_resize returned empty for media #%d — using file_url fallback', $media_id ),
+				sprintf( 'multi_resize returned empty for media #%d - using file_url fallback', $media_id ),
 				array( 'media_id' => $media_id )
 			);
 			return $this->ensure_fallback_thumbs( $media_id );
@@ -2103,7 +2376,7 @@ class UploadService {
 				} else {
 					LoggerService::warning(
 						'upload',
-						sprintf( 'Cloud thumbnail upload failed for media #%d size %s — falling back to local URL', $media_id, $size_name ),
+						sprintf( 'Cloud thumbnail upload failed for media #%d size %s - falling back to local URL', $media_id, $size_name ),
 						array(
 							'media_id' => $media_id,
 							'size'     => $size_name,
@@ -2433,7 +2706,7 @@ class UploadService {
 	 * @param int $media_id Media ID.
 	 * @return void
 	 */
-	public static function queue_cloud_repatriation( int $media_id ): void {
+	public static function queue_cloud_repatriation( int $media_id, bool $rotate = false ): void {
 		// Same test run_cloud_repatriation() starts with: on local storage there
 		// is no cloud copy to bring home, so do not queue a job per photo that
 		// would only return (an album of thousands made private queued
@@ -2443,11 +2716,53 @@ class UploadService {
 			return;
 		}
 
+		// The paths as they are NOW: the local rotation that follows in this request renames the local files and
+		// rewrites the stored paths, so the job could not otherwise tell which objects the CDN actually holds.
+		$paths = \WPMediaVerse\Core\Plugin::container()->get( 'media_repository' )->get_stored_file_paths( $media_id );
+
 		// A privacy flipped twice before the job runs needs one trip home, not two.
-		$args = array( 'media_id' => $media_id );
-		if ( ! \WPMediaVerse\Core\Jobs::async_once( 'mvs_cloud_repatriate_media', $args ) ) {
-			self::run_cloud_repatriation( $media_id );
+		$args = array(
+			'media_id' => $media_id,
+			'paths'    => array_values( array_map( 'strval', $paths ) ),
+			'rotate'   => $rotate,
+		);
+		if ( ! \WPMediaVerse\Core\Jobs::async_once( 'mvs_cloud_repatriate_media', array( $args ) ) ) {
+			self::run_cloud_repatriation( $media_id, $args['paths'], $rotate );
 		}
+	}
+
+	/**
+	 * The four values of a repatriation job, whichever way the scheduler delivered them.
+	 *
+	 * Current jobs carry ONE array (media_id, paths, rotate, attempt). A job queued by an earlier 2.7.1 build
+	 * carried the same four values as separate arguments, because Action Scheduler and WP-Cron both spread a
+	 * payload into the hook's arguments; those still run.
+	 *
+	 * @since 2.7.1
+	 *
+	 * @param mixed $first   The array, or the media id of an older job.
+	 * @param mixed $paths   Older job: original paths.
+	 * @param mixed $rotate  Older job: whether to rotate the local names.
+	 * @param mixed $attempt Older job: attempt number.
+	 * @return array{media_id:int,paths:string[],rotate:bool,attempt:int,exact:bool}
+	 */
+	public static function repatriation_job_args( $first, $paths = null, $rotate = null, $attempt = null ): array {
+		$job = is_array( $first )
+			? $first
+			: array(
+				'media_id' => $first,
+				'paths'    => $paths,
+				'rotate'   => $rotate,
+				'attempt'  => $attempt,
+			);
+
+		return array(
+			'media_id' => (int) ( $job['media_id'] ?? 0 ),
+			'paths'    => array_values( array_map( 'strval', (array) ( $job['paths'] ?? array() ) ) ),
+			'rotate'   => ! empty( $job['rotate'] ),
+			'attempt'  => max( 1, (int) ( $job['attempt'] ?? 1 ) ),
+			'exact'    => ! empty( $job['exact'] ),
+		);
 	}
 
 	/**
@@ -2469,29 +2784,145 @@ class UploadService {
 	 *
 	 * @since 2.5.1
 	 *
-	 * @param int $media_id Media ID.
+	 * Two things beyond the move home, both found by the 2.7.1 audit:
+	 *
+	 * - The objects the CDN really holds are the ones named in $original_paths (read when the change happened).
+	 *   Local rotation may have renamed the local files since, so deleting by the current paths alone left the
+	 *   original CDN objects public. Once the files are verified home, every original path that differs from a
+	 *   current one is deleted from the cloud too.
+	 * - A take-down ($rotate) also rotates the local copies now: at the end of the request the item still looked
+	 *   cloud-backed, so the rotation had nothing to rename.
+	 *
+	 * @param int      $media_id       Media ID.
+	 * @param string[] $original_paths Stored paths when the change happened (empty: current paths only).
+	 * @param bool     $rotate         Rotate the local files after the move (take-downs).
+	 * @param int      $attempt        1-based attempt, for the retry on failure.
 	 * @return void
 	 */
-	public static function run_cloud_repatriation( int $media_id ): void {
+	public static function run_cloud_repatriation( int $media_id, array $original_paths = array(), bool $rotate = false, int $attempt = 1, bool $exact = false ): void {
 		$source = (string) get_option( 'mvs_storage_driver', 'local' );
 
 		if ( '' === $source || 'local' === $source ) {
 			return;
 		}
 
+		$paths = array_values( array_map( 'strval', $original_paths ) );
+
+		// A retry that only has deletes left: delete exactly these objects, nothing else.
+		if ( $exact ) {
+			$failed = array();
+			CloudOps::delete_stale_objects( $source, $paths, $failed );
+			if ( $failed ) {
+				self::retry_repatriation( $media_id, $failed, false, $attempt, true );
+			}
+			return;
+		}
+
 		$result = CloudOps::migrate_one( (int) $media_id, $source, 'local', false );
 
-		if ( empty( $result['ok'] ) ) {
+		if ( ! empty( $result['ok'] ) ) {
+			$current = \WPMediaVerse\Core\Plugin::container()->get( 'media_repository' )->get_stored_file_paths( $media_id );
+			$failed  = array();
+			CloudOps::delete_stale_objects( $source, array_diff( $paths, array_map( 'strval', $current ) ), $failed );
+			if ( $rotate ) {
+				MediaFileRotator::rotate( $media_id );
+			}
+			// A delete the old storage refused is not done: the object keeps serving the old link. Keep trying, later.
+			$failed = array_values( array_unique( array_merge( $failed, array_map( 'strval', (array) ( $result['leftover'] ?? array() ) ) ) ) );
+			if ( $failed ) {
+				self::retry_repatriation( $media_id, $failed, false, $attempt, true );
+			}
+			return;
+		}
+
+		// Try again a few times before giving up: a cloud that is briefly down must not leave the copy public.
+		self::retry_repatriation( $media_id, $paths, $rotate, $attempt, false );
+
+		LoggerService::warning(
+			'storage',
+			'Could not bring a now-private media back from cloud; its bytes may still be reachable at the old CDN URL.',
+			array(
+				'media_id' => (int) $media_id,
+				'source'   => $source,
+				'status'   => $result['status'] ?? 'unknown',
+				'error'    => $result['error'] ?? '',
+			)
+		);
+	}
+
+	/**
+	 * Delays before each later try of a repatriation: 5 and 10 minutes, then 1 hour, 6 hours and a day.
+	 * Six tries in all; after the last one the failure stays in the log for the owner.
+	 *
+	 * @var int[]
+	 */
+	private const REPATRIATION_DELAYS = array( 300, 600, 3600, 21600, 86400 );
+
+	/**
+	 * Schedule the next try of a repatriation, unless the tries are used up.
+	 *
+	 * @param int      $media_id Media id.
+	 * @param string[] $paths    Original paths (or, for an exact retry, the objects still to delete).
+	 * @param bool     $rotate   Rotate the local names when the job succeeds.
+	 * @param int      $attempt  The try that just ran.
+	 * @param bool     $exact    Delete exactly $paths and do nothing else.
+	 * @return void
+	 */
+	private static function retry_repatriation( int $media_id, array $paths, bool $rotate, int $attempt, bool $exact ): void {
+		$delay = self::REPATRIATION_DELAYS[ $attempt - 1 ] ?? 0;
+		if ( $delay <= 0 ) {
 			LoggerService::warning(
 				'storage',
-				'Could not bring a now-private media back from cloud; its bytes may still be reachable at the old CDN URL.',
+				'A cloud copy of a now-private media could not be removed after every retry; it may still be reachable at its old CDN URL.',
 				array(
-					'media_id' => (int) $media_id,
-					'source'   => $source,
-					'status'   => $result['status'] ?? 'unknown',
-					'error'    => $result['error'] ?? '',
+					'media_id' => $media_id,
+					'paths'    => $paths,
 				)
 			);
+			return;
+		}
+
+		\WPMediaVerse\Core\Jobs::at(
+			time() + $delay,
+			'mvs_cloud_repatriate_media',
+			// One array, wrapped: Action Scheduler and WP-Cron both hand a payload to the hook as separate
+			// arguments, so a bare associative array would reach the handler as its first value only.
+			array(
+				array(
+					'media_id' => $media_id,
+					'paths'    => $paths,
+					'rotate'   => $rotate,
+					'attempt'  => $attempt + 1,
+					'exact'    => $exact,
+				),
+			)
+		);
+	}
+
+	/**
+	 * Put one item where the rule says: eligible and local goes to the cloud, ineligible and on the cloud comes home.
+	 *
+	 * Called after a restore, an approval and a change back to public, which used to leave the item where it was
+	 * (a restored or re-approved item stayed local until an admin ran Migrate all; a held item synced at upload kept
+	 * its public CDN copy).
+	 *
+	 * @since 2.7.1
+	 *
+	 * @param int $media_id Media ID.
+	 * @return void
+	 */
+	public static function reconcile_cloud( int $media_id ): void {
+		$driver = (string) get_option( 'mvs_storage_driver', 'local' );
+		if ( $media_id <= 0 || '' === $driver || 'local' === $driver ) {
+			return;
+		}
+		$storage  = \WPMediaVerse\Core\Plugin::container()->get( 'storage' );
+		$eligible = $storage->is_cloud_eligible( $media_id );
+		$on_cloud = $storage->is_on_cloud( $media_id );
+		if ( $eligible && ! $on_cloud ) {
+			self::queue_cloud_sync( $media_id );
+		} elseif ( ! $eligible && $on_cloud ) {
+			self::queue_cloud_repatriation( $media_id, true );
 		}
 	}
 

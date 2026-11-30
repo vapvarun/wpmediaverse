@@ -6212,7 +6212,7 @@
   "generated": {
     "at": "2026-09-30T00:00:00Z",
     "from": "targeted delta 2026-09-30 (hand-verified; deterministic generator deliberately not run)",
-    "branch": "2.7.0",
+    "branch": "2.7.1",
     "schema_version": "v2.2",
     "scan_scope": "distignore",
     "scan_path": ".",
@@ -7159,7 +7159,27 @@
       ],
       "note": "No new hook, route, CLI command, setting or table."
     },
-    "delta_2026_11_24_v270": "2.7.0 targeted delta, code-verified against v2.6.4..HEAD (deterministic generator not run). New option mvs_chat_position (settings). New filters/actions (in manifest.hooks.json): mvs_can_follow, mvs_blocked_either_way_ids, mvs_display_timezone, mvs_follow_request_withdrawn, mvs_finished_action_retention_days, mvs_failed_action_retention_days, mvs_storage_cleanup_max_attempts. Action Scheduler DB safety: Core\\Jobs cleans only its own 'mvs' group rows (finished 7 days, failed filterable), claims each failed row before re-queueing, adopt_pending batches until a short page; StorageCleanupService queues paths and flushes on shutdown. No new REST route, AJAX action, admin page, table, block, shortcode or CLI command. Cron list already current. Frontend CSS: control borders, contrast and focus-visible rings only."
+    "delta_2026_11_24_v270": "2.7.0 targeted delta, code-verified against v2.6.4..HEAD (deterministic generator not run). New option mvs_chat_position (settings). New filters/actions (in manifest.hooks.json): mvs_can_follow, mvs_blocked_either_way_ids, mvs_display_timezone, mvs_follow_request_withdrawn, mvs_finished_action_retention_days, mvs_failed_action_retention_days, mvs_storage_cleanup_max_attempts. Action Scheduler DB safety: Core\\Jobs cleans only its own 'mvs' group rows (finished 7 days, failed filterable), claims each failed row before re-queueing, adopt_pending batches until a short page; StorageCleanupService queues paths and flushes on shutdown. No new REST route, AJAX action, admin page, table, block, shortcode or CLI command. Cron list already current. Frontend CSS: control borders, contrast and focus-visible rings only.",
+    "delta_2026_11_29_v271_query_counts": {
+      "scope": "2.7.1 targeted delta (hand-verified): listing query counts at 100k media / 10k members",
+      "added": {
+        "methods": [
+          "MediaRepository::album_items_for_albums(int[] $album_ids, array $args = []): array<int, rows> - album_items() for many albums in one query (same album_items_parts() builder, now int|int[])",
+          "AlbumService::prime_list(int[] $album_ids, ?int $viewer_id = null): void - counts, cover picks, pinned-cover membership and item rows for a page of albums",
+          "CommentService::get_previews_for_media(int[] $media_ids, int $per_media = 2): array<int, comments> - newest top-level comments per media for card previews, one bounded UNION ALL"
+        ],
+        "hooks": [],
+        "rest_routes": [],
+        "settings": [],
+        "tables": []
+      },
+      "changed": [
+        "AlbumController::get_items, BaseBPTabIntegration::render_albums_grid and templates/cpt-archive.php call AlbumService::prime_list() before the card loop (GET /albums 20 albums: 79-88 -> 14-19 queries, flat)",
+        "AlbumService: viewable_item_count(), get_first_image_item(), is_item_in_album() read the primed request cache; item writes call flush_request_cache()",
+        "CommentService::get_previews_for_media fires mvs_users_primed for comment authors"
+      ],
+      "note": "No new hook, route, response field, setting or table. Output identical (REST JSON compared before/after on mv271)."
+    }
   },
   "category_sources": {
     "rest": [

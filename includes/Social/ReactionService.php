@@ -74,17 +74,25 @@ class ReactionService {
 			);
 		}
 
-		// No existing reaction — add new one.
-		$wpdb->insert( // phpcs:ignore WordPress.DB.DirectDatabaseQuery
-			$table,
-			array(
-				'media_id'      => $media_id,
-				'user_id'       => $user_id,
-				'reaction_type' => $reaction_type,
-				'created_at'    => current_time( 'mysql', true ),
-			),
-			array( '%d', '%d', '%s', '%s' )
+		// No existing reaction - add new one. INSERT IGNORE: two requests for the same member and item (a double
+		// tap, two tabs) race past the check above, and the unique key (media_id, user_id) refuses the second.
+		// That is a no-op, not a database error: the first request already recorded and announced the reaction.
+		$inserted = $wpdb->query( // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+			$wpdb->prepare(
+				"INSERT IGNORE INTO {$table} (media_id, user_id, reaction_type, created_at) VALUES (%d, %d, %s, %s)", // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+				$media_id,
+				$user_id,
+				$reaction_type,
+				current_time( 'mysql', true )
+			)
 		);
+
+		if ( ! $inserted ) {
+			return array(
+				'action'        => 'added',
+				'reaction_type' => $this->get_user_reaction( $media_id, $user_id ) ?? $reaction_type,
+			);
+		}
 
 		$this->sync_stats( $media_id );
 

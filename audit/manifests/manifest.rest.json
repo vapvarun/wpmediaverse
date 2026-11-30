@@ -1193,6 +1193,36 @@
         "permission": "manage_users_check",
         "purpose": "Read or set a member's own storage limit in MB (admins)",
         "file": "includes/REST/Controller/UserController.php"
+      },
+      {
+        "route": "/mvs/v1/me/mentions",
+        "methods": [
+          "GET"
+        ],
+        "handler": "NotificationController::get_mentions",
+        "permission": "check_auth",
+        "purpose": "Where the signed-in member was @mentioned",
+        "file": "includes/REST/Controller/NotificationController.php:104"
+      },
+      {
+        "route": "/mvs/v1/media/(?P<id>[\\d]+)/spaces",
+        "methods": [
+          "GET"
+        ],
+        "handler": "MediaController::get_item_spaces",
+        "permission": "get_item_permissions_check",
+        "purpose": "The spaces a media item is linked into, filtered to what the viewer may open",
+        "file": "includes/REST/Controller/MediaController.php:296"
+      },
+      {
+        "route": "/mvs/v1/offload-probe/(?P<token>[a-f0-9]{32})",
+        "methods": [
+          "GET"
+        ],
+        "handler": "ServerFileOffload::serve_probe",
+        "permission": "__return_true (single-use 32-hex token, one minute, loopback only)",
+        "purpose": "Loopback probe the Server file offload test calls",
+        "file": "includes/Services/ServerFileOffload.php:289"
       }
     ]
   },

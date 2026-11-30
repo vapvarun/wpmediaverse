@@ -1,0 +1,151 @@
+{
+  "_note": "One row per 2.7.1 Bugs-column card on Basecamp 46336461 with the guard that replays it. Cards with no guard yet are listed in _unguarded and must get one before they are Done. Possible Bugs cards are unverified and not ledgered.",
+  "escapes": [
+    {
+      "card": "10554561105",
+      "title": "[Free] [High] Direct delivery hands non-public media out as a plain file link, not a signed one",
+      "class": 3,
+      "guard": "static:phpunit-delivery-and-cdn",
+      "added": "2026-11-29",
+      "proof": "not yet proven on the pre-fix commit: WP test library on this Mac is a hollow /tmp shell, rerun bin/install-wp-tests.sh first"
+    },
+    {
+      "card": "10554561096",
+      "title": "[Free+Pro] [High] A held, rejected or flagged public photo can be pushed to the CDN, and rejecting a held upload never removes its CDN copy",
+      "class": 1,
+      "guard": "static:phpunit-delivery-and-cdn",
+      "added": "2026-11-29",
+      "proof": "not yet proven on the pre-fix commit: WP test library on this Mac is a hollow /tmp shell, rerun bin/install-wp-tests.sh first"
+    },
+    {
+      "card": "10554561080",
+      "title": "[Free] [High] Making a public photo private (or taking it down) can leave its old CDN copy public",
+      "class": 3,
+      "guard": "static:phpunit-delivery-and-cdn",
+      "added": "2026-11-29",
+      "proof": "not yet proven on the pre-fix commit: WP test library on this Mac is a hollow /tmp shell, rerun bin/install-wp-tests.sh first"
+    },
+    {
+      "card": "10554560613",
+      "title": "[Free] [High] A member can bypass the owner's file type and size limits by sending privacy=dm to the media upload",
+      "class": 1,
+      "guard": "static:phpunit-upload-admission",
+      "added": "2026-11-29",
+      "proof": "not yet proven on the pre-fix commit: WP test library on this Mac is a hollow /tmp shell, rerun bin/install-wp-tests.sh first"
+    },
+    {
+      "card": "10554560663",
+      "title": "[Free] [Medium] Replace file runs a weaker upload gate than a new upload",
+      "class": 1,
+      "guard": "static:phpunit-upload-admission",
+      "added": "2026-11-29",
+      "proof": "not yet proven on the pre-fix commit: WP test library on this Mac is a hollow /tmp shell, rerun bin/install-wp-tests.sh first"
+    },
+    {
+      "card": "10554560654",
+      "title": "[Free+Pro] [Medium] A file over the PHP limit or an empty file gets a different, often wrong, message on every upload route",
+      "class": 7,
+      "guard": "static:phpunit-upload-admission",
+      "added": "2026-11-29",
+      "proof": "not yet proven on the pre-fix commit: WP test library on this Mac is a hollow /tmp shell, rerun bin/install-wp-tests.sh first"
+    },
+    {
+      "card": "10554560634",
+      "title": "[Free+Pro] [Medium] Upload size and file types default to MediaVerse's own numbers instead of WordPress and the server, and are read in many places",
+      "class": 1,
+      "guard": "static:phpunit-upload-admission",
+      "added": "2026-11-29",
+      "proof": "not yet proven on the pre-fix commit: WP test library on this Mac is a hollow /tmp shell, rerun bin/install-wp-tests.sh first"
+    },
+    {
+      "card": "10554560621",
+      "title": "[Free] [Medium] The optional cover image (thumbnail) on a media upload is stored with no type, content or size check",
+      "class": 11,
+      "guard": "static:phpunit-upload-admission",
+      "added": "2026-11-29",
+      "proof": "not yet proven on the pre-fix commit: WP test library on this Mac is a hollow /tmp shell, rerun bin/install-wp-tests.sh first"
+    },
+    {
+      "card": "10554555632",
+      "title": "[Free] [Low] Clearing the title of the built-in Favorites collection shows an unrelated error",
+      "class": 7,
+      "guard": "static:phpunit-collection-title",
+      "added": "2026-11-29",
+      "proof": "not yet proven on the pre-fix commit: WP test library on this Mac is a hollow /tmp shell, rerun bin/install-wp-tests.sh first"
+    },
+    {
+      "card": "10554555594",
+      "title": "[Free+Pro] [Low] Some dates are shown with wp_date() instead of the one site-timezone helper",
+      "class": 10,
+      "guard": "static:gate-check",
+      "added": "2026-11-29",
+      "proof": "gate-check rows F1/F2/F3/P9/S4/TM; P9/S4/TM proven to fail on a new call in an allowlisted file (2026-11-29, scratch copy)"
+    },
+    {
+      "card": "10554555605",
+      "title": "[Free+Pro] [Low] Admin CSS keeps hex colours outside the token block",
+      "class": 5,
+      "guard": "static:gate-check",
+      "added": "2026-11-29",
+      "proof": "gate-check rows F1/F2/F3/P9/S4/TM; P9/S4/TM proven to fail on a new call in an allowlisted file (2026-11-29, scratch copy)"
+    },
+    {
+      "card": "10554555585",
+      "title": "[Free+Pro] [Low] Raw SQL with interpolated table names and clauses needs the prepared-query review",
+      "class": 3,
+      "guard": "static:gate-check",
+      "added": "2026-11-29",
+      "proof": "gate-check rows F1/F2/F3/P9/S4/TM; P9/S4/TM proven to fail on a new call in an allowlisted file (2026-11-29, scratch copy)"
+    },
+    {
+      "card": "10554555577",
+      "title": "[Free+Pro] [Low] Outside HTTP calls run in the page request instead of a background job",
+      "class": 8,
+      "guard": "static:gate-check",
+      "added": "2026-11-29",
+      "proof": "gate-check rows F1/F2/F3/P9/S4/TM; P9/S4/TM proven to fail on a new call in an allowlisted file (2026-11-29, scratch copy)"
+    },
+    {
+      "card": "10554555573",
+      "title": "[Free] [Low] Block styles and the album playlist data are printed inline instead of being enqueued",
+      "class": 5,
+      "guard": "static:gate-check",
+      "added": "2026-11-29",
+      "proof": "gate-check rows F1/F2/F3/P9/S4/TM; P9/S4/TM proven to fail on a new call in an allowlisted file (2026-11-29, scratch copy)"
+    },
+    {
+      "card": "10554555624",
+      "title": "[Free+Pro] [Medium] The QA gate has no live checks, escapes ledger or first-hour runbook to run",
+      "class": 12,
+      "guard": "static:qa-ledger",
+      "added": "2026-11-29",
+      "proof": "fails on 2.7.0 (no audit/escapes.json, no docs/qa/FIRST_HOUR.md, no checks)"
+    }
+  ],
+  "_unguarded": [
+    {
+      "card": "10554555661",
+      "title": "[Pro] [Low] The leaderboard empty state prints a real em-dash",
+      "class": 12,
+      "needs": "a release-class check for em-dashes in shipped strings (Pro)"
+    },
+    {
+      "card": "10554555654",
+      "title": "[Free] [Low] Mark all notifications read, while offline, keeps the count but shows no error",
+      "class": 7,
+      "needs": "a states/journey check that breaks the request (first-hour M5)"
+    },
+    {
+      "card": "10554555642",
+      "title": "[Free+Pro] [Low] Minified CSS and JS files ship in the zips but are never loaded",
+      "class": 12,
+      "needs": "a release-class check: every shipped .min file has an enqueue that loads it"
+    },
+    {
+      "card": "10554555614",
+      "title": "[Free+Pro] [Low] The audit manifests are older than the code and miss four live REST routes",
+      "class": 12,
+      "needs": "a static check comparing docs/api/openapi.json paths with the manifest REST list"
+    }
+  ]
+}

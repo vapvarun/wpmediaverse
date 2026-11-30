@@ -111,3 +111,6 @@ templates/**/*.min.css
 # Past reports remain in git history; this only stops new churn.
 audit/ux-audit-*.md
 audit/cleanup/duplicates.json
+
+# Per-machine QA credentials (persona passwords, probe_roles application passwords). Never commit.
+docs/qa/qa-config.local.json

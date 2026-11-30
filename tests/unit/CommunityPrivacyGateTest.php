@@ -327,6 +327,9 @@ class CommunityPrivacyGateTest extends WP_UnitTestCase {
 	 * @return void
 	 */
 	public function test_private_blocks_a_guest_whatever_the_case( string $route ): void {
+		if ( false !== stripos( $route, '/mvs-pro/' ) && ! defined( 'MVS_PRO_VERSION' ) ) {
+			$this->markTestSkipped( 'The Pro namespace exists only when Pro is installed beside Free.' );
+		}
 		add_filter( 'mvs_rest_require_auth', '__return_true' );
 		wp_set_current_user( 0 );
 

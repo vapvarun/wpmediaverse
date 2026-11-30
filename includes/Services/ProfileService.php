@@ -398,13 +398,21 @@ class ProfileService {
 		 */
 		$allowed_types = apply_filters( 'mvs_avatar_allowed_types', $allowed_types, $user_id );
 
-		$filetype = wp_check_filetype( $file['name'] );
-		if ( ! $filetype['type'] || ! in_array( $filetype['type'], $allowed_types, true ) ) {
+		// Judged by the file's CONTENT like every other upload, never by its name.
+		$mime = \WPMediaVerse\Core\MediaTypes::canonical_mime( \WPMediaVerse\Core\MediaTypes::sniff( (string) ( $file['tmp_name'] ?? '' ), (string) ( $file['name'] ?? '' ) ) );
+		if ( '' === $mime || ! in_array( $mime, $allowed_types, true ) ) {
 			return new \WP_Error(
 				'mvs_invalid_avatar_type',
 				__( 'Invalid file type. Please upload a JPEG, PNG, GIF, or WebP image.', 'wpmediaverse' ),
 				array( 'status' => 400 )
 			);
+		}
+
+		// The same two doors as every other file a member sends: the host's say, and an image that is safe to open.
+		$mvs_uploads  = \WPMediaVerse\Core\Plugin::container()->get( 'upload' );
+		$mvs_refusal  = $mvs_uploads->host_refusal( $file, $user_id, array( '_avatar' => true ) ) ?? $mvs_uploads->reject_hostile_image( (string) ( $file['tmp_name'] ?? '' ), $mime );
+		if ( $mvs_refusal ) {
+			return $mvs_refusal;
 		}
 
 		// Max file size: 2MB default.
@@ -425,17 +433,29 @@ class ProfileService {
 		require_once ABSPATH . 'wp-admin/includes/file.php';
 		require_once ABSPATH . 'wp-admin/includes/media.php';
 
+		// Name the file for what it IS: a real JPEG called avatar.php would otherwise be stopped by WordPress's own
+		// name check and answered as a server error. The type was already judged by content above.
+		$ext = array(
+			'image/jpeg' => 'jpg',
+			'image/png'  => 'png',
+			'image/gif'  => 'gif',
+			'image/webp' => 'webp',
+		);
+		if ( isset( $ext[ $mime ] ) ) {
+			$file['name'] = sanitize_file_name( pathinfo( (string) ( $file['name'] ?? 'avatar' ), PATHINFO_FILENAME ) . '.' . $ext[ $mime ] );
+		}
+
 		// Handle upload.
 		$upload = wp_handle_upload( $file, array( 'test_form' => false ) );
 
 		if ( isset( $upload['error'] ) ) {
-			return new \WP_Error( 'mvs_avatar_upload_failed', $upload['error'], array( 'status' => 500 ) );
+			return new \WP_Error( 'mvs_avatar_upload_failed', $upload['error'], array( 'status' => 400 ) );
 		}
 
 		// Create attachment.
 		$attachment_id = wp_insert_attachment(
 			array(
-				'post_title'     => sprintf( 'MVS Avatar — User %d', $user_id ),
+				'post_title'     => sprintf( 'MVS Avatar - User %d', $user_id ),
 				'post_mime_type' => $upload['type'],
 				'post_status'    => 'inherit',
 			),
@@ -447,7 +467,11 @@ class ProfileService {
 		}
 
 		// Generate metadata (thumbnails).
-		$metadata = wp_generate_attachment_metadata( $attachment_id, $upload['file'] );
+		$metadata = \WPMediaVerse\Services\UploadService::quiet(
+			static function () use ( $attachment_id, $upload ) {
+				return wp_generate_attachment_metadata( $attachment_id, $upload['file'] );
+			}
+		);
 		wp_update_attachment_metadata( $attachment_id, $metadata );
 
 		// Delete old avatar attachment if exists.

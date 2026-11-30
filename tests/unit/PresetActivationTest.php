@@ -101,6 +101,7 @@ class PresetActivationTest extends WP_UnitTestCase {
 		$this->assertFalse( wp_next_scheduled( PresetActivation::HOOK ) );
 
 		wp_set_current_user( self::factory()->user->create( array( 'role' => 'administrator' ) ) );
+		set_current_screen( 'plugins' ); // The notice shows on the plugins and MediaVerse screens only.
 		ob_start();
 		PresetActivation::maybe_render_notice();
 		$notice = (string) ob_get_clean();

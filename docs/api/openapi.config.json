@@ -1,0 +1,62 @@
+{
+  "title": "WPMediaVerse REST API",
+  "_version_note": "Intentionally absent: the spec version is read from the wpmediaverse.php plugin header by bin/gen-openapi.php. Do not add a version here; a hand-kept copy goes stale the first time the header is bumped.",
+  "description": "REST API for WPMediaVerse (Free + Pro). Free routes live under `mvs/v1` and Pro routes under `mvs-pro/v1`; this one document covers both. BuddyNext and the mobile app use this same contract.\n\nThis document is generated from the live route registrations with every route-gating feature switched on, scoped to the MediaVerse namespaces only, so it never includes routes from other plugins on the same install.",
+  "namespaces": ["mvs/v1", "mvs-pro/v1"],
+  "servers": [
+    { "url": "https://your-site.com/wp-json", "description": "Your WordPress site (replace with your domain)" }
+  ],
+  "contact": { "name": "WPMediaVerse", "url": "https://wbcomdesigns.com" },
+  "license": { "name": "GPL-2.0-or-later" },
+  "security_schemes": {
+    "appPassword": {
+      "type": "http",
+      "scheme": "basic",
+      "description": "A WordPress Application Password (Users -> Profile -> Application Passwords), sent as HTTP Basic auth (WordPress username + application password). Use it for external integrations, the mobile app and server-to-server calls. Requires HTTPS."
+    },
+    "cookieNonce": {
+      "type": "apiKey",
+      "in": "header",
+      "name": "X-WP-Nonce",
+      "description": "Same-origin browser requests with the logged-in WordPress cookie: send the wp_rest nonce in the X-WP-Nonce header. This is what the plugin's own blocks and screens use."
+    }
+  },
+  "default_security": [ { "appPassword": [] }, { "cookieNonce": [] } ],
+  "tags": {
+    "misc": "General",
+    "me": "Current member",
+    "media": "Media",
+    "albums": "Albums",
+    "collections": "Collections",
+    "tags": "Tags",
+    "moderation": "Moderation",
+    "ai": "AI",
+    "serve": "Media delivery",
+    "offload-probe": "Media delivery",
+    "users": "Members",
+    "comments": "Comments",
+    "messages": "Messages",
+    "conversations": "Messages",
+    "feed": "Feed",
+    "admin": "Admin",
+    "auth": "App auth",
+    "app": "App config",
+    "documents": "Documents (Pro)",
+    "folders": "Documents (Pro)",
+    "drives": "Documents (Pro)",
+    "permissions": "Documents (Pro)",
+    "connectors": "Connectors (Pro)",
+    "privacy": "Privacy (Pro)",
+    "groups": "Group chat (Pro)",
+    "analytics": "Analytics (Pro)",
+    "battles": "Competitions (Pro)",
+    "challenges": "Competitions (Pro)",
+    "tournaments": "Competitions (Pro)",
+    "boosts": "Competitions (Pro)",
+    "competitions": "Competitions (Pro)",
+    "leaderboard": "Competitions (Pro)",
+    "streaks": "Competitions (Pro)",
+    "push": "Push notifications (Pro)",
+    "stories": "Stories (Pro)"
+  }
+}

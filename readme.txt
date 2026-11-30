@@ -3,7 +3,7 @@ Contributors: vapvarun, wbcomdesigns
 Tags: media, gallery, buddypress, social media, albums
 Requires at least: 6.5
 Tested up to: 7.1
-Stable tag: 2.7.0
+Stable tag: 2.7.1
 Requires PHP: 8.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
@@ -124,6 +124,61 @@ The importers ship in MediaVerse Pro. With Pro active, run `wp mvs import-rtmedi
 Reaction emoji are Microsoft Fluent Emoji (https://github.com/microsoft/fluentui-emoji), licensed CC BY 4.0.
 
 == Changelog ==
+
+= 2.7.1 - November 2026 =
+
+A host plugin can stop a suspended member on every message path, phone-recorded videos upload, and a takedown now removes the CDN copy. Lockstep with WPMediaVerse Pro 2.7.1 - install and test both together.
+
+* New      - A member's profile tag chips filter that member's media, stay on the profile and offer only the tags that member used.
+* Improve  - Videos recorded on phones or screen recorders (a QuickTime-branded .mp4, or a .mov) upload wherever MP4 is allowed, from the feed, the dashboard and the Upload Media page.
+* Improve  - The file dialog on every upload surface lists .mov wherever MP4 is allowed.
+* Improve  - One list of allowed file types and one size limit now drive the upload check, every file picker and the settings screen; an unsaved size limit follows the server instead of a fixed 100 MB, and a saved one can never exceed the server.
+* Improve  - Block styles print through WordPress's own style handle instead of a hand-written style tag, and the album playlist data rides in a data attribute instead of an inline script.
+* Improve  - Move to cloud and Free up server space walk the whole library instead of re-reading the first rows.
+* Improve  - The album list, the albums archive and the BuddyPress Albums tab load every card's count and cover for the whole page in a few database queries instead of several per album. Items a viewer may not open still cost one privacy lookup each.
+* Fix      - Rejecting, flagging or trashing a public photo on cloud storage removes its CDN copy, so the old link stops working.
+* Fix      - A cloud sync no longer records a CDN link for a photo size the CDN does not hold.
+* Fix      - Creating a collection or saving an album that the server refuses no longer shows a success message; the dialog stays open and says why.
+* Fix      - The My Media bulk Add to album list is ready as soon as items are selected.
+* Fix      - The My Media item count and tab badge drop at once after a delete.
+* Fix      - Tags typed or pasted with commas in the edit dialog become separate tags.
+* Fix      - Editing a collection can no longer blank its title, and a video or audio file can no longer be picked as an album cover.
+* Fix      - Following from a profile header or from a post in the Instagram layout updates every Follow button for that member.
+* Fix      - Making a public photo private, or rejecting, flagging or trashing it, deletes the CDN objects that were actually handed out, not only the local files, and retries if the cloud is briefly down.
+* Fix      - A held, rejected, flagged or draft photo is never pushed to the CDN, and is brought home if it was; restoring, approving or making a photo public again puts it where the rule says.
+* Fix      - Only public, published and approved media gets a plain file link; everything else is served through signed links.
+* Fix      - A member's Media tab lists and counts the same items for each viewer: visitors and other members see published and approved items their privacy allows, the owner and moderators also see held ones.
+* Fix      - A held upload becomes visible when it is approved, and album covers, the stories list and the media stats ignore held, rejected and non-public items.
+* Fix      - The AI auto-action you chose (reject or delete) applies in every request, including background runs.
+* Fix      - Chat attachment limits can no longer be picked by sending privacy=dm to the media upload, and the optional cover image sent with an upload is checked by its content.
+* Fix      - Replacing a file applies the same type check as a new upload, and a profile avatar is judged by its content, not its file name.
+* Fix      - On tablets and phones the search fields, the comment Post button, the profile prompt Dismiss button and dashboard card titles reach the 44px touch size, and the My Media tab row stays level.
+* Fix      - A reaction or comment that fails to save (offline, a server error) no longer looks saved in the lightbox: the old state stays and an error shows.
+* Fix      - If adding uploads to an album fails after an upload, the upload message now says so.
+* Fix      - The Max Upload Size field shows a value the server can take, so the first Save on the General tab works, and a new install defaults to the lower of 100 MB and the host limit.
+* Fix      - Update packages are verified under the store product names, so the signature check can match them.
+* Fix      - Keyboard focus rings show on the lightbox Close and Fullscreen buttons, dashboard thumbnails, the edit dialog checkboxes and chat rows.
+* Fix      - On the BuddyPress profile the Upload Media and Create Album buttons have about 24px of space above them on every theme and profile layout, so they no longer touch the sub-tabs.
+* Fix      - Making a photo private, or rejecting, flagging or trashing it, now really removes its CDN copy: the clean-up job kept losing the list of files to delete when the site ran it through Action Scheduler.
+* Fix      - A CDN delete that fails while moving or taking down a photo is tried three times, then again later (after 5 minutes, 10 minutes, 1 hour, 6 hours and a day) and logged if it still fails, instead of being reported as done.
+* Fix      - A held upload that is rejected gets a new file name like any other taken-down photo.
+* Fix      - Tapping React or Save twice quickly no longer logs a database error.
+* Fix      - A photo larger than 64 megapixels (or 20000 pixels on a side) is refused up front with a clear message instead of exhausting the server, and so is a JPEG built from thousands of tiny segments (it could keep the server busy for minutes). An image or PDF is refused only if it contains a PHP opening tag, which a photo does not by accident: the tag is looked for as PHP reads it, a short tag only in small metadata and never in pixel data, a second photo, a preview or a motion video attached after the image. This applies to the upload, chat, replace, avatar and document routes.
+* Fix      - A real JPEG named avatar.php is accepted and stored under a safe .jpg name instead of failing with a server error; a file that is not an image is still refused.
+* Fix      - A held upload says it is waiting for a moderator and offers no View link that would lead to a 404.
+* Fix      - An album cover is never a private or friends-only item; the next public item stands in.
+* Fix      - If a host plugin refuses a chat message and gives its own reason, the member sees that reason instead of "This message could not be delivered."; the upload route now also returns an error code.
+* Fix      - Global grids no longer run the gallery-hiding query on a site that has no galleries.
+* Dev      - One display timezone and one date formatter for every time shown: Dates::display_timezone(), Dates::date_label() and Dates::datetime_local_input(), with the mvs_display_timezone filter.
+* Dev      - New `PrivacyService::is_open_to_all()`, `StorageService::is_cloud_eligible()`, `StorageService::is_local_url()` and `UploadService::reconcile_cloud()`; a storage driver can offer an optional `purge( $path )` that is called after every cloud delete.
+* Dev      - New filter `mvs_can_create_conversation` lets a host plugin refuse group creation, for example for a suspended member. It does nothing until a host plugin such as BuddyNext registers a callback.
+* Dev      - `mvs_message_content_check` now also runs for attachment-only messages, with an empty text.
+* Dev      - New `MessagingService::may_create_group()`, `UploadService::allows_quicktime()` and `UploadService::client_mimes()`.
+* Dev      - Templates updated (2.7.1): cpt-archive.php, partials/dashboard-content.php, partials/explore-tag-cloud.php, partials/shared-ui-frame.php.
+* Dev      - New `AlbumService::prime_list()`, `MediaRepository::album_items_for_albums()` and `CommentService::get_previews_for_media()` load a page of album cards or comment previews in one batch.
+* Dev      - New filter `mvs_can_upload( $allowed, $user_id, $file, $args )` lets a host plugin refuse an upload, a replacement, an avatar or a chat attachment; return false or a WP_Error. It does nothing until a host uses it.
+* Dev      - New filters `mvs_max_image_pixels` (default 64000000) and `mvs_max_image_side` (default 20000).
+* Compat   - Aligned with WPMediaVerse Pro 2.7.1. Install both updates together.
 
 = 2.7.0 - November 2026 =
 
@@ -1129,6 +1184,9 @@ Major release. Automatic image optimization, modern WebP and AVIF formats, cloud
 * GDPR data export and erasure
 
 == Upgrade Notice ==
+
+= 2.7.1 =
+Phone-recorded videos (.mov and QuickTime .mp4) upload, and rejecting or trashing a public photo on cloud storage removes its CDN copy. Update together with WPMediaVerse Pro 2.7.1.
 
 = 2.7.0 =
 Contains a security fix: a plain WordPress Editor is no longer a media moderator. Sites on 2.6.1 to 2.6.4: update to 2.7.0 before you delete the plugin, because deleting those versions can fail. Update together with WPMediaVerse Pro 2.7.0.

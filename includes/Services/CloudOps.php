@@ -20,6 +20,11 @@ defined( 'ABSPATH' ) || exit;
 class CloudOps {
 
 	/**
+	 * How many times a failed delete on the old storage is tried before it is recorded as left behind.
+	 */
+	private const DELETE_TRIES = 3;
+
+	/**
 	 * The media repository.
 	 *
 	 * @return \WPMediaVerse\Repository\MediaRepository
@@ -37,15 +42,20 @@ class CloudOps {
 	 * of them by accident, and widening THIS one means a cloud operation acting
 	 * on a row it was never meant to.
 	 *
-	 * @param int $media_id Media id.
+	 * A trashed row is acted on only when the caller is bringing its files home
+	 * ($with_trashed): a trashed public photo must stop being served from the CDN,
+	 * but nothing may push a trashed item up to the cloud.
+	 *
+	 * @param int  $media_id     Media id.
+	 * @param bool $with_trashed Also accept a trashed row (cloud to local only).
 	 * @return array|null Row with media_id, file_path and privacy, or null.
 	 */
-	private static function actionable_row( int $media_id ): ?array {
+	private static function actionable_row( int $media_id, bool $with_trashed = false ): ?array {
 		$rows = self::repo()->query(
 			array(
 				'media_ids'   => array( $media_id ),
 				'status'      => '',
-				'status_in'   => array( 'publish', 'draft' ),
+				'status_in'   => $with_trashed ? array( 'publish', 'draft', 'trash' ) : array( 'publish', 'draft' ),
 				'has_file'    => true,
 				// No type predicate: storage is a property of the file. Not
 				// `MediaTypes::ALL`, which omits `legacy_document` and would
@@ -137,7 +147,7 @@ class CloudOps {
 	public static function migrate_one( int $media_id, string $from, string $to, bool $keep_source ): array {
 		global $wpdb;
 
-		$row = self::actionable_row( $media_id );
+		$row = self::actionable_row( $media_id, 'local' === $to );
 		if ( ! $row ) {
 			return array(
 				'ok'     => false,
@@ -159,23 +169,16 @@ class CloudOps {
 			return $refusal;
 		}
 
-		// Defense in depth — privacy gate. Cloud buckets we support today
-		// (S3, BunnyCDN) are public-readable. Uploading a non-public media's
-		// original to such a bucket leaks it to anyone with the URL. Callers
-		// MUST gate at the query level (`WHERE privacy = 'public'`); this
-		// check is the safety net if a caller forgets. Filter override
-		// `mvs_cloudops_allow_non_public_to_cloud` lets customers with
-		// private cloud buckets bypass after they've taken responsibility
-		// for restricting public access at the bucket / CDN layer.
-		if ( 'public' !== (string) $row['privacy'] && 'local' !== $to ) {
-			$allow = (bool) apply_filters( 'mvs_cloudops_allow_non_public_to_cloud', false, $media_id, (string) $row['privacy'], $to );
-			if ( ! $allow ) {
-				return array(
-					'ok'     => false,
-					'status' => 'skipped-non-public',
-					'error'  => 'non-public media not migrated to cloud (would leak via public bucket); set mvs_cloudops_allow_non_public_to_cloud filter if your cloud bucket is private',
-				);
-			}
+		// Defense in depth: the one placement rule (StorageService::is_cloud_eligible) also covers a caller that forgot
+		// to gate its query. It honours mvs_cloudops_allow_non_public_to_cloud for owners with a private bucket, and
+		// refuses a held, rejected, flagged or draft item. Bringing an item HOME is always allowed.
+		if ( 'local' !== $to && ! \WPMediaVerse\Core\Plugin::container()->get( 'storage' )->is_cloud_eligible( $media_id ) ) {
+			$non_public = 'public' !== (string) $row['privacy'];
+			return array(
+				'ok'     => false,
+				'status' => $non_public ? 'skipped-non-public' : 'skipped-not-eligible',
+				'error'  => $non_public ? 'non-public media is not sent to a public bucket; set the mvs_cloudops_allow_non_public_to_cloud filter if your bucket is private' : 'item is not published and approved; it stays on this server',
+			);
 		}
 
 		$source_driver = self::resolve_driver( $from );
@@ -259,22 +262,118 @@ class CloudOps {
 		// The read side does not trust these metas when a `_path` exists
 		// (MediaUrl::variant_url), so this is hygiene;
 		// it keeps the stored data honest.
-		self::refresh_variant_urls( $media_id, $dest_driver );
+		self::refresh_variant_urls( $media_id, $dest_driver, $on_dest );
 
 		// Only files the destination verifiably holds. A variant skipped as
 		// "absent on both sides" is never deleted on the source's word alone.
-		if ( ! $keep_source ) {
-			foreach ( $on_dest as $path ) {
-				$source_driver->delete( $path );
-			}
-		}
+		$leftover = $keep_source ? array() : self::remove_from_source( $media_id, $source_driver, $on_dest );
 
 		self::cleanup_tmp_dirs( $tmp_dirs );
 
 		return array(
-			'ok'     => true,
-			'status' => $moved_any ? 'migrated' : 'skipped',
+			'ok'       => true,
+			'status'   => $moved_any ? 'migrated' : 'skipped',
+			'leftover' => $leftover,
 		);
+	}
+
+	/**
+	 * Delete the files a destination verifiably holds from the old storage.
+	 *
+	 * A delete that fails is tried again (a cloud that is briefly down) and then recorded; it is never reported as
+	 * done, because an object left on the source keeps serving the old link.
+	 *
+	 * @param int                    $media_id Media id (for the log line).
+	 * @param StorageDriverInterface $driver   The old storage.
+	 * @param string[]               $paths    Files the destination holds.
+	 * @return string[] Paths that could not be deleted.
+	 */
+	private static function remove_from_source( int $media_id, $driver, array $paths ): array {
+		$leftover = array();
+		foreach ( $paths as $path ) {
+			$gone = false;
+			for ( $try = 0; $try < self::DELETE_TRIES && ! $gone; $try++ ) {
+				$gone = self::remove_object( $driver, (string) $path );
+			}
+			if ( ! $gone ) {
+				$leftover[] = (string) $path;
+			}
+		}
+
+		if ( $leftover ) {
+			LoggerService::warning(
+				'storage',
+				sprintf( 'Media #%d moved, but %d file(s) could not be deleted from the old storage after %d tries.', $media_id, count( $leftover ), self::DELETE_TRIES ),
+				array( 'paths' => $leftover )
+			);
+		}
+
+		return $leftover;
+	}
+
+	/**
+	 * Delete one object from a cloud driver and, where the driver can, purge its CDN edge copy.
+	 *
+	 * Deleting the stored object does not remove what a CDN has cached: the old link keeps working until the edge
+	 * expires it. A driver that can purge (a Bunny pull zone, a CloudFront distribution) offers a purge( $path )
+	 * method; one that cannot is simply not asked, so existing and third-party drivers are unaffected.
+	 *
+	 * @since 2.7.1
+	 *
+	 * @param StorageDriverInterface $driver Driver holding the object.
+	 * @param string                 $path   Relative path.
+	 * @return bool Whether the object was deleted.
+	 */
+	private static function remove_object( $driver, string $path ): bool {
+		$deleted = (bool) $driver->delete( $path );
+		if ( $deleted && method_exists( $driver, 'purge' ) ) {
+			$driver->purge( $path );
+		}
+		return $deleted;
+	}
+
+	/**
+	 * Delete objects from a cloud driver by path, after their bytes are verified home.
+	 *
+	 * @since 2.7.1
+	 *
+	 * @param string   $slug   Driver slug the objects live on.
+	 * @param string[] $paths  Relative paths to delete.
+	 * @param string[] $failed Filled with the paths that could not be deleted after the retries.
+	 * @return int Number deleted.
+	 */
+	public static function delete_stale_objects( string $slug, array $paths, array &$failed = array() ): int {
+		$driver = self::resolve_driver( $slug );
+		if ( ! $driver ) {
+			$failed = array_values( array_filter( array_map( 'strval', $paths ) ) );
+			return 0;
+		}
+		$deleted = 0;
+		$failed  = array();
+		foreach ( $paths as $path ) {
+			$path = (string) $path;
+			if ( '' === $path || '/' === $path[0] ) {
+				continue;
+			}
+			$gone = false;
+			for ( $try = 0; $try < self::DELETE_TRIES && ! $gone; $try++ ) {
+				$gone = self::remove_object( $driver, $path );
+			}
+			if ( $gone ) {
+				++$deleted;
+			} else {
+				$failed[] = $path;
+			}
+		}
+
+		if ( $failed ) {
+			LoggerService::warning(
+				'storage',
+				sprintf( '%d cloud file(s) could not be deleted after %d tries; a later retry is scheduled.', count( $failed ), self::DELETE_TRIES ),
+				array( 'paths' => $failed )
+			);
+		}
+		return $deleted;
 	}
 
 	/**
@@ -291,11 +390,17 @@ class CloudOps {
 	 *
 	 * @since 2.3.1
 	 *
+	 * A variant takes the destination URL only when the destination is verified
+	 * to hold it ($on_dest). A variant missing from both sides keeps the URL it
+	 * had, so a CDN URL is never handed out for a file that is not on the CDN
+	 * (a feed rendering that size would show a broken image).
+	 *
 	 * @param int                    $media_id    Media ID.
 	 * @param StorageDriverInterface $dest_driver Driver the files now live on.
+	 * @param string[]               $on_dest     Relative paths the destination is verified to hold.
 	 * @return int Number of URL metas rewritten.
 	 */
-	private static function refresh_variant_urls( int $media_id, $dest_driver ): int {
+	private static function refresh_variant_urls( int $media_id, $dest_driver, array $on_dest ): int {
 		if ( $media_id <= 0 || ! is_object( $dest_driver ) || ! method_exists( $dest_driver, 'url' ) ) {
 			return 0;
 		}
@@ -318,7 +423,7 @@ class CloudOps {
 				continue;
 			}
 
-			if ( '' === (string) $repo->get_raw( $media_id, $url_key ) ) {
+			if ( '' === (string) $repo->get_raw( $media_id, $url_key ) || ! in_array( $rel_path, $on_dest, true ) ) {
 				continue;
 			}
 

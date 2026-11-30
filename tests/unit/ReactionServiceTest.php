@@ -176,4 +176,52 @@ class ReactionServiceTest extends WP_UnitTestCase {
 
 		$this->assertSame( 1, $reactions );
 	}
+
+	/**
+	 * Two requests for the same member and item (a double tap) race past the "already reacted?" check.
+	 * The second write must be a quiet no-op: no database error, one row, the "added" action fired once.
+	 */
+	public function test_a_lost_race_is_not_a_database_error(): void {
+		global $wpdb;
+		$table = $wpdb->prefix . 'mvs_reactions';
+
+		// The competing request got there first.
+		$wpdb->insert(
+			$table,
+			array(
+				'media_id'      => $this->media_id,
+				'user_id'       => $this->user_id,
+				'reaction_type' => 'like',
+			)
+		);
+
+		// Make this request's check miss the row, as it does when both requests read before either writes.
+		$blind = static function ( $query ) use ( $table ) {
+			return 0 === strpos( $query, "SELECT id, reaction_type FROM {$table}" )
+				? "SELECT id, reaction_type FROM {$table} WHERE 1 = 0"
+				: $query;
+		};
+		add_filter( 'query', $blind );
+
+		$fired = 0;
+		$count = static function () use ( &$fired ) {
+			++$fired;
+		};
+		add_action( 'mvs_reaction_added', $count );
+
+		$wpdb->last_error = '';
+		$result           = $this->service->toggle( $this->media_id, $this->user_id, 'like' );
+
+		remove_filter( 'query', $blind );
+		remove_action( 'mvs_reaction_added', $count );
+
+		$this->assertSame( '', $wpdb->last_error, 'The unique key refusal must not surface as a database error.' );
+		$this->assertSame( 'added', $result['action'] );
+		$this->assertSame( 'like', $result['reaction_type'] );
+		$this->assertSame( 0, $fired, 'The request that lost the race announces nothing; the winner already did.' );
+		$this->assertSame(
+			1,
+			(int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM {$table} WHERE media_id = %d AND user_id = %d", $this->media_id, $this->user_id ) ) // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+		);
+	}
 }

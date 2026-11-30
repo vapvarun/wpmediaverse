@@ -264,7 +264,10 @@ class ChatFilesTest extends WP_UnitTestCase {
 				'size'     => filesize( $tmp ),
 			),
 			$this->sender,
-			array( 'privacy' => 'dm' )
+			array(
+				'privacy'     => 'dm',
+				'_dm_context' => true,
+			)
 		);
 		remove_filter( 'mvs_upload_skip_move_uploaded_file_check', '__return_true' );
 		$this->assertIsInt( $media );

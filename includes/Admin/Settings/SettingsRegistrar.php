@@ -29,7 +29,7 @@ class SettingsRegistrar {
 	// reject PDF uploads out of the box. The 'document' media_type and
 	// the PDF-serve content-type whitelist stay in place so historical
 	// PDF rows still display + download.
-	public const DEFAULT_ALLOWED_FILE_TYPES = 'image/jpeg,image/png,image/gif,image/webp,video/mp4,video/webm,audio/mpeg,audio/ogg';
+	public const DEFAULT_ALLOWED_FILE_TYPES = \WPMediaVerse\Core\SettingsHelper::DEFAULT_ALLOWED_FILE_TYPES;
 
 	// The Allowed File Types picker universe + presence sentinel live on
 	// Sanitizers (Sanitizers::KNOWN_FILE_TYPES / ::FILE_TYPES_PRESENT_FIELD),
@@ -379,7 +379,7 @@ class SettingsRegistrar {
 					'drugs'     => __( 'Drugs', 'wpmediaverse' ),
 					'spam'      => __( 'Spam', 'wpmediaverse' ),
 				),
-				'description' => __( 'Which content categories the AI flags. At least one stays enabled — unchecking all restores every category.', 'wpmediaverse' ),
+				'description' => __( 'Which content categories the AI flags. At least one stays enabled - unchecking all restores every category.', 'wpmediaverse' ),
 			)
 		);
 
@@ -405,7 +405,7 @@ class SettingsRegistrar {
 			array(
 				'option'      => 'mvs_ai_moderation_custom_terms',
 				'show_when'   => 'mvs_ai_auto_moderate',
-				'description' => __( 'Optional. Comma-separated terms the AI should also flag, in addition to the categories above — e.g. weapons, gambling, political content, competitor logos. Leave blank to use only the built-in categories.', 'wpmediaverse' ),
+				'description' => __( 'Optional. Comma-separated terms the AI should also flag, in addition to the categories above - e.g. weapons, gambling, political content, competitor logos. Leave blank to use only the built-in categories.', 'wpmediaverse' ),
 			)
 		);
 

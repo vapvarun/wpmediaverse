@@ -15,6 +15,7 @@
 #   bin/build-release.sh --skip-browser-smoke  # emergency only — logs a warning
 #   bin/build-release.sh --skip-boot-matrix    # emergency only — logs a warning
 #   bin/build-release.sh --skip-uninstall-smoke  # emergency only — logs a warning
+#   bin/build-release.sh --skip-rest-gate        # emergency only - logs a warning
 #   bin/build-release.sh --free-only      # only stage + zip Free (still version-pairs with Pro)
 #
 # Exit codes:
@@ -26,7 +27,7 @@
 #   13  coding rules failed in Free or Pro, including a rule that could not run
 #   20  composer install in a staged tree failed
 #   21  grunt build / npm install failed
-#   30  boot smoke or browser smoke gate failed
+#   30  boot smoke, browser smoke or REST API gate failed
 #   40  required file missing from a staged tree, or cruft leaked in
 #
 # Run from anywhere — the script resolves itself to the Free plugin root.
@@ -47,6 +48,7 @@ OUTPUT_DIR=""
 SKIP_BROWSER_SMOKE=0
 SKIP_BOOT_MATRIX=0
 SKIP_UNINSTALL_SMOKE=0
+SKIP_REST_GATE=0
 FREE_ONLY=0
 while [ $# -gt 0 ]; do
 	case "$1" in
@@ -55,6 +57,7 @@ while [ $# -gt 0 ]; do
 		--skip-browser-smoke)  SKIP_BROWSER_SMOKE=1; shift ;;
 		--skip-boot-matrix)    SKIP_BOOT_MATRIX=1; shift ;;
 		--skip-uninstall-smoke) SKIP_UNINSTALL_SMOKE=1; shift ;;
+		--skip-rest-gate)      SKIP_REST_GATE=1; shift ;;
 		--free-only)           FREE_ONLY=1; shift ;;
 		*) echo "unknown flag: $1" >&2; exit 2 ;;
 	esac
@@ -250,6 +253,27 @@ elif ! bash "$FREE_ROOT/bin/uninstall-smoke.sh"; then
 	exit 30
 else
 	ok "Uninstall smoke OK"
+fi
+
+# --- 3d. Gate E: REST reachability + OpenAPI catalogue freshness -----------
+# Same dev site as the boot matrix (MVS_WP / MVS_WP_PATH), COMBO mode. A stale
+# catalogue leaves docs/api/openapi.json regenerated: commit it and rebuild.
+step "3d. REST API gate (reachability + catalogue freshness)"
+if [ "$SKIP_REST_GATE" -eq 1 ]; then
+	warn "--skip-rest-gate set: REST reachability and catalogue freshness were NOT checked. Emergency only."
+elif [ "$FREE_ONLY" -eq 1 ]; then
+	warn "--free-only: the catalogue covers Free + Pro and needs both; skipped."
+elif [ -z "${MVS_WP:-}" ] && [ -z "${MVS_WP_PATH:-}" ]; then
+	fail "MVS_WP or MVS_WP_PATH is not set, so the REST API gate cannot run. Point it at the dev site or pass --skip-rest-gate."
+	exit 30
+elif ! bash "$FREE_ROOT/bin/rest-api-gate.sh" reach; then
+	fail "REST reachability failed: a GET returned 5xx or a route has no permission_callback"
+	exit 30
+elif ! bash "$FREE_ROOT/bin/rest-api-gate.sh" fresh; then
+	fail "docs/api/openapi.json is stale: commit the regenerated file and rebuild"
+	exit 30
+else
+	ok "REST API gate OK"
 fi
 
 # --- 4. asset regen via grunt --------------------------------------------

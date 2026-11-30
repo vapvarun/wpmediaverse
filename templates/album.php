@@ -241,7 +241,7 @@ $mvs_archive_url = \WPMediaVerse\Core\Plugin::container()->get( 'template_helper
 					<div id="mvs-album-upload-wrap" class="mvs-bp-upload-wrap" style="display:none;"
 						data-album-id="<?php echo esc_attr( (string) get_the_ID() ); ?>">
 						<?php
-						$mvs_album_mimes = get_option( 'mvs_allowed_file_types', 'image/jpeg,image/png,image/gif,image/webp,video/mp4,video/webm,audio/mpeg,audio/ogg' );
+						$mvs_album_mimes = \WPMediaVerse\Services\UploadService::accept_attribute( array_values( array_diff( \WPMediaVerse\Core\SettingsHelper::get_allowed_file_types(), \WPMediaVerse\Services\UploadService::hard_refused_mimes() ) ) );
 						?>
 						<input type="file" multiple accept="<?php echo esc_attr( $mvs_album_mimes ); ?>" id="mvs-album-file-input" style="display:none" />
 						<div class="mvs-bp-dropzone" id="mvs-album-dropzone">
@@ -319,9 +319,7 @@ $mvs_archive_url = \WPMediaVerse\Core\Plugin::container()->get( 'template_helper
 					// wp_footer outside the region and be stale (or absent)
 					// after a client-side navigation into this album.
 					?>
-					<script type="application/json" class="mvs-playlist-data">
-						<?php echo wp_json_encode( $tracks ); ?>
-					</script>
+					<div class="mvs-playlist-data" data-tracks="<?php echo esc_attr( (string) wp_json_encode( $tracks ) ); ?>" hidden></div>
 				</div>
 			<?php elseif ( ! empty( $items ) ) : ?>
 				<?php

@@ -39,7 +39,7 @@ defined( 'ABSPATH' ) || exit;
 				<i data-lucide="sparkles"></i>
 				<?php
 				/* translators: %d: media id */
-				echo esc_html( sprintf( __( 'AI Review — Media #%d', 'wpmediaverse' ), $media_id ) );
+				echo esc_html( sprintf( __( 'AI Review - Media #%d', 'wpmediaverse' ), $media_id ) );
 				?>
 			</h1>
 			<p class="mvs-page-header__desc">

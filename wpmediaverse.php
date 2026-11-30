@@ -3,7 +3,7 @@
  * Plugin Name: MediaVerse
  * Plugin URI:  https://wbcomdesigns.com/downloads/mediaverse/
  * Description: Complete media platform for WordPress with albums, social features, AI moderation, and BuddyPress integration.
- * Version:     2.7.0
+ * Version:     2.7.1
  * Author:      vapvarun, wbcomdesigns
  * Author URI:  https://wbcomdesigns.com/
  * License:     GPL-2.0-or-later
@@ -18,7 +18,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'MVS_VERSION', '2.7.0' );
+define( 'MVS_VERSION', '2.7.1' );
 // Kept in step with the `Requires PHP` header above by `BootGuardTest`. WordPress
 // enforces that header at activation and update time; this constant is what the
 // runtime guard below uses, for the case the header cannot cover — a host moving
@@ -63,12 +63,12 @@ function mvs_boot_failure( $reason ) {
 			if ( 'php' === $reason ) {
 				$message = sprintf(
 					/* translators: 1: required PHP version, 2: PHP version this site runs. */
-					esc_html__( 'MediaVerse needs PHP %1$s or later, and this site is running PHP %2$s. The plugin has stopped itself rather than take the site down. Ask your host to update PHP — your media and settings are untouched.', 'wpmediaverse' ),
+					esc_html__( 'MediaVerse needs PHP %1$s or later, and this site is running PHP %2$s. The plugin has stopped itself rather than take the site down. Ask your host to update PHP. Your media and settings are untouched.', 'wpmediaverse' ),
 					esc_html( MVS_MIN_PHP ),
 					esc_html( PHP_VERSION )
 				);
 			} else {
-				$message = esc_html__( 'MediaVerse could not load: part of the plugin is missing, which usually means an upload or update did not finish. Re-install the plugin from a complete copy. Nothing has been deleted — your media, settings and members are untouched.', 'wpmediaverse' );
+				$message = esc_html__( 'MediaVerse could not load: part of the plugin is missing, which usually means an upload or update did not finish. Re-install the plugin from a complete copy. Nothing has been deleted. Your media, settings and members are untouched.', 'wpmediaverse' );
 			}
 
 			printf(
@@ -181,9 +181,11 @@ if ( file_exists( MVS_PLUGIN_DIR . 'libs/edd-sl-sdk/edd-sl-sdk.php' )
 // well, because WordPress loads wpmediaverse-pro/ before wpmediaverse/ and Pro could not call this itself.
 if ( file_exists( MVS_PLUGIN_DIR . 'libs/package-signatures/package-signatures.php' ) ) {
 	require_once MVS_PLUGIN_DIR . 'libs/package-signatures/package-signatures.php';
+	// The signature product name is the STORE slug (mediaverse, mediaverse-pro), not the plugin folder: the
+	// signing step and the licence edge both use it, and 2.6.3 was refused as "wpmediaverse".
 	$mvs_signed_products = array(
-		'wpmediaverse'     => MVS_PLUGIN_BASENAME,
-		'wpmediaverse-pro' => 'wpmediaverse-pro/wpmediaverse-pro.php',
+		'mediaverse'     => MVS_PLUGIN_BASENAME,
+		'mediaverse-pro' => 'wpmediaverse-pro/wpmediaverse-pro.php',
 	);
 	foreach ( $mvs_signed_products as $mvs_signed_product => $mvs_signed_plugin ) {
 		package_signatures_register(

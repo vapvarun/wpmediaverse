@@ -63,7 +63,12 @@ The most-reached-for hooks. This table is not the full list - [section 23](#23-a
 | `mvs_mentions_created` | action | Free | 1.0 |
 | `mvs_user_followed` | action | Free | 1.0 |
 | `mvs_user_unfollowed` | action | Free | 1.0 |
+| `mvs_can_upload` | filter | Free | 2.7.1 |
+| `mvs_max_image_pixels` | filter | Free | 2.7.1 |
+| `mvs_max_image_side` | filter | Free | 2.7.1 |
+| `mvs_can_create_conversation` | filter | Free | 2.7.1 |
 | `mvs_can_follow` | filter | Free | 2.7.0 |
+| `mvs_follow_is_requested` | filter | Free | 2.7.0 |
 | `mvs_follow_request_withdrawn` | action | Free | 2.7.0 |
 | `mvs_blocked_either_way_ids` | filter | Free | 2.7.0 |
 | `mvs_display_timezone` | filter | Free | 2.7.0 |
@@ -1125,6 +1130,25 @@ document.addEventListener( 'mvs-collections-click', ( event ) => {
 document.dispatchEvent( new CustomEvent( 'mvs-collections-changed', { detail: { mediaId: 123 } } ) );
 ```
 
+### `mvs_can_create_conversation` **(New in 2.7.1)**
+
+Filters whether a member may create a group conversation. A host plugin that restricts members, for example a suspended one, answers here so every group creation path honours it. It fires for every group, including space and group channels created through `get_or_create_channel()`; check `$opts['container_type']` if you only want to stop member-made groups. Pro's group route answers 403 `mvs_group_create_forbidden` when it refuses.
+
+```php
+add_filter( 'mvs_can_create_conversation', function ( $allowed, $creator_id, $members, $opts ) {
+    return my_member_is_suspended( $creator_id ) ? false : $allowed;
+}, 10, 4 );
+```
+
+| Parameter | Type | Description |
+|---|---|---|
+| `$allowed` | `bool` | True by default. Return false to refuse. |
+| `$creator_id` | `int` | The member creating the group. |
+| `$members` | `int[]` | The other members, creator excluded. |
+| `$opts` | `array` | Create options, such as `container_type` and `container_id`. |
+
+`mvs_message_content_check` also runs for attachment-only messages from 2.7.1, with an empty `$content`, so a host that refuses a sender covers every send path.
+
 ### `mvs_can_follow` **(New in 2.7.0)**
 
 Filters whether a follow may be recorded. A community plugin that decides who may follow whom answers here, so MediaVerse never writes a follow it would take back. Return `'pending'` when your plugin recorded a follow request instead (a private account): MediaVerse writes no follow row, and the Follow button shows Requested.
@@ -1144,6 +1168,22 @@ add_filter( 'mvs_can_follow', function ( $can, $follower_id, $following_id ) {
 | `$can` | `bool\|string` | True to record the follow, false to refuse it, `'pending'` for a request. |
 | `$follower_id` | `int` | The member doing the following. |
 | `$following_id` | `int` | The member being followed. |
+
+### `mvs_follow_is_requested` **(New in 2.7.0)**
+
+Filters whether the viewer already has a follow request waiting for a member, so the profile Follow button shows Requested when the page loads. The plugin that holds the request (see `mvs_can_follow`) answers here.
+
+```php
+add_filter( 'mvs_follow_is_requested', function ( $requested, $follower_id, $following_id ) {
+    return my_has_pending_follow_request( $follower_id, $following_id ) ? true : $requested;
+}, 10, 3 );
+```
+
+| Parameter | Type | Description |
+|---|---|---|
+| `$requested` | `bool` | Whether a request is pending. Default false. |
+| `$follower_id` | `int` | The viewer. |
+| `$following_id` | `int` | The member whose profile this is. |
 
 ### `mvs_follow_request_withdrawn` **(New in 2.7.0)**
 
@@ -3623,3 +3663,21 @@ A gallery is a set of media uploaded together. Listings show it as one tile with
 
 `TemplateLoader::serve_as_found()` answers `200` for a MediaVerse virtual page that WordPress resolved as a 404. It never lowers a 4xx status that something else already set, so a members-only `403` stays a `403`.
 
+### `mvs_can_upload` **(New in 2.7.1)**
+
+Lets a host plugin refuse a file a member sends: an upload through the media route, the dashboard or the feed composer, a replacement (`$args['_replace']` holds the media id), an avatar (`$args['_avatar']`) and a chat attachment (`$args['_dm_context']`). It can only deny, so a stopped member leaves no orphan file and cannot swap one in; the message itself is still refused by `mvs_can_send_message` and `mvs_message_content_check`.
+
+```php
+add_filter( 'mvs_can_upload', function ( $allowed, $user_id, $file, $args ) {
+	if ( my_host_member_is_suspended( $user_id ) ) {
+		return new WP_Error( 'account_suspended', 'Your account is suspended.', array( 'status' => 403 ) );
+	}
+	return $allowed;
+}, 10, 4 );
+```
+
+Returning `false` gives the stock 403 `mvs_upload_forbidden` ("You cannot upload right now.").
+
+### `mvs_max_image_pixels` and `mvs_max_image_side` **(New in 2.7.1)**
+
+The largest image an upload may have, as a pixel count (default 64,000,000) and as a longest side (default 20,000). The size is read from the file header before anything decodes it; a larger image is refused with 400 `mvs_image_too_large`. Raise them only if the server has the memory.

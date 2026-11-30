@@ -41,7 +41,7 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 						checked={ showToolbar }
 						onChange={ ( val ) => setAttributes( { showToolbar: val } ) }
 						help={ __(
-							'Toggle the native PDF toolbar (page navigation, zoom, download). Browser support varies — Chrome and Firefox honor it, Safari ignores.',
+							'Toggle the native PDF toolbar (page navigation, zoom, download). Browser support varies - Chrome and Firefox honor it, Safari ignores.',
 							'wpmediaverse'
 						) }
 					/>
@@ -76,7 +76,7 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 					<span style={ { fontSize: '12px', color: '#666' } }>
 						{ mediaId
 							? __( 'PDF will render inline on the frontend.', 'wpmediaverse' )
-							: __( 'Set a Media ID in the sidebar — the file must be a PDF.', 'wpmediaverse' ) }
+							: __( 'Set a Media ID in the sidebar - the file must be a PDF.', 'wpmediaverse' ) }
 					</span>
 				</div>
 			</div>

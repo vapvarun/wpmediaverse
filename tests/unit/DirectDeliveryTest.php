@@ -118,8 +118,29 @@ class DirectDeliveryTest extends WP_UnitTestCase {
 
 		$members = $this->media( 'members' );
 		$member  = self::factory()->user->create();
-		$this->assertStringContainsString( '/uploads/wpmediaverse/', (string) $signer->generate( $members, $member ) );
+		// Non-public media never gets a plain file link: a signed link that /serve re-checks on every fetch.
+		$members_url = (string) $signer->generate( $members, $member );
+		$this->assertStringNotContainsString( '/uploads/wpmediaverse/', $members_url );
+		$this->assertStringContainsString( 'mvs_sig=', $members_url );
 		$this->assertFalse( $signer->generate( $members, 0 ), 'A guest gets no URL at all for members media.' );
+	}
+
+	/**
+	 * Open to all means public, published AND approved: a public item still held for review gets no plain file link,
+	 * not even for its owner.
+	 */
+	public function test_a_public_item_held_for_review_gets_no_file_link(): void {
+		$this->probe_passed();
+		$signer = \WPMediaVerse\Core\Plugin::container()->get( 'signed_urls' );
+		$repo   = \WPMediaVerse\Core\Plugin::container()->get( 'media_repository' );
+		$id     = $this->media( 'public' );
+		$owner  = (int) $repo->get( $id, 'post_author' );
+
+		$this->assertStringContainsString( '/uploads/wpmediaverse/', (string) $signer->generate( $id, $owner ), 'Approved and public: file link.' );
+
+		$repo->set( $id, 'moderation_status', 'pending' );
+		$held = (string) $signer->generate( $id, $owner );
+		$this->assertStringNotContainsString( '/uploads/wpmediaverse/', $held, 'Held: the owner gets a signed link only.' );
 	}
 
 	/**
@@ -264,7 +285,13 @@ class DirectDeliveryTest extends WP_UnitTestCase {
 		$before  = $repo->get_stored_file_paths( $pending );
 		MediaFileRotator::on_moderation_changed( $pending, 'rejected', 'pending' );
 		MediaFileRotator::flush();
-		$this->assertSame( $before, $repo->get_stored_file_paths( $pending ) );
+		$this->assertNotSame( $before, $repo->get_stored_file_paths( $pending ), 'A rejected held file does not keep the name it was stored under.' );
+
+		$held   = $this->media( 'public' );
+		$before = $repo->get_stored_file_paths( $held );
+		MediaFileRotator::on_moderation_changed( $held, 'pending', 'pending' );
+		MediaFileRotator::flush();
+		$this->assertSame( $before, $repo->get_stored_file_paths( $held ), 'A held item that stays held is not touched.' );
 	}
 
 	/**
@@ -295,7 +322,7 @@ class DirectDeliveryTest extends WP_UnitTestCase {
 				'privacy'     => 'public',
 			)
 		);
-		$src = trailingslashit( get_temp_dir() ) . 'Family Holiday.jpg';
+		$src  = trailingslashit( get_temp_dir() ) . 'Family Holiday.jpg';
 		copy( DIR_TESTDATA . '/images/canola.jpg', $src );
 
 		$rel = \WPMediaVerse\Core\Plugin::container()->get( 'upload' )->sideload_external_file( $id, $src, 'image', 'image/jpeg' );
@@ -315,7 +342,15 @@ class DirectDeliveryTest extends WP_UnitTestCase {
 		}
 		MediaFileRotator::flush();
 		$queued = function_exists( 'as_get_scheduled_actions' )
-			? count( as_get_scheduled_actions( array( 'hook' => MediaFileRotator::HOOK, 'status' => 'pending' ), 'ids' ) )
+			? count(
+				as_get_scheduled_actions(
+					array(
+						'hook'   => MediaFileRotator::HOOK,
+						'status' => 'pending',
+					),
+					'ids'
+				)
+			)
 			: count( array_filter( (array) _get_cron_array(), static fn( $e ) => isset( $e[ MediaFileRotator::HOOK ] ) ) );
 		$this->assertSame( 1, $queued, 'One background chunk for 25 items.' );
 	}
@@ -399,7 +434,14 @@ class DirectDeliveryTest extends WP_UnitTestCase {
 		$this->assertFileExists( $this->base . '2026/10/my-holiday-640x480.jpg', 'A file this item does not record is never moved.' );
 		$this->assertSame( 'my-holiday.jpg', (string) $repo->get_raw( $id, 'original_filename' ) );
 
-		$doc = $this->media( 'public', '', array( 'file_path' => '2026/10/contract.pdf', 'file_type' => 'application/pdf' ) );
+		$doc = $this->media(
+			'public',
+			'',
+			array(
+				'file_path' => '2026/10/contract.pdf',
+				'file_type' => 'application/pdf',
+			)
+		);
 		$this->put_file( '2026/10/contract.pdf' );
 		$this->assertFalse( \WPMediaVerse\Services\MediaFileRotator::convert_legacy( $doc ), 'Documents keep their names.' );
 	}

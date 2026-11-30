@@ -394,8 +394,9 @@ final class ChatFiles {
 			),
 			$author,
 			array(
-				'privacy' => 'dm',
-				'title'   => get_the_title( $attachment_id ),
+				'privacy'     => 'dm',
+				'_dm_context' => true,
+				'title'       => get_the_title( $attachment_id ),
 			)
 		);
 		remove_filter( 'mvs_upload_skip_move_uploaded_file_check', $skip );

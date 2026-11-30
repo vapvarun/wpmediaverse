@@ -100,7 +100,7 @@ if ( $mvs_member_resolved_user_id <= 0 ) {
 		<div class="mvs-empty-state mvs-member-photos-empty">
 			<i data-lucide="user" aria-hidden="true"></i>
 			<p>
-				<?php esc_html_e( 'This widget shows the displayed member\'s media — visit a BuddyPress profile, set a User ID in the block sidebar, or log in to see it in action.', 'wpmediaverse' ); ?>
+				<?php esc_html_e( 'This widget shows the displayed member\'s media - visit a BuddyPress profile, set a User ID in the block sidebar, or log in to see it in action.', 'wpmediaverse' ); ?>
 			</p>
 		</div>
 	</div>

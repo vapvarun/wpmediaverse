@@ -115,12 +115,10 @@ class SecurityRegressionTest extends WP_UnitTestCase {
 			)
 		);
 
-		ob_start();
-		\WPMediaVerse\Blocks\MVS_CSS::output();
-		$html = (string) ob_get_clean();
+		$html = $this->block_css_output();
 
 		$this->assertStringNotContainsStringIgnoringCase( '<script', $html );
-		$this->assertSame( 1, substr_count( strtolower( $html ), '</style>' ) );
+		$this->assertSame( 0, substr_count( $html, '<' ) + substr_count( $html, '>' ), 'No angle bracket can reach the style element.' );
 		$this->assertStringContainsString( 'padding: 1px 1px 1px 1px;', $html );
 	}
 
@@ -169,9 +167,7 @@ class SecurityRegressionTest extends WP_UnitTestCase {
 			)
 		);
 
-		ob_start();
-		\WPMediaVerse\Blocks\MVS_CSS::output();
-		$html = (string) ob_get_clean();
+		$html = $this->block_css_output();
 
 		$this->assertStringContainsString( 'font-size: 2rem;', $html );
 	}
@@ -223,5 +219,17 @@ class SecurityRegressionTest extends WP_UnitTestCase {
 		wp_set_current_user( $this->owner );
 		$owner_items = rest_do_request( new WP_REST_Request( 'GET', '/mvs/v1/albums/' . $album . '/items' ) );
 		$this->assertCount( 2, (array) $owner_items->get_data(), 'The owner should still see their own private item.' );
+	}
+
+	/**
+	 * The CSS the block collector hands WordPress as inline style on its handle.
+	 *
+	 * @return string
+	 */
+	private function block_css_output(): string {
+		wp_deregister_style( 'mvs-block-styles' );
+		wp_dequeue_style( 'mvs-block-styles' );
+		\WPMediaVerse\Blocks\MVS_CSS::output();
+		return implode( "\n", (array) wp_styles()->get_data( 'mvs-block-styles', 'after' ) );
 	}
 }

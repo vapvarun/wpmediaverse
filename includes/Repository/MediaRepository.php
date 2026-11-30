@@ -1084,8 +1084,9 @@ class MediaRepository implements MediaRepositoryInterface {
 
 		$allowed_compare = array( '=', '!=', '>', '>=', '<', '<=' );
 
-		$joins   = array();
-		$where   = array( "idx.status = 'publish'" );
+		$joins = array();
+		// Published AND approved: a flagged, rejected or pending story is not listed (stories bar, REST, block).
+		$where   = array( "idx.status = 'publish'", "idx.moderation_status = 'approved'" );
 		$params  = array();
 		$selects = array( 'idx.media_id', 'idx.post_author', 'idx.title', 'idx.media_type', 'idx.privacy', 'idx.created_at' );
 
@@ -3683,13 +3684,19 @@ class MediaRepository implements MediaRepositoryInterface {
 	 * @param int  $limit          Max rows to return.
 	 * @param bool $local_url_only When true, restrict to rows whose file_url
 	 *                              still points at the local uploads dir.
+	 * @param int  $after_id       Only rows with a larger media id: the cursor that lets a batch screen walk the
+	 *                              whole library instead of re-reading the same first rows.
 	 * @return array<int, array{media_id:int,file_path:string,file_url:string}>
 	 */
-	public function query_public_cloud_candidates( int $limit, bool $local_url_only = false ): array {
+	public function query_public_cloud_candidates( int $limit, bool $local_url_only = false, int $after_id = 0 ): array {
 		global $wpdb;
 
 		list( $where, $params ) = $this->public_cloud_candidate_where( $local_url_only, false );
-		$params[]               = max( 1, $limit );
+		if ( $after_id > 0 ) {
+			$where[]  = 'media_id > %d';
+			$params[] = $after_id;
+		}
+		$params[] = max( 1, $limit );
 
 		$sql = "SELECT media_id, file_path, file_url FROM {$wpdb->prefix}mvs_media_index WHERE " . implode( ' AND ', $where ) . ' ORDER BY media_id ASC LIMIT %d';
 
@@ -3716,7 +3723,9 @@ class MediaRepository implements MediaRepositoryInterface {
 	 * @return array{0:string[],1:array} WHERE fragments and bound params.
 	 */
 	private function public_cloud_candidate_where( bool $local_url_only, bool $invert ): array {
-		$where  = array( "status IN ('publish','draft')", 'file_path IS NOT NULL', "file_path != ''", 'privacy = %s' );
+		// The same rule as StorageService::is_cloud_eligible(): public, published AND approved. A draft or a held,
+		// rejected or flagged item is never a cloud candidate.
+		$where  = array( "status = 'publish'", "moderation_status = 'approved'", 'file_path IS NOT NULL', "file_path != ''", 'privacy = %s' );
 		$params = array( 'public' );
 
 		foreach ( self::local_only_like_patterns() as $pattern ) {
@@ -3726,7 +3735,7 @@ class MediaRepository implements MediaRepositoryInterface {
 
 		if ( $local_url_only ) {
 			$where[]  = $invert ? 'file_url NOT LIKE %s' : 'file_url LIKE %s';
-			$params[] = 'http%/wp-content/uploads/%';
+			$params[] = \WPMediaVerse\Services\StorageService::local_url_like();
 		}
 
 		return array( $where, $params );
@@ -4018,6 +4027,32 @@ class MediaRepository implements MediaRepositoryInterface {
 	}
 
 	/**
+	 * Status and moderation limits for listing one author's media to a viewer.
+	 *
+	 * The ONE place, used by query_by_author(), count_visible_by_author() and the profile grids so a count can never
+	 * exceed the tiles. Only PUBLISHED items are listed (a draft has no page to open and the tile renderer skips it).
+	 * The author and moderators also see published items that are pending, flagged or rejected; everyone else sees
+	 * only the approved ones. A caller that names a moderation status keeps it.
+	 * Public so a template that builds its own query() args (the profile grid) asks this instead of repeating it.
+	 *
+	 * @since 2.7.1
+	 *
+	 * @param int    $user_id    Author.
+	 * @param int    $viewer     Viewer (0 = visitor).
+	 * @param string $status     Requested status (BuddyNext passes publish).
+	 * @param string $moderation Requested moderation status, '' for the default.
+	 * @return array{status:string, moderation_status:string}
+	 */
+	public function author_listing_scope( int $user_id, int $viewer, string $status, string $moderation ): array {
+		$sees_all = $viewer > 0 && ( $viewer === $user_id || user_can( $viewer, 'moderate_mvs_media' ) );
+
+		return array(
+			'status'            => $status,
+			'moderation_status' => '' !== $moderation ? $moderation : ( $sees_all ? '' : 'approved' ),
+		);
+	}
+
+	/**
 	 * Query media rows filtered by author, with optional status + moderation
 	 * + pagination. Returns full mvs_media_index rows in created_at DESC order.
 	 *
@@ -4079,11 +4114,12 @@ class MediaRepository implements MediaRepositoryInterface {
 		// explicit-opt-in callers still see everything; sites can restore the
 		// old discoverability via the `mvs_profile_privacy_levels` filter.
 		$privacy = $this->resolve_profile_privacy_mode( $user_id, $viewer, ! empty( $args['include_private'] ) );
+		$scope   = $this->author_listing_scope( $user_id, $viewer, (string) $args['status'], (string) $args['moderation_status'] );
 
 		$query_args = array(
 			'author_id'               => $user_id,
-			'status'                  => (string) $args['status'],
-			'moderation_status'       => (string) $args['moderation_status'],
+			'status'                  => $scope['status'],
+			'moderation_status'       => $scope['moderation_status'],
 			'limit'                   => (int) $args['limit'],
 			'offset'                  => (int) $args['offset'],
 			'orderby'                 => (string) $args['orderby'],
@@ -4219,10 +4255,11 @@ class MediaRepository implements MediaRepositoryInterface {
 			)
 		);
 
+		$scope      = $this->author_listing_scope( $user_id, $viewer, (string) $args['status'], (string) $args['moderation_status'] );
 		$count_args = array(
 			'author_id'               => $user_id,
-			'status'                  => (string) $args['status'],
-			'moderation_status'       => (string) $args['moderation_status'],
+			'status'                  => $scope['status'],
+			'moderation_status'       => $scope['moderation_status'],
 			'privacy'                 => $this->resolve_profile_privacy_mode(
 				$user_id,
 				$viewer,
@@ -5996,6 +6033,14 @@ class MediaRepository implements MediaRepositoryInterface {
 		$meta  = $wpdb->prefix . 'mvs_media_meta';
 		$where = '' !== trim( $sibling_where ) ? $sibling_where : '1 = 1';
 
+		// A site with no gallery has nothing to hide. One indexed lookup (meta_key) answers that, and it spares
+		// every global grid and its COUNT(*) the multi-join subquery below, which grows with the table: 63 to
+		// 69 ms of a 63 to 86 ms page at 100,000 media.
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+		if ( ! $wpdb->get_var( "SELECT 1 FROM {$meta} WHERE meta_key = 'media_group' LIMIT 1" ) ) {
+			return array( '1 = 1', array() );
+		}
+
 		$sql = "{$alias}.media_id NOT IN (
 			SELECT g1.media_id FROM {$meta} g1
 			INNER JOIN {$meta} p1 ON p1.media_id = g1.media_id AND p1.meta_key = 'group_position'
@@ -6057,10 +6102,11 @@ class MediaRepository implements MediaRepositoryInterface {
 	 *
 	 * @since 2.4.2
 	 *
-	 * @param array|null $types Media types to count against, null for the library default.
+	 * @param array|null $types     Media types to count against, null for the library default.
+	 * @param int        $author_id Count only this member's media (a profile). 0 for the whole library.
 	 * @return int
 	 */
-	public function tag_cloud_total( ?array $types = null ): int {
+	public function tag_cloud_total( ?array $types = null, int $author_id = 0 ): int {
 		global $wpdb;
 
 		$types                          = null === $types ? MediaTypes::MEDIA_LIBRARY : $types;
@@ -6068,6 +6114,9 @@ class MediaRepository implements MediaRepositoryInterface {
 		// The cloud is one cached list for every viewer, so it counts only what
 		// anyone may see: a tag used only on private items is not shown.
 		list( $public_sql ) = $this->explore_privacy_clause( 'm', 0 );
+		// One member's tags (author_date index), for a profile.
+		$author_sql    = $author_id > 0 ? 'AND m.post_author = %d' : '';
+		$author_params = $author_id > 0 ? array( $author_id ) : array();
 
 		$sql = "SELECT COUNT(*) FROM (
 				SELECT t.term_id
@@ -6080,8 +6129,11 @@ class MediaRepository implements MediaRepositoryInterface {
 				  AND m.status = 'publish'
 				  AND m.moderation_status = 'approved'
 				  AND {$public_sql}
+				  {$author_sql}
 				GROUP BY t.term_id
 			) AS qualifying";
+
+		$type_params = array_merge( $type_params, $author_params );
 
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL
 		return (int) $wpdb->get_var( $type_params ? $wpdb->prepare( $sql, $type_params ) : $sql );
@@ -6107,11 +6159,12 @@ class MediaRepository implements MediaRepositoryInterface {
 	 *
 	 * @since 2.4.0
 	 *
-	 * @param int      $limit Maximum terms to return. Clamped to 1..200.
-	 * @param string[] $types Media types the listing renders. Default MEDIA_LIBRARY.
+	 * @param int      $limit     Maximum terms to return. Clamped to 1..200.
+	 * @param string[] $types     Media types the listing renders. Default MEDIA_LIBRARY.
+	 * @param int      $author_id Only tags this member's media carries (a profile). 0 for the whole library.
 	 * @return array<int, object> Term rows: term_id, name, slug, media_count.
 	 */
-	public function tag_cloud( int $limit = 20, ?array $types = null ): array {
+	public function tag_cloud( int $limit = 20, ?array $types = null, int $author_id = 0 ): array {
 		global $wpdb;
 
 		$limit = max( 1, min( 200, $limit ) );
@@ -6121,6 +6174,7 @@ class MediaRepository implements MediaRepositoryInterface {
 		// The cloud is one cached list for every viewer, so it counts only what
 		// anyone may see: a tag used only on private items is not shown.
 		list( $public_sql ) = $this->explore_privacy_clause( 'm', 0 );
+		$author_sql         = $author_id > 0 ? 'AND m.post_author = %d' : '';
 
 		$sql = "SELECT t.term_id, t.name, t.slug, COUNT(*) AS media_count
 			FROM {$wpdb->term_relationships} tr
@@ -6132,11 +6186,12 @@ class MediaRepository implements MediaRepositoryInterface {
 			AND m.status = 'publish'
 			AND m.moderation_status = 'approved'
 			AND {$public_sql}
+			{$author_sql}
 			GROUP BY t.term_id, t.name, t.slug
 			ORDER BY media_count DESC, MAX(m.created_at) DESC, t.name ASC
 			LIMIT %d";
 
-		$params   = $type_params;
+		$params   = array_merge( $type_params, $author_id > 0 ? array( $author_id ) : array() );
 		$params[] = $limit;
 
 		$rows = $wpdb->get_results( $wpdb->prepare( $sql, $params ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL
@@ -7353,11 +7408,11 @@ class MediaRepository implements MediaRepositoryInterface {
 	 *
 	 * @since 2.4.0
 	 *
-	 * @param int   $album_id Album post id.
-	 * @param array $args     status, types, mime_like, author / exclude_author (user id).
+	 * @param int|int[] $album_id Album post id, or several (2.7.1, album_items_for_albums()).
+	 * @param array     $args     status, types, mime_like, author / exclude_author (user id).
 	 * @return array{0:string,1:array} WHERE fragment (after the JOIN) and its params.
 	 */
-	private function album_items_parts( int $album_id, array $args ): array {
+	private function album_items_parts( $album_id, array $args ): array {
 		global $wpdb;
 
 		$args = wp_parse_args(
@@ -7368,6 +7423,7 @@ class MediaRepository implements MediaRepositoryInterface {
 				'mime_like'      => '',
 				'author'         => 0,
 				'exclude_author' => 0,
+				'open_to_all'    => false,
 			)
 		);
 
@@ -7377,8 +7433,9 @@ class MediaRepository implements MediaRepositoryInterface {
 			$where_author = array( 'idx.post_author <> %d', (int) $args['exclude_author'] );
 		}
 
-		$where  = array( 'ai.album_id = %d' );
-		$params = array( $album_id );
+		$album_ids = array_map( 'intval', (array) $album_id );
+		$where     = array( 1 === count( $album_ids ) ? 'ai.album_id = %d' : 'ai.album_id IN (' . implode( ',', array_fill( 0, count( $album_ids ), '%d' ) ) . ')' );
+		$params    = $album_ids;
 
 		if ( '' !== (string) $args['status'] ) {
 			$where[]  = 'idx.status = %s';
@@ -7388,6 +7445,12 @@ class MediaRepository implements MediaRepositoryInterface {
 		if ( '' !== (string) $args['mime_like'] ) {
 			$where[]  = 'idx.file_type LIKE %s';
 			$params[] = (string) $args['mime_like'];
+		}
+
+		// Only items anyone may see (the SQL twin of PrivacyService::is_open_to_all). For a cover: it is shown to every
+		// viewer, so it must never be a friends-only, held or flagged item.
+		if ( ! empty( $args['open_to_all'] ) ) {
+			$where[] = "idx.privacy = 'public' AND idx.moderation_status = 'approved'";
 		}
 
 		$types                          = is_array( $args['types'] ) ? $args['types'] : MediaTypes::MEDIA_LIBRARY;
@@ -7580,6 +7643,120 @@ class MediaRepository implements MediaRepositoryInterface {
 		);
 
 		return is_array( $rows ) ? $rows : array();
+	}
+
+	/**
+	 * Which of these (album, media) pairs exist in album_items: one query for every pinned cover on a page.
+	 *
+	 * @since 2.7.1
+	 *
+	 * @param array<int, int> $pairs album_id => media_id.
+	 * @return array<string, bool> "album_id:media_id" => true for each pair that is in the album.
+	 */
+	public function album_membership( array $pairs ): array {
+		global $wpdb;
+
+		if ( ! $pairs ) {
+			return array();
+		}
+
+		$in   = implode( ',', array_fill( 0, count( $pairs ), '(%d,%d)' ) );
+		$args = array();
+		foreach ( $pairs as $album_id => $media_id ) {
+			array_push( $args, (int) $album_id, (int) $media_id );
+		}
+
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- pair placeholders built above.
+		$found = $wpdb->get_results( $wpdb->prepare( "SELECT album_id, media_id FROM {$wpdb->prefix}mvs_album_items WHERE (album_id, media_id) IN ({$in})", $args ), ARRAY_A );
+
+		$out = array();
+		foreach ( (array) $found as $row ) {
+			$out[ (int) $row['album_id'] . ':' . (int) $row['media_id'] ] = true;
+		}
+		return $out;
+	}
+
+	/**
+	 * The newest approved top-level comments of each media in a list, as comment id => media id.
+	 *
+	 * One bounded "newest N per media" query: a LIMIT per media glued with UNION ALL (no window functions, so it
+	 * runs on every MySQL WordPress supports).
+	 *
+	 * @since 2.7.1
+	 *
+	 * @param int[]  $media_ids Media ids (a page of cards).
+	 * @param int    $per_media Comments per media.
+	 * @param string $meta_key  Comment meta key that holds the media id.
+	 * @param string $type      Comment type.
+	 * @return array<int, int> comment_ID => media_id, newest first within each media.
+	 */
+	public function newest_comment_ids_per_media( array $media_ids, int $per_media, string $meta_key, string $type ): array {
+		global $wpdb;
+
+		$parts  = array();
+		$params = array();
+		foreach ( $media_ids as $id ) {
+			$parts[] = "(SELECT c.comment_ID, cm.meta_value AS media_id FROM {$wpdb->comments} c INNER JOIN {$wpdb->commentmeta} cm ON cm.comment_id = c.comment_ID WHERE cm.meta_key = %s AND cm.meta_value = %s AND c.comment_type = %s AND c.comment_approved = '1' AND c.comment_parent = 0 ORDER BY c.comment_date_gmt DESC, c.comment_ID DESC LIMIT %d)";
+			array_push( $params, $meta_key, (string) (int) $id, $type, $per_media );
+		}
+		if ( ! $parts ) {
+			return array();
+		}
+
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.NotPrepared -- every part is a placeholder template built above.
+		$rows = $wpdb->get_results( $wpdb->prepare( implode( ' UNION ALL ', $parts ), $params ), ARRAY_A );
+
+		$out = array();
+		foreach ( (array) $rows as $row ) {
+			$out[ (int) $row['comment_ID'] ] = (int) $row['media_id'];
+		}
+		return $out;
+	}
+
+	/**
+	 * album_items() for a page of albums in one query.
+	 *
+	 * Same filter as album_items() (one builder), keyed by album and in album
+	 * order, so a listing of twenty albums reads their items with one query
+	 * instead of one per album. No limit: callers that want "the first match"
+	 * take the first row of each album.
+	 *
+	 * @since 2.7.1
+	 *
+	 * @param int[] $album_ids Album post ids.
+	 * @param array<string, mixed> $args Same args as album_items(), minus limit.
+	 * @return array<int, array<int, array{media_id:int, position:int}>> album_id => rows; albums with no match are absent.
+	 */
+	public function album_items_for_albums( array $album_ids, array $args = array() ): array {
+		global $wpdb;
+
+		$album_ids = array_values( array_unique( array_filter( array_map( 'intval', $album_ids ) ) ) );
+		if ( ! $album_ids ) {
+			return array();
+		}
+
+		list( $where, $params ) = $this->album_items_parts( $album_ids, $args );
+
+		$rows = $wpdb->get_results( // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+			$wpdb->prepare(
+				"SELECT ai.album_id, ai.media_id, ai.position
+				FROM {$wpdb->prefix}mvs_album_items ai
+				INNER JOIN {$wpdb->prefix}mvs_media_index idx ON idx.media_id = ai.media_id
+				WHERE {$where}
+				ORDER BY ai.album_id ASC, ai.position ASC", // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+				...$params
+			),
+			ARRAY_A
+		);
+
+		$out = array();
+		foreach ( (array) $rows as $row ) {
+			$out[ (int) $row['album_id'] ][] = array(
+				'media_id' => $row['media_id'],
+				'position' => $row['position'],
+			);
+		}
+		return $out;
 	}
 
 	/**

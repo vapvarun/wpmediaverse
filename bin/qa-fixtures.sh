@@ -25,9 +25,12 @@ wp() { command wp --path="${WP_PATH}" "$@"; }
 PERSONAS_TSV="$(python3 -c '
 import json,sys
 d=json.load(open(sys.argv[1]))
-for p in d.get("personas",[]):
-    if p.get("login"):
-        print("\t".join([p["login"], p.get("role","subscriber"), p.get("email") or p["login"]+"@example.test"]))
+# personas is keyed by name (the wppqa live-check format); the login is its autologin.
+# Skip the admin rung (autologin "1" is user ID 1, never created here).
+for name, p in d.get("personas", {}).items():
+    login = p.get("autologin") or name
+    if login and not login.isdigit():
+        print("\t".join([login, p.get("role","subscriber"), p.get("email") or login+"@example.test"]))
 ' "${CONFIG}")"
 
 [[ -n "${PERSONAS_TSV}" ]] || { echo "✗ no personas in ${CONFIG} — see wp-card-qa Step 0"; exit 1; }

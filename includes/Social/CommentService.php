@@ -411,6 +411,58 @@ class CommentService {
 	}
 
 	/**
+	 * The newest top-level comments of many media, for card previews.
+	 *
+	 * What get_for_media( $id, $per_media, 1 )['comments'] returns for each
+	 * media, without its replies, for a whole page of cards in a fixed handful
+	 * of queries instead of two to four per card. Media with no comment are
+	 * absent from the result.
+	 *
+	 * @since 2.7.1
+	 *
+	 * @param int[] $media_ids Media ids (a page of cards).
+	 * @param int   $per_media Comments per media, newest first.
+	 * @return array<int, array<int, array<string, mixed>>> media_id => formatted comments.
+	 */
+	public function get_previews_for_media( array $media_ids, int $per_media = 2 ): array {
+		$ids       = array_values( array_unique( array_filter( array_map( 'intval', $media_ids ) ) ) );
+		$per_media = max( 1, $per_media );
+		if ( ! $ids ) {
+			return array();
+		}
+
+		$media_of = \WPMediaVerse\Core\Plugin::container()->get( 'media_repository' )->newest_comment_ids_per_media( $ids, $per_media, self::MEDIA_META_KEY, self::COMMENT_TYPE );
+		if ( ! $media_of ) {
+			return array();
+		}
+
+		// Through WP_Comment_Query, so comment filters still apply; one batch for the objects.
+		$comments = get_comments(
+			array(
+				'comment__in'               => array_keys( $media_of ),
+				'type'                      => self::COMMENT_TYPE,
+				'status'                    => 'approve',
+				'orderby'                   => 'comment__in',
+				'number'                    => 0,
+				'update_comment_meta_cache' => false,
+			)
+		);
+
+		$authors = array_values( array_unique( array_filter( array_map( static fn( $c ) => (int) $c->user_id, $comments ) ) ) );
+		if ( $authors ) {
+			cache_users( $authors );
+			do_action( 'mvs_users_primed', $authors ); // Same batch-priming action every listing fires.
+		}
+
+		$out = array();
+		foreach ( $comments as $comment ) {
+			$out[ $media_of[ (int) $comment->comment_ID ] ][] = $this->format_comment_with_replies( $comment, array() );
+		}
+
+		return $out;
+	}
+
+	/**
 	 * Delete a comment.
 	 *
 	 * @param int $comment_id Comment ID.

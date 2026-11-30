@@ -49,7 +49,7 @@ $mvs_totals = $wpdb->get_row(
 			COALESCE(SUM(s.comments), 0) AS total_comments
 		FROM {$stats_table} s
 		INNER JOIN {$index_table} idx ON idx.media_id = s.media_id
-		WHERE idx.post_author = %d AND idx.status = 'publish' AND {$mvs_stats_priv_sql}",
+		WHERE idx.post_author = %d AND idx.status = 'publish' AND idx.moderation_status = 'approved' AND {$mvs_stats_priv_sql}",
 		...array_merge( array( $user_id ), $mvs_stats_priv_params )
 	),
 	ARRAY_A
@@ -69,7 +69,7 @@ if ( ! $mvs_totals ) {
 // phpcs:disable WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
 $user_count = (int) $wpdb->get_var(
 	$wpdb->prepare(
-		"SELECT COUNT(*) FROM {$index_table} idx WHERE idx.post_author = %d AND idx.status = 'publish' AND {$mvs_stats_priv_sql}",
+		"SELECT COUNT(*) FROM {$index_table} idx WHERE idx.post_author = %d AND idx.status = 'publish' AND idx.moderation_status = 'approved' AND {$mvs_stats_priv_sql}",
 		...array_merge( array( $user_id ), $mvs_stats_priv_params )
 	)
 );

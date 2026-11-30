@@ -121,6 +121,20 @@ class PosterService {
 	 * @return string|null Absolute path of the staged poster, or null on failure.
 	 */
 	public function stage_client_frame( int $media_id, string $tmp_path ): ?string {
+		// A client-supplied cover is still a file from a member: it must be a small image by CONTENT. It used to be
+		// copied into the media tree as random.jpg whatever it held (a PDF, an executable, a huge blob).
+		$mime = \WPMediaVerse\Core\MediaTypes::sniff( $tmp_path );
+		if ( ! in_array( $mime, array( 'image/jpeg', 'image/png', 'image/webp' ), true ) ) {
+			return null;
+		}
+		if ( null !== \WPMediaVerse\Core\Plugin::container()->get( 'upload' )->reject_hostile_image( $tmp_path, $mime ) ) {
+			return null;
+		}
+		$size = filesize( $tmp_path );
+		if ( false === $size || $size > min( 5 * MB_IN_BYTES, \WPMediaVerse\Core\SettingsHelper::get_max_upload_size() ) ) {
+			return null;
+		}
+
 		$dir = $this->dir();
 		if ( null === $dir ) {
 			return null;

@@ -337,6 +337,10 @@ class AIService {
 		}
 
 		if ( $should_flag ) {
+			// Load the moderation service first: it registers the mvs_media_flagged listener that applies the owner's
+			// auto-action (reject or delete). In a plain cron or Action Scheduler run nothing else had created it, so
+			// the setting was ignored.
+			\WPMediaVerse\Core\Plugin::container()->get( 'moderation' );
 			\WPMediaVerse\Core\Plugin::container()->get( 'media_repository' )->set( $media_id, 'moderation_status', 'flagged' );
 
 			/**

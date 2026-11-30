@@ -125,15 +125,26 @@ class MediaRepositoryFoldInTest extends WP_UnitTestCase {
 		$this->assertNotEmpty( $folded );
 	}
 
-	public function test_query_by_author_skips_moderation_when_blank(): void {
+	public function test_query_by_author_skips_moderation_for_the_owner_and_requires_approval_for_others(): void {
 		global $wpdb;
 		$this->seed_mixed();
 		$index = $wpdb->prefix . 'mvs_media_index';
 
+		// The owner (and moderators) see the author's published items whatever their moderation status (a draft has no page, so it
+		// is not listed); since 2.7.1 everyone else sees published AND approved ones only (AuthorListingScopeTest covers the viewers).
 		// phpcs:disable WordPress.DB
-		$legacy = $wpdb->get_results(
+		$legacy_owner = $wpdb->get_results(
 			$wpdb->prepare(
-				"SELECT * FROM {$index} WHERE post_author = %d AND status = %s ORDER BY created_at DESC LIMIT %d OFFSET %d",
+				"SELECT * FROM {$index} WHERE post_author = %d AND status = 'publish' ORDER BY created_at DESC LIMIT %d OFFSET %d",
+				$this->author_a,
+				20,
+				0
+			),
+			ARRAY_A
+		);
+		$legacy_visitor = $wpdb->get_results(
+			$wpdb->prepare(
+				"SELECT * FROM {$index} WHERE post_author = %d AND status = %s AND moderation_status = 'approved' ORDER BY created_at DESC LIMIT %d OFFSET %d",
 				$this->author_a,
 				'publish',
 				20,
@@ -143,9 +154,8 @@ class MediaRepositoryFoldInTest extends WP_UnitTestCase {
 		);
 		// phpcs:enable
 
-		$folded = $this->repo()->query_by_author( $this->author_a );
-
-		$this->assertSame( $this->ids( $legacy ), $this->ids( $folded ) );
+		$this->assertSame( $this->ids( $legacy_owner ), $this->ids( $this->repo()->query_by_author( $this->author_a, array( 'viewer_id' => $this->author_a ) ) ) );
+		$this->assertSame( $this->ids( $legacy_visitor ), $this->ids( $this->repo()->query_by_author( $this->author_a, array( 'viewer_id' => 0 ) ) ) );
 	}
 
 	public function test_count_by_author_matches_legacy_sql(): void {

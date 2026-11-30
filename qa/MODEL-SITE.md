@@ -39,10 +39,10 @@ shared hosting does not have it. It means document previews render fully here an
 
 `wpmediaverse-pro_license` holds a valid lifetime object. This matters more than it used to.
 
-Since 2026-08-19 the Pro licence gates document WRITES (`Documents\DocumentLicense`, Pro
-CLAUDE.md §7). An unlicensed site is read-only for members: no upload, no folder create, no
-rename, no share. **A QA run against an unlicensed site would report a broken drive and be
-right.** A paying customer's site is licensed, so that is what the baseline models.
+Documents are never gated by the licence since 2.7.0 (`Documents\DocumentLicense` is deprecated and
+answers "writes allowed"; removal in 4.0.0). An unlicensed site can still upload, create folders,
+rename and share. The licence still matters for plugin updates and the licence screen, and a paying
+customer's site is licensed, so that is what the baseline models.
 
 Restore it with:
 

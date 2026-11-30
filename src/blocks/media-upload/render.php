@@ -108,6 +108,8 @@ wp_interactivity_state(
 			'networkError'       => __( 'Network error uploading %s.', 'wpmediaverse' ),
 			/* translators: %d: number of files uploaded. */
 			'uploadSuccess'      => __( '%d file(s) uploaded successfully!', 'wpmediaverse' ),
+			/* translators: %d: number of files uploaded and waiting for a moderator */
+			'uploadHeld'         => __( '%d file(s) uploaded. They will appear after a moderator approves them.', 'wpmediaverse' ),
 			/* translators: %1$d: number uploaded, %2$d: total number of files. */
 			'uploadPartial'      => __( '%1$d of %2$d file(s) uploaded.', 'wpmediaverse' ),
 			/* translators: %1$d: number of duplicate files, %2$d: existing media ID. */
@@ -143,7 +145,7 @@ wp_interactivity_state(
 			'files'          => array(),
 			'privacy'        => $show_privacy ? get_option( 'mvs_default_privacy', 'public' ) : '',
 			'isStory'        => $mvs_prefill_story,
-			'allowedTypes'   => array_map( 'trim', explode( ',', $allowed_types ) ),
+			'allowedTypes'   => \WPMediaVerse\Services\UploadService::client_mimes( array_map( 'trim', explode( ',', $allowed_types ) ) ),
 		)
 	);
 	?>
@@ -173,7 +175,7 @@ wp_interactivity_state(
 		<input type="file" class="mvs-upload-input" multiple
 			aria-label="<?php esc_attr_e( 'Choose files to upload', 'wpmediaverse' ); ?>"
 			data-wp-on--change="actions.handleFileSelect"
-			accept="<?php echo esc_attr( $allowed_types ); ?>"
+			accept="<?php echo esc_attr( \WPMediaVerse\Services\UploadService::accept_attribute( array_map( 'trim', explode( ',', $allowed_types ) ) ) ); ?>"
 		/>
 		<?php
 		if ( $show_privacy ) :

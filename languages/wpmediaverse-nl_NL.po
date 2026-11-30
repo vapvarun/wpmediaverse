@@ -510,10 +510,10 @@ msgstr "Naar mijn media"
 
 #: build/blocks/member-photos/render.php:103
 msgid ""
-"This widget shows the displayed member's media — visit a BuddyPress profile, "
+"This widget shows the displayed member's media - visit a BuddyPress profile, "
 "set a User ID in the block sidebar, or log in to see it in action."
 msgstr ""
-"Deze widget toont de media van het weergegeven lid — bezoek een BuddyPress-"
+"Deze widget toont de media van het weergegeven lid - bezoek een BuddyPress-"
 "profiel, stel een gebruikers-ID in via de zijbalk van het blok, of log in om "
 "het in actie te zien."
 
@@ -1317,10 +1317,10 @@ msgstr "Media niet gevonden."
 #. translators: 1: media id, 2: count of regenerated thumbs
 #: includes/Admin/MediaListPage.php:1018
 #, php-format
-msgid "Media #%1$d — regenerated %2$d size variant."
-msgid_plural "Media #%1$d — regenerated %2$d size variants."
-msgstr[0] "Media #%1$d — %2$d formaatvariant opnieuw gegenereerd."
-msgstr[1] "Media #%1$d — %2$d formaatvarianten opnieuw gegenereerd."
+msgid "Media #%1$d - regenerated %2$d size variant."
+msgid_plural "Media #%1$d - regenerated %2$d size variants."
+msgstr[0] "Media #%1$d - %2$d formaatvariant opnieuw gegenereerd."
+msgstr[1] "Media #%1$d - %2$d formaatvarianten opnieuw gegenereerd."
 
 #. translators: %d: media id
 #: includes/Admin/MediaListPage.php:1034
@@ -1681,10 +1681,10 @@ msgstr "Je mag dit lid niet schorsen."
 #: includes/Admin/MemberModeration.php:383
 msgid ""
 "Member suspended. They can still browse, but cannot post, comment, react, or "
-"message — on the website or in the app."
+"message - on the website or in the app."
 msgstr ""
 "Lid geschorst. Het lid kan nog steeds bladeren, maar niet posten, reageren "
-"of berichten sturen — op de website of in de app."
+"of berichten sturen - op de website of in de app."
 
 #: includes/Admin/MemberModeration.php:384
 msgid "Member restored. They can post again."
@@ -3169,10 +3169,10 @@ msgstr "Spam"
 
 #: includes/Admin/Settings/SettingsRegistrar.php:382
 msgid ""
-"Which content categories the AI flags. At least one stays enabled — "
+"Which content categories the AI flags. At least one stays enabled - "
 "unchecking all restores every category."
 msgstr ""
-"Welke contentcategorieën de AI markeert. Minstens één blijft ingeschakeld — "
+"Welke contentcategorieën de AI markeert. Minstens één blijft ingeschakeld - "
 "als je alle vinkjes uitzet, worden alle categorieën weer ingeschakeld."
 
 #: includes/Admin/Settings/SettingsRegistrar.php:401
@@ -3182,7 +3182,7 @@ msgstr "Aangepaste markeringstermen"
 #: includes/Admin/Settings/SettingsRegistrar.php:408
 msgid ""
 "Optional. Comma-separated terms the AI should also flag, in addition to the "
-"categories above — e.g. weapons, gambling, political content, competitor "
+"categories above - e.g. weapons, gambling, political content, competitor "
 "logos. Leave blank to use only the built-in categories."
 msgstr ""
 "Optioneel. Door komma's gescheiden termen die de AI ook moet markeren, naast "
@@ -7117,10 +7117,10 @@ msgstr ""
 
 #: templates/404.php:45
 msgid ""
-"This album doesn't exist or has been removed. Keep exploring — there's "
+"This album doesn't exist or has been removed. Keep exploring - there's "
 "plenty more to see."
 msgstr ""
-"Dit album bestaat niet of is verwijderd. Blijf ontdekken — er is nog genoeg "
+"Dit album bestaat niet of is verwijderd. Blijf ontdekken - er is nog genoeg "
 "te zien."
 
 #: templates/404.php:48
@@ -7129,10 +7129,10 @@ msgstr "Collectie niet gevonden"
 
 #: templates/404.php:49
 msgid ""
-"This collection doesn't exist or has been removed. Keep exploring — there's "
+"This collection doesn't exist or has been removed. Keep exploring - there's "
 "plenty more to see."
 msgstr ""
-"Deze collectie bestaat niet of is verwijderd. Blijf ontdekken — er is nog "
+"Deze collectie bestaat niet of is verwijderd. Blijf ontdekken - er is nog "
 "genoeg te zien."
 
 #: templates/404.php:53
@@ -7157,8 +7157,8 @@ msgstr "Of spring naar een populaire tag"
 #. translators: %d: media id
 #: templates/admin/ai-review.php:42
 #, php-format
-msgid "AI Review — Media #%d"
-msgstr "AI-beoordeling — Media #%d"
+msgid "AI Review - Media #%d"
+msgstr "AI-beoordeling - Media #%d"
 
 #: templates/admin/ai-review.php:78
 msgid "AI status"
@@ -7977,8 +7977,8 @@ msgid "Sending…"
 msgstr "Verzenden…"
 
 #: templates/partials/chat-message.php:195
-msgid "Not sent — Retry"
-msgstr "Niet verzonden — Opnieuw proberen"
+msgid "Not sent - Retry"
+msgstr "Niet verzonden - Opnieuw proberen"
 
 #: templates/partials/chat-new.php:59
 msgid "Add at least 2 people to create a group."
@@ -8740,23 +8740,23 @@ msgstr "%1$s van %2$s weergegeven"
 msgid ""
 "MediaVerse needs PHP %1$s or later, and this site is running PHP %2$s. The "
 "plugin has stopped itself rather than take the site down. Ask your host to "
-"update PHP — your media and settings are untouched."
+"update PHP - your media and settings are untouched."
 msgstr ""
 "MediaVerse heeft PHP %1$s of hoger nodig, en deze site draait PHP %2$s. De "
 "plugin heeft zichzelf uitgeschakeld om de site niet plat te leggen. Vraag je "
-"hostingprovider om PHP bij te werken — je media en instellingen zijn "
+"hostingprovider om PHP bij te werken - je media en instellingen zijn "
 "ongewijzigd."
 
 #: wpmediaverse.php:71
 msgid ""
 "MediaVerse could not load: part of the plugin is missing, which usually "
 "means an upload or update did not finish. Re-install the plugin from a "
-"complete copy. Nothing has been deleted — your media, settings and members "
+"complete copy. Nothing has been deleted - your media, settings and members "
 "are untouched."
 msgstr ""
 "MediaVerse kon niet worden geladen: een deel van de plugin ontbreekt, "
 "meestal omdat een upload of update niet is voltooid. Installeer de plugin "
-"opnieuw vanuit een volledige kopie. Er is niets verwijderd — je media, "
+"opnieuw vanuit een volledige kopie. Er is niets verwijderd - je media, "
 "instellingen en leden zijn ongewijzigd."
 
 #: wpmediaverse.php:172
@@ -9428,7 +9428,7 @@ msgstr ""
 #: build/blocks/pdf-viewer/index.js:1
 msgid ""
 "Toggle the native PDF toolbar (page navigation, zoom, download). Browser "
-"support varies — Chrome and Firefox honor it, Safari ignores."
+"support varies - Chrome and Firefox honor it, Safari ignores."
 msgstr ""
 
 #: build/blocks/pdf-viewer/index.js:1
@@ -9440,7 +9440,7 @@ msgid "PDF will render inline on the frontend."
 msgstr ""
 
 #: build/blocks/pdf-viewer/index.js:1
-msgid "Set a Media ID in the sidebar — the file must be a PDF."
+msgid "Set a Media ID in the sidebar - the file must be a PDF."
 msgstr ""
 
 #: build/blocks/album-viewer/block.json
@@ -9638,7 +9638,7 @@ msgstr ""
 msgctxt "block description"
 msgid ""
 "Display a member's photos. Auto-detects the displayed BuddyPress member, the "
-"post author, or the current user — or pick a specific user. Drop into any "
+"post author, or the current user - or pick a specific user. Drop into any "
 "sidebar, FSE template part, or BuddyPress profile area."
 msgstr ""
 

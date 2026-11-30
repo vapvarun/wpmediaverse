@@ -546,6 +546,9 @@ const { state } = store( 'mvs/media-social', {
 					method: 'PUT',
 					body: payload,
 				} );
+				if ( ! res || ! res.ok ) {
+					throw new Error( res?.data?.message || 'Save failed' );
+				}
 				const updated = res.data;
 				ctx.saving = false;
 				ctx.editVisible = false;
@@ -556,9 +559,9 @@ const { state } = store( 'mvs/media-social', {
 				if ( descEl ) descEl.textContent = updated.description || '';
 
 				sharedUI.actions.showToast( ( state.i18n?.albumSaved || 'Album saved!' ), 'success' );
-			} catch {
+			} catch ( e ) {
 				ctx.saving = false;
-				sharedUI.actions.showToast( ( state.i18n?.saveFailed || 'Save failed.' ), 'error' );
+				sharedUI.actions.showToast( e?.message || ( state.i18n?.saveFailed || 'Save failed.' ), 'error' );
 			}
 		},
 

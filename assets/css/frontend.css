@@ -1568,7 +1568,11 @@ body.dark-mode .mvs-skeleton::after {
 .mvs-single-album {
     max-width: var(--mvs-content-width, 1200px);
     margin: 0 auto;
-    padding: 20px;
+    /* No inline padding under a classic theme: get_header() opens the theme's content container, which
+       already sets the page gutter, so 20px more put the album 20px inside the theme header at every
+       width (35 vs 15 on an iPad under Reign). The block shell has no such container, so it keeps 20px
+       (--mvs-shell-gutter, set on .wp-site-blocks in the Explore section). Same reasoning as .mvs-dashboard. */
+    padding: 20px var(--mvs-shell-gutter, 0px);
 }
 
 .mvs-album-article {
@@ -1611,9 +1615,17 @@ body.dark-mode .mvs-skeleton::after {
     max-width: var(--mvs-content-width, 1200px);
     margin: 0 auto;
     padding-block-start: 20px; /* Not the bottom: §7 owns it (FAB safe area). */
-    padding-inline: 20px;
+    /* The theme's container sets the gutter (see .mvs-single-album); the block shell sets 20px below. */
+    padding-inline: var(--mvs-shell-gutter, 0px);
     box-sizing: border-box;
     width: 100%;
+}
+
+/* Block-theme shell (TemplateHelpers::site_header): no theme content container around the template,
+   so the full-page wrappers (Explore, album, collection) and the visitor banner supply their own gutter.
+   Under a classic theme it stays 0 and the theme's container is the gutter. */
+.wp-site-blocks {
+    --mvs-shell-gutter: 20px;
 }
 
 .mvs-explore-header {
@@ -2645,9 +2657,10 @@ body.dark-mode .mvs-skeleton::after {
     container: mvs-dash / inline-size;
     max-width: var(--mvs-content-width, 1200px);
     margin: 0 auto;
-    /* Not the bottom: §7 owns it (FAB safe area). */
+    /* Not the bottom: §7 owns it (FAB safe area). No inline padding: the dashboard is a shortcode inside
+       the theme's page content, under the theme's own page title, and the theme already sets that gutter.
+       20px more put every panel 20px inside the title at every width. */
     padding-block-start: 20px;
-    padding-inline: 20px;
 }
 
 .mvs-dashboard-header h1 {
@@ -2790,15 +2803,8 @@ body.dark-mode .mvs-skeleton::after {
         background: var(--mvs-bg);
         padding: 8px 0;
         border-bottom: 1px solid var(--mvs-border-light);
-        /* Inline axis ONLY. `margin: 0 -20px` bled the sticky bar edge-to-edge
-           and, being a shorthand, silently reset the base rule's
-           `margin-bottom: 24px` — so the toolbar underneath sat flush against
-           the tab bar and its focus ring overlapped the border (Basecamp
-           10248974871). margin-inline also survives RTL, which the shorthand
-           did not. */
-        margin-inline: -20px;
-        padding-inline-start: 20px;
-        padding-inline-end: 20px;
+        /* No inline bleed: it bled into the dashboard's own 20px padding, which is gone (the theme's
+           gutter is the page gutter), so a -20px margin would now push past the content edge. */
         overflow-x: auto;
         white-space: nowrap;
         -webkit-overflow-scrolling: touch;
@@ -4017,6 +4023,8 @@ a.mvs-dashboard-card-title:hover {
 
 .mvs-tag-cloud-item {
     display: inline-block;
+    min-width: 44px;
+    text-align: center;
     padding: 4px 14px;
     background: var(--mvs-surface-2);
     border-radius: 16px;
@@ -4988,7 +4996,8 @@ a.mvs-dashboard-card-title:hover {
 .mvs-single-collection {
     max-width: var(--mvs-content-width, 1200px);
     margin: 0 auto;
-    padding: 24px 16px 0;
+    /* Inline gutter from the theme container, or --mvs-shell-gutter under the block shell. */
+    padding: 24px var(--mvs-shell-gutter, 0px) 0;
 }
 
 /* Info Card */
@@ -5253,14 +5262,16 @@ a.mvs-dashboard-card-title:hover {
     font-size: 0.9em;
 }
 
+/* Both fields share the row from a zero basis. With `flex: 0 0 auto` the key took the theme's
+   select { width: 100% }, so it filled the row and pushed the value and remove button out of the modal. */
 .mvs-rule-key {
     min-width: 140px;
-    flex: 0 0 auto;
+    flex: 1 1 0;
 }
 
 .mvs-rule-value,
 .mvs-rule-value-text {
-    flex: 1;
+    flex: 1 1 0;
     min-width: 120px;
 }
 
@@ -6544,15 +6555,22 @@ a.mvs-dashboard-card-title:hover {
     /* Fixed purple gradient in both modes — was var(--mvs-bg), which flips to
        near-black in dark mode (dark text on purple). Keep it white. */
     color: #fff;
+    /* The end side clears the absolutely placed close button (4px inset + 44px), which the Log In
+       button ran under by 9px at 1280. */
     padding: 14px 24px;
+    padding-inline-end: 56px;
     border-radius: var(--mvs-radius-md);
     margin: 0 auto 20px;
-    max-width: var(--mvs-content-width, 1200px);
+    /* Same edges as the Explore content under it: .mvs-explore-page pads --mvs-shell-gutter a side (0 under
+       a classic theme, 20px in the block shell) inside the same width cap. */
+    box-sizing: border-box;
+    width: calc(100% - 2 * var(--mvs-shell-gutter, 0px));
+    max-width: calc(var(--mvs-content-width, 1200px) - 2 * var(--mvs-shell-gutter, 0px));
     position: relative;
 }
 
 .wb-grid>.mvs-logged-out-banner {
-    flex: 0 0 100%;
+    flex: 0 0 calc(100% - 2 * var(--mvs-shell-gutter, 0px));
 }
 
 .mvs-logged-out-banner__content {
@@ -6561,13 +6579,15 @@ a.mvs-dashboard-card-title:hover {
 
 .mvs-logged-out-banner__content strong {
     font-weight: 700;
+    /* Heading over its line, not run into it: inline, the two sentences read as one
+       ("Join the community Upload, share, ...") with nothing between them. */
+    display: block;
 }
 
 .mvs-logged-out-banner__actions {
     display: flex;
     gap: 8px;
     flex-shrink: 0;
-    margin-inline-end: 15px;
 }
 
 .mvs-logged-out-banner__actions .mvs-btn--primary {
@@ -6641,7 +6661,8 @@ a.mvs-dashboard-card-title:hover {
     .mvs-logged-out-banner {
         flex-direction: column;
         text-align: center;
-        padding: 16px 20px 20px;
+        /* Centred text, so both sides clear the close button; at 20px the line ran 18px under it. */
+        padding: 16px 48px 20px;
     }
 }
 
@@ -7004,6 +7025,18 @@ a.mvs-dashboard-card-title:hover {
     outline-offset: -3px;
 }
 
+/* The thumb is itself the link and clips its overflow, so an outside ring would be cut off: draw it inside. */
+a.mvs-dashboard-card-thumb:focus-visible {
+    outline: 2px solid var(--mvs-focus-ring, var(--mvs-primary));
+    outline-offset: -3px;
+}
+
+/* Checkboxes in the edit dialog (Update URL slug, Allow viewers to download) had no ring of their own. */
+.mvs-modal-field--checkbox input[type="checkbox"]:focus-visible {
+    outline: 2px solid var(--mvs-focus-ring, var(--mvs-primary));
+    outline-offset: 2px;
+}
+
 /* Focus trap visual — modals */
 .mvs-modal:focus-within {
     box-shadow: 0 0 0 4px rgba(0, 115, 170, 0.15);
@@ -7199,11 +7232,6 @@ a.mvs-dashboard-card-title:hover {
 
 [dir="rtl"] .mvs-logged-out-banner__content {
     text-align: right;
-}
-
-[dir="rtl"] .mvs-logged-out-banner__close {
-    right: auto;
-    left: 16px;
 }
 
 [dir="rtl"] .mvs-chat-trigger {
@@ -7470,7 +7498,8 @@ a.mvs-dashboard-card-title:hover {
 }
 
 .mvs-lightbox-audio {
-    width: min(400px, 80%);
+    /* Clears the 44px prev/next buttons (12px in from each edge) so the player never sits under them. */
+    width: min(400px, calc(100% - 136px));
     display: block;
     border-radius: var(--mvs-radius-lg);
     padding: 8px;
@@ -7796,9 +7825,18 @@ a.mvs-dashboard-card-title:hover {
 /* Focus ring on the lightbox: the stage controls (close, previous, next) sit on the dark stage and take the on-overlay
    ink; the actions in the sidebar take the brand-safe ring token (they were white on a white panel, 1.04:1). */
 .mvs-lightbox-close:focus-visible,
+.mvs-lightbox-fullscreen:focus-visible,
 .mvs-lightbox-nav:focus-visible {
     outline: 2px solid var(--mvs-on-overlay, #fff);
     outline-offset: 2px;
+}
+
+/* Close and Fullscreen sit on the sidebar panel from the tablet width up: panel ring there (see shared-ui-frame.css). */
+@media (min-width: 768px) {
+    .mvs-lightbox-close:focus-visible,
+    .mvs-lightbox-fullscreen:focus-visible {
+        outline-color: var(--mvs-focus-ring, var(--mvs-primary));
+    }
 }
 
 .mvs-lightbox-action:focus-visible {
@@ -8256,9 +8294,14 @@ a.mvs-dashboard-card-title:hover {
     color: var(--mvs-btn-primary-fg, #ffffff);
 }
 
-@media (max-width: 767px) /* below --mvs-bp-tablet */ {
+/* Portrait tablets stack like phones. Beside the 380px panel an 820px iPad gave the photo a 399px
+   column, so a landscape photo showed at 399x224 in a sea of black. Stacked it gets the full width and a
+   portrait photo keeps its height. Landscape tablets keep the panel beside the photo. */
+@media (max-width: 767px), (min-width: 768px) and (max-width: 1024px) and (orientation: portrait) {
     .mvs-lightbox {
         flex-direction: column;
+        max-width: 100vw;
+        max-height: 100vh;
         width: 100vw;
         height: 100vh;
         height: 100dvh;
@@ -8291,6 +8334,18 @@ a.mvs-dashboard-card-title:hover {
         overflow-y: visible;
     }
 }
+
+/* The tablet half of the block above: full bleed, and a shorter panel so a portrait photo is not cut. */
+@media (min-width: 768px) and (max-width: 1024px) and (orientation: portrait) {
+    .mvs-lightbox-overlay {
+        padding: 0;
+    }
+
+    .mvs-lightbox-sidebar {
+        flex-basis: 36%;
+    }
+}
+
 /* Replace-file row inside edit modal */
 .mvs-replace-file-row {
     /* Sits inside the edit form's own padding, in the modal and the inline panel alike. */
@@ -8388,7 +8443,9 @@ a.mvs-dashboard-card-title:hover {
     padding: 6px 10px;
     font-size: 12px;
     font-weight: 500;
-    color: var(--mvs-surface, #fff);
+    /* The pill is a fixed dark scrim over the photo in every colour mode, so its text is fixed light: the theme
+       surface token turns dark in dark mode and left dark text on a dark pill. */
+    color: #fff;
     background: rgba(17, 17, 17, 0.72);
     border: 1px solid rgba(255, 255, 255, 0.18);
     border-radius: 999px;
@@ -9445,9 +9502,26 @@ a.mvs-dashboard-tab:focus-visible {
    The border itself lives with the theme-defense block, which is the only
    place that can outrank its own `border: 0 !important`; spacing is free to
    live here. One border, one implementation. */
-.mvs-dashboard-tabs .mvs-dashboard-tab--group-start {
-    margin-block-start: var(--mvs-space-2);
-    padding-block-start: var(--mvs-space-2);
+@media (min-width: 861px) {
+    .mvs-dashboard-tabs .mvs-dashboard-tab--group-start {
+        margin-block-start: var(--mvs-space-2);
+        padding-block-start: var(--mvs-space-2);
+    }
+}
+
+/* Below that the tabs are one row: the vertical rail break pushed the last tab 9px lower than the others
+   on tablets. The row keeps only a little extra space before the group instead. */
+@media (max-width: 860px) {
+    .mvs-dashboard-tabs .mvs-dashboard-tab--group-start {
+        margin-inline-start: var(--mvs-space-2);
+    }
+
+    /* Tabs size to their label in the row. The rail's width: 100% shrank all five to an equal 148px at
+       820, so short labels sat in empty cells and each count drifted to the far end of its tab. */
+    .mvs-dashboard-tabs a.mvs-dashboard-tab,
+    .mvs-dashboard-tabs button.mvs-dashboard-tab {
+        width: auto;
+    }
 }
 
 
@@ -9764,3 +9838,68 @@ a.mvs-dashboard-tab:focus-visible {
 :where(.widget, .widget_block, aside) .mvs-media-grid-block .mvs-grid-pagination {
     display: none;
 }
+
+/*
+ * Touch floor (2.7.1): one rule for the stand-alone controls that sat under 44px on tablets and phones,
+ * found by measuring the member surfaces at 820px with a coarse pointer. Desktop keeps the compact sizes.
+ * New stand-alone controls go in this list instead of getting a patch of their own.
+ */
+@media (pointer: coarse), (max-width: 640px) {
+    #mvs-search-input,
+    .mvs-chat-search__input,
+    .mvs-comment-form button,
+    .mvs-lightbox-comment-input,
+    .mvs-lightbox-author-link {
+        min-height: var(--mvs-touch-min, 44px);
+    }
+
+    .mvs-lightbox-reaction {
+        min-width: var(--mvs-touch-min, 44px);
+    }
+
+    .mvs-profile-prompt-close {
+        min-width: var(--mvs-touch-min, 44px);
+        min-height: var(--mvs-touch-min, 44px);
+    }
+
+    a.mvs-dashboard-card-title {
+        line-height: var(--mvs-touch-min, 44px);
+    }
+
+    .mvs-back-link,
+    .mvs-collection-author-link,
+    .mvs-lightbox-overlay .mvs-tag-pill,
+    .mvs-lightbox-overlay .mvs-tag,
+    select.mvs-upload-privacy {
+        display: inline-flex;
+        align-items: center;
+        min-height: var(--mvs-touch-min, 44px);
+    }
+
+    select.mvs-upload-privacy {
+        display: block;
+    }
+
+    .mvs-dashboard-rail-head__avatar-link,
+    .mvs-bulk-check,
+    .mvs-rule-remove {
+        min-width: var(--mvs-touch-min, 44px);
+        min-height: var(--mvs-touch-min, 44px);
+    }
+
+    .mvs-toggle-btn,
+    .mvs-rule-row select,
+    .mvs-rule-row input {
+        min-height: var(--mvs-touch-min, 44px);
+    }
+
+    /* A hover reveal has no hover on touch: the album owner's "Set as cover" sat at opacity 0. */
+    .mvs-album-set-cover {
+        opacity: 1;
+        transform: none;
+        min-height: var(--mvs-touch-min, 44px);
+    }
+}
+
+/* The chat panel's controls are in this list's twin at the end of messaging.css: the chat loads on every
+   page, and this file only on MediaVerse pages. */

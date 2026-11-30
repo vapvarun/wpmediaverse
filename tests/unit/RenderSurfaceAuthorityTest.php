@@ -188,6 +188,9 @@ class RenderSurfaceAuthorityTest extends WP_UnitTestCase {
 	// -----------------------------------------------------------------
 
 	public function test_every_registered_shortcode_declares_whether_it_takes_an_id(): void {
+		if ( ! defined( 'MVS_PRO_VERSION' ) ) {
+			$this->markTestSkipped( 'Free alone registers placeholders for the Pro shortcodes; Pro declares them in its own audit/render-authority.json, so this check runs with Pro beside it.' );
+		}
 		$undeclared = array_diff_key( $this->live_shortcodes(), (array) ( $this->manifest['shortcodes'] ?? array() ) );
 
 		$this->assertSame(

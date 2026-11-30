@@ -380,7 +380,7 @@ class MemberModeration {
 		$notice = sanitize_key( wp_unslash( $_GET['mvs_suspended_notice'] ) );
 
 		$messages = array(
-			'suspended'          => __( 'Member suspended. They can still browse, but cannot post, comment, react, or message — on the website or in the app.', 'wpmediaverse' ),
+			'suspended'          => __( 'Member suspended. They can still browse, but cannot post, comment, react, or message - on the website or in the app.', 'wpmediaverse' ),
 			'restored'           => __( 'Member restored. They can post again.', 'wpmediaverse' ),
 			'deletion_cancelled' => __( 'Account deletion cancelled. The member is active again.', 'wpmediaverse' ),
 			'deletion_gone'      => __( 'That account is no longer scheduled for deletion.', 'wpmediaverse' ),

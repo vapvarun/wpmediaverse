@@ -36,7 +36,7 @@ This means:
 
 ### Private media stays local
 
-Only **public** media is eligible for cloud storage. Media with any other privacy setting (members-only, friends-only, private, or group) is always stored on the local server disk. This applies to the original file, all thumbnails, and all generated image variants (WebP, AVIF).
+Only **public, published and approved** media is eligible for cloud storage. Media with any other privacy setting, and anything held for review or rejected, (members-only, friends-only, private, or group) is always stored on the local server disk. This applies to the original file, all thumbnails, and all generated image variants (WebP, AVIF).
 
 There is effectively one storage location per media item at any time: either cloud (for public media) or local (for everything else).
 
@@ -73,15 +73,68 @@ If you had this checkbox enabled before upgrading, no action is needed - behavio
 
 ## Setting Up BunnyCDN
 
-1. Log into your [BunnyCDN dashboard](https://bunny.net/) and create a Storage Zone
-2. Note your storage zone name, the zone's read+write password (from FTP & API Access), its region, and your pull zone hostname
-3. In WordPress, go to **MediaVerse > Settings > Storage**
-4. Set **Where files are stored** to **BunnyCDN**
-5. Enter your **Storage Zone Name**, **Storage Zone Password**, **Storage Region**, and **Pull Zone Hostname**
-6. Click **Save Changes**, then click **Test BunnyCDN Connection** to verify
-7. All new public uploads now go to BunnyCDN
+BunnyCDN needs two things in your Bunny account: a **Storage Zone** (where the files live) and a **Pull Zone** (the public address that serves them). You then copy four values into MediaVerse. The steps below show where each value is in the Bunny dashboard.
 
-![Storage settings tab with the storage location selector, watermarking and storage usage](../images/settings-storage.webp)
+### Step 1. Create the Storage Zone
+
+1. In the [Bunny dashboard](https://dash.bunny.net/storage) open **Storage** and click **Add Storage Zone**
+2. Enter a **Storage zone name** (letters, numbers and dashes). This is value 1, **Storage Zone Name**
+
+![Bunny dashboard: Add storage zone with the name field](../images/bunny-add-storage-zone.webp)
+
+3. Under **Main storage region** pick where your visitors are (for example **Frankfurt (DE)**). This is value 2, **Storage Region**. Remember it: Bunny refuses uploads if the region in MediaVerse differs
+4. Click **Add Storage Zone**. You can leave replication regions off
+
+![Bunny dashboard: Main storage region](../images/bunny-storage-region.webp)
+
+### Step 2. Create the Pull Zone
+
+1. Open **CDN** and click **Add Pull Zone**
+2. Enter a **Pull Zone name** and set **Origin type** to **Storage Zone**
+3. Choose the storage zone you created, then click **Add Pull Zone**
+
+![Bunny dashboard: Add pull zone with Storage Zone as origin](../images/bunny-add-pull-zone.webp)
+
+4. On the pull zone, open **General > Hostnames**. The address ending in `.b-cdn.net` is value 3, **Pull Zone Hostname**. Copy it without `https://`. If you add your own domain here, use that instead
+
+![Bunny dashboard: pull zone Hostnames](../images/bunny-pull-zone-hostname.webp)
+
+### Step 3. Copy the storage password
+
+Open **Storage**, your zone, then **Access**. Copy the **Password** (the read-write one). Do not use **Read-only password**, which cannot upload. This is value 4, **Storage Zone Password**.
+
+![Bunny dashboard: storage zone Access page with the Password](../images/bunny-storage-password.webp)
+
+### Step 4. Optional: the Account API Key
+
+Without it everything works, but a photo you make private or take down can stay reachable at the CDN until Bunny's cache expires. With it, MediaVerse clears that photo from the cache straight away. Open **Account Settings > API** and copy the **API Key**. It is a different key from the storage password.
+
+![Bunny dashboard: Account API key page](../images/bunny-account-api-key.webp)
+
+### Step 5. Enter the values in MediaVerse
+
+1. In WordPress go to **MediaVerse > Settings > Storage**
+2. Set **Where files are stored** to **BunnyCDN**
+3. Fill in **Storage Zone Name**, **Storage Zone Password**, **Storage Region**, **Pull Zone Hostname** and, if you have it, **Account API Key**
+4. Click **Save Changes**
+
+![MediaVerse Storage settings with the BunnyCDN fields](../images/bunny-plugin-settings.webp)
+
+### Step 6. Test the connection
+
+Click **Test BunnyCDN Connection**. It checks three things one by one and tells you what to fix:
+
+- **Storage zone**: uploads and removes a small test file. If this fails, check the zone name, that you used the read-write Password, and the Storage Region.
+- **Pull zone**: fetches that test file through your hostname. If this fails, the hostname is wrong or the pull zone's origin is not this storage zone.
+- **Account API Key**: confirms the key, or tells you cache clearing is off when it is empty.
+
+![Test BunnyCDN Connection showing three green checks](../images/bunny-test-connection.webp)
+
+Once the first two pass, new public uploads go to BunnyCDN. Use **Move media to cloud** (see below) to send the ones you already have.
+
+### What happens when a photo stops being public
+
+If you make a photo private, or it is rejected, flagged or trashed, MediaVerse brings its files back to your server and deletes the CDN copies. With an Account API Key it also clears them from the CDN cache, so the old link returns "not found" at once. If the cloud is briefly unreachable, MediaVerse retries.
 
 ## Choosing a Storage Driver
 
@@ -164,16 +217,17 @@ If you serve your bucket through CloudFront or a custom domain, enter the hostna
 |--------|-----------|-------------|
 | Storage Zone Name | `mvs_pro_bunny_zone` | Your BunnyCDN storage zone name |
 | Storage Zone Password | `mvs_pro_bunny_api_key` | The read+write password from "FTP & API Access" in the storage zone. Not your account login |
+| Account API Key (clear the cache) | `mvs_pro_bunny_account_api_key` | Optional. From your Bunny account settings (API), not the storage zone password. With it, taking a photo down or making it private also clears it from the CDN cache straight away; without it the old link keeps working until the cache expires |
 | Storage Region | `mvs_pro_bunny_region` | Where the storage zone lives. Must match the zone, or BunnyCDN refuses the upload |
 | Pull Zone Hostname | `mvs_pro_bunny_cdn_hostname` | Your pull zone hostname, e.g. `media.yoursite.b-cdn.net`. Not the storage endpoint URL |
 
-Both a Storage Zone and a Pull Zone (with the storage zone as its origin) must exist before the form will work.
+Both a Storage Zone and a Pull Zone (with the storage zone as its origin) must exist before the form will work. The step-by-step guide with screenshots is under Setting Up BunnyCDN above.
 
 ### Regions
 
 | Value | Location |
 |-------|----------|
-| `de` | Falkenstein, Germany (default) |
+| `de` | Frankfurt, Germany (default) |
 | `uk` | London, UK |
 | `se` | Stockholm, Sweden |
 | `ny` | New York, USA |

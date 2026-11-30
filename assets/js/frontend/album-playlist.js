@@ -2,8 +2,8 @@
  * Album audio playlist — sequential track playback for audio-album pages.
  * Extracted from the inline <script> in templates/album.php.
  *
- * Track data is read from the <script type="application/json"
- * class="mvs-playlist-data"> emitted INSIDE the .mvs-playlist container, which
+ * Track data is read from the data-tracks attribute (JSON) of the hidden
+ * .mvs-playlist-data element emitted INSIDE the .mvs-playlist container, which
  * lives inside the router region. It is not passed on a localized
  * window.mvsAlbumPlaylist global: a template-body wp_localize_script()
  * prints its tag in wp_footer, outside [data-wp-router-region="mvs/main"], so
@@ -38,7 +38,7 @@
 			return [];
 		}
 		try {
-			var parsed = JSON.parse( node.textContent );
+			var parsed = JSON.parse( node.getAttribute( 'data-tracks' ) || '[]' );
 			return Array.isArray( parsed ) ? parsed : [];
 		} catch ( e ) {
 			return [];

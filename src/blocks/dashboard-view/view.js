@@ -104,6 +104,21 @@ function apiFetch( ctx, path, opts = {} ) {
 	return window.mvsRest.restFetch( ctx.restUrl + path, opts );
 }
 
+/**
+ * A write that fails must reach the caller's error path. The shared REST client never throws on an HTTP
+ * error (it resolves { ok, status, data }), so a bare `await apiFetch()` inside try/catch reported success
+ * for a refused request: "Collection created!" after a 400. The thrown error carries the server's message.
+ */
+async function apiWrite( ctx, path, opts = {} ) {
+	const res = await apiFetch( ctx, path, opts );
+	if ( ! res || ! res.ok ) {
+		const err = new Error( res?.data?.message || 'Request failed' );
+		err.serverMessage = res?.data?.message || '';
+		throw err;
+	}
+	return res;
+}
+
 function proApiFetch( ctx, path, opts = {} ) {
 	// Pro REST endpoints live at /wp-json/mvs-pro/v1/ — derive from ctx.restUrl
 	// which is /wp-json/mvs/v1/ by replacing the namespace.
@@ -270,6 +285,13 @@ const { state, actions } = store( 'mvs/dashboard', {
 		// How many rows the panel holds, in the same words the album and
 		// collection cards already use ("%d items"), so the toolbar and the
 		// cards below it cannot describe the same library differently.
+		// Rail badges are server-rendered once; a delete changes the Media one at once through this delta.
+		railDelta: {},
+		get railCount() {
+			const c = getContext();
+			const n = Math.max( 0, ( Number( c.railCount ) || 0 ) + ( state.railDelta[ c.railSlug ] || 0 ) );
+			return new Intl.NumberFormat( document.documentElement.lang || undefined ).format( n );
+		},
 		get mediaCountLabel() { return countLabel( state.media.total, state.i18n?.itemsCount, state.i18n?.itemCount ); },
 		get albumsCountLabel() { return countLabel( state.albums.total, state.i18n?.itemsCount, state.i18n?.itemCount ); },
 		get favoritesCountLabel() { return countLabel( state.favorites.total, state.i18n?.itemsCount, state.i18n?.itemCount ); },
@@ -958,6 +980,8 @@ const { state, actions } = store( 'mvs/dashboard', {
 				);
 			}
 			if ( uploaded > 0 ) {
+				// The rail's Media badge is server-rendered once: raise it by what was just added, as a delete lowers it.
+				state.railDelta = { ...state.railDelta, media: ( state.railDelta.media || 0 ) + uploaded };
 				// Reset upload form so old data doesn't carry forward.
 				state.upload.title = '';
 				state.upload.description = '';
@@ -1105,6 +1129,19 @@ const { state, actions } = store( 'mvs/dashboard', {
 		/* =====================================================================
 		   Delete Media
 		   ===================================================================== */
+		/**
+		 * Take deleted items off the grid AND off the totals the toolbar count and the tab badge read,
+		 * so they drop at once instead of showing the old number until a reload.
+		 *
+		 * @param {number[]} ids Deleted media ids.
+		 */
+		dropMedia( ids ) {
+			const before = state.media.items.length;
+			state.media.items = state.media.items.filter( ( m ) => ! ids.includes( m.id ) );
+			const removed = before - state.media.items.length;
+			state.media.total = Math.max( 0, state.media.total - removed );
+			state.railDelta = { ...state.railDelta, media: ( state.railDelta.media || 0 ) - removed };
+		},
 		confirmDeleteMedia() {
 			const ctx = getContext();
 			const id = ctx.item?.id;
@@ -1115,7 +1152,7 @@ const { state, actions } = store( 'mvs/dashboard', {
 						method: 'DELETE',
 					} );
 					if ( res.ok ) {
-						state.media.items = state.media.items.filter( ( m ) => m.id !== id );
+						actions.dropMedia( [ id ] );
 						sharedUI.actions.showToast( ( state.i18n?.mediaDeleted || 'Media deleted.' ), 'success' );
 					} else {
 						sharedUI.actions.showToast( ( state.i18n?.deleteFailed || 'Delete failed.' ), 'error' );
@@ -1142,9 +1179,13 @@ const { state, actions } = store( 'mvs/dashboard', {
 			} else {
 				state.bulkSelectedIds = [ ...state.bulkSelectedIds, id ];
 			}
+			// Have the Add-to-album list ready before the member opens the picker: a native select that opens
+			// while its options are still loading keeps showing only the placeholder.
+			actions.ensureBulkAlbums();
 		},
 		selectAllBulk() {
 			state.bulkSelectedIds = state.media.items.map( ( m ) => m.id );
+			actions.ensureBulkAlbums();
 		},
 		clearBulk() {
 			state.bulkSelectedIds = [];
@@ -1246,7 +1287,7 @@ const { state, actions } = store( 'mvs/dashboard', {
 					try {
 						const res = await apiFetch( ctx, 'media/bulk', { method: 'POST', body: { action: 'delete', media_ids: ids } } );
 						if ( res.ok ) {
-							state.media.items = state.media.items.filter( ( m ) => ! ids.includes( m.id ) );
+							actions.dropMedia( ids );
 							state.bulkSelectedIds = [];
 							const msg = actions.bulkResultMessage( res.data, ( state.i18n?.bulkDeleted || 'Selected items deleted.' ) );
 							sharedUI.actions.showToast( msg.text, msg.type );
@@ -1629,6 +1670,12 @@ const { state, actions } = store( 'mvs/dashboard', {
 			event.stopPropagation();
 			const id = parseInt( event.target.closest( '[data-picker-id]' )?.dataset.pickerId, 10 );
 			if ( ! id ) return;
+			// A cover must be an image: say so now, instead of adding the item to the album and being refused at Save.
+			const picked = state.albumModal.pickerItems.find( ( m ) => m.id === id );
+			if ( state.albumModal.coverId !== id && picked?.media_type && 'image' !== picked.media_type ) {
+				sharedUI.actions.showToast( ( state.i18n?.coverMustBeImage || 'Cover image must be an image (not video or audio).' ), 'error' );
+				return;
+			}
 			state.albumModal.coverId = state.albumModal.coverId === id ? 0 : id;
 			// The cover must be one of the album's items — auto-select it so the
 			// save pipeline adds it before the /cover PUT (which would otherwise 400).
@@ -1721,7 +1768,7 @@ const { state, actions } = store( 'mvs/dashboard', {
 			try {
 				let albumId = state.albumModal.albumId;
 				if ( state.albumModal.isEdit ) {
-					await apiFetch( ctx, 'albums/' + albumId, {
+					await apiWrite( ctx, 'albums/' + albumId, {
 						method: 'PUT',
 						body: payload,
 					} );
@@ -1731,13 +1778,13 @@ const { state, actions } = store( 'mvs/dashboard', {
 					const toAdd = selected.filter( ( id ) => ! currentItems.includes( id ) );
 					const toRemove = currentItems.filter( ( id ) => ! selected.includes( id ) );
 					if ( toAdd.length ) {
-						await apiFetch( ctx, 'albums/' + albumId + '/items', {
+						await apiWrite( ctx, 'albums/' + albumId + '/items', {
 							method: 'POST',
 							body: { media_ids: toAdd },
 						} );
 					}
 					for ( const removeId of toRemove ) {
-						await apiFetch( ctx, 'albums/' + albumId + '/items/' + removeId, {
+						await apiWrite( ctx, 'albums/' + albumId + '/items/' + removeId, {
 							method: 'DELETE',
 						} );
 					}
@@ -1762,7 +1809,7 @@ const { state, actions } = store( 'mvs/dashboard', {
 					}
 					albumId = albumResult.data.id;
 					if ( state.albumModal.selectedIds.length && albumId ) {
-						await apiFetch( ctx, 'albums/' + albumId + '/items', {
+						await apiWrite( ctx, 'albums/' + albumId + '/items', {
 							method: 'POST',
 							body: { media_ids: state.albumModal.selectedIds },
 						} );
@@ -1770,7 +1817,7 @@ const { state, actions } = store( 'mvs/dashboard', {
 				}
 				// Set cover if selected.
 				if ( state.albumModal.coverId && albumId ) {
-					await apiFetch( ctx, 'albums/' + albumId + '/cover', {
+					await apiWrite( ctx, 'albums/' + albumId + '/cover', {
 						method: 'PUT',
 						body: { media_id: state.albumModal.coverId },
 					} );
@@ -1789,9 +1836,11 @@ const { state, actions } = store( 'mvs/dashboard', {
 				}
 				sharedUI.actions.showToast( notes.join( ' ' ), 'success' );
 				await actions.loadAlbums( ctx );
-			} catch {
+			} catch ( e ) {
 				state.albumModal.saving = false;
-				sharedUI.actions.showToast( ( state.i18n?.saveFailed || 'Save failed.' ), 'error' );
+				sharedUI.actions.showToast( e?.serverMessage || ( state.i18n?.saveFailed || 'Save failed.' ), 'error' );
+				// Earlier writes of this save (the title, photos) may have gone through: show what is stored.
+				await actions.loadAlbums( ctx );
 			}
 		},
 
@@ -2082,7 +2131,7 @@ const { state, actions } = store( 'mvs/dashboard', {
 			}
 			state.collectionModal.previewTimer = setTimeout( async () => {
 				try {
-					await apiFetch( ctx, 'collections/' + state.collectionModal.collectionId + '/rules', {
+					await apiWrite( ctx, 'collections/' + state.collectionModal.collectionId + '/rules', {
 						method: 'PUT',
 						body: { rules: validRules.map( ( { key, value } ) => ( { key, value } ) ) },
 					} );
@@ -2115,20 +2164,20 @@ const { state, actions } = store( 'mvs/dashboard', {
 
 			try {
 				if ( state.collectionModal.isEdit ) {
-					await apiFetch( ctx, 'collections/' + state.collectionModal.collectionId, {
+					await apiWrite( ctx, 'collections/' + state.collectionModal.collectionId, {
 						method: 'PUT',
 						body: payload,
 					} );
 					// Update rules separately if smart.
 					if ( state.collectionModal.collectionType === 'smart' && validRules.length ) {
-						await apiFetch( ctx, 'collections/' + state.collectionModal.collectionId + '/rules', {
+						await apiWrite( ctx, 'collections/' + state.collectionModal.collectionId + '/rules', {
 							method: 'PUT',
 							body: { rules: validRules },
 						} );
 					}
 					sharedUI.actions.showToast( ( state.i18n?.collectionUpdated || 'Collection updated!' ), 'success' );
 				} else {
-					await apiFetch( ctx, 'collections', {
+					await apiWrite( ctx, 'collections', {
 						method: 'POST',
 						body: payload,
 					} );
@@ -2137,9 +2186,9 @@ const { state, actions } = store( 'mvs/dashboard', {
 				state.collectionModal.visible = false;
 				state.collectionModal.saving = false;
 				await actions.loadCollections( ctx );
-			} catch {
+			} catch ( e ) {
 				state.collectionModal.saving = false;
-				sharedUI.actions.showToast( ( state.i18n?.saveFailed || 'Save failed.' ), 'error' );
+				sharedUI.actions.showToast( e?.serverMessage || ( state.i18n?.saveFailed || 'Save failed.' ), 'error' );
 			}
 		},
 
@@ -2205,7 +2254,7 @@ const { state, actions } = store( 'mvs/dashboard', {
 			event.stopPropagation();
 			const ctx = getContext();
 			try {
-				await apiFetch( ctx, 'me/notifications/read', {
+				await apiWrite( ctx, 'me/notifications/read', {
 					method: 'POST',
 				} );
 				state.notifications.count = 0;
@@ -2233,7 +2282,7 @@ const { state, actions } = store( 'mvs/dashboard', {
 			}
 			const ctx = getContext();
 			try {
-				await apiFetch( ctx, 'me/notifications/read', {
+				await apiWrite( ctx, 'me/notifications/read', {
 					method: 'POST',
 					body: { ids: [ clicked.id ] },
 				} );

@@ -44,7 +44,7 @@ class ControlStylesheetLoadTest extends WP_UnitTestCase {
 		$this->assertStringContainsString( '--mvs-chat-bubble-sent: var(--mvs-chat-fill);', $css );
 		$this->assertStringContainsString( '--mvs-chat-fill: var(--mvs-btn-primary-bg, #0b6fd0);', $css );
 		$this->assertStringNotContainsString( '--mvs-chat-bubble-sent: #0095f6', $css, 'white on #0095f6 is 3.2:1' );
-		$this->assertMatchesRegularExpression( '/\.mvs-chat-msg--sent \.mvs-chat-msg__reply \{[^}]*rgba\(0, 0, 0, 0\.18\)/', $css );
+		$this->assertMatchesRegularExpression( '/\.mvs-chat-msg--sent \.mvs-chat-msg__reply \{[^}]*rgba\(0, 0, 0, 0\.26\)/', $css );
 		$this->assertDoesNotMatchRegularExpression( '/background: var\(--mvs-chat-primary\);\s*(border-color: [^;]+;\s*)?color: #fff;/', $css, 'white text on the raw theme primary' );
 	}
 }

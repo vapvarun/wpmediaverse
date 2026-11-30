@@ -143,16 +143,24 @@ class FavoriteService {
 			);
 		}
 
-		$wpdb->insert( // phpcs:ignore WordPress.DB.DirectDatabaseQuery
-			$table,
-			array(
-				'media_id'      => $media_id,
-				'user_id'       => $user_id,
-				'collection_id' => $collection_id,
-				'created_at'    => current_time( 'mysql', true ),
-			),
-			array( '%d', '%d', '%d', '%s' )
+		// INSERT IGNORE: a double tap races past the check above and the unique key (media_id, user_id) refuses
+		// the second write. That is a no-op, not a database error; the first request already announced it.
+		$inserted = $wpdb->query( // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+			$wpdb->prepare(
+				"INSERT IGNORE INTO {$table} (media_id, user_id, collection_id, created_at) VALUES (%d, %d, %d, %s)", // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+				$media_id,
+				$user_id,
+				$collection_id,
+				current_time( 'mysql', true )
+			)
 		);
+
+		if ( ! $inserted ) {
+			return array(
+				'action'    => 'added',
+				'favorited' => true,
+			);
+		}
 
 		/**
 		 * Fires after a media item is favorited.

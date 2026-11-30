@@ -277,6 +277,54 @@ class CloudOpsLocalOnlyTest extends WP_UnitTestCase {
 	}
 
 	/**
+	 * A delete that fails on the old storage is tried again and then reported, never counted as done.
+	 */
+	public function test_a_failed_delete_on_the_old_storage_is_retried_and_reported(): void {
+		$source = new class() extends LocalDriver {
+			/**
+			 * Delete attempts.
+			 *
+			 * @var int
+			 */
+			public $attempts = 0;
+
+			/**
+			 * A storage that refuses every delete.
+			 *
+			 * @param string $path Path.
+			 * @return bool
+			 */
+			public function delete( string $path ): bool {
+				++$this->attempts;
+				return false;
+			}
+		};
+		add_filter(
+			'mvs_storage_driver',
+			static function ( $driver, $slug ) use ( $source ) {
+				return 'local' === $slug ? $source : $driver;
+			},
+			10,
+			2
+		);
+
+		$rel = 'mvstest-' . wp_rand( 1000, 9999 ) . '/stuck.jpg';
+		$this->put( 'wpmediaverse/' . $rel );
+		$id = $this->insert(
+			array(
+				'file_path' => $rel,
+				'file_url'  => content_url( '/uploads/wpmediaverse/' . $rel ),
+			)
+		);
+
+		$result = CloudOps::migrate_one( $id, 'local', 'fakecloud', false );
+
+		$this->assertTrue( $result['ok'] );
+		$this->assertSame( array( $rel ), $result['leftover'], 'The file the old storage would not delete is reported.' );
+		$this->assertSame( 3, $source->attempts, 'A failed delete is tried three times, then recorded.' );
+	}
+
+	/**
 	 * Control: an ordinary media still migrates, flips and cleans its source.
 	 */
 	public function test_media_still_migrates(): void {
@@ -393,6 +441,141 @@ class CloudOpsLocalOnlyTest extends WP_UnitTestCase {
 		$after = CloudOps::count_candidates();
 		$this->assertSame( $before['total'] + 1, $after['total'] );
 		$this->assertSame( $before['needs_migration'] + 1, $after['needs_migration'] );
+	}
+
+	/**
+	 * A trashed public photo can be brought home from the cloud, and is never pushed up to it.
+	 *
+	 * Trash is a status, not a delete: before 2.7.1 the per-media cloud operations only saw
+	 * published and draft rows, so trashing a photo left every file on the CDN at the same URL.
+	 */
+	public function test_a_trashed_photo_is_brought_home_but_never_sent_to_the_cloud(): void {
+		$id = $this->insert(
+			array(
+				'status'    => 'trash',
+				'file_path' => '2026/09/trashed-' . wp_rand() . '.jpg',
+			)
+		);
+
+		$home = CloudOps::migrate_one( $id, 'fakecloud', 'local', false );
+		$this->assertNotSame( 'media row not found', $home['error'] ?? '', 'The trashed row must be visible to a cloud to local move.' );
+
+		$up = CloudOps::migrate_one( $id, 'local', 'fakecloud', true );
+		$this->assertSame( 'media row not found', $up['error'] ?? '', 'A trashed row must never be uploaded.' );
+		$this->assertSame( array(), $this->cloud->files, 'Nothing reached the cloud.' );
+	}
+
+	/**
+	 * The CDN objects that were really handed out are deleted, even though local rotation renamed the local files first.
+	 *
+	 * On a privacy change the local files are renamed at the end of the request, before the queued job runs, and the job
+	 * used to delete by the NEW names: the original CDN objects stayed public.
+	 */
+	public function test_original_cloud_objects_are_deleted_after_the_local_files_were_rotated(): void {
+		$rel = '2026/09/' . bin2hex( random_bytes( 8 ) ) . '.jpg';
+		$this->put( 'wpmediaverse/' . $rel );
+		update_option( 'mvs_storage_driver', 'fakecloud' );
+
+		$id                         = $this->insert(
+			array(
+				'privacy'   => 'private',
+				'file_path' => $rel,
+				'file_url'  => ( new LocalDriver() )->url( $rel ), // What the relocalize step leaves behind.
+			)
+		);
+		$this->cloud->files[ $rel ] = true; // The CDN still holds the original object.
+		$original_paths             = $this->repo->get_stored_file_paths( $id );
+		$this->assertContains( $rel, $original_paths );
+
+		\WPMediaVerse\Services\MediaFileRotator::rotate( $id ); // The shutdown rotation: renames the local files.
+		$this->assertNotContains( $rel, $this->repo->get_stored_file_paths( $id ), 'The local file was renamed.' );
+
+		\WPMediaVerse\Services\UploadService::run_cloud_repatriation( $id, $original_paths, false );
+
+		$this->assertContains( $rel, $this->cloud->deleted, 'The original CDN object must be deleted.' );
+		$this->assertArrayNotHasKey( $rel, $this->cloud->files );
+	}
+
+	/**
+	 * New bytes for an item (a replacement, a new size) go where the one eligibility rule says.
+	 *
+	 * A held public item used to be stored straight on the CDN by the replace endpoint.
+	 */
+	public function test_new_bytes_for_a_held_public_item_go_to_this_server(): void {
+		update_option( 'mvs_storage_driver', 'fakecloud' );
+		$storage = Plugin::container()->get( 'storage' );
+		( new \ReflectionProperty( $storage, 'driver' ) )->setValue( $storage, null ); // Drop the cached driver.
+
+		$open = $this->insert( array( 'file_path' => '2026/11/open-' . wp_rand() . '.jpg' ) );
+		$held = $this->insert(
+			array(
+				'file_path'         => '2026/11/held-' . wp_rand() . '.jpg',
+				'moderation_status' => 'pending',
+			)
+		);
+
+		$this->assertSame( $this->cloud, $storage->get_driver_for_media( $open ), 'An open item uses the active cloud driver.' );
+		$this->assertInstanceOf( LocalDriver::class, $storage->get_driver_for_media( $held ), 'A held item stays on this server.' );
+
+		// The service is shared by every test: do not leave the fake cloud as its cached driver.
+		update_option( 'mvs_storage_driver', 'local' );
+		( new \ReflectionProperty( $storage, 'driver' ) )->setValue( $storage, null );
+	}
+
+	/**
+	 * The batch screens walk the library with a cursor instead of re-reading the same first rows.
+	 */
+	public function test_candidate_batches_continue_after_a_cursor(): void {
+		$ids = array();
+		for ( $n = 0; $n < 3; $n++ ) {
+			$ids[] = $this->insert( array( 'file_path' => '2026/11/cursor-' . $n . '-' . wp_rand() . '.jpg' ) );
+		}
+
+		$first = array_map( 'intval', array_column( $this->repo->query_public_cloud_candidates( 100000, false ), 'media_id' ) );
+		$after = array_map( 'intval', array_column( $this->repo->query_public_cloud_candidates( 100000, false, $ids[1] ), 'media_id' ) );
+
+		$this->assertContains( $ids[0], $first );
+		$this->assertNotContains( $ids[0], $after );
+		$this->assertNotContains( $ids[1], $after );
+		$this->assertContains( $ids[2], $after, 'The batch after the cursor still reaches the later rows.' );
+	}
+
+	/**
+	 * A driver that can purge its CDN edge is asked to, for every object removed; one that cannot is left alone.
+	 */
+	public function test_a_driver_that_can_purge_is_asked_to_purge_what_it_deletes(): void {
+		$purging = new class() extends \stdClass {
+			/** @var string[] */
+			public $deleted = array();
+			/** @var string[] */
+			public $purged = array();
+
+			public function delete( string $path ): bool {
+				$this->deleted[] = $path;
+				return true;
+			}
+
+			public function purge( string $path ): bool {
+				$this->purged[] = $path;
+				return true;
+			}
+		};
+		add_filter(
+			'mvs_storage_driver',
+			static function ( $driver, $slug ) use ( $purging ) {
+				return 'purgingcloud' === $slug ? $purging : $driver;
+			},
+			20,
+			2
+		);
+
+		$method = new \ReflectionMethod( CloudOps::class, 'remove_object' );
+		$method->setAccessible( true );
+		$method->invoke( null, $purging, '2026/11/gone.jpg' );
+		$method->invoke( null, $this->cloud, '2026/11/gone2.jpg' ); // No purge method: no error.
+
+		$this->assertSame( array( '2026/11/gone.jpg' ), $purging->deleted );
+		$this->assertSame( array( '2026/11/gone.jpg' ), $purging->purged );
 	}
 
 	/**

@@ -6,7 +6,7 @@
  * Expects $mvs_dash_ctx (array) to be set before inclusion.
  *
  * @package WPMediaVerse
- * @version 2.7.0
+ * @version 2.7.1
  */
 
 defined( 'ABSPATH' ) || exit;
@@ -106,7 +106,7 @@ $mvs_dash_ctx['profileError']    = '';
 $mvs_dash_ctx['defaultPrivacy']  = get_option( 'mvs_default_privacy', 'public' );
 
 // Allowed file extensions for client-side upload validation.
-$mvs_allowed_mimes = array_map( 'trim', explode( ',', get_option( 'mvs_allowed_file_types', 'image/jpeg,image/png,image/gif,image/webp,video/mp4,video/webm,audio/mpeg,audio/ogg' ) ) );
+$mvs_allowed_mimes = \WPMediaVerse\Core\SettingsHelper::get_allowed_file_types();
 
 // NEVER offer what the server refuses outright. This list was echoed verbatim
 // from the stored option, so every install predating 1.2.3 — where the option
@@ -122,8 +122,12 @@ foreach ( $mvs_allowed_mimes as $mvs_mime ) {
 		$mvs_allowed_exts[] = $mvs_mime_to_ext[ $mvs_mime ];
 	}
 }
+// QuickTime (.mov) uploads wherever MP4 does, so the client-side check lets it through too.
+if ( \WPMediaVerse\Services\UploadService::allows_quicktime( $mvs_allowed_mimes ) ) {
+	$mvs_allowed_exts[] = '.mov';
+}
 $mvs_dash_ctx['allowedExtensions'] = implode( ',', $mvs_allowed_exts );
-$mvs_dash_ctx['allowedMimeTypes']  = implode( ',', $mvs_allowed_mimes );
+$mvs_dash_ctx['allowedMimeTypes']  = implode( ',', \WPMediaVerse\Services\UploadService::client_mimes( $mvs_allowed_mimes ) );
 
 // Enqueue profile edit store.
 $mvs_pe_asset_file = MVS_PLUGIN_DIR . 'build/blocks/profile-edit/view.asset.php';
@@ -269,6 +273,7 @@ wp_interactivity_state(
 			'saveFailed'              => __( 'Save failed.', 'wpmediaverse' ),
 			// Albums.
 			'albumUpdated'            => __( 'Album updated!', 'wpmediaverse' ),
+			'coverMustBeImage'        => __( 'Cover image must be an image (not video or audio).', 'wpmediaverse' ),
 			'albumCreated'            => __( 'Album created!', 'wpmediaverse' ),
 			'confirmDeleteAlbum'      => __( 'Delete this album? Media items will not be deleted.', 'wpmediaverse' ),
 			'albumDeleted'            => __( 'Album deleted.', 'wpmediaverse' ),
@@ -650,14 +655,14 @@ wp_interactivity_state(
 					aria-current="<?php echo $mvs_dash_is_active ? 'true' : 'false'; ?>"
 					href="<?php echo esc_url( $mvs_dash_url ); ?>"
 					<?php echo $mvs_dash_has_panel ? '' : ' data-mvs-navigate="1"'; ?>
-					data-wp-context="<?php echo esc_attr( (string) wp_json_encode( array( 'railSlug' => $mvs_dash_slug ) ) ); ?>"
+					data-wp-context="<?php echo esc_attr( (string) wp_json_encode( array( 'railSlug' => $mvs_dash_slug, 'railCount' => $mvs_dash_count ) ) ); ?>"
 					data-wp-class--active="state.isActiveRail"
 					data-wp-bind--aria-current="state.isActiveRail"
 					data-wp-on--click="actions.switchTab">
 					<span class="mvs-dashboard-tab__label"><?php echo esc_html( $mvs_dash_section['label'] ); ?></span>
 					<?php if ( null !== $mvs_dash_count ) : ?>
 						<?php // Null and zero are different answers: null is "does not count itself". ?>
-						<span class="mvs-dashboard-tab__count"><?php echo esc_html( number_format_i18n( $mvs_dash_count ) ); ?></span>
+						<span class="mvs-dashboard-tab__count" data-wp-text="state.railCount"><?php echo esc_html( number_format_i18n( $mvs_dash_count ) ); ?></span>
 					<?php endif; ?>
 				</a>
 				<?php

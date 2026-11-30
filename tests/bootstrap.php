@@ -36,9 +36,9 @@ tests_add_filter(
 tests_add_filter( 'muplugins_loaded', function () {
 	require dirname( __DIR__ ) . '/wpmediaverse.php';
 
-	// Load Pro if present.
+	// Load Pro if present. MVS_TEST_NO_PRO=1 runs Free alone, as a checkout without Pro beside it would.
 	$pro_path = dirname( __DIR__, 2 ) . '/wpmediaverse-pro/wpmediaverse-pro.php';
-	if ( file_exists( $pro_path ) ) {
+	if ( ! getenv( 'MVS_TEST_NO_PRO' ) && file_exists( $pro_path ) ) {
 		require $pro_path;
 	}
 } );

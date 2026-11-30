@@ -314,26 +314,23 @@ class MVS_CSS {
 	/**
 	 * Output all collected CSS in the footer.
 	 *
-	 * Pro's MVS_CSS::output() also runs on `wp_footer` with the same
-	 * `<style id="mvs-block-styles">` ID. WordPress de-duplicates ID
-	 * collisions silently, but in practice both classes flush their own
-	 * style block sequentially — Pro's runs at priority 10, Free's also at
-	 * priority 10. Both emit unique selectors so there's no rule conflict;
-	 * the duplicate `id` attribute is cosmetic and tolerated by browsers.
+	 * Printed as inline style on the `mvs-block-styles` handle, which WordPress prints with the late (footer)
+	 * styles. Pro's blocks add their rules through this same collector, so one block carries both.
 	 */
 	public static function output() {
 		if ( empty( self::$styles ) ) {
 			return;
 		}
 
-		echo '<style id="mvs-block-styles">' . "\n";
 		// Belt and braces: values are allowlisted or absint()ed on the way in, and
 		// no selector this generator emits contains an angle bracket, so stripping
 		// them here closes the whole "break out of <style>" class rather than the
 		// instances known today.
-		// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- allowlisted units + absint values, angle brackets stripped.
-		echo str_replace( array( '<', '>' ), '', implode( "\n", self::$styles ) );
-		echo "\n</style>\n";
+		// A footer-enqueued handle prints with the late styles. Free and Pro share the handle: the second
+		// registration is ignored and its rules are appended, so there is still one block per page.
+		wp_register_style( 'mvs-block-styles', false, array(), MVS_VERSION );
+		wp_enqueue_style( 'mvs-block-styles' );
+		wp_add_inline_style( 'mvs-block-styles', str_replace( array( '<', '>' ), '', implode( "\n", self::$styles ) ) );
 	}
 
 	/**

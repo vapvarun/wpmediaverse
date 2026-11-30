@@ -483,6 +483,12 @@ body:has(.mvs-chat-root--left) .mvs-fab-container {
 	border: none;
 }
 
+/* The list clips its rows, so the ring is drawn inside the row. */
+.mvs-chat-conv-item.mvs-chat-conv-item:focus-visible {
+	outline: 2px solid var(--mvs-focus-ring, var(--mvs-primary));
+	outline-offset: -2px;
+}
+
 .mvs-chat-conv-item[data-pinned="true"] {
 	background: rgba(0, 149, 246, 0.04);
 }
@@ -1808,7 +1814,12 @@ body:has(.mvs-chat-root--left) .mvs-fab-container {
 	.mvs-chat-msg {
 		max-width: 85%;
 	}
+}
 
+/* Touch floor for the chat widget: the twin of the list at the end of frontend.css, kept here because the
+   chat loads on every page. Coarse pointer as well as phone width: under the old phone-only query an 820px
+   tablet still got 32x32 header buttons and 90x38 tabs. */
+@media (pointer: coarse), (max-width: 767px) {
 	/* Every control in the widget clears --mvs-touch-min on touch, not just the
 	   composer. The header buttons sat at 32x32 (24px icon + 4px padding) and
 	   the filter tabs at 37.5px tall, which is under the floor the plugin sets
@@ -1817,6 +1828,8 @@ body:has(.mvs-chat-root--left) .mvs-fab-container {
 	.mvs-chat-composer__btn,
 	.mvs-chat-composer__send,
 	.mvs-chat-msg__voice-play,
+	.mvs-chat-header__back,
+	.mvs-chat-header__menu,
 	.mvs-chat-header__new,
 	.mvs-chat-header__close,
 	.mvs-chat-header__roster,
@@ -1825,6 +1838,7 @@ body:has(.mvs-chat-root--left) .mvs-fab-container {
 	.mvs-chat-new__group-toggle {
 		min-width: var(--mvs-touch-min, 44px);
 		min-height: var(--mvs-touch-min, 44px);
+		justify-content: center;
 	}
 
 	/* Text-label controls: the floor is height only (matches .mvs-chat-tabs__tab
@@ -1844,7 +1858,9 @@ body:has(.mvs-chat-root--left) .mvs-fab-container {
 	.mvs-chat-tabs__tab {
 		min-height: var(--mvs-touch-min, 44px);
 	}
+}
 
+@media (max-width: 767px) {
 	.mvs-messages-page {
 		/* Mobile: fit within visible viewport minus approximate theme header
 		   so the composer sits above the fold without forcing a page-scroll

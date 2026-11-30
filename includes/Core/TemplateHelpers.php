@@ -49,9 +49,9 @@ class TemplateHelpers implements TemplateHelpersInterface {
 	public function get_thumb_url( int $media_id, string $size = 'large', int $ttl = 0, ?int $user_id = null ): string {
 		// Single read-side facade — see `Core\MediaUrl` for the privacy /
 		// skip-privacy / broadcast-surface logic and the choke-point comment
-		// referenced at the top of this method. Direct uploads URLs are
-		// blocked by the .htaccess in wp-content/uploads/wpmediaverse/, so
-		// every consumer of this helper gets a signed `/serve` URL.
+		// referenced at the top of this method. The link is chosen by the item's nature (SignedUrlService):
+		// a CDN link or a plain file link for media open to all (public, published, approved), a signed /serve
+		// link for everything else. Callers never choose.
 		return \WPMediaVerse\Core\MediaUrl::thumb( $media_id, $size, $ttl, $user_id );
 	}
 
@@ -1209,6 +1209,12 @@ class TemplateHelpers implements TemplateHelpersInterface {
 	 */
 	private function get_variant_url( int $media_id, string $size, string $primary_url, string $format ): string {
 		if ( $media_id <= 0 || '' === $primary_url ) {
+			return '';
+		}
+
+		// A WebP/AVIF sibling is a plain file link, so only for items open to all (public, published, approved);
+		// anything else stays on the primary's own signed link.
+		if ( ! \WPMediaVerse\Core\Plugin::container()->get( 'privacy' )->is_open_to_all( $media_id ) ) {
 			return '';
 		}
 

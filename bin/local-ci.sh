@@ -401,6 +401,21 @@ if [ "$MODE" != "quick" ]; then
   fi
 fi
 
+# ─── 3.3 / 3.4 - Gate E: REST API surface (reachability + catalogue) ─────────
+# BuddyNext and the mobile app build on mvs/v1 and mvs-pro/v1. 3.3 dispatches
+# every GET (no 5xx) and checks every route has a permission_callback; 3.4
+# regenerates docs/api/openapi.json and fails if it changed. Both need a COMBO
+# dev site that loads this checkout: set MVS_WP or MVS_WP_PATH.
+
+if [ "$MODE" != "quick" ]; then
+  if [ -n "${MVS_WP:-}${MVS_WP_PATH:-}" ]; then
+    run_stage "3.3" "REST reachability + permission (Gate E)" bash bin/rest-api-gate.sh reach
+    run_stage "3.4" "OpenAPI catalogue freshness (Gate E)" bash bin/rest-api-gate.sh fresh
+  else
+    warn "3.3/3.4 Gate E skipped - set MVS_WP or MVS_WP_PATH to a COMBO dev site"
+  fi
+fi
+
 # ─── 4.x — Journeys (browser-dependent, can be skipped) ──────────────────────
 
 if [ "$MODE" = "full" ]; then

@@ -339,27 +339,7 @@ class Plugin {
 		// Deferred cloud sync. Uploads always land on local disk and queue the
 		// cloud copy, so the member never waits on a CDN round trip to see
 		// their own photo (UploadService::handle). This is the worker.
-		add_action(
-			'mvs_cloud_sync_media',
-			static function ( $args ) {
-				$media_id = is_array( $args ) ? (int) ( $args['media_id'] ?? 0 ) : (int) $args;
-				\WPMediaVerse\Services\UploadService::run_cloud_sync( $media_id );
-			},
-			10,
-			1
-		);
-
-		// The reverse worker: bring a demoted media's bytes home and delete the
-		// cloud copy. Queued by the privacy-change listener below.
-		add_action(
-			'mvs_cloud_repatriate_media',
-			static function ( $args ) {
-				$media_id = is_array( $args ) ? (int) ( $args['media_id'] ?? 0 ) : (int) $args;
-				\WPMediaVerse\Services\UploadService::run_cloud_repatriation( $media_id );
-			},
-			10,
-			1
-		);
+				self::register_cloud_hooks();
 
 		// can_view() memoises per request; a privacy change must not keep
 		// answering with the old level (a bulk "make private" followed by a
@@ -543,6 +523,59 @@ class Plugin {
 	}
 
 	/**
+	 * Cloud sync, take-down and re-placement hooks: the workers and the listeners that keep the CDN copy matching the
+	 * placement rule (StorageService::is_cloud_eligible).
+	 *
+	 * @since 2.7.1
+	 */
+	private static function register_cloud_hooks(): void {
+add_action(
+			'mvs_cloud_sync_media',
+			static function ( $args ) {
+				$media_id = is_array( $args ) ? (int) ( $args['media_id'] ?? 0 ) : (int) $args;
+				\WPMediaVerse\Services\UploadService::run_cloud_sync( $media_id );
+			},
+			10,
+			1
+		);
+
+		// The reverse worker: bring a demoted media's bytes home and delete the
+		// cloud copy. Queued by the privacy-change listener below.
+		add_action(
+			'mvs_cloud_repatriate_media',
+			static function ( $args, $paths = null, $rotate = null, $attempt = null ) {
+				$job = \WPMediaVerse\Services\UploadService::repatriation_job_args( $args, $paths, $rotate, $attempt );
+				\WPMediaVerse\Services\UploadService::run_cloud_repatriation( $job['media_id'], $job['paths'], $job['rotate'], $job['attempt'], $job['exact'] );
+			},
+			10,
+			4
+		);
+
+		// Put the item where the cloud rule says after it comes back (restore), is approved, or becomes public again.
+		add_action( 'mvs_media_restored', array( \WPMediaVerse\Services\UploadService::class, 'reconcile_cloud' ), 30, 1 );
+		add_action(
+			'mvs_moderation_changed',
+			static function ( $media_id, $status ) {
+				if ( 'approved' === $status ) {
+					\WPMediaVerse\Services\UploadService::reconcile_cloud( (int) $media_id );
+				}
+			},
+			30,
+			2
+		);
+		add_action(
+			'mvs_media_privacy_changed',
+			static function ( $media_id, $new_privacy ) {
+				if ( 'public' === $new_privacy ) {
+					\WPMediaVerse\Services\UploadService::reconcile_cloud( (int) $media_id );
+				}
+			},
+			30,
+			2
+		);
+	}
+
+	/**
 	 * Fire mvs_loaded, so an extension that throws (Pro, an add-on) cannot take the site down with it.
 	 *
 	 * A Throwable from a listener is logged and reported once to admins; Free has finished booting by then, so the
@@ -602,13 +635,6 @@ class Plugin {
 			'upload',
 			function ( ServiceContainer $c ) {
 				return new UploadService( $c->get( 'storage' ) );
-			}
-		);
-
-		self::$container->register(
-			'storage_router',
-			function ( ServiceContainer $c ) {
-				return new \WPMediaVerse\Services\StorageRouter( $c->get( 'storage' ) );
 			}
 		);
 
@@ -1888,6 +1914,7 @@ class Plugin {
 					'unblock'     => __( 'Unblock', 'wpmediaverse' ),
 					'blockAria'   => __( 'Block this member', 'wpmediaverse' ),
 					'unblockAria' => __( 'Unblock this member', 'wpmediaverse' ),
+					'actionFailed' => __( 'That did not go through. Check your connection and try again.', 'wpmediaverse' ),
 				),
 			)
 		);

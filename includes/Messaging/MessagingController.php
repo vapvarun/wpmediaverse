@@ -723,7 +723,7 @@ class MessagingController extends WP_REST_Controller {
 			return new WP_REST_Response(
 				array(
 					'error'   => $result['error'],
-					'message' => $this->service->denial_message( $result['error'] ),
+					'message' => $this->service->denial_message( (string) $result['error'], (string) ( $result['message'] ?? '' ) ),
 				),
 				$status
 			);
@@ -1006,11 +1006,20 @@ class MessagingController extends WP_REST_Controller {
 		$media_id = \WPMediaVerse\Core\Plugin::container()->get( 'upload' )->handle(
 			$file,
 			get_current_user_id(),
-			array( 'privacy' => 'dm' )
+			array(
+				'privacy'     => 'dm',
+				'_dm_context' => true,
+			)
 		);
 		if ( is_wp_error( $media_id ) ) {
 			$status = (int) ( $media_id->get_error_data()['status'] ?? 400 );
-			return new WP_REST_Response( array( 'message' => $media_id->get_error_message() ), $status );
+			return new WP_REST_Response(
+				array(
+					'code'    => $media_id->get_error_code(),
+					'message' => $media_id->get_error_message(),
+				),
+				$status
+			);
 		}
 
 		$repo   = \WPMediaVerse\Core\Plugin::container()->get( 'media_repository' );

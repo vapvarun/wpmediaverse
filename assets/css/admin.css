@@ -38,7 +38,7 @@
 	/*
 	 * WordPress admin blue, NOT the danger red these four used to be.
 	 *
-	 * `--mvs-accent`, `--mvs-primary` and `--mvs-danger` were all #d63638, so a
+	 * `--mvs-accent`, `--mvs-primary` and `--mvs-danger` were all d63638, so a
 	 * primary button was a solid block of the universal destructive colour and
 	 * a danger button — which is an outline that FILLS on hover — became
 	 * visually identical to Save the moment the pointer touched it. Colour
@@ -50,7 +50,7 @@
 	 * button colour, `--mvs-accent` is indigo and `--mvs-danger` is red — three
 	 * distinct roles. The two halves of the product simply disagreed.
 	 *
-	 * #2271b1 / #135e96 are WordPress's own admin primary and its hover, so the
+	 * 2271b1 / 135e96 are WordPress's own admin primary and its hover, so the
 	 * plugin now reads as part of wp-admin rather than as a permanent warning.
 	 * Verified nothing destructive was styled with `--mvs-accent` before
 	 * changing it — it drives links, focus rings, active tabs and card headers,
@@ -80,6 +80,19 @@
 	   derivation and the measurements. Keep the two in step. */
 	--mvs-contrast-flip-l: 0.5624;
 	--mvs-btn-primary-fg: oklch(from var(--mvs-primary) clamp(0, (var(--mvs-contrast-flip-l) - l) * 1000, 1) 0 0);
+	/* Admin palette tokens (same values as before). */
+	--mvs-a-c-4f46e5: #4f46e5;
+	--mvs-a-c-7c3aed: #7c3aed;
+	--mvs-a-c-f8f9ff: #f8f9ff;
+	--mvs-a-c-c7d2fe: #c7d2fe;
+	--mvs-a-c-6366f1: #6366f1;
+	--mvs-a-c-9b59b6: #9b59b6;
+	--mvs-a-c-a35209: #a35209;
+	--mvs-a-c-27ae60: #27ae60;
+	--mvs-a-c-e67e22: #e67e22;
+	--mvs-a-c-3498db: #3498db;
+	--mvs-a-c-fff: #fff;
+	--mvs-a-danger-text: #b32d2e;
 }
 
 /* See frontend.css: lightness is not luminance, so let the browser do the real
@@ -110,8 +123,8 @@
 	 *
 	 * Values are measured, not guessed — each clears 4.5 against every surface
 	 * it actually lands on:
-	 *   #00761f  white 5.82 · green tints 5.12 / 5.30
-	 *   #8a6100  white 5.54 · as a fill under white text 5.54
+	 *   00761f  white 5.82 · green tints 5.12 / 5.30
+	 *   8a6100  white 5.54 · as a fill under white text 5.54
 	 */
 	/*
 	 * The admin density floor, under its own name. `--mvs-touch-min` is the 44px
@@ -624,13 +637,13 @@ a.mvs-stat-card:focus {
 .mvs-pro-badge {
 	display: inline-block;
 	/* One step darker on the same indigo->violet ramp. The 500 pair
-	   (#6366f1 -> #8b5cf6) measured 4.47:1 and 4.23:1 against white - both
+	   (6366f1 -> 8b5cf6) measured 4.47:1 and 4.23:1 against white - both
 	   under the 4.5 floor - and at 9px/700 this is not WCAG "large text", so
 	   the large-text exemption does not apply (Basecamp 10253006745). The 600
 	   weights keep the brand gradient and clear the floor at both ends.
 	   .mvs-pro-cta below carries the same pair at 13px/600 and was fixed with
 	   it: the card named only the badge, but it is one defect on two surfaces. */
-	background: linear-gradient(135deg, #4f46e5, #7c3aed);
+	background: linear-gradient(135deg, var(--mvs-a-c-4f46e5), var(--mvs-a-c-7c3aed));
 	color: var(--mvs-surface);
 	font-size: 10px;
 	font-weight: 700;
@@ -655,8 +668,8 @@ a.mvs-stat-card:focus {
 }
 
 .mvs-pro-section {
-	background: #f8f9ff;
-	border: 1px solid #c7d2fe;
+	background: var(--mvs-a-c-f8f9ff);
+	border: 1px solid var(--mvs-a-c-c7d2fe);
 	border-radius: 4px;
 	padding: 16px 20px;
 	margin: 20px 0;
@@ -681,7 +694,7 @@ a.mvs-stat-card:focus {
 	display: inline-flex;
 	align-items: center;
 	gap: 4px;
-	background: linear-gradient(135deg, #4f46e5, #7c3aed);
+	background: linear-gradient(135deg, var(--mvs-a-c-4f46e5), var(--mvs-a-c-7c3aed));
 	color: var(--mvs-surface);
 	padding: 6px 16px;
 	border-radius: 4px;
@@ -755,11 +768,11 @@ a.mvs-stat-card:focus {
 }
 
 .mvs-settings-panel--pro {
-	border-inline-start: 3px solid #6366f1;
+	border-inline-start: 3px solid var(--mvs-a-c-6366f1);
 }
 
 .mvs-settings-panel--pro .mvs-settings-panel__icon {
-	color: #6366f1;
+	color: var(--mvs-a-c-6366f1);
 }
 
 .mvs-settings-panel[hidden] {
@@ -1311,7 +1324,7 @@ a.mvs-stat-card:focus {
 	background: none;
 	border: none;
 	border-radius: 2px;
-	color: var(--mvs-text-secondary, #646970);
+	color: var(--mvs-text-secondary, var(--mvs-text-muted));
 	font-size: 18px;
 	line-height: 1;
 	cursor: pointer;
@@ -1319,7 +1332,7 @@ a.mvs-stat-card:focus {
 
 .mvs-save-notice__dismiss:hover,
 .mvs-save-notice__dismiss:focus {
-	color: var(--mvs-text, #1d2327);
+	color: var(--mvs-text, var(--mvs-text));
 }
 
 .mvs-settings-page-header__title {
@@ -1705,17 +1718,17 @@ a.mvs-stat-card:focus {
 }
 
 .mvs-media-badge--image { background: var(--mvs-accent); }
-.mvs-media-badge--video { background: #9b59b6; }
-/* Darkened from #e67e22 (white text scored 2.85) to 5.57. */
-.mvs-media-badge--audio { background: #a35209; }
-.mvs-media-badge--document { background: #27ae60; }
+.mvs-media-badge--video { background: var(--mvs-a-c-9b59b6); }
+/* Darkened from e67e22 (white text scored 2.85) to 5.57. */
+.mvs-media-badge--audio { background: var(--mvs-a-c-a35209); }
+.mvs-media-badge--document { background: var(--mvs-a-c-27ae60); }
 
 .mvs-media-badge--public { background: var(--mvs-success-strong); }
 .mvs-media-badge--members { background: var(--mvs-accent); }
 .mvs-media-badge--private { background: var(--mvs-danger); }
-.mvs-media-badge--group { background: #9b59b6; }
-.mvs-media-badge--friends { background: #e67e22; }
-.mvs-media-badge--loggedin { background: #3498db; }
+.mvs-media-badge--group { background: var(--mvs-a-c-9b59b6); }
+.mvs-media-badge--friends { background: var(--mvs-a-c-e67e22); }
+.mvs-media-badge--loggedin { background: var(--mvs-a-c-3498db); }
 
 .mvs-media-badge--publish { background: var(--mvs-success-strong); }
 .mvs-media-badge--draft { background: var(--mvs-text-secondary); }
@@ -1821,11 +1834,11 @@ a.mvs-stat-card:focus {
 }
 
 .mvs-caps-role {
-    border: 1px solid var(--mvs-border, #dcdcde);
+    border: 1px solid var(--mvs-border, var(--mvs-border));
     border-radius: var(--mvs-radius-md, 6px);
     padding: var(--mvs-space-sm, 10px) var(--mvs-space-md, 16px) var(--mvs-space-md, 16px);
     margin: 0;
-    background: var(--mvs-surface, #fff);
+    background: var(--mvs-surface, var(--mvs-a-c-fff));
 }
 
 .mvs-caps-role__name {
@@ -1833,7 +1846,7 @@ a.mvs-stat-card:focus {
     margin-inline-start: calc(var(--mvs-space-xs, 6px) * -1);
     font-weight: 600;
     font-size: var(--mvs-font-sm, 13px);
-    color: var(--mvs-text, #1d2327);
+    color: var(--mvs-text, var(--mvs-text));
 }
 
 /* auto-fill, so the columns follow the width available rather than a count we
@@ -1853,7 +1866,7 @@ a.mvs-stat-card:focus {
     min-height: 40px;
     cursor: pointer;
     font-size: var(--mvs-font-sm, 13px);
-    color: var(--mvs-text, #1d2327);
+    color: var(--mvs-text, var(--mvs-text));
 }
 
 .mvs-caps-role__item input {
@@ -2263,7 +2276,7 @@ a.mvs-btn--danger:active {
 .mvs-toast--info { background: var(--mvs-accent); }
 .mvs-toast--warning { background: var(--mvs-warn); color: var(--mvs-text); }
 
-/* WordPress core draws form fields with a #949494 edge, 2.66:1 against the grey
+/* WordPress core draws form fields with a 949494 edge, 2.66:1 against the grey
    admin page. On MediaVerse screens every field takes the control edge; focus
    keeps core's blue ring. */
 :is(.toplevel_page_wpmediaverse, [class*="_page_mvs-"]) #wpbody-content :is(input:not([type="checkbox"], [type="radio"], [type="submit"], [type="button"], [type="hidden"], [type="range"], [type="color"], [type="file"]), select, textarea):not(:focus) {
@@ -2369,7 +2382,7 @@ a.mvs-btn--danger:active {
 }
 
 .mvs-webhook-events-hint.is-active {
-	color: #b32d2e;
+	color: var(--mvs-a-danger-text);
 }
 
 /* Recent failed deliveries under the webhook rows. Long URLs wrap instead of

@@ -92,7 +92,11 @@ class StorageService {
 
 		$active = $this->get_driver();
 		if ( ! $active instanceof LocalDriver ) {
-			$ok = $active->delete( $rel_path ) && $ok;
+			$deleted = (bool) $active->delete( $rel_path );
+			if ( $deleted && method_exists( $active, 'purge' ) ) {
+				$active->purge( $rel_path ); // A driver that can clear its CDN edge copy does; see CloudOps::remove_object().
+			}
+			$ok = $deleted && $ok;
 		}
 
 		return $ok;
@@ -122,11 +126,9 @@ class StorageService {
 	 * @return StorageDriverInterface
 	 */
 	public function get_driver_for_media( int $media_id ): StorageDriverInterface {
-		$privacy = (string) \WPMediaVerse\Core\Plugin::container()
-			->get( 'media_repository' )
-			->get_raw( $media_id, 'privacy' );
-
-		return $this->get_driver_for_privacy( $privacy );
+		// The same rule as everywhere else (is_cloud_eligible): a held, rejected, flagged or draft item, and anything
+		// narrower than public, gets its new bytes (a replacement, a new size) on this server, not on the CDN.
+		return $this->is_cloud_eligible( $media_id ) ? $this->get_driver() : $this->get_local_driver();
 	}
 
 	/**
@@ -144,13 +146,83 @@ class StorageService {
 	 * @param int $media_id Media ID.
 	 * @return StorageDriverInterface
 	 */
+	/**
+	 * Whether a media item may live on cloud storage: open to all (PrivacyService::is_open_to_all), or published and
+	 * approved on a private bucket the owner opted in for (mvs_cloudops_allow_non_public_to_cloud).
+	 *
+	 * The one rule. A held, rejected or flagged item, a draft and anything narrower than public stays on the server
+	 * (served through the signed route), so the CDN only ever holds what anyone may see.
+	 *
+	 * @since 2.7.1
+	 *
+	 * @param int $media_id Media ID.
+	 * @return bool
+	 */
+	public function is_cloud_eligible( int $media_id ): bool {
+		$container = \WPMediaVerse\Core\Plugin::container();
+		if ( $container->get( 'privacy' )->is_open_to_all( $media_id ) ) {
+			return true;
+		}
+		// An owner with a PRIVATE bucket may allow narrower privacy there (documented filter); a held, rejected,
+		// flagged or draft item still never goes up.
+		$repo = $container->get( 'media_repository' );
+		$privacy = (string) $repo->get_raw( $media_id, 'privacy' );
+		return 'publish' === (string) $repo->get_raw( $media_id, 'status' )
+			&& 'approved' === (string) $repo->get_raw( $media_id, 'moderation_status' )
+			&& (bool) apply_filters( 'mvs_cloudops_allow_non_public_to_cloud', false, $media_id, $privacy, '' );
+	}
+
+	/**
+	 * Whether the item's files are on a cloud driver now (its URL points off this server).
+	 *
+	 * @since 2.7.1
+	 *
+	 * @param int $media_id Media ID.
+	 * @return bool
+	 */
+	public function is_on_cloud( int $media_id ): bool {
+		return ! $this->get_driver_for_location( $media_id ) instanceof LocalDriver;
+	}
+
+	/**
+	 * Whether a stored URL points at this site's own uploads folder (the file is on this server).
+	 *
+	 * The one answer, over wp_upload_dir(): a site with a custom uploads path or URL (UPLOADS, upload_url_path) is
+	 * judged by where its uploads really are, not by a hard-coded /wp-content/uploads/. Scheme-insensitive, so an
+	 * http/https switch does not turn local files into "cloud" ones.
+	 *
+	 * @since 2.7.1
+	 *
+	 * @param string $url Stored file or thumbnail URL.
+	 * @return bool True for no URL or a URL under the uploads folder.
+	 */
+	public static function is_local_url( string $url ): bool {
+		if ( '' === $url ) {
+			return true;
+		}
+		$base = (string) preg_replace( '#^https?://#i', '', wp_upload_dir()['baseurl'] );
+		return '' !== $base && 0 === strpos( (string) preg_replace( '#^https?://#i', '', $url ), $base );
+	}
+
+	/**
+	 * The SQL LIKE pattern for is_local_url(), from the same source: a column holding a local URL matches it.
+	 *
+	 * @since 2.7.1
+	 *
+	 * @return string Pattern for $wpdb->prepare( '... LIKE %s' ).
+	 */
+	public static function local_url_like(): string {
+		global $wpdb;
+		return 'http%://' . $wpdb->esc_like( (string) preg_replace( '#^https?://#i', '', wp_upload_dir()['baseurl'] ) ) . '%';
+	}
+
 	public function get_driver_for_location( int $media_id ): StorageDriverInterface {
 		$file_url = (string) \WPMediaVerse\Core\Plugin::container()
 			->get( 'media_repository' )
 			->get_raw( $media_id, 'file_url' );
 
 		// Still on local disk (or no URL recorded) — serve locally.
-		if ( '' === $file_url || false !== strpos( $file_url, '/wp-content/uploads/' ) ) {
+		if ( self::is_local_url( $file_url ) ) {
 			return $this->get_local_driver();
 		}
 

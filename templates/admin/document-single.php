@@ -162,7 +162,7 @@ $mvs_privacy  = (string) ( $mvs_row['privacy'] ?? 'private' );
 							</tr>
 							<tr>
 								<th scope="row"><?php esc_html_e( 'Size', 'wpmediaverse' ); ?></th>
-								<td><?php echo esc_html( ! empty( $mvs_row['file_size'] ) ? size_format( (int) $mvs_row['file_size'] ) : '—' ); ?></td>
+								<td><?php echo esc_html( ! empty( $mvs_row['file_size'] ) ? size_format( (int) $mvs_row['file_size'] ) : __( 'Unknown', 'wpmediaverse' ) ); ?></td>
 							</tr>
 							<tr>
 								<th scope="row"><?php esc_html_e( 'Uploaded', 'wpmediaverse' ); ?></th>

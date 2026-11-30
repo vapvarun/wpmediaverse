@@ -629,6 +629,19 @@
       "consumed_by": []
     },
     {
+      "name": "mvs_can_create_conversation",
+      "type": "filter",
+      "args_count": 4,
+      "args_signature": [
+        "bool $allowed",
+        "int $creator_id",
+        "array $members",
+        "array $opts"
+      ],
+      "where": "includes/Messaging/MessagingService.php:1011",
+      "consumed_by": []
+    },
+    {
       "name": "mvs_can_send_message",
       "type": "filter",
       "args_count": 3,
@@ -1466,6 +1479,18 @@
         "int $days"
       ],
       "where": "includes/Core/Jobs.php:536",
+      "consumed_by": []
+    },
+    {
+      "name": "mvs_follow_is_requested",
+      "type": "filter",
+      "args_count": 3,
+      "args_signature": [
+        "bool $requested",
+        "int $follower",
+        "int $following"
+      ],
+      "where": "templates/partials/profile-actions.php:45",
       "consumed_by": []
     },
     {
@@ -3653,6 +3678,50 @@
         "bool $disabled"
       ],
       "where": "includes/Core/PresetActivation.php:194",
+      "consumed_by": []
+    },
+    {
+      "name": "mvs_display_timezone",
+      "type": "filter",
+      "args_count": 2,
+      "args_signature": [
+        "DateTimeZone $timezone",
+        "int $user_id"
+      ],
+      "where": "includes/Core/Dates.php:48",
+      "consumed_by": []
+    },
+    {
+      "name": "mvs_can_upload",
+      "type": "filter",
+      "args_count": 4,
+      "args_signature": [
+        "bool|WP_Error $allowed",
+        "int $user_id",
+        "array $file",
+        "array $args"
+      ],
+      "where": "includes/Services/UploadService.php:167",
+      "consumed_by": []
+    },
+    {
+      "name": "mvs_max_image_pixels",
+      "type": "filter",
+      "args_count": 1,
+      "args_signature": [
+        "int $pixels"
+      ],
+      "where": "includes/Services/UploadService.php:1023",
+      "consumed_by": []
+    },
+    {
+      "name": "mvs_max_image_side",
+      "type": "filter",
+      "args_count": 1,
+      "args_signature": [
+        "int $side"
+      ],
+      "where": "includes/Services/UploadService.php:1031",
       "consumed_by": []
     }
   ],
