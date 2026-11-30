@@ -24,6 +24,11 @@ class ActivityContentIntegration {
 	 * Register hooks for activity content transformation.
 	 */
 	public function init(): void {
+		// Same gate as its siblings: this class calls BuddyPress activity functions.
+		if ( ! function_exists( 'buddypress' ) || ! function_exists( 'bp_is_active' ) || ! bp_is_active( 'activity' ) ) {
+			return;
+		}
+
 		// Enhance activity content: transform legacy plugin HTML (rtMedia/MediaPress) to MVS
 		// rendering. Priority 0: runs before bp_activity_filter_kses (priority 1).
 		add_filter( 'bp_get_activity_content_body', array( $this, 'enhance_activity_media_content' ), 0, 2 );
@@ -394,7 +399,7 @@ class ActivityContentIntegration {
 		}
 
 		// --- 3. BuddyBoss activity transform (bp_media_ids meta) ---
-		if ( ! function_exists( 'buddyboss_platform_plugin_basename' ) ) {
+		if ( ! BuddyPressManager::is_buddyboss() ) {
 			$bb_media_ids = bp_activity_get_meta( (int) $activity->id, 'bp_media_ids', true );
 			if ( $bb_media_ids ) {
 				// `bp_media_ids` is BuddyBoss's meta, so its shape is not ours to

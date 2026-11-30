@@ -3723,6 +3723,16 @@
       ],
       "where": "includes/Services/UploadService.php:1031",
       "consumed_by": []
+    },
+    {
+      "name": "mvs_buddyboss_active",
+      "type": "filter",
+      "args_count": 1,
+      "args_signature": [
+        "bool $active"
+      ],
+      "where": "includes/Integrations/BuddyPress/BuddyPressManager.php:40",
+      "consumed_by": []
     }
   ],
   "generated": {

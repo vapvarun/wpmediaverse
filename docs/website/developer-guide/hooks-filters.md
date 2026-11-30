@@ -63,6 +63,7 @@ The most-reached-for hooks. This table is not the full list - [section 23](#23-a
 | `mvs_mentions_created` | action | Free | 1.0 |
 | `mvs_user_followed` | action | Free | 1.0 |
 | `mvs_user_unfollowed` | action | Free | 1.0 |
+| `mvs_buddyboss_active` | filter | Free | 2.7.1 |
 | `mvs_can_upload` | filter | Free | 2.7.1 |
 | `mvs_max_image_pixels` | filter | Free | 2.7.1 |
 | `mvs_max_image_side` | filter | Free | 2.7.1 |
@@ -3681,3 +3682,11 @@ Returning `false` gives the stock 403 `mvs_upload_forbidden` ("You cannot upload
 ### `mvs_max_image_pixels` and `mvs_max_image_side` **(New in 2.7.1)**
 
 The largest image an upload may have, as a pixel count (default 64,000,000) and as a longest side (default 20,000). The size is read from the file header before anything decodes it; a larger image is refused with 400 `mvs_image_too_large`. Raise them only if the server has the memory.
+
+### `mvs_buddyboss_active` **(New in 2.7.1)**
+
+Whether BuddyBoss Platform is treated as active. MediaVerse does not support BuddyBoss: when this is true the whole BuddyPress integration (activity, notifications, profile and group tabs) stays off, because BuddyBoss owns a profile screen under the slug `media` and a tab registered there made BuddyBoss load its own Media template. The default is true when the `BP_PLATFORM_VERSION` constant is defined.
+
+```php
+add_filter( 'mvs_buddyboss_active', '__return_false' ); // force the integration on (not supported)
+```

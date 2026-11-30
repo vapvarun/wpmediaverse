@@ -169,6 +169,7 @@ A host plugin can stop a suspended member on every message path, phone-recorded 
 * Fix      - An album cover is never a private or friends-only item; the next public item stands in.
 * Fix      - If a host plugin refuses a chat message and gives its own reason, the member sees that reason instead of "This message could not be delivered."; the upload route now also returns an error code.
 * Fix      - Global grids no longer run the gallery-hiding query on a site that has no galleries.
+* Fix      - On a site running BuddyBoss Platform, the profile Media, Albums and Documents pages no longer end in a fatal error. MediaVerse does not support BuddyBoss, so its BuddyPress integration now stays off there, decided in one place.
 * Dev      - One display timezone and one date formatter for every time shown: Dates::display_timezone(), Dates::date_label() and Dates::datetime_local_input(), with the mvs_display_timezone filter.
 * Dev      - New `PrivacyService::is_open_to_all()`, `StorageService::is_cloud_eligible()`, `StorageService::is_local_url()` and `UploadService::reconcile_cloud()`; a storage driver can offer an optional `purge( $path )` that is called after every cloud delete.
 * Dev      - New filter `mvs_can_create_conversation` lets a host plugin refuse group creation, for example for a suspended member. It does nothing until a host plugin such as BuddyNext registers a callback.
@@ -178,6 +179,7 @@ A host plugin can stop a suspended member on every message path, phone-recorded 
 * Dev      - New `AlbumService::prime_list()`, `MediaRepository::album_items_for_albums()` and `CommentService::get_previews_for_media()` load a page of album cards or comment previews in one batch.
 * Dev      - New filter `mvs_can_upload( $allowed, $user_id, $file, $args )` lets a host plugin refuse an upload, a replacement, an avatar or a chat attachment; return false or a WP_Error. It does nothing until a host uses it.
 * Dev      - New filters `mvs_max_image_pixels` (default 64000000) and `mvs_max_image_side` (default 20000).
+* Dev      - New filter `mvs_buddyboss_active` overrides whether BuddyBoss Platform is treated as active (default: its BP_PLATFORM_VERSION constant is defined).
 * Compat   - Aligned with WPMediaVerse Pro 2.7.1. Install both updates together.
 
 = 2.7.0 - November 2026 =

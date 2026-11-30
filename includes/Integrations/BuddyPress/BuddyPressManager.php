@@ -17,10 +17,37 @@ defined( 'ABSPATH' ) || exit;
 class BuddyPressManager {
 
 	/**
+	 * Is BuddyBoss Platform running on this site?
+	 *
+	 * MediaVerse does not support BuddyBoss. BuddyBoss owns a profile and group screen under the slug "media" of its
+	 * own, and its member template loader hands that slug to its own Media template, which calls functions that exist
+	 * only while its Media component is on: a profile tab registered under the same slug ended in a fatal error.
+	 * So on BuddyBoss the whole BuddyPress integration stays off (init() below), with one check in one place.
+	 *
+	 * @since 2.7.2
+	 *
+	 * @return bool
+	 */
+	public static function is_buddyboss(): bool {
+		/**
+		 * Filters whether BuddyBoss Platform is treated as active (default: its version constant or its older plugin function exists).
+		 *
+		 * @since 2.7.2
+		 *
+		 * @param bool $active Whether BuddyBoss Platform is active. Default: BP_PLATFORM_VERSION is defined (every
+		 *                     current release) or the older plugin-basename function exists.
+		 */
+		return (bool) apply_filters( 'mvs_buddyboss_active', defined( 'BP_PLATFORM_VERSION' ) || function_exists( 'buddyboss_platform_plugin_basename' ) );
+	}
+
+	/**
 	 * Initialize BuddyPress integrations.
 	 */
 	public function init(): void {
-		if ( ! function_exists( 'buddypress' ) ) {
+		// The one place the BuddyPress integration decides whether to start. BuddyBoss Platform also defines
+		// buddypress() and is not supported (see is_buddyboss()), so it is stopped here with plain BuddyPress being
+		// absent: none of the integrations below start, and none of their calls reach a BuddyBoss template.
+		if ( ! function_exists( 'buddypress' ) || self::is_buddyboss() ) {
 			return;
 		}
 
