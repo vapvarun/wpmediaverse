@@ -9,7 +9,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-11-29T19:27:16+00:00\n"
+"POT-Creation-Date: 2026-11-30T04:16:52+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: wpmediaverse\n"
@@ -6288,36 +6288,36 @@ msgstr ""
 msgid "This file type is not allowed."
 msgstr ""
 
-#: includes/Services/UploadService.php:1014
+#: includes/Services/UploadService.php:1032
 msgid "You cannot upload right now."
 msgstr ""
 
 #. translators: 1: width, 2: height, 3: megapixels allowed
-#: includes/Services/UploadService.php:1064
+#: includes/Services/UploadService.php:1080
 #, php-format
 msgid "This image is %1$d x %2$d pixels, which is too large to process. Resize it to under %3$d megapixels and try again."
 msgstr ""
 
 #. translators: 1: width, 2: height, 3: longest side allowed in pixels
-#: includes/Services/UploadService.php:1071
+#: includes/Services/UploadService.php:1087
 #, php-format
 msgid "This image is %1$d x %2$d pixels, and its longest side is too long to process. Resize it to under %3$s pixels on a side and try again."
 msgstr ""
 
-#: includes/Services/UploadService.php:1083
+#: includes/Services/UploadService.php:1099
 msgid "This image contains data that is not allowed. Save it again from a photo editor and try again."
 msgstr ""
 
-#: includes/Services/UploadService.php:1191
+#: includes/Services/UploadService.php:1207
 msgid "PDFs are uploaded to your Documents library rather than to media."
 msgstr ""
 
-#: includes/Services/UploadService.php:1199
+#: includes/Services/UploadService.php:1215
 msgid "This file type is not supported."
 msgstr ""
 
 #. translators: %s: max size in MB
-#: includes/Services/UploadService.php:1240
+#: includes/Services/UploadService.php:1256
 #, php-format
 msgid "File exceeds the maximum upload size of %s MB."
 msgstr ""
