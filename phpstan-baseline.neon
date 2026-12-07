@@ -332,7 +332,7 @@ parameters:
 
 		-
 			message: "#^Call to static method log\\(\\) on an unknown class WP_CLI\\.$#"
-			count: 28
+			count: 29
 			path: includes/CLI/Commands.php
 
 		-

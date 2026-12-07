@@ -1160,6 +1160,55 @@ class Commands {
 	}
 
 	/**
+	 * Whether every size's stored URL is a cloud URL (none empty, none under the local uploads URL).
+	 *
+	 * @param int      $media_id   Media ID.
+	 * @param string[] $thumb_keys Size meta keys.
+	 * @return bool
+	 */
+	private static function sizes_all_on_cloud( int $media_id, array $thumb_keys ): bool {
+		$repo       = \WPMediaVerse\Core\Plugin::container()->get( 'media_repository' );
+		$upload_dir = wp_upload_dir();
+		foreach ( $thumb_keys as $key ) {
+			$val = (string) $repo->get_raw( $media_id, $key );
+			if ( '' === $val ) {
+				return false;
+			}
+			if ( is_array( $upload_dir ) && ! empty( $upload_dir['baseurl'] ) && 0 === strpos( $val, (string) $upload_dir['baseurl'] ) ) {
+				return false;
+			}
+		}
+		return true;
+	}
+
+	/**
+	 * The thumb_* sizes whose stored URL points at the cloud but whose object is not there.
+	 *
+	 * @since 2.8.0
+	 *
+	 * @param \WPMediaVerse\Services\StorageDriverInterface $driver     Active cloud driver.
+	 * @param int                                           $media_id   Media ID.
+	 * @param string[]                                      $thumb_keys Size meta keys.
+	 * @param bool                                          $say        Log what is missing.
+	 * @return string[] The missing keys.
+	 */
+	private static function missing_cloud_sizes( $driver, int $media_id, array $thumb_keys, bool $say = false ): array {
+		$base    = $driver->url( '' );
+		$missing = array();
+		foreach ( $thumb_keys as $key ) {
+			$url = (string) \WPMediaVerse\Core\Plugin::container()->get( 'media_repository' )->get_raw( $media_id, $key );
+			// Only a URL under this driver's base names an object it can be asked about (an original fallback is too).
+			if ( '' !== $base && 0 === strpos( $url, $base ) && ! $driver->exists( substr( $url, strlen( $base ) ) ) ) {
+				$missing[] = $key;
+			}
+		}
+		if ( $say && $missing ) {
+			WP_CLI::log( sprintf( 'Media #%d: %s listed on the cloud but missing there; regenerating.', $media_id, implode( ', ', $missing ) ) );
+		}
+		return $missing;
+	}
+
+	/**
 	 * Push thumbnail variants to the active cloud storage driver for media
 	 * uploaded before 1.2.2 (when cloud-side thumbs landed). Iterates every
 	 * publish/draft image media row whose `thumb_<size>` meta still points
@@ -1188,8 +1237,14 @@ class Commands {
 	 * [--limit=<n>]
 	 * : Stop after this many rows (testing / batched runs).
 	 *
+	 * [--verify]
+	 * : Also ask the cloud whether each size whose URL already points at it is really there, and regenerate the
+	 *   row when one is missing (a size that 404s on the CDN while its meta says it was stored). One small
+	 *   request per size, so slower: use it to heal a site, not routinely.
+	 *
 	 * ## EXAMPLES
 	 *
+	 *     wp mvs cloud-thumbs-backfill --verify --media-id=42
 	 *     wp mvs cloud-thumbs-backfill --dry-run
 	 *     wp mvs cloud-thumbs-backfill --limit=100
 	 *     wp mvs cloud-thumbs-backfill --media-id=42
@@ -1206,6 +1261,7 @@ class Commands {
 		$dry_run  = (bool) Utils\get_flag_value( $assoc_args, 'dry-run', false );
 		$media_id = (int) Utils\get_flag_value( $assoc_args, 'media-id', 0 );
 		$limit    = (int) Utils\get_flag_value( $assoc_args, 'limit', 0 );
+		$verify   = ! empty( $assoc_args['verify'] );
 
 		$driver_slug = (string) get_option( 'mvs_storage_driver', 'local' );
 		if ( 'local' === $driver_slug ) {
@@ -1258,21 +1314,10 @@ class Commands {
 		foreach ( $rows as $row ) {
 			$rel_path = (string) $row['file_path'];
 
-			// Skip if EVERY size already has a non-local URL — nothing to do.
+			// Skip if EVERY size already has a non-local URL (and, with --verify, the cloud really has it).
 			$thumb_keys = array( 'thumb_large', 'thumb_medium', 'thumb_thumb' );
-			$all_cloud  = true;
-			foreach ( $thumb_keys as $key ) {
-				$val = (string) $repo->get_raw( (int) $row['media_id'], $key );
-				if ( '' === $val ) {
-					$all_cloud = false;
-					break;
-				}
-				$upload_dir = wp_upload_dir();
-				if ( is_array( $upload_dir ) && ! empty( $upload_dir['baseurl'] ) && 0 === strpos( $val, (string) $upload_dir['baseurl'] ) ) {
-					$all_cloud = false;
-					break;
-				}
-			}
+			$all_cloud  = self::sizes_all_on_cloud( (int) $row['media_id'], $thumb_keys )
+				&& ! ( $verify && self::missing_cloud_sizes( $driver, (int) $row['media_id'], $thumb_keys, true ) );
 			if ( $dry_run ) {
 				++$migrated;
 				$progress->tick();

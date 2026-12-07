@@ -383,6 +383,9 @@ wp mvs cloud-thumbs-backfill --limit=100
 
 # Single media row.
 wp mvs cloud-thumbs-backfill --media-id=42
+
+# Heal sizes that the media row lists on the cloud but that are missing there (they 404 on the CDN).
+wp mvs cloud-thumbs-backfill --verify
 ```
 
 **Options:**

@@ -151,4 +151,41 @@ class CliCommandHelpersTest extends WP_UnitTestCase {
 		$this->assertSame( array(), $args['status_in'], 'relocalize-private clears the status set deliberately.' );
 		$this->assertSame( array( 'public' ), $args['privacy_in'] );
 	}
+
+	/**
+	 * --verify: a size whose URL points at the cloud but whose object is gone is found; a present size, a size
+	 * served from the original elsewhere, and a local URL are not.
+	 */
+	public function test_verify_finds_a_size_the_cloud_does_not_have(): void {
+		$media_id = self::factory()->post->create( array( 'post_type' => 'mvs_media' ) );
+		$repo     = \WPMediaVerse\Core\Plugin::container()->get( 'media_repository' );
+		$repo->set( $media_id, 'thumb_large', 'https://zone.b-cdn.net/wpmediaverse/2026/11/a-1024x1024.jpg' );
+		$repo->set( $media_id, 'thumb_medium', 'https://zone.b-cdn.net/wpmediaverse/2026/11/a-300x300.jpg' );
+		$repo->set( $media_id, 'thumb_thumb', 'http://example.org/wp-content/uploads/a-150x150.jpg' );
+		$driver = new class() {
+			/**
+			 * Base URL.
+			 *
+			 * @param string $path Path.
+			 * @return string
+			 */
+			public function url( string $path ): string {
+				return 'https://zone.b-cdn.net/wpmediaverse/' . $path;
+			}
+
+			/**
+			 * Only the medium size is there.
+			 *
+			 * @param string $path Path.
+			 * @return bool
+			 */
+			public function exists( string $path ): bool {
+				return '2026/11/a-300x300.jpg' === $path;
+			}
+		};
+
+		$missing = $this->call( 'missing_cloud_sizes', array( $driver, $media_id, array( 'thumb_large', 'thumb_medium', 'thumb_thumb' ) ) );
+
+		$this->assertSame( array( 'thumb_large' ), $missing );
+	}
 }
