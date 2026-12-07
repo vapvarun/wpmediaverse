@@ -131,11 +131,15 @@ class AuthController extends WP_REST_Controller {
 		$buckets  = array( 'ip:' . $ip, 'user:' . strtolower( $username ) );
 
 		foreach ( $buckets as $bucket ) {
-			if ( AppCredentials::is_locked_out( $bucket ) ) {
+			$wait = AppCredentials::lockout_seconds( $bucket );
+			if ( $wait > 0 ) {
 				return new WP_Error(
 					'mvs_too_many_attempts',
 					__( 'Too many login attempts. Please wait a few minutes and try again.', 'wpmediaverse' ),
-					array( 'status' => 429 )
+					array(
+						'status'      => 429,
+						'retry_after' => $wait,
+					)
 				);
 			}
 		}

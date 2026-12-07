@@ -190,6 +190,7 @@ iPhone photos and voice memos upload, every upload follows the owner's file sett
 * Fix      - The divider above Edit profile in the My Media menu shows in dark mode.
 * Fix      - The All Media AI Review link shows only when an AI provider is set.
 * Fix      - My Media no longer waits on Gravatar at every visit when the site cannot reach it: a failed check is kept for an hour.
+* Fix      - A member locked out of the app login after too many wrong passwords gets a Retry-After header saying when to try again.
 * Security - A signed link to a CDN-only file opens the CDN copy, and the Open Graph image is never signed past the privacy check.
 * Security - A photo in the trash is no longer returned by the REST API, except to moderators.
 * Security - An image PHP cannot read is only handed to ImageMagick when it is a HEIC photo, so a broken PNG, JPEG or GIF never reaches ImageMagick's parsers.

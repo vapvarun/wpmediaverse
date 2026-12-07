@@ -108,7 +108,8 @@ class RateLimiter {
 	 *
 	 * One seam at dispatch so every caller of check() (Free and Pro, ~50 sites)
 	 * gets the standard headers a client can back off on. The retry_after body
-	 * field stays: hosts read it from the WP_Error data.
+	 * field stays: hosts read it from the WP_Error data. The app login lockout (mvs_too_many_attempts) gets the same
+	 * Retry-After.
 	 *
 	 * @since 2.8.0
 	 *
@@ -120,7 +121,7 @@ class RateLimiter {
 			return $result;
 		}
 		$body = $result->get_data();
-		if ( ! is_array( $body ) || 'mvs_rate_limited' !== ( $body['code'] ?? '' ) ) {
+		if ( ! is_array( $body ) || ! in_array( $body['code'] ?? '', array( 'mvs_rate_limited', 'mvs_too_many_attempts' ), true ) ) {
 			return $result;
 		}
 		$data = (array) ( $body['data'] ?? array() );
