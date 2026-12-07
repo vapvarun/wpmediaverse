@@ -136,6 +136,7 @@ iPhone photos and voice memos upload, every upload follows the owner's file sett
 * New      - Members are told when someone adds them to a group chat.
 * New      - Searching members with an @handle finds that member.
 * New      - Moderation opens on the tab that has work, shows each report's details and reason, and can remove the media and resolve the report in one step.
+* New      - The chat Requests tab shows how many message requests are waiting, and each pending conversation is labelled Request.
 * Improve  - Chat, avatar, Replace and every file picker follow the owner's allowed file types and size limit, and a file that is too big or not offered is refused in the browser, by name, before it uploads.
 * Improve  - The file type settings say when WordPress itself refuses a type.
 * Improve  - Replace stores the new file on the server and copies it to cloud storage in the background, like a new upload, so a member no longer waits on the cloud; old copies leave the server at once and the cloud shortly after.
@@ -158,6 +159,14 @@ iPhone photos and voice memos upload, every upload follows the owner's file sett
 * Improve  - Counts read as words, such as "1 photo" and "3 photos".
 * Improve  - Making a large cloud album private moves the first rows at once and the rest in the background.
 * Improve  - Clearing a removed file from the CDN cache runs in a background job.
+* Improve  - Every secret settings field has a button to show or hide its value.
+* Improve  - The Messages settings hide the options that only apply to messaging while messaging is off.
+* Improve  - The Tags list has sortable headers top and bottom, expandable rows that tell screen readers their state, and pages instead of one long list.
+* Improve  - The Overview and All Media screens explain an empty list and offer the next step, including Clear filters after a search with no match.
+* Improve  - Max Upload Size says when the saved value is above what the server accepts, and how to raise the server limit.
+* Improve  - Explore and the media feeds no longer count the whole library for every page, so big libraries load faster; the toolbar reads "1,000+ items" past 1,000.
+* Improve  - Albums check private photos shared in chat or entered in competitions with one lookup per page instead of one per photo.
+* Improve  - A rate-limited request answers with Retry-After and X-RateLimit headers.
 * Fix      - Opening an unsubscribe link no longer unsubscribes on its own: the page asks first, and its button or a mail client's one-click unsubscribe does it.
 * Fix      - Editing an item while site downloads are off no longer turns that item's downloads off for good.
 * Fix      - Replace File keeps the item's kind.
@@ -168,17 +177,30 @@ iPhone photos and voice memos upload, every upload follows the owner's file sett
 * Fix      - Selects on Explore and the BuddyPress upload field keep the theme's arrow, and Explore leaves no empty strip below the footer.
 * Fix      - MediaVerse's own warnings show again on its admin screens.
 * Fix      - Settings > Pages offers the Explore Documents page only where documents can show.
-* Fix      - Screen readers hear Follow's pressed state, one Public option in the privacy menus, and no nested button in the album picker.
-* Fix      - Keyboard focus rings show in the lightbox, full screen, dashboard thumbnails, edit dialog checkboxes and chat list.
+* Fix      - Screen readers hear every Follow button's pressed state, the followers list's Follow labels are translated, one Public option shows in the privacy menus, and the album picker has no nested button.
+* Fix      - Keyboard focus rings show in the lightbox, full screen, dashboard thumbnails, edit dialog checkboxes, chat list and search, profile and edit fields, and the Explore feed search.
 * Fix      - Status colours used as text stay readable in light and dark mode.
 * Fix      - Moving chat files works when run by cron, and cloud sync and repatriation skip local-only files and media deleted before their job ran.
 * Fix      - `wp mvs cloud-thumbs-backfill` counts honestly, calls a dry run a preview, and `--verify` restores a size the CDN does not have.
+* Fix      - The Media Grid block's Lightbox switch opens the lightbox, with next and previous across the grid, and its Reactions switch hides the heart count when off.
+* Fix      - Explore Documents tells visitors when documents are not available and links to Explore, instead of showing an empty page.
+* Fix      - Right-to-left sites get mirrored layouts without double flips, and a build check keeps one-sided CSS out.
+* Fix      - Chat message actions (React, Reply, Unsend, Report) are reachable by keyboard on every message, and system notes have none.
+* Fix      - A photo or video in chat sits in a bubble that fits it, with even padding.
+* Fix      - The divider above Edit profile in the My Media menu shows in dark mode.
+* Fix      - The All Media AI Review link shows only when an AI provider is set.
 * Security - A signed link to a CDN-only file opens the CDN copy, and the Open Graph image is never signed past the privacy check.
+* Security - A photo in the trash is no longer returned by the REST API, except to moderators.
 * Dev      - New `mvs_can_create_group` filter and `MessagingController::can_create_group()` decide who may start a group chat.
 * Dev      - `mvs_display_timezone` accepts a string or a DateTimeZone everywhere, and `TemplateHelpers::date_label()` uses `Dates::date_label()`.
 * Dev      - New `Jobs::at_once()` queues a timed job once even when two requests run in the same second.
 * Dev      - The zip no longer ships minified copies of scripts and styles that nothing loads, and the release build fails if one slips in.
-* Dev      - Templates updated (2.8.0): album.php, explore.php, media-single.php, partials/chat-conversation.php, partials/dashboard-content.php, partials/media-edit-form.php, partials/profile-edit-panel.php, partials/shared-ui-frame.php, profile-edit.php.
+* Dev      - `GET /mvs/v1/media` refuses an unknown media_type, orderby or order with a 400, and media_type takes a comma list.
+* Dev      - On the global media listing `X-WP-TotalPages` reads one page ahead while more items exist; author listings keep an exact count.
+* Dev      - `GET /mvs/v1/me/messages/unread-count` answers `{ unread, requests }`.
+* Dev      - New `mvs_privacy_prime_grants` action lets an add-on answer a page of privacy grants in one query.
+* Dev      - MediaVerse 2.8.0 asks for MediaVerse Pro 2.8.0 and shows the update notice for an older Pro.
+* Dev      - Templates updated (2.8.0): album.php, explore.php, media-single.php, partials/chat-conversation.php, partials/chat-list.php, partials/chat-message.php, partials/dashboard-content.php, partials/follows-modal.php, partials/media-edit-form.php, partials/profile-actions.php, partials/profile-edit-panel.php, partials/shared-ui-frame.php, profile-edit.php.
 * Compat   - Aligned with WPMediaVerse Pro 2.8.0. Install both updates together.
 
 = 2.7.1 - November 2026 =

@@ -14,6 +14,8 @@ MediaVerse 2.8.0 accepts iPhone photos and voice memos, makes every upload follo
 - The lightbox opens on the photo you clicked. On a phone the photo and the details panel share the screen, so Like, Comment and the other actions stay in view.
 - You are told when someone adds you to a group chat. **New group** shows only if the site lets you start one. A two-person chat shows "typing...", and a group chat names who is typing.
 - Searching members with an @handle finds that member.
+- The chat **Requests** tab shows how many message requests are waiting, and each pending conversation is labelled **Request**.
+- Every message's actions (React, Reply, Unsend, Report) can be reached with the keyboard, and a photo in chat sits in a bubble that fits it.
 - Opening the unsubscribe link in an email no longer unsubscribes you by itself: the page asks first.
 
 ## Site owners
@@ -29,6 +31,14 @@ MediaVerse 2.8.0 accepts iPhone photos and voice memos, makes every upload follo
 - One daily maintenance job replaces the polling background events.
 - Making a large album private on cloud storage moves the first rows at once and the rest in the background.
 - The unsubscribe page names your site and links back to it. See [General settings](../settings/general.md).
+- The **Media Grid** block's Lightbox switch opens the lightbox, with next and previous across the grid; turned off, a tile links to its page. Its Reactions switch hides the heart count. Blocks that kept the default now open the lightbox, as the switch always said.
+- **Explore Documents** tells visitors when documents are not available and links to Explore, instead of showing an empty page.
+- Every secret settings field has a button to show or hide its value, and the Messages settings hide the options that only apply while messaging is on.
+- **Max Upload Size** says when the saved value is above what your server accepts, and how to raise the server limit. See [General settings](../settings/general.md).
+- The Tags list has pages, and empty lists on the Overview and All Media explain what to do next.
+- Explore and the feeds no longer count the whole library for every page, so big libraries load faster; past 1,000 items the toolbar reads "1,000+ items".
+- Right-to-left sites get mirrored layouts without double flips.
+- A photo in the trash is no longer returned by the REST API, except to moderators.
 
 ## Developers
 
@@ -36,12 +46,21 @@ MediaVerse 2.8.0 accepts iPhone photos and voice memos, makes every upload follo
 - `mvs_display_timezone` accepts a timezone string or a DateTimeZone everywhere.
 - `Jobs::at_once()` queues a timed job once, even when two requests run in the same second.
 - `wp mvs cloud-thumbs-backfill --verify` restores a size the CDN does not have. See [WP-CLI](../developer-guide/wp-cli.md).
+- `GET /mvs/v1/media` refuses an unknown `media_type`, `orderby` or `order` with a 400, and `media_type` takes a comma list. On the global listing `X-WP-TotalPages` reads one page ahead while more items exist; author listings keep an exact count. See [REST API](../developer-guide/rest-api.md).
+- A rate-limited request answers with `Retry-After`, `X-RateLimit-Limit` and `X-RateLimit-Remaining`.
+- `GET /mvs/v1/me/messages/unread-count` answers `{ unread, requests }`.
+- New action `mvs_privacy_prime_grants` lets an add-on answer a page of privacy grants in one query.
 
 ## Pro
 
-- Taking a photo down clears it from the CloudFront (Amazon S3) and Cloudflare R2 edge cache as well as BunnyCDN. See [Cloud storage](../pro-features/cloud-storage.md).
+- Taking a photo down clears it from the CloudFront (Amazon S3), Cloudflare R2 and DigitalOcean Spaces edge cache as well as BunnyCDN. See [Cloud storage](../pro-features/cloud-storage.md).
 - My Drive has a Size column, sorting in one menu, a bulk bar when files are selected and a page count on PDFs.
 - A deleted Space no longer sends members' documents to the trash: each goes back to its uploader's own drive as private. A visitor can no longer read an open Space's folder names or Space-only documents through the API.
 - Challenge and tournament dates save in the timezone their edit field shows.
 - User Reports shows reason labels and full report details, and can remove the media and resolve the report in one step.
 - Autopilot shows a read-only status, picks its next theme predictably and runs at the hour you set.
+- Logo watermarks have a **Logo size** setting, and a transparent PNG logo stays transparent at any opacity.
+- Every challenge email links to the challenge, and saving a challenge without touching its dates keeps their time.
+- Document links that open without logging in are deprecated. A site that has them on sees a notice; existing links keep working.
+- The Instagram, Pinterest and Dribbble layouts give every control a 44px touch target on touch screens.
+- The Flickr import counts only the photos that arrived and names the ones that did not.
