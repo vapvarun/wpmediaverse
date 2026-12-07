@@ -193,6 +193,17 @@ abstract class BaseBPTabIntegration {
 	abstract protected function get_albums_index_url(): string;
 
 	/**
+	 * One album's view inside this tab, so a member opening it stays in the profile or group.
+	 *
+	 * @param int $album_id Album post id.
+	 * @return string The tab's album URL, or the album's own page when the tab has no index.
+	 */
+	protected function album_url( int $album_id ): string {
+		$index = $this->get_albums_index_url();
+		return '' !== $index ? trailingslashit( $index . get_post_field( 'post_name', $album_id ) ) : (string) get_permalink( $album_id );
+	}
+
+	/**
 	 * Empty-state messages. Owner / non-owner variants because the
 	 * copy says different things to the user themselves vs visitors.
 	 */
@@ -677,7 +688,7 @@ abstract class BaseBPTabIntegration {
 
 			$cover_url  = $album_svc->get_cover_url( $album_id );
 			$item_count = $album_svc->viewable_item_count( $album_id, $viewer_id );
-			$album_link = get_permalink( $album_id );
+			$album_link = $this->album_url( $album_id );
 
 			echo '<div class="mvs-grid-item mvs-grid-item--album" data-album-id="' . esc_attr( (string) $album_id ) . '">';
 
@@ -796,7 +807,7 @@ abstract class BaseBPTabIntegration {
 		$this->enqueue_upload_assets();
 
 		// Save brings the member back to this tab's album view, not the standalone album page.
-		$pick_url = \WPMediaVerse\Core\DashboardSections::album_pick_url( $album_id, trailingslashit( $this->get_albums_index_url() . get_post_field( 'post_name', $album_id ) ) );
+		$pick_url = \WPMediaVerse\Core\DashboardSections::album_pick_url( $album_id, $this->album_url( $album_id ) );
 		echo '<div class="mvs-bp-profile-actions mvs-album-add-actions">';
 		echo '<button type="button" id="mvs-album-upload-btn" class="mvs-btn mvs-btn--primary">';
 		echo '<i data-lucide="upload" aria-hidden="true"></i> ' . esc_html__( 'Upload new', 'wpmediaverse' );

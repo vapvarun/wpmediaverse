@@ -174,8 +174,8 @@ class GroupTabIntegration extends BaseBPTabIntegration {
 		if ( ! $group ) {
 			return false;
 		}
-		$album_group_id = (int) \WPMediaVerse\Core\Plugin::container()->get( 'media_repository' )->get( $album->ID, 'group_id' );
-		return $album_group_id === (int) $group->id;
+		// An album's group is post meta, the key the group's album list queries; the media table has no album rows.
+		return (int) get_post_meta( $album->ID, '_mvs_group_id', true ) === (int) $group->id;
 	}
 
 	protected function get_albums_index_url(): string {
