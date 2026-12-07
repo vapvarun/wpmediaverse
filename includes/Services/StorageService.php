@@ -93,8 +93,10 @@ class StorageService {
 		$active = $this->get_driver();
 		if ( ! $active instanceof LocalDriver ) {
 			$deleted = (bool) $active->delete( $rel_path );
-			if ( $deleted && method_exists( $active, 'purge' ) ) {
-				$active->purge( $rel_path ); // A driver that can clear its CDN edge copy does; see CloudOps::remove_object().
+			// A driver that can clear its CDN edge copy does, in a job: this runs inside a member's Replace request,
+			// and each purge is an outside call of up to 15 s. Inline only when no scheduler takes the job.
+			if ( $deleted && method_exists( $active, 'purge' ) && ! \WPMediaVerse\Core\Jobs::async( self::PURGE_HOOK, array( $rel_path ) ) ) {
+				$active->purge( $rel_path );
 			}
 			$ok = $deleted && $ok;
 		}
@@ -369,6 +371,28 @@ class StorageService {
 	 * @since 2.8.0
 	 */
 	public const INLINE_RELOCALIZE = 25;
+
+	/**
+	 * Job that clears a deleted file's CDN edge copy.
+	 *
+	 * @since 2.8.0
+	 */
+	public const PURGE_HOOK = 'mvs_purge_edge_copy';
+
+	/**
+	 * Clear one deleted file's CDN edge copy through the active driver (the PURGE_HOOK job).
+	 *
+	 * @since 2.8.0
+	 *
+	 * @param string $rel_path Relative path.
+	 * @return void
+	 */
+	public function purge_edge( string $rel_path ): void {
+		$driver = $this->get_driver();
+		if ( method_exists( $driver, 'purge' ) ) {
+			$driver->purge( ltrim( $rel_path, '/' ) );
+		}
+	}
 
 	/**
 	 * Rows re-pointed inline in this request.
