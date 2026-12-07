@@ -32,7 +32,7 @@ Every other WordPress media plugin (rtMedia, MediaPress, BuddyBoss Media) stores
 * **Explore Feed** - Public media grid with filtering by tag, album, user, and media type
 * **Lightbox** - Full-screen with reactions, comments, favorites, share, gallery navigation - no page reload
 * **BuddyPress Integration** - Activity uploads (1-6 per post), profile/group media tabs, lightbox in feed
-* **9 Gutenberg Blocks** - Media grid, upload, player, album viewer, explore feed, member photos, and more
+* **8 Gutenberg Blocks** - Media grid, upload, player, album viewer, stats, explore feed, member photos and PDF viewer
 * **122 REST API Endpoints** - 26 controllers covering every operation for headless/decoupled builds
 * **20 WP-CLI Commands** - Bulk operations, migrations, cache management, moderation
 * **14 Shortcodes** - Drop media features into any page or widget
