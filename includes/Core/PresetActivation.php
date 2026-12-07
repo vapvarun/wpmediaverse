@@ -115,6 +115,7 @@ final class PresetActivation {
 			}
 		);
 		add_action( 'admin_notices', array( self::class, 'maybe_render_notice' ) );
+		add_action( 'after_plugin_row_' . MVS_PLUGIN_BASENAME, array( self::class, 'render_plugin_row_notice' ), 10, 0 );
 		add_action( 'admin_post_' . self::RETRY_ACTION, array( self::class, 'handle_retry' ) );
 	}
 
@@ -281,10 +282,17 @@ final class PresetActivation {
 	 * cron) is visible and recoverable instead of leaving the licence screen
 	 * unexplained.
 	 *
+	 * @param bool $in_row Print as a row of the Plugins list table instead of a top notice.
 	 * @return void
 	 */
-	public static function maybe_render_notice(): void {
+	public static function maybe_render_notice( bool $in_row = false ): void {
 		if ( ! current_user_can( 'manage_options' ) ) {
+			return;
+		}
+
+		// The Plugins screen gets the row version only.
+		$screen = function_exists( 'get_current_screen' ) ? get_current_screen() : null;
+		if ( ! $in_row && $screen instanceof \WP_Screen && in_array( $screen->id, array( 'plugins', 'plugins-network' ), true ) ) {
 			return;
 		}
 
@@ -297,10 +305,7 @@ final class PresetActivation {
 		// Report a successful retry so the owner is not left guessing whether their
 		// click worked.
 		if ( 'ok' === $retry_result ) {
-			printf(
-				'<div class="notice notice-success is-dismissible"><p>%s</p></div>',
-				esc_html__( 'MediaVerse is now authorised to download plugin updates.', 'wpmediaverse' )
-			);
+			self::print_notice( 'success', esc_html__( 'MediaVerse is now authorised to download plugin updates.', 'wpmediaverse' ), $in_row );
 			return;
 		}
 
@@ -346,12 +351,53 @@ final class PresetActivation {
 				$when
 			);
 
-		printf(
-			'<div class="notice notice-warning"><p>%1$s</p><p><a class="button button-primary" href="%2$s">%3$s</a></p></div>',
-			esc_html( $message ),
+		$retry = sprintf(
+			'<a class="%1$s" href="%2$s">%3$s</a>',
+			$in_row ? '' : 'button button-primary',
 			esc_url( $retry_url ),
 			esc_html__( 'Retry activation now', 'wpmediaverse' )
 		);
+		self::print_notice( 'warning', esc_html( $message ) . ( $in_row ? ' ' . $retry : '</p><p>' . $retry ), $in_row );
+	}
+
+	/**
+	 * Print a notice at the top of the screen, or, on Plugins, in MediaVerse's own row where WordPress puts update
+	 * notices, so it does not stack at the top with other plugins' start-up notices (BuddyNext prints a near-identical one).
+	 *
+	 * @param string $type    success|warning.
+	 * @param string $html    Escaped inner HTML.
+	 * @param bool   $in_row  Print as a Plugins list-table row.
+	 * @return void
+	 */
+	private static function print_notice( string $type, string $html, bool $in_row ): void {
+		if ( $in_row ) {
+			$columns = isset( $GLOBALS['wp_list_table'] ) && $GLOBALS['wp_list_table'] instanceof \WP_List_Table ? $GLOBALS['wp_list_table']->get_column_count() : 4;
+			printf(
+				'<tr class="plugin-update-tr active"><td colspan="%1$d" class="plugin-update colspanchange"><div class="update-message notice inline notice-%2$s notice-alt"><p>%3$s</p></div></td></tr>',
+				(int) $columns,
+				esc_attr( $type ),
+				$html // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- built from escaped parts above.
+			);
+			return;
+		}
+
+		printf(
+			'<div class="notice notice-%1$s%2$s"><p>%3$s</p></div>',
+			esc_attr( $type ),
+			'success' === $type ? ' is-dismissible' : '',
+			$html // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- built from escaped parts above.
+		);
+	}
+
+	/**
+	 * The same notice, printed in MediaVerse's row on the Plugins screen (after_plugin_row_*).
+	 *
+	 * @since 2.8.0
+	 *
+	 * @return void
+	 */
+	public static function render_plugin_row_notice(): void {
+		self::maybe_render_notice( true );
 	}
 
 	/**

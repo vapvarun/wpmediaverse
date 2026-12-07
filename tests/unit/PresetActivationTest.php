@@ -101,7 +101,20 @@ class PresetActivationTest extends WP_UnitTestCase {
 		$this->assertFalse( wp_next_scheduled( PresetActivation::HOOK ) );
 
 		wp_set_current_user( self::factory()->user->create( array( 'role' => 'administrator' ) ) );
-		set_current_screen( 'plugins' ); // The notice shows on the plugins and MediaVerse screens only.
+		// On Plugins it is a row in MediaVerse's own entry, never a top notice stacked with other plugins'.
+		set_current_screen( 'plugins' );
+		ob_start();
+		PresetActivation::maybe_render_notice();
+		$this->assertSame( '', (string) ob_get_clean(), 'No top notice on Plugins.' );
+		ob_start();
+		PresetActivation::render_plugin_row_notice();
+		$row = (string) ob_get_clean();
+		$this->assertStringStartsWith( '<tr class="plugin-update-tr', $row );
+		$this->assertStringContainsString( 'reason: expired', $row );
+		$this->assertStringContainsString( 'Retry activation now', $row );
+
+		// MediaVerse's own screens keep the top notice.
+		set_current_screen( 'toplevel_page_wpmediaverse' );
 		ob_start();
 		PresetActivation::maybe_render_notice();
 		$notice = (string) ob_get_clean();
