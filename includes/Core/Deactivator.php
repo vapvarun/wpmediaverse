@@ -26,11 +26,14 @@ class Deactivator {
 	 * and listing it here made deactivating or deleting Free stop Pro's sweep.
 	 */
 	public const CRON_HOOKS = array(
+		Maintenance::HOOK,
 		'mvs_prune_logs',
 		'mvs_purge_old_views',
 		'mvs_process_account_deletions',
 		// A switched-off plugin asks the store nothing; activation re-arms it.
 		PresetActivation::HOOK,
+		// The bundled update SDK's weekly licence check (it re-arms itself on the next load).
+		'edd_sl_sdk_weekly_license_check_wpmediaverse',
 	);
 
 	/**

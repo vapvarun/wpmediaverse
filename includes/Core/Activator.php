@@ -50,6 +50,10 @@ class Activator {
 		// is what an owner tries first, so it has to rebuild them.
 		$migrator->repair_missing_tables();
 
+		// Deactivation cleared the daily job; the migrator only arms it on an upgrade.
+		Maintenance::request_arm();
+		\WPMediaVerse\Messaging\ChatFiles::reset_retries();
+
 		// Add capabilities to roles.
 		MediaCapabilities::add_caps();
 

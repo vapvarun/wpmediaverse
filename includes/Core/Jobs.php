@@ -25,10 +25,9 @@
  * REQUEUE_BATCH = RECOVER_BATCH, STATE_JOB_HOOKS (Free Deactivator, Pro Lifecycle) = KEEP_ON_DEACTIVATE,
  * cancel_pending() = cancel_on_deactivate().
  *
- * Deliberately outside this class, on WP-Cron only: the recurring housekeeping events armed on boot
- * (mvs_prune_logs, mvs_purge_old_views, mvs_process_account_deletions; Pro's boost, story, play-event and
- * replaced-document sweeps) and the preset licence activation retry, which reads DISABLE_WP_CRON to decide whether
- * to retry at all. The job list in docs/standards/background-jobs.md names each one.
+ * Deliberately outside this class, on WP-Cron only: the preset licence activation retry, which reads DISABLE_WP_CRON
+ * to decide whether to retry at all. Daily housekeeping is one recurring row, Maintenance::HOOK. The job list in
+ * docs/standards/background-jobs.md names each one.
  *
  * @package WPMediaVerse
  * @since   2.7.0

@@ -161,8 +161,11 @@ lookups are group-agnostic.
    Scheduler's daily housekeeping run, never a visitor's request (`Jobs::is_scheduling_request()`). The streak
    check and the competitions tick also re-arm on `action_scheduler_ensure_recurring_actions`, and on the first
    scheduling request after Pro is activated (`Lifecycle::rearm_after_activation()`, read from the
-   `mvs_pro_rearm_jobs` transient the activation hook sets); autopilot re-arms on its next scheduling request.
-8. **Own rows only, one retention rule for the family.** The daily `mvs_prune_logs` event calls
+   `mvs_pro_rearm_jobs` transient the activation hook sets). Autopilot re-arms on
+   `action_scheduler_ensure_recurring_actions` and at the end of the request that changes its settings.
+   Nothing polls: since 2.8.0 a fresh install with every feature off holds two recurring rows, the daily
+   maintenance job and the update SDK's weekly licence check.
+8. **Own rows only, one retention rule for the family.** `mvs_prune_logs`, fired by the daily maintenance job, calls
    `Jobs::prune_history()`: in group `mvs`, completed actions that finished more than
    `mvs_finished_action_retention_days` ago (default 7), cancelled actions scheduled that long ago, and failed
    actions last attempted more than `mvs_failed_action_retention_days` ago (default 90,
@@ -208,11 +211,19 @@ All Action Scheduler jobs are in group `mvs`. Retention is the rule in 3.8.
 | `mvs_convert_legacy_media_names` | upgrade | 1, continues | none |
 | `mvs_backfill_drive_columns` | an old migration | 1, continues per batch | none |
 | `mvs_adopt_pending_jobs` | upgrade moved its row cap | 1, continues per 2,000 rows | `[ hooks ]` |
+| `mvs_daily_maintenance` | `Core\Maintenance`, armed on `action_scheduler_ensure_recurring_actions`, migration v48 and activation | 1 recurring daily | none |
 
-WP-Cron housekeeping (direct `wp_schedule_*()`, not moved to Action Scheduler because that would change when they
-run): `mvs_prune_logs` (daily, also runs `prune_history()`), `mvs_purge_old_views` (daily),
-`mvs_process_account_deletions` (daily), `wpmediaverse_activate_preset_key` (licence preset, one-off retry that
-reads `DISABLE_WP_CRON`).
+**One daily job, many listeners.** `mvs_daily_maintenance` fires `mvs_prune_logs` (also runs `prune_history()`) and
+`mvs_purge_old_views` under their old names, so existing listeners keep working, and runs due account deletions
+(`mvs_process_account_deletions`, which still answers if something fires it) and Pro's daily sweeps. Migration v48
+removes the three old daily WP-Cron events.
+
+WP-Cron only: `wpmediaverse_activate_preset_key` (licence preset, one-off retry that reads `DISABLE_WP_CRON`), and
+the update SDK's `edd_sl_sdk_weekly_license_check_wpmediaverse` / `_wpmediaverse-pro` (the vendored SDK arms it;
+each plugin clears its own on deactivate).
+
+Chat attachment moves (`mvs_move_chat_attachments`) retry files that failed once a day for seven days, then stop;
+Site Health lists them until they move, and activation gives them another week.
 
 ### Pro
 
@@ -221,7 +232,9 @@ reads `DISABLE_WP_CRON`).
 | `mvs_competitions_tick` | next competition deadline | at most 1 pending, single action at the deadline | none |
 | `mvs_autopilot_create_weekly_challenge` | autopilot on | 1 recurring weekly | none |
 | `mvs_daily_streak_check` | streaks on | 1 recurring (cron `0 2 * * *`); continuation per batch | none, or `[ cursor ]` |
-| `mvs_story_cleanup` | hourly WP-Cron sweep; continuation | 1 continuation per batch | `[ cursor ]` |
+| `mvs_story_cleanup` | a story's end time (`StoryService::create()`); continuation; daily backstop | 1 per story, 1 continuation per batch | none, or `[ cursor ]` |
+| `mvs_expire_boosts` | a boost's end time (`BoostService::create()`); daily backstop | 1 per boost | none |
+| `mvs_pro_flush_boost_impressions` | boosts on and a persistent object cache (`Core\FeatureJobs`) | 1 recurring hourly | none |
 | `mvs_pro_transcribe_media` | captions requested | 1 per media, deduped | `[ media_id ]` |
 | `mvs_pro_captions_reap_stale` | a transcription starts (armed even while a reaper runs) | at most 1 waiting reaper; continuation | `[ 0 ]` or `[ last_id ]` |
 | `mvs_pro_push_send` | Free's `mvs_push_send` | 1 per notification | `[ user_id, message, data ]` (exception 3.2) |
@@ -235,9 +248,13 @@ reads `DISABLE_WP_CRON`).
 | `mvs_document_folder_purge` | trash expiry | 1 per trashed folder at its expiry | `[ folder ]` |
 | `mvs_document_space_drive_trash` | space deleted, drive over 200 docs | 1 continuation per run | `[ space_id ]` |
 
-WP-Cron housekeeping (direct `wp_schedule_event()`, light hourly or daily): `mvs_expire_boosts`,
-`mvs_pro_flush_boost_impressions`, `mvs_story_cleanup` (hourly start), `mvs_pro_sweep_replaced_documents`,
-`mvs_pro_prune_play_events`.
+Daily, on Free's maintenance job: play-event pruning (`mvs_pro_prune_play_events`), the replaced-document sweep
+(`mvs_pro_sweep_replaced_documents`), and the story and boost backstops. Both old hook names still answer. Pro has no
+`wp_schedule_*()` call of its own; migration v27 removes the hourly and daily events older versions armed on every
+request.
+
+**A switch takes its jobs with it.** Switching Stories, Boosts (or the competitions master switch) or Documents
+off cancels their pending jobs (`Core\FeatureJobs`), so Action Scheduler never runs one with no listener.
 
 ## 4a. Defaults changed in 2.7.0
 

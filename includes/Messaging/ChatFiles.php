@@ -53,6 +53,12 @@ final class ChatFiles {
 	private const BATCH = 25;
 
 	/**
+	 * Daily retries for files that could not be moved. After that they stay listed in Site Health for the owner;
+	 * retrying a file that failed for a week (missing on disk, unwritable folder) only fills the log.
+	 */
+	private const MAX_RETRIES = 7;
+
+	/**
 	 * Hook everything. Runs whether or not Messages is switched on: old chat
 	 * files are public either way.
 	 *
@@ -182,12 +188,13 @@ final class ChatFiles {
 			return;
 		}
 		$state = self::state();
-		if ( $state['done'] && $state['failed'] > 0 && $state['retried_at'] < time() - DAY_IN_SECONDS ) {
-			// Files that could not be moved get another try once a day.
+		if ( $state['done'] && $state['failed'] > 0 && $state['retries'] < self::MAX_RETRIES && $state['retried_at'] < time() - DAY_IN_SECONDS ) {
+			// Files that could not be moved get another try once a day, for a week.
 			delete_post_meta_by_key( self::FAILED_META );
 			$state['done']       = false;
 			$state['failed']     = 0;
 			$state['retried_at'] = time();
+			++$state['retries'];
 			update_option( self::OPTION, $state, true );
 		}
 		if ( $state['done'] ) {
@@ -196,6 +203,21 @@ final class ChatFiles {
 		$queued = \WPMediaVerse\Core\Jobs::is_queued( self::HOOK );
 		if ( ! $queued ) {
 			self::schedule();
+		}
+	}
+
+	/**
+	 * Give files that could not be moved another week of daily tries (on activation: the owner may have fixed why).
+	 *
+	 * @since 2.8.0
+	 * @return void
+	 */
+	public static function reset_retries(): void {
+		$state = self::state();
+		if ( $state['retries'] > 0 ) {
+			$state['retries']    = 0;
+			$state['retried_at'] = 0;
+			update_option( self::OPTION, $state, true );
 		}
 	}
 
@@ -325,7 +347,11 @@ final class ChatFiles {
 	 * @return array
 	 */
 	public static function health_result(): array {
-		$failed = (int) self::state()['failed'];
+		$state   = self::state();
+		$failed  = (int) $state['failed'];
+		$retries = $state['retries'] < self::MAX_RETRIES
+			? __( 'MediaVerse tries again once a day for a week.', 'wpmediaverse' )
+			: __( 'MediaVerse tried again every day for a week and has stopped; fix the reason and they move on the next deactivate and activate.', 'wpmediaverse' );
 		return array(
 			'label'       => sprintf(
 				/* translators: %d: number of files. */
@@ -337,7 +363,7 @@ final class ChatFiles {
 				'label' => __( 'Privacy', 'wpmediaverse' ),
 				'color' => 'orange',
 			),
-			'description' => '<p>' . esc_html__( 'Chat files from before MediaVerse 2.6.2 (sent, or attached and never sent) are being moved so only the people in the conversation can open them. These could not be moved yet. They are hidden from every media list, but their old web address still works. MediaVerse tries again once a day; the reason for each one is under Tools > MediaVerse Logs (messaging).', 'wpmediaverse' ) . '</p>',
+			'description' => '<p>' . esc_html__( 'Chat files from before MediaVerse 2.6.2 (sent, or attached and never sent) are being moved so only the people in the conversation can open them. These could not be moved yet. They are hidden from every media list, but their old web address still works. The reason for each one is under Tools > MediaVerse Logs (messaging).', 'wpmediaverse' ) . ' ' . esc_html( $retries ) . '</p>',
 			'actions'     => '',
 			'test'        => 'wpmediaverse_chat_files',
 		);
@@ -483,7 +509,7 @@ final class ChatFiles {
 	/**
 	 * Current progress.
 	 *
-	 * @return array{moved: int, removed: int, failed: int, done: bool, retried_at: int, private: bool}
+	 * @return array{moved: int, removed: int, failed: int, done: bool, retried_at: int, retries: int, private: bool}
 	 */
 	private static function state(): array {
 		return wp_parse_args(
@@ -494,6 +520,7 @@ final class ChatFiles {
 				'failed'     => 0,
 				'done'       => false,
 				'retried_at' => 0,
+				'retries'    => 0,
 				'private'    => false,
 			)
 		);

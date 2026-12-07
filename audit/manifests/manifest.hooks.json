@@ -3733,6 +3733,38 @@
       ],
       "where": "includes/Integrations/BuddyPress/BuddyPressManager.php:40",
       "consumed_by": []
+    },
+    {
+      "name": "mvs_list_held_uploads",
+      "type": "filter",
+      "args_count": 3,
+      "args_signature": [],
+      "where": "includes/Repository/MediaRepository.php:4062",
+      "consumed_by": []
+    },
+    {
+      "name": "mvs_prune_logs",
+      "type": "action",
+      "args_count": 0,
+      "args_signature": [],
+      "where": "includes/Core/Maintenance.php:47",
+      "consumed_by": []
+    },
+    {
+      "name": "mvs_purge_old_views",
+      "type": "action",
+      "args_count": 0,
+      "args_signature": [],
+      "where": "includes/Core/Maintenance.php:48",
+      "consumed_by": []
+    },
+    {
+      "name": "mvs_suppress_foreign_admin_notices",
+      "type": "filter",
+      "args_count": 1,
+      "args_signature": [],
+      "where": "includes/Admin/NoticeSuppressor.php:45",
+      "consumed_by": []
     }
   ],
   "generated": {

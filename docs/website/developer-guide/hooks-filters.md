@@ -73,6 +73,8 @@ The most-reached-for hooks. This table is not the full list - [section 23](#23-a
 | `mvs_follow_request_withdrawn` | action | Free | 2.7.0 |
 | `mvs_blocked_either_way_ids` | filter | Free | 2.7.0 |
 | `mvs_display_timezone` | filter | Free | 2.7.0 |
+| `mvs_suppress_foreign_admin_notices` | filter | Free | 2.8.0 |
+| `mvs_daily_maintenance` | action | Free | 2.8.0 |
 | `mvs_finished_action_retention_days` | filter | Free | 2.7.0 |
 | `mvs_failed_action_retention_days` | filter | Free | 2.7.0 |
 | `mvs_storage_cleanup_max_attempts` | filter | Free | 2.7.0 |
@@ -492,6 +494,26 @@ add_filter( 'mvs_display_timezone', function ( $timezone, $user_id ) {
 |---|---|---|
 | `$timezone` | `DateTimeZone` | The site timezone. |
 | `$user_id` | `int` | Member the time is shown to (the signed-in member for browser dates), or 0. |
+
+---
+
+### `mvs_suppress_foreign_admin_notices` **(New in 2.8.0)**
+
+Whether other plugins' admin notices are hidden on MediaVerse's own admin pages. Default `true`. WordPress core's messages and settings errors always show. Before 2.8.0 this needed MediaVerse Pro; it now works on a Free-only site too. `WPMediaVersePro\Admin\NoticeSuppressor` is deprecated; use `WPMediaVerse\Admin\OverviewPage::is_mvs_page()` to test for a MediaVerse page.
+
+```php
+add_filter( 'mvs_suppress_foreign_admin_notices', '__return_false' );
+```
+
+### `mvs_daily_maintenance` **(New in 2.8.0)**
+
+The one daily housekeeping job (Action Scheduler, group `mvs`). It fires `mvs_prune_logs` and `mvs_purge_old_views`, runs due account deletions, and Pro hangs its daily sweeps on it. Hook your own once-a-day cleanup here instead of scheduling another event.
+
+```php
+add_action( 'mvs_daily_maintenance', function () {
+    // Daily cleanup for your add-on.
+} );
+```
 
 ---
 

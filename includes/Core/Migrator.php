@@ -19,7 +19,7 @@ class Migrator {
 	 */
 	const LOCK_NAME = 'mvs_migrator';
 
-	const CURRENT_VERSION = 47;
+	const CURRENT_VERSION = 48;
 
 	/**
 	 * Tables older versions created that no current version does. Uninstall
@@ -302,6 +302,27 @@ class Migrator {
 				Jobs::adopt_pending( Deactivator::JOB_HOOKS );
 			}
 		);
+	}
+
+	/**
+	 * Migration v48 - the daily and hourly events become one daily maintenance job.
+	 *
+	 * Removes the old `mvs_prune_logs`, `mvs_purge_old_views` and `mvs_process_account_deletions` events (WP-Cron,
+	 * and Action Scheduler where a cron bridge moved them) and arms Maintenance::HOOK. The hook names keep their
+	 * listeners; only the scheduling changes.
+	 *
+	 * @since 2.8.0
+	 */
+	private function migrate_to_48(): void {
+		foreach ( array( 'mvs_prune_logs', 'mvs_purge_old_views', \WPMediaVerse\Services\AccountDeletionService::CRON_HOOK ) as $hook ) {
+			wp_unschedule_hook( $hook );
+		}
+		Jobs::when_ready(
+			static function (): void {
+				Jobs::cancel_pending( array( 'mvs_prune_logs', 'mvs_purge_old_views', \WPMediaVerse\Services\AccountDeletionService::CRON_HOOK ) );
+			}
+		);
+		Maintenance::request_arm();
 	}
 
 	/**

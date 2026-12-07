@@ -75,14 +75,11 @@ class AccountDeletionService {
 	const DEFAULT_GRACE_DAYS = 14;
 
 	/**
-	 * Hook the cron sweep.
+	 * Hook the sweep: on the daily maintenance job, and on the one-off job a request queues for its due time.
 	 */
 	public function init(): void {
-		add_action( self::CRON_HOOK, array( $this, 'process_due' ) );
-
-		if ( ! wp_next_scheduled( self::CRON_HOOK ) ) {
-			wp_schedule_event( time() + HOUR_IN_SECONDS, 'daily', self::CRON_HOOK );
-		}
+		add_action( self::CRON_HOOK, array( $this, 'process_due' ), 10, 0 );
+		add_action( \WPMediaVerse\Core\Maintenance::HOOK, array( $this, 'process_due' ), 10, 0 );
 	}
 
 	/**
