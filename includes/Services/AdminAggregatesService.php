@@ -177,7 +177,7 @@ class AdminAggregatesService {
 					COALESCE(SUM(s.shares), 0) AS total_shares';
 
 				if ( '' === $since ) {
-					// phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQL.NotPrepared
+					// phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQL.NotPrepared -- gate-ok: $sums is the fixed SUM list above; $stats is the prefixed table name
 					$row = $wpdb->get_row( "SELECT {$sums} FROM {$stats} s", ARRAY_A );
 				} else {
 					$index = $wpdb->prefix . 'mvs_media_index';

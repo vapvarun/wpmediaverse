@@ -665,7 +665,7 @@ class Migrator {
 		);
 
 		if ( ! $index_exists ) {
-			// phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+			// phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- gate-ok: schema migration, prefixed table name and fixed DDL
 			$wpdb->query( "ALTER TABLE {$prefix}mvs_reports ADD UNIQUE KEY unique_report (reporter_id, target_type, target_id)" );
 		}
 
@@ -679,7 +679,7 @@ class Migrator {
 			)
 		);
 		if ( ! $follow_idx ) {
-			// phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+			// phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- gate-ok: schema migration, prefixed table name and fixed DDL
 			$wpdb->query( "ALTER TABLE {$prefix}mvs_follows ADD UNIQUE KEY unique_follow (follower_id, following_id)" );
 		}
 
@@ -693,7 +693,7 @@ class Migrator {
 			)
 		);
 		if ( ! $react_idx ) {
-			// phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+			// phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- gate-ok: schema migration, prefixed table name and fixed DDL
 			$wpdb->query( "ALTER TABLE {$prefix}mvs_reactions ADD UNIQUE KEY unique_reaction (media_id, user_id, reaction_type)" );
 		}
 
@@ -707,7 +707,7 @@ class Migrator {
 			)
 		);
 		if ( ! $fav_idx ) {
-			// phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+			// phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- gate-ok: schema migration, prefixed table name and fixed DDL
 			$wpdb->query( "ALTER TABLE {$prefix}mvs_favorites ADD UNIQUE KEY unique_favorite (media_id, user_id)" );
 		}
 	}
@@ -1097,11 +1097,15 @@ class Migrator {
 
 		// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
 		if ( ! $has( $part, 'role' ) ) {
+			// gate-ok: schema migration, prefixed table name and fixed DDL
 			$wpdb->query( "ALTER TABLE {$part} ADD COLUMN role varchar(20) NOT NULL DEFAULT 'member' AFTER user_id" );
 		}
 		if ( ! $has( $conv, 'container_type' ) ) {
+			// gate-ok: schema migration, prefixed table name and fixed DDL
 			$wpdb->query( "ALTER TABLE {$conv} ADD COLUMN container_type varchar(32) NOT NULL DEFAULT '' AFTER type" );
+			// gate-ok: schema migration, prefixed table name and fixed DDL
 			$wpdb->query( "ALTER TABLE {$conv} ADD COLUMN container_id bigint(20) unsigned NOT NULL DEFAULT 0 AFTER container_type" );
+			// gate-ok: schema migration, prefixed table name and fixed DDL
 			$wpdb->query( "ALTER TABLE {$conv} ADD KEY container (container_type, container_id)" );
 		}
 		// phpcs:enable
@@ -1276,7 +1280,9 @@ class Migrator {
 
 		// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
 		if ( ! $this->column_exists( $part, 'typing_until' ) ) {
+			// gate-ok: schema migration, prefixed table name and fixed DDL
 			$wpdb->query( "ALTER TABLE {$part} ADD COLUMN typing_until datetime DEFAULT NULL AFTER last_read_at" );
+			// gate-ok: schema migration, prefixed table name and fixed DDL
 			$wpdb->query( "ALTER TABLE {$part} ADD KEY conv_typing (conversation_id, typing_until)" );
 		}
 		// phpcs:enable
@@ -1308,9 +1314,12 @@ class Migrator {
 		}
 
 		// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+		// gate-ok: schema migration, prefixed table name and fixed DDL
 		$wpdb->query( "ALTER TABLE {$messages} ADD COLUMN updated_at datetime NOT NULL DEFAULT CURRENT_TIMESTAMP AFTER created_at" );
+		// gate-ok: schema migration, prefixed table name and fixed DDL
 		$wpdb->query( "ALTER TABLE {$messages} ADD KEY conv_updated (conversation_id, updated_at)" );
 		// Existing rows: no mutation has happened, so updated_at == created_at.
+		// gate-ok: schema migration, prefixed table name and fixed DDL
 		$wpdb->query( "UPDATE {$messages} SET updated_at = created_at" );
 		// phpcs:enable
 	}
@@ -1340,6 +1349,7 @@ class Migrator {
 		}
 
 		// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+		// gate-ok: schema migration, prefixed table name and fixed DDL
 		$wpdb->query( "ALTER TABLE {$participants} ADD COLUMN cleared_up_to bigint(20) unsigned NOT NULL DEFAULT 0 AFTER status" );
 		// phpcs:enable
 	}
@@ -1362,14 +1372,14 @@ class Migrator {
 
 		$participants = $wpdb->prefix . 'mvs_conversation_participants';
 
-		// phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.NotPrepared
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.NotPrepared -- gate-ok: schema migration, prefixed table name and fixed DDL
 		$exists = $wpdb->get_var( "SHOW INDEX FROM {$participants} WHERE Key_name = 'user_archived'" );
 		if ( $exists ) {
 			return;
 		}
 
 		$prev_show = $wpdb->show_errors( false );
-		// phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.NotPrepared
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.NotPrepared -- gate-ok: schema migration, prefixed table name and fixed DDL
 		$wpdb->query( "ALTER TABLE {$participants} ADD KEY user_archived (user_id, is_archived, status)" );
 		$wpdb->show_errors( $prev_show );
 	}
@@ -2109,7 +2119,7 @@ class Migrator {
 		// drive query depend on knowing which meaning was stored.
 		if ( ! $this->column_exists( $index, 'folder_id' ) ) {
 			$prev_show = $wpdb->show_errors( false );
-			// phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.NotPrepared
+			// phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.NotPrepared -- gate-ok: schema migration, prefixed table name and fixed DDL
 			$wpdb->query( "ALTER TABLE {$index} ADD COLUMN folder_id bigint(20) unsigned NOT NULL DEFAULT 0" );
 			$wpdb->show_errors( $prev_show );
 		}
@@ -2179,13 +2189,13 @@ class Migrator {
 			// Wrong shape under the right name. Drop it, then fall through and
 			// build the one the definition asks for.
 			$prev_drop = $wpdb->show_errors( false );
-			// phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.NotPrepared
+			// phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.NotPrepared -- gate-ok: schema migration, prefixed table name and every caller passes a literal key name and definition
 			$wpdb->query( "ALTER TABLE {$table} DROP KEY `{$key_name}`" );
 			$wpdb->show_errors( $prev_drop );
 		}
 
 		$prev_show = $wpdb->show_errors( false );
-		// phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.NotPrepared
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.NotPrepared -- gate-ok: schema migration, prefixed table name and every caller passes a literal key name and definition
 		$wpdb->query( "ALTER TABLE {$table} ADD KEY {$definition}" );
 		$wpdb->show_errors( $prev_show );
 
@@ -2300,14 +2310,14 @@ class Migrator {
 
 		if ( ! $this->column_exists( $index, 'drive_type' ) ) {
 			$prev = $wpdb->show_errors( false );
-			// phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.NotPrepared
+			// phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.NotPrepared -- gate-ok: schema migration, prefixed table name and fixed DDL
 			$wpdb->query( "ALTER TABLE {$index} ADD COLUMN drive_type varchar(20) NOT NULL DEFAULT 'user'" );
 			$wpdb->show_errors( $prev );
 		}
 
 		if ( ! $this->column_exists( $index, 'drive_id' ) ) {
 			$prev = $wpdb->show_errors( false );
-			// phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.NotPrepared
+			// phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.NotPrepared -- gate-ok: schema migration, prefixed table name and fixed DDL
 			$wpdb->query( "ALTER TABLE {$index} ADD COLUMN drive_id bigint(20) unsigned NOT NULL DEFAULT 0" );
 			$wpdb->show_errors( $prev );
 		}
@@ -2552,7 +2562,7 @@ class Migrator {
 			// ponytail: one unbounded DELETE; the linkage table is small next to the
 			// media tables. Batch it like delete_rows_without_media() if a site
 			// ever proves otherwise.
-			// phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+			// phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- gate-ok: schema migration, prefixed table name and fixed DDL
 			$wpdb->query( "DELETE FROM {$links} WHERE object_type = 'bp_activity' AND NOT EXISTS ( SELECT 1 FROM {$activity} a WHERE a.id = {$links}.activity_id )" );
 		}
 	}
@@ -2734,7 +2744,7 @@ class Migrator {
 
 		// A site that never had the table reads no rows here.
 		$suppressed = $wpdb->suppress_errors();
-		// phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- gate-ok: $rules is the prefixed table name; the rest is a literal
 		$locked = array_map( 'intval', (array) $wpdb->get_col( "SELECT DISTINCT media_id FROM {$rules}" ) );
 		$wpdb->suppress_errors( $suppressed );
 		$repo  = \WPMediaVerse\Core\Plugin::container()->get( 'media_repository' );
@@ -2759,7 +2769,7 @@ class Migrator {
 			}
 		}
 
-		// phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.DirectDatabaseQuery.SchemaChange
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.DirectDatabaseQuery.SchemaChange -- gate-ok: schema migration, prefixed table name and fixed DDL
 		$wpdb->query( "DROP TABLE IF EXISTS {$rules}" );
 	}
 
@@ -2808,6 +2818,7 @@ class Migrator {
 		$meta  = $wpdb->prefix . 'mvs_media_meta';
 
 		// phpcs:disable WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+		// gate-ok: schema migration, prefixed table name and fixed DDL
 		$wpdb->query( "DELETE ai FROM {$items} ai LEFT JOIN {$wpdb->posts} p ON p.ID = ai.album_id AND p.post_type = 'mvs_album' WHERE p.ID IS NULL" );
 
 		$wpdb->query(
@@ -2879,13 +2890,13 @@ class Migrator {
 
 		$meta = $wpdb->prefix . 'mvs_media_meta';
 
-		// phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.NotPrepared
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.NotPrepared -- gate-ok: schema migration, prefixed table name and fixed DDL
 		if ( $wpdb->get_var( "SHOW INDEX FROM {$meta} WHERE Key_name = 'meta_value_lookup'" ) ) {
 			return;
 		}
 
 		$prev_show = $wpdb->show_errors( false );
-		// phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.NotPrepared
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.NotPrepared -- gate-ok: schema migration, prefixed table name and fixed DDL
 		$wpdb->query( "ALTER TABLE {$meta} ADD KEY meta_value_lookup (meta_key, meta_value(64))" );
 		$wpdb->show_errors( $prev_show );
 	}
@@ -2909,7 +2920,7 @@ class Migrator {
 		foreach ( array( 'media_id', 'attachment_id' ) as $column ) {
 			// phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.NotPrepared
 			if ( ! $wpdb->get_var( $wpdb->prepare( "SHOW INDEX FROM {$messages} WHERE Key_name = %s", $column ) ) ) {
-				// phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+				// phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- gate-ok: schema migration, prefixed table name and fixed DDL; the column comes from a literal list
 				$wpdb->query( "ALTER TABLE {$messages} ADD KEY {$column} ({$column})" );
 			}
 		}

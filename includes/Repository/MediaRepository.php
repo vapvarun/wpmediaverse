@@ -1314,7 +1314,7 @@ class MediaRepository implements MediaRepositoryInterface {
 		if ( 'media_count' === $metric ) {
 			$score_expr = 'COUNT(*)';
 			$having     = '';
-			// phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.DirectDatabaseQuery.NoCaching
+			// phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.DirectDatabaseQuery.NoCaching -- gate-ok: $index is the prefixed table name; $cond is ranking_condition(), fixed text plus prepare()
 			$total = (int) $wpdb->get_var( "SELECT COUNT(DISTINCT i.post_author) FROM {$index} i WHERE {$cond}" );
 		} else {
 			$score_expr = 'SUM(i.reaction_count)';
@@ -6157,7 +6157,7 @@ class MediaRepository implements MediaRepositoryInterface {
 		// A site with no gallery has nothing to hide. One indexed lookup (meta_key) answers that, and it spares
 		// every global grid and its COUNT(*) the multi-join subquery below, which grows with the table: 63 to
 		// 69 ms of a 63 to 86 ms page at 100,000 media.
-		// phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- gate-ok: $meta is the prefixed table name; the rest is a literal
 		if ( ! $wpdb->get_var( "SELECT 1 FROM {$meta} WHERE meta_key = 'media_group' LIMIT 1" ) ) {
 			return array( '1 = 1', array() );
 		}

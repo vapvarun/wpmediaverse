@@ -1,5 +1,5 @@
 # Gate exceptions. Format: ID  path-fragment  [scope]   # reason
-# Scope (gate-check.sh): P9/S4 = text the flagged code line must contain, so a new call in the
+# P9 rows match on the path; the third column documents the call. S4 is never allowlisted: mark the line "gate-ok: <reason>".
 # same file still fails; P2 = the file's ceiling in KB gzipped (the gate fails again past it).
 P2 assets/css/frontend.css 80   # Owner 2026-11-21: ceiling held at today's 73 KB plus ~10% until the per-surface CSS split is planned as its own release task (default is 35 KB).
 P9 includes/Integrations/WebhookService.php $response = wp_remote_post(  # send(): dispatch() hands every delivery to Jobs::async() (Action Scheduler, then a WP-Cron single event) and calls send() inline only when both refuse the job, so a configured webhook is never silently dropped; 15 s timeout; the same send() runs from the mvs_deliver_webhook job and its retries
@@ -8,13 +8,3 @@ P9 includes/Services/HealthCheckService.php $response = wp_remote_get(  # a loop
 P9 includes/Services/OpenAIProvider.php $response = wp_remote_post(  # called from the mvs_ai_process_media background job, or a moderator's manual re-run
 P9 includes/Services/DirectDelivery.php $response = wp_remote_get(  # loopback probe of the site's own uploads URL, run from admin page loads and cron only, result stored
 P9 includes/Services/ServerFileOffload.php $response = wp_remote_get(  # loopback probe of the site's own uploads URL, run from admin page loads and cron only, result stored
-S4 includes/Core/Migrator.php $wpdb->query( "ALTER TABLE   # schema migrations: only this plugin's own table identifiers and fixed DDL, never request data (reviewed)
-S4 includes/Core/Migrator.php "SHOW INDEX FROM {$  # schema migrations: only this plugin's own table identifiers and fixed DDL, never request data (reviewed)
-S4 includes/Core/Migrator.php "UPDATE {$messages} SET updated_at = created_at"  # schema migrations: only this plugin's own table identifiers and fixed DDL, never request data (reviewed)
-S4 includes/Core/Migrator.php "DELETE FROM {$links} WHERE object_type = 'bp_activity' AND NOT EXISTS  # schema migrations: only this plugin's own table identifiers and fixed DDL, never request data (reviewed)
-S4 includes/Core/Migrator.php "SELECT DISTINCT media_id FROM {$rules}"  # schema migrations: only this plugin's own table identifiers and fixed DDL, never request data (reviewed)
-S4 includes/Core/Migrator.php "DROP TABLE IF EXISTS {$rules}"  # schema migrations: only this plugin's own table identifiers and fixed DDL, never request data (reviewed)
-S4 includes/Core/Migrator.php "DELETE ai FROM {$items} ai LEFT JOIN {$wpdb->posts} p  # schema migrations: only this plugin's own table identifiers and fixed DDL, never request data (reviewed)
-S4 includes/Repository/MediaRepository.php FROM {$index} i WHERE {$cond}"  # ranking_condition() returns a fragment built from constants and $wpdb->prepare(); the window is allowlisted (reviewed)
-S4 includes/Repository/MediaRepository.php "SELECT 1 FROM {$meta} WHERE meta_key = 'media_group' LIMIT 1"  # $meta is $wpdb->prefix . 'mvs_media_meta' (a table identifier) and the rest is a fixed literal (reviewed)
-S4 includes/Services/AdminAggregatesService.php "SELECT {$sums} FROM {$stats} s"  # the interpolated SUM list is a fixed constant string (reviewed)
