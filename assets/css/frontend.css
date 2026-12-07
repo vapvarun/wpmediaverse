@@ -8409,9 +8409,11 @@ a.mvs-dashboard-card-thumb:focus-visible {
         min-height: 0;
     }
 
+    /* At least 45%, and whatever the stage leaves: a phone caps the stage at half the screen, so a fixed 45% left
+       a strip of page showing under the panel. */
     .mvs-lightbox-sidebar {
         width: 100%;
-        flex: 0 0 45%;
+        flex: 1 0 45%;
         border-inline-start: none;
         border-top: 1px solid var(--mvs-border-light);
     }
@@ -8434,7 +8436,7 @@ a.mvs-dashboard-card-thumb:focus-visible {
 /* The tablet half of the block above: a shorter panel so a portrait photo is not cut. */
 @media (min-width: 768px) and (max-width: 1024px) and (orientation: portrait) {
     .mvs-lightbox-sidebar {
-        flex-basis: 36%;
+        flex: 0 0 36%;
     }
 }
 
