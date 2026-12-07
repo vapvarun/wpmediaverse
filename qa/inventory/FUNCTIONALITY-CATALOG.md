@@ -2137,7 +2137,7 @@ Free frontend, then Free admin, settings, tools and REST, then Pro.
 - **Expected:** `mvs_page_dashboard`, `mvs_page_explore`, `mvs_page_upload`, `mvs_page_explore_documents` — all integer post IDs, default `0` (unset) until Activator runs.
 - **UX expectation:** A `0`/unset value must show as "Missing" with a clear next action (as Overview does — see MV-ADM-001), never a broken link.
 - **Settings that change it:** As listed.
-- **Edge cases:** `mvs_page_explore_documents` is only created by Activator when documents are Pro-enabled OR legacy `legacy_document` rows exist — a Free-only fresh install correctly has NO value here; that is not a bug.
+- **Edge cases:** `mvs_page_explore_documents` is only created by Activator when documents are Pro-enabled OR legacy `legacy_document` rows exist — a Free-only fresh install correctly has NO value here; that is not a bug. The Explore Documents Page picker follows the same rule (`Activator::documents_page_needed()`): on a Free-only site with no legacy documents the row is not shown at all (2.8.0); the setting stays registered, so a saved page survives switching documents off and on.
 
 #### MV-SET-035 — Webhook Configuration
 - **Edition:** Free

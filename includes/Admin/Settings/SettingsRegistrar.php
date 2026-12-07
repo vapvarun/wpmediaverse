@@ -487,6 +487,14 @@ class SettingsRegistrar {
 			'mvs_page_explore_documents' => __( 'Explore Documents Page', 'wpmediaverse' ),
 		);
 
+		// The documents page exists only where documents can show (the same rule activation uses to create it); the
+		// setting stays registered so a saved page survives switching documents off and on. Fields draw on the
+		// settings screen only, so the check (a count query) runs there and nowhere else.
+		global $plugin_page;
+		$hidden = SettingsPage::PAGE_SLUG === $plugin_page && ! \WPMediaVerse\Core\Activator::documents_page_needed()
+			? array( 'mvs_page_explore_documents' )
+			: array();
+
 		foreach ( $pages as $option => $label ) {
 			register_setting(
 				SettingsPage::OPTION_GROUP . '_general',
@@ -497,6 +505,9 @@ class SettingsRegistrar {
 					'default'           => 0,
 				)
 			);
+			if ( in_array( $option, $hidden, true ) ) {
+				continue;
+			}
 			FieldRenderer::add_field(
 				$option,
 				$label,

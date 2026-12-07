@@ -141,7 +141,7 @@ class Activator {
 	 *
 	 * @return bool
 	 */
-	private static function documents_page_needed(): bool {
+	public static function documents_page_needed(): bool {
 		if ( Plugin::documents_enabled() ) {
 			return true;
 		}
