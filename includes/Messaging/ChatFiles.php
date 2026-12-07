@@ -373,7 +373,10 @@ final class ChatFiles {
 
 		$author = (int) get_post_field( 'post_author', $attachment_id );
 		$size   = (int) get_post_meta( $attachment_id, StorageLimitService::DM_SIZE_META, true );
-		$tmp    = wp_tempnam( basename( $path ) );
+		if ( ! function_exists( 'wp_tempnam' ) ) {
+			require_once ABSPATH . 'wp-admin/includes/file.php'; // The move runs from cron, which does not load it.
+		}
+		$tmp = wp_tempnam( basename( $path ) );
 		if ( ! $tmp || ! copy( $path, $tmp ) ) {
 			return self::fail( $attachment_id, 'copy failed' );
 		}
