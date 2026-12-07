@@ -59,6 +59,34 @@ class LocalOnlyCloudReconcileTest extends WP_UnitTestCase {
 		$this->assertFalse( Jobs::is_pending( 'mvs_cloud_sync_media' ), 'A local-only document was queued for the cloud.' );
 	}
 
+	public function test_going_private_and_a_takedown_queue_nothing(): void {
+		Plugin::container()->get( 'media_repository' )->set( $this->doc, 'privacy', 'public' );
+		as_unschedule_all_actions( 'mvs_cloud_repatriate_media' );
+
+		// The privacy listener and MediaFileRotator::take_down() both call this directly.
+		UploadService::queue_cloud_repatriation( $this->doc );
+		UploadService::queue_cloud_repatriation( $this->doc, true );
+
+		$this->assertFalse( Jobs::is_pending( 'mvs_cloud_repatriate_media' ), 'A local-only document was queued to come home.' );
+	}
+
+	public function test_an_ordinary_photo_going_private_still_comes_home(): void {
+		$photo = (int) Plugin::container()->get( 'media_repository' )->insert(
+			array(
+				'title'       => 'Cloud photo',
+				'post_author' => self::factory()->user->create(),
+				'media_type'  => 'image',
+				'status'      => 'publish',
+				'privacy'     => 'private',
+				'file_path'   => '2026/12/photo.jpg',
+			)
+		);
+
+		UploadService::queue_cloud_repatriation( $photo );
+
+		$this->assertTrue( Jobs::is_pending( 'mvs_cloud_repatriate_media' ), 'The local-only guard must not stop a real photo leaving the CDN.' );
+	}
+
 	public function test_an_already_queued_repatriation_ends_without_a_retry(): void {
 		UploadService::run_cloud_repatriation( $this->doc, array( 'wpmediaverse-documents/abc/2026/12/doc.pdf' ), false, 1, false );
 

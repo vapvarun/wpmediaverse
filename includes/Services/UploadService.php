@@ -2715,6 +2715,11 @@ class UploadService {
 		if ( $media_id <= 0 || '' === $source || 'local' === $source ) {
 			return;
 		}
+		// A local-only file (documents) never had a cloud copy. Not is_on_cloud(): on a privacy change the URLs are
+		// localized first (priority 5), so the row already reads "local" while the CDN still holds the bytes.
+		if ( \WPMediaVerse\Core\Plugin::container()->get( 'storage' )->is_local_only( $media_id ) ) {
+			return;
+		}
 
 		// The paths as they are NOW: the local rotation that follows in this request renames the local files and
 		// rewrites the stored paths, so the job could not otherwise tell which objects the CDN actually holds.
