@@ -45,6 +45,8 @@ The full-screen lightbox includes a toolbar with three quick-action buttons.
 
 All three buttons carry `aria-label` text and `:focus-visible` outlines for keyboard users.
 
+The Previous and Next arrows, the left and right arrow keys and a swipe step through the grid the lightbox was opened from. On right-to-left sites they follow the reading direction: Next sits on the left, and the left arrow key moves forward.
+
 The **Save** button shows "Saved" (filled) while the item is in the member's Favorites. The image's alt text is the AI description when there is one, otherwise the title, the same as on grid cards.
 
 ## How Display Settings Interact with Shortcodes

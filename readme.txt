@@ -187,7 +187,7 @@ iPhone photos and voice memos upload, every upload follows the owner's file sett
 * Fix      - `wp mvs cloud-thumbs-backfill` counts honestly, calls a dry run a preview, and `--verify` restores a size the CDN does not have.
 * Fix      - The Media Grid block's Lightbox switch opens the lightbox, with next and previous across the grid, and its Reactions switch hides the heart count when off.
 * Fix      - Explore Documents tells visitors when documents are not available and links to Explore, instead of showing an empty page.
-* Fix      - Right-to-left sites get mirrored layouts without double flips, and a build check keeps one-sided CSS out.
+* Fix      - Right-to-left sites get mirrored layouts without double flips, the lightbox arrows and arrow keys follow the reading direction, and a build check keeps one-sided CSS out.
 * Fix      - Chat message actions (React, Reply, Unsend, Report) are reachable by keyboard on every message, and system notes have none.
 * Fix      - A photo or video in chat sits in a bubble that fits it, with even padding.
 * Fix      - The divider above Edit profile in the My Media menu shows in dark mode.
