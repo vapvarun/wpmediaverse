@@ -204,12 +204,8 @@ $mvs_archive_url = \WPMediaVerse\Core\Plugin::container()->get( 'template_helper
 						data-wp-class--active="context.isFollowing"
 						aria-pressed="false" data-wp-bind--aria-pressed="context.isFollowing"
 						data-wp-on--click="actions.toggleFollow"
-						aria-label="
-						<?php
-						// translators: %s: author display name. Use the plain name (no badge HTML) for attribute context.
-						echo esc_attr( sprintf( __( 'Follow %s', 'wpmediaverse' ), $mvs_author_plain ) );
-						?>
-						">
+						<?php /* translators: %s: author display name. Plain name (no badge HTML) for attribute context. */ ?>
+						aria-label="<?php echo esc_attr( sprintf( __( 'Follow %s', 'wpmediaverse' ), $mvs_author_plain ) ); ?>">
 						<span data-wp-bind--hidden="context.isFollowing"><?php esc_html_e( 'Follow', 'wpmediaverse' ); ?></span>
 						<span data-wp-bind--hidden="!context.isFollowing"><?php esc_html_e( 'Following', 'wpmediaverse' ); ?></span>
 					</button>

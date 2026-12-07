@@ -36,6 +36,15 @@ $mvs_edit_prefix = isset( $mvs_edit_prefix ) ? sanitize_html_class( (string) $mv
 			<p class="mvs-modal-field-hint" id="<?php echo esc_attr( $mvs_edit_prefix ); ?>-title-hint" role="status" hidden
 				data-wp-bind--hidden="!state.editTitleMissing"><?php esc_html_e( 'Title cannot be empty.', 'wpmediaverse' ); ?></p>
 		</div>
+		<?php // Under Title: it rebuilds the URL from the title, so it must not read as a privacy option. ?>
+		<div class="mvs-modal-field mvs-modal-field--checkbox">
+			<label for="<?php echo esc_attr( $mvs_edit_prefix ); ?>-regenerate-slug" title="<?php esc_attr_e( 'Tick to regenerate the URL slug from the new title. Off by default to keep inbound links stable.', 'wpmediaverse' ); ?>">
+				<input type="checkbox" id="<?php echo esc_attr( $mvs_edit_prefix ); ?>-regenerate-slug"
+					data-wp-on--change="actions.updateEditRegenerateSlug"
+					data-wp-bind--checked="state.editModalRegenerateSlug" />
+				<?php esc_html_e( 'Update URL slug', 'wpmediaverse' ); ?>
+			</label>
+		</div>
 		<div class="mvs-modal-field">
 			<label for="<?php echo esc_attr( $mvs_edit_prefix ); ?>-description"><?php esc_html_e( 'Description', 'wpmediaverse' ); ?></label>
 			<textarea id="<?php echo esc_attr( $mvs_edit_prefix ); ?>-description" rows="3" class="mvs-modal-field-input"
@@ -70,32 +79,21 @@ $mvs_edit_prefix = isset( $mvs_edit_prefix ) ? sanitize_html_class( (string) $mv
 				</div>
 			</div>
 		</div>
-		<?php // Privacy + slug-regenerate share a row to save vertical space; no functional pairing. ?>
-		<div class="mvs-modal-row">
-			<?php if ( \WPMediaVerse\Services\PrivacyService::user_may_choose_privacy() ) : // Owner lock. ?>
-			<div class="mvs-modal-field mvs-modal-field--inline">
-				<label for="<?php echo esc_attr( $mvs_edit_prefix ); ?>-privacy"><?php esc_html_e( 'Privacy', 'wpmediaverse' ); ?></label>
-				<select id="<?php echo esc_attr( $mvs_edit_prefix ); ?>-privacy"
-					aria-describedby="<?php echo esc_attr( $mvs_edit_prefix ); ?>-privacy-album"
-					data-wp-bind--disabled="state.editPrivacyFollowsAlbum"
-					data-wp-on--change="actions.updateEditPrivacy"
-					data-wp-bind--value="state.editModalPrivacy">
-					<?php // A level the picker does not offer shows as a readable, disabled option so the owner can see what the item is set to. ?>
-					<option data-wp-bind--hidden="!state.editModalPrivacyUnlisted" data-wp-bind--selected="state.editModalPrivacyUnlisted" data-wp-bind--value="state.editModalPrivacyUnlistedValue" data-wp-text="state.editModalPrivacyLabel"></option>
-					<?php \WPMediaVerse\Core\TemplateHelpers::privacy_options(); ?>
-				</select>
-				<p id="<?php echo esc_attr( $mvs_edit_prefix ); ?>-privacy-album" class="mvs-modal-note" hidden data-wp-bind--hidden="!state.editPrivacyFollowsAlbum" data-wp-text="state.editPrivacyFollowsText"></p>
-			</div>
-			<?php endif; ?>
-			<div class="mvs-modal-field mvs-modal-field--inline mvs-modal-field--checkbox">
-				<label for="<?php echo esc_attr( $mvs_edit_prefix ); ?>-regenerate-slug" title="<?php esc_attr_e( 'Tick to regenerate the URL slug from the new title. Off by default to keep inbound links stable.', 'wpmediaverse' ); ?>">
-					<input type="checkbox" id="<?php echo esc_attr( $mvs_edit_prefix ); ?>-regenerate-slug"
-						data-wp-on--change="actions.updateEditRegenerateSlug"
-						data-wp-bind--checked="state.editModalRegenerateSlug" />
-					<?php esc_html_e( 'Update URL slug', 'wpmediaverse' ); ?>
-				</label>
-			</div>
+		<?php if ( \WPMediaVerse\Services\PrivacyService::user_may_choose_privacy() ) : // Owner lock. ?>
+		<div class="mvs-modal-field">
+			<label for="<?php echo esc_attr( $mvs_edit_prefix ); ?>-privacy"><?php esc_html_e( 'Privacy', 'wpmediaverse' ); ?></label>
+			<select id="<?php echo esc_attr( $mvs_edit_prefix ); ?>-privacy"
+				aria-describedby="<?php echo esc_attr( $mvs_edit_prefix ); ?>-privacy-album"
+				data-wp-bind--disabled="state.editPrivacyFollowsAlbum"
+				data-wp-on--change="actions.updateEditPrivacy"
+				data-wp-bind--value="state.editModalPrivacy">
+				<?php // A level the picker does not offer shows as a readable, disabled option so the owner can see what the item is set to. ?>
+				<option data-wp-bind--hidden="!state.editModalPrivacyUnlisted" data-wp-bind--selected="state.editModalPrivacyUnlisted" data-wp-bind--value="state.editModalPrivacyUnlistedValue" data-wp-text="state.editModalPrivacyLabel"></option>
+				<?php \WPMediaVerse\Core\TemplateHelpers::privacy_options(); ?>
+			</select>
+			<p id="<?php echo esc_attr( $mvs_edit_prefix ); ?>-privacy-album" class="mvs-modal-note" hidden data-wp-bind--hidden="!state.editPrivacyFollowsAlbum" data-wp-text="state.editPrivacyFollowsText"></p>
 		</div>
+		<?php endif; ?>
 		<?php if ( (bool) get_option( 'mvs_allow_downloads', true ) ) : ?>
 		<div class="mvs-modal-field mvs-modal-field--checkbox">
 			<label for="<?php echo esc_attr( $mvs_edit_prefix ); ?>-allow-download">

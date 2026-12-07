@@ -23,6 +23,7 @@ class AdminVisibilityTest extends WP_UnitTestCase {
 
 		$this->assertSame( TemplateHelpers::privacy_label( 'public' ), $v['label'] );
 		$this->assertSame( 'public', $v['modifier'] );
+		$this->assertSame( 'Public', $v['short'] );
 	}
 
 	/**

@@ -770,18 +770,22 @@ class TemplateHelpers implements TemplateHelpersInterface {
 	 *
 	 * @param string $privacy Stored privacy slug.
 	 * @param string $status  Stored status slug.
-	 * @return array{label:string, modifier:string} Label and the badge modifier ('hidden' when not visible).
+	 * @return array{label:string, short:string, modifier:string} Full label, badge word, and the badge modifier ('hidden' when not visible).
 	 */
 	public static function admin_visibility( string $privacy, string $status ): array {
 		if ( 'publish' === $status ) {
 			return array(
 				'label'    => self::privacy_label( $privacy ),
+				'short'    => self::privacy_short_label( $privacy ),
 				'modifier' => $privacy,
 			);
 		}
 
+		$label = 'trash' === $status ? __( 'Not visible: in trash', 'wpmediaverse' ) : __( 'Not visible: draft', 'wpmediaverse' );
+
 		return array(
-			'label'    => 'trash' === $status ? __( 'Not visible: in trash', 'wpmediaverse' ) : __( 'Not visible: draft', 'wpmediaverse' ),
+			'label'    => $label,
+			'short'    => $label,
 			'modifier' => 'hidden',
 		);
 	}

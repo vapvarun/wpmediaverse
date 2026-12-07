@@ -219,7 +219,9 @@ class MediaListPage {
 									<th class="manage-column"><?php esc_html_e( 'Type', 'wpmediaverse' ); ?></th>
 									<th class="manage-column"><?php esc_html_e( 'Privacy', 'wpmediaverse' ); ?></th>
 									<th class="manage-column"><?php esc_html_e( 'Status', 'wpmediaverse' ); ?></th>
+									<?php if ( self::show_ai_column() ) : ?>
 									<th class="manage-column mvs-col-ai"><?php esc_html_e( 'AI', 'wpmediaverse' ); ?></th>
+									<?php endif; ?>
 									<th class="manage-column"><?php esc_html_e( 'Date', 'wpmediaverse' ); ?></th>
 								</tr>
 							</thead>
@@ -230,7 +232,7 @@ class MediaListPage {
 									$base_url           = admin_url( 'admin.php?page=mvs-media' );
 									?>
 									<tr>
-										<td colspan="9">
+										<td colspan="<?php echo esc_attr( (string) ( self::show_ai_column() ? 9 : 8 ) ); ?>">
 											<div class="mvs-empty-state-admin">
 												<i data-lucide="images"></i>
 												<?php if ( $has_active_filters ) : ?>
@@ -265,7 +267,9 @@ class MediaListPage {
 									<th class="manage-column"><?php esc_html_e( 'Type', 'wpmediaverse' ); ?></th>
 									<th class="manage-column"><?php esc_html_e( 'Privacy', 'wpmediaverse' ); ?></th>
 									<th class="manage-column"><?php esc_html_e( 'Status', 'wpmediaverse' ); ?></th>
+									<?php if ( self::show_ai_column() ) : ?>
 									<th class="manage-column mvs-col-ai"><?php esc_html_e( 'AI', 'wpmediaverse' ); ?></th>
+									<?php endif; ?>
 									<th class="manage-column"><?php esc_html_e( 'Date', 'wpmediaverse' ); ?></th>
 								</tr>
 							</tfoot>
@@ -463,9 +467,11 @@ class MediaListPage {
 			<td><?php echo $author ? esc_html( $author->display_name ) : '—'; ?></td>
 			<td><span class="mvs-media-badge mvs-media-badge--<?php echo esc_attr( $type ); ?>"><?php echo esc_html( self::type_label( $type ) ); ?></span></td>
 			<?php $mvs_visibility = \WPMediaVerse\Core\TemplateHelpers::admin_visibility( $privacy, $status ); ?>
-			<td><span class="mvs-media-badge mvs-media-badge--<?php echo esc_attr( $mvs_visibility['modifier'] ); ?>"><?php echo esc_html( $mvs_visibility['label'] ); ?></span></td>
+			<td><span class="mvs-media-badge mvs-media-badge--<?php echo esc_attr( $mvs_visibility['modifier'] ); ?>" title="<?php echo esc_attr( $mvs_visibility['label'] ); ?>"><?php echo esc_html( $mvs_visibility['short'] ); ?></span></td>
 			<td><span class="mvs-media-badge mvs-media-badge--<?php echo esc_attr( $status ); ?>"><?php echo esc_html( self::status_label( $status ) ); ?></span></td>
+			<?php if ( self::show_ai_column() ) : ?>
 			<td class="mvs-col-ai"><?php self::render_ai_cell( $media_id ); ?></td>
+			<?php endif; ?>
 			<td><?php echo esc_html( \WPMediaVerse\Core\TemplateHelpers::date_label( $item['created_at'] ) ); ?></td>
 		</tr>
 		<?php
@@ -544,6 +550,22 @@ class MediaListPage {
 		}
 		// Legacy / comma-separated fallback.
 		return array_values( array_filter( array_map( 'trim', explode( ',', $raw ) ) ) );
+	}
+
+	/**
+	 * The AI column shows only when an AI provider is set: otherwise every row reads a grey dash.
+	 *
+	 * @return bool
+	 */
+	private static function show_ai_column(): bool {
+		static $show = null;
+
+		if ( null === $show ) {
+			$container = \WPMediaVerse\Core\Plugin::container();
+			$show      = $container->has( 'ai' ) && (bool) $container->get( 'ai' )->get_active_provider();
+		}
+
+		return $show;
 	}
 
 	/**

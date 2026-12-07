@@ -266,8 +266,7 @@ class SettingsRegistrar {
 		// Member abuse reporting. Defaults ON: a community whose members cannot
 		// report abuse is not safe to run, and the mobile app cannot ship
 		// without a working report path (App Store guideline 1.2). Reports land
-		// in the User Reports screen. Owners may opt out, but they must choose
-		// to.
+		// in the User Reports screen. Owners may opt out, but must choose to.
 		register_setting(
 			SettingsPage::OPTION_GROUP . '_moderation',
 			'mvs_enable_reports',
@@ -307,8 +306,9 @@ class SettingsRegistrar {
 			SettingsPage::PAGE_SLUG . '-moderation',
 			'mvs_moderation',
 			array(
-				'option' => 'mvs_ai_auto_moderate',
-				'label'  => __( 'Check new uploads with AI and act on what it flags.', 'wpmediaverse' ),
+				'option'      => 'mvs_ai_auto_moderate',
+				'label'       => __( 'Check new uploads with AI and act on what it flags.', 'wpmediaverse' ),
+				'description' => __( 'Uses one AI call per new upload. What happens to a flagged upload is the action set below. Needs an AI provider on the AI tab.', 'wpmediaverse' ),
 			)
 		);
 

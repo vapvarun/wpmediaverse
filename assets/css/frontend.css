@@ -881,6 +881,9 @@ body.mvs-page select {
    FAB, used to get 80px of empty space. iOS notch via env(). */
 body:has(.mvs-fab-container, .mvs-chat-trigger) {
     --mvs-fab-pad: var(--mvs-fab-safe);
+    /* WB Gamification's bottom toast stack reads this (its documented override) and sat under the + and chat
+       buttons; it stays above them. That plugin's own runtime measure still wins where it finds a bottom bar. */
+    --wb-gam-toast-offset-bottom: var(--mvs-fab-safe);
 }
 
 @media (max-width: 640px) {
