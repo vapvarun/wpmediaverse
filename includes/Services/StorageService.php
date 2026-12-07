@@ -93,8 +93,8 @@ class StorageService {
 		$active = $this->get_driver();
 		if ( ! $active instanceof LocalDriver ) {
 			$deleted = (bool) $active->delete( $rel_path );
-			// A driver that can clear its CDN edge copy does, in a job: this runs inside a member's Replace request,
-			// and each purge is an outside call of up to 15 s. Inline only when no scheduler takes the job.
+			// A driver that can clear its CDN edge copy does, in its own job (each purge is an outside call of up
+			// to 15 s, and a batch holds many paths). Inline only when no scheduler takes the job.
 			if ( $deleted && method_exists( $active, 'purge' ) && ! \WPMediaVerse\Core\Jobs::async( self::PURGE_HOOK, array( $rel_path ) ) ) {
 				$active->purge( $rel_path );
 			}

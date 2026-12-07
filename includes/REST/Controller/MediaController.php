@@ -1345,12 +1345,14 @@ class MediaController extends WP_REST_Controller {
 			return $mvs_replace_args;
 		}
 
-		// Store new file, on the driver this item's PRIVACY allows: a members or
-		// private item's replacement must never land on a public cloud bucket
-		// (get_driver_for_privacy() is the single enforcement point for that).
-		$storage  = Plugin::container()->get( 'storage' );
-		$driver   = $storage->get_driver_for_media( $media_id );
-		$dest_sub = gmdate( 'Y/m' );
+		// Store the new file on local disk, like a fresh upload (UploadService::handle()): the cloud copy is
+		// queued below, so the member does not wait on cloud round trips (20 s for one photo on Bunny). The
+		// privacy rule still decides whether it may go to the cloud at all (get_driver_for_media()).
+		$storage      = Plugin::container()->get( 'storage' );
+		$local_driver = $storage->get_local_driver();
+		$defer_cloud  = get_class( $storage->get_driver_for_media( $media_id ) ) !== get_class( $local_driver );
+		$driver       = $local_driver;
+		$dest_sub     = gmdate( 'Y/m' );
 		// Route through FilenameStrategy exactly like the primary upload path
 		// (UploadService::handle) so the configured strategy — hashed by
 		// default since 1.6.0 — applies to replacements too. Calling
@@ -1571,23 +1573,22 @@ class MediaController extends WP_REST_Controller {
 		 */
 		do_action( 'mvs_media_replaced', $media_id, $file_data, get_current_user_id(), $media_type );
 
-		// Reclaim the files the old version owned and the new one does not use.
-		// Replace is how members take an image down, and since 2.6.1 an old size
-		// URL is served straight from disk, so the old sizes must go, not only
-		// the original. Comparing against the paths stored now keeps anything the
-		// new version still uses (a same-named file, a kept video cover). Deleted
-		// here and now from local and cloud (delete_everywhere); a delete that
-		// fails goes to the storage-cleanup cycle, which retries.
-		$mvs_dropped = array_diff( $old_paths, \WPMediaVerse\Core\Plugin::container()->get( 'media_repository' )->get_stored_file_paths( $media_id ) );
-		$mvs_failed  = array();
-		foreach ( $mvs_dropped as $mvs_path ) {
-			if ( ! $storage->delete_everywhere( (string) $mvs_path ) ) {
-				$mvs_failed[] = (string) $mvs_path;
-			}
+		// The cloud copy of the new set, queued like a fresh upload's, once the sizes and siblings exist.
+		if ( $defer_cloud && $storage->is_cloud_eligible( $media_id ) ) {
+			\WPMediaVerse\Services\UploadService::queue_cloud_sync( $media_id );
 		}
-		if ( $mvs_failed ) {
+
+		// Reclaim the files the old version owned and the new one does not use. Replace is how members take an
+		// image down, and an old size URL is served straight from disk, so the local copies go now. The cloud
+		// copies (and their CDN edge) go in the storage-cleanup job, which retries. Comparing against the paths
+		// stored now keeps anything the new version still uses (a same-named file, a kept video cover).
+		$mvs_dropped = array_values( array_diff( (array) $old_paths, (array) \WPMediaVerse\Core\Plugin::container()->get( 'media_repository' )->get_stored_file_paths( $media_id ) ) );
+		foreach ( $mvs_dropped as $mvs_path ) {
+			$local_driver->delete( (string) $mvs_path );
+		}
+		if ( $mvs_dropped ) {
 			/** This action is documented in includes/Repository/MediaRepository.php */
-			do_action( 'mvs_media_files_orphaned', $media_id, $mvs_failed );
+			do_action( 'mvs_media_files_orphaned', $media_id, $mvs_dropped );
 		}
 
 		return rest_ensure_response( $this->prepare_item_for_response( $media_id, $request ) );
