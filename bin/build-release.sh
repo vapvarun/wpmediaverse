@@ -470,7 +470,8 @@ fi
 step "6c. no untracked .min files in the zips"
 untracked_min() {
 	local zip="$1" slug="$2" root="$3" entry rel
-	unzip -Z1 "$zip" | grep -E '\.min\.(js|css)$' | while read -r entry; do
+	# No .min file in a zip is a pass, not a grep failure under pipefail.
+	{ unzip -Z1 "$zip" | grep -E '\.min\.(js|css)$' || true; } | while read -r entry; do
 		rel="${entry#"$slug"/}"
 		git -C "$root" ls-files --error-unmatch -- "$rel" > /dev/null 2>&1 || echo "$entry"
 	done
