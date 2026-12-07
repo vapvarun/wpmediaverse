@@ -189,6 +189,7 @@ iPhone photos and voice memos upload, every upload follows the owner's file sett
 * Fix      - A photo or video in chat sits in a bubble that fits it, with even padding.
 * Fix      - The divider above Edit profile in the My Media menu shows in dark mode.
 * Fix      - The All Media AI Review link shows only when an AI provider is set.
+* Fix      - Photos opened from My Media and Favourites step through the rest of their post with next and previous, and a photo that fails to load shows an error instead of an empty lightbox.
 * Security - A signed link to a CDN-only file opens the CDN copy, and the Open Graph image is never signed past the privacy check.
 * Security - A photo in the trash is no longer returned by the REST API, except to moderators.
 * Dev      - New `mvs_can_create_group` filter and `MessagingController::can_create_group()` decide who may start a group chat.

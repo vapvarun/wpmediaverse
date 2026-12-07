@@ -1879,7 +1879,7 @@ const { state, actions } = store( 'mvs/shared-ui', {
 			}
 		},
 		/**
-		 * Remember the tile a lightbox was opened from, for openers in other stores (My Media sets the state itself).
+		 * Remember the tile a lightbox was opened from, for openers in other stores (My Media and Favourites).
 		 *
 		 * @param {Element} el The clicked tile.
 		 */
@@ -1977,7 +1977,7 @@ const { state, actions } = store( 'mvs/shared-ui', {
 			// media in the lightbox counted nothing, and the same item viewed two
 			// ways gave two different answers.
 			// This is the single funnel for all four lightbox openers
-			// (openLightbox, openLightboxById, and the two dashboard ones), so one
+			// (openLightbox and openLightboxById; My Media and Favourites call the latter), so one
 			// line covers them. record_view() is already rate-limited and
 			// deduplicated server-side, so no guard is needed here.
 			window.mvsRest.restFetch( ctx.restUrl + 'media/' + mediaId + '/view', { method: 'POST' } );

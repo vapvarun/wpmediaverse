@@ -102,6 +102,22 @@ function countLabel( total, plural, one ) {
 // read them as `state.i18n.<key>` with an English fallback.
 const sharedUI = store( 'mvs/shared-ui' );
 
+/**
+ * Open a My Media or Favourites tile in the one shared lightbox opener, so it
+ * gets the gallery prev/next, the social context, media reload and the error toast.
+ *
+ * @param {Event}  event   The tile click.
+ * @param {number} mediaId Media id to open.
+ */
+function openSharedLightbox( event, mediaId ) {
+	event.preventDefault();
+	if ( ! mediaId ) return;
+	const tile = getElement().ref;
+	sharedUI.actions.openLightboxById( mediaId );
+	// After the opener, which remembers document.activeElement: focus goes back to this tile on close.
+	sharedUI.actions.rememberLightboxTrigger( tile );
+}
+
 // The shared edit modal's save event is bound once per page load.
 let mediaUpdatedBound = false;
 
@@ -1055,55 +1071,10 @@ const { state, actions } = store( 'mvs/dashboard', {
 		},
 
 		openMediaLightbox( event ) {
-			event.preventDefault();
-			// Focus goes back to this tile when the lightbox closes.
-			sharedUI.actions.rememberLightboxTrigger( getElement().ref );
-			const item = getContext().item;
-			if ( ! item?.id ) return;
-			const ctx = getContext();
-			// Delegate to the shared-ui lightbox.
-			const sharedState = sharedUI.state;
-			sharedState.lightboxVisible = true;
-			sharedState.lightboxMediaId = item.id;
-			sharedState.lightboxTileId = item.id;
-			sharedState.lightboxLoading = true;
-			sharedState.lightboxCommentText = '';
-			sharedState.lightboxGroupItems = [];
-			sharedState.lightboxCurrentIndex = 0;
-			document.body.style.overflow = 'hidden';
-			// Fetch media data via shared-ui openLightbox pattern.
-			window.mvsRest.restFetch( ctx.restUrl + 'media/' + item.id ).then( ( r ) => {
-				sharedState.lightboxMediaData = r.data;
-				sharedState.lightboxLoading = false;
-				// Load social data.
-				sharedUI.actions.lightboxLoadSocial( ctx, item.id, {} );
-			} ).catch( () => {
-				sharedState.lightboxLoading = false;
-			} );
+			openSharedLightbox( event, getContext().item?.id );
 		},
 		openFavLightbox( event ) {
-			event.preventDefault();
-			// Focus goes back to this tile when the lightbox closes.
-			sharedUI.actions.rememberLightboxTrigger( getElement().ref );
-			const item = getContext().item;
-			if ( ! item?.media_id ) return;
-			const ctx = getContext();
-			const sharedState = sharedUI.state;
-			sharedState.lightboxVisible = true;
-			sharedState.lightboxMediaId = item.media_id;
-			sharedState.lightboxTileId = item.media_id;
-			sharedState.lightboxLoading = true;
-			sharedState.lightboxCommentText = '';
-			sharedState.lightboxGroupItems = [];
-			sharedState.lightboxCurrentIndex = 0;
-			document.body.style.overflow = 'hidden';
-			window.mvsRest.restFetch( ctx.restUrl + 'media/' + item.media_id ).then( ( r ) => {
-				sharedState.lightboxMediaData = r.data;
-				sharedState.lightboxLoading = false;
-				sharedUI.actions.lightboxLoadSocial( ctx, item.media_id, {} );
-			} ).catch( () => {
-				sharedState.lightboxLoading = false;
-			} );
+			openSharedLightbox( event, getContext().item?.media_id );
 		},
 		loadMoreMedia() {
 			const ctx = getContext();
