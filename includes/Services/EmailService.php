@@ -353,6 +353,22 @@ class EmailService {
 			return false;
 		}
 
+		/**
+		 * Filters whether a member email is sent.
+		 *
+		 * Return false to skip this one email, for example only the
+		 * document_shared email, without replacing wp_mail for the whole site.
+		 *
+		 * @since 2.8.0
+		 *
+		 * @param bool   $send    Whether to send.
+		 * @param int    $user_id Recipient.
+		 * @param string $type    battle_invite | document_shared | report_resolved | account_deletion.
+		 */
+		if ( ! (bool) apply_filters( 'mvs_should_send_email', true, $user_id, $type ) ) {
+			return false;
+		}
+
 		$from    = sprintf( 'From: %s <%s>', wp_specialchars_decode( get_bloginfo( 'name' ), ENT_QUOTES ), get_option( 'admin_email' ) );
 		$headers = array( $from );
 
@@ -392,6 +408,17 @@ class EmailService {
 		 * @param int    $user_id Recipient.
 		 */
 		$body = (string) apply_filters( 'mvs_email_body', $body, $type, $user_id );
+
+		/**
+		 * Filters a member email's headers, such as to add Reply-To.
+		 *
+		 * @since 2.8.0
+		 *
+		 * @param string[] $headers From, and List-Unsubscribe for activity emails.
+		 * @param string   $type    battle_invite | document_shared | report_resolved | account_deletion.
+		 * @param int      $user_id Recipient.
+		 */
+		$headers = (array) apply_filters( 'mvs_email_headers', $headers, $type, $user_id );
 
 		return (bool) wp_mail( $user->user_email, $subject, $body, $headers );
 	}

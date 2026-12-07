@@ -253,17 +253,20 @@ class CommentController extends WP_REST_Controller {
 		$cmt_author_id = (int) $comment->user_id;
 		$comment_ts    = strtotime( $comment->comment_date_gmt );
 		$response      = rest_ensure_response(
-			array(
-				'id'            => (int) $comment->comment_ID,
-				'author'        => $cmt_author_id,
-				'author_name'   => $comment->comment_author,
-				'author_avatar' => $cmt_author_id ? (string) get_avatar_url( $cmt_author_id, array( 'size' => 96 ) ) : '',
-				'author_url'    => $cmt_author_id ? \WPMediaVerse\Core\Plugin::container()->get( 'template_helpers' )->get_user_profile_url( $cmt_author_id ) : '',
-				'content'       => $comment->comment_content,
-				'parent'        => (int) $comment->comment_parent,
-				'date'          => $comment->comment_date_gmt,
-				/* translators: %s: human-readable time difference, e.g. "2 days" */
-				'date_human'    => $comment_ts ? sprintf( __( '%s ago', 'wpmediaverse' ), human_time_diff( $comment_ts, time() ) ) : '',
+			CommentService::filter_response(
+				array(
+					'id'            => (int) $comment->comment_ID,
+					'author'        => $cmt_author_id,
+					'author_name'   => $comment->comment_author,
+					'author_avatar' => $cmt_author_id ? (string) get_avatar_url( $cmt_author_id, array( 'size' => 96 ) ) : '',
+					'author_url'    => $cmt_author_id ? \WPMediaVerse\Core\Plugin::container()->get( 'template_helpers' )->get_user_profile_url( $cmt_author_id ) : '',
+					'content'       => $comment->comment_content,
+					'parent'        => (int) $comment->comment_parent,
+					'date'          => $comment->comment_date_gmt,
+					/* translators: %s: human-readable time difference, e.g. "2 days" */
+					'date_human'    => $comment_ts ? sprintf( __( '%s ago', 'wpmediaverse' ), human_time_diff( $comment_ts, time() ) ) : '',
+				),
+				(int) $comment->comment_ID
 			)
 		);
 		$response->set_status( 201 );
@@ -366,14 +369,17 @@ class CommentController extends WP_REST_Controller {
 		$updated = get_comment( $comment_id );
 
 		return rest_ensure_response(
-			array(
-				'id'          => (int) $updated->comment_ID,
-				'author'      => (int) $updated->user_id,
-				'author_name' => $updated->comment_author,
-				'content'     => $updated->comment_content,
-				'parent'      => (int) $updated->comment_parent,
-				'date'        => $updated->comment_date_gmt,
-				'edited'      => 0 !== $result,
+			CommentService::filter_response(
+				array(
+					'id'          => (int) $updated->comment_ID,
+					'author'      => (int) $updated->user_id,
+					'author_name' => $updated->comment_author,
+					'content'     => $updated->comment_content,
+					'parent'      => (int) $updated->comment_parent,
+					'date'        => $updated->comment_date_gmt,
+					'edited'      => 0 !== $result,
+				),
+				(int) $updated->comment_ID
 			)
 		);
 	}

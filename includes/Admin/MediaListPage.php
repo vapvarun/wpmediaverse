@@ -122,7 +122,8 @@ class MediaListPage {
 			\WPMediaVerse\Core\Plugin::container()->get( 'media_repository' )->prefetch( wp_list_pluck( $items, 'media_id' ) );
 		}
 
-		$base_url = admin_url( 'admin.php?page=mvs-media' );
+		$base_url    = admin_url( 'admin.php?page=mvs-media' );
+		$mvs_columns = self::extra_columns();
 		?>
 		<div class="wrap wpmediaverse-admin">
 			<div class="mvs-page-header">
@@ -149,12 +150,9 @@ class MediaListPage {
 							<label for="mvs-bulk-action" class="screen-reader-text"><?php esc_html_e( 'Select bulk action', 'wpmediaverse' ); ?></label>
 							<select name="bulk_action" id="mvs-bulk-action">
 								<option value=""><?php esc_html_e( 'Bulk actions', 'wpmediaverse' ); ?></option>
-								<?php if ( 'trash' === $status_filter ) : ?>
-									<option value="bulk_restore"><?php esc_html_e( 'Restore', 'wpmediaverse' ); ?></option>
-									<option value="bulk_delete"><?php esc_html_e( 'Delete permanently', 'wpmediaverse' ); ?></option>
-								<?php else : ?>
-									<option value="bulk_trash"><?php esc_html_e( 'Move to Trash', 'wpmediaverse' ); ?></option>
-								<?php endif; ?>
+								<?php foreach ( self::bulk_actions( 'trash' === $status_filter ) as $mvs_value => $mvs_label ) : ?>
+									<option value="<?php echo esc_attr( (string) $mvs_value ); ?>"><?php echo esc_html( (string) $mvs_label ); ?></option>
+								<?php endforeach; ?>
 							</select>
 							<?php submit_button( __( 'Apply', 'wpmediaverse' ), 'action', 'do_bulk', false, array( 'id' => 'mvs-do-bulk' ) ); ?>
 							<?php wp_nonce_field( 'mvs_bulk_media', 'mvs_bulk_nonce' ); ?>
@@ -222,6 +220,7 @@ class MediaListPage {
 									<?php if ( self::show_ai_column() ) : ?>
 									<th class="manage-column mvs-col-ai"><?php esc_html_e( 'AI', 'wpmediaverse' ); ?></th>
 									<?php endif; ?>
+									<?php self::render_extra_headers( $mvs_columns ); ?>
 									<th class="manage-column"><?php esc_html_e( 'Date', 'wpmediaverse' ); ?></th>
 								</tr>
 							</thead>
@@ -232,7 +231,7 @@ class MediaListPage {
 									$base_url           = admin_url( 'admin.php?page=mvs-media' );
 									?>
 									<tr class="no-items">
-										<td class="colspanchange" colspan="<?php echo esc_attr( (string) ( self::show_ai_column() ? 9 : 8 ) ); ?>">
+										<td class="colspanchange" colspan="<?php echo esc_attr( (string) ( ( self::show_ai_column() ? 9 : 8 ) + count( $mvs_columns ) ) ); ?>">
 											<?php
 											// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- the helper escapes; 'actions' is built escaped here.
 											echo \WPMediaVerse\Core\Plugin::container()->get( 'template_helpers' )->render_admin_empty_state(
@@ -258,7 +257,7 @@ class MediaListPage {
 									</tr>
 								<?php else : ?>
 									<?php foreach ( $items as $item ) : ?>
-										<?php self::render_row( $item ); ?>
+										<?php self::render_row( $item, $mvs_columns ); ?>
 									<?php endforeach; ?>
 								<?php endif; ?>
 							</tbody>
@@ -274,6 +273,7 @@ class MediaListPage {
 									<?php if ( self::show_ai_column() ) : ?>
 									<th class="manage-column mvs-col-ai"><?php esc_html_e( 'AI', 'wpmediaverse' ); ?></th>
 									<?php endif; ?>
+									<?php self::render_extra_headers( $mvs_columns ); ?>
 									<th class="manage-column"><?php esc_html_e( 'Date', 'wpmediaverse' ); ?></th>
 								</tr>
 							</tfoot>
@@ -335,11 +335,134 @@ class MediaListPage {
 	}
 
 	/**
+	 * Extra columns for the All Media list, added by mvs_media_list_columns.
+	 *
+	 * @since 2.8.0
+	 *
+	 * @return array<string, string> Column key => label.
+	 */
+	private static function extra_columns(): array {
+		/**
+		 * Filters the extra columns on the All Media list.
+		 *
+		 * Add `key => label`; each cell is printed by mvs_media_list_custom_column.
+		 * Shown before the Date column.
+		 *
+		 * @since 2.8.0
+		 *
+		 * @param array<string, string> $columns Column key => label. Empty by default.
+		 */
+		$columns = (array) apply_filters( 'mvs_media_list_columns', array() );
+
+		$clean = array();
+		foreach ( $columns as $key => $label ) {
+			$key = sanitize_key( (string) $key );
+			if ( '' !== $key ) {
+				$clean[ $key ] = (string) $label;
+			}
+		}
+
+		return $clean;
+	}
+
+	/**
+	 * Header cells of the extra columns, for the table head and foot.
+	 *
+	 * @since 2.8.0
+	 *
+	 * @param array<string, string> $columns Extra columns (extra_columns()).
+	 */
+	private static function render_extra_headers( array $columns ): void {
+		foreach ( $columns as $key => $label ) {
+			printf( '<th class="manage-column column-%1$s">%2$s</th>', esc_attr( $key ), esc_html( $label ) );
+		}
+	}
+
+	/**
+	 * One row's cells of the extra columns.
+	 *
+	 * @since 2.8.0
+	 *
+	 * @param array<string, string> $columns  Extra columns (extra_columns()).
+	 * @param int                   $media_id Media ID.
+	 */
+	private static function render_extra_cells( array $columns, int $media_id ): void {
+		foreach ( array_keys( $columns ) as $key ) {
+			printf( '<td class="column-%s">', esc_attr( $key ) );
+			/**
+			 * Prints one cell of a column added by mvs_media_list_columns.
+			 *
+			 * @since 2.8.0
+			 *
+			 * @param string $column   Column key.
+			 * @param int    $media_id Media ID.
+			 */
+			do_action( 'mvs_media_list_custom_column', $key, $media_id );
+			echo '</td>';
+		}
+	}
+
+	/**
+	 * Row actions added by mvs_media_row_actions.
+	 *
+	 * @since 2.8.0
+	 *
+	 * @param int  $media_id Media ID.
+	 * @param bool $trashed  Whether it is in the trash.
+	 */
+	private static function render_extra_row_actions( int $media_id, bool $trashed ): void {
+		/**
+		 * Filters extra row actions on the All Media list.
+		 *
+		 * Same shape as mvs_document_row_actions. Start each action with ` | `
+		 * so it is separated from the one before.
+		 *
+		 * @since 2.8.0
+		 *
+		 * @param string $html     Markup, already escaped.
+		 * @param int    $media_id Media ID.
+		 * @param bool   $trashed  Whether it is in the trash.
+		 */
+		echo apply_filters( 'mvs_media_row_actions', '', $media_id, $trashed ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Filtered markup, escaped by whoever adds it.
+	}
+
+	/**
+	 * The bulk actions the toolbar offers.
+	 *
+	 * @since 2.8.0
+	 *
+	 * @param bool $trash Whether the Trash view is shown.
+	 * @return array<string, string> Bulk action value => label.
+	 */
+	private static function bulk_actions( bool $trash ): array {
+		$actions = $trash
+			? array(
+				'bulk_restore' => __( 'Restore', 'wpmediaverse' ),
+				'bulk_delete'  => __( 'Delete permanently', 'wpmediaverse' ),
+			)
+			: array( 'bulk_trash' => __( 'Move to Trash', 'wpmediaverse' ) );
+
+		/**
+		 * Filters the bulk actions offered on the All Media list.
+		 *
+		 * Add `value => label`; the chosen action reaches mvs_media_bulk_action
+		 * with the selected ids, after the list's own nonce and capability checks.
+		 *
+		 * @since 2.8.0
+		 *
+		 * @param array<string, string> $actions Bulk action value => label.
+		 * @param bool                  $trash   Whether the Trash view is shown.
+		 */
+		return (array) apply_filters( 'mvs_media_bulk_actions', $actions, $trash );
+	}
+
+	/**
 	 * Render a single media row.
 	 *
-	 * @param array $item Media index row.
+	 * @param array                 $item    Media index row.
+	 * @param array<string, string> $columns Extra columns (extra_columns()).
 	 */
-	private static function render_row( array $item ): void {
+	private static function render_row( array $item, array $columns = array() ): void {
 		$media_id = (int) $item['media_id'];
 		$title    = $item['title'] ?: __( '(no title)', 'wpmediaverse' );
 		$type     = $item['media_type'] ?: 'image';
@@ -469,6 +592,7 @@ class MediaListPage {
 						?>
 														" class="submitdelete" data-mvs-confirm="<?php esc_attr_e( 'Are you sure you want to permanently delete this media? This cannot be undone.', 'wpmediaverse' ); ?>"><?php esc_html_e( 'Delete Permanently', 'wpmediaverse' ); ?></a></span>
 					<?php endif; ?>
+					<?php self::render_extra_row_actions( $media_id, 'trash' === $status ); ?>
 				</div>
 			</td>
 			<td><?php echo $author ? esc_html( $author->display_name ) : '—'; ?></td>
@@ -479,6 +603,7 @@ class MediaListPage {
 			<?php if ( self::show_ai_column() ) : ?>
 			<td class="mvs-col-ai"><?php self::render_ai_cell( $media_id ); ?></td>
 			<?php endif; ?>
+			<?php self::render_extra_cells( $columns, $media_id ); ?>
 			<td><?php echo esc_html( \WPMediaVerse\Core\TemplateHelpers::date_label( $item['created_at'] ) ); ?></td>
 		</tr>
 		<?php
@@ -1063,6 +1188,21 @@ class MediaListPage {
 			exit;
 		}
 
+		if ( ! in_array( $action, array( 'bulk_trash', 'bulk_restore', 'bulk_delete' ), true ) ) {
+			/**
+			 * Fires for a bulk action added by mvs_media_bulk_actions.
+			 *
+			 * Runs after the list's nonce and capability checks. Redirect and exit
+			 * here to show your own notice; otherwise the list reloads.
+			 *
+			 * @since 2.8.0
+			 *
+			 * @param string $action    Bulk action value.
+			 * @param int[]  $media_ids Selected media IDs.
+			 */
+			do_action( 'mvs_media_bulk_action', $action, array_values( $ids ) );
+		}
+
 		global $wpdb;
 
 		// Same repository path as the single-row actions above (Rule 7).
@@ -1140,6 +1280,8 @@ class MediaListPage {
 			? array_values( array_filter( array_map( 'trim', explode( ',', $tags_raw ) ) ) )
 			: self::decode_ai_tags( $repo->get_raw( $media_id, 'ai_tags' ) );
 
+		$before = $repo->edit_snapshot( $media_id );
+
 		// Persist any edits back to the AI fields so they stay in sync.
 		$repo->set( $media_id, 'ai_description', $description );
 		$repo->set( $media_id, 'ai_tags', $tags );
@@ -1159,6 +1301,8 @@ class MediaListPage {
 				$repo->set( $media_id, 'tags', wp_json_encode( array_values( wp_list_pluck( $all_terms, 'name' ) ) ) );
 			}
 		}
+
+		$repo->announce_edit( $media_id, $before, get_current_user_id() );
 
 		// Mark reviewed so the admin can tell it was accepted.
 		$repo->set( $media_id, 'ai_status', 'accepted' );

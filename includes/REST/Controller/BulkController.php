@@ -244,6 +244,8 @@ class BulkController extends WP_REST_Controller {
 		$updated = 0;
 
 		foreach ( $media_ids as $media_id ) {
+			$before = $repo->edit_snapshot( $media_id );
+
 			// `true` is the append flag. Without it this is a replace, which is
 			// the destructive version of the same call.
 			$result = wp_set_object_terms( $media_id, $clean, 'mvs_tag', true );
@@ -260,6 +262,7 @@ class BulkController extends WP_REST_Controller {
 			if ( ! is_wp_error( $names ) ) {
 				$repo->set( $media_id, 'tags', wp_json_encode( array_values( $names ) ) );
 			}
+			$repo->announce_edit( $media_id, $before, get_current_user_id() );
 
 			++$updated;
 		}
@@ -359,10 +362,13 @@ class BulkController extends WP_REST_Controller {
 		$privacy_svc   = \WPMediaVerse\Core\Plugin::container()->get( 'privacy' );
 		$album_decides = 0;
 		$kept          = 0;
+		$repo          = \WPMediaVerse\Core\Plugin::container()->get( 'media_repository' );
 		foreach ( $media_ids as $media_id ) {
+			$before = $repo->edit_snapshot( (int) $media_id );
 			// In an album the album decides; a chat file keeps its conversation
 			// privacy and is reported, never counted as done.
 			$outcome = $privacy_svc->apply_requested_privacy( (int) $media_id, $privacy );
+			$repo->announce_edit( (int) $media_id, $before, get_current_user_id() );
 			if ( 'kept' === $outcome ) {
 				++$kept;
 				continue;

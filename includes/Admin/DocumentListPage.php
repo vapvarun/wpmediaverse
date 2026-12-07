@@ -263,10 +263,12 @@ class DocumentListPage {
 			$update['privacy'] = $privacy;
 		}
 
+		$before = $repo->edit_snapshot( $media_id );
 		$repo->set_many( $media_id, $update );
 
 		$tags = array_values( array_filter( array_map( 'trim', explode( ',', $tags_raw ) ) ) );
 		wp_set_object_terms( $media_id, $tags, 'mvs_tag' );
+		$repo->announce_edit( $media_id, $before, get_current_user_id() );
 
 		self::redirect_with_notice( 1, 'saved', $media_id );
 	}

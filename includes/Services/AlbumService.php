@@ -977,6 +977,21 @@ class AlbumService {
 
 		if ( $deleted > 0 ) {
 			$this->release_items( $album_id, array( $media_id ) );
+
+			/**
+			 * Fires after media items are removed from an album.
+			 *
+			 * The counterpart of mvs_album_items_added, with the same arguments.
+			 * Not fired when the item was not in the album.
+			 *
+			 * @since 2.8.0
+			 *
+			 * @param int   $album_id  Album post ID.
+			 * @param int   $actor_id  User who removed the items.
+			 * @param int[] $media_ids Media IDs that were removed.
+			 * @param int   $removed   Number of items removed.
+			 */
+			do_action( 'mvs_album_items_removed', $album_id, get_current_user_id(), array( $media_id ), (int) $deleted );
 		}
 
 		return $deleted > 0;
@@ -1061,8 +1076,9 @@ class AlbumService {
 		$this->flush_request_cache();
 		global $wpdb;
 
+		$moved = 0;
 		foreach ( $order as $position => $media_id ) {
-			$wpdb->update( // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+			$moved += (int) $wpdb->update( // phpcs:ignore WordPress.DB.DirectDatabaseQuery
 				$wpdb->prefix . 'mvs_album_items',
 				array( 'position' => (int) $position ),
 				array(
@@ -1072,6 +1088,21 @@ class AlbumService {
 				array( '%d' ),
 				array( '%d', '%d' )
 			);
+		}
+
+		if ( $moved > 0 ) {
+			/**
+			 * Fires after an album's items were put in a new order.
+			 *
+			 * Not fired when the order sent matches the stored one.
+			 *
+			 * @since 2.8.0
+			 *
+			 * @param int   $album_id  Album post ID.
+			 * @param int   $actor_id  User who reordered the items.
+			 * @param int[] $media_ids Media IDs in their new order.
+			 */
+			do_action( 'mvs_album_items_reordered', $album_id, get_current_user_id(), array_values( array_map( 'intval', $order ) ) );
 		}
 	}
 

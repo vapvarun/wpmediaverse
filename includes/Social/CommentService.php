@@ -554,6 +554,7 @@ class CommentService {
 		);
 
 		$data += $this->viewer_comment_flags( $cmt_author_id, (string) $comment->comment_date_gmt );
+		$data  = self::filter_response( $data, (int) $comment->comment_ID );
 
 		if ( $include_replies ) {
 			$replies = get_comments(
@@ -573,6 +574,32 @@ class CommentService {
 		}
 
 		return $data;
+	}
+
+	/**
+	 * Pass one comment's API shape through mvs_comment_response.
+	 *
+	 * Every comment the REST API answers with goes through here: lists, replies,
+	 * a new comment and an edited one.
+	 *
+	 * @since 2.8.0
+	 *
+	 * @param array<string, mixed> $data       Comment data.
+	 * @param int                  $comment_id Comment ID.
+	 * @return array<string, mixed>
+	 */
+	public static function filter_response( array $data, int $comment_id ): array {
+		/**
+		 * Filter a comment's REST response data, such as to add an author badge.
+		 *
+		 * Replies are passed one by one, before they are nested under their parent.
+		 *
+		 * @since 2.8.0
+		 *
+		 * @param array $data       Response data.
+		 * @param int   $comment_id Comment ID.
+		 */
+		return (array) apply_filters( 'mvs_comment_response', $data, $comment_id );
 	}
 
 	/**
@@ -601,6 +628,7 @@ class CommentService {
 		);
 
 		$data += $this->viewer_comment_flags( $author_id, (string) $comment->comment_date_gmt );
+		$data  = self::filter_response( $data, $comment_id );
 
 		if ( isset( $replies_map[ $comment_id ] ) ) {
 			foreach ( $replies_map[ $comment_id ] as $reply ) {

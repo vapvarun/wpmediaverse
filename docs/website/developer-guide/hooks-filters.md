@@ -38,6 +38,8 @@ Every hook Free and Pro fire, generated from the code (`php bin/hooks-reference.
 | `mvs_album_deleted` | action | Free | 1.6.0 |
 | `mvs_album_inherit_privacy` | filter | Free | 2.3.0 |
 | `mvs_album_items_added` | action | Free | 1.0.0 |
+| `mvs_album_items_removed` | action | Free | 2.8.0 |
+| `mvs_album_items_reordered` | action | Free | 2.8.0 |
 | `mvs_album_list_include_items` | filter | Free | 2.6.2 |
 | `mvs_album_response` | filter | Free | 1.0.0 |
 | `mvs_allowed_file_types` | filter | Free | 1.0.0 |
@@ -121,6 +123,7 @@ Every hook Free and Pro fire, generated from the code (`php bin/hooks-reference.
 | `mvs_comment_delete_replies` | filter | Free | 2.6.2 |
 | `mvs_comment_duplicate_window` | filter | Free | 2.3.0 |
 | `mvs_comment_edit_window` | filter | Free | 1.0.0 |
+| `mvs_comment_response` | filter | Free | 2.8.0 |
 | `mvs_community_gated_page` | filter | Free | 2.3.2 |
 | `mvs_community_login_url` | filter | Free | 2.3.2 |
 | `mvs_community_notification_removed` | action | Free | 2.6.0 |
@@ -199,6 +202,7 @@ Every hook Free and Pro fire, generated from the code (`php bin/hooks-reference.
 | `mvs_documents_drive_html` | filter | Free | 2.4.0 |
 | `mvs_documents_enabled` | filter | Free | 2.4.0 |
 | `mvs_email_body` | filter | Free | 2.6.0 |
+| `mvs_email_headers` | filter | Free | 2.8.0 |
 | `mvs_email_subject` | filter | Free | 2.6.0 |
 | `mvs_email_types` | filter | Free | 2.6.2 |
 | `mvs_explore_query_args` | filter | Free | 1.4.0 |
@@ -247,6 +251,8 @@ Every hook Free and Pro fire, generated from the code (`php bin/hooks-reference.
 | `mvs_max_upload_size` | filter | Free | 1.0.0 |
 | `mvs_media_alt_text` | filter | Free | 1.6.0 |
 | `mvs_media_before_delete` | action | Free | 2.6.2 |
+| `mvs_media_bulk_action` | action | Free | 2.8.0 |
+| `mvs_media_bulk_actions` | filter | Free | 2.8.0 |
 | `mvs_media_captions` | filter | Free | 2.6.1 |
 | `mvs_media_deleted` | action | Free | 1.0.0 |
 | `mvs_media_drive` | filter | Free | 2.4.0 |
@@ -260,6 +266,8 @@ Every hook Free and Pro fire, generated from the code (`php bin/hooks-reference.
 | `mvs_media_id_from_permalink` | filter | Free | 2.6.2 |
 | `mvs_media_imported` | action | Pro | 1.1.2 |
 | `mvs_media_library_types` | filter | Free | 2.4.0 |
+| `mvs_media_list_columns` | filter | Free | 2.8.0 |
+| `mvs_media_list_custom_column` | action | Free | 2.8.0 |
 | `mvs_media_may_join_collection` | filter | Free | 2.5.0 |
 | `mvs_media_metadata` | filter | Free | 1.0.0 |
 | `mvs_media_moved_to_drive` | action | Free | 2.6.2 |
@@ -269,11 +277,13 @@ Every hook Free and Pro fire, generated from the code (`php bin/hooks-reference.
 | `mvs_media_replaced` | action | Free | 1.8.0 |
 | `mvs_media_response` | filter | Free | 1.0.0 |
 | `mvs_media_restored` | action | Free | 2.4.0 |
+| `mvs_media_row_actions` | filter | Free | 2.8.0 |
 | `mvs_media_shared` | action | Free | 1.0.0 |
 | `mvs_media_shared_summary` | filter | Free | 2.4.1 |
 | `mvs_media_single_actions` | action | Free | 2.1.0 |
 | `mvs_media_trashed` | action | Free | 2.4.0 |
 | `mvs_media_type_for_mime` | filter | Free | 2.4.0 |
+| `mvs_media_updated` | action | Free | 2.8.0 |
 | `mvs_media_uploaded` | action | Free + Pro | 1.0.0 |
 | `mvs_member_erase_map` | filter | Free | 2.1.0 |
 | `mvs_member_purged` | action | Free | 2.1.0 |
@@ -392,6 +402,7 @@ Every hook Free and Pro fire, generated from the code (`php bin/hooks-reference.
 | `mvs_shared_ui_frame` | action | Free | 2.5.0 |
 | `mvs_should_ai_analyze` | filter | Free | 1.0.0 |
 | `mvs_should_render_chat_panel` | filter | Free | 1.2.0 |
+| `mvs_should_send_email` | filter | Free | 2.8.0 |
 | `mvs_should_send_notification` | filter | Free | 1.0.0 |
 | `mvs_show_demo_import` | filter | Free | 2.6.0 |
 | `mvs_show_favorite_button` | filter | Free | 2.6.0 |

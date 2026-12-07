@@ -3766,6 +3766,133 @@
       "args_signature": [],
       "consumed_by": [],
       "where": "templates/partials/router-region-open.php:37"
+    },
+    {
+      "name": "mvs_media_updated",
+      "type": "action",
+      "args_count": 3,
+      "args_signature": [
+        "int $media_id",
+        "array $changed",
+        "int $actor"
+      ],
+      "where": "includes/Repository/MediaRepository.php:3412",
+      "consumed_by": []
+    },
+    {
+      "name": "mvs_album_items_removed",
+      "type": "action",
+      "args_count": 4,
+      "args_signature": [
+        "int $album_id",
+        "int $actor_id",
+        "array $media_ids",
+        "int $removed"
+      ],
+      "where": "includes/Services/AlbumService.php:994",
+      "consumed_by": []
+    },
+    {
+      "name": "mvs_album_items_reordered",
+      "type": "action",
+      "args_count": 3,
+      "args_signature": [
+        "int $album_id",
+        "int $actor_id",
+        "array $media_ids"
+      ],
+      "where": "includes/Services/AlbumService.php:1105",
+      "consumed_by": []
+    },
+    {
+      "name": "mvs_should_send_email",
+      "type": "filter",
+      "args_count": 3,
+      "args_signature": [
+        "bool $send",
+        "int $user_id",
+        "string $type"
+      ],
+      "where": "includes/Services/EmailService.php:368",
+      "consumed_by": []
+    },
+    {
+      "name": "mvs_email_headers",
+      "type": "filter",
+      "args_count": 3,
+      "args_signature": [
+        "array $headers",
+        "string $type",
+        "int $user_id"
+      ],
+      "where": "includes/Services/EmailService.php:421",
+      "consumed_by": []
+    },
+    {
+      "name": "mvs_comment_response",
+      "type": "filter",
+      "args_count": 2,
+      "args_signature": [
+        "array $data",
+        "int $comment_id"
+      ],
+      "where": "includes/Social/CommentService.php:602",
+      "consumed_by": []
+    },
+    {
+      "name": "mvs_media_list_columns",
+      "type": "filter",
+      "args_count": 1,
+      "args_signature": [
+        "array $columns"
+      ],
+      "where": "includes/Admin/MediaListPage.php:355",
+      "consumed_by": []
+    },
+    {
+      "name": "mvs_media_list_custom_column",
+      "type": "action",
+      "args_count": 2,
+      "args_signature": [
+        "string $column",
+        "int $media_id"
+      ],
+      "where": "includes/Admin/MediaListPage.php:400",
+      "consumed_by": []
+    },
+    {
+      "name": "mvs_media_row_actions",
+      "type": "filter",
+      "args_count": 3,
+      "args_signature": [
+        "string $html",
+        "int $media_id",
+        "bool $trashed"
+      ],
+      "where": "includes/Admin/MediaListPage.php:426",
+      "consumed_by": []
+    },
+    {
+      "name": "mvs_media_bulk_actions",
+      "type": "filter",
+      "args_count": 2,
+      "args_signature": [
+        "array $actions",
+        "bool $trash"
+      ],
+      "where": "includes/Admin/MediaListPage.php:456",
+      "consumed_by": []
+    },
+    {
+      "name": "mvs_media_bulk_action",
+      "type": "action",
+      "args_count": 2,
+      "args_signature": [
+        "string $action",
+        "array $media_ids"
+      ],
+      "where": "includes/Admin/MediaListPage.php:1203",
+      "consumed_by": []
     }
   ],
   "generated": {

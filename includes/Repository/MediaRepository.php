@@ -3347,6 +3347,75 @@ class MediaRepository implements MediaRepositoryInterface {
 	}
 
 	/**
+	 * What a media edit can change, read for announce_edit().
+	 *
+	 * Call before the edit writes anything, then hand the result to announce_edit()
+	 * once it is done. Tags and categories are read from the taxonomies, because
+	 * not every edit path keeps the cached `tags` / `category` fields current.
+	 *
+	 * @since 2.8.0
+	 *
+	 * @param int $media_id Media ID.
+	 * @return array<string, string> Field => value.
+	 */
+	public function edit_snapshot( int $media_id ): array {
+		$snapshot = array();
+		foreach ( array( 'title', 'slug', 'description', 'privacy', 'allow_download', 'folder_id' ) as $field ) {
+			$snapshot[ $field ] = (string) $this->get_raw( $media_id, $field );
+		}
+		$taxonomies = array(
+			'tags'       => 'mvs_tag',
+			'categories' => 'mvs_category',
+		);
+		foreach ( $taxonomies as $field => $taxonomy ) {
+			$ids = wp_get_object_terms( $media_id, $taxonomy, array( 'fields' => 'ids' ) );
+			$ids = is_array( $ids ) ? array_map( 'intval', $ids ) : array();
+			sort( $ids );
+			$snapshot[ $field ] = implode( ',', $ids );
+		}
+
+		return $snapshot;
+	}
+
+	/**
+	 * Announce a finished media edit, when it changed anything.
+	 *
+	 * The one place mvs_media_updated fires, for every edit path (the REST update,
+	 * the admin document screen, bulk edits, AI review, Pro's document update), so
+	 * a save that changed nothing announces nothing.
+	 *
+	 * @since 2.8.0
+	 *
+	 * @param int                   $media_id Media ID.
+	 * @param array<string, string> $before   edit_snapshot() taken before the edit.
+	 * @param int                   $actor    User who made the edit.
+	 * @return string[] Fields that changed.
+	 */
+	public function announce_edit( int $media_id, array $before, int $actor ): array {
+		$changed = array_keys( array_diff_assoc( $this->edit_snapshot( $media_id ), $before ) );
+
+		if ( $changed ) {
+			/**
+			 * Fires after an edit changed a media item.
+			 *
+			 * Media live in MediaVerse's own table, so no core post hook fires for
+			 * them: this is the hook a search index or an activity mirror refreshes
+			 * on. Not fired for a save that changed nothing.
+			 *
+			 * @since 2.8.0
+			 *
+			 * @param int      $media_id Media ID.
+			 * @param string[] $changed  Fields that changed: title, slug, description, privacy,
+			 *                           allow_download, folder_id, tags, categories.
+			 * @param int      $actor    User who made the edit (0 when none is signed in).
+			 */
+			do_action( 'mvs_media_updated', $media_id, $changed, $actor );
+		}
+
+		return $changed;
+	}
+
+	/**
 	 * Delete a field for a media item.
 	 *
 	 * @param int    $media_id Media ID.

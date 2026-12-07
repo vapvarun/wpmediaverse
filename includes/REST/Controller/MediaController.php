@@ -1120,6 +1120,9 @@ class MediaController extends WP_REST_Controller {
 			$update_data['allow_download'] = rest_sanitize_boolean( $allow_download_param ) ? '1' : '0';
 		}
 
+		// Every refusal above ran before any write; from here on the edit lands.
+		$before = \WPMediaVerse\Core\Plugin::container()->get( 'media_repository' )->edit_snapshot( $media_id );
+
 		// Write all index/meta changes in one call.
 		if ( ! empty( $update_data ) ) {
 			\WPMediaVerse\Core\Plugin::container()->get( 'media_repository' )->set_many( $media_id, $update_data );
@@ -1146,46 +1149,64 @@ class MediaController extends WP_REST_Controller {
 			}
 		}
 
-		if ( array_key_exists( 'categories', $json_params ) ) {
-			$categories = $request->get_param( 'categories' );
-			if ( is_array( $categories ) ) {
-				$category_ids = array_values( array_unique( array_filter( array_map( 'absint', $categories ) ) ) );
+		$refused = array_key_exists( 'categories', $json_params ) && is_array( $request->get_param( 'categories' ) )
+			? self::save_categories( $media_id, $request->get_param( 'categories' ) )
+			: null;
 
-				$set_result = wp_set_object_terms( $media_id, $category_ids, 'mvs_category' );
-				if ( is_wp_error( $set_result ) ) {
-					// Surface the failure instead of returning a silent HTTP 200
-					// that didn't persist (the "saved but not applied" contract bug).
-					return new WP_Error(
-						'mvs_categories_not_saved',
-						__( 'Could not save categories for this media item.', 'wpmediaverse' ),
-						array( 'status' => 500 )
-					);
-				}
-
-				// Derive the cached name list straight from the IDs we just
-				// wrote — NOT from a get_the_terms() re-read. On sites with a
-				// persistent object cache the relationship cache can momentarily
-				// miss right after wp_set_object_terms(), which would send
-				// this code down a destructive else-branch that wipes the saved
-				// category list to [] even though the taxonomy assignment
-				// succeeds: categories
-				// vanish on read-back for a subset of items (HTTP 200, not
-				// applied). Resolving names from the submitted IDs keeps the
-				// cached meta in lockstep with the relationship table for every
-				// item, and an empty array still correctly clears the list.
-				$category_names = array();
-				foreach ( $category_ids as $term_id ) {
-					$term = get_term( $term_id, 'mvs_category' );
-					if ( $term instanceof \WP_Term ) {
-						$category_names[] = $term->name;
-					}
-				}
-
-				\WPMediaVerse\Core\Plugin::container()->get( 'media_repository' )->set( $media_id, 'category', wp_json_encode( array_values( $category_names ) ) );
-			}
+		// Announced before a refusal too: the fields written above did change.
+		\WPMediaVerse\Core\Plugin::container()->get( 'media_repository' )->announce_edit( $media_id, $before, get_current_user_id() );
+		if ( $refused ) {
+			return $refused;
 		}
 
 		return rest_ensure_response( self::with_tag_urls( $this->prepare_item_for_response( $media_id, $request ), $media_id, array_key_exists( 'tags', $json_params ) ) );
+	}
+
+	/**
+	 * Save an edit's categories: the taxonomy and the cached name list.
+	 *
+	 * @since 2.8.0
+	 *
+	 * @param int          $media_id   Media ID.
+	 * @param array<mixed> $categories Category term IDs as sent.
+	 * @return WP_Error|null The refusal, or null when saved.
+	 */
+	private static function save_categories( int $media_id, array $categories ): ?WP_Error {
+		$category_ids = array_values( array_unique( array_filter( array_map( 'absint', $categories ) ) ) );
+
+		$set_result = wp_set_object_terms( $media_id, $category_ids, 'mvs_category' );
+		if ( is_wp_error( $set_result ) ) {
+			// Surface the failure instead of returning a silent HTTP 200
+			// that didn't persist (the "saved but not applied" contract bug).
+			return new WP_Error(
+				'mvs_categories_not_saved',
+				__( 'Could not save categories for this media item.', 'wpmediaverse' ),
+				array( 'status' => 500 )
+			);
+		}
+
+		// Derive the cached name list straight from the IDs we just
+		// wrote - NOT from a get_the_terms() re-read. On sites with a
+		// persistent object cache the relationship cache can momentarily
+		// miss right after wp_set_object_terms(), which would send
+		// this code down a destructive else-branch that wipes the saved
+		// category list to [] even though the taxonomy assignment
+		// succeeds: categories
+		// vanish on read-back for a subset of items (HTTP 200, not
+		// applied). Resolving names from the submitted IDs keeps the
+		// cached meta in lockstep with the relationship table for every
+		// item, and an empty array still correctly clears the list.
+		$category_names = array();
+		foreach ( $category_ids as $term_id ) {
+			$term = get_term( $term_id, 'mvs_category' );
+			if ( $term instanceof \WP_Term ) {
+				$category_names[] = $term->name;
+			}
+		}
+
+		\WPMediaVerse\Core\Plugin::container()->get( 'media_repository' )->set( $media_id, 'category', wp_json_encode( array_values( $category_names ) ) );
+
+		return null;
 	}
 
 	/**

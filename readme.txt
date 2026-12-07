@@ -217,6 +217,11 @@ iPhone photos and voice memos upload, every upload follows the owner's file sett
 * Dev      - The four wpmediaverse_ hooks are now mvs_companions, mvs_wp_cron_disabled, mvs_client_nav_enabled and mvs_client_nav_deny_paths; the old names still work and raise a deprecation notice.
 * Dev      - Every hook has one full docblock with the release it first shipped in, and coding Rule 14 fails when a hook is fired with different arguments or lacks its docblock.
 * Dev      - The hooks Quick Reference in the developer guide is generated from the code and lists every Free and Pro hook with the release it shipped in.
+* Dev      - New mvs_media_updated action fires once after an edit changed a media item (REST, bulk, admin and AI review edits), with the changed fields and the editor.
+* Dev      - New mvs_album_items_removed and mvs_album_items_reordered actions, with the same arguments as mvs_album_items_added.
+* Dev      - New mvs_should_send_email filter skips one member email, and mvs_email_headers filters its headers.
+* Dev      - New mvs_comment_response filter for every comment the REST API returns, like mvs_media_response.
+* Dev      - The All Media admin list takes extra columns (mvs_media_list_columns, mvs_media_list_custom_column), row actions (mvs_media_row_actions) and bulk actions (mvs_media_bulk_actions, handled on mvs_media_bulk_action).
 * Compat   - Aligned with WPMediaVerse Pro 2.8.0. Install both updates together.
 
 = 2.7.1 - November 2026 =
