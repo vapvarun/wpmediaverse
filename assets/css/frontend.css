@@ -4501,6 +4501,21 @@ a.mvs-dashboard-card-title:hover {
     margin: 16px 0;
 }
 
+/* The album owner's two ways in: upload new, or choose from media already shared. */
+.mvs-album-add-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--mvs-space-2, 8px);
+}
+
+@media (max-width: 480px) {
+
+    .mvs-album-add-actions > .mvs-btn {
+        flex: 1 1 100%;
+        justify-content: center;
+    }
+}
+
 /* Section 26 "Group Media Sub-Tabs" — removed. Unscoped duplicates of
  * scoped versions already in bp-integration.css section 'Sub-tab row
  * (Media / Albums)':

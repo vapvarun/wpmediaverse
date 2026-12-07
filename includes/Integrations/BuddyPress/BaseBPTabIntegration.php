@@ -795,10 +795,14 @@ abstract class BaseBPTabIntegration {
 	protected function render_album_upload_form( int $album_id ): void {
 		$this->enqueue_upload_assets();
 
-		echo '<div class="mvs-bp-profile-actions">';
-		echo '<button type="button" id="mvs-album-upload-btn" class="mvs-btn">';
-		echo '<i data-lucide="plus" aria-hidden="true"></i> ' . esc_html__( 'Add Media', 'wpmediaverse' );
+		$pick_url = \WPMediaVerse\Core\DashboardSections::album_pick_url( $album_id );
+		echo '<div class="mvs-bp-profile-actions mvs-album-add-actions">';
+		echo '<button type="button" id="mvs-album-upload-btn" class="mvs-btn mvs-btn--primary">';
+		echo '<i data-lucide="upload" aria-hidden="true"></i> ' . esc_html__( 'Upload new', 'wpmediaverse' );
 		echo '</button>';
+		if ( '' !== $pick_url ) {
+			echo '<a class="mvs-btn mvs-btn--secondary" href="' . esc_url( $pick_url ) . '"><i data-lucide="images" aria-hidden="true"></i> ' . esc_html__( 'Choose from your media', 'wpmediaverse' ) . '</a>';
+		}
 		echo '</div>';
 
 		// The album uploader (album-upload.js) is the one owner of uploading into

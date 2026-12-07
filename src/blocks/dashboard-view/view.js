@@ -199,6 +199,7 @@ const { state, actions } = store( 'mvs/dashboard', {
 			saving: false,
 			originalPrivacy: 'public',
 			loosenConfirmed: false,
+			returnTo: '',
 		},
 		// Notifications
 		notifications: {
@@ -1531,18 +1532,7 @@ const { state, actions } = store( 'mvs/dashboard', {
 			const id = event?.target?.closest( '[data-album-id]' )?.dataset.albumId;
 			const album = id ? state.albums.items.find( ( a ) => a.id === parseInt( id, 10 ) ) : null;
 
-			state.albumModal.visible = true;
-			state.albumModal.isEdit = !! album;
-			state.albumModal.albumId = album?.id || 0;
-			state.albumModal.title = album?.title || '';
-			state.albumModal.description = album?.description || '';
-			state.albumModal.privacy = album?.privacy || 'public';
-			state.albumModal.selectedIds = album?.items ? [ ...album.items ] : [];
-			state.albumModal.originalItems = album?.items ? [ ...album.items ] : [];
-			state.albumModal.coverId = album?.cover_media_id || 0;
-			state.albumModal.saving = false;
-			state.albumModal.originalPrivacy = album?.privacy || 'public';
-			state.albumModal.loosenConfirmed = false;
+			actions.fillAlbumModal( album );
 
 			// Load user media for picker (before any await: it reads getContext()).
 			actions.loadPickerMedia();
@@ -1560,6 +1550,39 @@ const { state, actions } = store( 'mvs/dashboard', {
 					}
 				} catch { /* the picker still opens; nothing is pre-selected */ }
 			}
+		},
+
+		// The album edit window's state for one album (null: a new album). One place, so the album page's
+		// "Choose from your media" link opens exactly the window My Media's Edit button opens.
+		fillAlbumModal( album ) {
+			state.albumModal.visible = true;
+			state.albumModal.isEdit = !! album;
+			state.albumModal.albumId = album?.id || 0;
+			state.albumModal.title = album?.title || '';
+			state.albumModal.description = album?.description || '';
+			state.albumModal.privacy = album?.privacy || 'public';
+			state.albumModal.selectedIds = album?.items ? [ ...album.items ] : [];
+			state.albumModal.originalItems = album?.items ? [ ...album.items ] : [];
+			state.albumModal.coverId = album?.cover_media_id || 0;
+			state.albumModal.saving = false;
+			state.albumModal.originalPrivacy = album?.privacy || 'public';
+			state.albumModal.loosenConfirmed = false;
+			state.albumModal.returnTo = '';
+		},
+
+		// ?edit_album=<id> from an album page: open that album's window with the picker, whichever page of the
+		// album list it is on. After a save the member goes back to the album (its own link, never a URL argument).
+		async openAlbumFromLink( ctx, id ) {
+			try {
+				const res = await apiFetch( ctx, 'albums/' + id );
+				const album = res.data;
+				if ( ! album?.can_edit ) {
+					return;
+				}
+				actions.fillAlbumModal( album );
+				state.albumModal.returnTo = album.link || '';
+				actions.loadPickerMedia( 1, ctx );
+			} catch { /* the albums list is still there to pick from */ }
 		},
 
 		openCreateAlbum() {
@@ -1585,8 +1608,9 @@ const { state, actions } = store( 'mvs/dashboard', {
 		setAlbumDesc( event ) { state.albumModal.description = event.target.value; },
 		setAlbumPrivacy( event ) { state.albumModal.privacy = event.target.value; },
 
-		async loadPickerMedia( page = 1 ) {
-			const ctx = getContext();
+		async loadPickerMedia( page = 1, passedCtx = null ) {
+			// A caller past an await passes its context: getContext() only works synchronously in a handler.
+			const ctx = passedCtx || getContext();
 			const perPage = 48;
 			page = Number.isInteger( page ) ? page : 1;
 			state.albumModal.pickerLoading = true;
@@ -1841,6 +1865,10 @@ const { state, actions } = store( 'mvs/dashboard', {
 					notes.push( ( 1 === pendingRemove.length ? ( state.i18n?.photosReleasedOne || '%d item removed; it is back to its own privacy.' ) : ( state.i18n?.photosReleased || '%d items removed; each is back to its own privacy.' ) ).replace( '%d', pendingRemove.length ) );
 				}
 				sharedUI.actions.showToast( notes.join( ' ' ), 'success' );
+				if ( state.albumModal.returnTo ) {
+					window.location.assign( state.albumModal.returnTo );
+					return;
+				}
 				await actions.loadAlbums( ctx );
 			} catch ( e ) {
 				state.albumModal.saving = false;
@@ -2471,6 +2499,10 @@ const { state, actions } = store( 'mvs/dashboard', {
 			// Load the active tab's data.
 			if ( state.activeTab === 'albums' ) {
 				actions.loadAlbums( ctx );
+				const linkedAlbum = parseInt( params.get( 'edit_album' ) || '0', 10 );
+				if ( linkedAlbum > 0 ) {
+					actions.openAlbumFromLink( ctx, linkedAlbum );
+				}
 			} else if ( state.activeTab === 'favorites' ) {
 				actions.loadFavorites( ctx );
 			} else if ( state.activeTab === 'collections' ) {

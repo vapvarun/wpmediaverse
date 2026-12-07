@@ -8,7 +8,7 @@
  * Override by copying to your-theme/wpmediaverse/album.php
  *
  * @package WPMediaVerse
- * @version 2.7.0
+ * @version 2.8.0
  */
 
 defined( 'ABSPATH' ) || exit;
@@ -234,10 +234,21 @@ $mvs_archive_url = \WPMediaVerse\Core\Plugin::container()->get( 'template_helper
 			</div>
 
 			<?php if ( $mvs_is_album_owner ) : ?>
+				<?php
+				// Upload first, sort later: the member's existing media goes in through My Media's album window.
+				$mvs_album_pick_url = \WPMediaVerse\Core\DashboardSections::album_pick_url( (int) get_the_ID() );
+				?>
 				<div class="mvs-album-upload-section">
-					<button type="button" id="mvs-album-upload-btn" class="mvs-btn">
-						<span class="mvs-icon"><i data-lucide="plus" aria-hidden="true"></i></span> <?php esc_html_e( 'Add Media', 'wpmediaverse' ); ?>
-					</button>
+					<div class="mvs-album-add-actions">
+						<button type="button" id="mvs-album-upload-btn" class="mvs-btn mvs-btn--primary">
+							<span class="mvs-icon"><i data-lucide="upload" aria-hidden="true"></i></span> <?php esc_html_e( 'Upload new', 'wpmediaverse' ); ?>
+						</button>
+						<?php if ( '' !== $mvs_album_pick_url ) : ?>
+							<a class="mvs-btn mvs-btn--secondary" href="<?php echo esc_url( $mvs_album_pick_url ); ?>">
+								<span class="mvs-icon"><i data-lucide="images" aria-hidden="true"></i></span> <?php esc_html_e( 'Choose from your media', 'wpmediaverse' ); ?>
+							</a>
+						<?php endif; ?>
+					</div>
 					<div id="mvs-album-upload-wrap" class="mvs-bp-upload-wrap" style="display:none;"
 						data-album-id="<?php echo esc_attr( (string) get_the_ID() ); ?>">
 						<?php
@@ -402,7 +413,15 @@ $mvs_archive_url = \WPMediaVerse\Core\Plugin::container()->get( 'template_helper
 					</p>
 				<?php endif; ?>
 			<?php else : ?>
-				<p class="mvs-no-media"><?php esc_html_e( 'This album is empty.', 'wpmediaverse' ); ?></p>
+				<p class="mvs-no-media">
+					<?php
+					if ( $mvs_is_album_owner ) {
+						esc_html_e( 'This album is empty. Upload new media, or choose from media you have already shared.', 'wpmediaverse' );
+					} else {
+						esc_html_e( 'This album is empty.', 'wpmediaverse' );
+					}
+					?>
+				</p>
 			<?php endif; ?>
 		</article>
 

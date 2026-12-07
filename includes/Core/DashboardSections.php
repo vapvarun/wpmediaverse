@@ -239,6 +239,28 @@ final class DashboardSections {
 	}
 
 	/**
+	 * Where an album's editor picks media they already shared: My Media's album window for that album.
+	 * Empty when the dashboard has no albums section or the current user cannot edit the album.
+	 *
+	 * @since 2.8.0
+	 *
+	 * @param int $album_id Album post id.
+	 * @return string
+	 */
+	public static function album_pick_url( int $album_id ): string {
+		$user = get_current_user_id();
+		$post = get_post( $album_id );
+		if ( ! $user || ! $post || ! self::exists( 'albums' ) ) {
+			return '';
+		}
+		// Same rule as AlbumController's can_edit: the album's owner or a site manager.
+		if ( (int) $post->post_author !== $user && ! current_user_can( 'manage_mvs_settings' ) ) {
+			return '';
+		}
+		return add_query_arg( 'edit_album', $album_id, self::url( 'albums' ) );
+	}
+
+	/**
 	 * A section's URL.
 	 *
 	 * @since 2.4.0

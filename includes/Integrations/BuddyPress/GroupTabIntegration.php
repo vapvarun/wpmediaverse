@@ -200,7 +200,7 @@ class GroupTabIntegration extends BaseBPTabIntegration {
 	}
 
 	protected function empty_single_album_message_owner(): string {
-		return __( 'This album is empty. Add some media!', 'wpmediaverse' );
+		return __( 'This album is empty. Upload new media, or choose from media you have already shared.', 'wpmediaverse' );
 	}
 
 	protected function empty_single_album_message_other(): string {

@@ -822,6 +822,17 @@ Free frontend, then Free admin, settings, tools and REST, then Pro.
 
 ---
 
+
+#### MV-ALB-013 — Add media you already shared, from the album page
+- **Edition:** Free
+- **Who:** The album's owner (or a site manager with `manage_mvs_settings`)
+- **Where:** The album page `/album/<slug>/` and the BuddyPress profile/group album tab: "Upload new" and "Choose from your media". The second links to My Media `albums/?edit_album=<id>` (`DashboardSections::album_pick_url()`).
+- **Setup:** A member with uploads and an album; the My Media dashboard page set and its Albums section on.
+- **Steps:** 1. Open your album. 2. Click "Choose from your media". 3. Tick photos in the picker. 4. Save.
+- **Expected:** My Media opens with that album's edit window already open and its current items ticked; after Save you land back on the album page with the new items in it and the count updated. "Upload new" still opens the drop zone.
+- **UX expectation:** Both buttons sit side by side, stacked full width under 480px. An empty album tells its owner both ways in; visitors see only "This album is empty."
+- **Settings that change it:** No dashboard page or no Albums section: the "Choose" link is not shown.
+- **Edge cases:** Another member, or a logged-out visitor, sees neither button. A link to an album you cannot edit opens My Media's album list with no window. Check: on a BuddyPress site, the group album tab shows "Choose" only to the album's owner.
 ### Area: Collections (COL)
 
 #### MV-COL-001 — Create a smart (rule-based) collection
