@@ -640,7 +640,7 @@ const { state, actions } = store( 'mvs/messaging', {
 		},
 
 		get showNewGroupToggle() {
-			return state.hasGroupsRestBase && ! state.newGroupMode;
+			return state.hasGroupsRestBase && !! config.canCreateGroup && ! state.newGroupMode;
 		},
 
 		get newMessageHeaderTitle() {

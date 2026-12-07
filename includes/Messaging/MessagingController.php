@@ -45,6 +45,35 @@ class MessagingController extends WP_REST_Controller {
 	}
 
 	/**
+	 * Whether a member may start a group conversation.
+	 *
+	 * Groups are Pro's. This is the one answer every surface reads: the "New group" entry in the chat, Pro's
+	 * POST mvs-pro/v1/groups, and a host such as BuddyNext (through the filter, to apply a plan or a role).
+	 *
+	 * @since 2.8.0
+	 *
+	 * @param int $user_id Member.
+	 * @return bool
+	 */
+	public static function can_create_group( int $user_id ): bool {
+		if ( $user_id <= 0 || ! \WPMediaVerse\Core\Plugin::is_pro_active() ) {
+			return false;
+		}
+
+		/**
+		 * Filters whether a member may start a group conversation.
+		 *
+		 * Return false to hide "New group" for this member and refuse POST mvs-pro/v1/groups.
+		 *
+		 * @since 2.8.0
+		 *
+		 * @param bool $allowed Default true.
+		 * @param int  $user_id Member.
+		 */
+		return (bool) apply_filters( 'mvs_can_create_group', true, $user_id );
+	}
+
+	/**
 	 * Largest file a message attachment may be, in bytes.
 	 *
 	 * @since 2.6.1

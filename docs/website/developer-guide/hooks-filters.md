@@ -1530,6 +1530,34 @@ add_filter( 'mvs_can_send_message', function( bool $can, int $sender_id, int $re
 
 ---
 
+### `mvs_can_create_group` **(New in 2.8.0)**
+
+Filters whether a member may start a group conversation (group chats need MediaVerse Pro). When it returns `false`, the chat hides **New group** for that member and `POST /mvs-pro/v1/groups` refuses with `mvs_pro_group_create_forbidden` (403). Use it to limit groups to a role or a membership plan.
+
+**Parameters:**
+
+| Parameter | Type | Description |
+|-----------|------|-------------|
+| `$allowed` | bool | Default `true` for a signed-in member on a site with Pro |
+| `$user_id` | int | The member |
+
+**Returns:** `bool`
+
+```php
+/**
+ * Only members of the "Organisers" role may start group chats.
+ *
+ * @param bool $allowed Current answer.
+ * @param int  $user_id Member.
+ * @return bool
+ */
+add_filter( 'mvs_can_create_group', function( bool $allowed, int $user_id ) {
+    return $allowed && user_can( $user_id, 'organiser' );
+}, 10, 2 );
+```
+
+---
+
 ### `mvs_message_sent`
 
 Fires after a DM is stored in the database.

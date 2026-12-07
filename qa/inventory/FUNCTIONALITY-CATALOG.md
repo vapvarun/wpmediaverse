@@ -2460,7 +2460,7 @@ Free frontend, then Free admin, settings, tools and REST, then Pro.
 - **Expected:** Steps 1-2 show "Add at least 2 people to create a group." under the chips and Create is disabled (the button points to the hint through aria-describedby). Step 3 hides the hint and enables Create.
 - **UX expectation:** Hint readable at 390px, muted but passing contrast.
 - **Settings that change it:** `mvs_messaging_enabled`.
-- **Edge cases:** Check: the group name stays optional.
+- **Edge cases:** Check: the group name stays optional. A member the site does not allow to start groups (`mvs_can_create_group` returns false, for example a BuddyNext plan without group messages) does not see **New group** at all, and `POST /mvs-pro/v1/groups` refuses them with `mvs_pro_group_create_forbidden` (403) (2.8.0); never shown then refused.
 
 #### MV-PRO-STORY-VIDEO - Stories add tile accepts photos and videos
 - **Edition:** Pro

@@ -1592,17 +1592,17 @@ class Plugin {
 				// The media upload rules, checked in the browser before a file is sent, so a file the server would
 				// refuse (too big, a type not offered) never crosses the network first.
 				'upload'   => array(
-					'maxBytes'    => \WPMediaVerse\Core\SettingsHelper::get_max_upload_size( get_current_user_id() ),
-					'mimes'       => \WPMediaVerse\Services\UploadService::client_mimes( \WPMediaVerse\Services\UploadService::picker_mimes() ),
-					'accept'      => \WPMediaVerse\Services\UploadService::picker_accept(),
-					'tooLarge'    => sprintf(
+					'maxBytes'     => \WPMediaVerse\Core\SettingsHelper::get_max_upload_size( get_current_user_id() ),
+					'mimes'        => \WPMediaVerse\Services\UploadService::client_mimes( \WPMediaVerse\Services\UploadService::picker_mimes() ),
+					'accept'       => \WPMediaVerse\Services\UploadService::picker_accept(),
+					'tooLarge'     => sprintf(
 						/* translators: %s: size limit, e.g. "100 MB". */
 						__( 'This file is larger than %s, the most this site accepts.', 'wpmediaverse' ),
 						size_format( \WPMediaVerse\Core\SettingsHelper::get_max_upload_size( get_current_user_id() ) )
 					),
-					'typeRefused' => __( 'This file type is not allowed.', 'wpmediaverse' ),
+					'typeRefused'  => __( 'This file type is not allowed.', 'wpmediaverse' ),
 					/* translators: 1: why the files were left out, 2: comma-separated file names. */
-					'notAdded'    => __( '%1$s Not added: %2$s.', 'wpmediaverse' ),
+					'notAdded'     => __( '%1$s Not added: %2$s.', 'wpmediaverse' ),
 					// The replace picker offers only the owner's types of the item's own kind.
 					'acceptByKind' => array(
 						'image' => \WPMediaVerse\Services\UploadService::accept_attribute( array_values( array_filter( \WPMediaVerse\Services\UploadService::picker_mimes(), static fn( $m ) => str_starts_with( $m, 'image/' ) ) ) ),
@@ -1989,15 +1989,15 @@ class Plugin {
 				'nonce'   => wp_create_nonce( 'wp_rest' ),
 				'i18n'    => array(
 					/* translators: 1: current file number, 2: total files */
-					'uploadingN'    => __( 'Uploading %1$d of %2$d...', 'wpmediaverse' ),
-					'addingToAlbum' => __( 'Adding to album...', 'wpmediaverse' ),
+					'uploadingN'      => __( 'Uploading %1$d of %2$d...', 'wpmediaverse' ),
+					'addingToAlbum'   => __( 'Adding to album...', 'wpmediaverse' ),
 					/* translators: %d: number of files added */
 					'addedToAlbumOne' => _n( '%d file added to album!', '%d files added to album!', 1, 'wpmediaverse' ),
 					/* translators: %d: number of files added */
-					'addedToAlbum'  => _n( '%d file added to album!', '%d files added to album!', 2, 'wpmediaverse' ),
-					'uploadFailed'  => __( 'Upload failed. Please try again.', 'wpmediaverse' ),
+					'addedToAlbum'    => _n( '%d file added to album!', '%d files added to album!', 2, 'wpmediaverse' ),
+					'uploadFailed'    => __( 'Upload failed. Please try again.', 'wpmediaverse' ),
 					/* translators: 1: files uploaded, 2: files that failed */
-					'someFailed'    => __( '%1$d uploaded, %2$d failed.', 'wpmediaverse' ),
+					'someFailed'      => __( '%1$d uploaded, %2$d failed.', 'wpmediaverse' ),
 				),
 			)
 		);
@@ -2954,6 +2954,8 @@ class Plugin {
 			// accordingly. Same empty-string-when-Pro-absent pattern as
 			// templates/media-single.php's analyticsUrl.
 			'groupsRestBase'     => self::is_pro_active() ? esc_url_raw( rest_url( 'mvs-pro/v1/groups' ) ) : '',
+			// Whether THIS member may start a group: "New group" is hidden, never shown then refused.
+			'canCreateGroup'     => \WPMediaVerse\Messaging\MessagingController::can_create_group( get_current_user_id() ),
 			// Checked before upload, so an over-limit video is refused at once
 			// instead of after the member waits for the whole file to send.
 			'attachmentMaxBytes' => \WPMediaVerse\Messaging\MessagingController::max_attachment_size(),
