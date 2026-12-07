@@ -5967,10 +5967,10 @@
       "file": "includes/Services/StorageCleanupService.php:72 (handler); :94/:131 (schedule)"
     },
     {
-      "hook": "mvs_process_account_deletions",
-      "interval": "daily (wp_schedule_event, first run +1h)",
+      "hook": "mvs_daily_maintenance",
+      "interval": "daily (Maintenance job; the pre-2.8.0 mvs_process_account_deletions event is only cleared by migration 48, deactivation and uninstall)",
       "handler": "Services\\AccountDeletionService::process_due",
-      "file": "includes/Services/AccountDeletionService.php:76 (schedule)"
+      "file": "includes/Services/AccountDeletionService.php:83 (listener)"
     },
     {
       "hook": "mvs_ai_process_media",
