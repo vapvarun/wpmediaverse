@@ -906,8 +906,7 @@ const { state, actions } = store( 'mvs/dashboard', {
 			// sync emits ONE carousel item instead of one feed row per file.
 			// Same key shape as the upload modal (shared-ui), which has always
 			// sent this.
-			let duplicates = 0;
-			let lastDuplicateId = 0;
+			const duplicateNames = [];
 			const mediaGroup =
 				total > 1
 					? 'grp_' + Date.now() + '_' + Math.random().toString( 36 ).slice( 2, 8 )
@@ -945,8 +944,7 @@ const { state, actions } = store( 'mvs/dashboard', {
 						// "1 file(s) uploaded!" and nothing else.
 						const mediaData = res.data;
 						if ( mediaData && mediaData.duplicate_warning ) {
-							duplicates++;
-							lastDuplicateId = mediaData.existing_media_id || 0;
+							duplicateNames.push( files[ i ].name );
 						}
 						// "Also share as a story" (Pro). Non-fatal: the media is
 						// uploaded either way.
@@ -964,13 +962,7 @@ const { state, actions } = store( 'mvs/dashboard', {
 
 			state.upload.uploading = false;
 			state.upload.status = '';
-			const duplicateNote = duplicates > 0
-				? ' ' + (
-					state.i18n?.duplicatesDetected ||
-						'You had already uploaded %1$d of these files.'
-				)
-					.replace( '%1$d', duplicates )
-				: '';
+			const duplicateNote = duplicateNames.length ? ' ' + window.mvsRest.duplicateNote( duplicateNames ) : '';
 			if ( uploaded === 0 ) {
 				sharedUI.actions.showToast( lastError || ( state.i18n?.uploadFailedRetry || 'Upload failed. Please try again.' ), 'error' );
 			} else if ( uploaded < total ) {
@@ -983,7 +975,7 @@ const { state, actions } = store( 'mvs/dashboard', {
 			} else {
 				sharedUI.actions.showToast(
 					( 1 === total ? ( state.i18n?.filesUploadedOne || '%d file uploaded!' ) : ( state.i18n?.filesUploaded || '%d files uploaded!' ) ).replace( '%d', total ) + duplicateNote,
-					duplicates > 0 ? 'warning' : 'success'
+					duplicateNames.length ? 'warning' : 'success'
 				);
 			}
 			if ( uploaded > 0 ) {

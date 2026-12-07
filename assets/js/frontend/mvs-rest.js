@@ -699,7 +699,30 @@
 		return restFetch( url, { method: 'POST', body: fd, onUploadProgress: onProgress, signal: f.signal } );
 	}
 
+	/**
+	 * The note every upload surface adds when files were already in the member's library: names them, and says the
+	 * copy was kept (the owner's "warn" duplicate mode saves it).
+	 *
+	 * @param {string[]} names File names the server flagged as duplicates.
+	 * @return {string} The note, or '' for none.
+	 */
+	function duplicateNote( names ) {
+		if ( ! names || ! names.length ) {
+			return '';
+		}
+		var nx = ( window.wp && window.wp.i18n && window.wp.i18n._n )
+			? window.wp.i18n._n
+			: function ( one, many, n ) { return 1 === n ? one : many; };
+		return nx(
+			'%s was already in your library. It was added again.',
+			'%s were already in your library. They were added again.',
+			names.length,
+			'wpmediaverse'
+		).replace( '%s', names.join( ', ' ) );
+	}
+
 	window.mvsRest = {
+		duplicateNote: duplicateNote,
 		restFetch: restFetch,
 		createAlbum: createAlbum,
 		markAsStory: markAsStory,

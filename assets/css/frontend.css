@@ -2231,6 +2231,13 @@ body.dark-mode .mvs-skeleton::after {
     color: var(--mvs-on-overlay);
 }
 
+/* Tiles drawn in the browser use dashicons; same size as the lucide icons above. */
+.mvs-gallery-badge .dashicons {
+    width: 16px;
+    height: 16px;
+    font-size: 16px;
+}
+
 /* ==========================================================================
    5. Pagination
    ========================================================================== */

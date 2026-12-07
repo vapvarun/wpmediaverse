@@ -120,10 +120,14 @@ wp_interactivity_state(
 			'uploadPartialOne'   => _n( '%1$d of %2$d file uploaded.', '%1$d of %2$d files uploaded.', 1, 'wpmediaverse' ),
 			/* translators: %1$d: number uploaded, %2$d: total number of files. */
 			'uploadPartial'      => _n( '%1$d of %2$d file uploaded.', '%1$d of %2$d files uploaded.', 2, 'wpmediaverse' ),
-			/* translators: %1$d: number of duplicate files, %2$d: existing media ID. */
-			'duplicatesDetected' => __( 'You had already uploaded %1$d of these files.', 'wpmediaverse' ),
-			/* translators: %d: number of files picked, followed by their names. */
-			'filesPicked'        => __( '%d files: ', 'wpmediaverse' ),
+			/* translators: %d: number of files picked. */
+			'appliesToAll'       => _n( 'These details apply to all %d files.', 'These details apply to all %d files.', 2, 'wpmediaverse' ),
+			'kindImage'          => __( 'Photo', 'wpmediaverse' ),
+			'kindVideo'          => __( 'Video', 'wpmediaverse' ),
+			'kindAudio'          => __( 'Audio', 'wpmediaverse' ),
+			'kindFile'           => __( 'File', 'wpmediaverse' ),
+			/* translators: %s: file name. */
+			'removeFile'         => __( 'Remove %s', 'wpmediaverse' ),
 			'allowedFallback'    => __( 'images, videos, and audio files', 'wpmediaverse' ),
 			'movLabel'           => __( 'MOV (iPhone video)', 'wpmediaverse' ),
 			/* translators: %1$s: rejected file names, %2$s: supported formats. */
@@ -148,6 +152,8 @@ wp_interactivity_state(
 			'uploadError'    => '',
 			'successMessage' => '',
 			'lastLink'       => '',
+			'duplicateLink'  => '',
+			'pendingItems'   => array(),
 			'myMediaUrl'     => get_option( 'mvs_page_dashboard' ) ? (string) get_permalink( (int) get_option( 'mvs_page_dashboard' ) ) : '',
 			'hasPending'     => false,
 			'pendingCount'   => 0,
@@ -179,8 +185,18 @@ wp_interactivity_state(
 			</svg>
 		</div>
 		<p class="mvs-upload-text" data-wp-bind--hidden="state.hasPending"><?php esc_html_e( 'Drag & drop files here or click to browse', 'wpmediaverse' ); ?></p>
-		<img class="mvs-upload-picked-thumb" alt="" hidden data-wp-bind--hidden="!state.pickedThumb" data-wp-bind--src="state.pickedThumb" />
-		<p class="mvs-upload-picked" hidden data-wp-bind--hidden="!state.hasPending" data-wp-text="state.pickedLabel"></p>
+		<ul class="mvs-upload-picked-list" hidden data-wp-bind--hidden="!state.hasPending">
+			<template data-wp-each="context.pendingItems" data-wp-each-key="context.item.key">
+				<li class="mvs-upload-picked-item">
+					<img class="mvs-upload-picked-thumb" alt="" data-wp-bind--hidden="!context.item.thumb" data-wp-bind--src="context.item.thumb" />
+					<span class="mvs-upload-picked-kind" data-wp-bind--hidden="context.item.thumb" data-wp-text="context.item.kind"></span>
+					<span class="mvs-upload-picked-name" data-wp-text="context.item.name"></span>
+					<button type="button" class="mvs-upload-picked-remove" data-wp-on--click="actions.removePending" data-wp-bind--aria-label="context.item.removeLabel">
+						<svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z" fill="currentColor"/></svg>
+					</button>
+				</li>
+			</template>
+		</ul>
 		<input type="file" class="mvs-upload-input" multiple
 			aria-label="<?php esc_attr_e( 'Choose files to upload', 'wpmediaverse' ); ?>"
 			data-wp-on--change="actions.handleFileSelect"
@@ -211,6 +227,7 @@ wp_interactivity_state(
 	<?php endif; ?>
 	<!-- Optional metadata fields: they appear once a file is picked. -->
 	<div class="mvs-upload-fields" data-wp-bind--hidden="!state.hasPending" hidden>
+		<p class="mvs-upload-fields-hint" hidden data-wp-bind--hidden="!state.isMultiple" data-wp-text="state.appliesToAllLabel"></p>
 		<input type="text" class="mvs-upload-title-input"
 			placeholder="<?php esc_attr_e( 'Title (optional)', 'wpmediaverse' ); ?>"
 			aria-label="<?php esc_attr_e( 'Title (optional)', 'wpmediaverse' ); ?>"
@@ -247,6 +264,7 @@ wp_interactivity_state(
 		<p role="status" data-wp-text="state.successText"></p>
 		<p class="mvs-upload-success__next">
 			<a data-wp-bind--href="context.lastLink" data-wp-bind--hidden="!context.lastLink" hidden><?php esc_html_e( 'View it', 'wpmediaverse' ); ?></a>
+			<a data-wp-bind--href="context.duplicateLink" data-wp-bind--hidden="!context.duplicateLink" hidden><?php esc_html_e( 'See the earlier copy', 'wpmediaverse' ); ?></a>
 			<a data-wp-bind--href="context.myMediaUrl" data-wp-bind--hidden="!context.myMediaUrl" hidden><?php esc_html_e( 'Go to My Media', 'wpmediaverse' ); ?></a>
 		</p>
 	</div>

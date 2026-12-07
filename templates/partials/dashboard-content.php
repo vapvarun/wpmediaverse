@@ -272,8 +272,6 @@ wp_interactivity_state(
 			'filesUploadedOne'        => _n( '%d file uploaded!', '%d files uploaded!', 1, 'wpmediaverse' ),
 			/* translators: %d: number of files uploaded. */
 			'filesUploaded'           => _n( '%d file uploaded!', '%d files uploaded!', 2, 'wpmediaverse' ),
-			/* translators: 1: number of duplicate files, 2: existing media ID. */
-			'duplicatesDetected'      => __( 'You had already uploaded %1$d of these files.', 'wpmediaverse' ),
 			'fileReplaced'            => __( 'File replaced!', 'wpmediaverse' ),
 			'replaceFailed'           => __( 'Replace failed.', 'wpmediaverse' ),
 			// Edit media.

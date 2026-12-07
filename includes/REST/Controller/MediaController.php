@@ -957,6 +957,8 @@ class MediaController extends WP_REST_Controller {
 		if ( $duplicate_of > 0 ) {
 			$data['duplicate_warning'] = true;
 			$data['existing_media_id'] = $duplicate_of;
+			// The uploader's own earlier copy: a link the note can offer.
+			$data['existing_media_link'] = (string) \WPMediaVerse\Core\Plugin::container()->get( 'media_repository' )->get_permalink( $duplicate_of );
 		}
 
 		$response = rest_ensure_response( $data );
@@ -2522,6 +2524,8 @@ class MediaController extends WP_REST_Controller {
 			// Items this tile stands for: a cover counts the members it hides,
 			// any other item 0, so a split member opens alone in the lightbox.
 			$data['group_count'] = (int) ( \WPMediaVerse\Core\Plugin::container()->get( 'media_repository' )->gallery_tile_counts( array( (int) $media_id ), null, $this->gallery_filter( $request ) )[ (int) $media_id ] ?? 0 );
+			// The kinds inside a cover, so its badge can show a mixed gallery (same pass, already cached).
+			$data['group_kinds'] = $data['group_count'] > 1 ? ( \WPMediaVerse\Core\Plugin::container()->get( 'media_repository' )->gallery_tile_kinds( array( (int) $media_id ), null, $this->gallery_filter( $request ) )[ (int) $media_id ] ?? array() ) : array();
 		}
 
 		// Add media-type-specific metadata.

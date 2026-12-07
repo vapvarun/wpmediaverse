@@ -654,13 +654,24 @@ Free frontend, then Free admin, settings, tools and REST, then Pro.
 #### MV-UPL-006 — Duplicate detection
 - **Edition:** Free
 - **Who:** Member
-- **Where:** Upload modal.
+- **Where:** Upload block (`/upload-media/`), the shared upload modal and the My Media upload panel; all three use `mvsRest.duplicateNote()`.
 - **Setup:** Upload the same file twice (SHA-256 hash match).
 - **Steps:** 1. Upload a file. 2. Upload the identical file again with "Duplicate Detection" set to "Warn". 3. Repeat with it set to "Skip" (block upload) and to "Allow".
 - **Expected:** Warn: upload proceeds with a warning surfaced to the member. Skip: second upload is blocked (409-style refusal). Allow: no check at all, both copies exist.
-- **UX expectation:** The warning (Warn mode) must be visibly different from a hard failure — the member should understand the file went through anyway.
+- **UX expectation:** The warning (Warn mode) must be visibly different from a hard failure — the member should understand the file went through anyway. It names each duplicate ("lake.jpg was already in your library. It was added again."); the upload block also links "See the earlier copy" when there is one duplicate (REST `existing_media_link`).
 - **Settings that change it:** `mvs_duplicate_action` (Settings > General > "Duplicate Detection": Warn/Skip/Allow, default Warn).
 - **Edge cases:** none beyond the three modes above.
+
+#### MV-UPL-009 — Pick several files at once
+- **Edition:** Free
+- **Who:** Member
+- **Where:** Upload block (`/upload-media/`); the gallery badge on every grid (`TemplateHelpers::gallery_badge()`, `card-builders.js`).
+- **Setup:** A photo, a video and an audio file.
+- **Steps:** 1. Pick all three together. 2. Remove one with its x. 3. Upload.
+- **Expected:** One row per file: a preview for a photo, "Video" / "Audio" for the others, the name and a remove button. Above the title field: "These details apply to all N files." The button counts what is left. The uploaded files form one gallery; its badge shows one icon per kind and its title reads "2 items: Photo, Video". A gallery of one kind keeps the plain count badge.
+- **UX expectation:** Rows stack at 390 with the remove button a full touch target; long names wrap.
+- **Settings that change it:** Allowed file types and max files per upload.
+- **Edge cases:** Removing the last row cancels the selection. Check: Pro's connector layouts (Flickr, Pinterest, Dribbble, Instagram) draw their own tiles.
 
 #### MV-UPL-007 — Set privacy and add to album while uploading
 - **Edition:** Free

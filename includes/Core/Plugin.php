@@ -143,10 +143,14 @@ class Plugin {
 				/* translators: %s: number of comments. */
 				'comments'  => array( _n( '%s comment', '%s comments', 1, 'wpmediaverse' ), _n( '%s comment', '%s comments', 2, 'wpmediaverse' ) ),
 			),
-			/* translators: %d: number of items in the gallery (one). */
-			'galleryItem'  => __( '%d item', 'wpmediaverse' ),
-			/* translators: %d: number of items in the gallery (two or more). */
-			'galleryItems' => __( '%d items', 'wpmediaverse' ),
+			/* translators: %d: number of items in the gallery. */
+			'galleryItem'  => _n( '%d item', '%d items', 1, 'wpmediaverse' ),
+			/* translators: %d: number of items in the gallery. */
+			'galleryItems' => _n( '%d item', '%d items', 2, 'wpmediaverse' ),
+			// A mixed gallery's badge title: "3 items: Photo, Video, Audio" (TemplateHelpers::gallery_badge()).
+			/* translators: 1: "3 items", 2: the kinds inside, e.g. "Photo, Video, Audio". */
+			'galleryMix'   => __( '%1$s: %2$s', 'wpmediaverse' ),
+			'kinds'        => TemplateHelpers::media_kind_labels(),
 			// The review marker page 1 prints (TemplateHelpers::review_badge()).
 			'underReview'  => __( 'Under review', 'wpmediaverse' ),
 			'notApproved'  => __( 'Not approved', 'wpmediaverse' ),

@@ -206,11 +206,9 @@ $mvs_grid_gallery_params = array_filter(
 		'category'   => $category,
 	)
 );
-$mvs_grid_group_counts = \WPMediaVerse\Core\Plugin::container()->get( 'media_repository' )->gallery_tile_counts(
-	$mvs_page_ids,
-	null,
-	\WPMediaVerse\Core\Plugin::container()->get( 'media_repository' )->gallery_filter_args( $mvs_grid_gallery_params )
-);
+$mvs_grid_gallery_filter = \WPMediaVerse\Core\Plugin::container()->get( 'media_repository' )->gallery_filter_args( $mvs_grid_gallery_params );
+$mvs_grid_group_counts   = \WPMediaVerse\Core\Plugin::container()->get( 'media_repository' )->gallery_tile_counts( $mvs_page_ids, null, $mvs_grid_gallery_filter );
+$mvs_grid_group_kinds    = \WPMediaVerse\Core\Plugin::container()->get( 'media_repository' )->gallery_tile_kinds( $mvs_page_ids, null, $mvs_grid_gallery_filter );
 
 $max_num_pages = $mvs_per_page > 0 ? (int) ceil( $found_posts / $mvs_per_page ) : 1;
 $mvs_block_uid = ! empty( $attributes['uniqueId'] ) ? $attributes['uniqueId'] : '';
@@ -303,9 +301,7 @@ $wrapper       = empty( $mvs_shortcode_context ) ? get_block_wrapper_attributes(
 					<a href="<?php echo esc_url( $item_permalink ); ?>" class="mvs-grid-item-link">
 					<?php \WPMediaVerse\Core\Plugin::container()->get( 'template_helpers' )->render_grid_thumbnail( $item_id ); // '' = admin-configured grid size + responsive srcset (1.7.0). ?>
 					<?php if ( $mvs_grid_group_cnt > 1 ) : ?>
-						<span class="mvs-gallery-badge" title="<?php /* translators: %d: number of items in the gallery. */ echo esc_attr( sprintf( _n( '%d item', '%d items', $mvs_grid_group_cnt, 'wpmediaverse' ), $mvs_grid_group_cnt ) ); ?>">
-							<span class="mvs-icon"><i data-lucide="images" aria-hidden="true"></i></span> <?php echo esc_html( $mvs_grid_group_cnt ); ?>
-						</span>
+						<?php \WPMediaVerse\Core\TemplateHelpers::gallery_badge( $mvs_grid_group_cnt, $mvs_grid_group_kinds[ $item_id ] ?? array() ); ?>
 					<?php endif; ?>
 					<div class="mvs-grid-item-overlay">
 						<span class="mvs-grid-item-title"><?php echo esc_html( $item_title ); ?></span>

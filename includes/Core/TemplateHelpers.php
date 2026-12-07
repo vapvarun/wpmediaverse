@@ -1390,6 +1390,55 @@ class TemplateHelpers implements TemplateHelpersInterface {
 	}
 
 	/**
+	 * Display words for each media type, the one list badges share.
+	 *
+	 * @since 2.8.0
+	 *
+	 * @return array<string,string>
+	 */
+	public static function media_kind_labels(): array {
+		return array(
+			'image'           => __( 'Photo', 'wpmediaverse' ),
+			'video'           => __( 'Video', 'wpmediaverse' ),
+			'audio'           => __( 'Audio', 'wpmediaverse' ),
+			'document'        => __( 'Document', 'wpmediaverse' ),
+			'legacy_document' => __( 'Document', 'wpmediaverse' ),
+		);
+	}
+
+	/**
+	 * A gallery tile's badge: its count, and for a mix of kinds one icon per kind with the kinds in its title.
+	 * Mirrored by card-builders.js for tiles drawn in the browser.
+	 *
+	 * @since 2.8.0
+	 *
+	 * @param int      $count Items in the gallery.
+	 * @param string[] $kinds Distinct media types inside, in position order.
+	 */
+	public static function gallery_badge( int $count, array $kinds ): void {
+		$labels = self::media_kind_labels();
+		$icons  = array(
+			'image'           => 'image',
+			'video'           => 'video',
+			'audio'           => 'music',
+			'document'        => 'file-text',
+			'legacy_document' => 'file-text',
+		);
+		/* translators: %d: number of items in the gallery. */
+		$title = sprintf( _n( '%d item', '%d items', $count, 'wpmediaverse' ), $count );
+		$mixed = count( $kinds ) > 1;
+		if ( $mixed ) {
+			/* translators: 1: "3 items", 2: the kinds inside, e.g. "Photo, Video, Audio". */
+			$title = sprintf( __( '%1$s: %2$s', 'wpmediaverse' ), $title, implode( ', ', array_map( static fn( $k ) => $labels[ $k ] ?? $k, $kinds ) ) );
+		}
+		echo '<span class="mvs-gallery-badge" title="' . esc_attr( $title ) . '" aria-label="' . esc_attr( $title ) . '">';
+		foreach ( $mixed ? $kinds : array( 'gallery' ) as $kind ) {
+			echo '<span class="mvs-icon"><i data-lucide="' . esc_attr( $icons[ $kind ] ?? 'images' ) . '" aria-hidden="true"></i></span>';
+		}
+		echo ' ' . esc_html( (string) $count ) . '</span>';
+	}
+
+	/**
 	 * The review marker for a tile only its author and moderators are listed.
 	 *
 	 * "Under review" for an item held or flagged for review, "Not approved" for one
@@ -1548,11 +1597,9 @@ class TemplateHelpers implements TemplateHelpersInterface {
 
 		echo $this->review_badge( $media_row ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- the helper escapes.
 
-		// Gallery badge showing item count.
 		if ( $is_gallery ) {
-			echo '<span class="mvs-gallery-badge" title="' . esc_attr( sprintf( /* translators: %d: number of items in the gallery. */ _n( '%d item', '%d items', $group_count, 'wpmediaverse' ), $group_count ) ) . '">';
-			echo '<span class="mvs-icon"><i data-lucide="images" aria-hidden="true"></i></span> ' . esc_html( $group_count );
-			echo '</span>';
+			$kinds = \WPMediaVerse\Core\Plugin::container()->get( 'media_repository' )->gallery_tile_kinds( array( $media_id ), null, (array) ( $options['gallery_filter'] ?? array() ) )[ $media_id ] ?? array();
+			self::gallery_badge( $group_count, $kinds );
 		}
 
 		if ( $show_overlay ) {

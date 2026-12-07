@@ -140,6 +140,13 @@ class MediaRepository implements MediaRepositoryInterface {
 	private static array $tile_counts = array();
 
 	/**
+	 * Request-scope gallery badge kinds, viewer|filter => cover media_id => distinct media types (gallery_tile_kinds()).
+	 *
+	 * @var array<string,array<int,string[]>>
+	 */
+	private static array $tile_kinds = array();
+
+	/**
 	 * Blocked-author ids per viewer, for this request only.
 	 *
 	 * Both query() and query_count() build through build_query_parts(), so a
@@ -200,6 +207,7 @@ class MediaRepository implements MediaRepositoryInterface {
 		self::$meta_fully_loaded = array();
 		self::$blocked_cache     = array();
 		self::$tile_counts       = array();
+		self::$tile_kinds        = array();
 	}
 
 	/**
@@ -477,6 +485,7 @@ class MediaRepository implements MediaRepositoryInterface {
 	private static function invalidate_row_cache( int $media_id ): void {
 		unset( self::$row_cache[ $media_id ], self::$meta_fully_loaded[ $media_id ] );
 		self::$tile_counts = array(); // Any write can change a gallery's count.
+		self::$tile_kinds  = array();
 	}
 
 	/**
@@ -6006,17 +6015,67 @@ class MediaRepository implements MediaRepositoryInterface {
 					...$missing
 				)
 			);
-			$by = $this->gallery_rows( array_values( array_unique( array_map( static fn( $c ) => (string) $c->grp, (array) $covers ) ) ), $viewer, $filter );
+			$by       = $this->gallery_rows( array_values( array_unique( array_map( static fn( $c ) => (string) $c->grp, (array) $covers ) ) ), $viewer, $filter );
+			$of_cover = array();
 			foreach ( (array) $covers as $cover ) {
 				$members = $by[ (string) $cover->grp ] ?? array();
 				if ( $members && (int) $cover->media_id === $members[0] ) {
-					$cache[ (int) $cover->media_id ] = count( $members );
+					$cache[ (int) $cover->media_id ]    = count( $members );
+					$of_cover[ (int) $cover->media_id ] = $members;
 				}
 			}
 			self::$tile_counts[ $key ] = $cache;
+			self::$tile_kinds[ $key ]  = ( self::$tile_kinds[ $key ] ?? array() ) + $this->member_kinds( $of_cover );
 		}
 
 		return array_intersect_key( $cache, array_flip( $ids ) );
+	}
+
+	/**
+	 * The kinds of media inside each gallery tile on a page, so a badge can say a song and a video are in it.
+	 *
+	 * Filled by the same pass as gallery_tile_counts(), with one more query for the members' types.
+	 *
+	 * @since 2.8.0
+	 *
+	 * @param int[]               $media_ids Listed media IDs (one page).
+	 * @param int|null            $viewer_id Viewer; null for the current user.
+	 * @param array<string,mixed> $filter    gallery_filter_args() of the listing.
+	 * @return array<int,string[]> cover media_id => distinct media types in position order; absent for a non-cover.
+	 */
+	public function gallery_tile_kinds( array $media_ids, ?int $viewer_id = null, array $filter = array() ): array {
+		$this->gallery_tile_counts( $media_ids, $viewer_id, $filter );
+		$viewer = null === $viewer_id ? get_current_user_id() : $viewer_id;
+		$key    = $viewer . '|' . md5( (string) wp_json_encode( $filter ) );
+		return array_intersect_key( self::$tile_kinds[ $key ] ?? array(), array_flip( array_map( 'intval', $media_ids ) ) );
+	}
+
+	/**
+	 * Distinct media types per gallery, one query for every member on the page.
+	 *
+	 * @param array<int,int[]> $of_cover Cover media_id => member ids in position order.
+	 * @return array<int,string[]>
+	 */
+	private function member_kinds( array $of_cover ): array {
+		global $wpdb;
+		$ids = array_values( array_unique( array_merge( array(), ...array_values( $of_cover ) ) ) );
+		if ( ! $ids ) {
+			return array();
+		}
+		$in   = implode( ',', array_fill( 0, count( $ids ), '%d' ) );
+		$type = $wpdb->get_results( // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+			$wpdb->prepare(
+				// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- table name and placeholders are built above.
+				"SELECT media_id, media_type FROM {$wpdb->prefix}mvs_media_index WHERE media_id IN ({$in})",
+				...$ids
+			),
+			OBJECT_K
+		);
+		$out = array();
+		foreach ( $of_cover as $cover => $members ) {
+			$out[ $cover ] = array_values( array_unique( array_filter( array_map( static fn( $id ) => (string) ( $type[ $id ]->media_type ?? '' ), $members ) ) ) );
+		}
+		return $out;
 	}
 
 	/**

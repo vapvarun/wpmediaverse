@@ -376,7 +376,7 @@ const { state, actions } = store( 'mvs/shared-ui', {
 		uploadModalDone: 0,
 		uploadModalFailed: 0,
 		uploadModalDuplicates: 0,
-		uploadModalLastDuplicateId: 0,
+		uploadModalDuplicateNames: [],
 		uploadModalLastError: '',
 		uploadModalError: '', // Why nothing went up, shown inside the window.
 		uploadModalTitle: '',
@@ -1072,7 +1072,7 @@ const { state, actions } = store( 'mvs/shared-ui', {
 			state.uploadModalDone = 0;
 			state.uploadModalFailed = 0;
 			state.uploadModalDuplicates = 0;
-			state.uploadModalLastDuplicateId = 0;
+			state.uploadModalDuplicateNames = [];
 			state.uploadModalLastError = '';
 			state.uploadModalError = '';
 			state.uploadModalTitle = '';
@@ -1104,7 +1104,7 @@ const { state, actions } = store( 'mvs/shared-ui', {
 			state.uploadModalDone = 0;
 			state.uploadModalFailed = 0;
 			state.uploadModalDuplicates = 0;
-			state.uploadModalLastDuplicateId = 0;
+			state.uploadModalDuplicateNames = [];
 			state.uploadModalLastError = '';
 			state.uploadModalError = '';
 			state.uploadModalAlbum = 0;
@@ -1624,7 +1624,7 @@ const { state, actions } = store( 'mvs/shared-ui', {
 			state.uploadModalDone = 0;
 			state.uploadModalFailed = 0;
 			state.uploadModalDuplicates = 0;
-			state.uploadModalLastDuplicateId = 0;
+			state.uploadModalDuplicateNames = [];
 
 			// "Create new album" chosen in the Add-to-album select: create it up
 			// front via the shared validate-name + POST helper so an invalid name
@@ -1692,7 +1692,7 @@ const { state, actions } = store( 'mvs/shared-ui', {
 						if ( mediaData && mediaData.id ) uploadedMediaIds.push( mediaData.id );
 						if ( mediaData && mediaData.duplicate_warning ) {
 							state.uploadModalDuplicates++;
-							state.uploadModalLastDuplicateId = mediaData.existing_media_id || 0;
+							state.uploadModalDuplicateNames = [ ...state.uploadModalDuplicateNames, files[ i ].name ];
 						}
 						// "Also share as a story" (Pro). Non-fatal: the media is
 						// uploaded either way.
@@ -1777,11 +1777,7 @@ const { state, actions } = store( 'mvs/shared-ui', {
 						.replace( '%2$d', state.uploadModalFailed );
 					toastType = 'error';
 				} else if ( state.uploadModalDuplicates > 0 ) {
-					msg = uploadedMsg + ' ' + (
-						state.i18n?.duplicatesDetected ||
-							'You had already uploaded %1$d of these files.'
-					)
-						.replace( '%1$d', state.uploadModalDuplicates );
+					msg = uploadedMsg + ' ' + window.mvsRest.duplicateNote( state.uploadModalDuplicateNames );
 					toastType = 'warning';
 				} else {
 					msg = uploadedMsg;

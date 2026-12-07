@@ -488,12 +488,22 @@
 		appendReviewBadge( anchor, item );
 
 		// Gallery badge.
+		// Same badge as TemplateHelpers::gallery_badge(): a mixed gallery shows one icon per kind and names them.
 		if ( isGallery && groupCnt > 1 ) {
-			var badge = el( 'span', 'mvs-gallery-badge', {
-				title: ( ( window.mvsCardBuildersI18n || {} )[ 1 === groupCnt ? 'galleryItem' : 'galleryItems' ] || '%d' ).replace( '%d', groupCnt ),
+			var cbI18n = window.mvsCardBuildersI18n || {};
+			var kinds = Array.isArray( item.group_kinds ) ? item.group_kinds : [];
+			var mixed = kinds.length > 1;
+			var badgeTitle = ( cbI18n[ 1 === groupCnt ? 'galleryItem' : 'galleryItems' ] || '%d' ).replace( '%d', groupCnt );
+			if ( mixed ) {
+				badgeTitle = ( cbI18n.galleryMix || '%1$s: %2$s' )
+					.replace( '%1$s', badgeTitle )
+					.replace( '%2$s', kinds.map( function ( k ) { return ( cbI18n.kinds || {} )[ k ] || k; } ).join( ', ' ) );
+			}
+			var badge = el( 'span', 'mvs-gallery-badge', { title: badgeTitle, 'aria-label': badgeTitle } );
+			var kindIcons = { image: 'format-image', video: 'format-video', audio: 'format-audio', document: 'media-document', legacy_document: 'media-document' };
+			( mixed ? kinds : [ '' ] ).forEach( function ( k ) {
+				badge.appendChild( el( 'span', 'dashicons dashicons-' + ( kindIcons[ k ] || 'images-alt2' ) ) );
 			} );
-			var dashicon = el( 'span', 'dashicons dashicons-images-alt2' );
-			badge.appendChild( dashicon );
 			badge.appendChild( document.createTextNode( ' ' + groupCnt ) );
 			anchor.appendChild( badge );
 		}
