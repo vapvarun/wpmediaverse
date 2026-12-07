@@ -1014,7 +1014,9 @@ class TemplateLoader {
 					// guard stays for the rare edge case where service
 					// resolution failed (e.g. plugin half-activated).
 					$signed    = \WPMediaVerse\Core\Plugin::container()->get( 'signed_urls' );
-					$thumb_url = $signed ? $signed->generate_thumbnail( (int) $media['media_id'], 0, 'large', 0, true ) : '';
+					// Signed for a visitor WITH the privacy check: a scraper is a visitor, and a
+					// link signed past the check would open a non-public item to whoever copies it.
+					$thumb_url = $signed ? (string) $signed->generate_thumbnail( (int) $media['media_id'], 0, 'large', 0, false ) : '';
 
 					$permalink = \WPMediaVerse\Core\Plugin::container()->get( 'media_repository' )->get_permalink( (int) $media['media_id'] );
 					$site_name = get_bloginfo( 'name' );

@@ -403,10 +403,6 @@ class SignedUrlService {
 		$full_path = \WPMediaVerse\Core\Plugin::container()->get( 'media_repository' )->get_filesystem_path( $media_id );
 		$file_type = \WPMediaVerse\Core\Plugin::container()->get( 'media_repository' )->get_raw( $media_id, 'file_type' );
 
-		if ( null === $full_path ) {
-			$this->refuse( 404, 'File not found.' );
-		}
-
 		$is_download = ! empty( $params[ self::PARAM_DOWNLOAD ] );
 		$repo        = \WPMediaVerse\Core\Plugin::container()->get( 'media_repository' );
 
@@ -414,6 +410,21 @@ class SignedUrlService {
 		// site switch or the owner's per-item "no download" applies at serve time.
 		if ( $is_download && ! $repo->downloads_allowed( $media_id ) ) {
 			$this->refuse( 403, __( 'Downloads are turned off for this item.', 'wpmediaverse' ) );
+		}
+
+		if ( null === $full_path ) {
+			// The file lives only on the CDN: send the viewer there instead of a 404.
+			// shortcut: only open-to-all media has a public CDN URL; a private-bucket
+			// copy still 404s here until drivers can presign a URL.
+			$cloud_url = $this->maybe_direct_cloud_url( $media_id );
+			if ( '' === $cloud_url ) {
+				$this->refuse( 404, 'File not found.' );
+			}
+			if ( $is_download ) {
+				$this->record_download( $media_id, (int) $params[ self::PARAM_USER ] );
+			}
+			wp_redirect( $cloud_url, 302, 'WPMediaVerse' ); // phpcs:ignore WordPress.Security.SafeRedirect.wp_redirect_wp_redirect -- the active storage driver's own URL, an external CDN host.
+			exit;
 		}
 
 		// Prefer the original (user-provided) filename when present — keeps

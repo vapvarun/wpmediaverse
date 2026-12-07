@@ -363,7 +363,7 @@ Free frontend, then Free admin, settings, tools and REST, then Pro.
 - **Setup:** A public (or otherwise viewable) media item with a title/description/thumbnail.
 - **Steps:** 1. View page source of a public media permalink. 2. Check for `og:title`, `og:image`, `og:description`, `twitter:card`.
 - **Expected:** Tags present, using the item's title/description (trimmed to 280 chars) and a thumbnail (signed if the item is shareable-but-private). Absent entirely on non-media pages.
-- **UX expectation:** For a viewer who is denied access (private item, or a signed-out visitor who would need to log in), NO Open Graph tags are emitted at all — a shared link must never leak the title, owner or image of gated media.
+- **UX expectation:** For a viewer who is denied access (private item, or a signed-out visitor who would need to log in), NO Open Graph tags are emitted at all — a shared link must never leak the title, owner or image of gated media. A signed-in viewer of a non-public item gets the tags without `og:image`: that image is signed for a visitor and passes the privacy check, so it is only ever a public item's thumbnail (2.8.0).
 - **Settings that change it:** none.
 - **Edge cases:** A document (`document`/`legacy_document` media_type) still gets a page and, per the single-media privacy rule, denial is a plain branded 404 (documents never get the "log in to view" prompt, since a filename can carry a client name).
 
