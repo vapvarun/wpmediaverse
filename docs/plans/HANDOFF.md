@@ -10,7 +10,7 @@ Read this first in a new terminal. State after the 2.7.1 release.
 | Pro 2.7.1 | Tag `v2.7.1` = dc18c897 (PR 37). Zip sha256 `ba843c4f...`. Store slug `mediaverse-pro` |
 | QA | Verdict GO on the re-roll (BuddyBoss Media on/off, plain BuddyPress 14.5.7, Free alone, BuddyNext combo). Report: `~/Documents/sites/buddynext/reports/mv271/BBX-REPORT.md` |
 | Zips and build output | `~/work-artifacts/keep/mediaverse-271-release-bb-fix/` (Free), earlier builds `mediaverse-271-release-b*` |
-| Next version | 2.7.2, not started: [2.7.2-PLAN.md](2.7.2-PLAN.md) |
+| Next version | 2.8.0 (Free + Pro, one release, branch `2.8.0` in both repos): [2.8.0-PLAN.md](2.8.0-PLAN.md) |
 | Direction | [PRODUCT-DIRECTION.md](PRODUCT-DIRECTION.md) |
 
 ## Still open (not done)
@@ -48,4 +48,4 @@ Read this first in a new terminal. State after the 2.7.1 release.
 
 ## Basecamp
 
-Project 46336461 (BuddyNext board; MediaVerse cards live here). Use the CLI, not curl: `basecamp cards list|create|update|move --in 46336461`, `basecamp comments create <id> - --in 46336461 < file`. Move by column id, not title. Ready for Development holds the 2.7.2 cards; Ready for Testing is where a dev puts a fix, only QA moves cards to Done.
+Project 46336461 (BuddyNext board; MediaVerse cards live here). Use the CLI, not curl: `basecamp cards list|create|update|move --in 46336461`, `basecamp comments create <id> - --in 46336461 < file`. Move by column id, not title. Ready for Development holds the 2.8.0 cards; Ready for Testing is where a dev puts a fix, only QA moves cards to Done.

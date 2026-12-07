@@ -333,7 +333,7 @@ All docs (Free + Pro) live in this plugin. Pro carries only its own `docs/standa
 
 | Path | Contents |
 |------|----------|
-| `docs/plans/HANDOFF.md`, `PRODUCT-DIRECTION.md`, `2.7.2-PLAN.md` | **Start here in a new session**: current state and open hand-offs, owner-decided product direction (what we build and do not build), and the next version's cards by theme |
+| `docs/plans/HANDOFF.md`, `PRODUCT-DIRECTION.md`, `2.8.0-PLAN.md` | **Start here in a new session**: current state and open hand-offs, owner-decided product direction (what we build and do not build), and the next version's cards by theme |
 | `docs/architecture/MASTER_PLAN.md` | **Forward-looking** - current state + roadmap (Free + Pro). Trim shipped rows each release; do not add a "completed" section. |
 | `docs/architecture/ARCHITECTURE.md` | Free architecture |
 | `docs/architecture/FUNCTIONALITY-CATALOG.md` | Engineering view of every functional area (the tester-facing catalog is `qa/inventory/FUNCTIONALITY-CATALOG.md`) |

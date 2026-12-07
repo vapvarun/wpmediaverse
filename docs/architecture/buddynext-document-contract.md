@@ -96,6 +96,8 @@ Answered by the BuddyNext bridge (PR4). Kept **separate** from the feature-acces
 **`mvs_document_drive_access` returns a level, not a bool.** A bool cannot express "may contribute
 but does not own", which is exactly the gap that makes Space uploads impossible today.
 
+**A signed-out viewer is capped at `none`** whatever the host answers, unless signed-out document reads are on (`mvs_pro_documents_anon_links` / `mvs_document_anon_links`), and then at `read`. A visitor of an open Space therefore sees its public documents but not its folder names or Space-only files, the same as the Files tab, which a visitor does not get. Since 2.8.0.
+
 `mvs_document_owns_drive` and `mvs_document_can_grant` **become derived** from the access level and
 are kept for at least two majors (Production Rule 2). Two independent sources for one question is
 how a bridge ends up granting write through one filter and denying it through the other.

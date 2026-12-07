@@ -78,7 +78,7 @@ A request is evidence, not a plan. One customer asking does not make a feature.
 
 ## A community plugin: every item belongs to a member
 
-Nothing is anonymous. Every upload, album, comment, reaction, report and share has a member as its owner. A visitor may look at what a member made public; looking is not owning. Access is given to people or groups, or the item is public. A separate secret link that bypasses both is not part of the product, so Pro's anonymous document share links are retired (deprecated in 2.7.2 with a notice, removed in a later major version, existing links answering 410). Statistics may count visitors, never attribute content to them.
+Nothing is anonymous. Every upload, album, comment, reaction, report and share has a member as its owner. A visitor may look at what a member made public; looking is not owning. Access is given to people or groups, or the item is public. A separate secret link that bypasses both is not part of the product, so Pro's anonymous document share links are retired (deprecated in 2.8.0 with a notice, removed in a later major version, existing links answering 410). Statistics may count visitors, never attribute content to them.
 
 ## Decisions settled
 
@@ -89,7 +89,7 @@ Nothing is anonymous. Every upload, album, comment, reaction, report and share h
 | Moderating new uploads | Never hold uploads by default; they go live at once, a moderator deletes a reported one. AI review and the host filter stay as they are, not extended |
 | Audio playlist | Leave as is (auto-advance and click-a-row cover it) |
 | Direct messages | No delete-for-me, no push delivery. Chat is a side feature; BuddyNext owns realtime and push (Realtime and Push page, Platform page Webhooks tab). We only keep the `mvs_message_sent` hook stable |
-| Anonymous document share links (Pro) | Retire: deprecate in 2.7.2, remove in a later major version |
+| Anonymous document share links (Pro) | Retire: deprecate in 2.8.0, remove in a later major version |
 | Translations | Not now |
 | Customer feature requests (per-role file types, Instagram import, separate image/video limits, titles in Pinterest/Flickr layouts, photos in activity replies) | Not built on one customer's demand; the owner may still pick any as a product direction |
 | Video encoding service (Pro) | No |
