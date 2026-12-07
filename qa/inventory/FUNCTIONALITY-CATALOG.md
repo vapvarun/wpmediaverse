@@ -255,7 +255,7 @@ Free frontend, then Free admin, settings, tools and REST, then Pro.
 - **Expected:** Feed filters to items whose title/description matches (MySQL FULLTEXT with LIKE fallback). URL updates to `?q=<term>`. Page 1 and Load More use the same rule (`MediaRepository::search_clause()`), so the count and the pages agree.
 - **UX expectation:** A zero-result search shows "no results for {term}" plus popular tags and a "browse all" link, not a blank grid. Search debounces (see MV-EXP-008) rather than firing on every keystroke.
 - **Settings that change it:** none.
-- **Edge cases:** Search term under 2 characters does nothing (no network call — see MV-EXP-008). Search combined with an active tag/category filter narrows further, does not reset the filter.
+- **Edge cases:** Search term under 2 characters does nothing (no network call — see MV-EXP-008). Search combined with an active tag/category filter narrows further, does not reset the filter. Layout of the last tile (justified grid): it keeps its natural width unless that is half the row or more, then it fills the row. Check at 390 that one landscape result fills the column (360px), and at 1440 that one result stays at its natural width rather than a full-width strip.
 
 #### MV-EXP-003 — Legacy `?s=` search still works on `/media/`
 - **Edition:** Free
