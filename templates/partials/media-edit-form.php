@@ -10,7 +10,7 @@
  *
  * @package WPMediaVerse
  * @since   2.7.0
- * @version 2.7.0
+ * @version 2.8.0
  *
  * @var string $mvs_edit_prefix Prefix that keeps element ids unique when the form is on the page twice.
  */
@@ -113,10 +113,10 @@ $mvs_edit_prefix = isset( $mvs_edit_prefix ) ? sanitize_html_class( (string) $mv
 			<label class="mvs-btn mvs-btn--secondary mvs-btn--small mvs-replace-file-label">
 				<span aria-hidden="true">&#8635;</span> <?php esc_html_e( 'Replace File', 'wpmediaverse' ); ?>
 				<?php // Visually hidden, not `hidden`: a hidden input can't take keyboard focus. ?>
-				<input type="file" class="mvs-sr-only" data-wp-on--change="actions.handleEditReplaceFile" />
+				<input type="file" class="mvs-sr-only" data-wp-bind--accept="state.editModalReplaceAccept" data-wp-on--change="actions.handleEditReplaceFile" />
 			</label>
 			<span class="mvs-replace-progress" role="status" aria-live="polite" hidden data-wp-bind--hidden="!state.editModalReplaceProgress" data-wp-text="state.editModalReplaceProgress"></span>
-			<span class="mvs-replace-file-hint"><?php esc_html_e( 'Upload a new file. Metadata is preserved.', 'wpmediaverse' ); ?></span>
+			<span class="mvs-replace-file-hint"><?php esc_html_e( 'Upload a new file of the same kind. Title, comments and reactions are kept.', 'wpmediaverse' ); ?></span>
 		</div>
 		<div class="mvs-modal-error" hidden data-wp-bind--hidden="!state.editModalError">
 			<p role="alert" tabindex="-1">

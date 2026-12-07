@@ -587,6 +587,7 @@ const { state, actions } = store( 'mvs/shared-ui', {
 		editModalTagResults: [],
 		editModalTagDropdown: false,
 		editModalReplaceProgress: '',
+		editModalReplaceAccept: '',
 		// Off by default — title edits leave the URL slug alone. The user
 		// can opt in via the "Update URL slug from title" checkbox; the
 		// save handler will compute sanitize_title(title) on the JS side
@@ -1193,6 +1194,8 @@ const { state, actions } = store( 'mvs/shared-ui', {
 				state.editModalPrivacy = data.privacy || 'public';
 				state.editModalAlbum = data.album || null;
 				state.editModalAllowDownload = data.allow_download !== false;
+				// Replace takes a file of the same kind only (the server refuses another), so the picker offers just those.
+				state.editModalReplaceAccept = [ 'image', 'video', 'audio' ].includes( data.media_type ) ? data.media_type + '/*' : '';
 				state.editModalTagList = Array.from( data.tags || [] );
 				state.editModalTagInput = '';
 				state.editModalTagResults = [];

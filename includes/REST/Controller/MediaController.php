@@ -1256,6 +1256,31 @@ class MediaController extends WP_REST_Controller {
 	}
 
 	/**
+	 * Replace swaps the file of an item for a new version of the same thing, so the kind cannot change: an audio
+	 * post replaced with a photo would keep its title, link, comments and reactions under different content.
+	 *
+	 * @param string $current Kind of the item now (image|video|audio).
+	 * @param string $new     Kind of the replacement file.
+	 * @return WP_Error|null The refusal, or null when the kinds match.
+	 */
+	public static function reject_kind_change( string $current, string $new ): ?WP_Error {
+		if ( '' === $current || $current === $new ) {
+			return null;
+		}
+		$labels = \WPMediaVerse\Core\TemplateHelpers::media_kind_labels();
+		return new WP_Error(
+			'mvs_replace_kind_mismatch',
+			sprintf(
+				/* translators: 1: kind of the item, e.g. "Audio"; 2: kind of the picked file, e.g. "Photo". */
+				__( 'Replace this item with a file of the same kind (%1$s). To share this file (%2$s), upload it as new media.', 'wpmediaverse' ),
+				$labels[ $current ] ?? $current,
+				$labels[ $new ] ?? $new
+			),
+			array( 'status' => 400 )
+		);
+	}
+
+	/**
 	 * Replace the file of an existing media item.
 	 *
 	 * Accepts a new file upload, stores it, updates the media index,
@@ -1303,6 +1328,7 @@ class MediaController extends WP_REST_Controller {
 		$mvs_refusal    = $upload_service->host_refusal( $file, get_current_user_id(), array( '_replace' => $media_id ) )
 			?? $upload_service->reject_empty_file( $file )
 			?? $upload_service->reject_disallowed_type( $mime, get_current_user_id() )
+			?? self::reject_kind_change( (string) Plugin::container()->get( 'media_repository' )->get_raw( $media_id, 'media_type' ), $upload_service->get_media_type_public( $mime ) )
 			?? ( 0 === strpos( $mime, 'image/' ) ? $upload_service->reject_hostile_image( $file['tmp_name'], $mime ) : null );
 		$normal         = $mvs_refusal ?? \WPMediaVerse\Services\HeicConverter::normalise( $file, $mime );
 		if ( is_wp_error( $normal ) ) {
