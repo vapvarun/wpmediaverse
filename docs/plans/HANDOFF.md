@@ -18,6 +18,7 @@ Read this first in a new terminal. State after the 2.7.1 release.
 1. QA's manual green tick on the Slack release posts (channel C01MN2298JW). The customer changelog publish waits for it (`wbcom-services` skill).
 2. `SIGNED-PRODUCTS.md` rows once the store has the zips.
 3. Docs hub rebuild (`wbcom-documentation`).
+5. For BuddyNext, after its 1.3.1 ships (BuddyNext development is on hold until then, owner 2026-12-07). MediaVerse 2.8.0 changed what BuddyNext reads: chat types now follow the owner's Allowed File Types (`MessagingController::allowed_attachment_types()`, signature unchanged); `/messages/upload` now applies the captured video poster itself, so BuddyNext's `WPMediaVerseBridge::stage_chat_poster()` is redundant and can go; the avatar limit is `ProfileService::avatar_max_size()` (BuddyNext keeps its own 4 MB); `/app/config` has `uploads.{media,chat,avatar}`. Until then QA's BuddyNext regression on buddynext.local is the check.
 4. Cleanup only when the owner says: the mv271 Docker test data (BuddyBoss 3.8.1 is installed but deactivated there), Bunny test objects, QA seed data.
 
 ## Release procedure (what 2.7.1 used)
