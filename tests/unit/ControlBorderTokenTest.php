@@ -79,7 +79,8 @@ class ControlBorderTokenTest extends WP_UnitTestCase {
 		$css = $this->css( 'frontend.css' );
 		// Faded to 0.8 the x measured 3.89:1 on the filled pill (TT25).
 		$this->assertStringNotContainsString( 'opacity', $this->rule( $css, '.mvs-tag-pill-remove' ) );
-		// Reign sets outline: none on buttons: the upload FAB needs its own ring.
-		$this->assertMatchesRegularExpression( '/\.mvs-fab:focus-visible,[^{]*\{\s*outline: 2px solid var\(--mvs-focus-ring, var\(--mvs-primary\)\)/', $css );
+		// Reign sets outline: none on buttons: the upload FAB (a button.mvs-fab) needs a ring that outranks it,
+		// which the one class-based ring gives every MediaVerse button at (0,2,0).
+		$this->assertMatchesRegularExpression( '/\[class\*="mvs-"\]:where\(button,[^{]*\):focus-visible \{\s*outline: 2px solid var\(--mvs-focus-ring, var\(--mvs-primary\)\)/', $css );
 	}
 }
