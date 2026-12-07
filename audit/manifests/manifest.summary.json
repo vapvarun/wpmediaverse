@@ -26,7 +26,7 @@
     "capabilities": 11,
     "services": 56,
     "services_registered": 55,
-    "hooks_fired_unique": 291,
+    "hooks_fired_unique": 346,
     "hooks_with_args_signature": 30,
     "hooks_no_call_site": 0,
     "cron": 9,

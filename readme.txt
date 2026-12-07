@@ -215,6 +215,7 @@ iPhone photos and voice memos upload, every upload follows the owner's file sett
 * Dev      - mvs_rest_require_auth, mvs_rest_can_access and mvs_activity_max_media now get the same arguments at every call site: the request (or null outside a REST request) and the media group key ('' on the composer path).
 * Dev      - The four wpmediaverse_ hooks are now mvs_companions, mvs_wp_cron_disabled, mvs_client_nav_enabled and mvs_client_nav_deny_paths; the old names still work and raise a deprecation notice.
 * Dev      - Every hook has one full docblock with the release it first shipped in, and coding Rule 14 fails when a hook is fired with different arguments or lacks its docblock.
+* Dev      - The hooks Quick Reference in the developer guide is generated from the code and lists every Free and Pro hook with the release it shipped in.
 * Compat   - Aligned with WPMediaVerse Pro 2.8.0. Install both updates together.
 
 = 2.7.1 - November 2026 =

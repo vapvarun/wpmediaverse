@@ -10,9 +10,14 @@
  * which readme.txt already advertises to developers), and it was still
  * advertising `mvs_ffmpeg_binary`, removed with video transcoding in 2.4.0.
  *
- * So this compares the manifests against the code in BOTH directions:
- *   - fired in code, absent from every manifest -> undocumented extension point
- *   - present in a manifest, fired nowhere       -> we are advertising a lie
+ * So this compares each plugin's manifest against the hooks that plugin fires
+ * (audit/manifests/ for Free, audit/pro/manifests/ for Pro), in BOTH directions,
+ * and checks each entry's type and args_count against the call:
+ *   - fired in code, absent from that plugin's manifest -> undocumented
+ *   - in a manifest, not fired by that plugin            -> we are advertising a lie
+ *   - type or args_count differs from the call           -> the entry misdescribes it
+ * The scan is the hook contract gate's (bin/lib/hook-contract-check.php), so
+ * hook names held in class constants and dynamic names ({placeholder}) count.
  *
  * Usage: php bin/hook-manifest-drift.php [--json]
  * Exit:  0 clean, 1 drift.
@@ -25,8 +30,7 @@ declare( strict_types = 1 );
 $free_dir = dirname( __DIR__ );
 $pro_dir  = dirname( $free_dir ) . '/wpmediaverse-pro';
 
-/** Hook name prefixes this plugin family owns. */
-const OWNED_PREFIXES = array( 'mvs_', 'wpmediaverse_' );
+require __DIR__ . '/lib/hook-contract-check.php';
 
 /**
  * Hooks that legitimately have no literal do_action()/apply_filters() call site.
@@ -40,130 +44,68 @@ const EXEMPT = array(
 	'mvs_finalize_expired_challenges'   => 'Action Scheduler action',
 	'mvs_resolve_expired_matches'       => 'Action Scheduler action',
 	'mvs_start_registered_tournaments'  => 'Action Scheduler action',
-	// Dynamic hook, documented under its braced form.
-	'mvs_settings_render_{renderer}'    => 'dynamic hook name',
-	'mvs_settings_render_'              => 'dynamic hook prefix',
 );
 
-/**
- * Collect every hook fired in a tree.
- *
- * @param string $dir Plugin directory.
- * @return array<string,string> hook name => first call site.
- */
-function mvs_hooks_in_code( string $dir ): array {
-	$found = array();
-	if ( ! is_dir( $dir ) ) {
-		return $found;
-	}
+$plugins = array(
+	'wpmediaverse'     => $free_dir . '/audit/manifests/manifest.hooks.json',
+	'wpmediaverse-pro' => $free_dir . '/audit/pro/manifests/manifest.hooks.json',
+);
 
-	$it = new RecursiveIteratorIterator( new RecursiveDirectoryIterator( $dir, FilesystemIterator::SKIP_DOTS ) );
-	foreach ( $it as $file ) {
-		$path = $file->getPathname();
-		if ( 'php' !== strtolower( $file->getExtension() ) ) {
-			continue;
-		}
-		// Vendored, built and test code is not the shipped surface.
-		if ( preg_match( '#/(vendor|node_modules|dist|libs|build|tests|\.git)/#', $path ) ) {
-			continue;
-		}
-		$src = (string) file_get_contents( $path );
-		if ( ! preg_match_all( '#(?:apply_filters|do_action)(?:_ref_array|_deprecated)?\(\s*[\'"]([a-z0-9_]+)[\'"]#', $src, $m, PREG_OFFSET_CAPTURE ) ) {
-			continue;
-		}
-		foreach ( $m[1] as $hit ) {
-			$name = $hit[0];
-			if ( ! mvs_is_owned( $name ) || isset( $found[ $name ] ) ) {
-				continue;
-			}
-			$line           = substr_count( substr( $src, 0, $hit[1] ), "\n" ) + 1;
-			$found[ $name ] = str_replace( dirname( $dir ) . '/', '', $path ) . ':' . $line;
-		}
+// name => [ kind, argc, first site ] per plugin, from the shared scan.
+$code = array_fill_keys( array_keys( $plugins ), array() );
+foreach ( \Wbcom\HookContract\scan( array( $free_dir, $pro_dir ) ) as $site ) {
+	$plugin = strtok( $site['file'], '/' );
+	if ( isset( $code[ $plugin ] ) && ! isset( $code[ $plugin ][ $site['name'] ] ) ) {
+		$code[ $plugin ][ $site['name'] ] = array( $site['kind'], $site['argc'], "{$site['file']}:{$site['line']}" );
 	}
-	return $found;
 }
 
-/**
- * Whether a hook belongs to this plugin family.
- *
- * @param string $name Hook name.
- * @return bool
- */
-function mvs_is_owned( string $name ): bool {
-	foreach ( OWNED_PREFIXES as $prefix ) {
-		if ( 0 === strpos( $name, $prefix ) ) {
-			return true;
+$problems = array();
+$totals   = array();
+foreach ( $plugins as $plugin => $path ) {
+	$data    = is_file( $path ) ? json_decode( (string) file_get_contents( $path ), true ) : null;
+	$entries = array();
+	foreach ( (array) ( $data['hooks_fired'] ?? array() ) as $h ) {
+		if ( is_array( $h ) && ! empty( $h['name'] ) ) {
+			$entries[ $h['name'] ] = $h;
 		}
 	}
-	return false;
-}
-
-/**
- * Read hook names out of a manifest file.
- *
- * @param string $path Manifest path.
- * @return array<int,string>
- */
-function mvs_hooks_in_manifest( string $path ): array {
-	if ( ! is_file( $path ) ) {
-		return array();
-	}
-	$data = json_decode( (string) file_get_contents( $path ), true );
-	if ( ! is_array( $data ) || ! isset( $data['hooks_fired'] ) ) {
-		return array();
-	}
-	return array_map(
-		static function ( $h ) {
-			return is_array( $h ) ? (string) ( $h['name'] ?? '' ) : (string) $h;
-		},
-		(array) $data['hooks_fired']
+	$fired             = $code[ $plugin ];
+	$totals[ $plugin ] = array(
+		'code'     => count( $fired ),
+		'manifest' => count( $entries ),
 	);
+	$manifest_name     = basename( dirname( $path, 2 ) ) . '/' . basename( dirname( $path ) ) . '/' . basename( $path );
+	foreach ( array_diff_key( $fired, $entries, EXEMPT ) as $name => list( , , $where ) ) {
+		$problems[] = sprintf( '  UNDOCUMENTED  %-42s fired at %s, missing from %s', $name, $where, $manifest_name );
+	}
+	foreach ( array_diff_key( $entries, $fired, EXEMPT ) as $name => $h ) {
+		$problems[] = sprintf( '  PHANTOM       %-42s in %s, not fired by %s', $name, $manifest_name, $plugin );
+	}
+	foreach ( array_intersect_key( $entries, $fired ) as $name => $h ) {
+		list( $kind, $argc, $where ) = $fired[ $name ];
+		if ( ( $h['type'] ?? '' ) !== $kind ) {
+			$problems[] = sprintf( '  WRONG TYPE    %-42s %s says %s, %s fires an %s', $name, $manifest_name, $h['type'] ?? '(none)', $where, $kind );
+		}
+		if ( null !== $argc && ( $h['args_count'] ?? null ) !== $argc ) {
+			$problems[] = sprintf( '  WRONG ARGS    %-42s %s says args_count %s, %s passes %d', $name, $manifest_name, json_encode( $h['args_count'] ?? null ), $where, $argc );
+		}
+	}
 }
-
-$code = mvs_hooks_in_code( $free_dir ) + mvs_hooks_in_code( $pro_dir );
-
-$manifest = array();
-foreach ( array( '/audit/manifests/manifest.hooks.json', '/audit/pro/manifests/manifest.hooks.json' ) as $rel ) {
-	$manifest = array_merge( $manifest, mvs_hooks_in_manifest( $free_dir . $rel ) );
-}
-$manifest = array_unique( array_filter( $manifest ) );
-
-$undocumented = array_diff( array_keys( $code ), $manifest, array_keys( EXEMPT ) );
-$phantom      = array_diff( $manifest, array_keys( $code ), array_keys( EXEMPT ) );
-
-sort( $undocumented );
-sort( $phantom );
 
 if ( in_array( '--json', $argv, true ) ) {
-	echo wp_json_encode_fallback(
+	echo (string) json_encode(
 		array(
-			'undocumented' => array_values( $undocumented ),
-			'phantom'      => array_values( $phantom ),
-			'code_total'   => count( $code ),
-			'manifest_total' => count( $manifest ),
-		)
+			'problems' => $problems,
+			'totals'   => $totals,
+		),
+		JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES
 	), "\n";
 } else {
-	printf( "hooks fired in code: %d   ·   hooks in manifests: %d\n", count( $code ), count( $manifest ) );
-	foreach ( $undocumented as $name ) {
-		printf( "  UNDOCUMENTED  %-42s fired at %s\n", $name, $code[ $name ] );
+	foreach ( $totals as $plugin => $t ) {
+		printf( "%s: hooks fired in code %d, in its manifest %d\n", $plugin, $t['code'], $t['manifest'] );
 	}
-	foreach ( $phantom as $name ) {
-		printf( "  PHANTOM       %-42s in a manifest, fired nowhere\n", $name );
-	}
-	if ( ! $undocumented && ! $phantom ) {
-		echo "hook manifests match the code in both directions\n";
-	}
+	echo $problems ? implode( "\n", $problems ) . "\n" : "hook manifests match the code in both directions\n";
 }
 
-/**
- * json_encode with pretty print, isolated so the script stays WP-free.
- *
- * @param mixed $data Data.
- * @return string
- */
-function wp_json_encode_fallback( $data ): string {
-	return (string) json_encode( $data, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES );
-}
-
-exit( ( $undocumented || $phantom ) ? 1 : 0 );
+exit( $problems ? 1 : 0 );
