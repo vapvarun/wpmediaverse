@@ -6291,8 +6291,12 @@ a.mvs-dashboard-card-title:hover {
 .mvs-profile-field input[type="text"]:focus,
 .mvs-profile-field textarea:focus {
     border-color: var(--mvs-primary);
-    outline: none;
-    box-shadow: 0 0 0 2px rgba(0, 115, 170, 0.15);
+}
+
+.mvs-profile-field input[type="text"]:focus-visible,
+.mvs-profile-field textarea:focus-visible {
+    outline: 2px solid var(--mvs-focus-ring, var(--mvs-primary));
+    outline-offset: 2px;
 }
 
 .mvs-profile-field textarea {

@@ -436,7 +436,6 @@ body:has(.mvs-chat-root--left) .mvs-fab-container {
 	background: var(--mvs-chat-surface);
 	color: var(--mvs-chat-text);
 	font-size: 14px;
-	outline: none;
 	box-sizing: border-box;
 }
 
@@ -1215,7 +1214,6 @@ body:has(.mvs-chat-root--left) .mvs-fab-container {
 	background: var(--mvs-chat-surface);
 	color: var(--mvs-chat-text);
 	font-size: 14px;
-	outline: none;
 	resize: none;
 	min-height: 0; /* a theme's textarea { min-height } (Reign sets 120px) would make the one-row box 120px tall even when empty */
 	max-height: 120px;
@@ -1676,7 +1674,6 @@ body:has(.mvs-chat-root--left) .mvs-fab-container {
 	background: var(--mvs-chat-surface);
 	color: var(--mvs-chat-text);
 	font-size: 14px;
-	outline: none;
 	box-sizing: border-box;
 }
 
@@ -2023,7 +2020,10 @@ body:has(.mvs-chat-root--left) .mvs-fab-container {
    invisible; BuddyX draws its own ring, so this only adds one where nothing shows. */
 .mvs-chat-trigger:focus-visible,
 .mvs-chat-tabs .mvs-chat-tabs__tab:focus-visible,
-.mvs-chat-request-banner__btn:focus-visible {
+.mvs-chat-request-banner__btn:focus-visible,
+.mvs-chat-search__input:focus-visible,
+.mvs-chat-composer__input:focus-visible,
+.mvs-chat-roster__title-input:focus-visible {
 	outline: 2px solid var(--mvs-focus-ring, var(--mvs-primary));
 	outline-offset: 2px;
 }
