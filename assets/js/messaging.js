@@ -190,7 +190,7 @@ const resetComposerHeight = () => {
 	} );
 };
 
-// openConversationBound: ensures the mvs-open-conversation listener is added at
+// openConversationBound: ensures the mvs:open-conversation listener is added at
 // most once across the page lifetime (the slide-out persists in wp_footer and
 // its store is never re-mounted, but onInit can be called again by the
 // Interactivity API on partial hydration).
@@ -2353,7 +2353,7 @@ const { state, actions } = store( 'mvs/messaging', {
 			// must not stack duplicate listeners.
 			if ( ! openConversationBound ) {
 				openConversationBound = true;
-				document.addEventListener( 'mvs-open-conversation', ( e ) => {
+				document.addEventListener( 'mvs:open-conversation', ( e ) => {
 					if ( e.detail?.userId ) {
 						actions.openWithRecipient( e.detail.userId );
 					} else if ( e.detail?.conversationId ) {

@@ -497,6 +497,7 @@ Every hook Free and Pro fire, generated from the code (`php bin/hooks-reference.
 21. [Connectors (Pro)](#21-connectors-pro)
 22. [Common Recipes](#22-common-recipes)
 23. [Additional Hooks Reference](#23-additional-hooks-reference)
+24. [JavaScript Events](#24-javascript-events)
 
 > There is no section 18 or 20 - retired sections left the gaps (18 was the
 > quota system, removed 2.6.0; storage limits are now Free's one per-member
@@ -1350,18 +1351,18 @@ Gates whether the lightbox and single-media page render a separate "Save to coll
 add_filter( 'mvs_collections_enabled', '__return_true' );
 ```
 
-**Frontend companion.** In the shared-ui lightbox (Interactivity API store), the Save button calls the `actions.lightboxOpenCollections` action, which dispatches a `mvs-collections-click` `CustomEvent` (bubbling) carrying `detail: { mediaId }`. A collections backend listens for this event on the document to open its own picker UI - the lightbox itself has no picker.
+**Frontend companion.** In the shared-ui lightbox (Interactivity API store), the Save button calls the `actions.lightboxOpenCollections` action, which fires `mvs:collections-click` (bubbling) carrying `detail: { mediaId }`. See [JavaScript Events](#24-javascript-events). A collections backend listens for this event on the document to open its own picker UI - the lightbox itself has no picker.
 
 ```js
-document.addEventListener( 'mvs-collections-click', ( event ) => {
+document.addEventListener( 'mvs:collections-click', ( event ) => {
 	myCollectionsPicker.open( event.detail.mediaId );
 } );
 ```
 
-**`mvs-collections-changed`** (2.6.1). The Pro collection picker dispatches this `CustomEvent` on `document` after a successful add or remove, with `detail: { mediaId }`. The lightbox listens for it to re-read the item's saved state. A custom picker can dispatch it to keep the Save button in sync.
+**`mvs:collections-changed`** (2.6.1, named `mvs-collections-changed` before 2.8.0). The Pro collection picker fires it on `document` after a successful add or remove, with `detail: { mediaId }`. The lightbox listens for it to re-read the item's saved state. A custom picker can dispatch it to keep the Save button in sync.
 
 ```js
-document.dispatchEvent( new CustomEvent( 'mvs-collections-changed', { detail: { mediaId: 123 } } ) );
+document.dispatchEvent( new CustomEvent( 'mvs:collections-changed', { detail: { mediaId: 123 } } ) );
 ```
 
 ### `mvs_can_create_conversation` **(New in 2.7.1)**
@@ -3956,3 +3957,40 @@ Whether BuddyBoss Platform is treated as active. MediaVerse does not support Bud
 ```php
 add_filter( 'mvs_buddyboss_active', '__return_false' ); // force the integration on (not supported)
 ```
+
+---
+
+## 24. JavaScript Events
+
+MediaVerse fires these browser events so a theme or an analytics script can react without editing plugin code. Each is a bubbling `CustomEvent` with the data in `event.detail`; listen on `document`.
+
+```js
+document.addEventListener( 'mvs:lightbox-open', ( event ) => {
+	myAnalytics.track( 'media_view', { id: event.detail.id } );
+} );
+```
+
+Every event is fired through `window.mvsEmit( name, detail )` (the `mvs-rest` script, Free). Your own script can use it to fire an event the same way.
+
+| Event | When | `detail` | Since |
+|-------|------|----------|-------|
+| `mvs:upload-complete` | A file finished uploading through any MediaVerse uploader (media, documents, message files, replace). | `{ id, item }`: the new item as the REST API returned it | 2.8.0 |
+| `mvs:lightbox-open` | The lightbox shows an item, including after next / previous. | `{ id }` | 2.8.0 |
+| `mvs:lightbox-close` | The lightbox closed. | `{ id }`: the item it showed | 2.8.0 |
+| `mvs:media-updated` | An edit or a file replace was saved. | `{ id, item, replaced }` | 2.7.0 |
+| `mvs:navigated` | Client-side navigation swapped the page content. | `{ href }` | 1.8.0 |
+| `mvs:follow-changed` | A member followed or unfollowed someone. | `{ userId, requested, following }` | 2.7.1 |
+| `mvs:favorite-click` | The favorite heart was pressed. Fired on the button and cancelable: call `preventDefault()` to handle it yourself, and the plain favorite toggle is skipped. | `{ mediaId }` | 1.6.0 |
+| `mvs:collections-click` | The lightbox Save button was pressed. Fired on the button. | `{ mediaId }` | 1.8.0 |
+| `mvs:collections-changed` | The Pro collection picker added or removed an item. | `{ mediaId }` | 2.6.1 |
+| `mvs:open-conversation` | A profile Message button was pressed. | `{ userId }` | 1.1.3 |
+| `mvs:open-import-modal` | Pro: the connectors panel asks the import dialog to open. | `{ connectorId }` | 1.1.3 |
+
+**Renamed in 2.8.0.** Four events had dash-style names. They keep firing beside the new name until 2.9.0, so move your listeners now:
+
+| Old name | New name |
+|----------|----------|
+| `mvs-favorite-click` | `mvs:favorite-click` |
+| `mvs-collections-click` | `mvs:collections-click` |
+| `mvs-collections-changed` | `mvs:collections-changed` |
+| `mvs-open-conversation` | `mvs:open-conversation` |

@@ -4158,7 +4158,7 @@
     "changed": [
       "FolderService: delete_permanently() and restore() cancel the folder purge job",
       "assets/css/admin.css: dead Quota Page rule removed",
-      "collection-picker.js dispatches mvs-collections-changed after a toggle",
+      "collection-picker.js fires mvs:collections-changed after a toggle",
       "gamification.css: streak stats hidden below 640px",
       "compete-hub-body.php 2.6.1: My Activity empty copy"
     ]

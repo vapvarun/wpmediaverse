@@ -120,9 +120,7 @@
 				fbtn.disabled = false;
 				paintFollow( fbtn, !! data.requested, !! data.following );
 				// Tell every other Follow control for this member (another button, a feed card) the new state.
-				document.dispatchEvent( new CustomEvent( 'mvs:follow-changed', {
-					detail: { userId: Number( userId ), requested: !! data.requested, following: !! data.following },
-				} ) );
+				window.mvsEmit( 'follow-changed', { userId: Number( userId ), requested: !! data.requested, following: !! data.following } );
 				if ( data.counts ) {
 					// Two header markups exist: the free explore profile wraps the
 					// counts in .mvs-follows-open buttons (data-list names each
@@ -203,9 +201,7 @@
 			return;
 		}
 		var userId = parseInt( mbtn.getAttribute( 'data-user-id' ), 10 );
-		document.dispatchEvent( new CustomEvent( 'mvs-open-conversation', {
-			detail: { userId: userId },
-		} ) );
+		window.mvsEmit( 'open-conversation', { userId: userId } );
 	} );
 
 	// --- Overflow (⋯) menu: toggle on the trigger, close on outside click. ---

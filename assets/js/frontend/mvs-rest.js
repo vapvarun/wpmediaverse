@@ -760,7 +760,11 @@
 		} else {
 			await appendVideoPoster( fd, file );
 		}
-		return restFetch( url, { method: 'POST', body: fd, onUploadProgress: onProgress, signal: f.signal } );
+		const res = await restFetch( url, { method: 'POST', body: fd, onUploadProgress: onProgress, signal: f.signal } );
+		if ( res.ok && res.data && res.data.id ) {
+			mvsEmit( 'upload-complete', { id: res.data.id, item: res.data } );
+		}
+		return res;
 	}
 
 	/**
@@ -864,6 +868,53 @@
 			'wpmediaverse'
 		).replace( '%s', names.join( ', ' ) );
 	}
+
+	/**
+	 * Names MediaVerse fired before 2.8.0, still fired beside the mvs: name.
+	 * shortcut: kept for one release, delete in 2.9.0 together with the docs row.
+	 */
+	const LEGACY_EVENT_NAMES = {
+		'favorite-click': 'mvs-favorite-click',
+		'collections-click': 'mvs-collections-click',
+		'collections-changed': 'mvs-collections-changed',
+		'open-conversation': 'mvs-open-conversation',
+	};
+
+	/**
+	 * Fire a MediaVerse browser event, `mvs:<name>`, the one way every script does.
+	 *
+	 * Listed in the developer guide (JavaScript events). Bubbles, so a listener
+	 * on document hears an event fired on an element.
+	 *
+	 * @since 2.8.0
+	 *
+	 * @param {string}  name              Name without the prefix, e.g. 'upload-complete'.
+	 * @param {Object}  detail            Event detail.
+	 * @param {Object}  [opts]            Options.
+	 * @param {Element} [opts.target]     Element to fire on (default document).
+	 * @param {boolean} [opts.cancelable] Whether a listener may cancel it.
+	 * @return {boolean} False when a listener called preventDefault().
+	 */
+	function mvsEmit( name, detail, opts ) {
+		const o = opts || {};
+		const target = o.target || document;
+		let go = true;
+		[ 'mvs:' + name ]
+			.concat( LEGACY_EVENT_NAMES[ name ] || [] )
+			.forEach( function ( type ) {
+				const ev = new CustomEvent( type, {
+					bubbles: true,
+					cancelable: !! o.cancelable,
+					detail,
+				} );
+				if ( ! target.dispatchEvent( ev ) ) {
+					go = false;
+				}
+			} );
+		return go;
+	}
+
+	window.mvsEmit = mvsEmit;
 
 	window.mvsRest = {
 		duplicateNote: duplicateNote,

@@ -351,7 +351,7 @@ function slugFromTitle( title ) {
  * @param {boolean} replaced True when the file itself was replaced.
  */
 function announceMediaUpdated( id, item, replaced ) {
-	document.dispatchEvent( new CustomEvent( 'mvs:media-updated', { detail: { id, item, replaced } } ) );
+	window.mvsEmit( 'media-updated', { id, item, replaced } );
 }
 
 const { state, actions } = store( 'mvs/shared-ui', {
@@ -1981,6 +1981,8 @@ const { state, actions } = store( 'mvs/shared-ui', {
 			// line covers them. record_view() is already rate-limited and
 			// deduplicated server-side, so no guard is needed here.
 			window.mvsRest.restFetch( ctx.restUrl + 'media/' + mediaId + '/view', { method: 'POST' } );
+			// The same funnel tells the page which item the lightbox now shows.
+			window.mvsEmit( 'lightbox-open', { id: mediaId } );
 
 			// Reactions.
 			try {
@@ -2088,14 +2090,11 @@ const { state, actions } = store( 'mvs/shared-ui', {
 			if ( ! state.lightboxMediaId ) return;
 			// Extension point (Pro multi-collection picker): cancelable event;
 			// if handled, the picker opens and we skip the plain toggle.
-			const mvsFavEl    = getElement()?.ref;
-			const mvsFavEvent = new CustomEvent( 'mvs-favorite-click', {
-				bubbles: true,
+			const handled = ! window.mvsEmit( 'favorite-click', { mediaId: state.lightboxMediaId }, {
+				target: getElement()?.ref || document.body,
 				cancelable: true,
-				detail: { mediaId: state.lightboxMediaId },
 			} );
-			( mvsFavEl || document.body ).dispatchEvent( mvsFavEvent );
-			if ( mvsFavEvent.defaultPrevented ) {
+			if ( handled ) {
 				return;
 			}
 			// Optimistic flip for snappy UI; roll back on error / verify
@@ -2131,7 +2130,11 @@ const { state, actions } = store( 'mvs/shared-ui', {
 			// Save button fills or empties.
 			if ( ! savedListenerAdded ) {
 				savedListenerAdded = true;
-				document.addEventListener( 'mvs-collections-changed', async ( e ) => {
+				let lastSaved = null;
+				const onSaved = async ( e ) => {
+					// mvsEmit fires both names with one detail object: answer it once.
+					if ( e.detail === lastSaved ) return;
+					lastSaved = e.detail;
 					const id = e.detail?.mediaId;
 					if ( ! id || id !== state.lightboxMediaId ) return;
 					const restUrl = window.mvsBpActions?.restUrl || ( window.location.origin + '/wp-json/mvs/v1/' );
@@ -2139,16 +2142,12 @@ const { state, actions } = store( 'mvs/shared-ui', {
 						const f = await window.mvsRest.restFetch( restUrl + 'media/' + id + '/favorite' );
 						if ( f.ok ) state.lightboxIsFavorited = !! f.data.favorited;
 					} catch {}
-				} );
+				};
+				document.addEventListener( 'mvs:collections-changed', onSaved );
+				// shortcut: the pre-2.8.0 name a custom picker may still send; drop in 2.9.0.
+				document.addEventListener( 'mvs-collections-changed', onSaved );
 			}
-			const ref = getElement()?.ref;
-			( ref || document.body ).dispatchEvent(
-				new CustomEvent( 'mvs-collections-click', {
-					bubbles: true,
-					cancelable: false,
-					detail: { mediaId: state.lightboxMediaId },
-				} )
-			);
+			window.mvsEmit( 'collections-click', { mediaId: state.lightboxMediaId }, { target: getElement()?.ref || document.body } );
 		},
 		lightboxUpdateComment( event ) {
 			state.lightboxCommentText = event.target.value;
@@ -2459,6 +2458,7 @@ const { state, actions } = store( 'mvs/shared-ui', {
 			state.lightboxFullscreen = ! state.lightboxFullscreen;
 		},
 		closeLightbox() {
+			const closedId = state.lightboxMediaId;
 			state.lightboxFullscreen = false;
 			// Pause any playing video/audio before closing.
 			const video = document.querySelector( '.mvs-lightbox-video' );
@@ -2482,6 +2482,7 @@ const { state, actions } = store( 'mvs/shared-ui', {
 			state.lightboxStats = {};
 			state.lightboxCommentText = '';
 			document.body.style.overflow = '';
+			window.mvsEmit( 'lightbox-close', { id: closedId } );
 		},
 		handleModalClick( event ) {
 			event.stopPropagation();
@@ -2763,7 +2764,7 @@ const { state: mvsState } = store( 'mvs', {
 					window.location.href = href;
 					return;
 				}
-				document.dispatchEvent( new CustomEvent( 'mvs:navigated', { detail: { href } } ) );
+				window.mvsEmit( 'navigated', { href } );
 				if ( ! region.hasAttribute( 'tabindex' ) ) region.setAttribute( 'tabindex', '-1' );
 				region.focus( { preventScroll: true } );
 				window.scrollTo( 0, 0 );

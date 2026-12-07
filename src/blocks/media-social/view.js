@@ -306,14 +306,11 @@ const { state } = store( 'mvs/media-social', {
 			// the click by opening a "Save to" picker instead. It listens for this
 			// cancelable event and calls preventDefault; with no add-on the event
 			// is ignored and the plain favorite toggle below runs unchanged.
-			const mvsFavEl    = getElement()?.ref;
-			const mvsFavEvent = new CustomEvent( 'mvs-favorite-click', {
-				bubbles: true,
+			const handled = ! window.mvsEmit( 'favorite-click', { mediaId: ctx.mediaId }, {
+				target: getElement()?.ref || document.body,
 				cancelable: true,
-				detail: { mediaId: ctx.mediaId },
 			} );
-			( mvsFavEl || document.body ).dispatchEvent( mvsFavEvent );
-			if ( mvsFavEvent.defaultPrevented ) {
+			if ( handled ) {
 				return;
 			}
 			// Optimistic UI: flip the state immediately so the heart fills/empties

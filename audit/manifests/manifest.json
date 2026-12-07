@@ -7524,7 +7524,7 @@
       "load-more.js: auto-load (3 pages), trending + mvs_type passthrough",
       "MediaRepository::find_by_hash( $hash, $author_id = 0 ): uploads match only the uploader's media",
       "SettingsPage: settings saved notice at the top of the tab (settings-nav.js scrolls it into view on phones)",
-      "Lightbox Save binds the Favorites state; listens for mvs-collections-changed (dispatched by Pro collection-picker.js)",
+      "Lightbox Save binds the Favorites state; listens for mvs:collections-changed (dispatched by Pro collection-picker.js)",
       "DashboardSections::core_sections(): no profile section when BuddyNext is active; client activeTab via resolve()",
       "Dashboard album prompts: named photos, stricter album privacy asks first",
       "EmailService::host_sends(): no activity emails or switches when BuddyNext is active"

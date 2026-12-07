@@ -222,6 +222,8 @@ iPhone photos and voice memos upload, every upload follows the owner's file sett
 * Dev      - New mvs_should_send_email filter skips one member email, and mvs_email_headers filters its headers.
 * Dev      - New mvs_comment_response filter for every comment the REST API returns, like mvs_media_response.
 * Dev      - The All Media admin list takes extra columns (mvs_media_list_columns, mvs_media_list_custom_column), row actions (mvs_media_row_actions) and bulk actions (mvs_media_bulk_actions, handled on mvs_media_bulk_action).
+* Dev      - New browser events mvs:upload-complete, mvs:lightbox-open and mvs:lightbox-close, listed with every other MediaVerse event in the developer guide (JavaScript Events).
+* Dev      - Browser events fire through one window.mvsEmit() helper; mvs-favorite-click, mvs-collections-click, mvs-collections-changed and mvs-open-conversation are now mvs:favorite-click and so on, and the old names still fire until 2.9.0.
 * Compat   - Aligned with WPMediaVerse Pro 2.8.0. Install both updates together.
 
 = 2.7.1 - November 2026 =
