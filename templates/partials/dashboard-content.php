@@ -359,7 +359,18 @@ wp_interactivity_state(
 		<span class="mvs-profile-prompt-icon"><i data-lucide="user-round" aria-hidden="true"></i></span>
 		<span class="mvs-profile-prompt-text">
 			<?php esc_html_e( 'Complete your profile.', 'wpmediaverse' ); ?>
-			<span class="mvs-profile-prompt-more"><?php esc_html_e( 'Add an avatar and bio to help others find you.', 'wpmediaverse' ); ?></span>
+			<span class="mvs-profile-prompt-more">
+			<?php
+			// Name only what is missing: a member with an avatar is not asked for one.
+			if ( ! $mvs_has_any_avatar && empty( $mvs_current_user->description ) ) {
+				esc_html_e( 'Add an avatar and bio to help others find you.', 'wpmediaverse' );
+			} elseif ( ! $mvs_has_any_avatar ) {
+				esc_html_e( 'Add an avatar to help others find you.', 'wpmediaverse' );
+			} else {
+				esc_html_e( 'Add a short bio to help others find you.', 'wpmediaverse' );
+			}
+			?>
+			</span>
 			<button class="mvs-btn mvs-btn--secondary mvs-btn--small mvs-dashboard-profile-edit-btn"
 				type="button"
 				data-wp-on--click="actions.toggleProfileEdit">
