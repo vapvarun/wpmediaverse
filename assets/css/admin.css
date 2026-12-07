@@ -641,7 +641,7 @@ a.mvs-stat-card:focus {
 .mvs-pro-field input,
 .mvs-pro-field select,
 .mvs-pro-field textarea {
-	background: var(--mvs-surface-alt);
+	background-color: var(--mvs-surface-alt);
 }
 
 .mvs-pro-section {

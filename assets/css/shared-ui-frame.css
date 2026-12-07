@@ -591,7 +591,7 @@ body:has(.mvs-chat-panel[data-open="true"]):not(:has(.mvs-chat-root--left)) .mvs
 	width: auto;
 	min-width: 140px;
 	padding: 10px 12px;
-	background: var(--mvs-bg, #fff);
+	background-color: var(--mvs-bg, #fff);
     color: var(--mvs-text, #1d2327);
 	border: 1px solid var(--mvs-border-control);
 	border-radius: var(--mvs-radius-md, 8px);
@@ -915,7 +915,7 @@ body:has(.mvs-chat-panel[data-open="true"]):not(:has(.mvs-chat-root--left)) .mvs
 	font-size: 14px;
 	border: 1px solid var(--mvs-border-control);
 	border-radius: var(--mvs-radius-sm, 6px);
-	background: var( --mvs-bg, #fff );
+	background-color: var( --mvs-bg, #fff );
 	color: var( --mvs-text, #1d2327 );
 	transition: border-color 0.15s ease, box-shadow 0.15s ease;
 	box-sizing: border-box;

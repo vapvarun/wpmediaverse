@@ -889,7 +889,9 @@ body:has(.mvs-fab-container, .mvs-chat-trigger) {
     }
 }
 
-.mvs-page,
+/* The wrappers only: body carries .mvs-page too (TemplateLoader::body_class), and padding there lands below the
+   theme's footer as an empty strip. */
+.mvs-page:not(body),
 .mvs-single-media,
 .mvs-single-album,
 .mvs-single-collection,
@@ -3357,7 +3359,7 @@ a.mvs-dashboard-card-title:hover {
     padding: 0 var(--mvs-space-3);
     border: 1px solid var(--mvs-border-control);
     border-radius: var(--mvs-radius-md);
-    background: var(--mvs-surface);
+    background-color: var(--mvs-surface);
     color: var(--mvs-text);
     font-size: var(--mvs-font-sm);
 }
