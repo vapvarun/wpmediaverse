@@ -237,7 +237,7 @@ final class MediaTypes {
 	 * allowed when the owner allows MP4, refused when not. QuickTime follows
 	 * WordPress: it counts only while WordPress itself allows video/quicktime
 	 * (it does by default), so a site that removes .mov from upload_mimes keeps
-	 * refusing it.
+	 * refusing it. M4A audio and both HEIF brands have one name each too.
 	 *
 	 * @since 2.6.2
 	 *
@@ -247,6 +247,14 @@ final class MediaTypes {
 	public static function canonical_mime( string $mime ): string {
 		if ( 'video/x-m4v' === $mime ) {
 			return 'video/mp4';
+		}
+		// A voice memo (.m4a) sniffs as audio/x-m4a; an iPhone photo can be either HEIF brand.
+		$aliases = array(
+			'audio/x-m4a' => 'audio/mp4',
+			'image/heif'  => 'image/heic',
+		);
+		if ( isset( $aliases[ $mime ] ) ) {
+			return $aliases[ $mime ];
 		}
 		if ( 'video/quicktime' === $mime && in_array( 'video/quicktime', get_allowed_mime_types(), true ) ) {
 			return 'video/mp4';

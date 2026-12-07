@@ -161,6 +161,8 @@ class FieldRenderer {
 				'image/png'  => 'PNG',
 				'image/gif'  => 'GIF',
 				'image/webp' => 'WebP',
+				/* translators: HEIC is the iPhone camera's photo format. */
+				'image/heic' => __( 'HEIC (iPhone, saved as JPEG)', 'wpmediaverse' ),
 			),
 			__( 'Video', 'wpmediaverse' )  => array(
 				'video/mp4'  => 'MP4',
@@ -169,6 +171,7 @@ class FieldRenderer {
 			__( 'Audio', 'wpmediaverse' )  => array(
 				'audio/mpeg' => 'MP3',
 				'audio/ogg'  => 'OGG',
+				'audio/mp4'  => __( 'M4A (voice memos)', 'wpmediaverse' ),
 			),
 			// Documents group (PDF) removed from the picker in 1.2.3 — see
 			// SettingsRegistrar::DEFAULT_ALLOWED_FILE_TYPES note. The picker is

@@ -11,7 +11,7 @@ Share photos, videos, and audio with your community - no admin access needed, st
 - Select multiple files at once for bulk upload
 - Set a title, description, and tags for each file before submitting
 - Choose who can see each file: public, members only, friends, or private
-- Upload JPEG, PNG, GIF, WebP images; MP4 and WebM videos; MP3 and OGG audio
+- Upload JPEG, PNG, GIF, WebP and HEIC images; MP4 and WebM videos; MP3, OGG and M4A audio
 
 ## How It Works (for Users)
 
@@ -37,9 +37,9 @@ Share photos, videos, and audio with your community - no admin access needed, st
 
 | Type | Formats |
 |------|---------|
-| Images | JPEG, PNG, GIF, WebP |
+| Images | JPEG, PNG, GIF, WebP, HEIC (saved as JPEG) |
 | Video | MP4, WebM |
-| Audio | MP3 (MPEG), OGG |
+| Audio | MP3 (MPEG), OGG, M4A |
 
 Customize allowed types in **MediaVerse > Settings > General**.
 

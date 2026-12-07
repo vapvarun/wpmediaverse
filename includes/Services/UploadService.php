@@ -154,6 +154,10 @@ class UploadService {
 		}
 
 		$mime = $this->admit( $file, $user_id, $is_dm );
+		if ( ! is_wp_error( $mime ) && in_array( $mime, HeicConverter::MIMES, true ) ) {
+			$file = HeicConverter::to_jpeg( $file );
+			$mime = is_wp_error( $file ) ? $file : 'image/jpeg';
+		}
 		if ( is_wp_error( $mime ) ) {
 			return $mime;
 		}
@@ -1339,6 +1343,8 @@ class UploadService {
 			'video/webm' => '.webm',
 			'audio/mpeg' => '.mp3',
 			'audio/ogg'  => '.ogg',
+			'audio/mp4'  => '.m4a',
+			'image/heic' => '.heic,.heif',
 		);
 	}
 
@@ -1366,7 +1372,16 @@ class UploadService {
 	 * @return string[]
 	 */
 	public static function client_mimes( array $mimes ): array {
-		return self::allows_quicktime( $mimes ) ? array_values( array_unique( array_merge( $mimes, array( 'video/quicktime' ) ) ) ) : array_values( $mimes );
+		// Browsers report a voice memo and some iPhone photos under these other names.
+		$aliases = array(
+			'audio/mp4'  => 'audio/x-m4a',
+			'image/heic' => 'image/heif',
+		);
+		$also    = array_intersect_key( $aliases, array_flip( $mimes ) );
+		if ( self::allows_quicktime( $mimes ) ) {
+			$also[] = 'video/quicktime';
+		}
+		return array_values( array_unique( array_merge( $mimes, array_values( $also ) ) ) );
 	}
 
 	/**

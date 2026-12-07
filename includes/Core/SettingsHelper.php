@@ -446,7 +446,7 @@ class SettingsHelper {
 	/**
 	 * The file types a new install allows. PDF is not in it (owner decision, 1.2.3).
 	 */
-	public const DEFAULT_ALLOWED_FILE_TYPES = 'image/jpeg,image/png,image/gif,image/webp,video/mp4,video/webm,audio/mpeg,audio/ogg';
+	public const DEFAULT_ALLOWED_FILE_TYPES = 'image/jpeg,image/png,image/gif,image/webp,video/mp4,video/webm,audio/mpeg,audio/ogg,audio/mp4,image/heic';
 
 	/**
 	 * The upload ceiling when the owner never saved one: 100 MB, or what the server allows.
