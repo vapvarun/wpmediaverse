@@ -53,6 +53,8 @@ List media items. Returns only rows the caller is allowed to see.
 
 An unknown `media_type`, `orderby` or `order` value (values are lower case) answers `400 rest_invalid_param`, the same as core routes.
 
+**Paging headers.** With `author` set (one member's listing, and `GET /me/media`), `X-WP-Total` is the exact count. Without it the site-wide feed does not count the whole library: it reads one item past the page, so `X-WP-TotalPages` is the current page + 1 while more items follow and the current page on the last one, and `X-WP-Total` is the items up to this page plus one when more follow. Page on with `page < X-WP-TotalPages`, or until a page comes back short.
+
 Listings show a gallery (items uploaded together) as one tile. The first item the viewer may see carries the gallery count, and the `media_type`, `tag`, `category`, `s` and `group` filters apply to it. See `GET /media/{id}/group` to open the same set.
 
 **Response:**

@@ -339,12 +339,19 @@ $mvs_archive_url = \WPMediaVerse\Core\Plugin::container()->get( 'template_helper
 	if ( '' !== $mvs_invalid_filter_tag || '' !== $mvs_invalid_filter_cat ) {
 		$total_items = 0;
 		$media_items = array();
+		$mvs_listing = array(
+			'has_more' => false,
+			'capped'   => false,
+		);
 	} else {
-		$total_items = $mvs_repo->query_count( $mvs_query_args );
-		$media_items = $per_page > 0 ? $mvs_repo->query( $mvs_query_args ) : array();
+		// A profile is counted exactly; the site-wide grid looks one row ahead
+		// instead of counting the whole library, and its number stops at 1,000+.
+		$mvs_listing = $mvs_repo->listing_page( $mvs_query_args );
+		$total_items = $mvs_listing['total'];
+		$media_items = $mvs_listing['items'];
 	}
 
-	$max_pages = $per_page > 0 ? (int) ceil( $total_items / $per_page ) : 1;
+	$max_pages = $mvs_listing['has_more'] ? $paged + 1 : $paged;
 
 	// Explore feed is media-only, recent-upload-first. Albums are static
 	// containers (people keep uploading new media INTO an existing album
@@ -373,7 +380,8 @@ $mvs_archive_url = \WPMediaVerse\Core\Plugin::container()->get( 'template_helper
 			\WPMediaVerse\Core\TemplateHelpers::EXPLORE_SEARCH_PARAM => $mvs_search,
 			'mvs_tag'      => $mvs_filter_tag,
 			'mvs_category' => $mvs_filter_cat,
-		)
+		),
+		$mvs_listing['capped']
 	);
 	?>
 

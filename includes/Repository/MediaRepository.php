@@ -3861,8 +3861,12 @@ class MediaRepository implements MediaRepositoryInterface {
 	 *     @type string   $order    asc|desc (created_at/title/views). Default desc.
 	 *     @type int      $per_page Page size.
 	 *     @type int      $offset   Page offset.
+	 *     @type bool     $with_total Run the exact COUNT (default true). False
+	 *                              fetches one row past the page instead and
+	 *                              reports `has_more` (@since 2.8.0).
 	 * }
-	 * @return array{ids: int[], total: int}
+	 * @return array{ids: int[], total: int, has_more: bool} Without the count,
+	 *         `total` is the items up to this page plus one when more follow.
 	 */
 	public function feed_page( array $args ): array {
 		global $wpdb;
@@ -3879,29 +3883,30 @@ class MediaRepository implements MediaRepositoryInterface {
 		$index     = $wpdb->prefix . 'mvs_media_index';
 		$stats     = $wpdb->prefix . 'mvs_media_stats';
 
-		// The COUNT deliberately does NOT join stats — it does not need them,
-		// and the join would change the row count if a media ever had more than
-		// one stats row.
-		$count_sql = "SELECT COUNT(*) FROM {$index} i{$join} WHERE {$where_sql}";
+		$with_total = ! isset( $args['with_total'] ) || (bool) $args['with_total'];
+		$fetch      = $with_total ? $per_page : $per_page + 1;
+		$total      = 0;
 
-		// phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
-		$total = (int) $wpdb->get_var( $params ? $wpdb->prepare( $count_sql, ...$params ) : $count_sql );
+		if ( $with_total ) {
+			// The COUNT deliberately does NOT join stats — it does not need them,
+			// and the join would change the row count if a media ever had more than
+			// one stats row.
+			$count_sql = "SELECT COUNT(*) FROM {$index} i{$join} WHERE {$where_sql}";
+
+			// phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+			$total = (int) $wpdb->get_var( $params ? $wpdb->prepare( $count_sql, ...$params ) : $count_sql );
+		}
 
 		// trending/popular recompute a score across the WHOLE filtered set on
 		// every call (no index can back "score DESC") — expensive at 50k+ rows
 		// and identical for every viewer hitting the same filter combination
 		// within the cache window. Rank once, cache briefly, paginate by slicing.
 		if ( 'trending' === $orderby || 'popular' === $orderby ) {
-			$ids = $this->ranked_feed_page( $orderby, $where_sql, $join, $params, $per_page, $offset );
-
-			return array(
-				'ids'   => $ids,
-				'total' => $total,
-			);
+			return $this->feed_page_result( $this->ranked_feed_page( $orderby, $where_sql, $join, $params, $fetch, $offset ), $with_total, $total, $per_page, $offset );
 		}
 
 		$page_params   = $params;
-		$page_params[] = $per_page;
+		$page_params[] = $fetch;
 		$page_params[] = $offset;
 
 		if ( 'views' === $orderby ) {
@@ -3921,9 +3926,35 @@ class MediaRepository implements MediaRepositoryInterface {
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
 		$ids = (array) $wpdb->get_col( $wpdb->prepare( $data_sql, ...$page_params ) );
 
+		return $this->feed_page_result( array_map( 'intval', $ids ), $with_total, $total, $per_page, $offset );
+	}
+
+	/**
+	 * Shape feed_page()'s answer: with the count, the exact total; without it,
+	 * the extra look-ahead row dropped and the total those rows prove.
+	 *
+	 * @param int[] $ids        Fetched ids (one past the page when counting is off).
+	 * @param bool  $with_total Whether $total is an exact COUNT.
+	 * @param int   $total      Exact count, or 0.
+	 * @param int   $per_page   Page size.
+	 * @param int   $offset     Page offset.
+	 * @return array{ids: int[], total: int, has_more: bool}
+	 */
+	private function feed_page_result( array $ids, bool $with_total, int $total, int $per_page, int $offset ): array {
+		if ( $with_total ) {
+			return array(
+				'ids'      => $ids,
+				'total'    => $total,
+				'has_more' => $offset + $per_page < $total,
+			);
+		}
+		$has_more = count( $ids ) > $per_page;
+		$ids      = array_slice( $ids, 0, $per_page );
+
 		return array(
-			'ids'   => array_map( 'intval', $ids ),
-			'total' => $total,
+			'ids'      => $ids,
+			'total'    => $offset + count( $ids ) + ( $has_more ? 1 : 0 ),
+			'has_more' => $has_more,
 		);
 	}
 
@@ -4331,6 +4362,14 @@ class MediaRepository implements MediaRepositoryInterface {
 	}
 
 	/**
+	 * Highest number a global listing counts to exactly; above it the toolbar
+	 * reads "1,000+ items" ({@see count_up_to()}).
+	 *
+	 * @since 2.8.0
+	 */
+	public const LISTING_COUNT_CAP = 1000;
+
+	/**
 	 * ORDER BY columns query() / query_count() will accept.
 	 *
 	 * This allowlist is the SQL-injection guard: `orderby` is interpolated
@@ -4474,6 +4513,88 @@ class MediaRepository implements MediaRepositoryInterface {
 
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.NotPrepared
 		return (int) $wpdb->get_var( $sql );
+	}
+
+	/**
+	 * One page of a listing and whether another page follows, without counting
+	 * the whole listing.
+	 *
+	 * Fetches limit + 1 rows and uses the extra row as the "more" signal, so a
+	 * Load More grid costs the same on a 100-item site and a 100,000-item one.
+	 * A whole-library COUNT(*) is linear in the library and was the most
+	 * expensive query on the global grids.
+	 *
+	 * @since 2.8.0
+	 *
+	 * @param array<string, mixed> $args Same args as query().
+	 * @return array{items: array<int, array<string, mixed>>, has_more: bool}
+	 */
+	public function query_page( array $args ): array {
+		$limit = max( 1, (int) ( $args['limit'] ?? 20 ) );
+		$rows  = $this->query( array_merge( $args, array( 'limit' => $limit + 1 ) ) );
+
+		return array(
+			'items'    => array_slice( $rows, 0, $limit ),
+			'has_more' => count( $rows ) > $limit,
+		);
+	}
+
+	/**
+	 * Everything a listing template needs for one page: the rows, whether a
+	 * Load More follows, and the number its toolbar shows.
+	 *
+	 * One member's listing (`author_id` set) keeps its exact count, indexed by
+	 * author. Any wider listing looks one row ahead and counts up to
+	 * LISTING_COUNT_CAP, so its cost does not grow with the library.
+	 *
+	 * @since 2.8.0
+	 *
+	 * @param array<string, mixed> $args Same args as query().
+	 * @return array{items: array<int, array<string, mixed>>, has_more: bool, total: int, capped: bool}
+	 */
+	public function listing_page( array $args ): array {
+		if ( ! empty( $args['author_id'] ) ) {
+			$total = $this->query_count( $args );
+
+			return array(
+				'items'    => $total > 0 ? $this->query( $args ) : array(),
+				'has_more' => (int) ( $args['offset'] ?? 0 ) + max( 1, (int) ( $args['limit'] ?? 20 ) ) < $total,
+				'total'    => $total,
+				'capped'   => false,
+			);
+		}
+
+		return $this->query_page( $args ) + array(
+			'total'  => $this->count_up_to( $args ),
+			'capped' => true,
+		);
+	}
+
+	/**
+	 * The number a global listing's toolbar shows: exact up to $cap, and $cap + 1
+	 * for anything larger ("1,000+ items").
+	 *
+	 * Counts over a LIMITed subquery, so the cost stops at $cap + 1 rows however
+	 * big the library grows. One member's listing keeps its exact query_count().
+	 *
+	 * @since 2.8.0
+	 *
+	 * @param array<string, mixed> $args Same args as query().
+	 * @param int                  $cap  Highest exact number.
+	 * @return int Count, at most $cap + 1.
+	 */
+	public function count_up_to( array $args, int $cap = self::LISTING_COUNT_CAP ): int {
+		global $wpdb;
+
+		$args  = $this->normalize_query_args( $args );
+		$parts = $this->build_query_parts( $args );
+
+		$select = $parts['distinct'] ? 'DISTINCT m.media_id' : 'm.media_id';
+		$sql    = "SELECT COUNT(*) FROM ( SELECT {$select} FROM {$wpdb->prefix}mvs_media_index m {$parts['join']} WHERE {$parts['where']} LIMIT %d ) mvs_capped";
+		$params = array_merge( $parts['params'], array( max( 0, $cap ) + 1 ) );
+
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+		return (int) $wpdb->get_var( $wpdb->prepare( $sql, ...$params ) );
 	}
 
 	private function normalize_query_args( array $args ): array {

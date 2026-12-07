@@ -494,9 +494,8 @@ class MediaController extends WP_REST_Controller {
 		// app, so the leak would ship to every client at once.
 		//
 		// Documents are read through the Pro document routes instead.
-		// media_type takes one type or a comma list ("video,audio", the Media
-		// Player picker); validate_media_type() refuses an unknown name with a 400.
-		// None given = the media library.
+		// media_type takes one type or a comma list ("video,audio", the Media Player
+		// picker); validate_media_type() refuses an unknown name. None = the media library.
 		$mvs_types           = array_values( array_filter( array_map( 'trim', explode( ',', (string) $media_type ) ), array( MediaTypes::class, 'is_known' ) ) );
 		$mvs_wants_documents = (bool) array_intersect( $mvs_types, MediaTypes::DOCUMENTS );
 		if ( $mvs_wants_documents && ! self::media_feed_allows_documents() ) {
@@ -669,18 +668,19 @@ class MediaController extends WP_REST_Controller {
 		$per_page = $feed_args['per_page'];
 		$offset   = $feed_args['offset'];
 
-		// The fragments above stay here because they are the published contract
-		// of `mvs_feed_query_args`; the EXECUTION belongs to the repository,
-		// which owns the table (architecture invariant 6, coding Rule 7).
+		// The fragments above are the published contract of `mvs_feed_query_args`; the
+		// EXECUTION belongs to the repository, which owns the table (coding Rule 7).
 		$feed_page = \WPMediaVerse\Core\Plugin::container()->get( 'media_repository' )->feed_page(
 			array(
-				'where'    => $where,
-				'params'   => $params,
-				'join'     => ! empty( $join_clauses ) ? ' ' . implode( ' ', $join_clauses ) : '',
-				'orderby'  => $request->get_param( 'orderby' ),
-				'order'    => $feed_args['order'] ?? $request->get_param( 'order' ),
-				'per_page' => $per_page,
-				'offset'   => $offset,
+				'where'      => $where,
+				'params'     => $params,
+				'join'       => ! empty( $join_clauses ) ? ' ' . implode( ' ', $join_clauses ) : '',
+				'orderby'    => $request->get_param( 'orderby' ),
+				'order'      => $feed_args['order'] ?? $request->get_param( 'order' ),
+				'per_page'   => $per_page,
+				'offset'     => $offset,
+				// Exact count only for one member's listing (Media tab, dashboard); the rest look one row ahead.
+				'with_total' => (bool) $author,
 			)
 		);
 

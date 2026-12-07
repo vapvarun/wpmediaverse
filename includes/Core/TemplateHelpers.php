@@ -2294,9 +2294,11 @@ class TemplateHelpers implements TemplateHelpersInterface {
 	 * @param int        $total_items Items in the listing.
 	 * @param array|null $hidden      [ name => value ] carried on submit. Null =
 	 *                                the current search, tag and category.
+	 * @param bool       $capped      $total_items came from count_up_to(): above
+	 *                                the cap it reads "1,000+ items". @since 2.8.0
 	 * @return string Escaped HTML.
 	 */
-	public function render_explore_sort_toolbar( int $total_items, ?array $hidden = null ): string {
+	public function render_explore_sort_toolbar( int $total_items, ?array $hidden = null, bool $capped = false ): string {
 		// Nothing to sort. A Type filter that matched nothing keeps the bar, so
 		// the visitor can change it back.
 		if ( $total_items < 1 && '' === $this->explore_type() ) {
@@ -2317,11 +2319,17 @@ class TemplateHelpers implements TemplateHelpersInterface {
 				'form'    => true,
 				'class'   => 'mvs-explore__controls',
 				'hidden'  => array_filter( $hidden ),
-				'count'   => sprintf(
-					/* translators: %s: number of media items. */
-					_n( '%s item', '%s items', $total_items, 'wpmediaverse' ),
-					number_format_i18n( $total_items )
-				),
+				'count'   => $capped && $total_items > \WPMediaVerse\Repository\MediaRepository::LISTING_COUNT_CAP
+					? sprintf(
+						/* translators: %s: a round number of media items, for example 1,000. */
+						__( '%s+ items', 'wpmediaverse' ),
+						number_format_i18n( \WPMediaVerse\Repository\MediaRepository::LISTING_COUNT_CAP )
+					)
+					: sprintf(
+						/* translators: %s: number of media items. */
+						_n( '%s item', '%s items', $total_items, 'wpmediaverse' ),
+						number_format_i18n( $total_items )
+					),
 				'filters' => get_query_var( 'mvs_profile_user' ) ? array() : array(
 					array(
 						'name'    => 'mvs_type',
