@@ -532,7 +532,7 @@ class Plugin {
 	 * @since 2.7.1
 	 */
 	private static function register_cloud_hooks(): void {
-add_action(
+		add_action(
 			'mvs_cloud_sync_media',
 			static function ( $args ) {
 				$media_id = is_array( $args ) ? (int) ( $args['media_id'] ?? 0 ) : (int) $args;
@@ -1910,13 +1910,13 @@ add_action(
 			'mvsProfileActions',
 			array(
 				'i18n' => array(
-					'following'   => __( 'Following', 'wpmediaverse' ),
-					'follow'      => __( 'Follow', 'wpmediaverse' ),
-					'requested'   => __( 'Requested', 'wpmediaverse' ),
-					'block'       => __( 'Block', 'wpmediaverse' ),
-					'unblock'     => __( 'Unblock', 'wpmediaverse' ),
-					'blockAria'   => __( 'Block this member', 'wpmediaverse' ),
-					'unblockAria' => __( 'Unblock this member', 'wpmediaverse' ),
+					'following'    => __( 'Following', 'wpmediaverse' ),
+					'follow'       => __( 'Follow', 'wpmediaverse' ),
+					'requested'    => __( 'Requested', 'wpmediaverse' ),
+					'block'        => __( 'Block', 'wpmediaverse' ),
+					'unblock'      => __( 'Unblock', 'wpmediaverse' ),
+					'blockAria'    => __( 'Block this member', 'wpmediaverse' ),
+					'unblockAria'  => __( 'Unblock this member', 'wpmediaverse' ),
 					'actionFailed' => __( 'That did not go through. Check your connection and try again.', 'wpmediaverse' ),
 				),
 			)

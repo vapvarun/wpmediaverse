@@ -413,18 +413,7 @@ class SignedUrlService {
 		}
 
 		if ( null === $full_path ) {
-			// The file lives only on the CDN: send the viewer there instead of a 404.
-			// shortcut: only open-to-all media has a public CDN URL; a private-bucket
-			// copy still 404s here until drivers can presign a URL.
-			$cloud_url = $this->maybe_direct_cloud_url( $media_id );
-			if ( '' === $cloud_url ) {
-				$this->refuse( 404, 'File not found.' );
-			}
-			if ( $is_download ) {
-				$this->record_download( $media_id, (int) $params[ self::PARAM_USER ] );
-			}
-			wp_redirect( $cloud_url, 302, 'WPMediaVerse' ); // phpcs:ignore WordPress.Security.SafeRedirect.wp_redirect_wp_redirect -- the active storage driver's own URL, an external CDN host.
-			exit;
+			$this->serve_from_cloud( $media_id, $is_download, (int) $params[ self::PARAM_USER ] );
 		}
 
 		// Prefer the original (user-provided) filename when present — keeps
@@ -989,6 +978,27 @@ class SignedUrlService {
 		 * @param string $size      Size key.
 		 */
 		return (string) apply_filters( 'mvs_public_cloud_thumbnail_url', $thumb_url, $media_id, $size );
+	}
+
+	/**
+	 * Send a viewer to the CDN copy of a file that is no longer on this server, or refuse with 404.
+	 *
+	 * @param int  $media_id    Media id.
+	 * @param bool $is_download Whether to record a download.
+	 * @param int  $user_id     Signed-URL user (0 = visitor).
+	 * @return void Ends the request.
+	 */
+	private function serve_from_cloud( int $media_id, bool $is_download, int $user_id ): void {
+		// shortcut: only open-to-all media has a public CDN URL; a private-bucket copy still 404s until drivers can presign one.
+		$cloud_url = $this->maybe_direct_cloud_url( $media_id );
+		if ( '' === $cloud_url ) {
+			$this->refuse( 404, 'File not found.' );
+		}
+		if ( $is_download ) {
+			$this->record_download( $media_id, $user_id );
+		}
+		wp_redirect( $cloud_url, 302, 'WPMediaVerse' ); // phpcs:ignore WordPress.Security.SafeRedirect.wp_redirect_wp_redirect -- the active storage driver's own URL, an external CDN host.
+		exit;
 	}
 
 	/**

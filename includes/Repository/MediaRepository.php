@@ -4562,6 +4562,32 @@ class MediaRepository implements MediaRepositoryInterface {
 	}
 
 	/**
+	 * The status and moderation clauses of build_query_parts().
+	 *
+	 * `with_held` widens a publish listing to uploads held for review (draft AND pending), for their author and
+	 * moderators (see author_listing_scope()).
+	 *
+	 * @param array $args      Normalised query args.
+	 * @param bool  $status_in Whether `status_in` is set; it replaces `status`.
+	 * @return array{0:string[],1:array} WHERE fragments and bound params.
+	 */
+	private function lifecycle_where( array $args, bool $status_in ): array {
+		$where  = array();
+		$params = array();
+		if ( ! $status_in && 'publish' === (string) $args['status'] && ! empty( $args['with_held'] ) ) {
+			$where[] = "( m.status = 'publish' OR ( m.status = 'draft' AND m.moderation_status = 'pending' ) )";
+		} elseif ( ! $status_in && '' !== (string) $args['status'] ) {
+			$where[]  = 'm.status = %s';
+			$params[] = (string) $args['status'];
+		}
+		if ( '' !== (string) $args['moderation_status'] ) {
+			$where[]  = 'm.moderation_status = %s';
+			$params[] = (string) $args['moderation_status'];
+		}
+		return array( $where, $params );
+	}
+
+	/**
 	 * Assemble the JOIN + WHERE + bound params for query()/query_count().
 	 *
 	 * Pure: builds strings and a params array, runs no query. Every
@@ -4576,8 +4602,6 @@ class MediaRepository implements MediaRepositoryInterface {
 
 		$join        = '';
 		$join_params = array();
-		$where       = array();
-		$params      = array();
 		$distinct    = false;
 
 		// `status_in` REPLACES `status` rather than joining it. `status` defaults
@@ -4587,17 +4611,7 @@ class MediaRepository implements MediaRepositoryInterface {
 		// table. Asserted by MediaQueryWalkArgsTest.
 		$mvs_status_in = array_values( array_filter( array_map( 'strval', (array) $args['status_in'] ) ) );
 
-		if ( ! $mvs_status_in && 'publish' === (string) $args['status'] && ! empty( $args['with_held'] ) ) {
-			$where[] = "( m.status = 'publish' OR ( m.status = 'draft' AND m.moderation_status = 'pending' ) )";
-		} elseif ( ! $mvs_status_in && '' !== (string) $args['status'] ) {
-			$where[]  = 'm.status = %s';
-			$params[] = (string) $args['status'];
-		}
-
-		if ( '' !== (string) $args['moderation_status'] ) {
-			$where[]  = 'm.moderation_status = %s';
-			$params[] = (string) $args['moderation_status'];
-		}
+		list( $where, $params ) = $this->lifecycle_where( $args, (bool) $mvs_status_in );
 
 		if ( (int) $args['author_id'] > 0 ) {
 			$where[]  = 'm.post_author = %d';
@@ -7747,7 +7761,7 @@ class MediaRepository implements MediaRepositoryInterface {
 	 *
 	 * @since 2.7.1
 	 *
-	 * @param int[] $album_ids Album post ids.
+	 * @param int[]                $album_ids Album post ids.
 	 * @param array<string, mixed> $args Same args as album_items(), minus limit.
 	 * @return array<int, array<int, array{media_id:int, position:int}>> album_id => rows; albums with no match are absent.
 	 */

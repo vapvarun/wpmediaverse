@@ -822,29 +822,7 @@ class TemplateLoader {
 	 * @param string $slug Media slug (or numeric ID).
 	 */
 	private function serve_single_media( string $slug ): void {
-		// Through the repository — Rule 7. Same two lookups, same publish gate.
-		$repo = Plugin::container()->get( 'media_repository' );
-
-		// Look up by slug first, then by numeric ID.
-		if ( Text::is_digits( $slug ) ) {
-			$media = $repo->get_batch( array( (int) $slug ) )[ (int) $slug ] ?? null;
-
-			// `get_batch()` does not filter status, and this route must not serve
-			// a trashed item as a public page.
-			if ( $media && 'publish' !== (string) ( $media['status'] ?? '' ) && ! self::is_held( $media ) ) {
-				$media = null;
-			}
-		} else {
-			$media = $repo->get_by_slug( $slug );
-
-			// An upload held for review has a page for those who may see it (its
-			// author and moderators), so its tile is not a dead link. can_view_media()
-			// below decides who; everyone else gets the missing-item 404.
-			if ( ! $media ) {
-				$held  = $repo->get_by_slug( $slug, 'draft' );
-				$media = $held && self::is_held( $held ) ? $held : null;
-			}
-		}
+		$media = self::find_single_media( $slug );
 
 		if ( ! $media ) {
 			self::render_branded_404( 'media', $slug );
@@ -1238,6 +1216,41 @@ class TemplateLoader {
 		if ( $template ) {
 			$this->render_template( $template );
 		}
+	}
+
+	/**
+	 * The media row a single-media URL names: by numeric id or slug, published or held for review.
+	 *
+	 * Through the repository (Rule 7). A trashed item or an ordinary draft is null, so it 404s.
+	 *
+	 * @param string $slug Media slug (or numeric ID).
+	 * @return array|null
+	 */
+	private static function find_single_media( string $slug ): ?array {
+		$repo = Plugin::container()->get( 'media_repository' );
+
+		// Look up by slug first, then by numeric ID.
+		if ( Text::is_digits( $slug ) ) {
+			$media = $repo->get_batch( array( (int) $slug ) )[ (int) $slug ] ?? null;
+
+			// `get_batch()` does not filter status, and this route must not serve
+			// a trashed item as a public page.
+			if ( $media && 'publish' !== (string) ( $media['status'] ?? '' ) && ! self::is_held( $media ) ) {
+				$media = null;
+			}
+		} else {
+			$media = $repo->get_by_slug( $slug );
+
+			// An upload held for review has a page for those who may see it (its
+			// author and moderators), so its tile is not a dead link. can_view_media()
+			// below decides who; everyone else gets the missing-item 404.
+			if ( ! $media ) {
+				$held  = $repo->get_by_slug( $slug, 'draft' );
+				$media = $held && self::is_held( $held ) ? $held : null;
+			}
+		}
+
+		return $media ? (array) $media : null;
 	}
 
 	/**

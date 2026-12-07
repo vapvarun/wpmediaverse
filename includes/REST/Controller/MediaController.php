@@ -456,14 +456,8 @@ class MediaController extends WP_REST_Controller {
 		$where  = array( 'status = %s', 'moderation_status = %s' );
 		$params = array( 'publish', 'approved' );
 
-		// A member listing their OWN media also sees what is held for review
-		// (flagged, pending): "Hide until I review it" hides it from everyone
-		// else, not from its owner, who otherwise saw a count one higher than
-		// the grid and could not find their upload (QA, 2.6.0). A rejected item
-		// that stayed published is listed to its owner too, marked "Not
-		// approved", so the tab count and the grid agree.
-		// Same rule as the profile's server-rendered tiles and count (MediaRepository::author_listing_scope()):
-		// the owner and moderators see held and rejected items too, so Load More cannot start a row late.
+		// The owner and moderators also see held, flagged and rejected items (each marked), by the same rule as the
+		// profile's tiles and count (MediaRepository::author_listing_scope()), so count, grid and Load More agree.
 		$mvs_viewer_id = get_current_user_id();
 		$mvs_scope     = $author ? \WPMediaVerse\Core\Plugin::container()->get( 'media_repository' )->author_listing_scope( (int) $author, $mvs_viewer_id, 'publish', '' ) : null;
 		if ( $mvs_scope && '' === $mvs_scope['moderation_status'] ) {
@@ -1123,16 +1117,9 @@ class MediaController extends WP_REST_Controller {
 		$json_params = $request->get_json_params();
 		$json_params = is_array( $json_params ) ? $json_params : array();
 
-		// Per-media download flag — honor regardless of body encoding so
-		// JSON apiFetch, form-encoded clients, and internal REST calls all
-		// land the change. Read via get_param (covers all sources) and
-		// distinguish "absent" (null) from "intentional false" (boolean
-		// false) so a `false` value correctly stores '0'. Only honored
-		// when the global mvs_allow_downloads toggle is also on at read
-		// time. Stored as '1' / '0' string so it round-trips cleanly.
-		// Ignored while the site switch is off: the response then reports false for
-		// every item, so a client saving back what it read (the edit modal does)
-		// would lock the item's downloads for good once the switch is back on.
+		// Per-item download flag from any body encoding; null is "absent", false stores '0'. Ignored while the site
+		// switch is off: responses then report false for every item, and a client saving back what it read (the
+		// edit modal does) would otherwise lock the item's downloads once the switch is back on.
 		$allow_download_param = $request->get_param( 'allow_download' );
 		if ( null !== $allow_download_param && (bool) get_option( 'mvs_allow_downloads', true ) ) {
 			$update_data['allow_download'] = rest_sanitize_boolean( $allow_download_param ) ? '1' : '0';

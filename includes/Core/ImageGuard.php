@@ -261,7 +261,7 @@ final class ImageGuard {
 		}
 		$regions = array();
 		$pos     = 2;
-		for ( $step = 0; $step < self::MAX_STEPS && $pos + 2 <= $size && count( $regions ) < self::MAX_REGIONS; $step++ ) {
+		for ( $step = 0; $step < self::MAX_STEPS && $pos + 2 <= $size && count( $regions ) < self::MAX_REGIONS; $step++ ) { // phpcs:ignore Squiz.PHP.DisallowSizeFunctionsInLoops.Found -- $regions grows inside the loop.
 			$head = self::bytes( $handle, $pos, 2 );
 			if ( 2 !== strlen( $head ) || "\xFF" !== $head[0] ) {
 				return $regions;
@@ -338,7 +338,7 @@ final class ImageGuard {
 		}
 		$regions = array();
 		$pos     = 8;
-		for ( $step = 0; $step < self::MAX_STEPS && $pos + 12 <= $size && count( $regions ) < self::MAX_REGIONS; $step++ ) {
+		for ( $step = 0; $step < self::MAX_STEPS && $pos + 12 <= $size && count( $regions ) < self::MAX_REGIONS; $step++ ) { // phpcs:ignore Squiz.PHP.DisallowSizeFunctionsInLoops.Found -- $regions grows inside the loop.
 			$head = self::bytes( $handle, $pos, 8 );
 			if ( 8 !== strlen( $head ) ) {
 				return $regions;
@@ -375,7 +375,7 @@ final class ImageGuard {
 		$pos     = 13 + ( ( $flags & 0x80 ) ? 3 * ( 1 << ( ( $flags & 7 ) + 1 ) ) : 0 );
 		$regions = array();
 		$steps   = 0;
-		while ( $pos < $size && $steps < self::MAX_STEPS && count( $regions ) < self::MAX_REGIONS ) {
+		while ( $pos < $size && $steps < self::MAX_STEPS && count( $regions ) < self::MAX_REGIONS ) { // phpcs:ignore Squiz.PHP.DisallowSizeFunctionsInLoops.Found -- $regions grows inside the loop.
 			$b = ord( self::bytes( $handle, $pos, 1 ) ?: "\0" );
 			if ( 0x3B === $b ) {
 				return $regions;
@@ -448,7 +448,7 @@ final class ImageGuard {
 		$end      = min( $size, 8 + (int) $declared[1] );
 		$regions  = array();
 		$pos      = 12;
-		for ( $step = 0; $step < self::MAX_STEPS && $pos + 8 <= $end && count( $regions ) < self::MAX_REGIONS; $step++ ) {
+		for ( $step = 0; $step < self::MAX_STEPS && $pos + 8 <= $end && count( $regions ) < self::MAX_REGIONS; $step++ ) { // phpcs:ignore Squiz.PHP.DisallowSizeFunctionsInLoops.Found -- $regions grows inside the loop.
 			$ch = self::bytes( $handle, $pos, 8 );
 			if ( 8 !== strlen( $ch ) ) {
 				break;
