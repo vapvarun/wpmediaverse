@@ -2827,6 +2827,12 @@ class UploadService {
 
 		$result = CloudOps::migrate_one( (int) $media_id, $source, 'local', false );
 
+		// A local-only file (documents) never went to the cloud: nothing to bring home. Also ends jobs queued for one
+		// before reconcile_cloud() learned to skip them.
+		if ( 'skipped-local-only' === ( $result['status'] ?? '' ) ) {
+			return;
+		}
+
 		if ( ! empty( $result['ok'] ) ) {
 			$current = \WPMediaVerse\Core\Plugin::container()->get( 'media_repository' )->get_stored_file_paths( $media_id );
 			$failed  = array();
@@ -2958,7 +2964,8 @@ class UploadService {
 
 		$result = CloudOps::migrate_one( (int) $media_id, 'local', $target, true );
 
-		if ( empty( $result['ok'] ) ) {
+		// A local-only file stays on this server by design; that is not a failed sync.
+		if ( empty( $result['ok'] ) && 'skipped-local-only' !== ( $result['status'] ?? '' ) ) {
 			LoggerService::warning(
 				'storage',
 				'Deferred cloud sync did not complete; media stays on local disk and continues to serve.',

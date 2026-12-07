@@ -159,6 +159,9 @@ class StorageService {
 	 * @return bool
 	 */
 	public function is_cloud_eligible( int $media_id ): bool {
+		if ( $this->is_local_only( $media_id ) ) {
+			return false;
+		}
 		$container = \WPMediaVerse\Core\Plugin::container();
 		if ( $container->get( 'privacy' )->is_open_to_all( $media_id ) ) {
 			return true;
@@ -181,7 +184,22 @@ class StorageService {
 	 * @return bool
 	 */
 	public function is_on_cloud( int $media_id ): bool {
-		return ! $this->get_driver_for_location( $media_id ) instanceof LocalDriver;
+		return ! $this->is_local_only( $media_id ) && ! $this->get_driver_for_location( $media_id ) instanceof LocalDriver;
+	}
+
+	/**
+	 * Whether the item's file sits in a local-only tree (`mvs_local_only_path_prefixes`, e.g. documents). Such a
+	 * file never moves to a cloud driver, whatever its privacy or recorded URL, so it is never eligible and never
+	 * "on cloud" for the reconcile jobs.
+	 *
+	 * @since 2.8.0
+	 *
+	 * @param int $media_id Media ID.
+	 * @return bool
+	 */
+	public function is_local_only( int $media_id ): bool {
+		$path = (string) \WPMediaVerse\Core\Plugin::container()->get( 'media_repository' )->get_raw( $media_id, 'file_path' );
+		return '' !== LocalDriver::local_only_prefix( $path );
 	}
 
 	/**
