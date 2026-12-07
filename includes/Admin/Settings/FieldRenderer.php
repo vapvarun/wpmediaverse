@@ -212,12 +212,16 @@ class FieldRenderer {
 			printf( '<div class="mvs-file-types-group"><strong>%s</strong>', esc_html( $group_label ) );
 			foreach ( $mimes as $mime => $label ) {
 				$checked = in_array( $mime, $selected, true ) ? ' checked' : '';
+				// A type WordPress itself refuses here (core, or a security plugin through upload_mimes) is never
+				// offered to members whatever this box says, so the owner is told why.
+				$refused = \WPMediaVerse\Core\SettingsHelper::wordpress_allows( array( $mime ) ) ? '' : sprintf( ' <span class="description">%s</span>', esc_html__( '(WordPress does not allow this type on this site)', 'wpmediaverse' ) );
 				printf(
-					'<label><input type="checkbox" name="%s[]" value="%s"%s /> %s</label>',
+					'<label><input type="checkbox" name="%s[]" value="%s"%s /> %s%s</label>',
 					esc_attr( $args['option'] ),
 					esc_attr( $mime ),
 					esc_attr( $checked ),
-					esc_html( $label )
+					esc_html( $label ),
+					$refused // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- built from esc_html__() above.
 				);
 			}
 			echo '</div>';

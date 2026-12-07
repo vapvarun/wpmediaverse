@@ -912,7 +912,9 @@ const { state, actions } = store( 'mvs/dashboard', {
 				const accepted = [];
 				for ( const f of files ) {
 					const ext = '.' + f.name.split( '.' ).pop().toLowerCase();
-					if ( exts.some( ( allowed ) => allowed.includes( ext ) ) ) {
+					// A known extension or a known type: a type added through the mvs_allowed_file_types filter has no
+					// extension in the map.
+					if ( exts.includes( ext ) || String( ctx.allowedMimeTypes || '' ).split( ',' ).includes( f.type ) ) {
 						accepted.push( f );
 					} else {
 						rejected.push( f.name );

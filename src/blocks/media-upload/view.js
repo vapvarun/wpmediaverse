@@ -36,10 +36,14 @@ const MIME_LABELS = {
  * @return {boolean} True when file type is allowed.
  */
 function isAllowedFile( file, allowedTypes, accept ) {
+	// Browsers name the same file differently (video/x-m4v, audio/mp3, or no type at all for HEIC): a known
+	// extension counts as much as a known type.
+	const ext = '.' + String( file.name || '' ).split( '.' ).pop().toLowerCase();
+	if ( String( accept || '' ).split( ',' ).includes( ext ) ) {
+		return true;
+	}
 	if ( ! file.type ) {
-		// Some browsers report no type for a file they do not know (HEIC, M4A): judge it by its extension.
-		const ext = '.' + String( file.name || '' ).split( '.' ).pop().toLowerCase();
-		return String( accept || '' ).split( ',' ).includes( ext );
+		return false;
 	}
 	if ( allowedTypes && allowedTypes.length ) {
 		return allowedTypes.includes( file.type );

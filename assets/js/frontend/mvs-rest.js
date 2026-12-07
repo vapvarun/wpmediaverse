@@ -671,7 +671,33 @@
 	 * @param {Function} onProgress Optional ( loaded, total ) callback.
 	 * @return {Promise<Object>} restFetch result { ok, status, data }.
 	 */
+	/**
+	 * The server's media rules, asked before a file is sent: an upload or replace on /mvs/v1/media that the server
+	 * would refuse for its size or type is answered here, in the same shape as a refusal from the server.
+	 *
+	 * @param {string} url  Upload URL.
+	 * @param {File}   file File.
+	 * @return {Object|null} A restFetch-shaped refusal, or null to send.
+	 */
+	function mediaRuleRefusal( url, file ) {
+		const rules = ( window.mvsRestConfig || {} ).upload;
+		if ( ! rules || ! /\/mvs\/v1\/media(\/\d+\/replace)?\/?(\?|$)/.test( String( url ) ) ) {
+			return null;
+		}
+		const refuse = ( status, code, message ) => ( { ok: false, status, data: { code, message, data: { status } } } );
+		if ( rules.maxBytes && file.size > rules.maxBytes ) {
+			return refuse( 413, 'mvs_file_too_large', rules.tooLarge );
+		}
+		const ext = '.' + String( file.name || '' ).split( '.' ).pop().toLowerCase();
+		const known = ( rules.mimes || [] ).includes( file.type ) || String( rules.accept || '' ).split( ',' ).includes( ext );
+		return known ? null : refuse( 400, 'mvs_invalid_type', rules.typeRefused );
+	}
+
 	async function uploadMedia( url, file, fields, onProgress ) {
+		const refused = mediaRuleRefusal( url, file );
+		if ( refused ) {
+			return refused;
+		}
 		const f  = fields || {};
 		const fd = new FormData();
 		fd.append( 'file', file );

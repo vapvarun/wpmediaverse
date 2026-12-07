@@ -1589,6 +1589,19 @@ class Plugin {
 			array(
 				'restBase' => esc_url_raw( rest_url( 'mvs/v1' ) ),
 				'nonce'    => wp_create_nonce( 'wp_rest' ),
+				// The media upload rules, checked in the browser before a file is sent, so a file the server would
+				// refuse (too big, a type not offered) never crosses the network first.
+				'upload'   => array(
+					'maxBytes'    => \WPMediaVerse\Core\SettingsHelper::get_max_upload_size( get_current_user_id() ),
+					'mimes'       => \WPMediaVerse\Services\UploadService::client_mimes( \WPMediaVerse\Services\UploadService::picker_mimes() ),
+					'accept'      => \WPMediaVerse\Services\UploadService::picker_accept(),
+					'tooLarge'    => sprintf(
+						/* translators: %s: size limit, e.g. "100 MB". */
+						__( 'This file is larger than %s, the most this site accepts.', 'wpmediaverse' ),
+						size_format( \WPMediaVerse\Core\SettingsHelper::get_max_upload_size( get_current_user_id() ) )
+					),
+					'typeRefused' => __( 'This file type is not allowed.', 'wpmediaverse' ),
+				),
 			)
 		);
 		// mvs-rest.js calls window.wp.i18n.__() directly (album-name errors,

@@ -175,4 +175,19 @@ class UploadDoorsTest extends WP_UnitTestCase {
 		$this->assertNotContains( 'image/webp', $types );
 		$this->assertContains( 'image/jpeg', $types );
 	}
+
+	public function test_settings_picker_says_when_wordpress_refuses_a_type(): void {
+		$no_webp = static function ( $mimes ) {
+			unset( $mimes['webp'] );
+			return $mimes;
+		};
+		add_filter( 'upload_mimes', $no_webp );
+		ob_start();
+		\WPMediaVerse\Admin\Settings\FieldRenderer::render_file_types_field( array( 'option' => 'mvs_allowed_file_types' ) );
+		$html = (string) ob_get_clean();
+		remove_filter( 'upload_mimes', $no_webp );
+
+		$this->assertMatchesRegularExpression( '#value="image/webp"[^<]*/> WebP <span class="description">#', $html );
+		$this->assertDoesNotMatchRegularExpression( '#value="image/png"[^<]*/> PNG <span#', $html );
+	}
 }
