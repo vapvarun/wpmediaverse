@@ -981,7 +981,7 @@
         "handler": "ReportController::report_media",
         "permission": "logged-in check ($auth)",
         "purpose": "Report a media item",
-        "file": "includes/REST/Controller/ReportController.php:57"
+        "file": "includes/REST/Controller/ReportController.php:81"
       },
       {
         "route": "/mvs/v1/users/(?P<id>[\\d]+)/block",
@@ -1011,7 +1011,27 @@
         "handler": "ReportController::report_user",
         "permission": "logged-in check ($auth)",
         "purpose": "Report a user",
-        "file": "includes/REST/Controller/ReportController.php:84"
+        "file": "includes/REST/Controller/ReportController.php:81"
+      },
+      {
+        "route": "/mvs/v1/comments/(?P<id>[\\d]+)/report",
+        "methods": [
+          "POST"
+        ],
+        "handler": "ReportController::report_comment",
+        "permission": "logged-in check ($auth)",
+        "purpose": "Report a comment",
+        "file": "includes/REST/Controller/ReportController.php:81"
+      },
+      {
+        "route": "/mvs/v1/messages/(?P<id>[\\d]+)/report",
+        "methods": [
+          "POST"
+        ],
+        "handler": "ReportController::report_message",
+        "permission": "logged-in check ($auth)",
+        "purpose": "Report a chat message",
+        "file": "includes/REST/Controller/ReportController.php:81"
       },
       {
         "route": "/mvs/v1/media/(?P<media_id>[\\d]+)/signed-url",

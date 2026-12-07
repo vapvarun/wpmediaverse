@@ -629,6 +629,17 @@
       "consumed_by": []
     },
     {
+      "name": "mvs_can_create_group",
+      "type": "filter",
+      "args_count": 2,
+      "args_signature": [
+        "bool $allowed",
+        "int $user_id"
+      ],
+      "where": "includes/Messaging/MessagingController.php:73",
+      "consumed_by": []
+    },
+    {
       "name": "mvs_can_create_conversation",
       "type": "filter",
       "args_count": 4,
