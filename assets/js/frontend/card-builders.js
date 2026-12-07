@@ -121,6 +121,36 @@
 	window.mvsReviewBadge = reviewBadge;
 
 	/**
+	 * A gallery cover's badge, as TemplateHelpers::gallery_badge() prints it: the count, and for a mixed gallery
+	 * one icon per kind with the kinds named. Every layout builder adds it, since each hides the gallery's members.
+	 *
+	 * @param {Element} parent Positioned tile element.
+	 * @param {Object}  item   REST media item (group_count, group_kinds).
+	 */
+	function appendGalleryBadge( parent, item ) {
+		var count = parseInt( item.group_count, 10 ) || 0;
+		if ( count < 2 ) {
+			return;
+		}
+		var cbI18n = window.mvsCardBuildersI18n || {};
+		var kinds = Array.isArray( item.group_kinds ) ? item.group_kinds : [];
+		var mixed = kinds.length > 1;
+		var badgeTitle = ( cbI18n[ 1 === count ? 'galleryItem' : 'galleryItems' ] || '%d' ).replace( '%d', count );
+		if ( mixed ) {
+			badgeTitle = ( cbI18n.galleryMix || '%1$s: %2$s' )
+				.replace( '%1$s', badgeTitle )
+				.replace( '%2$s', kinds.map( function ( k ) { return ( cbI18n.kinds || {} )[ k ] || k; } ).join( ', ' ) );
+		}
+		var badge = el( 'span', 'mvs-gallery-badge', { title: badgeTitle, 'aria-label': badgeTitle } );
+		var kindIcons = { image: 'format-image', video: 'format-video', audio: 'format-audio', document: 'media-document', legacy_document: 'media-document' };
+		( mixed ? kinds : [ '' ] ).forEach( function ( k ) {
+			badge.appendChild( el( 'span', 'dashicons dashicons-' + ( kindIcons[ k ] || 'images-alt2' ) ) );
+		} );
+		badge.appendChild( document.createTextNode( ' ' + count ) );
+		parent.appendChild( badge );
+	}
+
+	/**
 	 * A tile's counts, the same markup as TemplateHelpers::render_grid_stats():
 	 * Lucide icons (hydrated with the rest of the card), a screen-reader label
 	 * and an aria-hidden number.
@@ -488,25 +518,7 @@
 		appendReviewBadge( anchor, item );
 
 		// Gallery badge.
-		// Same badge as TemplateHelpers::gallery_badge(): a mixed gallery shows one icon per kind and names them.
-		if ( isGallery && groupCnt > 1 ) {
-			var cbI18n = window.mvsCardBuildersI18n || {};
-			var kinds = Array.isArray( item.group_kinds ) ? item.group_kinds : [];
-			var mixed = kinds.length > 1;
-			var badgeTitle = ( cbI18n[ 1 === groupCnt ? 'galleryItem' : 'galleryItems' ] || '%d' ).replace( '%d', groupCnt );
-			if ( mixed ) {
-				badgeTitle = ( cbI18n.galleryMix || '%1$s: %2$s' )
-					.replace( '%1$s', badgeTitle )
-					.replace( '%2$s', kinds.map( function ( k ) { return ( cbI18n.kinds || {} )[ k ] || k; } ).join( ', ' ) );
-			}
-			var badge = el( 'span', 'mvs-gallery-badge', { title: badgeTitle, 'aria-label': badgeTitle } );
-			var kindIcons = { image: 'format-image', video: 'format-video', audio: 'format-audio', document: 'media-document', legacy_document: 'media-document' };
-			( mixed ? kinds : [ '' ] ).forEach( function ( k ) {
-				badge.appendChild( el( 'span', 'dashicons dashicons-' + ( kindIcons[ k ] || 'images-alt2' ) ) );
-			} );
-			badge.appendChild( document.createTextNode( ' ' + groupCnt ) );
-			anchor.appendChild( badge );
-		}
+		appendGalleryBadge( anchor, item );
 
 		// Stats overlay (grid layouts).
 		var overlay = el( 'div', 'mvs-grid-item-overlay' );
@@ -621,6 +633,7 @@
 			imgWrap.appendChild( node );
 		} );
 		appendReviewBadge( imgWrap, item );
+		appendGalleryBadge( imgWrap, item );
 		root.appendChild( imgWrap );
 
 		// Body.
@@ -737,6 +750,7 @@
 			root.appendChild( node );
 		} );
 		appendReviewBadge( root, item );
+		appendGalleryBadge( root, item );
 
 		// Video badge.
 		if ( isVideo ) {
@@ -836,6 +850,7 @@
 			imageLink.appendChild( node );
 		} );
 		appendReviewBadge( imageLink, item );
+		appendGalleryBadge( imageLink, item );
 
 		// Overlay.
 		var overlay = el( 'div', 'mvs-dribbble-card__overlay', { 'aria-hidden': 'true' } );

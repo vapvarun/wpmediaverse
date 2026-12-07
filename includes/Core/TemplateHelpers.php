@@ -1439,6 +1439,49 @@ class TemplateHelpers implements TemplateHelpersInterface {
 	}
 
 	/**
+	 * Load the gallery badges of one page in two queries, before its tiles render.
+	 *
+	 * @since 2.8.0
+	 *
+	 * @param int[]               $media_ids    The page's media ids.
+	 * @param array<string,mixed> $listing_args The listing's query() args; only its filter keys are used.
+	 */
+	public function prime_gallery_badges( array $media_ids, array $listing_args = array() ): void {
+		\WPMediaVerse\Core\Plugin::container()->get( 'media_repository' )->gallery_tile_kinds( $media_ids, null, self::gallery_filter_of( $listing_args ) );
+	}
+
+	/**
+	 * One tile's gallery badge (gallery_badge()), or '' for a tile that is not a gallery cover. Prime the page first.
+	 *
+	 * @since 2.8.0
+	 *
+	 * @param int                 $media_id     Media id.
+	 * @param array<string,mixed> $listing_args The listing's query() args; only its filter keys are used.
+	 * @return string Escaped markup.
+	 */
+	public function gallery_badge_html( int $media_id, array $listing_args = array() ): string {
+		$repo   = \WPMediaVerse\Core\Plugin::container()->get( 'media_repository' );
+		$filter = self::gallery_filter_of( $listing_args );
+		$count  = (int) ( $repo->gallery_tile_counts( array( $media_id ), null, $filter )[ $media_id ] ?? 0 );
+		if ( $count < 2 ) {
+			return '';
+		}
+		ob_start();
+		self::gallery_badge( $count, $repo->gallery_tile_kinds( array( $media_id ), null, $filter )[ $media_id ] ?? array() );
+		return (string) ob_get_clean();
+	}
+
+	/**
+	 * The filter part of a listing's query() args: the keys gallery_filter_args() produces.
+	 *
+	 * @param array<string,mixed> $listing_args query() args.
+	 * @return array<string,mixed>
+	 */
+	private static function gallery_filter_of( array $listing_args ): array {
+		return array_intersect_key( $listing_args, array_flip( array( 'media_types', 'tag_tt_id', 'category_tt_id', 'search', 'group_id' ) ) );
+	}
+
+	/**
 	 * The review marker for a tile only its author and moderators are listed.
 	 *
 	 * "Under review" for an item held or flagged for review, "Not approved" for one

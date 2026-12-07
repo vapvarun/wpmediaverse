@@ -671,7 +671,7 @@ Free frontend, then Free admin, settings, tools and REST, then Pro.
 - **Expected:** One row per file: a preview for a photo, "Video" / "Audio" for the others, the name and a remove button. Above the title field: "These details apply to all N files." The button counts what is left. The uploaded files form one gallery; its badge shows one icon per kind and its title reads "2 items: Photo, Video". A gallery of one kind keeps the plain count badge.
 - **UX expectation:** Rows stack at 390 with the remove button a full touch target; long names wrap.
 - **Settings that change it:** Allowed file types and max files per upload.
-- **Edge cases:** Removing the last row cancels the selection. Check: Pro's connector layouts (Flickr, Pinterest, Dribbble, Instagram) draw their own tiles.
+- **Edge cases:** Removing the last row cancels the selection. Pro's Flickr, Pinterest and Dribbble layouts (Explore and profile, first page and "Load more") show the same badge; Flickr puts it top-start because its video badge holds top-end. Instagram shows a gallery as a carousel with its own counter instead.
 
 #### MV-UPL-007 — Set privacy and add to album while uploading
 - **Edition:** Free

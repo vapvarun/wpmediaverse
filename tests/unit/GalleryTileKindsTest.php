@@ -56,4 +56,17 @@ class GalleryTileKindsTest extends WP_UnitTestCase {
 		$this->assertStringContainsString( 'title="4 items"', $html );
 		$this->assertStringContainsString( 'data-lucide="images"', $html );
 	}
+
+	public function test_a_layout_tile_gets_the_badge_only_when_it_covers_a_gallery(): void {
+		$author = self::factory()->user->create();
+		$cover  = $this->add( $author, 'image', 0 );
+		$this->add( $author, 'video', 1 );
+		$tpl = Plugin::container()->get( 'template_helpers' );
+		$tpl->prime_gallery_badges( array( $cover ) );
+		$this->assertStringContainsString( '2 items: Photo, Video', $tpl->gallery_badge_html( $cover ) );
+
+		$repo = Plugin::container()->get( 'media_repository' );
+		$solo = (int) $repo->insert( array( 'title' => 'solo', 'post_author' => $author, 'media_type' => 'image', 'status' => 'publish', 'moderation_status' => 'approved', 'privacy' => 'public' ) );
+		$this->assertSame( '', $tpl->gallery_badge_html( $solo ) );
+	}
 }
