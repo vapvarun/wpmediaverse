@@ -33,7 +33,7 @@ $mvs_archive_url = \WPMediaVerse\Core\Plugin::container()->get( 'template_helper
 				<?php esc_html_e( 'Log In', 'wpmediaverse' ); ?>
 			</a>
 			<?php if ( get_option( 'users_can_register' ) ) : ?>
-				<a href="<?php echo esc_url( wp_registration_url() ); ?>" class="mvs-btn mvs-btn--secondary mvs-btn--small">
+				<a href="<?php echo esc_url( \WPMediaVerse\Core\TemplateHelpers::registration_url( $mvs_archive_url ) ); ?>" class="mvs-btn mvs-btn--secondary mvs-btn--small">
 					<?php esc_html_e( 'Register', 'wpmediaverse' ); ?>
 				</a>
 			<?php endif; ?>
