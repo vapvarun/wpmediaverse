@@ -3520,8 +3520,8 @@ Hooks marked **(Pro)** are fired by MediaVerse Pro and never run when only Free 
 | `mvs_redirect_media_archive_to_explore_page` | filter | `true, $page` | Whether `/media/` redirects to the mapped Explore page. Return false to keep serving Explore at `/media/` too. |
 | `mvs_shared_ui_frame` | action | - | Fires when the shared UI frame (and with it the lightbox) is printed. Enqueue the stylesheet of anything that renders into the lightbox here. |
 | `mvs_template_roots` | filter | `array( MVS_PLUGIN_DIR . 'templates/' => 'WP MediaVerse' )` | Template folders (absolute path with trailing slash => plugin name) whose files a theme can override. Used by the template-version check. |
-| `wpmediaverse_client_nav_enabled` | filter | `true` | Whether client-side navigation between MediaVerse pages is on. |
-| `wpmediaverse_client_nav_deny_paths` | filter | `array()` | URL paths that client-side navigation must load as full page requests. |
+| `mvs_client_nav_enabled` | filter | `true` | Whether client-side navigation between MediaVerse pages is on. Renamed from `wpmediaverse_client_nav_enabled` in 2.8.0; the old name still works and raises a deprecation notice. |
+| `mvs_client_nav_deny_paths` | filter | `array()` | URL paths that client-side navigation must load as full page requests. Renamed from `wpmediaverse_client_nav_deny_paths` in 2.8.0; the old name still works and raises a deprecation notice. |
 
 ### Serving, URLs and caching
 
@@ -3659,7 +3659,8 @@ defaults and the document UI degrades honestly rather than showing empty slots.
 | `mvs_media_files_rotated` | action | `$media_id` | Fires after an item's file links were revoked (privacy tightened or an approved item taken down), so add-ons holding their own files for it can rename them too. |
 | `mvs_media_may_join_collection` | filter | `$allowed, $media_id, $curator_id` | Whether a media item may be added to a collection. Default allows image, video and audio items that are public or the curator's own. |
 | `mvs_show_demo_import` | filter | `0 === count_published()` | Whether the Overview page offers the demo content import. Default true only while the site has no published media. |
-| `wpmediaverse_companions` | filter | `$companions` | The catalog (slug => entry) of companion plugins the installer and admin screen list. |
+| `mvs_companions` | filter | `$companions` | The catalog (slug => entry) of companion plugins the installer and admin screen list. Renamed from `wpmediaverse_companions` in 2.8.0; the old name still works and raises a deprecation notice. |
+| `mvs_wp_cron_disabled` | filter | `$disabled` | Whether WP-Cron cannot be relied on to run the preset licence activation, so it runs inline instead. Defaults to `DISABLE_WP_CRON` or a detected dead cron; a site with a real system cron can return false. Renamed from `wpmediaverse_wp_cron_disabled` in 2.8.0; the old name still works and raises a deprecation notice. |
 | `mvs_default_privacy` | filter | `$privacy` | The privacy value a new item defaults to when the member has not chosen one. |
 
 ### Importing with original dates (2.6.3)

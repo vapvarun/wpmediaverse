@@ -201,7 +201,7 @@ This is the index. Every rule below links to its full spec in `qa/` where one ex
 2. **Max method size: 50 lines.** Extract helpers or delegate to services. Spec: `qa/rules/PHP-ORGANIZATION-RULES.md` §1.
 3. **Database queries: always `$wpdb->prepare()`.** No raw interpolation.
 4. **Admin HTML: template files only.** Never inline `echo` of HTML or `<script>` in PHP classes; use `templates/admin/`. Spec: `qa/rules/PHP-ORGANIZATION-RULES.md` §2–§3.
-5. **Hook names: `mvs_` prefix, snake_case.** Example: `mvs_media_uploaded`, `mvs_ai_providers`. Spec: `qa/rules/NAMING-RULES.md` §5.
+5. **Hook names: `mvs_` prefix, snake_case, in Free and Pro alike.** Example: `mvs_media_uploaded`, `mvs_ai_providers`. The docs say whether Free or Pro fires a hook; the name does not, so existing `mvs_pro_` names stay and no new ones are added. A renamed hook fires the new name, then the old one through `apply_filters_deprecated()` / `do_action_deprecated()` only when `has_filter()` finds a listener (no notice for sites that never used it). Spec: `qa/rules/NAMING-RULES.md` §5.
 6. **REST: extend `WP_REST_Controller`.** Every endpoint must define `get_item_schema()` and `get_item_permissions_check()` / `permission_callback`.
 7. **Security: nonce + capability on every write.** Use `wp_verify_nonce()` for admin forms, `permission_callback` for REST.
 8. **Error handling: `WP_Error` or `LoggerService`.** No silent `return false` - log failures. Spec: `qa/rules/PHP-ORGANIZATION-RULES.md` §5.

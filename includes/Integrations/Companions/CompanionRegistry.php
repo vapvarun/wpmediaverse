@@ -5,7 +5,7 @@
  * A single declarative, filterable catalog of the Wbcom plugins WPMediaVerse
  * integrates with (BuddyNext, Jetonomy, WB Gamification, …). Each entry is
  * DATA, not code - Pro and third parties extend the list via the
- * `wpmediaverse_companions` filter. Every UI + integration decision keys off
+ * `mvs_companions` filter. Every UI + integration decision keys off
  * `status()` / `is_active()` (a runtime capability probe), never a hardcoded
  * plugin path, so "works standalone" and "no duplication" both hold:
  * capability present -> delegate; absent -> hide.
@@ -41,10 +41,12 @@ final class CompanionRegistry {
 		 * add their own entries here; the installer + admin screen render whatever
 		 * this returns.
 		 *
+		 * @since 2.8.0 Replaces `wpmediaverse_companions` (1.8.0), which still runs but is deprecated.
+		 *
 		 * @param array<string, array<string, mixed>> $companions Slug => entry.
 		 */
-		return (array) apply_filters(
-			'wpmediaverse_companions',
+		$companions = (array) apply_filters(
+			'mvs_companions',
 			array(
 				'buddynext'       => array(
 					'label'     => __( 'BuddyNext', 'wpmediaverse' ),
@@ -122,6 +124,10 @@ final class CompanionRegistry {
 				),
 			)
 		);
+		if ( has_filter( 'wpmediaverse_companions' ) ) {
+			$companions = (array) apply_filters_deprecated( 'wpmediaverse_companions', array( $companions ), '2.8.0', 'mvs_companions' );
+		}
+		return $companions;
 	}
 
 	/**

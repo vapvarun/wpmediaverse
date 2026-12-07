@@ -129,9 +129,9 @@ class PresetActivationTest extends WP_UnitTestCase {
 		);
 
 		// A host whose cron works (the test environment switches WP-Cron off).
-		add_filter( 'wpmediaverse_wp_cron_disabled', '__return_false' );
+		add_filter( 'mvs_wp_cron_disabled', '__return_false' );
 		$ran = PresetActivation::run();
-		remove_filter( 'wpmediaverse_wp_cron_disabled', '__return_false' );
+		remove_filter( 'mvs_wp_cron_disabled', '__return_false' );
 		$this->assertFalse( $ran );
 
 		$this->assertSame( '', (string) get_option( PresetActivation::OPT_REFUSED, '' ), 'The store never answered.' );
@@ -160,10 +160,10 @@ class PresetActivationTest extends WP_UnitTestCase {
 	public function test_an_admin_page_load_queues_the_attempt_and_sends_nothing(): void {
 		$this->answer = $this->json( array( 'license' => 'valid' ) );
 
-		add_filter( 'wpmediaverse_wp_cron_disabled', '__return_false' );
+		add_filter( 'mvs_wp_cron_disabled', '__return_false' );
 		PresetActivation::maybe_schedule();
 		PresetActivation::maybe_schedule();
-		remove_filter( 'wpmediaverse_wp_cron_disabled', '__return_false' );
+		remove_filter( 'mvs_wp_cron_disabled', '__return_false' );
 
 		$this->assertSame( 0, $this->requests );
 		$this->assertNotFalse( wp_next_scheduled( PresetActivation::HOOK ) );

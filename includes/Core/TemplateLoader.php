@@ -251,7 +251,7 @@ class TemplateLoader {
 		add_action( 'wp', array( $this, 'maybe_add_mvs_body_class' ) );
 
 		// Populate the client-nav deny-list with routes that require a full-load.
-		add_filter( 'wpmediaverse_client_nav_deny_paths', array( $this, 'add_deny_paths' ), 10, 1 );
+		add_filter( 'mvs_client_nav_deny_paths', array( $this, 'add_deny_paths' ), 10, 1 );
 	}
 
 	/**
