@@ -20,6 +20,16 @@ const MODAL_FOCUSABLE =
 	'a[href], button:not([disabled]), input:not([disabled]):not([type="hidden"]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
 const modalOpeners = {};
 
+// A return address from the URL, only when it stays on this site: anything else would be an open redirect.
+function sameSiteUrl( value ) {
+	try {
+		const url = new URL( value, window.location.href );
+		return url.origin === window.location.origin ? url.href : '';
+	} catch {
+		return '';
+	}
+}
+
 function modalFocusables( root ) {
 	return Array.from( root.querySelectorAll( MODAL_FOCUSABLE ) ).filter(
 		( el ) => el.offsetParent !== null || el === document.activeElement
@@ -1564,7 +1574,7 @@ const { state, actions } = store( 'mvs/dashboard', {
 
 		// ?edit_album=<id> from an album page: open that album's window with the picker, whichever page of the
 		// album list it is on. After a save the member goes back to the album (its own link, never a URL argument).
-		async openAlbumFromLink( ctx, id ) {
+		async openAlbumFromLink( ctx, id, returnTo = '' ) {
 			try {
 				const res = await apiFetch( ctx, 'albums/' + id );
 				const album = res.data;
@@ -1572,7 +1582,7 @@ const { state, actions } = store( 'mvs/dashboard', {
 					return;
 				}
 				actions.fillAlbumModal( album );
-				state.albumModal.returnTo = album.link || '';
+				state.albumModal.returnTo = sameSiteUrl( returnTo ) || album.link || '';
 				actions.loadPickerMedia( 1, ctx );
 			} catch { /* the albums list is still there to pick from */ }
 		},
@@ -2493,7 +2503,7 @@ const { state, actions } = store( 'mvs/dashboard', {
 				actions.loadAlbums( ctx );
 				const linkedAlbum = parseInt( params.get( 'edit_album' ) || '0', 10 );
 				if ( linkedAlbum > 0 ) {
-					actions.openAlbumFromLink( ctx, linkedAlbum );
+					actions.openAlbumFromLink( ctx, linkedAlbum, params.get( 'return_to' ) || '' );
 				}
 			} else if ( state.activeTab === 'favorites' ) {
 				actions.loadFavorites( ctx );

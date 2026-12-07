@@ -244,10 +244,11 @@ final class DashboardSections {
 	 *
 	 * @since 2.8.0
 	 *
-	 * @param int $album_id Album post id.
+	 * @param int    $album_id  Album post id.
+	 * @param string $return_to Where Save lands; empty for the album's own page. Same-site only (checked again in JS).
 	 * @return string
 	 */
-	public static function album_pick_url( int $album_id ): string {
+	public static function album_pick_url( int $album_id, string $return_to = '' ): string {
 		$user = get_current_user_id();
 		$post = get_post( $album_id );
 		if ( ! $user || ! $post || ! self::exists( 'albums' ) ) {
@@ -257,7 +258,12 @@ final class DashboardSections {
 		if ( (int) $post->post_author !== $user && ! current_user_can( 'manage_mvs_settings' ) ) {
 			return '';
 		}
-		return add_query_arg( 'edit_album', $album_id, self::url( 'albums' ) );
+		$args      = array( 'edit_album' => $album_id );
+		$return_to = '' !== $return_to ? (string) wp_validate_redirect( $return_to, '' ) : '';
+		if ( '' !== $return_to ) {
+			$args['return_to'] = rawurlencode( $return_to );
+		}
+		return add_query_arg( $args, self::url( 'albums' ) );
 	}
 
 	/**

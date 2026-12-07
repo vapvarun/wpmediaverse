@@ -795,7 +795,8 @@ abstract class BaseBPTabIntegration {
 	protected function render_album_upload_form( int $album_id ): void {
 		$this->enqueue_upload_assets();
 
-		$pick_url = \WPMediaVerse\Core\DashboardSections::album_pick_url( $album_id );
+		// Save brings the member back to this tab's album view, not the standalone album page.
+		$pick_url = \WPMediaVerse\Core\DashboardSections::album_pick_url( $album_id, trailingslashit( $this->get_albums_index_url() . get_post_field( 'post_name', $album_id ) ) );
 		echo '<div class="mvs-bp-profile-actions mvs-album-add-actions">';
 		echo '<button type="button" id="mvs-album-upload-btn" class="mvs-btn mvs-btn--primary">';
 		echo '<i data-lucide="upload" aria-hidden="true"></i> ' . esc_html__( 'Upload new', 'wpmediaverse' );

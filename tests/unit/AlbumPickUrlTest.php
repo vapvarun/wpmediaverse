@@ -31,6 +31,19 @@ class AlbumPickUrlTest extends WP_UnitTestCase {
 		$this->assertSame( DashboardSections::url( 'albums' ), remove_query_arg( 'edit_album', $url ) );
 	}
 
+	public function test_a_return_address_is_carried_only_when_it_is_this_site(): void {
+		$owner = self::factory()->user->create();
+		$album = self::factory()->post->create( array( 'post_type' => 'mvs_album', 'post_author' => $owner ) );
+		wp_set_current_user( $owner );
+		$tab = home_url( '/members/owner/media/albums/trip/' );
+
+		parse_str( (string) wp_parse_url( DashboardSections::album_pick_url( $album, $tab ), PHP_URL_QUERY ), $q );
+		$this->assertSame( $tab, rawurldecode( $q['return_to'] ?? '' ) );
+
+		parse_str( (string) wp_parse_url( DashboardSections::album_pick_url( $album, 'https://evil.example/x' ), PHP_URL_QUERY ), $q );
+		$this->assertArrayNotHasKey( 'return_to', $q );
+	}
+
 	public function test_another_member_and_a_visitor_get_no_link(): void {
 		$album = self::factory()->post->create( array( 'post_type' => 'mvs_album', 'post_author' => self::factory()->user->create() ) );
 
