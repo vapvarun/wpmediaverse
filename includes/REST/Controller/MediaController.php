@@ -735,7 +735,9 @@ class MediaController extends WP_REST_Controller {
 	 */
 	public function get_item( $request ) {
 		$media_id = (int) $request->get_param( 'id' );
-		if ( ! \WPMediaVerse\Core\Plugin::container()->get( 'media_repository' )->exists( $media_id ) ) {
+		// A trashed photo reads as missing to anyone its links would 403 for (its owner included).
+		if ( ! \WPMediaVerse\Core\Plugin::container()->get( 'media_repository' )->exists( $media_id )
+			|| \WPMediaVerse\Core\Plugin::container()->get( 'signed_urls' )->refuses_trashed( $media_id, get_current_user_id() ) ) {
 			return new WP_Error( 'mvs_not_found', __( 'Media item not found.', 'wpmediaverse' ), array( 'status' => 404 ) );
 		}
 
