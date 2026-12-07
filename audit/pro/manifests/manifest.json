@@ -1417,7 +1417,7 @@
     {
       "option": "mvs_pro_documents_anon_links",
       "default": "0 (off - upgrading must never start handing out links that work without signing in)",
-      "controls": "Whether share links may be minted and redeemed without signing in. Checked on redemption as well as minting, so turning it off closes links already issued.",
+      "controls": "Whether share links may be minted and redeemed without signing in. Checked on redemption as well as minting, so turning it off closes links already issued. Deprecated in 2.8.0: the settings field renders only while it is on, Admin\\AnonLinksNotice warns on MediaVerse screens while it is on, and PermissionService::grants_for() omits link grants while it is off.",
       "file": "includes/Documents/DocumentSettings.php::anon_links()"
     },
     {

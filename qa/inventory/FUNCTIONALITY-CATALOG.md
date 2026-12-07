@@ -4795,6 +4795,14 @@ Note: the existing manual runbook's Journey P1 (Compete Hub) describes an older 
 - **Settings that change it:** `mvs_pro_documents_anon_links` (absent = OFF).
 - **Edge cases:** attempting to create a link while the setting is off → refused, "Anonymous links are off on this site."
 
+#### MV-DOC-026b — Anonymous share links are deprecated (2.8.0)
+- **Edition:** Pro
+- **Who:** site owner.
+- **Where:** any MediaVerse admin screen; Settings > Documents; a document's share dialog and Who has access list.
+- **Setup:** A: `mvs_pro_documents_anon_links` = 1 with one link minted. B: the option off or absent.
+- **Expected:** A: one warning notice on MediaVerse screens says the links are deprecated, that handed-out links keep working, and to share with people or a role or make the document public; the settings field reads "(deprecated)"; the link keeps opening. B: no notice, no links field in Settings, no "create a link" wording in the share dialog, and an old link grant is not listed under Who has access.
+- **Settings that change it:** `mvs_pro_documents_anon_links`.
+
 #### MV-DOC-027 — Anonymous share links on/off, and closing already-issued links
 - **Edition:** Pro
 - **Who:** anonymous (logged-out) visitor holding a link token.
