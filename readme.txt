@@ -141,7 +141,7 @@ iPhone photos and voice memos upload, every upload follows the owner's file sett
 * Improve  - The file type settings say when WordPress itself refuses a type.
 * Improve  - Replace stores the new file on the server and copies it to cloud storage in the background, like a new upload, so a member no longer waits on the cloud; old copies leave the server at once and the cloud shortly after.
 * Improve  - The lightbox opens on the photo that was clicked, and on phones the photo and the details panel share the screen so the panel's actions stay in view.
-* Improve  - BuddyPress activity photos open the shared lightbox, group albums open inside their group, and the Media and Documents sub-tabs have their own icons.
+* Improve  - BuddyPress activity photos open the shared lightbox, several photos posted from the activity composer show as one gallery on the member's Media tab, group albums open inside their group, and the Media and Documents sub-tabs have their own icons.
 * Improve  - In the justified grid a single result or a lone last tile fills its row, and phone tiles wrap instead of shrinking.
 * Improve  - A gallery badge shows on every layout's tiles.
 * Improve  - Chat colours follow the theme, a two-person chat shows "typing...", and a group chat names who is typing.

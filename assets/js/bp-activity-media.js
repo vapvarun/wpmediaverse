@@ -30,6 +30,10 @@
 
 	var maxMedia = ( typeof mvsActivityMedia !== 'undefined' && mvsActivityMedia.maxMedia ) ? mvsActivityMedia.maxMedia : 6;
 	var attachedMedia = []; // Array of { id, thumbUrl }
+	// One gallery per post, as every other uploader sends a multi-file upload: MediaVerse then lists the
+	// post's photos as one gallery tile instead of one tile each. Positions run on across attach batches.
+	var postGroup = '';
+	var groupBase = 0;
 
 	// A video's preview frame is a blob URL; release it when the item leaves the composer.
 	// A post in a group is a group post: while a group is the target (a group page, or the "Post in"
@@ -63,6 +67,7 @@
 	function clearAttached() {
 		attachedMedia.forEach( releaseThumb );
 		attachedMedia = [];
+		postGroup     = '';
 	}
 	var isSubmitting = false; // Flag to prevent orphan cleanup during form submit
 
@@ -218,6 +223,8 @@
 				{
 					privacy: ! inGroup() && privacySel && privacySel.value ? privacySel.value : '',
 					poster: frame,
+					mediaGroup: postGroup,
+					groupPosition: groupBase + index,
 					extra: { status: 'draft' }
 				},
 				onProgress ? function( loaded, total ) {
@@ -309,6 +316,10 @@
 		var remaining = maxMedia - attachedMedia.length;
 		files = files.slice( 0, remaining );
 		if ( ! files.length ) { return; }
+		if ( ! postGroup ) {
+			postGroup = 'grp_' + Date.now() + '_' + Math.random().toString( 36 ).slice( 2, 8 );
+		}
+		groupBase = attachedMedia.length;
 
 		btn.disabled = true;
 		btn.style.opacity = '0.5';

@@ -62,6 +62,8 @@ Users select previously uploaded media or upload new files inline. The media IDs
 
 ## Posts With Several Items
 
+Photos and videos attached to one post in the activity composer form one gallery. On the member's **Media** tab they show as a single tile with a count badge, and the lightbox steps through them in the order they were attached.
+
 A post made from several uploads follows its **strictest** item. If one item is private, the whole post is hidden from everyone else. Deleting one photo keeps the post and its other items.
 
 Showing the post without its private items is planned for a later release. It is not available today.
