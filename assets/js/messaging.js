@@ -309,8 +309,11 @@ function enrichMessage( msg ) {
 	msg.notAudio   = msg.message_type !== 'audio';
 	msg.notFile    = msg.message_type !== 'file';
 	msg.notMediaShare = msg.message_type !== 'media_share';
-	// Photos and videos take the tap for themselves, so they get a visible menu button (touch has no right-click).
-	msg.noMoreButton = msg.isDeleted || ( msg.notImage && msg.notVideo );
+	// Every live message has a real menu button, so a keyboard reaches Reply, React, Unsend and Report.
+	// Photos and videos take the tap for themselves, so theirs stays on show; on other messages it sits
+	// beside the bubble and appears on hover or keyboard focus (a tap on the bubble still opens the menu).
+	msg.noMoreButton = msg.isDeleted || msg.isSystem;
+	msg.moreOnHover  = msg.notImage && msg.notVideo;
 
 	// Show text content alongside attachments when both are present.
 	msg.hasTextContent = !! ( msg.content && msg.content.trim() );
@@ -1876,8 +1879,8 @@ const { state, actions } = store( 'mvs/messaging', {
 
 			// Show menu on this message.
 			const msg = state.messages.find( m => String( m.id ) === String( msgId ) );
-			// A deleted message has nothing left to react to, reply to, report or unsend.
-			if ( msg && msg.isDeleted ) {
+			// A deleted message or a system note ("X added Y") has nothing to react to, reply to, report or unsend.
+			if ( msg && ( msg.isDeleted || msg.isSystem ) ) {
 				state.contextMenuMessageId = null;
 				return;
 			}

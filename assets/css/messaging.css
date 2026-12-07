@@ -835,6 +835,36 @@ body:has(.mvs-chat-root--left) .mvs-fab-container {
 	outline-offset: 2px;
 }
 
+/* Text and other messages: the button sits beside the bubble, on the open side, and shows on hover or focus. */
+.mvs-chat-msg__more--beside {
+	inset-block-start: 50%;
+	inset-inline-end: auto;
+	inset-inline-start: auto;
+	width: 32px;
+	height: 32px;
+	opacity: 0;
+	transform: translateY(-50%);
+}
+
+.mvs-chat-msg--sent .mvs-chat-msg__more--beside {
+	inset-inline-start: calc(-32px - var(--mvs-space-1, 4px));
+}
+
+.mvs-chat-msg--received .mvs-chat-msg__more--beside {
+	inset-inline-end: calc(-32px - var(--mvs-space-1, 4px));
+}
+
+/* The bubble clips its corners for photos; a bubble with the side button lets it show outside. */
+.mvs-chat-msg__bubble:has(> .mvs-chat-msg__more--beside:not([hidden])) {
+	overflow: visible;
+}
+
+.mvs-chat-msg:hover .mvs-chat-msg__more--beside,
+.mvs-chat-msg:focus-within .mvs-chat-msg__more--beside,
+.mvs-chat-msg__more--beside[aria-expanded="true"] {
+	opacity: 1;
+}
+
 /* Context menu (reactions + actions) */
 .mvs-chat-msg__context-menu {
 	position: absolute;
