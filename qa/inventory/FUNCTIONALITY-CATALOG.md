@@ -1682,6 +1682,17 @@ Free frontend, then Free admin, settings, tools and REST, then Pro.
 - **Settings that change it:** none beyond privacy itself gating whether an activity row is written. Direct delivery (Site Health "media delivery" probe, filter `mvs_direct_media_delivery`) changes the stored image URL only; the photo must show with it on and off. Check: upload with it forced on, then view the stream with it on and off (Basecamp 10387034419).
 - **Edge cases:** Deleting the media afterward must clean up its associated activity entry (no dead activity card advertising deleted content).
 
+#### MV-BP-010 - A photo in an activity opens the shared lightbox
+- **Edition:** Free
+- **Who:** Member (commenter and media owner); Visitor for viewing.
+- **Where:** BuddyPress /activity/, a member's activity tab and a group's activity, on a post with 2 or more photos.
+- **Setup:** BuddyPress Activity active; a post with 3 photos from the composer; two comments on the first photo, one by the viewer and one by someone else.
+- **Steps:** 1. Click the first photo. 2. Read the comments. 3. Use Next and the arrow keys. 4. Edit, then delete, your own comment. 5. React, Save, Download, close with Escape.
+- **Expected:** The same lightbox as Explore and the media page opens (`window.mvsOpenLightbox`; `bp-activity-media.js` only picks the click and hands over the activity's photo ids as `mvsGridRegistry`). Each comment shows avatar and name on one row with the time. Your own comment has Edit and Delete; someone else's has Report. Next/Prev step through the activity's photos only. Old activity markup (a /media/{slug}/ link) resolves by slug, and a slug that resolves to nothing opens the media page.
+- **UX expectation:** Same layout as the media page at 1440 and 390; focus returns to the photo on close.
+- **Settings that change it:** none.
+- **Edge cases:** Check: there is no second, cloned overlay (`.mvs-bp-lightbox-clone` must not exist; it was removed in 2.8.0).
+
 #### MV-BP-004 — Comment syncs into BuddyPress activity comments
 - **Edition:** Free
 - **Who:** Member (commenter)
