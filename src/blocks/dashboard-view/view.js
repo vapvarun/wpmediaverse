@@ -2266,8 +2266,9 @@ const { state, actions } = store( 'mvs/dashboard', {
 				state.notifications.count = 0;
 				state.notifications.items = state.notifications.items.map( ( n ) => ( { ...n, read: true } ) );
 				sharedUI.actions.showToast( ( state.i18n?.allNotificationsRead || 'All notifications marked as read.' ), 'success' );
-			} catch {
-				// Ignore.
+			} catch ( e ) {
+				// The count stays as it was, so say nothing was saved.
+				sharedUI.actions.showToast( e?.serverMessage || ( state.i18n?.saveFailed || 'Save failed.' ), 'error' );
 			}
 		},
 

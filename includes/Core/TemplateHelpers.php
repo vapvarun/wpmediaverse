@@ -1871,7 +1871,14 @@ class TemplateHelpers implements TemplateHelpersInterface {
 			case 'album':
 			case 'collection':
 				$author_id = isset( $args['author_id'] ) ? (int) $args['author_id'] : 0;
-				if ( $author_id ) {
+				// The owner came from their own Albums or Collections list in My Media, so that is where back goes.
+				$own_list = $author_id && get_current_user_id() === $author_id ? \WPMediaVerse\Core\DashboardSections::url( 'album' === $context ? 'albums' : 'collections' ) : '';
+				if ( '' !== $own_list ) {
+					$parent = array(
+						'url'   => $own_list,
+						'label' => 'album' === $context ? __( 'My albums', 'wpmediaverse' ) : __( 'My collections', 'wpmediaverse' ),
+					);
+				} elseif ( $author_id ) {
 					$parent = array(
 						'url'   => $this->get_user_profile_url( $author_id ),
 						'label' => __( 'Profile', 'wpmediaverse' ),
