@@ -370,8 +370,8 @@ class FieldRenderer {
 	 *
 	 * The hidden input stays disabled (so it is not posted) until the owner
 	 * clicks Remove; assets/js/admin/secret-fields.js flips it, and
-	 * SettingsHelper::secret_removal_requested() reads it on save. Pro renders
-	 * the same markup for its own secret fields.
+	 * SettingsHelper::secret_removal_requested() reads it on save. Pro calls this
+	 * for its own secret fields.
 	 *
 	 * @param string $option Option name.
 	 */
@@ -391,7 +391,7 @@ class FieldRenderer {
 	 * Flips that field between type="password" and type="text", so the owner can
 	 * check a pasted key before saving. It only shows what was typed on this
 	 * page: a stored key is never printed into value=. assets/js/admin/secret-fields.js
-	 * handles the click; Pro prints the same markup for its own secret fields.
+	 * handles the click; Pro calls this for its own secret fields.
 	 *
 	 * @param string $field_id Id of the input it reveals.
 	 */

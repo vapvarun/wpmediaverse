@@ -204,6 +204,7 @@ iPhone photos and voice memos upload, every upload follows the owner's file sett
 * Dev      - New `mvs_privacy_prime_grants` action lets an add-on answer a page of privacy grants in one query.
 * Dev      - MediaVerse 2.8.0 asks for MediaVerse Pro 2.8.0 and shows the update notice for an older Pro.
 * Dev      - Templates updated (2.8.0): album.php, explore.php, media-single.php, partials/chat-conversation.php, partials/chat-list.php, partials/chat-message.php, partials/dashboard-content.php, partials/follows-modal.php, partials/media-edit-form.php, partials/profile-actions.php, partials/profile-edit-panel.php, partials/shared-ui-frame.php, profile-edit.php.
+* Dev      - Dates::datetime_input_to_utc() turns a datetime-local field value, read in the display timezone, into stored UTC; it is the inverse of datetime_local_input().
 * Compat   - Aligned with WPMediaVerse Pro 2.8.0. Install both updates together.
 
 = 2.7.1 - November 2026 =
