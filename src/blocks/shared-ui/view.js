@@ -283,6 +283,23 @@ let enterGroupAtEnd = false;
 let lightboxCtx = null;
 
 /**
+ * Where a gallery opens: on the photo that was clicked (an album tile, one image of a post), else its first one.
+ * Entering a gallery backwards opens it on its last photo.
+ *
+ * @param {Array}         items   The gallery's items.
+ * @param {number|string} mediaId The clicked media.
+ * @param {boolean}       atEnd   Entering from the next item.
+ * @return {number} Index to show.
+ */
+function groupStart( items, mediaId, atEnd = false ) {
+	if ( atEnd ) {
+		return items.length - 1;
+	}
+	const at = items.findIndex( ( item ) => Number( item.id ) === Number( mediaId ) );
+	return at > 0 ? at : 0;
+}
+
+/**
  * The /media/{id}/group query for a tile: the filter its listing printed on its
  * grid (data-mvs-gallery-filter), else Explore's URL filter (Pro layouts), so
  * the lightbox steps through the set the badge counted.
@@ -1835,11 +1852,11 @@ const { state, actions } = store( 'mvs/shared-ui', {
 					);
 					const groupData = groupRes.data;
 					if ( Array.isArray( groupData ) && groupData.length > 1 ) {
+						const start = groupStart( groupData, mediaId );
 						state.lightboxGroupItems = groupData;
-						// Set current index to 0 (cover image).
-						state.lightboxCurrentIndex = 0;
-						// Show the first image.
-						state.lightboxMediaData = groupData[ 0 ];
+						state.lightboxCurrentIndex = start;
+						state.lightboxMediaData = groupData[ start ];
+						state.lightboxMediaId = groupData[ start ].id;
 						loadLightboxMedia();
 					}
 				}
@@ -1921,7 +1938,7 @@ const { state, actions } = store( 'mvs/shared-ui', {
 					const groupRes = await window.mvsRest.restFetch( restUrl + 'media/' + mediaId + '/group' + galleryQuery( mediaId ) );
 					const groupData = groupRes.data;
 					if ( Array.isArray( groupData ) && groupData.length > 1 ) {
-						const start = enterGroupAtEnd ? groupData.length - 1 : 0;
+						const start = groupStart( groupData, mediaId, enterGroupAtEnd );
 						state.lightboxGroupItems = groupData;
 						state.lightboxCurrentIndex = start;
 						state.lightboxMediaData = groupData[ start ];
