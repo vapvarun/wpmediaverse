@@ -242,17 +242,76 @@ final class MediaTypes {
 		if ( 'video/webm' !== $mime && 'video/mp4' !== $mime ) {
 			return $mime;
 		}
-		// shortcut: the header only (WebM Tracks and a front-loaded MP4 moov sit there); an MP4 with its moov at the end stays video.
-		$head = (string) file_get_contents( $path, false, null, 0, 262144 ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents
-		if ( 'video/webm' === $mime ) {
-			$has_audio = (bool) preg_match( '/A_(OPUS|VORBIS)/', $head );
-			$has_video = (bool) preg_match( '/V_(VP8|VP9|AV1|MPEG4|MPEGH)/', $head );
-			return $has_audio && ! $has_video ? 'audio/webm' : $mime;
+		// The track list must sit whole in the first 256 KB; any doubt (cut off, unreadable, a video codec) keeps it video.
+		$head  = (string) file_get_contents( $path, false, null, 0, 262144 ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents
+		$is_mp4 = 'video/mp4' === $mime;
+		$tracks = $is_mp4 ? self::mp4_moov( $head ) : self::webm_tracks( $head );
+		if ( null === $tracks ) {
+			return $mime;
 		}
-		// MP4: each track's hdlr box names its kind, 'soun' or 'vide'.
-		$has_audio = false !== strpos( $head, "hdlr\0\0\0\0\0\0\0\0soun" );
-		$has_video = false !== strpos( $head, "hdlr\0\0\0\0\0\0\0\0vide" );
-		return $has_audio && ! $has_video ? 'audio/mp4' : $mime;
+		if ( $is_mp4 ) {
+			// Each track's hdlr box names its kind: 'soun' for sound; anything else ('vide', 'pict', ...) is a picture.
+			// 'mdir' and 'ID32' are the metadata box's own hdlr, not a track.
+			preg_match_all( '/hdlr.{8}(.{4})/s', $tracks, $kinds );
+			$kinds = array_values( array_diff( array_unique( $kinds[1] ), array( 'mdir', 'ID32' ) ) );
+			return array( 'soun' ) === $kinds ? 'audio/mp4' : $mime;
+		}
+		// Matroska codec ids: V_ is any video codec, A_ an audio one.
+		return str_contains( $tracks, 'A_' ) && ! str_contains( $tracks, 'V_' ) ? 'audio/webm' : $mime;
+	}
+
+	/**
+	 * The whole moov box of an MP4 header (walking the top-level boxes), or null when it is not all there.
+	 *
+	 * @param string $head File's first bytes.
+	 * @return string|null
+	 */
+	private static function mp4_moov( string $head ): ?string {
+		$at  = 0;
+		$end = strlen( $head );
+		while ( $at + 8 <= $end ) {
+			$size = (int) unpack( 'N', substr( $head, $at, 4 ) )[1];
+			$type = substr( $head, $at + 4, 4 );
+			if ( 1 === $size && $at + 16 <= $end ) {
+				$size = (int) unpack( 'J', substr( $head, $at + 8, 8 ) )[1];
+			}
+			if ( $size < 8 ) {
+				return null;
+			}
+			if ( 'moov' === $type ) {
+				return $at + $size <= $end ? substr( $head, $at, $size ) : null;
+			}
+			$at += $size;
+		}
+		return null;
+	}
+
+	/**
+	 * The whole Tracks element of a WebM header, or null when it is not all there.
+	 *
+	 * @param string $head File's first bytes.
+	 * @return string|null
+	 */
+	private static function webm_tracks( string $head ): ?string {
+		$at = strpos( $head, "\x16\x54\xAE\x6B" );
+		if ( false === $at || ! isset( $head[ $at + 4 ] ) ) {
+			return null;
+		}
+		// EBML size: the first byte's leading zeros give the length, the rest of its bits start the value.
+		$first = ord( $head[ $at + 4 ] );
+		$len   = 1;
+		while ( $len <= 8 && ! ( $first & ( 0x80 >> ( $len - 1 ) ) ) ) {
+			++$len;
+		}
+		if ( $len > 8 || $at + 4 + $len > strlen( $head ) ) {
+			return null;
+		}
+		$size = $first & ( 0xFF >> $len );
+		for ( $k = 1; $k < $len; $k++ ) {
+			$size = ( $size << 8 ) | ord( $head[ $at + 4 + $k ] );
+		}
+		$start = $at + 4 + $len;
+		return $start + $size <= strlen( $head ) ? substr( $head, $start, $size ) : null;
 	}
 
 	/**

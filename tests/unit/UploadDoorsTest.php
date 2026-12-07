@@ -200,6 +200,24 @@ class UploadDoorsTest extends WP_UnitTestCase {
 		$this->assertSame( 'video/mp4', \WPMediaVerse\Core\MediaTypes::canonical_mime( \WPMediaVerse\Core\MediaTypes::sniff( $dir . 'm4v-brand.mp4' ) ) );
 	}
 
+	public function test_a_video_never_passes_as_audio_when_its_track_list_is_in_doubt(): void {
+		$dir   = dirname( __DIR__ ) . '/fixtures/';
+		$voice = (string) file_get_contents( $dir . 'opus-voice-note.webm' );
+		$tmp   = wp_tempnam( 'qa272.webm' );
+		// An unlisted video codec next to the Opus track.
+		file_put_contents( $tmp, str_replace( 'A_OPUS', 'V_THEO', $voice ) . '' ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_file_put_contents
+		$this->assertSame( 'video/webm', \WPMediaVerse\Core\MediaTypes::audio_only_container( 'video/webm', $tmp ) );
+		// A Tracks element that runs past what is read.
+		$at = strpos( $voice, "\x16\x54\xAE\x6B" );
+		file_put_contents( $tmp, substr( $voice, 0, $at + 4 ) . "\x01\x00\x00\x00\x10\x00\x00\x00" . substr( $voice, $at + 5 ) ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_file_put_contents
+		$this->assertSame( 'video/webm', \WPMediaVerse\Core\MediaTypes::audio_only_container( 'video/webm', $tmp ) );
+		// An MP4 with a sound track and a picture track.
+		$aac = (string) file_get_contents( $dir . 'aac-voice-note.mp4' );
+		file_put_contents( $tmp, preg_replace( '/hdlr(.{8})soun/s', 'hdlr$1vide', $aac, 1 ) ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_file_put_contents
+		$this->assertSame( 'video/mp4', \WPMediaVerse\Core\MediaTypes::audio_only_container( 'video/mp4', $tmp ) );
+		unlink( $tmp ); // phpcs:ignore WordPress.WP.AlternativeFunctions.unlink_unlink
+	}
+
 	public function test_chat_takes_a_voice_note_with_video_off_and_media_keeps_it_under_webm(): void {
 		$upload = \WPMediaVerse\Core\Plugin::container()->get( 'upload' );
 		$video_off = static fn() => array( 'image/jpeg', 'audio/mpeg' );
