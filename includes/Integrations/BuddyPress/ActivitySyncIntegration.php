@@ -1265,7 +1265,7 @@ class ActivitySyncIntegration {
 			)
 		);
 		// BuddyPress filters a comment before storing it (entities, curly quotes).
-		$plain   = static fn( string $t ): string => trim( html_entity_decode( wp_strip_all_tags( $t ), ENT_QUOTES, 'UTF-8' ) );
+		$plain   = static fn( string $t ): string => trim( html_entity_decode( wp_strip_all_tags( $t ), ENT_QUOTES, 'UTF-8' ) ); // decode-ok: compared as plain text to find the matching activity, never output.
 		$texts   = array( $plain( (string) $comment->comment_content ), $plain( wptexturize( (string) $comment->comment_content ) ) );
 		$at      = strtotime( (string) $comment->comment_date_gmt . ' UTC' );
 		$matches = array();

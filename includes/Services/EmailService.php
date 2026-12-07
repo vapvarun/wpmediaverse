@@ -265,7 +265,7 @@ class EmailService {
 	 */
 	private function notification_email( int $user_id, string $type, string $message, string $link ): void {
 
-		$site = wp_specialchars_decode( get_bloginfo( 'name' ), ENT_QUOTES );
+		$site = wp_specialchars_decode( get_bloginfo( 'name' ), ENT_QUOTES ); // decode-ok: site name for a plain-text email subject.
 		switch ( $type ) {
 			case 'battle_invite':
 				/* translators: %s: site name. */
@@ -322,7 +322,7 @@ class EmailService {
 	 * @param int $scheduled_at When deletion runs (Unix time).
 	 */
 	private function deletion_email( int $user_id, int $scheduled_at ): void {
-		$site    = wp_specialchars_decode( get_bloginfo( 'name' ), ENT_QUOTES );
+		$site    = wp_specialchars_decode( get_bloginfo( 'name' ), ENT_QUOTES ); // decode-ok: site name for a plain-text email subject.
 		$date    = \WPMediaVerse\Core\TemplateHelpers::date_label( (int) $scheduled_at );
 
 		/* translators: %s: site name. */
@@ -369,7 +369,7 @@ class EmailService {
 			return false;
 		}
 
-		$from    = sprintf( 'From: %s <%s>', wp_specialchars_decode( get_bloginfo( 'name' ), ENT_QUOTES ), get_option( 'admin_email' ) );
+		$from    = sprintf( 'From: %s <%s>', wp_specialchars_decode( get_bloginfo( 'name' ), ENT_QUOTES ), get_option( 'admin_email' ) ); // decode-ok: site name in the From header, plain text.
 		$headers = array( $from );
 
 		if ( $unsubscribe ) {
@@ -464,7 +464,7 @@ class EmailService {
 				sprintf(
 					'<p>%1$s</p><form method="post" action="%2$s"><button type="submit" class="button">%3$s</button></form>',
 					/* translators: %s: site name. */
-					esc_html( sprintf( __( 'Stop getting activity emails from %s?', 'wpmediaverse' ), wp_specialchars_decode( get_bloginfo( 'name' ), ENT_QUOTES ) ) ),
+					esc_html( sprintf( __( 'Stop getting activity emails from %s?', 'wpmediaverse' ), wp_specialchars_decode( get_bloginfo( 'name' ), ENT_QUOTES ) ) ), // decode-ok: escaped by the esc_html around it.
 					esc_url( $this->unsubscribe_url( $user_id ) ),
 					esc_html__( 'Unsubscribe', 'wpmediaverse' )
 				),
@@ -493,7 +493,7 @@ class EmailService {
 			'link_url'  => home_url( '/' ),
 			// wp_die() prints link_text as given, so it is escaped here.
 			/* translators: %s: site name. */
-			'link_text' => esc_html( sprintf( __( 'Go to %s', 'wpmediaverse' ), wp_specialchars_decode( get_bloginfo( 'name' ), ENT_QUOTES ) ) ),
+			'link_text' => esc_html( sprintf( __( 'Go to %s', 'wpmediaverse' ), wp_specialchars_decode( get_bloginfo( 'name' ), ENT_QUOTES ) ) ), // decode-ok: escaped by the esc_html around it.
 		);
 	}
 
