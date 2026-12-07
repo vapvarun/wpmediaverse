@@ -154,6 +154,26 @@ class MediaQueryParamValidationTest extends WP_UnitTestCase {
 	}
 
 	/**
+	 * Every paging argument declares its range, so a bad page or page size is refused, not ignored.
+	 */
+	public function test_every_paging_arg_declares_its_range(): void {
+		$open = array();
+		foreach ( rest_get_server()->get_routes() as $route => $handlers ) {
+			if ( ! preg_match( '#^/mvs(-pro)?/v1#', $route ) ) {
+				continue;
+			}
+			foreach ( $handlers as $handler ) {
+				foreach ( (array) ( $handler['args'] ?? array() ) as $name => $arg ) {
+					if ( in_array( $name, array( 'page', 'per_page', 'offset' ), true ) && ( ! isset( $arg['minimum'] ) || ( 'per_page' === $name && ! isset( $arg['maximum'] ) ) ) ) {
+						$open[] = "$route $name";
+					}
+				}
+			}
+		}
+		$this->assertSame( array(), $open );
+	}
+
+	/**
 	 * /tags pages: a client can read past the first page, and the totals come back in the headers.
 	 */
 	public function test_tags_page_past_the_first(): void {
