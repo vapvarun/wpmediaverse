@@ -108,11 +108,13 @@ const sharedUI = store( 'mvs/shared-ui' );
  *
  * @param {Event}  event   The tile click.
  * @param {number} mediaId Media id to open.
+ * @param {number[]} listIds Ids of the list on screen, so Next and Previous step through it.
  */
-function openSharedLightbox( event, mediaId ) {
+function openSharedLightbox( event, mediaId, listIds ) {
 	event.preventDefault();
 	if ( ! mediaId ) return;
 	const tile = getElement().ref;
+	window.mvsGridRegistry = listIds;
 	sharedUI.actions.openLightboxById( mediaId );
 	// After the opener, which remembers document.activeElement: focus goes back to this tile on close.
 	sharedUI.actions.rememberLightboxTrigger( tile );
@@ -1071,10 +1073,10 @@ const { state, actions } = store( 'mvs/dashboard', {
 		},
 
 		openMediaLightbox( event ) {
-			openSharedLightbox( event, getContext().item?.id );
+			openSharedLightbox( event, getContext().item?.id, state.media.items.map( ( i ) => i.id ) );
 		},
 		openFavLightbox( event ) {
-			openSharedLightbox( event, getContext().item?.media_id );
+			openSharedLightbox( event, getContext().item?.media_id, state.favorites.items.map( ( f ) => f.media_id ) );
 		},
 		loadMoreMedia() {
 			const ctx = getContext();
