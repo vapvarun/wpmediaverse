@@ -3765,6 +3765,19 @@
       "args_signature": [],
       "where": "includes/Admin/NoticeSuppressor.php:45",
       "consumed_by": []
+    },
+    {
+      "name": "mvs_document_downloads_allowed",
+      "type": "filter",
+      "args_count": 2,
+      "args_signature": [
+        "bool $allowed",
+        "int $media_id"
+      ],
+      "where": "includes/Repository/MediaRepository.php:3459",
+      "consumed_by": [
+        "wpmediaverse-pro/includes/Documents/DocumentSettings.php"
+      ]
     }
   ],
   "generated": {

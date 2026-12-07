@@ -26,7 +26,7 @@ Beside their own drive members get:
 - Set privacy on a folder and have everything inside it follow
 - Share a document with a specific member, choose whether they can view or edit, and withdraw that access later. Sharing with a whole role is not available; use the **All site members** privacy level instead
 - Create a link that opens without signing in, when the site allows it. A link never gives more access than the person who made it has
-- Download any document straight from its row
+- Download any document straight from its row, when **Allow document downloads** is on (it is to begin with). Whoever can open a document can download it; its owner and site moderators always can
 
 Changing who can see a document, or linking it into a space, needs the right to share it. Having view access alone is not enough.
 
@@ -83,7 +83,21 @@ Opening a document uses the right tier for its type. MediaVerse embeds what the 
 - **Text, Markdown and CSV** render as server-generated HTML.
 - **Word, Excel, PowerPoint, OpenDocument and RTF** show a download card - a titled row with the file's type and size and a Download button.
 
-Downloads always work, whatever the type.
+Every type downloads the same way, under the one **Allow document downloads** switch. Media's Allow Downloads (Display tab) and the per-item download checkbox on photos and videos do not apply to documents.
+
+### When a download is refused
+
+| What the member sees | Why | What the owner checks |
+|---|---|---|
+| Downloads are turned off for this document. | **Allow document downloads** is off | Settings > Documents. Previews still open; only the download is refused |
+| Document not found. | The document is trashed, deleted, or not shared with this person | The document's privacy and its shares. A hidden document answers the same as a missing one on purpose |
+| Documents are not available on this account. | The member's role has documents switched off and the document is not public | Settings > Documents > Who can use documents |
+
+Opened straight in the browser (a link or a bookmark), a refusal shows a plain page with the reason and a link back to the site.
+
+### Who has access
+
+The **Who has access** list in a document's menu shows the people it is shared with by name, and links. It does not repeat the privacy level: a document set to **All site members** with no named shares says "No one by name", because its privacy setting already lets members in. "Only you" appears only on a private document.
 
 ## One File, Several Spaces
 
@@ -148,6 +162,7 @@ Settings live at **MediaVerse > Settings > Documents**:
 | New documents start as | What a newly uploaded document starts as. Default: Only me |
 | Share links that work without logging in | Whether members can create links that open without signing in. Default: off. Turning it off also closes links already handed out |
 | Search inside documents | Whether uploads are text-extracted in the background so drive search can find them. Default: on. PDFs are not text-extracted, so a PDF is found by its title or tags only |
+| Allow document downloads | Whether people who can open a document may download it. Default: on. Separate from Allow Downloads on the Display tab, which covers photos, video and audio. Owners and moderators always get their own files |
 
 Turning documents off for a role **hides the surfaces without deleting a single file**. Turning it back on brings every drive back exactly as it was.
 
@@ -155,18 +170,7 @@ The admin screen at **MediaVerse > Documents** lists every document on the site,
 
 ## Licensing
 
-Documents is the one feature that needs an active Pro licence, and only for **changes**.
-
-On a site whose licence has lapsed:
-
-- Every document stays where it is. Members can open, download, search and share what they already have
-- Adding, renaming, moving, binning and sharing are paused, and the controls for them are hidden rather than shown-and-refused
-- Withdrawing access someone already has keeps working, so a member is never stuck with a document shared to the wrong person
-- Site administrators keep full access, so the owner can still tidy up
-
-Activating the licence restores everything immediately. Nothing is migrated, converted or lost.
-
-Every other Pro feature is unaffected by licence state - the licence buys updates.
+The licence buys updates; it never locks a feature. Documents work in full whatever the licence state, as every other Pro feature does.
 
 ## Blocks
 

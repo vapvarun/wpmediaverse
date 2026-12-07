@@ -50,7 +50,7 @@ Duplicate detection checks only the member's own uploads; a file another member 
 | `mvs_members_only` | Members Only | boolean | `false` |
 | `mvs_allow_user_privacy` | Allow Users to Set Privacy | boolean | `true` |
 | `mvs_upload_roles` | Who can upload media | array | *(empty array)* |
-| `mvs_allow_downloads` | Allow Downloads (Display tab) | boolean | `true` |
+| `mvs_allow_downloads` | Allow Downloads (Display tab). Photos, video and audio only | boolean | `true` |
 
 `mvs_default_privacy` is the level applied when the uploader makes no choice. A fresh install on a private community (one that answers `mvs_rest_require_auth` with `true`, such as BuddyNext's private mode) starts at `members`, because public files can be opened by anyone holding the file address. A site that becomes private later keeps its saved value, and administrators see a one-time notice on MediaVerse screens offering to switch to Members Only. `mvs_members_only` sends visitors who are not logged in to the login page and makes the API refuse them. When a community plugin answers `mvs_rest_require_auth`, its answer wins and the screen shows it instead of a switch. When `mvs_allow_user_privacy` is off, the privacy select is removed from the upload form and every upload takes the default.
 

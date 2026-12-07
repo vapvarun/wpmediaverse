@@ -1119,9 +1119,11 @@ class MediaController extends WP_REST_Controller {
 
 		// Per-item download flag from any body encoding; null is "absent", false stores '0'. Ignored while the site
 		// switch is off: responses then report false for every item, and a client saving back what it read (the
-		// edit modal does) would otherwise lock the item's downloads once the switch is back on.
+		// edit modal does) would otherwise lock the item's downloads once the switch is back on. Never written for a
+		// document: documents follow their own switch, not a per-item flag.
 		$allow_download_param = $request->get_param( 'allow_download' );
-		if ( null !== $allow_download_param && (bool) get_option( 'mvs_allow_downloads', true ) ) {
+		$is_document          = in_array( (string) \WPMediaVerse\Core\Plugin::container()->get( 'media_repository' )->get( $media_id, 'media_type' ), MediaTypes::DOCUMENTS, true );
+		if ( null !== $allow_download_param && ! $is_document && (bool) get_option( 'mvs_allow_downloads', true ) ) {
 			$update_data['allow_download'] = rest_sanitize_boolean( $allow_download_param ) ? '1' : '0';
 		}
 
@@ -1787,14 +1789,6 @@ class MediaController extends WP_REST_Controller {
 	 * @return WP_REST_Response|WP_Error
 	 */
 	public function record_download( $request ) {
-		// Global toggle — when admin disables downloads, reject the event
-		// regardless of media-level privacy. Defense-in-depth: the lightbox
-		// button is also hidden, but a savvy caller could still hit this
-		// endpoint directly.
-		if ( ! (bool) get_option( 'mvs_allow_downloads', true ) ) {
-			return new WP_Error( 'mvs_downloads_disabled', __( 'Downloads are disabled on this site.', 'wpmediaverse' ), array( 'status' => 403 ) );
-		}
-
 		// Rate limit: 30 downloads/min per user/IP — half the view rate
 		// since downloads are higher-cost operations.
 		$rate_check = RateLimiter::check( 'record_download', 30, 60 );
@@ -1815,11 +1809,15 @@ class MediaController extends WP_REST_Controller {
 			return new WP_Error( 'mvs_not_found', __( 'Media item not found.', 'wpmediaverse' ), array( 'status' => 404 ) );
 		}
 
-		// Per-media opt-out: owner can disable downloads on a single item
-		// even when the global toggle is on. Absent meta = default allow.
-		$per_media = (string) \WPMediaVerse\Core\Plugin::container()->get( 'media_repository' )->get( $media_id, 'allow_download' );
-		if ( '0' === $per_media ) {
-			return new WP_Error( 'mvs_download_blocked', __( 'The owner has disabled downloads for this media.', 'wpmediaverse' ), array( 'status' => 403 ) );
+		// The one download rule (site switch and per-item opt-out for media, the documents switch for documents),
+		// checked after privacy so a hidden item still answers 404. A direct caller cannot count a download the
+		// Download button would not offer.
+		$repo = \WPMediaVerse\Core\Plugin::container()->get( 'media_repository' );
+		if ( ! $repo->downloads_allowed( $media_id ) ) {
+			$blocked_by_owner = '0' === (string) $repo->get( $media_id, 'allow_download' ) && (bool) get_option( 'mvs_allow_downloads', true );
+			return $blocked_by_owner && ! in_array( (string) $repo->get( $media_id, 'media_type' ), MediaTypes::DOCUMENTS, true )
+				? new WP_Error( 'mvs_download_blocked', __( 'The owner has disabled downloads for this media.', 'wpmediaverse' ), array( 'status' => 403 ) )
+				: new WP_Error( 'mvs_downloads_disabled', __( 'Downloads are disabled on this site.', 'wpmediaverse' ), array( 'status' => 403 ) );
 		}
 
 		global $wpdb;
@@ -2366,13 +2364,9 @@ class MediaController extends WP_REST_Controller {
 			? user_can( $viewer_id, 'delete_mvs_medias' )
 			: ( $viewer_id > 0 && user_can( $viewer_id, 'delete_others_mvs_medias' ) );
 
-		// allow_download: per-media flag. Absent meta = default true.
-		// '0' string = explicit opt-out by the owner. The lightbox button
-		// honors both this AND the global mvs_allow_downloads setting.
-		// The site-wide switch is folded in here too, so the app never shows a
-		// Download button the /download route will refuse with a 403.
+		// The same rule the /download route enforces, so the app never shows a Download button that gets a 403.
 		$allow_download_raw = isset( $all['allow_download'] ) ? (string) $all['allow_download'] : '';
-		$allow_download     = ( '0' !== $allow_download_raw ) && (bool) get_option( 'mvs_allow_downloads', true );
+		$allow_download     = \WPMediaVerse\Repository\MediaRepository::download_rule( $media_type_value, $allow_download_raw, (int) $media_id );
 
 		// Viewer-relative interaction state (1.9.0, additive). Resolved from the
 		// per-request prefill when a list endpoint primed it (2 queries/page),

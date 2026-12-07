@@ -3424,18 +3424,42 @@ class MediaRepository implements MediaRepositoryInterface {
 	}
 
 	/**
-	 * May this item be downloaded? The site switch AND the owner's per-item
-	 * opt-out; absent per-item meta means allow.
-	 *
-	 * The one answer every Download control asks (single page, player block),
-	 * so a surface cannot ship a working button the setting promised was hidden
+	 * May this item be downloaded? The one answer every Download control asks (single page, player block, REST
+	 * response, the download route), so a surface cannot ship a working button the setting promised was hidden.
 	 *
 	 * @param int $media_id Media ID.
 	 * @return bool
 	 */
 	public function downloads_allowed( int $media_id ): bool {
-		return (bool) get_option( 'mvs_allow_downloads', true )
-			&& '0' !== (string) $this->get( $media_id, 'allow_download' );
+		return self::download_rule( (string) $this->get( $media_id, 'media_type' ), (string) $this->get( $media_id, 'allow_download' ), $media_id );
+	}
+
+	/**
+	 * The download rule from values already read. Photos, video and audio follow the site's Allow Downloads switch
+	 * and the owner's per-item opt-out (absent means allow). Documents are a different flow: they follow their own
+	 * switch, answered by `mvs_document_downloads_allowed` (MediaVerse Pro's Documents settings), and ignore both.
+	 *
+	 * @since 2.8.0
+	 *
+	 * @param string $media_type         Item type.
+	 * @param string $allow_download_raw Stored per-item flag ('' when absent).
+	 * @param int    $media_id           Media ID.
+	 * @return bool
+	 */
+	public static function download_rule( string $media_type, string $allow_download_raw, int $media_id ): bool {
+		if ( in_array( $media_type, \WPMediaVerse\Core\MediaTypes::DOCUMENTS, true ) ) {
+			/**
+			 * Whether documents may be downloaded by the people who can open them.
+			 *
+			 * @since 2.8.0
+			 *
+			 * @param bool $allowed  Default true.
+			 * @param int  $media_id Document id.
+			 */
+			return (bool) apply_filters( 'mvs_document_downloads_allowed', true, $media_id );
+		}
+
+		return (bool) get_option( 'mvs_allow_downloads', true ) && '0' !== $allow_download_raw;
 	}
 
 	/**

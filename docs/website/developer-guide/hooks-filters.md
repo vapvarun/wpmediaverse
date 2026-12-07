@@ -75,6 +75,7 @@ The most-reached-for hooks. This table is not the full list - [section 23](#23-a
 | `mvs_display_timezone` | filter | Free | 2.7.0 |
 | `mvs_suppress_foreign_admin_notices` | filter | Free | 2.8.0 |
 | `mvs_daily_maintenance` | action | Free | 2.8.0 |
+| `mvs_document_downloads_allowed` | filter | Free | 2.8.0 |
 | `mvs_finished_action_retention_days` | filter | Free | 2.7.0 |
 | `mvs_failed_action_retention_days` | filter | Free | 2.7.0 |
 | `mvs_storage_cleanup_max_attempts` | filter | Free | 2.7.0 |
@@ -503,6 +504,15 @@ Whether other plugins' admin notices are hidden on MediaVerse's own admin pages.
 
 ```php
 add_filter( 'mvs_suppress_foreign_admin_notices', '__return_false' );
+```
+
+### `mvs_document_downloads_allowed` **(New in 2.8.0)**
+
+Whether documents may be downloaded by the people who can open them. Default `true`; MediaVerse Pro answers it from **Settings > Documents > Allow document downloads**. Documents ignore Media's Allow Downloads and the per-item download flag. A document's owner and site moderators can always download their own files.
+
+```php
+// Members may preview documents but not download them.
+add_filter( 'mvs_document_downloads_allowed', '__return_false', 20 );
 ```
 
 ### `mvs_daily_maintenance` **(New in 2.8.0)**
