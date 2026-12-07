@@ -417,7 +417,7 @@ class EmailService {
 		// phpcs:enable
 
 		if ( ! $user_id || ! hash_equals( $this->signature( $user_id ), $sig ) ) {
-			wp_die( esc_html__( 'This unsubscribe link is not valid.', 'wpmediaverse' ), '', array( 'response' => 400 ) );
+			wp_die( esc_html__( 'This unsubscribe link is not valid.', 'wpmediaverse' ), '', $this->unsubscribe_page_args( 400 ) );
 		}
 
 		// Opening the link only asks. Mail scanners and link previews fetch every
@@ -428,12 +428,13 @@ class EmailService {
 			wp_die(
 				sprintf(
 					'<p>%1$s</p><form method="post" action="%2$s"><button type="submit" class="button">%3$s</button></form>',
-					esc_html__( 'Stop getting activity emails from this site?', 'wpmediaverse' ),
+					/* translators: %s: site name. */
+					esc_html( sprintf( __( 'Stop getting activity emails from %s?', 'wpmediaverse' ), wp_specialchars_decode( get_bloginfo( 'name' ), ENT_QUOTES ) ) ),
 					esc_url( $this->unsubscribe_url( $user_id ) ),
 					esc_html__( 'Unsubscribe', 'wpmediaverse' )
 				),
 				esc_html__( 'Unsubscribe', 'wpmediaverse' ),
-				array( 'response' => 200 )
+				$this->unsubscribe_page_args( 200 )
 			);
 		}
 
@@ -441,7 +442,22 @@ class EmailService {
 		wp_die(
 			esc_html__( 'You will not get activity emails from this site any more. You can turn them back on in your profile settings.', 'wpmediaverse' ),
 			esc_html__( 'Unsubscribed', 'wpmediaverse' ),
-			array( 'response' => 200 )
+			$this->unsubscribe_page_args( 200 )
+		);
+	}
+
+	/**
+	 * The unsubscribe pages are bare wp_die() screens: give each a way back to the site.
+	 *
+	 * @param int $status HTTP status.
+	 * @return array wp_die() arguments.
+	 */
+	private function unsubscribe_page_args( int $status ): array {
+		return array(
+			'response'  => $status,
+			'link_url'  => home_url( '/' ),
+			/* translators: %s: site name. */
+			'link_text' => sprintf( __( 'Go to %s', 'wpmediaverse' ), wp_specialchars_decode( get_bloginfo( 'name' ), ENT_QUOTES ) ),
 		);
 	}
 
