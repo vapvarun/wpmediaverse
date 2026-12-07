@@ -1190,9 +1190,10 @@ class Commands {
 	 * @param int                                           $media_id   Media ID.
 	 * @param string[]                                      $thumb_keys Size meta keys.
 	 * @param bool                                          $say        Log what is missing.
+	 * @param bool                                          $dry_run    Word the log line as a preview.
 	 * @return string[] The missing keys.
 	 */
-	private static function missing_cloud_sizes( $driver, int $media_id, array $thumb_keys, bool $say = false ): array {
+	private static function missing_cloud_sizes( $driver, int $media_id, array $thumb_keys, bool $say = false, bool $dry_run = false ): array {
 		$base    = $driver->url( '' );
 		$missing = array();
 		foreach ( $thumb_keys as $key ) {
@@ -1203,7 +1204,7 @@ class Commands {
 			}
 		}
 		if ( $say && $missing ) {
-			WP_CLI::log( sprintf( 'Media #%d: %s listed on the cloud but missing there; regenerating.', $media_id, implode( ', ', $missing ) ) );
+			WP_CLI::log( sprintf( 'Media #%d: %s listed on the cloud but missing there; %s.', $media_id, implode( ', ', $missing ), $dry_run ? 'would regenerate' : 'regenerating' ) );
 		}
 		return $missing;
 	}
@@ -1317,9 +1318,9 @@ class Commands {
 			// Skip if EVERY size already has a non-local URL (and, with --verify, the cloud really has it).
 			$thumb_keys = array( 'thumb_large', 'thumb_medium', 'thumb_thumb' );
 			$all_cloud  = self::sizes_all_on_cloud( (int) $row['media_id'], $thumb_keys )
-				&& ! ( $verify && self::missing_cloud_sizes( $driver, (int) $row['media_id'], $thumb_keys, true ) );
+				&& ! ( $verify && self::missing_cloud_sizes( $driver, (int) $row['media_id'], $thumb_keys, true, $dry_run ) );
 			if ( $dry_run ) {
-				++$migrated;
+				$all_cloud ? ++$skipped : ++$migrated;
 				$progress->tick();
 				continue;
 			}
@@ -1331,10 +1332,12 @@ class Commands {
 			// download + regenerate, never the sweep.
 			if ( $all_cloud ) {
 				$sweep = self::sweep_stored_variants( (int) $row['media_id'], $driver_slug );
-				if ( $sweep ) {
+				if ( 'migrated' === $sweep ) {
 					++$migrated;
+				} elseif ( '' === $sweep ) {
+					++$failed;
 				} else {
-					++$skipped;
+					++$skipped; // Nothing was missing: not counted as backfilled.
 				}
 				$progress->tick();
 				continue;
@@ -1554,9 +1557,9 @@ class Commands {
 	 *
 	 * @param int    $media_id    Media ID.
 	 * @param string $driver_slug Active cloud driver slug.
-	 * @return bool True when the sweep completed (whether or not it moved anything).
+	 * @return string 'migrated' when it moved a file, 'skipped' when nothing was missing, '' when it failed.
 	 */
-	private static function sweep_stored_variants( int $media_id, string $driver_slug ): bool {
+	private static function sweep_stored_variants( int $media_id, string $driver_slug ): string {
 		$sweep = CloudOps::migrate_one( $media_id, 'local', $driver_slug, true );
 
 		if ( empty( $sweep['ok'] ) ) {
@@ -1567,10 +1570,10 @@ class Commands {
 					(string) ( $sweep['error'] ?? 'unknown error' )
 				)
 			);
-			return false;
+			return '';
 		}
 
-		return true;
+		return 'migrated' === ( $sweep['status'] ?? '' ) ? 'migrated' : 'skipped';
 	}
 
 	/**
