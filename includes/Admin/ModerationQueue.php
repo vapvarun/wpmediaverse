@@ -35,6 +35,43 @@ class ModerationQueue {
 
 		add_action( 'admin_menu', array( $this, 'add_menu_page' ) );
 		add_action( 'admin_init', array( $this, 'handle_actions' ) );
+		add_action( 'admin_post_mvs_report_takedown', array( self::class, 'handle_takedown' ) );
+	}
+
+	/**
+	 * "Remove media and resolve" from a report row, on either reports screen (Free's, or Pro's User Reports).
+	 *
+	 * @since 2.8.0
+	 */
+	public static function handle_takedown(): void {
+		$report_id = isset( $_POST['report_id'] ) ? absint( $_POST['report_id'] ) : 0;
+		check_admin_referer( 'mvs_report_takedown_' . $report_id );
+		if ( ! current_user_can( 'manage_options' ) && ! current_user_can( 'moderate_mvs_media' ) ) {
+			wp_die( esc_html__( 'You are not allowed to moderate reports.', 'wpmediaverse' ), 403 );
+		}
+
+		$done = \WPMediaVerse\Core\Plugin::container()->get( 'reports' )->take_down( $report_id );
+
+		wp_safe_redirect( add_query_arg( 'updated', $done ? 'taken-down' : 'takedown-failed', wp_get_referer() ?: admin_url( 'admin.php?page=' . self::PAGE_SLUG . '&tab=user-reports' ) ) );
+		exit;
+	}
+
+	/**
+	 * The "Remove media and resolve" button for a pending report on media.
+	 *
+	 * @since 2.8.0
+	 *
+	 * @param int $report_id Report id.
+	 */
+	public static function the_takedown_button( int $report_id ): void {
+		?>
+		<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" class="mvs-report-status-form">
+			<?php wp_nonce_field( 'mvs_report_takedown_' . $report_id ); ?>
+			<input type="hidden" name="action" value="mvs_report_takedown" />
+			<input type="hidden" name="report_id" value="<?php echo esc_attr( (string) $report_id ); ?>" />
+			<button type="submit" class="button button-small"><?php esc_html_e( 'Remove media and resolve', 'wpmediaverse' ); ?></button>
+		</form>
+		<?php
 	}
 
 	/**
@@ -198,6 +235,24 @@ class ModerationQueue {
 	}
 
 	/**
+	 * The tab the screen opens on: the first one with work waiting, so the menu badge and the opening tab agree.
+	 * Resolved items are history, never work. With nothing waiting, the first tab.
+	 *
+	 * @since 2.8.0
+	 *
+	 * @param array $tabs Tab definitions from build_tabs().
+	 * @return string Tab slug.
+	 */
+	public static function default_tab( array $tabs ): string {
+		foreach ( $tabs as $slug => $tab ) {
+			if ( 'resolved' !== $slug && (int) ( $tab['count'] ?? 0 ) > 0 ) {
+				return (string) $slug;
+			}
+		}
+		return (string) array_key_first( $tabs );
+	}
+
+	/**
 	 * Render the moderation page with tabs.
 	 */
 	public function render_page(): void {
@@ -218,7 +273,7 @@ class ModerationQueue {
 		// phpcs:ignore WordPress.Security.NonceVerification.Recommended
 		$active_tab = isset( $_GET['tab'] ) ? sanitize_key( $_GET['tab'] ) : '';
 		if ( ! isset( $tabs[ $active_tab ] ) ) {
-			$active_tab = (string) array_key_first( $tabs );
+			$active_tab = self::default_tab( $tabs );
 		}
 
 		// phpcs:ignore WordPress.Security.NonceVerification.Recommended
@@ -241,10 +296,12 @@ class ModerationQueue {
 			$bulk_count = isset( $_GET['count'] ) ? absint( $_GET['count'] ) : 0;
 			?>
 			<?php if ( $updated ) : ?>
-				<div class="notice notice-success is-dismissible">
+				<div class="notice <?php echo 'takedown-failed' === $updated ? 'notice-error' : 'notice-success'; ?> is-dismissible">
 					<p>
 						<?php
 						$update_messages = array(
+							'taken-down'      => __( 'Media moved to the trash and its reports resolved.', 'wpmediaverse' ),
+							'takedown-failed' => __( 'That media could not be removed. It may already be deleted.', 'wpmediaverse' ),
 							'approve'   => __( 'Media item approved.', 'wpmediaverse' ),
 							'reject'    => __( 'Media item rejected.', 'wpmediaverse' ),
 							'resolved'  => __( 'Report marked as resolved.', 'wpmediaverse' ),

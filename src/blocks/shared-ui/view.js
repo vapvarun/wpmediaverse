@@ -980,13 +980,19 @@ const { state, actions } = store( 'mvs/shared-ui', {
 					opt.textContent = r.label;
 					select.appendChild( opt );
 				} );
+				const details = document.createElement( 'textarea' );
+				details.className = 'mvs-report-details-input';
+				details.rows = 3;
+				details.maxLength = 1000;
+				details.placeholder = state.i18n?.reportDetails || 'Add details (optional)';
+				details.setAttribute( 'aria-label', details.placeholder );
 
 				actions.showConfirm(
 					state.i18n?.reportPrompt || 'Why are you reporting this?',
 					async () => {
 						const res = await window.mvsRest.restFetch( url, {
 							method: 'POST',
-							body: { reason: select.value || 'other' },
+							body: { reason: select.value || 'other', details: details.value.trim() },
 						} );
 						if ( res.ok ) {
 							actions.showToast( state.i18n?.reportSubmitted || 'Report submitted. Thank you.', 'success' );
@@ -1002,8 +1008,8 @@ const { state, actions } = store( 'mvs/shared-ui', {
 				requestAnimationFrame( () => {
 					const container = document.querySelector( '.mvs-confirm' );
 					if ( container ) {
-						container.querySelectorAll( '.mvs-report-reason-select' ).forEach( ( el ) => el.remove() );
-						container.querySelector( 'p' )?.after( select );
+						container.querySelectorAll( '.mvs-report-reason-select, .mvs-report-details-input' ).forEach( ( el ) => el.remove() );
+						container.querySelector( 'p' )?.after( select, details );
 					}
 				} );
 			} );

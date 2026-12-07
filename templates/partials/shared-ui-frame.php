@@ -9,7 +9,7 @@
  * - Toast notifications
  *
  * @package WPMediaVerse
- * @version 2.7.1
+ * @version 2.8.0
  */
 
 defined( 'ABSPATH' ) || exit;
@@ -67,6 +67,7 @@ wp_interactivity_state(
 		'timeZone'            => \WPMediaVerse\Core\TemplateHelpers::display_timezone(),
 		'i18n'                => array(
 			'reportPrompt'         => __( 'Why are you reporting this?', 'wpmediaverse' ),
+			'reportDetails'        => __( 'Add details (optional)', 'wpmediaverse' ),
 			'confirm'              => __( 'Confirm', 'wpmediaverse' ),
 			/* translators: %s: number of views (1). */
 			'viewOne'              => _n( '%s view', '%s views', 1, 'wpmediaverse' ),

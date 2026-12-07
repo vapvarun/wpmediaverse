@@ -3730,7 +3730,8 @@ a.mvs-dashboard-card-title:hover {
     gap: 8px;
 }
 
-.mvs-report-reason-select {
+.mvs-report-reason-select,
+.mvs-report-details-input {
     display: block;
     width: 100%;
     padding: 8px 12px;
@@ -3741,6 +3742,12 @@ a.mvs-dashboard-card-title:hover {
     border-radius: var(--mvs-radius-sm);
     background-color: var(--mvs-surface-2);
     color: var(--mvs-text);
+}
+
+.mvs-report-details-input {
+    margin-top: 0;
+    font-family: inherit;
+    resize: vertical;
 }
 
 /* ==========================================================================

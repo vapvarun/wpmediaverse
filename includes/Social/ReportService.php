@@ -65,6 +65,47 @@ class ReportService {
 	}
 
 	/**
+	 * The translated label of a stored reason; an unknown value is shown as stored.
+	 *
+	 * @since 2.8.0
+	 *
+	 * @param string $reason Stored reason.
+	 * @return string
+	 */
+	public static function reason_label( string $reason ): string {
+		foreach ( self::reason_labels() as $item ) {
+			if ( $item['value'] === $reason ) {
+				return $item['label'];
+			}
+		}
+		return $reason;
+	}
+
+	/**
+	 * Take reported media down: trash it (the ordinary delete, which withdraws cloud copies and mirrors) and resolve
+	 * every pending report on it. Media only; other targets have their own tools.
+	 *
+	 * @since 2.8.0
+	 *
+	 * @param int $report_id Report id.
+	 * @return bool True when the media was trashed.
+	 */
+	public function take_down( int $report_id ): bool {
+		$report = ( new \WPMediaVerse\Repository\ReportRepository() )->target( $report_id );
+		if ( ! $report || 'media' !== $report['target_type'] ) {
+			return false;
+		}
+
+		$repo = \WPMediaVerse\Core\Plugin::container()->get( 'media_repository' );
+		if ( 'trash' !== (string) $repo->get( $report['target_id'], 'status' ) && ! $repo->trash( $report['target_id'] ) ) {
+			return false;
+		}
+
+		$this->close_pending_for_target( 'media', $report['target_id'], 'resolved' );
+		return true;
+	}
+
+	/**
 	 * What a member can report. The REST routes check each target exists and
 	 * that the reporter can see it before calling report().
 	 *

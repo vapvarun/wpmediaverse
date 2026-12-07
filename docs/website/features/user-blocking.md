@@ -48,13 +48,13 @@ The same reason whitelist applies to both user and media reports:
 | `misinformation` |
 | `other` |
 
-Reports appear in **MediaVerse > Moderation** on the **Reports** tab. Moderators with the `moderate_mvs_media` capability can review, dismiss, or act on reports.
+Reports appear in **MediaVerse > Moderation** on the **Reports** tab. Moderators with the `moderate_mvs_media` capability can review, dismiss, or act on reports. A report about media also offers **Remove media and resolve**, which moves the media to the trash and resolves every pending report on it.
 
 ## Media Reporting
 
 ![User Reports tab in Moderation, listing reported media with the reason, details and Resolve or Dismiss](../images/admin-moderation-reports.webp)
 
-Any logged-in member can also report a comment or a chat message. Any logged-in user can report a media item from the media card or the media detail page using the flag icon.
+Any logged-in member can also report a comment or a chat message. Any logged-in user can report a media item from the media card or the media detail page using the flag icon. The report dialog asks for a reason and has an optional details box, so the member can say what is wrong.
 
 ### Report Reasons
 

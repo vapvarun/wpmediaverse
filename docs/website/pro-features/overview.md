@@ -89,8 +89,9 @@ Pro adds a **Reports** view that surfaces user-submitted abuse reports on media 
 
 - **Where:** **MediaVerse > Moderation**, in the **User Reports** tab.
 - **Who:** any user with the `moderate_mvs_media` capability.
-- **What it lists:** every report row - date, reporter, target type (media or user), the target, the reason code, and a details excerpt. A status filter switches between **Pending**, **Resolved**, and **Dismissed**, each with a live count.
-- **Actions:** on a pending report you can **Resolve** (mark handled) or **Dismiss** (no action needed). Both are nonce-protected and capability-checked.
+- **What it lists:** every report row - date, reporter, target type (media or user), the target, the reason, and the details the member added. A status filter switches between **Pending**, **Resolved**, and **Dismissed**, each with a live count.
+- **Actions:** on a pending report you can **Resolve** (mark handled) or **Dismiss** (no action needed). On a report about media you can also **Remove media and resolve**: the media moves to the trash, where it can still be restored, and every pending report on it is resolved. All actions are nonce-protected and capability-checked.
+- **Opening tab:** the Moderation screen opens on the first tab with work waiting, so the menu badge and the tab you land on agree.
 
 ## License Management
 

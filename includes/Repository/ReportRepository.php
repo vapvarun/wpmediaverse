@@ -61,6 +61,29 @@ class ReportRepository {
 	}
 
 	/**
+	 * What one report is about.
+	 *
+	 * @since 2.8.0
+	 *
+	 * @param int $report_id Report id.
+	 * @return array{target_type:string, target_id:int, status:string}|null
+	 */
+	public function target( int $report_id ): ?array {
+		global $wpdb;
+
+		$row = $wpdb->get_row( // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+			$wpdb->prepare( "SELECT target_type, target_id, status FROM {$wpdb->prefix}mvs_reports WHERE id = %d", $report_id ),
+			ARRAY_A
+		);
+
+		return $row ? array(
+			'target_type' => (string) $row['target_type'],
+			'target_id'   => (int) $row['target_id'],
+			'status'      => (string) $row['status'],
+		) : null;
+	}
+
+	/**
 	 * A media item was deleted: close its pending reports.
 	 *
 	 * @param int $media_id Media id.

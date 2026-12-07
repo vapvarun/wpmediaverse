@@ -294,12 +294,15 @@ class ReportsPage {
 		echo '<span class="description">' . esc_html( $type_label ) . '</span>';
 		echo '</td>';
 
-		echo '<td>' . esc_html( $row->reason ) . '</td>';
+		echo '<td>' . esc_html( \WPMediaVerse\Social\ReportService::reason_label( (string) $row->reason ) ) . '</td>';
 		echo '<td>' . esc_html( '' !== (string) $row->details ? (string) $row->details : '—' ) . '</td>';
 		echo '<td>' . esc_html( $reporter_label ) . '</td>';
 		echo '<td>' . esc_html( (string) $row->created_at ) . '</td>';
 
 		echo '<td>';
+		if ( 'pending' === $status && 'media' === (string) $row->target_type ) {
+			ModerationQueue::the_takedown_button( (int) $row->id );
+		}
 		foreach ( array( 'resolved', 'dismissed', 'pending' ) as $action ) {
 			if ( $action === $status ) {
 				continue;
