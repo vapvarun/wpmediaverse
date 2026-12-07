@@ -762,7 +762,7 @@ a.mvs-stat-card:focus {
 
 .mvs-file-types-grid {
 	display: grid;
-	grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+	grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
 	gap: 16px;
 }
 
@@ -782,16 +782,15 @@ a.mvs-stat-card:focus {
 
 .mvs-file-types-group label {
 	font-size: 13px;
-	display: flex;
-	flex-wrap: wrap;
+	display: grid;
+	grid-template-columns: auto 1fr;
 	align-items: center;
-	gap: 4px;
+	column-gap: 4px;
 }
 
 /* A type WordPress refuses: a short tag on its own line under the name, explained once under the grid. */
 .mvs-file-types-group .mvs-file-type-refused {
-	flex-basis: 100%;
-	padding-inline-start: 20px;
+	grid-column: 2;
 	font-size: 12px;
 	color: var(--mvs-text-muted);
 }
