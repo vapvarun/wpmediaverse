@@ -2602,13 +2602,11 @@ class MediaController extends WP_REST_Controller {
 				 * @param int $maximum Maximum per_page value.
 				 */
 				'maximum'           => apply_filters( 'mvs_rest_pagination_max', 100 ),
-				'sanitize_callback' => 'absint',
 			),
 			'page'         => array(
 				'type'              => 'integer',
 				'default'           => 1,
 				'minimum'           => 1,
-				'sanitize_callback' => 'absint',
 			),
 			// `document` stays in the enum on purpose. Dropping it would make WP
 			// answer a document request with a generic rest_invalid_param before

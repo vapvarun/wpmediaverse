@@ -56,7 +56,6 @@ class TagController extends WP_REST_Controller {
 							'default'           => 20,
 							'minimum'           => 1,
 							'maximum'           => 100,
-							'sanitize_callback' => 'absint',
 						),
 						'orderby'  => array(
 							'type'    => 'string',

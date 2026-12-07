@@ -81,13 +81,11 @@ class CommentController extends WP_REST_Controller {
 							'default'           => 20,
 							'minimum'           => 1,
 							'maximum'           => 100,
-							'sanitize_callback' => 'absint',
 						),
 						'page'     => array(
 							'type'              => 'integer',
 							'default'           => 1,
 							'minimum'           => 1,
-							'sanitize_callback' => 'absint',
 						),
 					),
 				),

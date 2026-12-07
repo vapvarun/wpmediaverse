@@ -2,12 +2,11 @@
 /**
  * REST pagination helper — single clamp for per_page across every controller.
  *
- * WordPress REST schema validates `'maximum'` only when there is no
- * `sanitize_callback`. WPMediaVerse uses `'sanitize_callback' => 'absint'`
- * everywhere (canonical Wbcom pattern), which silently disables schema
- * validation of bounds. This helper provides the missing clamp so a
- * malicious caller cannot pass `per_page=999999` and DoS the server with
- * a 100k-row hydration loop.
+ * Since 2.8.0 the `per_page` / `page` route args carry no `sanitize_callback`, so
+ * WordPress validates them against the schema (`type`, `minimum`, `maximum`) and
+ * answers a bad value with a 400, as core routes do. This helper stays as the
+ * second guard for routes or internal callers that build a request without that
+ * schema, so `per_page=999999` can never hydrate a 100k-row page.
  *
  * Every REST list endpoint MUST call `Pagination::resolve_per_page()`
  * instead of reading `per_page` directly. Coding rule #5 in

@@ -38,12 +38,12 @@ class MediaQueryParamValidationTest extends WP_UnitTestCase {
 
 	public function invalid_params(): array {
 		return array(
-			'unknown type'          => array( array( 'media_type' => 'bogus' ) ),
-			'upper-case type'       => array( array( 'media_type' => 'IMAGE' ) ),
-			'one bad name in list'  => array( array( 'media_type' => 'video,bogus' ) ),
-			'array type'            => array( array( 'media_type' => array( 'image' ) ) ),
-			'unknown orderby'       => array( array( 'orderby' => 'bogus' ) ),
-			'unknown order'         => array( array( 'order' => 'sideways' ) ),
+			'unknown type'         => array( array( 'media_type' => 'bogus' ) ),
+			'upper-case type'      => array( array( 'media_type' => 'IMAGE' ) ),
+			'one bad name in list' => array( array( 'media_type' => 'video,bogus' ) ),
+			'array type'           => array( array( 'media_type' => array( 'image' ) ) ),
+			'unknown orderby'      => array( array( 'orderby' => 'bogus' ) ),
+			'unknown order'        => array( array( 'order' => 'sideways' ) ),
 		);
 	}
 
@@ -56,13 +56,13 @@ class MediaQueryParamValidationTest extends WP_UnitTestCase {
 
 	public function valid_params(): array {
 		return array(
-			'no params'           => array( array() ),
-			'one type'            => array( array( 'media_type' => 'image' ) ),
-			'media player list'   => array( array( 'media_type' => 'video,audio' ) ),
-			'list with spaces'    => array( array( 'media_type' => 'video, audio' ) ),
-			'empty type'          => array( array( 'media_type' => '' ) ),
-			'trending'            => array( array( 'orderby' => 'trending' ) ),
-			'oldest first'        => array(
+			'no params'         => array( array() ),
+			'one type'          => array( array( 'media_type' => 'image' ) ),
+			'media player list' => array( array( 'media_type' => 'video,audio' ) ),
+			'list with spaces'  => array( array( 'media_type' => 'video, audio' ) ),
+			'empty type'        => array( array( 'media_type' => '' ) ),
+			'trending'          => array( array( 'orderby' => 'trending' ) ),
+			'oldest first'      => array(
 				array(
 					'orderby' => 'created_at',
 					'order'   => 'asc',
@@ -79,5 +79,47 @@ class MediaQueryParamValidationTest extends WP_UnitTestCase {
 		wp_set_current_user( self::factory()->user->create() );
 		$this->assertSame( 400, $this->status( '/mvs/v1/me/media', array( 'orderby' => 'bogus' ) )[0] );
 		$this->assertSame( 200, $this->status( '/mvs/v1/me/media', array( 'orderby' => 'views' ) )[0] );
+	}
+
+	/**
+	 * Paging values outside the schema get the same 400 on every list route, not a silent clamp.
+	 *
+	 * @dataProvider bad_paging
+	 */
+	public function test_bad_paging_is_refused_on_every_list( string $route, array $query ): void {
+		$this->assertSame( array( 400, 'rest_invalid_param' ), $this->status( $route, $query ) );
+	}
+
+	public function bad_paging(): array {
+		$out = array();
+		foreach ( array( '/mvs/v1/media', '/mvs/v1/albums', '/mvs/v1/tags' ) as $route ) {
+			foreach ( array(
+				'per_page zero'     => array( 'per_page' => '0' ),
+				'per_page negative' => array( 'per_page' => '-3' ),
+				'per_page word'     => array( 'per_page' => 'abc' ),
+				'per_page too big'  => array( 'per_page' => '99999' ),
+			) as $label => $query ) {
+				$out[ "$route $label" ] = array( $route, $query );
+			}
+		}
+		$out['media page zero']  = array( '/mvs/v1/media', array( 'page' => '0' ) );
+		$out['albums page zero'] = array( '/mvs/v1/albums', array( 'page' => '0' ) );
+		return $out;
+	}
+
+	public function test_good_paging_is_served(): void {
+		foreach ( array( '/mvs/v1/media', '/mvs/v1/albums', '/mvs/v1/tags' ) as $route ) {
+			$this->assertSame(
+				200,
+				$this->status(
+					$route,
+					array(
+						'per_page' => '100',
+						'page'     => '2',
+					)
+				)[0],
+				$route
+			);
+		}
 	}
 }
