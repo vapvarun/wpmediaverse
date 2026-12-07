@@ -2445,6 +2445,8 @@ Whether a member has an avatar **they chose**, as opposed to a site default or a
 
 For avatar providers other than MediaVerse. Without it, `has_custom_avatar` answers "is there a row in OUR store", so a member who set their picture in another plugin is reported as having none while their real photograph is being served beside it - and anything gating on the flag (an upload-a-photo nudge, a profile-completion check) asks them for a picture they already have.
 
+**Gravatar (since 2.8.0).** When no uploaded or filtered avatar exists, My Media's profile prompt (`ProfileService::has_avatar()`) asks Gravatar once whether the member has a picture there (`d=404`, the same service the site already loads avatars from) and keeps the answer for a week in the `_mvs_gravatar_found` user meta. No request is made when the site shows no avatars (Settings > Discussion) or when avatars come from a provider other than Gravatar; a failed request counts as "has one", so a member is never nagged on a guess. Returning `true` from this filter skips the check.
+
 **Answer `true` only for a picture the member actually supplied.** Never for a site default or a generated initials placeholder - a seam that returns `true` for everyone is as useless as the bug it replaces, because nothing can then tell the two apart. This cannot be resolved by reading the avatar chain: core's `found_avatar` is set by placeholder generators too.
 
 **Parameters:**
