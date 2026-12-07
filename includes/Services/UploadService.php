@@ -2818,6 +2818,13 @@ class UploadService {
 			return;
 		}
 
+		// Deleted since the job was queued: the delete handed every stored path to the storage cleanup, which removes
+		// it from every driver, cloud included. Nothing is left to bring home, so no retries and no "may still be
+		// reachable" warning.
+		if ( ! \WPMediaVerse\Core\Plugin::container()->get( 'media_repository' )->exists( $media_id ) ) {
+			return;
+		}
+
 		$result = CloudOps::migrate_one( (int) $media_id, $source, 'local', false );
 
 		if ( ! empty( $result['ok'] ) ) {
