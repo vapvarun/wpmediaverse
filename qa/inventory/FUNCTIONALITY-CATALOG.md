@@ -2812,13 +2812,13 @@ Free frontend, then Free admin, settings, tools and REST, then Pro.
 #### MV-CLI-012 — wp mvs cloud-thumbs-backfill
 - **Edition:** Free (command ships in Free; requires Pro's cloud driver active)
 - **Who:** Shell access.
-- **Where:** `wp mvs cloud-thumbs-backfill [--driver=…] [--limit=N] [--dry-run]`
+- **Where:** `wp mvs cloud-thumbs-backfill [--driver=…] [--limit=N] [--dry-run] [--verify]`
 - **Setup:** Active driver already set to a cloud driver (Pro).
 - **Steps:** 1. On `local` driver, confirm error: "Active driver is 'local' — nothing to push to cloud. Set mvs_storage_driver to s3 or bunnycdn first." 2. On Free without Pro's driver classes, confirm "Storage driver '{x}' is not available. Pro plugin required for s3/bunnycdn." 3. With Pro configured, run with `--dry-run`, then for real with the confirm prompt (heavy network+CPU warning, "Recommend running off-peak.").
 - **Expected:** Downloads each original from cloud, regenerates 3 size variants locally, re-uploads each — resource-intensive by design.
 - **UX expectation:** The "off-peak" warning must appear before the confirm — a tester running this at peak traffic should at least be warned.
 - **Settings that change it:** None directly.
-- **Edge cases:** A failed original download for one item logs a warning and continues the batch rather than aborting everything.
+- **Edge cases:** A failed original download for one item logs a warning and continues the batch rather than aborting everything. With `--verify` (2.8.0), a size whose meta already holds a cloud URL but whose object the driver says is missing is named ("Media #N: thumb_large listed on the cloud but missing there; regenerating.") and the image is regenerated and re-uploaded; without it such rows are only swept.
 
 #### MV-CLI-013 — wp mvs backfill-placeholder-color
 - **Edition:** Free
