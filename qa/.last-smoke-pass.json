@@ -1,25 +1,48 @@
 {
   "release_version": "2.8.0",
   "mode": "combo",
-  "ran_at": "2026-12-07T21:22:05Z",
+  "ran_at": "2026-12-07T22:07:44Z",
   "free_version": "2.8.0",
   "pro_version": "2.8.0",
   "sections": {
-    "A_fresh_install":     { "pass": 3,  "fail": 0, "skipped": 2 },
-    "B_upgrade":           { "pass": 0,  "fail": 0, "skipped": 3 },
-    "C_core_flows":        { "pass": 33, "fail": 0, "skipped": 14 },
-    "D_regression_guards": { "pass": 19, "fail": 0, "skipped": 29 },
-    "E_pro_smoke":         { "pass": 8,  "fail": 0, "skipped": 18 },
-    "F_cross_browser":     { "pass": 2,  "fail": 0, "skipped": 3 }
+    "A_fresh_install": {
+      "pass": 3,
+      "fail": 0,
+      "skipped": 2
+    },
+    "B_upgrade": {
+      "pass": 3,
+      "fail": 0,
+      "skipped": 0
+    },
+    "C_core_flows": {
+      "pass": 33,
+      "fail": 0,
+      "skipped": 14
+    },
+    "D_regression_guards": {
+      "pass": 19,
+      "fail": 0,
+      "skipped": 29
+    },
+    "E_pro_smoke": {
+      "pass": 8,
+      "fail": 0,
+      "skipped": 18
+    },
+    "F_cross_browser": {
+      "pass": 3,
+      "fail": 0,
+      "skipped": 2
+    }
   },
   "failures": [],
   "debug_log_issues": [],
   "manual_required": [
     "Firefox Desktop: upload picker, clipboard share",
     "Safari iOS 390px: lightbox swipe, reaction tap, native select, share sheet",
-    "RTL locale pass",
-    "BuddyPress rows on the Docker BP stack",
-    "Fresh install and upgrade (A1, A2, B1-B3) on the docker-smoke stack",
-    "CDN purge on delete against a real cloud copy"
+    "Fresh install (A1, A2) of the built zips on the docker-smoke stack at release Step 8",
+    "CDN purge on delete against a real cloud copy (needs the Bunny key)",
+    "Real boost purchase (needs WB Gamification installed)"
   ]
 }
