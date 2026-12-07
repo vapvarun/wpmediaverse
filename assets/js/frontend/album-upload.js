@@ -130,7 +130,7 @@
 						// Some got in: keep the reason on screen long enough to read.
 						dz.showFailure( statusEl, ( i18n.someFailed || '' ).replace( '%1$d', uploadedIds.length ).replace( '%2$d', failed ) + ' ' + lastError );
 					} else {
-						statusEl.textContent = ( i18n.addedToAlbum || '' ).replace( '%d', uploadedIds.length );
+						statusEl.textContent = ( ( 1 === uploadedIds.length ? i18n.addedToAlbumOne : i18n.addedToAlbum ) || '' ).replace( '%d', uploadedIds.length );
 						statusEl.className = 'mvs-bp-upload-status mvs-bp-upload-status--success';
 					}
 					setTimeout( function () {

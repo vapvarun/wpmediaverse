@@ -207,7 +207,9 @@ wp_interactivity_state(
 			/* translators: %s: album name. */
 			'willMove'                => __( 'Moves from %s', 'wpmediaverse' ),
 			/* translators: 1: number of photos, 2: privacy level. */
-			'albumWidens'             => __( '%1$d item(s) are set to be more private than "%2$s". While they are in this album, they will show as "%2$s".', 'wpmediaverse' ),
+			'albumWidensOne'          => _n( '%1$d item is set to be more private than "%2$s". While it is in this album, it will show as "%2$s".', '%1$d items are set to be more private than "%2$s". While they are in this album, they will show as "%2$s".', 1, 'wpmediaverse' ),
+			/* translators: 1: number of photos, 2: privacy level. */
+			'albumWidens'             => _n( '%1$d item is set to be more private than "%2$s". While it is in this album, it will show as "%2$s".', '%1$d items are set to be more private than "%2$s". While they are in this album, they will show as "%2$s".', 2, 'wpmediaverse' ),
 			/* translators: %s: album privacy, e.g. "Public". */
 			'showThemAs'              => __( 'Show them as "%s"', 'wpmediaverse' ),
 			/* translators: %s: quoted photo titles. */
@@ -215,18 +217,26 @@ wp_interactivity_state(
 			/* translators: %d: number of further photos. */
 			'andNMore'                => __( 'and %d more', 'wpmediaverse' ),
 			/* translators: 1: number of photos, 2: album privacy, e.g. "Only me". */
-			'albumNarrows'            => __( 'Changing this album to "%2$s" makes its %1$d item(s) show as "%2$s" while they are in it.', 'wpmediaverse' ),
+			'albumNarrowsOne'         => _n( 'Changing this album to "%2$s" makes its %1$d item show as "%2$s" while it is in it.', 'Changing this album to "%2$s" makes its %1$d items show as "%2$s" while they are in it.', 1, 'wpmediaverse' ),
+			/* translators: 1: number of photos, 2: album privacy, e.g. "Only me". */
+			'albumNarrows'            => _n( 'Changing this album to "%2$s" makes its %1$d item show as "%2$s" while it is in it.', 'Changing this album to "%2$s" makes its %1$d items show as "%2$s" while they are in it.', 2, 'wpmediaverse' ),
 			'changeAlbumPrivacy'      => __( 'Change album privacy', 'wpmediaverse' ),
 			/* translators: %d: number of photos. */
-			'bulkAlbumDecides'        => __( '%d item(s) are in an album and keep its privacy until they leave it.', 'wpmediaverse' ),
+			'bulkAlbumDecidesOne'     => _n( '%d item is in an album and keeps its privacy until it leaves it.', '%d items are in an album and keep its privacy until they leave it.', 1, 'wpmediaverse' ),
+			/* translators: %d: number of photos. */
+			'bulkAlbumDecides'        => _n( '%d item is in an album and keeps its privacy until it leaves it.', '%d items are in an album and keep its privacy until they leave it.', 2, 'wpmediaverse' ),
 			/* translators: %s: privacy level, e.g. Members. */
 			'privacyViaAlbum'         => __( '%s (album)', 'wpmediaverse' ),
 			/* translators: 1: album name, 2: privacy level. */
 			'editFollowsAlbum'        => __( 'This photo follows album "%1$s" (%2$s). Change the album\'s privacy, or take the photo out of the album.', 'wpmediaverse' ),
 			/* translators: %d: number of photos. */
-			'photosMoved'             => __( '%d item(s) moved from other albums.', 'wpmediaverse' ),
+			'photosMovedOne'          => _n( '%d item moved from another album.', '%d items moved from other albums.', 1, 'wpmediaverse' ),
 			/* translators: %d: number of photos. */
-			'photosReleased'          => __( '%d item(s) removed; each is back to its own privacy.', 'wpmediaverse' ),
+			'photosMoved'             => _n( '%d item moved from another album.', '%d items moved from other albums.', 2, 'wpmediaverse' ),
+			/* translators: %d: number of photos. */
+			'photosReleasedOne'       => _n( '%d item removed; it is back to its own privacy.', '%d items removed; each is back to its own privacy.', 1, 'wpmediaverse' ),
+			/* translators: %d: number of photos. */
+			'photosReleased'          => _n( '%d item removed; it is back to its own privacy.', '%d items removed; each is back to its own privacy.', 2, 'wpmediaverse' ),
 			'ruleUserIdPlaceholder'   => __( 'User ID', 'wpmediaverse' ),
 			'ruleDatePlaceholder'     => __( 'YYYY-MM-DD', 'wpmediaverse' ),
 			'ruleValuePlaceholder'    => __( 'Value', 'wpmediaverse' ),
@@ -251,9 +261,17 @@ wp_interactivity_state(
 			'uploadFailed'            => __( 'Upload failed.', 'wpmediaverse' ),
 			'uploadFailedRetry'       => __( 'Upload failed. Please try again.', 'wpmediaverse' ),
 			/* translators: 1: uploaded count, 2: total files. */
-			'filesUploadedPartial'    => __( '%1$d of %2$d file(s) uploaded.', 'wpmediaverse' ),
+			'filesUploadedPartialOne' => _n( '%1$d of %2$d file uploaded.', '%1$d of %2$d files uploaded.', 1, 'wpmediaverse' ),
+			/* translators: 1: uploaded count, 2: total files. */
+			'filesUploadedPartial'    => _n( '%1$d of %2$d file uploaded.', '%1$d of %2$d files uploaded.', 2, 'wpmediaverse' ),
+			/* translators: %d: number of files picked for upload. */
+			'uploadNFilesOne'         => _n( 'Upload %d file', 'Upload %d files', 1, 'wpmediaverse' ),
+			/* translators: %d: number of files picked for upload. */
+			'uploadNFiles'            => _n( 'Upload %d file', 'Upload %d files', 2, 'wpmediaverse' ),
 			/* translators: %d: number of files uploaded. */
-			'filesUploaded'           => __( '%d file(s) uploaded!', 'wpmediaverse' ),
+			'filesUploadedOne'        => _n( '%d file uploaded!', '%d files uploaded!', 1, 'wpmediaverse' ),
+			/* translators: %d: number of files uploaded. */
+			'filesUploaded'           => _n( '%d file uploaded!', '%d files uploaded!', 2, 'wpmediaverse' ),
 			/* translators: 1: number of duplicate files, 2: existing media ID. */
 			'duplicatesDetected'      => __( 'You had already uploaded %1$d of these files.', 'wpmediaverse' ),
 			'fileReplaced'            => __( 'File replaced!', 'wpmediaverse' ),
@@ -854,9 +872,7 @@ wp_interactivity_state(
 				<div class="mvs-dashboard-upload-review-actions">
 					<button class="mvs-btn mvs-btn--small mvs-btn--primary" type="button"
 						data-wp-on--click="actions.confirmUpload">
-						<?php esc_html_e( 'Upload', 'wpmediaverse' ); ?>
-						<span data-wp-text="state.upload.pendingCount"></span>
-						<?php esc_html_e( 'file(s)', 'wpmediaverse' ); ?>
+						<span data-wp-text="state.uploadConfirmLabel"><?php esc_html_e( 'Upload', 'wpmediaverse' ); ?></span>
 					</button>
 					<button class="mvs-btn mvs-btn--small mvs-btn--text" type="button"
 						data-wp-on--click="actions.cancelUpload">

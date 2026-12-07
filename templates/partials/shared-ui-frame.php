@@ -108,7 +108,9 @@ wp_interactivity_state(
 			/* translators: %s: comma-separated names of the files that were not added. */
 			'filesSkippedType'     => __( 'Not added: %s. Upload one kind of media at a time: photos, videos or audio.', 'wpmediaverse' ),
 			/* translators: %d: number of files uploaded. */
-			'filesUploaded'        => __( '%d file(s) uploaded!', 'wpmediaverse' ),
+			'filesUploadedOne'     => _n( '%d file uploaded!', '%d files uploaded!', 1, 'wpmediaverse' ),
+			/* translators: %d: number of files uploaded. */
+			'filesUploaded'        => _n( '%d file uploaded!', '%d files uploaded!', 2, 'wpmediaverse' ),
 			/* translators: 1: uploaded count, 2: failed count. */
 			'uploadedFailed'       => __( '%1$d uploaded, %2$d failed.', 'wpmediaverse' ),
 			'uploadFailedRetry'    => __( 'Upload failed. Please try again.', 'wpmediaverse' ),

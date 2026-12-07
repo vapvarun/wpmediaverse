@@ -19,6 +19,9 @@ const MIME_LABELS = {
 	'video/webm': 'WebM',
 	'audio/mpeg': 'MP3',
 	'audio/ogg': 'OGG',
+	'audio/mp4': 'M4A',
+	'audio/x-m4a': 'M4A',
+	'image/svg+xml': 'SVG',
 };
 
 /**
@@ -53,7 +56,8 @@ function formatAllowedLabels( allowedTypes ) {
 		return ( state.i18n?.allowedFallback || 'images, videos, and audio files' );
 	}
 	return allowedTypes
-		.map( ( mime ) => MIME_LABELS[ mime ] || mime.split( '/' ).pop().toUpperCase() )
+		// .mov is accepted with MP4; members know it as an iPhone video, not by its MIME subtype.
+		.map( ( mime ) => ( 'video/quicktime' === mime ? ( state.i18n?.movLabel || 'MOV (iPhone video)' ) : MIME_LABELS[ mime ] ) || mime.split( '/' ).pop().toUpperCase() )
 		.join( ', ' );
 }
 
@@ -282,7 +286,7 @@ const { state, actions } = store( 'mvs/media-upload', {
 			ctx.uploadPercent = 0;
 			ctx.successMessage = '';
 			ctx.uploadError = '';
-			ctx.uploadMessage = ( state.i18n?.uploadingNFiles || 'Uploading %d file(s)...' ).replace( '%d', files.length );
+			ctx.uploadMessage = ( 1 === files.length ? ( state.i18n?.uploadingNFilesOne || 'Uploading %d file...' ) : ( state.i18n?.uploadingNFiles || 'Uploading %d files...' ) ).replace( '%d', files.length );
 			let successCount = 0;
 			let heldCount = 0;
 			let duplicateCount = 0;
@@ -352,11 +356,11 @@ const { state, actions } = store( 'mvs/media-upload', {
 				ctx.lastLink = '';
 			}
 			if ( heldCount > 0 && heldCount === successCount && successCount === files.length ) {
-				ctx.successMessage = ( state.i18n?.uploadHeld || '%d file(s) uploaded. They will appear after a moderator approves them.' ).replace( '%d', successCount );
+				ctx.successMessage = ( 1 === successCount ? ( state.i18n?.uploadHeldOne || '%d file uploaded. It will appear after a moderator approves it.' ) : ( state.i18n?.uploadHeld || '%d files uploaded. They will appear after a moderator approves them.' ) ).replace( '%d', successCount );
 			} else if ( successCount === files.length ) {
-				ctx.successMessage = ( state.i18n?.uploadSuccess || '%d file(s) uploaded successfully!' ).replace( '%d', successCount );
+				ctx.successMessage = ( 1 === successCount ? ( state.i18n?.uploadSuccessOne || '%d file uploaded successfully!' ) : ( state.i18n?.uploadSuccess || '%d files uploaded successfully!' ) ).replace( '%d', successCount );
 			} else if ( successCount > 0 ) {
-				ctx.successMessage = ( state.i18n?.uploadPartial || '%1$d of %2$d file(s) uploaded.' )
+				ctx.successMessage = ( 1 === files.length ? ( state.i18n?.uploadPartialOne || '%1$d of %2$d file uploaded.' ) : ( state.i18n?.uploadPartial || '%1$d of %2$d files uploaded.' ) )
 					.replace( '%1$d', successCount )
 					.replace( '%2$d', files.length );
 			} else {

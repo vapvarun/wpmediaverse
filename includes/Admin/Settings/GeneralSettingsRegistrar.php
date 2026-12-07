@@ -346,7 +346,7 @@ class GeneralSettingsRegistrar {
 	private function members_only_field_args(): array {
 		$args = array(
 			'option'      => \WPMediaVerse\REST\CommunityPrivacyGate::MEMBERS_ONLY_OPTION,
-			'label'       => __( 'Only logged-in members can see WP MediaVerse', 'wpmediaverse' ),
+			'label'       => __( 'Only logged-in members can see MediaVerse', 'wpmediaverse' ),
 			'description' => __( 'Visitors who are not logged in are sent to the login page from Explore, media pages, profiles and Compete, and the API refuses them. Members see everything as before.', 'wpmediaverse' ),
 		);
 
@@ -356,7 +356,7 @@ class GeneralSettingsRegistrar {
 			$args['locked']      = (bool) apply_filters( 'mvs_rest_require_auth', false, null );
 			$args['description'] = $args['locked']
 				? __( 'On: your community plugin keeps this site private, so visitors are already sent to the login page. Change it in that plugin\'s settings.', 'wpmediaverse' )
-				: __( 'Off: your community plugin decides who can see this site. Turn on its private or members-only mode to hide WP MediaVerse from visitors.', 'wpmediaverse' );
+				: __( 'Off: your community plugin decides who can see this site. Turn on its private or members-only mode to hide MediaVerse from visitors.', 'wpmediaverse' );
 		}
 
 		return $args;

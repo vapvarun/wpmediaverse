@@ -168,14 +168,14 @@ $mvs_archive_url = \WPMediaVerse\Core\Plugin::container()->get( 'template_helper
 				<?php endif; ?>
 			</div>
 			<div class="mvs-profile-header-stats">
-				<span><strong><?php echo esc_html( number_format_i18n( $mvs_profile_post_count ) ); ?></strong> <?php esc_html_e( 'media', 'wpmediaverse' ); ?></span>
+				<span><strong><?php echo esc_html( number_format_i18n( $mvs_profile_post_count ) ); ?></strong> <span class="mvs-count-word" data-one="<?php echo esc_attr( _n( 'media', 'media', 1, 'wpmediaverse' ) ); ?>" data-many="<?php echo esc_attr( _n( 'media', 'media', 2, 'wpmediaverse' ) ); ?>"><?php echo esc_html( _n( 'media', 'media', $mvs_profile_post_count, 'wpmediaverse' ) ); ?></span></span>
 				<button type="button" class="mvs-profile-header-stats__link mvs-follows-open"
 					data-user-id="<?php echo esc_attr( $mvs_profile->ID ); ?>" data-list="followers">
-					<strong><?php echo esc_html( number_format_i18n( $mvs_follow_counts['followers'] ) ); ?></strong> <?php esc_html_e( 'followers', 'wpmediaverse' ); ?>
+					<strong><?php echo esc_html( number_format_i18n( $mvs_follow_counts['followers'] ) ); ?></strong> <span class="mvs-count-word" data-one="<?php echo esc_attr( _n( 'follower', 'followers', 1, 'wpmediaverse' ) ); ?>" data-many="<?php echo esc_attr( _n( 'follower', 'followers', 2, 'wpmediaverse' ) ); ?>"><?php echo esc_html( _n( 'follower', 'followers', $mvs_follow_counts['followers'], 'wpmediaverse' ) ); ?></span>
 				</button>
 				<button type="button" class="mvs-profile-header-stats__link mvs-follows-open"
 					data-user-id="<?php echo esc_attr( $mvs_profile->ID ); ?>" data-list="following">
-					<strong><?php echo esc_html( number_format_i18n( $mvs_follow_counts['following'] ) ); ?></strong> <?php esc_html_e( 'following', 'wpmediaverse' ); ?>
+					<strong><?php echo esc_html( number_format_i18n( $mvs_follow_counts['following'] ) ); ?></strong> <span class="mvs-count-word" data-one="<?php echo esc_attr( _n( 'following', 'following', 1, 'wpmediaverse' ) ); ?>" data-many="<?php echo esc_attr( _n( 'following', 'following', 2, 'wpmediaverse' ) ); ?>"><?php echo esc_html( _n( 'following', 'following', $mvs_follow_counts['following'], 'wpmediaverse' ) ); ?></span>
 				</button>
 			</div>
 			<?php include \WPMediaVerse\Core\TemplateLoader::locate( 'follows-modal.php', 'partials' ) ?: MVS_PLUGIN_DIR . 'templates/partials/follows-modal.php'; ?>

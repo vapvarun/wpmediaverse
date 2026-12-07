@@ -941,8 +941,8 @@ class TagManagementPage {
 					<?php
 					printf(
 						// translators: %d: number of media items.
-						esc_html__( 'This tag is linked to %d media item(s).', 'wpmediaverse' ),
-						$media_total
+						esc_html( _n( 'This tag is linked to %d media item.', 'This tag is linked to %d media items.', $media_total, 'wpmediaverse' ) ),
+						(int) $media_total
 					);
 					?>
 				</p>

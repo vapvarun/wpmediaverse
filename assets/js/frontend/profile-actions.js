@@ -24,6 +24,15 @@
 	 * Tell the member a request did not go through. The button keeps its old state, and the reason is not
 	 * hidden: offline, a server error and an HTML 502 page all end here.
 	 */
+	// A header count and the word after it: the word carries both forms (data-one / data-many), so 1 reads "1 follower".
+	function setCount( strongEl, n ) {
+		strongEl.textContent = n;
+		var word = strongEl.parentElement ? strongEl.parentElement.querySelector( '.mvs-count-word' ) : null;
+		if ( word ) {
+			word.textContent = 1 === Number( n ) ? word.dataset.one : word.dataset.many;
+		}
+	}
+
 	function showFailure() {
 		var message = i18n.actionFailed || 'That did not go through. Check your connection and try again.';
 		if ( window.mvsSharedUI && typeof window.mvsSharedUI.showToast === 'function' ) {
@@ -126,10 +135,10 @@
 						followingEl = spans[ 2 ] ? spans[ 2 ].querySelector( 'strong' ) : null;
 					}
 					if ( followersEl && typeof data.counts.followers !== 'undefined' ) {
-						followersEl.textContent = data.counts.followers;
+						setCount( followersEl, data.counts.followers );
 					}
 					if ( followingEl && typeof data.counts.following !== 'undefined' ) {
-						followingEl.textContent = data.counts.following;
+						setCount( followingEl, data.counts.following );
 					}
 				}
 			} )

@@ -524,10 +524,14 @@ abstract class BaseBPTabIntegration {
 					/* translators: 1: current file number, 2: total files. */
 					'uploading'     => __( 'Uploading %1$d of %2$d...', 'wpmediaverse' ),
 					/* translators: %d: number of files. */
-					'uploaded'      => __( '%d file(s) uploaded!', 'wpmediaverse' ),
+					'uploadedOne'   => _n( '%d file uploaded!', '%d files uploaded!', 1, 'wpmediaverse' ),
+					/* translators: %d: number of files. */
+					'uploaded'      => _n( '%d file uploaded!', '%d files uploaded!', 2, 'wpmediaverse' ),
 					'addingToAlbum' => __( 'Adding to album...', 'wpmediaverse' ),
 					/* translators: %d: number of files. */
-					'addedToAlbum'  => __( '%d file(s) added to album!', 'wpmediaverse' ),
+					'addedToAlbumOne' => _n( '%d file added to album!', '%d files added to album!', 1, 'wpmediaverse' ),
+					/* translators: %d: number of files. */
+					'addedToAlbum'  => _n( '%d file added to album!', '%d files added to album!', 2, 'wpmediaverse' ),
 					'uploadFailed'  => __( 'Upload failed. Please try again.', 'wpmediaverse' ),
 					/* translators: 1: files uploaded, 2: files that failed */
 					'someFailed'    => __( '%1$d uploaded, %2$d failed.', 'wpmediaverse' ),

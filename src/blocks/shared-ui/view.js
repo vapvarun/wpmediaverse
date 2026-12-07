@@ -1769,7 +1769,7 @@ const { state, actions } = store( 'mvs/shared-ui', {
 			if ( uploaded > 0 ) {
 				let msg;
 				let toastType;
-				const uploadedMsg = ( state.i18n?.filesUploaded || '%d file(s) uploaded!' )
+				const uploadedMsg = ( 1 === uploaded ? ( state.i18n?.filesUploadedOne || '%d file uploaded!' ) : ( state.i18n?.filesUploaded || '%d files uploaded!' ) )
 					.replace( '%d', uploaded );
 				if ( state.uploadModalFailed > 0 ) {
 					msg = ( state.i18n?.uploadedFailed || '%1$d uploaded, %2$d failed.' )

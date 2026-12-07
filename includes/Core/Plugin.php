@@ -1882,7 +1882,10 @@ class Plugin {
 					'searchUsers' => __( 'Search users...', 'wpmediaverse' ),
 					'searchMedia' => __( 'Search media...', 'wpmediaverse' ),
 					'noUsers'     => __( 'No users found.', 'wpmediaverse' ),
-					'media'       => __( 'media', 'wpmediaverse' ),
+					/* translators: %s: number of media items. */
+					'mediaOne'    => _n( '%s media', '%s media', 1, 'wpmediaverse' ),
+					/* translators: %s: number of media items. */
+					'media'       => _n( '%s media', '%s media', 2, 'wpmediaverse' ),
 				),
 			)
 		);
@@ -1964,7 +1967,9 @@ class Plugin {
 					'uploadingN'    => __( 'Uploading %1$d of %2$d...', 'wpmediaverse' ),
 					'addingToAlbum' => __( 'Adding to album...', 'wpmediaverse' ),
 					/* translators: %d: number of files added */
-					'addedToAlbum'  => __( '%d file(s) added to album!', 'wpmediaverse' ),
+					'addedToAlbumOne' => _n( '%d file added to album!', '%d files added to album!', 1, 'wpmediaverse' ),
+					/* translators: %d: number of files added */
+					'addedToAlbum'  => _n( '%d file added to album!', '%d files added to album!', 2, 'wpmediaverse' ),
 					'uploadFailed'  => __( 'Upload failed. Please try again.', 'wpmediaverse' ),
 					/* translators: 1: files uploaded, 2: files that failed */
 					'someFailed'    => __( '%1$d uploaded, %2$d failed.', 'wpmediaverse' ),

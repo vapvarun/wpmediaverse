@@ -258,6 +258,10 @@ const { state, actions } = store( 'mvs/dashboard', {
 		get uploadPercentText() {
 			return state.upload.uploading ? state.upload.percent + '%' : '';
 		},
+		get uploadConfirmLabel() {
+			const n = state.upload.pendingCount;
+			return ( 1 === n ? ( state.i18n?.uploadNFilesOne || 'Upload %d file' ) : ( state.i18n?.uploadNFiles || 'Upload %d files' ) ).replace( '%d', n );
+		},
 		// Rail highlight, one getter for every rail item (slug from context):
 		// active when its section is showing, or the showing section belongs to
 		// it (Favorites under Collections). Panels keep the
@@ -970,14 +974,14 @@ const { state, actions } = store( 'mvs/dashboard', {
 				sharedUI.actions.showToast( lastError || ( state.i18n?.uploadFailedRetry || 'Upload failed. Please try again.' ), 'error' );
 			} else if ( uploaded < total ) {
 				sharedUI.actions.showToast(
-					( state.i18n?.filesUploadedPartial || '%1$d of %2$d file(s) uploaded.' )
+					( 1 === total ? ( state.i18n?.filesUploadedPartialOne || '%1$d of %2$d file uploaded.' ) : ( state.i18n?.filesUploadedPartial || '%1$d of %2$d files uploaded.' ) )
 						.replace( '%1$d', uploaded )
 						.replace( '%2$d', total ) + duplicateNote,
 					'error'
 				);
 			} else {
 				sharedUI.actions.showToast(
-					( state.i18n?.filesUploaded || '%d file(s) uploaded!' ).replace( '%d', total ) + duplicateNote,
+					( 1 === total ? ( state.i18n?.filesUploadedOne || '%d file uploaded!' ) : ( state.i18n?.filesUploaded || '%d files uploaded!' ) ).replace( '%d', total ) + duplicateNote,
 					duplicates > 0 ? 'warning' : 'success'
 				);
 			}
@@ -1385,7 +1389,7 @@ const { state, actions } = store( 'mvs/dashboard', {
 					// Photos in an album keep showing with the album's privacy; say
 					// so, or the member believes they changed (2.6.0).
 					if ( res.data?.album_decides ) {
-						msg.text += ' ' + ( state.i18n?.bulkAlbumDecides || '%d item(s) are in an album and keep its privacy until they leave it.' ).replace( '%d', res.data.album_decides );
+						msg.text += ' ' + ( 1 === res.data.album_decides ? ( state.i18n?.bulkAlbumDecidesOne || '%d item is in an album and keeps its privacy until it leaves it.' ) : ( state.i18n?.bulkAlbumDecides || '%d items are in an album and keep its privacy until they leave it.' ) ).replace( '%d', res.data.album_decides );
 					}
 					sharedUI.actions.showToast( msg.text, msg.type );
 					actions.loadMedia( ctx, state.media.page || 1 );
@@ -1729,7 +1733,7 @@ const { state, actions } = store( 'mvs/dashboard', {
 						: '';
 					const named = shown ? ' ' + ( state.i18n?.photosAffected || 'Photos: %s.' ).replace( '%s', shown + more ) : '';
 					sharedUI.actions.showConfirm(
-						( state.i18n?.albumWidens || '%1$d item(s) are set to be more private than "%2$s". While they are in this album, they will show as "%2$s".' )
+						( 1 === widened.count ? ( state.i18n?.albumWidensOne || '%1$d item is set to be more private than "%2$s". While it is in this album, it will show as "%2$s".' ) : ( state.i18n?.albumWidens || '%1$d items are set to be more private than "%2$s". While they are in this album, they will show as "%2$s".' ) )
 							.replace( '%1$d', widened.count )
 							.replace( /%2\$s/g, albumLabel ) + named,
 						() => {
@@ -1754,7 +1758,7 @@ const { state, actions } = store( 'mvs/dashboard', {
 			) {
 				state.albumModal.saving = false;
 				sharedUI.actions.showConfirm(
-					( state.i18n?.albumNarrows || 'Changing this album to "%2$s" makes its %1$d item(s) show as "%2$s" while they are in it.' )
+					( 1 === itemCount ? ( state.i18n?.albumNarrowsOne || 'Changing this album to "%2$s" makes its %1$d item show as "%2$s" while it is in it.' ) : ( state.i18n?.albumNarrows || 'Changing this album to "%2$s" makes its %1$d items show as "%2$s" while they are in it.' ) )
 						.replace( '%1$d', itemCount )
 						.replace( /%2\$s/g, albumLabel ),
 					() => {
@@ -1831,10 +1835,10 @@ const { state, actions } = store( 'mvs/dashboard', {
 				// privacy.
 				const notes = [ state.albumModal.isEdit ? ( state.i18n?.albumUpdated || 'Album updated!' ) : ( state.i18n?.albumCreated || 'Album created!' ) ];
 				if ( moving ) {
-					notes.push( ( state.i18n?.photosMoved || '%d item(s) moved from other albums.' ).replace( '%d', moving ) );
+					notes.push( ( 1 === moving ? ( state.i18n?.photosMovedOne || '%d item moved from another album.' ) : ( state.i18n?.photosMoved || '%d items moved from other albums.' ) ).replace( '%d', moving ) );
 				}
 				if ( pendingRemove.length ) {
-					notes.push( ( state.i18n?.photosReleased || '%d item(s) removed; each is back to its own privacy.' ).replace( '%d', pendingRemove.length ) );
+					notes.push( ( 1 === pendingRemove.length ? ( state.i18n?.photosReleasedOne || '%d item removed; it is back to its own privacy.' ) : ( state.i18n?.photosReleased || '%d items removed; each is back to its own privacy.' ) ).replace( '%d', pendingRemove.length ) );
 				}
 				sharedUI.actions.showToast( notes.join( ' ' ), 'success' );
 				await actions.loadAlbums( ctx );

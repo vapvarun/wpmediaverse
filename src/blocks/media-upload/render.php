@@ -99,7 +99,9 @@ wp_interactivity_state(
 			/* translators: %d: number of files. */
 			'uploadNFiles'       => __( 'Upload %d files', 'wpmediaverse' ),
 			/* translators: %d: number of files. */
-			'uploadingNFiles'    => __( 'Uploading %d file(s)...', 'wpmediaverse' ),
+			'uploadingNFilesOne' => _n( 'Uploading %d file...', 'Uploading %d files...', 1, 'wpmediaverse' ),
+			/* translators: %d: number of files. */
+			'uploadingNFiles'    => _n( 'Uploading %d file...', 'Uploading %d files...', 2, 'wpmediaverse' ),
 			/* translators: %1$d: current file number, %2$d: total number of files. */
 			'uploadingProgress'  => __( 'Uploading %1$d of %2$d...', 'wpmediaverse' ),
 			/* translators: %s: file name. */
@@ -107,16 +109,23 @@ wp_interactivity_state(
 			/* translators: %s: file name. */
 			'networkError'       => __( 'Network error uploading %s.', 'wpmediaverse' ),
 			/* translators: %d: number of files uploaded. */
-			'uploadSuccess'      => __( '%d file(s) uploaded successfully!', 'wpmediaverse' ),
+			'uploadSuccessOne'   => _n( '%d file uploaded successfully!', '%d files uploaded successfully!', 1, 'wpmediaverse' ),
+			/* translators: %d: number of files uploaded. */
+			'uploadSuccess'      => _n( '%d file uploaded successfully!', '%d files uploaded successfully!', 2, 'wpmediaverse' ),
 			/* translators: %d: number of files uploaded and waiting for a moderator */
-			'uploadHeld'         => __( '%d file(s) uploaded. They will appear after a moderator approves them.', 'wpmediaverse' ),
+			'uploadHeldOne'      => _n( '%d file uploaded. It will appear after a moderator approves it.', '%d files uploaded. They will appear after a moderator approves them.', 1, 'wpmediaverse' ),
+			/* translators: %d: number of files uploaded and waiting for a moderator */
+			'uploadHeld'         => _n( '%d file uploaded. It will appear after a moderator approves it.', '%d files uploaded. They will appear after a moderator approves them.', 2, 'wpmediaverse' ),
 			/* translators: %1$d: number uploaded, %2$d: total number of files. */
-			'uploadPartial'      => __( '%1$d of %2$d file(s) uploaded.', 'wpmediaverse' ),
+			'uploadPartialOne'   => _n( '%1$d of %2$d file uploaded.', '%1$d of %2$d files uploaded.', 1, 'wpmediaverse' ),
+			/* translators: %1$d: number uploaded, %2$d: total number of files. */
+			'uploadPartial'      => _n( '%1$d of %2$d file uploaded.', '%1$d of %2$d files uploaded.', 2, 'wpmediaverse' ),
 			/* translators: %1$d: number of duplicate files, %2$d: existing media ID. */
 			'duplicatesDetected' => __( 'You had already uploaded %1$d of these files.', 'wpmediaverse' ),
 			/* translators: %d: number of files picked, followed by their names. */
 			'filesPicked'        => __( '%d files: ', 'wpmediaverse' ),
 			'allowedFallback'    => __( 'images, videos, and audio files', 'wpmediaverse' ),
+			'movLabel'           => __( 'MOV (iPhone video)', 'wpmediaverse' ),
 			/* translators: %1$s: rejected file names, %2$s: supported formats. */
 			'fileTypeNotAllowed' => __( 'File type not allowed: %1$s. Supported formats: %2$s.', 'wpmediaverse' ),
 			/* translators: 1: storage used, 2: storage limit, e.g. "48 MB of 500 MB". */
