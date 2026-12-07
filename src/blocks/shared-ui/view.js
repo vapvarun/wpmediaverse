@@ -1441,33 +1441,28 @@ const { state, actions } = store( 'mvs/shared-ui', {
 		// group, set the mode (photo/gallery/video/audio), and preview.
 		ingestFiles( rawFiles ) {
 			if ( ! rawFiles.length ) return;
-			const ft = rawFiles[ 0 ].type || '';
-			let group = 'image/';
-			if ( ft.startsWith( 'video/' ) ) {
-				group = 'video/';
-			} else if ( ft.startsWith( 'audio/' ) ) {
-				group = 'audio/';
-			}
-			const valid = rawFiles.filter( ( f ) => ( f.type || '' ).startsWith( group ) );
+			// Photos, videos and audio in any mix, as on the Upload page and My Media: a mixed pick is one gallery.
+			const isMedia = ( f ) => /^(image|video|audio)\//.test( f.type || '' );
+			const valid = rawFiles.filter( isMedia );
 			// Name the files left out in the window's role="alert" note only: it
 			// stays put and is announced, where a toast fades and covers the buttons.
-			const skipped = rawFiles.filter( ( f ) => ! valid.includes( f ) ).map( ( f ) => f.name );
+			const skipped = rawFiles.filter( ( f ) => ! isMedia( f ) ).map( ( f ) => f.name );
 			state.uploadModalError = skipped.length
-				? ( state.i18n?.filesSkippedType || 'Not added: %s. Upload one kind of media at a time: photos, videos or audio.' ).replace( '%s', skipped.join( ', ' ) )
+				? ( state.i18n?.filesSkippedType || 'Not added: %s. This window takes photos, videos and audio.' ).replace( '%s', skipped.join( ', ' ) )
 				: '';
 			if ( ! valid.length ) return;
-			// Picking more adds to the same kind (images become a gallery; videos
-			// and audio upload as separate items). This kept only the LAST video,
-			// silently: a member who chose three videos got one, with no word about
-			// the other two, while My Media and the upload block took all three.
-			const existing = state.uploadModalFiles.filter( ( f ) => ( f.type || '' ).startsWith( group ) );
-			state.uploadModalFiles = [ ...existing, ...valid ];
+			// Picking more adds to what is already picked.
+			state.uploadModalFiles = [ ...state.uploadModalFiles, ...valid ];
 			state.uploadModalMode = actions.detectMode();
 			actions.generatePreviews();
 		},
+		// One kind keeps its own mode (several videos or audio files upload as separate items); several photos, or
+		// any mix of kinds, upload as one gallery.
 		detectMode() {
 			const f = state.uploadModalFiles;
 			if ( ! f.length ) return 'photo';
+			const kinds = new Set( f.map( ( x ) => ( x.type || '' ).split( '/' )[ 0 ] ) );
+			if ( kinds.size > 1 ) return 'gallery';
 			const t = f[ 0 ].type || '';
 			if ( t.startsWith( 'video/' ) ) return 'video';
 			if ( t.startsWith( 'audio/' ) ) return 'audio';
