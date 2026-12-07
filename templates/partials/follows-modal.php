@@ -8,7 +8,7 @@
  * component; rows + follow-back are filled by assets/js/frontend/member-follows.js.
  *
  * @package WPMediaVerse
- * @version 2.6.0
+ * @version 2.8.0
  */
 
 defined( 'ABSPATH' ) || exit;
@@ -30,6 +30,8 @@ wp_enqueue_script(
 	aria-label="<?php esc_attr_e( 'Members', 'wpmediaverse' ); ?>"
 	data-rest-url="<?php echo esc_url( rest_url( 'mvs/v1/' ) ); ?>"
 	data-self-id="<?php echo esc_attr( get_current_user_id() ); ?>"
+	data-label-follow="<?php esc_attr_e( 'Follow', 'wpmediaverse' ); ?>"
+	data-label-following="<?php esc_attr_e( 'Following', 'wpmediaverse' ); ?>"
 	data-user-id="">
 	<div class="mvs-modal">
 		<div class="mvs-modal-header">

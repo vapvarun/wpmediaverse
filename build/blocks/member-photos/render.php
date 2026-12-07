@@ -244,6 +244,7 @@ if ( $mvs_member_user_obj ) {
 								class="mvs-member-photos-card__btn mvs-member-photos-card__btn--primary mvs-follow-toggle <?php echo $mvs_member_is_following ? 'mvs-follow-toggle--following' : ''; ?>"
 								data-user-id="<?php echo esc_attr( $mvs_member_resolved_user_id ); ?>"
 								data-following="<?php echo $mvs_member_is_following ? '1' : '0'; ?>"
+								aria-pressed="<?php echo ( $mvs_member_is_following || $mvs_member_is_requested ) ? 'true' : 'false'; ?>"
 								<?php echo $mvs_member_is_requested ? 'data-requested="1"' : ''; ?>
 								data-rest-url="<?php echo esc_url( rest_url( 'mvs/v1/' ) ); ?>">
 								<?php

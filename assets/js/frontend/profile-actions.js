@@ -61,6 +61,8 @@
 	 * @param {boolean}     following The viewer follows the member.
 	 */
 	function paintFollow( btn, requested, following ) {
+		// A waiting request is "on" too: pressing it again withdraws the request.
+		btn.setAttribute( 'aria-pressed', requested || following ? 'true' : 'false' );
 		if ( requested ) {
 			btn.setAttribute( 'data-following', '0' );
 			btn.setAttribute( 'data-requested', '1' );

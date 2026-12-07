@@ -7,7 +7,7 @@
  *   $mvs_is_own_profile (bool) — Whether the viewer is the profile owner.
  *
  * @package WPMediaVerse
- * @version 2.7.0
+ * @version 2.8.0
  * @since   1.2.0
  */
 
@@ -77,6 +77,7 @@ $mvs_report_reasons = array(
 <button type="button" class="mvs-btn mvs-btn--small mvs-follow-toggle <?php echo $mvs_is_following ? 'mvs-follow-toggle--following' : 'mvs-btn--primary'; ?>"
 	data-user-id="<?php echo esc_attr( $mvs_profile_id ); ?>"
 	data-following="<?php echo $mvs_is_following ? '1' : '0'; ?>"
+	aria-pressed="<?php echo ( $mvs_is_following || $mvs_is_requested ) ? 'true' : 'false'; ?>"
 	<?php echo $mvs_is_requested ? 'data-requested="1"' : ''; ?>
 	data-rest-url="<?php echo esc_url( rest_url( 'mvs/v1/' ) ); ?>"
 	data-nonce="<?php echo esc_attr( wp_create_nonce( 'wp_rest' ) ); ?>">
