@@ -294,7 +294,7 @@ At 390 wide, re-test the **core step** of every plugin-page journey.
 ## 14. Journey 12 — Admin (WPMediaVerse menu)
 
 - [ ] **12.1** Menu order logical: Overview → Settings → Moderation → Stats → Logs → All Media → (Pro items below).
-- [ ] **12.2** Overview page: stat cards (Total Media / Albums / Pending Review / Views / Storage Used). **Pass:** Numbers load, not placeholders; quick action buttons (Add Media / Settings / Moderation) navigate correctly.
+- [ ] **12.2** Overview page: stat cards (Published Media / Documents / Albums / Pending Review / Views / Storage Used). **Pass:** Numbers load, not placeholders; quick action buttons (Add Media / Settings / Moderation) navigate correctly.
 - [ ] **12.3** Settings page with 8 tabs. **Pass:** Active tab highlighted, content loads, unsaved-changes warning on tab switch OR state preserved.
 - [ ] **12.4** Every setting has help text near the field.
 - [ ] **12.5** Save feedback. **Pass:** "Settings saved" notice + auto-dismiss ~3s; field-specific errors.

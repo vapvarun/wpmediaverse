@@ -161,27 +161,16 @@ class Activator {
 	}
 
 	/**
-	 * Create the default frontend pages for Explore, Dashboard, and Upload.
+	 * The pages MediaVerse creates, keyed by the option that stores each page id.
 	 *
-	 * Pages are only created when the stored option is missing or points to a
-	 * non-existent page, so re-activation is safely idempotent.
+	 * Read by activation (create_pages) and by the Overview's page lists, so both
+	 * name the same pages. The documents page is left out where it is not created.
 	 *
-	 * The three pages match the canonical slot map in
-	 * `Core\SettingsHelper::PAGE_SLOT_OPTIONS` (`dashboard` / `explore` /
-	 * `upload`). Site owners must NOT see blank/zero defaults that require
-	 * manual configuration before the plugin's main UI surfaces work — these
-	 * pages back the Explore feed, the per-user dashboard, and the front-end
-	 * upload form respectively.
+	 * @since 2.8.0
+	 *
+	 * @return array<string, array{title:string, slug:string, shortcode:string}>
 	 */
-	private static function create_pages(): void {
-		// Menus with "Automatically add new top-level pages" enabled
-		// (nav_menu_options auto_add) grab every published page via
-		// _wp_auto_add_pages_to_menu on transition_post_status. Detach it
-		// while we create OUR pages so activating the plugin never edits the
-		// site's navigation (reported: plugin "added pages directly in menu").
-		// Re-attached after the loop; admins add the pages to menus themselves.
-		$auto_add_detached = remove_action( 'transition_post_status', '_wp_auto_add_pages_to_menu', 10 );
-
+	public static function page_definitions(): array {
 		// Page titles stored in wp_posts.post_title at insert time; admins can
 		// rename freely afterwards. NOT wrapped in __() because the activation
 		// hook fires before `init` and translation lookups at that point trigger
@@ -237,10 +226,38 @@ class Activator {
 			),
 		);
 
+		if ( ! self::documents_page_needed() ) {
+			unset( $pages['mvs_page_explore_documents'] );
+		}
+
+		return $pages;
+	}
+
+	/**
+	 * Create the default frontend pages for Explore, Dashboard, and Upload.
+	 *
+	 * Pages are only created when the stored option is missing or points to a
+	 * non-existent page, so re-activation is safely idempotent.
+	 *
+	 * The three pages match the canonical slot map in
+	 * `Core\SettingsHelper::PAGE_SLOT_OPTIONS` (`dashboard` / `explore` /
+	 * `upload`). Site owners must NOT see blank/zero defaults that require
+	 * manual configuration before the plugin's main UI surfaces work — these
+	 * pages back the Explore feed, the per-user dashboard, and the front-end
+	 * upload form respectively.
+	 */
+	private static function create_pages(): void {
+		// Menus with "Automatically add new top-level pages" enabled
+		// (nav_menu_options auto_add) grab every published page via
+		// _wp_auto_add_pages_to_menu on transition_post_status. Detach it
+		// while we create OUR pages so activating the plugin never edits the
+		// site's navigation (reported: plugin "added pages directly in menu").
+		// Re-attached after the loop; admins add the pages to menus themselves.
+		$auto_add_detached = remove_action( 'transition_post_status', '_wp_auto_add_pages_to_menu', 10 );
+
+		$pages = self::page_definitions();
+
 		foreach ( $pages as $option_key => $page_data ) {
-			if ( 'mvs_page_explore_documents' === $option_key && ! self::documents_page_needed() ) {
-				continue;
-			}
 
 			// 1. If the option already points to a live page with our shortcode, nothing to do.
 			$existing_id = (int) get_option( $option_key );

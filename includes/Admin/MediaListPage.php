@@ -320,6 +320,9 @@ class MediaListPage {
 				</a>
 			<?php endforeach; ?>
 		</div>
+		<?php if ( 'draft' === $current ) : ?>
+			<p class="description"><?php esc_html_e( 'Drafts are not shown on the site. They are uploads held for moderation (approve them in the Moderation queue), or files a member added to an activity post they never sent. You can trash drafts you do not need.', 'wpmediaverse' ); ?></p>
+		<?php endif; ?>
 		<?php
 	}
 

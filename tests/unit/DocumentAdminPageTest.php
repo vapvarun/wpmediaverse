@@ -238,6 +238,33 @@ class DocumentAdminPageTest extends WP_UnitTestCase {
 	// --------------------------------------------------------- aggregates --
 
 	/**
+	 * The Overview's Recent Uploads lists media only: a document has no
+	 * thumbnail, so it showed as an empty image tile beside a separate
+	 * Documents count.
+	 */
+	public function test_recent_uploads_leave_out_documents(): void {
+		$this->row( 'image', 'image/jpeg', 'A photo' );
+		$this->row( 'document', 'application/pdf', 'A report' );
+		wp_cache_flush();
+
+		$titles = wp_list_pluck( Plugin::container()->get( 'admin_aggregates' )->recent_media(), 'title' );
+
+		$this->assertContains( 'A photo', $titles );
+		$this->assertNotContains( 'A report', $titles );
+	}
+
+	/**
+	 * The Overview lists the pages activation creates, from the same list:
+	 * Upload Media was created but never shown there.
+	 */
+	public function test_page_definitions_include_the_upload_page(): void {
+		$pages = \WPMediaVerse\Core\Activator::page_definitions();
+
+		$this->assertArrayHasKey( 'mvs_page_upload', $pages );
+		$this->assertSame( '[mvs_upload]', $pages['mvs_page_upload']['shortcode'] );
+	}
+
+	/**
 	 * P6.3 / P1.6: media + documents account for EVERY published index row.
 	 *
 	 * This is the check that makes the split honest. "Total Media" stopped

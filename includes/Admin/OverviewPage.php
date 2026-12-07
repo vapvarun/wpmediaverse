@@ -242,7 +242,7 @@ class OverviewPage {
 			<div class="mvs-admin-stats">
 				<a href="<?php echo esc_url( admin_url( 'admin.php?page=mvs-media' ) ); ?>" class="mvs-stat-card mvs-stat-card--accent">
 					<span class="mvs-stat-number"><?php echo esc_html( number_format_i18n( $stats['total_media'] ) ); ?></span>
-					<span class="mvs-stat-label"><?php esc_html_e( 'Total Media', 'wpmediaverse' ); ?></span>
+					<span class="mvs-stat-label"><?php esc_html_e( 'Published Media', 'wpmediaverse' ); ?></span>
 				</a>
 				<a href="<?php echo esc_url( admin_url( 'admin.php?page=' . \WPMediaVerse\Admin\DocumentListPage::SLUG ) ); ?>" class="mvs-stat-card mvs-stat-card--accent">
 					<span class="mvs-stat-number"><?php echo esc_html( number_format_i18n( $stats['total_documents'] ) ); ?></span>
@@ -368,18 +368,7 @@ class OverviewPage {
 						</div>
 						<div class="mvs-widget-body">
 							<?php
-							$pages = array(
-								'mvs_page_explore'   => array(
-									'label' => __( 'Explore Page', 'wpmediaverse' ),
-									'icon'  => 'images',
-									'code'  => '[mvs_gallery]',
-								),
-								'mvs_page_dashboard' => array(
-									'label' => __( 'My Media Page', 'wpmediaverse' ),
-									'icon'  => 'users',
-									'code'  => '[mvs_dashboard]',
-								),
-							);
+							$pages = $this->frontend_pages();
 
 							$all_ok = true;
 							?>
@@ -547,8 +536,11 @@ class OverviewPage {
 			return;
 		}
 
-		$settings_url    = admin_url( 'admin.php?page=mvs-settings' );
-		$explore_url_wb  = \WPMediaVerse\Core\Plugin::container()->get( 'template_helpers' )->explore_url();
+		$settings_url = admin_url( 'admin.php?page=mvs-settings' );
+		// Step 2 says "Upload", so it goes to the Upload page; Explore only if that page is gone.
+		$upload_page_id  = \WPMediaVerse\Core\SettingsHelper::get_page_id( 'upload' );
+		$upload_url      = $upload_page_id && 'publish' === get_post_status( $upload_page_id ) ? (string) get_permalink( $upload_page_id ) : '';
+		$explore_url_wb  = $upload_url ? $upload_url : \WPMediaVerse\Core\Plugin::container()->get( 'template_helpers' )->explore_url();
 		$permissions_url = admin_url( 'admin.php?page=mvs-settings#general' );
 		?>
 		<div class="mvs-welcome-banner" id="mvs-welcome-banner">
@@ -592,17 +584,12 @@ class OverviewPage {
 	 * Render success notice showing auto-created frontend pages.
 	 */
 	private function render_pages_created_notice(): void {
-		$pages = array(
-			'mvs_page_explore'   => __( 'Explore Media', 'wpmediaverse' ),
-			'mvs_page_dashboard' => __( 'My Media', 'wpmediaverse' ),
-		);
-
 		$active_pages = array();
-		foreach ( $pages as $option_key => $label ) {
+		foreach ( $this->frontend_pages() as $option_key => $page_info ) {
 			$page_id = (int) get_option( $option_key, 0 );
 			if ( $page_id > 0 && 'publish' === get_post_status( $page_id ) ) {
 				$active_pages[] = array(
-					'label' => $label,
+					'label' => $page_info['label'],
 					'url'   => get_permalink( $page_id ),
 				);
 			}
@@ -631,6 +618,40 @@ class OverviewPage {
 	// -------------------------------------------------------------------------
 	// Data helpers
 	// -------------------------------------------------------------------------
+
+	/**
+	 * Every page MediaVerse creates, for the Overview's two page lists.
+	 *
+	 * From Activator::page_definitions(), the list activation creates, so a page
+	 * added there shows here too. The label is the page's current title (what the
+	 * owner sees in Pages and menus), else the title setup gives it.
+	 *
+	 * @since 2.8.0
+	 *
+	 * @return array<string, array{label:string, icon:string, code:string}>
+	 */
+	private function frontend_pages(): array {
+		$icons = array(
+			'mvs_page_explore'           => 'images',
+			'mvs_page_dashboard'         => 'users',
+			'mvs_page_upload'            => 'upload',
+			'mvs_page_explore_documents' => 'file-text',
+		);
+		$pages = array();
+
+		foreach ( \WPMediaVerse\Core\Activator::page_definitions() as $option_key => $definition ) {
+			$page_id = (int) get_option( $option_key, 0 );
+			$title   = $page_id > 0 ? get_the_title( $page_id ) : '';
+
+			$pages[ $option_key ] = array(
+				'label' => '' !== $title ? $title : $definition['title'],
+				'icon'  => $icons[ $option_key ] ?? 'file',
+				'code'  => $definition['shortcode'],
+			);
+		}
+
+		return $pages;
+	}
 
 	/**
 	 * Gather at-a-glance counts.
