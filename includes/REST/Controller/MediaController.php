@@ -495,7 +495,8 @@ class MediaController extends WP_REST_Controller {
 		//
 		// Documents are read through the Pro document routes instead.
 		// media_type takes one type or a comma list ("video,audio", the Media
-		// Player picker). Unknown names are dropped; none left = the media library.
+		// Player picker); validate_media_type() refuses an unknown name with a 400.
+		// None given = the media library.
 		$mvs_types           = array_values( array_filter( array_map( 'trim', explode( ',', (string) $media_type ) ), array( MediaTypes::class, 'is_known' ) ) );
 		$mvs_wants_documents = (bool) array_intersect( $mvs_types, MediaTypes::DOCUMENTS );
 		if ( $mvs_wants_documents && ! self::media_feed_allows_documents() ) {
@@ -2617,6 +2618,7 @@ class MediaController extends WP_REST_Controller {
 			'media_type'   => array(
 				'type'              => 'string',
 				'enum'              => array( 'image', 'video', 'audio', 'document' ),
+				'validate_callback' => array( self::class, 'validate_media_type' ),
 				'sanitize_callback' => 'sanitize_text_field',
 			),
 			'author'       => array(
@@ -2654,12 +2656,14 @@ class MediaController extends WP_REST_Controller {
 				// created_at / title / views match the Explore toolbar, so Load More
 				// continues whatever order the visitor chose.
 				'enum'              => apply_filters( 'mvs_feed_sort_options', array( 'date', 'trending', 'popular', 'created_at', 'title', 'views' ) ),
+				'validate_callback' => 'rest_validate_request_arg',
 				'sanitize_callback' => 'sanitize_text_field',
 			),
 			'order'        => array(
 				'type'              => 'string',
 				'enum'              => array( 'asc', 'desc' ),
 				'default'           => 'desc',
+				'validate_callback' => 'rest_validate_request_arg',
 				'sanitize_callback' => 'sanitize_key',
 			),
 			'tag'          => array(
@@ -2694,6 +2698,38 @@ class MediaController extends WP_REST_Controller {
 				'sanitize_callback' => 'rest_sanitize_boolean',
 			),
 		);
+	}
+
+	/**
+	 * Validate media_type: one type or a comma list, each from the route's enum.
+	 *
+	 * The enum alone cannot do it: the Media Player picker asks for
+	 * "video,audio", which a plain enum check refuses. An unknown or
+	 * mis-cased name answers WordPress's standard 400 rest_invalid_param
+	 * instead of silently widening the feed to every type.
+	 *
+	 * @since 2.8.0
+	 *
+	 * @param mixed           $value   Raw value.
+	 * @param WP_REST_Request $request Request.
+	 * @param string          $param   Parameter name.
+	 * @return true|WP_Error
+	 */
+	public static function validate_media_type( $value, $request, $param ) {
+		if ( ! is_string( $value ) ) {
+			return rest_validate_request_arg( $value, $request, $param );
+		}
+		if ( '' === $value ) {
+			return true;
+		}
+		$args = $request->get_attributes()['args'][ $param ] ?? array();
+		foreach ( explode( ',', $value ) as $type ) {
+			$valid = rest_validate_value_from_schema( trim( $type ), $args, $param );
+			if ( is_wp_error( $valid ) ) {
+				return $valid;
+			}
+		}
+		return true;
 	}
 
 	/**

@@ -56,7 +56,9 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 
 		const params = new URLSearchParams( {
 			per_page: String( Math.min( perPage || PREVIEW_MAX, PREVIEW_MAX ) ),
-			orderby: orderBy || 'date',
+			// The feed route sorts by date, title, popular and views. Reactions and
+			// random are server-render sorts, so the preview shows their nearest.
+			orderby: { reactions: 'popular', random: 'date' }[ orderBy ] || orderBy || 'date',
 			order: order || 'desc',
 		} );
 		if ( mediaType ) {
