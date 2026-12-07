@@ -761,6 +761,32 @@ class TemplateHelpers implements TemplateHelpersInterface {
 	}
 
 	/**
+	 * Who can see an item right now, for admin lists: its privacy only once it is published.
+	 *
+	 * A draft (held for moderation, or never posted) or a trashed item reaches nobody,
+	 * whatever privacy it stores, so it must not wear a green "Public" badge.
+	 *
+	 * @since 2.8.0
+	 *
+	 * @param string $privacy Stored privacy slug.
+	 * @param string $status  Stored status slug.
+	 * @return array{label:string, modifier:string} Label and the badge modifier ('hidden' when not visible).
+	 */
+	public static function admin_visibility( string $privacy, string $status ): array {
+		if ( 'publish' === $status ) {
+			return array(
+				'label'    => self::privacy_label( $privacy ),
+				'modifier' => $privacy,
+			);
+		}
+
+		return array(
+			'label'    => 'trash' === $status ? __( 'Not visible: in trash', 'wpmediaverse' ) : __( 'Not visible: draft', 'wpmediaverse' ),
+			'modifier' => 'hidden',
+		);
+	}
+
+	/**
 	 * "Used X of Y" for the signed-in member, only when a storage limit applies.
 	 *
 	 * Nothing renders for an unlimited member (the default): a usage box full

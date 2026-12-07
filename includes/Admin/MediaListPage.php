@@ -462,7 +462,8 @@ class MediaListPage {
 			</td>
 			<td><?php echo $author ? esc_html( $author->display_name ) : '—'; ?></td>
 			<td><span class="mvs-media-badge mvs-media-badge--<?php echo esc_attr( $type ); ?>"><?php echo esc_html( self::type_label( $type ) ); ?></span></td>
-			<td><span class="mvs-media-badge mvs-media-badge--<?php echo esc_attr( $privacy ); ?>"><?php echo esc_html( \WPMediaVerse\Core\TemplateHelpers::privacy_label( $privacy ) ); ?></span></td>
+			<?php $mvs_visibility = \WPMediaVerse\Core\TemplateHelpers::admin_visibility( $privacy, $status ); ?>
+			<td><span class="mvs-media-badge mvs-media-badge--<?php echo esc_attr( $mvs_visibility['modifier'] ); ?>"><?php echo esc_html( $mvs_visibility['label'] ); ?></span></td>
 			<td><span class="mvs-media-badge mvs-media-badge--<?php echo esc_attr( $status ); ?>"><?php echo esc_html( self::status_label( $status ) ); ?></span></td>
 			<td class="mvs-col-ai"><?php self::render_ai_cell( $media_id ); ?></td>
 			<td><?php echo esc_html( \WPMediaVerse\Core\TemplateHelpers::date_label( $item['created_at'] ) ); ?></td>
@@ -1400,7 +1401,7 @@ class MediaListPage {
 								<tr><th><?php esc_html_e( 'Image size', 'wpmediaverse' ); ?></th><td><?php echo esc_html( sprintf( '%d × %d', $width, $height ) ) . ' ' . esc_html__( 'pixels', 'wpmediaverse' ); ?></td></tr>
 							<?php endif; ?>
 							<tr><th><?php esc_html_e( 'File size', 'wpmediaverse' ); ?></th><td><?php echo esc_html( size_format( (int) $item['file_size'] ) ); ?></td></tr>
-							<tr><th><?php esc_html_e( 'Who can see it', 'wpmediaverse' ); ?></th><td><?php echo esc_html( \WPMediaVerse\Core\TemplateHelpers::privacy_label( (string) $item['privacy'] ) ); ?></td></tr>
+							<tr><th><?php esc_html_e( 'Who can see it', 'wpmediaverse' ); ?></th><td><?php echo esc_html( \WPMediaVerse\Core\TemplateHelpers::admin_visibility( (string) $item['privacy'], (string) ( $item['status'] ?: 'publish' ) )['label'] ); ?></td></tr>
 							<tr><th><?php esc_html_e( 'Status', 'wpmediaverse' ); ?></th><td><?php echo esc_html( self::status_label( (string) $item['status'] ) ); ?></td></tr>
 							<tr><th><?php esc_html_e( 'Uploaded', 'wpmediaverse' ); ?></th><td><?php echo esc_html( \WPMediaVerse\Core\TemplateHelpers::date_label( (string) $item['created_at'], get_option( 'date_format' ) . ' ' . get_option( 'time_format' ) ) ); ?></td></tr>
 							<tr><th><?php esc_html_e( 'Preview', 'wpmediaverse' ); ?></th><td><a href="<?php echo esc_url( (string) $item['file_url'] ); ?>" target="_blank"><?php esc_html_e( 'Open the original image', 'wpmediaverse' ); ?> &rarr;</a></td></tr>

@@ -1716,7 +1716,8 @@ a.mvs-stat-card:focus {
 .mvs-media-badge--loggedin { background: var(--mvs-a-c-3498db); }
 
 .mvs-media-badge--publish { background: var(--mvs-success-strong); }
-.mvs-media-badge--draft { background: var(--mvs-text-secondary); }
+.mvs-media-badge--draft,
+.mvs-media-badge--hidden { background: var(--mvs-text-secondary); }
 .mvs-media-badge--pending { background: var(--mvs-warn); }
 .mvs-media-badge--trash { background: var(--mvs-danger); }
 
