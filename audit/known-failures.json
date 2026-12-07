@@ -1,6 +1,19 @@
 {
-  "known": [],
-  "_note": "known[] is read by wppqa_run_checks ({guard, match, card}); it is empty because no run_checks finding is open. The blocks below record tool false positives of other wppqa tools that have no baseline of their own, with the evidence, so they are not re-triaged every release. Re-check when the MCP is fixed and delete what stops appearing.",
+  "known": [
+    {
+      "guard": "crawl:/explore-media/",
+      "match": "empty-container",
+      "card": "10554555624",
+      "why": "Tool false positive (2026-12-07): the 'empty' elements are <img class=mvs-grid-avatar> and <video class=mvs-grid-video-preview>, which have no children by nature; the grid itself has items."
+    },
+    {
+      "guard": "crawl:/wp-admin/admin.php?page=mvs-settings",
+      "match": "mvs_pro_cloud_cleanup_batch",
+      "card": "10554555624",
+      "why": "Tool false positive (2026-12-07): the crawler requested the nonce'd Pro 'Clean up local copies' admin-post action link (same shape as WordPress's own activate links); it did not run (CloudOps status option never written) and the link is not a page."
+    }
+  ],
+  "_note": "known[] is read by wppqa_run_checks ({guard, match, card}); it lists only run_checks tool false positives, each with its evidence. The blocks below record tool false positives of other wppqa tools that have no baseline of their own, with the evidence, so they are not re-triaged every release. Re-check when the MCP is fixed and delete what stops appearing.",
   "_tool_false_positives": {
     "wppqa_check_api": {
       "checked": "2026-11-29 on mv271 (combo 2.7.1, http://localhost:8941)",
