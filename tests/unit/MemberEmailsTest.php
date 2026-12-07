@@ -104,14 +104,42 @@ class MemberEmailsTest extends WP_UnitTestCase {
 		}
 		$this->assertSame( '', get_user_meta( $this->member, EmailService::MEMBER_META, true ), 'A forged link unsubscribed a member.' );
 
-		$_GET = $query;
+		// Opening the link only asks: mail scanners and link previews fetch it.
+		$_GET    = $query;
+		$confirm = '';
+		try {
+			$this->emails->maybe_unsubscribe();
+		} catch ( \WPDieException $e ) {
+			$confirm = $e->getMessage();
+		}
+		$this->assertSame( '', get_user_meta( $this->member, EmailService::MEMBER_META, true ), 'Opening the link unsubscribed the member.' );
+		$this->assertStringContainsString( 'method="post"', $confirm );
+
+		// The confirm button, or a mail client's one-click POST, does it.
+		$_SERVER['REQUEST_METHOD'] = 'POST';
 		try {
 			$this->emails->maybe_unsubscribe();
 		} catch ( \WPDieException $e ) {
 			unset( $e );
 		}
-		$_GET = array();
+		$_SERVER['REQUEST_METHOD'] = 'GET';
+		$_GET                      = array();
 		$this->assertSame( 'off', get_user_meta( $this->member, EmailService::MEMBER_META, true ) );
+	}
+
+	public function test_activity_email_offers_one_click_unsubscribe_headers(): void {
+		update_option( EmailService::TYPES['battle_invite'], '1' );
+		// An SMTP transport, as real senders use: PHP mail() caps an unencoded
+		// header at 48 characters, so there the header is encoded and ignored.
+		$smtp = static function ( $mailer ) {
+			$mailer->Mailer = 'smtp';
+		};
+		add_action( 'phpmailer_init', $smtp );
+		$this->notify( 'battle_invite' );
+		remove_action( 'phpmailer_init', $smtp );
+		$header = (string) $this->sent()[0]['header'];
+		$this->assertStringContainsString( 'List-Unsubscribe: <' . $this->emails->unsubscribe_url( $this->member ) . '>', $header );
+		$this->assertStringContainsString( 'List-Unsubscribe-Post: List-Unsubscribe=One-Click', $header );
 	}
 
 	public function test_a_reviewed_report_emails_the_reporter(): void {

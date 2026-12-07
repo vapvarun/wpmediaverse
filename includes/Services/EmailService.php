@@ -345,12 +345,22 @@ class EmailService {
 			return false;
 		}
 
+		$from    = sprintf( 'From: %s <%s>', wp_specialchars_decode( get_bloginfo( 'name' ), ENT_QUOTES ), get_option( 'admin_email' ) );
+		$headers = array( $from );
+
 		if ( $unsubscribe ) {
+			$url   = $this->unsubscribe_url( $user_id );
 			$body .= "\n\n--\n" . sprintf(
 				/* translators: %s: unsubscribe URL. */
 				__( 'To stop these emails: %s', 'wpmediaverse' ),
-				$this->unsubscribe_url( $user_id )
+				$url
 			);
+			// RFC 8058: mail clients show their own unsubscribe button and POST here.
+			// shortcut: over PHP mail() PHPMailer encodes a header longer than 48
+			// characters and clients ignore it; the body link still works. SMTP
+			// transports send it as is.
+			$headers[] = 'List-Unsubscribe: <' . $url . '>';
+			$headers[] = 'List-Unsubscribe-Post: List-Unsubscribe=One-Click';
 		}
 
 		/**
@@ -375,9 +385,7 @@ class EmailService {
 		 */
 		$body = (string) apply_filters( 'mvs_email_body', $body, $type, $user_id );
 
-		$from = sprintf( 'From: %s <%s>', wp_specialchars_decode( get_bloginfo( 'name' ), ENT_QUOTES ), get_option( 'admin_email' ) );
-
-		return (bool) wp_mail( $user->user_email, $subject, $body, array( $from ) );
+		return (bool) wp_mail( $user->user_email, $subject, $body, $headers );
 	}
 
 	/**
@@ -397,7 +405,7 @@ class EmailService {
 	}
 
 	/**
-	 * Handle an unsubscribe link.
+	 * Handle an unsubscribe link: a signed GET asks, a signed POST unsubscribes.
 	 */
 	public function maybe_unsubscribe(): void {
 		// phpcs:disable WordPress.Security.NonceVerification.Recommended -- a signed link from an email; the HMAC is the check.
@@ -410,6 +418,23 @@ class EmailService {
 
 		if ( ! $user_id || ! hash_equals( $this->signature( $user_id ), $sig ) ) {
 			wp_die( esc_html__( 'This unsubscribe link is not valid.', 'wpmediaverse' ), '', array( 'response' => 400 ) );
+		}
+
+		// Opening the link only asks. Mail scanners and link previews fetch every
+		// link in a message, so a GET that unsubscribed would turn emails off for
+		// members who never clicked. The HMAC is the check on the POST too: a mail
+		// client's one-click request carries no cookie or nonce.
+		if ( 'POST' !== strtoupper( sanitize_key( wp_unslash( $_SERVER['REQUEST_METHOD'] ?? 'GET' ) ) ) ) {
+			wp_die(
+				sprintf(
+					'<p>%1$s</p><form method="post" action="%2$s"><button type="submit" class="button">%3$s</button></form>',
+					esc_html__( 'Stop getting activity emails from this site?', 'wpmediaverse' ),
+					esc_url( $this->unsubscribe_url( $user_id ) ),
+					esc_html__( 'Unsubscribe', 'wpmediaverse' )
+				),
+				esc_html__( 'Unsubscribe', 'wpmediaverse' ),
+				array( 'response' => 200 )
+			);
 		}
 
 		update_user_meta( $user_id, self::MEMBER_META, 'off' );
