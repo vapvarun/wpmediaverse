@@ -2595,6 +2595,35 @@ a.mvs-btn--danger:active {
 	padding-inline: 4px;
 }
 
+/* Credential field + its show/hide (eye) button (secret-fields.js). The pair
+   stays on one line so the eye never wraps away from its field on a phone. */
+.mvs-secret-field {
+	display: inline-flex;
+	align-items: center;
+	gap: 4px;
+	max-inline-size: 100%;
+	vertical-align: middle;
+}
+
+.mvs-secret-field input {
+	flex: 1 1 auto;
+	min-inline-size: 0;
+}
+
+.wp-core-ui .mvs-secret-field .mvs-secret-reveal { /* beats core .wp-core-ui .button */
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	flex: 0 0 auto;
+	min-inline-size: var(--mvs-admin-touch-min);
+	min-block-size: var(--mvs-admin-touch-min);
+	padding: 0;
+}
+
+.mvs-secret-reveal .dashicons {
+	line-height: 1;
+}
+
 /* Tag deletes and merges still running in the background (Tags screen). */
 .mvs-tag-work-notice__spinner.spinner {
 	float: none;
