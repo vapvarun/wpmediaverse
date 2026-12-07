@@ -15,6 +15,7 @@
 
 import { store, getContext, getElement } from '@wordpress/interactivity';
 import { syncEvents } from '../../../assets/js/frontend/sync-events.js';
+import { neighbourTile } from './neighbour-tile.js';
 
 // i18n: this is a script MODULE, so window.wp.i18n.__() is English-locked here
 // (no getLocaleData for the domain). Strings are PHP-translated and injected into
@@ -928,15 +929,11 @@ const { state, actions } = store( 'mvs/shared-ui', {
 		},
 		get lightboxHasPrev() {
 			if ( state.lightboxGroupItems.length > 1 && state.lightboxCurrentIndex > 0 ) return true;
-			const gridIds = window.mvsGridRegistry || [];
-			const idx = gridIds.indexOf( state.lightboxTileId );
-			return idx > 0;
+			return neighbourTile( window.mvsGridRegistry || [], state.lightboxTileId, state.lightboxGroupItems.map( ( i ) => i.id ), -1 ) > 0;
 		},
 		get lightboxHasNext() {
 			if ( state.lightboxGroupItems.length > 1 && state.lightboxCurrentIndex < state.lightboxGroupItems.length - 1 ) return true;
-			const gridIds = window.mvsGridRegistry || [];
-			const idx = gridIds.indexOf( state.lightboxTileId );
-			return idx >= 0 && idx < gridIds.length - 1;
+			return neighbourTile( window.mvsGridRegistry || [], state.lightboxTileId, state.lightboxGroupItems.map( ( i ) => i.id ), 1 ) > 0;
 		},
 	},
 	actions: syncEvents( {
@@ -2436,11 +2433,10 @@ const { state, actions } = store( 'mvs/shared-ui', {
 				actions.lightboxShowGroupItem( state.lightboxCurrentIndex - 1 );
 				return;
 			}
-			const gridIds = window.mvsGridRegistry || [];
-			const currentIdx = gridIds.indexOf( state.lightboxTileId );
-			if ( currentIdx > 0 ) {
+			const prevId = neighbourTile( window.mvsGridRegistry || [], state.lightboxTileId, state.lightboxGroupItems.map( ( i ) => i.id ), -1 );
+			if ( prevId ) {
 				enterGroupAtEnd = true; // Going back into a gallery starts at its last photo.
-				actions.openLightboxById( gridIds[ currentIdx - 1 ] );
+				actions.openLightboxById( prevId );
 			}
 		},
 		lightboxNext() {
@@ -2448,10 +2444,9 @@ const { state, actions } = store( 'mvs/shared-ui', {
 				actions.lightboxShowGroupItem( state.lightboxCurrentIndex + 1 );
 				return;
 			}
-			const gridIds = window.mvsGridRegistry || [];
-			const currentIdx = gridIds.indexOf( state.lightboxTileId );
-			if ( currentIdx >= 0 && currentIdx < gridIds.length - 1 ) {
-				actions.openLightboxById( gridIds[ currentIdx + 1 ] );
+			const nextId = neighbourTile( window.mvsGridRegistry || [], state.lightboxTileId, state.lightboxGroupItems.map( ( i ) => i.id ), 1 );
+			if ( nextId ) {
+				actions.openLightboxById( nextId );
 			}
 		},
 		toggleLightboxFullscreen() {
