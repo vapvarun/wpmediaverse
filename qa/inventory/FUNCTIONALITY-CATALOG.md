@@ -4823,10 +4823,10 @@ Note: the existing manual runbook's Journey P1 (Compete Hub) describes an older 
 - **Where:** listens to BuddyNext's space-purge action; continues via an Action Scheduler hook.
 - **Setup:** a Space with 200+ documents and several folders, BuddyNext active.
 - **Steps:** 1. Delete the Space in BuddyNext. 2. Check the space's drive documents/folders immediately, then after Action Scheduler runs.
-- **Expected:** All native documents and folders on that space's drive are TRASHED (not permanently deleted) through the normal trash path, so every trash listener fires. Processed in chunks, remainder continued via Action Scheduler.
-- **UX expectation:** Nothing is member-visible here beyond the eventual disappearance of the space's files from listings — this is background cleanup, not an interactive flow. Files merely linked into the deleted space (not natively hosted there) must be left completely alone.
-- **Settings that change it:** none.
-- **Edge cases:** documents merely LINKED into the deleted space must not be trashed.
+- **Expected:** The space's folders are TRASHED. Each native document moves to its uploader's own drive, at the root, as private, and stays published. A document whose uploader no longer exists is trashed. Processed in chunks, remainder continued via Action Scheduler.
+- **UX expectation:** The uploader finds the file in their own Files, visible only to them. Other members no longer see it. Files merely linked into the deleted space (not natively hosted there) must be left completely alone.
+- **Settings that change it:** filter `mvs_space_documents_move_home` (return false to trash documents, the behaviour before 2.8.0).
+- **Edge cases:** documents merely LINKED into the deleted space must not be touched; a document filed in a space folder must go home, not to the trash with its folder.
 
 #### MV-DOC-033 — Orphan reclaim dry run + delete via settings card
 - **Edition:** Pro

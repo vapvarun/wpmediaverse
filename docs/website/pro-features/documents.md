@@ -101,10 +101,14 @@ Space search finds files linked into a space, not only the ones uploaded there.
 
 ## When a Space Is Deleted
 
-Deleting a space **trashes** its drive - the documents and folders that live in that space -
-the same soft delete a member performs, so nothing is destroyed and everything can be
-restored. Files that members merely **linked in from their own drives are left alone**;
+Deleting a space **trashes its folders** and **sends each document home**: the file moves
+to the drive of the member who uploaded it, as private, so only they see it and nothing a
+member uploaded is lost. A document whose uploader no longer has an account goes to the
+trash. Files that members merely **linked in from their own drives are left alone**;
 they belong to those members, not to the space.
+
+Developers can restore the old behaviour (documents trashed with the space) with
+`add_filter( 'mvs_space_documents_move_home', '__return_false' );`.
 
 A large drive is cleaned in batches across several requests rather than in one, so deleting
 a space with thousands of files does not time out.
