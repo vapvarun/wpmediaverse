@@ -719,7 +719,7 @@ Free frontend, then Free admin, settings, tools and REST, then Pro.
 - **Expected:** `AlbumService::apply_album_privacy()` pushes the album's privacy onto every member photo in BOTH directions (tightening AND loosening) — this is new in 2.6.0; before it was a one-way clamp that could leave photos private forever after an album was re-published. Each photo's own chosen privacy is kept aside (`own_privacy` meta) the first time the album overrides it.
 - **UX expectation:** See MV-ALB-003 for the confirm dialog that fires when this change would make photos MORE visible than the member set them to.
 - **Settings that change it:** filter `mvs_album_inherit_privacy` (code-level escape hatch, not a UI setting) turns the whole cascade off, restoring pre-2.3.0 independent album/photo privacy.
-- **Edge cases:** A member locked out of choosing privacy (`mvs_allow_user_privacy` off) cannot trigger this cascade at all — the album-privacy write is refused for them the same as any other privacy change.
+- **Edge cases:** A member locked out of choosing privacy (`mvs_allow_user_privacy` off) cannot trigger this cascade at all — the album-privacy write is refused for them the same as any other privacy change. On a cloud driver (2.8.0), making a big album private re-points the links of the first 25 photos inside the request; the rest are re-pointed by the background job that brings their files home (`mvs_cloud_repatriate_media`), so the save stays fast however big the album is. Until that job runs, those photos can show a broken thumbnail to the people allowed to see them. On local storage every photo is re-pointed at once.
 
 #### MV-ALB-003 — Confirm dialog before widening album privacy
 - **Edition:** Free

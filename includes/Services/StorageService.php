@@ -168,7 +168,7 @@ class StorageService {
 		}
 		// An owner with a PRIVATE bucket may allow narrower privacy there (documented filter); a held, rejected,
 		// flagged or draft item still never goes up.
-		$repo = $container->get( 'media_repository' );
+		$repo    = $container->get( 'media_repository' );
 		$privacy = (string) $repo->get_raw( $media_id, 'privacy' );
 		return 'publish' === (string) $repo->get_raw( $media_id, 'status' )
 			&& 'approved' === (string) $repo->get_raw( $media_id, 'moderation_status' )
@@ -350,7 +350,40 @@ class StorageService {
 			return;
 		}
 
+		// An album of thousands made private must not rewrite every row inside the request. Past the first few,
+		// leave the rows to the repatriation job queued at priority 6: CloudOps::migrate_one() re-points file_url
+		// and every variant URL as it brings the files home. Same test queue_cloud_repatriation() uses.
+		if ( self::$relocalized_inline >= self::INLINE_RELOCALIZE
+			&& 'local' !== (string) get_option( 'mvs_storage_driver', 'local' )
+			&& ! $this->is_local_only( $media_id ) ) {
+			return;
+		}
+
+		++self::$relocalized_inline;
 		$this->relocalize_media_urls( $media_id );
+	}
+
+	/**
+	 * Rows one request re-points on a privacy change before leaving the rest to the repatriation job.
+	 *
+	 * @since 2.8.0
+	 */
+	public const INLINE_RELOCALIZE = 25;
+
+	/**
+	 * Rows re-pointed inline in this request.
+	 *
+	 * @var int
+	 */
+	private static int $relocalized_inline = 0;
+
+	/**
+	 * Start the inline count again (tests, long-running workers).
+	 *
+	 * @return void
+	 */
+	public static function reset_inline_relocalize(): void {
+		self::$relocalized_inline = 0;
 	}
 
 	/**
