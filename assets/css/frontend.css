@@ -8404,16 +8404,17 @@ a.mvs-dashboard-card-thumb:focus-visible {
         border-radius: 0;
     }
 
+    /* The stage takes everything the panel does not. The older phone rule's 50vh cap left a strip of page
+       showing under the panel. */
     .mvs-lightbox-media {
         flex: 1;
         min-height: 0;
+        max-height: none;
     }
 
-    /* At least 45%, and whatever the stage leaves: a phone caps the stage at half the screen, so a fixed 45% left
-       a strip of page showing under the panel. */
     .mvs-lightbox-sidebar {
         width: 100%;
-        flex: 1 0 45%;
+        flex: 0 0 45%;
         border-inline-start: none;
         border-top: 1px solid var(--mvs-border-light);
     }
@@ -8436,7 +8437,7 @@ a.mvs-dashboard-card-thumb:focus-visible {
 /* The tablet half of the block above: a shorter panel so a portrait photo is not cut. */
 @media (min-width: 768px) and (max-width: 1024px) and (orientation: portrait) {
     .mvs-lightbox-sidebar {
-        flex: 0 0 36%;
+        flex-basis: 36%;
     }
 }
 
