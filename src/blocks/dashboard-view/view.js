@@ -535,6 +535,11 @@ const { state, actions } = store( 'mvs/dashboard', {
 		 * when it is picked here, so the picker says where it is now, and where
 		 * it will move from once selected.
 		 */
+		// A picker tile's name: its title, else its kind. Read out for every tile; shown on tiles with no picture.
+		get pickerItemName() {
+			const item = getContext().item || {};
+			return item.title || state.i18n?.kinds?.[ item.media_type ] || '';
+		},
 		get pickerItemAlbumLabel() {
 			const { item } = getContext();
 			const album = item?.album;

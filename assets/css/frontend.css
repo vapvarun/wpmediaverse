@@ -5747,6 +5747,27 @@ a.mvs-dashboard-card-title:hover {
     pointer-events: none;
 }
 
+.mvs-media-picker-name {
+    position: absolute;
+    inset-inline: 4px;
+    top: 4px;
+    padding: 2px 6px;
+    border-radius: var(--mvs-radius-xs);
+    background: var(--mvs-overlay);
+    color: var(--mvs-on-overlay);
+    font-size: 11px;
+    line-height: 1.4;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    z-index: 3;
+    pointer-events: none;
+}
+
+.mvs-media-picker-name[hidden] {
+    display: none;
+}
+
 .mvs-media-picker-more {
     margin-top: var(--mvs-space-3, 12px);
     width: 100%;

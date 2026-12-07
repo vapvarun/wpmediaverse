@@ -179,6 +179,7 @@ wp_interactivity_state(
 			? 'documents'
 			: \WPMediaVerse\Core\DashboardSections::resolve( get_query_var( 'mvs_section' ) ? (string) get_query_var( 'mvs_section' ) : 'media' ),
 		'i18n'        => array(
+			'kinds'                   => \WPMediaVerse\Core\TemplateHelpers::media_kind_labels(),
 			/* translators: %s: the search the member typed. */
 			'noResultsFor'            => __( 'No results for "%s".', 'wpmediaverse' ),
 			// Rule-builder select options + placeholders.
@@ -1628,6 +1629,7 @@ wp_interactivity_state(
 								data-wp-class--mvs-media-picker-cover="state.isPickerCover"
 								role="button" tabindex="0"
 								aria-pressed="false" data-wp-bind--aria-pressed="state.isPickerSelected"
+								data-wp-bind--aria-label="state.pickerItemName"
 								data-wp-on--click="actions.togglePickerItem"
 								data-wp-on--keydown="actions.pickerItemKeydown">
 								<img data-wp-bind--hidden="!state.showPickerImage" data-wp-bind--src="state.pickerThumbUrl" alt="" data-wp-bind--alt="context.item.alt" loading="lazy" />
@@ -1644,6 +1646,7 @@ wp_interactivity_state(
 									data-wp-bind--hidden="!state.showPickerAudioPlaceholder">
 									<span class="mvs-grid-audio-icon"><?php echo \WPMediaVerse\Core\Plugin::container()->get( 'template_helpers' )->icon_music_svg(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- hardcoded SVG helper returns markup with no user input. ?></span>
 								</div>
+								<span class="mvs-media-picker-name" aria-hidden="true" data-wp-bind--hidden="state.showPickerImage" data-wp-text="state.pickerItemName"></span>
 								<span class="mvs-media-picker-album" hidden data-wp-bind--hidden="!state.pickerItemAlbumLabel" data-wp-text="state.pickerItemAlbumLabel"></span>
 								<span class="mvs-media-picker-check">&#x2713;</span>
 								<button class="mvs-media-picker-cover-btn" type="button"
