@@ -905,32 +905,14 @@ const { state, actions } = store( 'mvs/dashboard', {
 			state.upload.pendingFiles = [];
 			state.upload.pendingCount = 0;
 
-			// Client-side file type filter.
-			if ( ctx.allowedExtensions ) {
-				const exts = ctx.allowedExtensions.split( ',' ).map( ( e ) => e.trim().toLowerCase() );
-				const rejected = [];
-				const accepted = [];
-				for ( const f of files ) {
-					const ext = '.' + f.name.split( '.' ).pop().toLowerCase();
-					// A known extension or a known type: a type added through the mvs_allowed_file_types filter has no
-					// extension in the map.
-					if ( exts.includes( ext ) || String( ctx.allowedMimeTypes || '' ).split( ',' ).includes( f.type ) ) {
-						accepted.push( f );
-					} else {
-						rejected.push( f.name );
-					}
-				}
-				if ( rejected.length ) {
-					sharedUI.actions.showToast(
-						( state.i18n?.fileTypeNotAllowed || 'File type not allowed: %1$s. Supported: %2$s' )
-							.replace( '%1$s', rejected.join( ', ' ) )
-							.replace( '%2$s', ctx.allowedExtensions ),
-						'error'
-					);
-				}
-				if ( ! accepted.length ) return;
-				files = accepted;
+			// The site's rules (type and size), before anything is sent; every file left out is named with its reason.
+			const sorted = window.mvsRest?.sortPicked ? window.mvsRest.sortPicked( files ) : { kept: files, note: '' };
+			const refusedNote = sorted.note ? ' ' + sorted.note : '';
+			if ( ! sorted.kept.length ) {
+				sharedUI.actions.showToast( sorted.note, 'error' );
+				return;
 			}
+			files = sorted.kept;
 
 			state.upload.uploading = true;
 			state.upload.percent = 0;
@@ -1000,18 +982,18 @@ const { state, actions } = store( 'mvs/dashboard', {
 			state.upload.status = '';
 			const duplicateNote = duplicateNames.length ? ' ' + window.mvsRest.duplicateNote( duplicateNames ) : '';
 			if ( uploaded === 0 ) {
-				sharedUI.actions.showToast( lastError || ( state.i18n?.uploadFailedRetry || 'Upload failed. Please try again.' ), 'error' );
+				sharedUI.actions.showToast( ( lastError || ( state.i18n?.uploadFailedRetry || 'Upload failed. Please try again.' ) ) + refusedNote, 'error' );
 			} else if ( uploaded < total ) {
 				sharedUI.actions.showToast(
 					( 1 === total ? ( state.i18n?.filesUploadedPartialOne || '%1$d of %2$d file uploaded.' ) : ( state.i18n?.filesUploadedPartial || '%1$d of %2$d files uploaded.' ) )
 						.replace( '%1$d', uploaded )
-						.replace( '%2$d', total ) + duplicateNote,
+						.replace( '%2$d', total ) + duplicateNote + ( lastError ? ' ' + lastError : '' ) + refusedNote,
 					'error'
 				);
 			} else {
 				sharedUI.actions.showToast(
-					( 1 === total ? ( state.i18n?.filesUploadedOne || '%d file uploaded!' ) : ( state.i18n?.filesUploaded || '%d files uploaded!' ) ).replace( '%d', total ) + duplicateNote,
-					duplicateNames.length ? 'warning' : 'success'
+					( 1 === total ? ( state.i18n?.filesUploadedOne || '%d file uploaded!' ) : ( state.i18n?.filesUploaded || '%d files uploaded!' ) ).replace( '%d', total ) + duplicateNote + refusedNote,
+					duplicateNames.length || refusedNote ? 'warning' : 'success'
 				);
 			}
 			if ( uploaded > 0 ) {

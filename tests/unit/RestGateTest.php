@@ -239,6 +239,21 @@ class RestGateTest extends WP_UnitTestCase {
 		);
 	}
 
+	public function test_a_chat_upload_is_refused_while_suspended_and_logs_no_fail_open(): void {
+		$unresolved = 0;
+		$count      = static function () use ( &$unresolved ) {
+			++$unresolved;
+		};
+		add_action( 'mvs_rest_gate_unresolved', $count );
+		$this->status_as( $this->bystander, 'POST', '/mvs/v1/messages/upload', array() );
+		update_user_meta( $this->bystander, 'mvs_suspended', 1 );
+		$status = $this->status_as( $this->bystander, 'POST', '/mvs/v1/messages/upload', array() );
+		remove_action( 'mvs_rest_gate_unresolved', $count );
+
+		$this->assertSame( 403, $status, 'A suspended member cannot upload a chat file.' );
+		$this->assertSame( 0, $unresolved, 'A chat upload is the member\'s own write, not an unresolved gate.' );
+	}
+
 	public function test_uninvolved_member_is_unaffected(): void {
 		$this->assertNotSame(
 			403,
@@ -381,7 +396,8 @@ class RestGateTest extends WP_UnitTestCase {
 			'follow member'         => array( 'POST', '/mvs/v1/users/1/follow', 'gated' ),
 			'start conversation'    => array( 'POST', '/mvs/v1/conversations', 'gated' ),
 			'send message'          => array( 'POST', '/mvs/v1/conversations/1/messages', 'gated' ),
-			'upload DM attachment'  => array( 'POST', '/mvs/v1/messages/upload', 'gated' ),
+			// The member's own file, stored before any conversation may exist; delivering it is the gated send.
+			'upload DM attachment'  => array( 'POST', '/mvs/v1/messages/upload', 'self' ),
 			'react to message'      => array( 'POST', '/mvs/v1/messages/1/reactions', 'gated' ),
 			'accept msg request'    => array( 'POST', '/mvs/v1/conversations/1/accept', 'gated' ),
 
@@ -649,7 +665,7 @@ class RestGateTest extends WP_UnitTestCase {
 			'POST /mvs/v1/media/bulk' => 'self',
 			'POST /mvs/v1/messages/1/reactions' => 'gated',
 			'POST /mvs/v1/messages/1/report' => 'exempt',
-			'POST /mvs/v1/messages/upload' => 'gated',
+			'POST /mvs/v1/messages/upload' => 'self',
 			'POST /mvs/v1/moderation/1/analyze' => 'self',
 			'POST /mvs/v1/moderation/1/approve' => 'self',
 			'POST /mvs/v1/moderation/1/reject' => 'self',

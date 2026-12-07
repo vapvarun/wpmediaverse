@@ -220,11 +220,39 @@ final class MediaTypes {
 		if ( function_exists( 'finfo_open' ) ) {
 			$finfo = finfo_open( FILEINFO_MIME_TYPE );
 			$mime  = $finfo ? finfo_file( $finfo, $path ) : false;
-			return is_string( $mime ) ? $mime : '';
+			return is_string( $mime ) ? self::audio_only_container( $mime, $path ) : '';
 		}
 
 		$check = wp_check_filetype_and_ext( $path, '' !== $name ? $name : basename( $path ) );
 		return is_string( $check['type'] ) ? $check['type'] : '';
+	}
+
+	/**
+	 * finfo names the container, not what is in it: a voice note recorded in the browser (WebM with only an Opus
+	 * track, or Safari's MP4 with only an AAC track) comes back as video/webm or video/mp4. Read the track list in
+	 * the file's header and call a file with sound and no picture audio, so it is checked and stored as audio.
+	 *
+	 * @since 2.8.0
+	 *
+	 * @param string $mime Type finfo gave.
+	 * @param string $path File on disk.
+	 * @return string
+	 */
+	public static function audio_only_container( string $mime, string $path ): string {
+		if ( 'video/webm' !== $mime && 'video/mp4' !== $mime ) {
+			return $mime;
+		}
+		// shortcut: the header only (WebM Tracks and a front-loaded MP4 moov sit there); an MP4 with its moov at the end stays video.
+		$head = (string) file_get_contents( $path, false, null, 0, 262144 ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents
+		if ( 'video/webm' === $mime ) {
+			$has_audio = (bool) preg_match( '/A_(OPUS|VORBIS)/', $head );
+			$has_video = (bool) preg_match( '/V_(VP8|VP9|AV1|MPEG4|MPEGH)/', $head );
+			return $has_audio && ! $has_video ? 'audio/webm' : $mime;
+		}
+		// MP4: each track's hdlr box names its kind, 'soun' or 'vide'.
+		$has_audio = false !== strpos( $head, "hdlr\0\0\0\0\0\0\0\0soun" );
+		$has_video = false !== strpos( $head, "hdlr\0\0\0\0\0\0\0\0vide" );
+		return $has_audio && ! $has_video ? 'audio/mp4' : $mime;
 	}
 
 	/**

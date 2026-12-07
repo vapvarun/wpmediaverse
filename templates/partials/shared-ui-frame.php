@@ -105,8 +105,6 @@ wp_interactivity_state(
 			'savedRedirecting'     => __( 'Saved! Redirecting to the new URL…', 'wpmediaverse' ),
 			'settingsSaved'        => __( 'Media settings saved.', 'wpmediaverse' ),
 			'selectFiles'          => __( 'Please select files to upload.', 'wpmediaverse' ),
-			/* translators: %s: comma-separated names of the files that were not added. */
-			'filesSkippedType'     => __( 'Not added: %s. This window takes photos, videos and audio.', 'wpmediaverse' ),
 			/* translators: %d: number of files uploaded. */
 			'filesUploadedOne'     => _n( '%d file uploaded!', '%d files uploaded!', 1, 'wpmediaverse' ),
 			/* translators: %d: number of files uploaded. */

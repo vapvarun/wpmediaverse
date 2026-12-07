@@ -187,7 +187,29 @@ class UploadDoorsTest extends WP_UnitTestCase {
 		$html = (string) ob_get_clean();
 		remove_filter( 'upload_mimes', $no_webp );
 
-		$this->assertMatchesRegularExpression( '#value="image/webp"[^<]*/> WebP <span class="description">#', $html );
-		$this->assertDoesNotMatchRegularExpression( '#value="image/png"[^<]*/> PNG <span#', $html );
+		$this->assertMatchesRegularExpression( '#value="image/webp"[^<]*/> WebP<span class="mvs-file-type-refused">Blocked by WordPress#', $html );
+		$this->assertDoesNotMatchRegularExpression( '#value="image/png"[^<]*/> PNG<span#', $html );
+		$this->assertStringContainsString( 'Blocked by WordPress: WordPress, or a security plugin', $html );
+	}
+
+	public function test_a_sound_only_recording_is_audio_and_a_clip_stays_video(): void {
+		$dir = dirname( __DIR__ ) . '/fixtures/';
+		$this->assertSame( 'audio/webm', \WPMediaVerse\Core\MediaTypes::sniff( $dir . 'opus-voice-note.webm' ), 'Chrome voice note' );
+		$this->assertSame( 'audio/mp4', \WPMediaVerse\Core\MediaTypes::sniff( $dir . 'aac-voice-note.mp4' ), 'Safari voice note' );
+		$this->assertSame( 'video/webm', \WPMediaVerse\Core\MediaTypes::sniff( $dir . 'vp9-clip.webm' ), 'WebM with picture' );
+		$this->assertSame( 'video/mp4', \WPMediaVerse\Core\MediaTypes::canonical_mime( \WPMediaVerse\Core\MediaTypes::sniff( $dir . 'm4v-brand.mp4' ) ) );
+	}
+
+	public function test_chat_takes_a_voice_note_with_video_off_and_media_keeps_it_under_webm(): void {
+		$upload = \WPMediaVerse\Core\Plugin::container()->get( 'upload' );
+		$video_off = static fn() => array( 'image/jpeg', 'audio/mpeg' );
+		add_filter( 'mvs_allowed_file_types', $video_off );
+		$chat = $upload->reject_disallowed_type( 'audio/webm', 1, true );
+		$media = $upload->reject_disallowed_type( 'audio/webm', 1 );
+		remove_filter( 'mvs_allowed_file_types', $video_off );
+		$this->assertNull( $chat, 'chat voice note with video off' );
+		$this->assertInstanceOf( \WP_Error::class, $media, 'media follows the WebM tick' );
+		$this->assertNull( $upload->reject_disallowed_type( 'audio/webm', 1 ), 'WebM ticked by default' );
+		$this->assertSame( 'audio', $upload->get_media_type_public( 'audio/webm' ) );
 	}
 }

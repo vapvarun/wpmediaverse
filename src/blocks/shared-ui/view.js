@@ -1195,7 +1195,8 @@ const { state, actions } = store( 'mvs/shared-ui', {
 				state.editModalAlbum = data.album || null;
 				state.editModalAllowDownload = data.allow_download !== false;
 				// Replace takes a file of the same kind only (the server refuses another), so the picker offers just those.
-				state.editModalReplaceAccept = [ 'image', 'video', 'audio' ].includes( data.media_type ) ? data.media_type + '/*' : '';
+				state.editModalReplaceAccept = window.mvsRestConfig?.upload?.acceptByKind?.[ data.media_type ]
+					|| ( [ 'image', 'video', 'audio' ].includes( data.media_type ) ? data.media_type + '/*' : '' );
 				state.editModalTagList = Array.from( data.tags || [] );
 				state.editModalTagInput = '';
 				state.editModalTagResults = [];
@@ -1445,14 +1446,11 @@ const { state, actions } = store( 'mvs/shared-ui', {
 		ingestFiles( rawFiles ) {
 			if ( ! rawFiles.length ) return;
 			// Photos, videos and audio in any mix, as on the Upload page and My Media: a mixed pick is one gallery.
-			const isMedia = ( f ) => /^(image|video|audio)\//.test( f.type || '' );
-			const valid = rawFiles.filter( isMedia );
-			// Name the files left out in the window's role="alert" note only: it
-			// stays put and is announced, where a toast fades and covers the buttons.
-			const skipped = rawFiles.filter( ( f ) => ! isMedia( f ) ).map( ( f ) => f.name );
-			state.uploadModalError = skipped.length
-				? ( state.i18n?.filesSkippedType || 'Not added: %s. This window takes photos, videos and audio.' ).replace( '%s', skipped.join( ', ' ) )
-				: '';
+			// The site's own rules (type and size) keep what it takes and name every file left out, with the reason.
+			// The note goes in the window's role="alert" line, which stays put and is announced (a toast fades).
+			const sorted = window.mvsRest.sortPicked( rawFiles );
+			const valid = sorted.kept;
+			state.uploadModalError = sorted.note;
 			if ( ! valid.length ) return;
 			// Picking more adds to what is already picked.
 			state.uploadModalFiles = [ ...state.uploadModalFiles, ...valid ];

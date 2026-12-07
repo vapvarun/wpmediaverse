@@ -207,6 +207,7 @@ class FieldRenderer {
 			esc_attr( Sanitizers::FILE_TYPES_PRESENT_FIELD )
 		);
 
+		$any_refused = false;
 		echo '<div class="mvs-file-types-grid">';
 		foreach ( $groups as $group_label => $mimes ) {
 			printf( '<div class="mvs-file-types-group"><strong>%s</strong>', esc_html( $group_label ) );
@@ -214,7 +215,11 @@ class FieldRenderer {
 				$checked = in_array( $mime, $selected, true ) ? ' checked' : '';
 				// A type WordPress itself refuses here (core, or a security plugin through upload_mimes) is never
 				// offered to members whatever this box says, so the owner is told why.
-				$refused = \WPMediaVerse\Core\SettingsHelper::wordpress_allows( array( $mime ) ) ? '' : sprintf( ' <span class="description">%s</span>', esc_html__( '(WordPress does not allow this type on this site)', 'wpmediaverse' ) );
+				$refused = '';
+				if ( ! \WPMediaVerse\Core\SettingsHelper::wordpress_allows( array( $mime ) ) ) {
+					$any_refused = true;
+					$refused     = sprintf( '<span class="mvs-file-type-refused">%s</span>', esc_html__( 'Blocked by WordPress', 'wpmediaverse' ) );
+				}
 				printf(
 					'<label><input type="checkbox" name="%s[]" value="%s"%s /> %s%s</label>',
 					esc_attr( $args['option'] ),
@@ -227,6 +232,12 @@ class FieldRenderer {
 			echo '</div>';
 		}
 		echo '</div>';
+		if ( $any_refused ) {
+			printf(
+				'<p class="description">%s</p>',
+				esc_html__( 'Blocked by WordPress: WordPress, or a security plugin, does not allow this type on this site, so members cannot upload it whatever this box says.', 'wpmediaverse' )
+			);
+		}
 	}
 
 	/**

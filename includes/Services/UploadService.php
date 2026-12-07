@@ -882,7 +882,9 @@ class UploadService {
 			return $mvs_refusal;
 		}
 
-		if ( ! in_array( $mime, $allowed, true ) ) {
+		// A sound-only WebM (a browser recording) is the owner's WebM choice, as it was before it was told apart from video.
+		$listed = in_array( $mime, $allowed, true ) || ( 'audio/webm' === $mime && in_array( 'video/webm', $allowed, true ) );
+		if ( ! $listed ) {
 			LoggerService::error(
 				'upload',
 				'Invalid file type rejected',

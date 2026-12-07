@@ -680,8 +680,21 @@
 	 * @return {Object|null} A restFetch-shaped refusal, or null to send.
 	 */
 	function mediaRuleRefusal( url, file ) {
+		if ( ! /\/mvs\/v1\/media(\/\d+\/replace)?\/?(\?|$)/.test( String( url ) ) ) {
+			return null;
+		}
+		return mediaFileRefusal( file );
+	}
+
+	/**
+	 * The media rules for one file, whatever surface picked it.
+	 *
+	 * @param {File} file File.
+	 * @return {Object|null} A restFetch-shaped refusal, or null when the file may go.
+	 */
+	function mediaFileRefusal( file ) {
 		const rules = ( window.mvsRestConfig || {} ).upload;
-		if ( ! rules || ! /\/mvs\/v1\/media(\/\d+\/replace)?\/?(\?|$)/.test( String( url ) ) ) {
+		if ( ! rules ) {
 			return null;
 		}
 		const refuse = ( status, code, message ) => ( { ok: false, status, data: { code, message, data: { status } } } );
@@ -691,6 +704,31 @@
 		const ext = '.' + String( file.name || '' ).split( '.' ).pop().toLowerCase();
 		const known = ( rules.mimes || [] ).includes( file.type ) || String( rules.accept || '' ).split( ',' ).includes( ext );
 		return known ? null : refuse( 400, 'mvs_invalid_type', rules.typeRefused );
+	}
+
+	/**
+	 * Split a pick into the files the site takes and one note naming every file left out, grouped by reason, so a
+	 * mixed pick never drops a file without saying why.
+	 *
+	 * @param {File[]} files Picked files.
+	 * @return {{kept: File[], note: string}} Files to keep, and the note ('' when none were left out).
+	 */
+	function sortPicked( files ) {
+		const rules = ( window.mvsRestConfig || {} ).upload || {};
+		const kept = [];
+		const refused = {};
+		Array.from( files || [] ).forEach( ( file ) => {
+			const r = mediaFileRefusal( file );
+			if ( r ) {
+				( refused[ r.data.message ] = refused[ r.data.message ] || [] ).push( file.name );
+			} else {
+				kept.push( file );
+			}
+		} );
+		const note = Object.keys( refused ).map( ( reason ) =>
+			( rules.notAdded || '%1$s Not added: %2$s.' ).replace( '%1$s', reason ).replace( '%2$s', refused[ reason ].join( ', ' ) )
+		).join( ' ' );
+		return { kept, note };
 	}
 
 	async function uploadMedia( url, file, fields, onProgress ) {
@@ -837,6 +875,7 @@
 		createAlbum: createAlbum,
 		markAsStory: markAsStory,
 		uploadMedia: uploadMedia,
+		sortPicked: sortPicked,
 		appendVideoPoster: appendVideoPoster,
 		captureVideoFrame: captureVideoFrame,
 		proUrl: proUrl

@@ -243,12 +243,6 @@ final class RestGate {
 				'mode'     => 'gated',
 				'resolver' => 'conversation_peers',
 			),
-			array(
-				'pattern'  => '#^/mvs/v1/messages/upload$#',
-				'methods'  => array( 'POST' ),
-				'mode'     => 'gated',
-				'resolver' => 'param_conversation_peers',
-			),
 			// Reacting to a message someone sent you. Same shape as reacting to
 			// their media, and it was missed for the same reason: the block gate
 			// was applied per-controller instead of per-route.
@@ -477,9 +471,6 @@ final class RestGate {
 
 			case 'conversation_peers':
 				return self::conversation_peers( $captured );
-
-			case 'param_conversation_peers':
-				return self::conversation_peers( (int) $request->get_param( 'conversation_id' ) );
 
 			case 'message_peers':
 				if ( ! Plugin::container()->has( 'messaging' ) ) {

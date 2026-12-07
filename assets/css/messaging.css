@@ -895,7 +895,8 @@ body:has(.mvs-chat-root--left) .mvs-fab-container {
    Media in Messages
    ---------------------------------------------------------------- */
 .mvs-chat-msg__image {
-	max-width: 260px;
+	/* Never wider than its bubble: in a narrow chat panel 75% is less than 260px. */
+	max-width: min(260px, 100%);
 	max-height: 300px;
 	object-fit: contain;
 	border-radius: 12px;
@@ -904,7 +905,9 @@ body:has(.mvs-chat-root--left) .mvs-fab-container {
 }
 
 .mvs-chat-msg__video {
-	max-width: 260px;
+	display: block;
+	max-width: min(260px, 100%);
+	height: auto;
 	border-radius: 12px;
 }
 

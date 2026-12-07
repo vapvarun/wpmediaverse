@@ -1601,6 +1601,14 @@ class Plugin {
 						size_format( \WPMediaVerse\Core\SettingsHelper::get_max_upload_size( get_current_user_id() ) )
 					),
 					'typeRefused' => __( 'This file type is not allowed.', 'wpmediaverse' ),
+					/* translators: 1: why the files were left out, 2: comma-separated file names. */
+					'notAdded'    => __( '%1$s Not added: %2$s.', 'wpmediaverse' ),
+					// The replace picker offers only the owner's types of the item's own kind.
+					'acceptByKind' => array(
+						'image' => \WPMediaVerse\Services\UploadService::accept_attribute( array_values( array_filter( \WPMediaVerse\Services\UploadService::picker_mimes(), static fn( $m ) => str_starts_with( $m, 'image/' ) ) ) ),
+						'video' => \WPMediaVerse\Services\UploadService::accept_attribute( array_values( array_filter( \WPMediaVerse\Services\UploadService::picker_mimes(), static fn( $m ) => str_starts_with( $m, 'video/' ) ) ) ),
+						'audio' => \WPMediaVerse\Services\UploadService::accept_attribute( array_values( array_filter( \WPMediaVerse\Services\UploadService::picker_mimes(), static fn( $m ) => str_starts_with( $m, 'audio/' ) ) ) ),
+					),
 				),
 			)
 		);
