@@ -37,7 +37,7 @@ MediaVerse emails members about the few things they would otherwise miss while a
 
 Account deletion confirmations are always sent: they are how a member learns that someone with their password asked to delete the account.
 
-Emails come from your site name and the admin email address (Settings > General in WordPress). A member can stop them with "Email me about activity" in their profile settings, or with the link at the bottom of any email. Developers can change the wording with the `mvs_email_subject` and `mvs_email_body` filters.
+Emails come from your site name and the admin email address (Settings > General in WordPress). A member can stop them with "Email me about activity" in their profile settings, or with the link at the bottom of any email. That link opens a page on your site that names it and asks before it unsubscribes, so a mail scanner opening the link changes nothing; the one-click unsubscribe in mail apps such as Gmail works straight away. Developers can change the wording with the `mvs_email_subject` and `mvs_email_body` filters.
 
 ## Storage
 

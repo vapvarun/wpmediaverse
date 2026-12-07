@@ -3,7 +3,7 @@ Contributors: vapvarun, wbcomdesigns
 Tags: media, gallery, buddypress, social media, albums
 Requires at least: 6.5
 Tested up to: 7.1
-Stable tag: 2.7.1
+Stable tag: 2.8.0
 Requires PHP: 8.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
@@ -124,6 +124,61 @@ The importers ship in MediaVerse Pro. With Pro active, run `wp mvs import-rtmedi
 Reaction emoji are Microsoft Fluent Emoji (https://github.com/microsoft/fluentui-emoji), licensed CC BY 4.0.
 
 == Changelog ==
+
+= 2.8.0 - December 2026 =
+
+iPhone photos and voice memos upload, every upload follows the owner's file settings, the lightbox opens on the photo you clicked, and replacing a file no longer waits on cloud storage. Lockstep with WPMediaVerse Pro 2.8.0 - install and test both together.
+
+* New      - iPhone photos (HEIC) and voice memos (M4A) upload as media, and Replace converts a HEIC photo too.
+* New      - The upload window takes photos, videos and audio together as one gallery, with a row per file, details that can apply to all, and duplicates named.
+* New      - An album page can add media you already shared, not only new uploads.
+* New      - Members see their own uploads held for review on their Media tab, marked Under review.
+* New      - Members are told when someone adds them to a group chat.
+* New      - Searching members with an @handle finds that member.
+* New      - Moderation opens on the tab that has work, shows each report's details and reason, and can remove the media and resolve the report in one step.
+* Improve  - Chat, avatar, Replace and every file picker follow the owner's allowed file types and size limit, and a file that is too big or not offered is refused in the browser, by name, before it uploads.
+* Improve  - The file type settings say when WordPress itself refuses a type.
+* Improve  - Replace stores the new file on the server and copies it to cloud storage in the background, like a new upload, so a member no longer waits on the cloud; old copies leave the server at once and the cloud shortly after.
+* Improve  - The lightbox opens on the photo that was clicked, and on phones the photo and the details panel share the screen so the panel's actions stay in view.
+* Improve  - BuddyPress activity photos open the shared lightbox, group albums open inside their group, and the Media and Documents sub-tabs have their own icons.
+* Improve  - In the justified grid a single result or a lone last tile fills its row, and phone tiles wrap instead of shrinking.
+* Improve  - A gallery badge shows on every layout's tiles.
+* Improve  - Chat colours follow the theme, a two-person chat shows "typing...", and a group chat names who is typing.
+* Improve  - New group shows only to members the site allows to start a group.
+* Improve  - The My Media upload panel lists each picked file, and its profile prompt names what is missing and tells a real Gravatar from the placeholder.
+* Improve  - Admin media lists show a draft or trashed item as "Not visible" instead of its privacy, use short privacy badges, show the AI column only when an AI provider is set, and explain the Draft view.
+* Improve  - The Overview sends new owners to the Upload page and lists every MediaVerse page.
+* Improve  - The AI auto-analyze and AI auto-moderate settings say what they do and what they cost.
+* Improve  - In the edit forms Save is the primary button, and "Update URL slug" sits under the title it belongs to.
+* Improve  - New sites start with the member emails a member needs.
+* Improve  - Documents follow their own download switch instead of the Media one.
+* Improve  - One daily maintenance job replaces the polling background events.
+* Improve  - On the Plugins screen the licence activation warning sits in MediaVerse's own row instead of stacking with other notices.
+* Improve  - Unsubscribe pages name the site and link back to it.
+* Improve  - Counts read as words, such as "1 photo" and "3 photos".
+* Improve  - Making a large cloud album private moves the first rows at once and the rest in the background.
+* Improve  - Clearing a removed file from the CDN cache runs in a background job.
+* Fix      - Opening an unsubscribe link no longer unsubscribes on its own: the page asks first, and its button or a mail client's one-click unsubscribe does it.
+* Fix      - Editing an item while site downloads are off no longer turns that item's downloads off for good.
+* Fix      - Replace File keeps the item's kind.
+* Fix      - The Favorites collection keeps its fixed name and visibility, and an existing manual collection stays manual on the free plugin.
+* Fix      - Mark all read says when it fails, and the album and collection back link returns the owner to their list.
+* Fix      - Full-screen MediaVerse views sit above theme headers on phones.
+* Fix      - On the single media page a long author name keeps the avatar round and the streak badge visible.
+* Fix      - Selects on Explore and the BuddyPress upload field keep the theme's arrow, and Explore leaves no empty strip below the footer.
+* Fix      - MediaVerse's own warnings show again on its admin screens.
+* Fix      - Settings > Pages offers the Explore Documents page only where documents can show.
+* Fix      - Screen readers hear Follow's pressed state, one Public option in the privacy menus, and no nested button in the album picker.
+* Fix      - Keyboard focus rings show in the lightbox, full screen, dashboard thumbnails, edit dialog checkboxes and chat list.
+* Fix      - Status colours used as text stay readable in light and dark mode.
+* Fix      - Moving chat files works when run by cron, and cloud sync and repatriation skip local-only files and media deleted before their job ran.
+* Fix      - `wp mvs cloud-thumbs-backfill` counts honestly, calls a dry run a preview, and `--verify` restores a size the CDN does not have.
+* Security - A signed link to a CDN-only file opens the CDN copy, and the Open Graph image is never signed past the privacy check.
+* Dev      - New `mvs_can_create_group` filter and `MessagingController::can_create_group()` decide who may start a group chat.
+* Dev      - `mvs_display_timezone` accepts a string or a DateTimeZone everywhere, and `TemplateHelpers::date_label()` uses `Dates::date_label()`.
+* Dev      - New `Jobs::at_once()` queues a timed job once even when two requests run in the same second.
+* Dev      - Templates updated (2.8.0): album.php, explore.php, media-single.php, partials/chat-conversation.php, partials/dashboard-content.php, partials/media-edit-form.php, partials/profile-edit-panel.php, partials/shared-ui-frame.php, profile-edit.php.
+* Compat   - Aligned with WPMediaVerse Pro 2.8.0. Install both updates together.
 
 = 2.7.1 - November 2026 =
 
@@ -1186,6 +1241,9 @@ Major release. Automatic image optimization, modern WebP and AVIF formats, cloud
 * GDPR data export and erasure
 
 == Upgrade Notice ==
+
+= 2.8.0 =
+iPhone photos and voice memos upload, uploads follow the owner's file settings everywhere, and Replace no longer waits on cloud storage. Update together with WPMediaVerse Pro 2.8.0.
 
 = 2.7.1 =
 Phone-recorded videos (.mov and QuickTime .mp4) upload, and rejecting or trashing a public photo on cloud storage removes its CDN copy. Update together with WPMediaVerse Pro 2.7.1.
