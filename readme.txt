@@ -191,6 +191,7 @@ iPhone photos and voice memos upload, every upload follows the owner's file sett
 * Fix      - The All Media AI Review link shows only when an AI provider is set.
 * Security - A signed link to a CDN-only file opens the CDN copy, and the Open Graph image is never signed past the privacy check.
 * Security - A photo in the trash is no longer returned by the REST API, except to moderators.
+* Security - An image PHP cannot read is only handed to ImageMagick when it is a HEIC photo, so a broken PNG, JPEG or GIF never reaches ImageMagick's parsers.
 * Dev      - New `mvs_can_create_group` filter and `MessagingController::can_create_group()` decide who may start a group chat.
 * Dev      - `mvs_display_timezone` accepts a string or a DateTimeZone everywhere, and `TemplateHelpers::date_label()` uses `Dates::date_label()`.
 * Dev      - New `Jobs::at_once()` queues a timed job once even when two requests run in the same second.
