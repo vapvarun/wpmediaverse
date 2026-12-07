@@ -79,10 +79,10 @@ qa/**/*.jpg
 
 # Minified assets — build output, not source.
 #
-# Every *.min.css / *.min.js under assets/ and templates/ is produced by
-# `grunt build` (cssmin + uglify) from the unminified file beside it, and
-# `grunt dist` runs build before packaging, so the release ZIP still contains
-# them. Tracking them added nothing but churn: they were regenerated on every
+# Nothing enqueues a *.min.css / *.min.js under assets/ or templates/, so the
+# build no longer makes them and the release ZIP does not ship them (copy:dist
+# excludes them; bin/build-release.sh fails a zip that has an untracked one).
+# Tracking them added nothing but churn: they were regenerated on every
 # build and drifted a month stale against their sources without anyone
 # noticing, because nothing loads them.
 #

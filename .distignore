@@ -77,3 +77,13 @@
 # the Gruntfile disagreed about exactly that — the Gruntfile was right, and says
 # so in a comment ("keep seed + cleanup for customer demo import").
 /populate-showcase.php
+
+# Minified copies: nothing enqueues a .min file (every handle loads the source),
+# so they are not shipped. Mirrors the copy:dist excludes in Gruntfile.js.
+/assets/**/*.min.js
+/assets/**/*.min.css
+/templates/**/*.min.js
+/templates/**/*.min.css
+# Vendored libraries ship as-is (lucide.min.js is enqueued as mvs-lucide).
+!/assets/js/vendor/*.min.js
+!/assets/js/vendor/*.min.css
