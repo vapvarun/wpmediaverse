@@ -17,7 +17,16 @@ use WPMediaVerse\Messaging\MessagingController;
  */
 class MessageAttachmentLimitTest extends WP_UnitTestCase {
 
+	public function set_up(): void {
+		parent::set_up();
+		// Pin the server and owner caps, so the limits under test do not depend on the host's php.ini.
+		add_filter( 'upload_size_limit', static fn() => 100 * MB_IN_BYTES );
+		add_filter( 'mvs_max_upload_size', static fn() => 100 * MB_IN_BYTES );
+	}
+
 	public function tear_down(): void {
+		remove_all_filters( 'upload_size_limit' );
+		remove_all_filters( 'mvs_max_upload_size' );
 		remove_all_filters( 'mvs_dm_max_upload_size' );
 		parent::tear_down();
 	}
