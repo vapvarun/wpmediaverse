@@ -91,6 +91,16 @@ class AdminListColumnsTest extends WP_UnitTestCase {
 		$this->assertStringContainsString( 'colspan="' . $columns . '"', $html );
 	}
 
+	public function test_ai_review_row_link_follows_the_ai_column(): void {
+		$this->row( 'image', 'image/jpeg' );
+
+		$html = $this->render_media( array( 'page' => 'mvs-media' ) );
+
+		$this->assertSame( 1, preg_match( '#<thead>(.*?)</thead>#s', $html, $head ) );
+		$has_ai_column = str_contains( $head[1], 'mvs-col-ai' );
+		$this->assertSame( $has_ai_column, str_contains( $html, 'class="ai-review"' ), 'AI Review shows exactly when the AI column does.' );
+	}
+
 	public function test_details_view_still_offers_re_optimize(): void {
 		$id = $this->row( 'image', 'image/jpeg' );
 

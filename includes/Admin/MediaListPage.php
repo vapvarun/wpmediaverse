@@ -401,16 +401,19 @@ class MediaListPage {
 					?>
 					<span class="details"><a href="<?php echo esc_url( $details_url ); ?>"><?php esc_html_e( 'Details', 'wpmediaverse' ); ?></a></span>
 					<?php
-					$ai_review_url = add_query_arg(
-						array(
-							'page'     => 'mvs-media',
-							'view'     => 'ai-review',
-							'media_id' => $media_id,
-						),
-						admin_url( 'admin.php' )
-					);
-					?>
+					// Same rule as the AI column: without a provider there is nothing to review or re-run.
+					if ( self::show_ai_column() ) :
+						$ai_review_url = add_query_arg(
+							array(
+								'page'     => 'mvs-media',
+								'view'     => 'ai-review',
+								'media_id' => $media_id,
+							),
+							admin_url( 'admin.php' )
+						);
+						?>
 					| <span class="ai-review"><a href="<?php echo esc_url( $ai_review_url ); ?>"><?php esc_html_e( 'AI Review', 'wpmediaverse' ); ?></a></span>
+					<?php endif; ?>
 					<?php if ( 'trash' !== $status ) : ?>
 						| <span class="trash"><a href="
 						<?php
