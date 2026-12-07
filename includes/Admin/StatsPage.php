@@ -144,6 +144,8 @@ class StatsPage {
 		 * Pro plugin uses this to inject the "Video Analytics" tab.
 		 * Each tab entry: 'slug' => array( 'label' => string, 'callback' => callable ).
 		 *
+		 * @since 1.1.0
+		 *
 		 * @param array $tabs Tab definitions.
 		 */
 		$tabs = apply_filters( 'mvs_stats_tabs', $tabs );

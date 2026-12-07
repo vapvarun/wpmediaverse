@@ -638,7 +638,7 @@ class MediaController extends WP_REST_Controller {
 		/**
 		 * Filters the media feed query arguments.
 		 *
-		 * @since 1.1.0
+		 * @since 1.0.0
 		 *
 		 * @param array           $query_args {
 		 *     @type string[] $where    WHERE clause fragments.
@@ -932,6 +932,8 @@ class MediaController extends WP_REST_Controller {
 
 			/**
 			 * Fires after media is assigned to a group.
+			 *
+			 * @since 1.0.0
 			 *
 			 * @param int $media_id Media ID.
 			 * @param int $group_id Group ID.
@@ -1566,7 +1568,7 @@ class MediaController extends WP_REST_Controller {
 		 * count was already incremented on the original upload and must not be
 		 * incremented again; only a genuinely new upload should do that).
 		 *
-		 * @since 1.7.1
+		 * @since 1.8.0
 		 *
 		 * @param int    $media_id  The media ID whose file was replaced.
 		 * @param array  $file_data File metadata. Keys: file_url, file_path,
@@ -1715,7 +1717,7 @@ class MediaController extends WP_REST_Controller {
 		/**
 		 * How long the same visitor's repeat views of one item are ignored.
 		 *
-		 * @since 2.4.2
+		 * @since 2.5.0
 		 *
 		 * @param int $window Seconds. Default 30 minutes.
 		 */
@@ -1817,13 +1819,7 @@ class MediaController extends WP_REST_Controller {
 
 		$ip_hash = hash( 'sha256', self::get_client_ip() . wp_salt() );
 
-		/**
-		 * How long the same visitor's repeat views of one item are ignored.
-		 *
-		 * @since 2.4.2
-		 *
-		 * @param int $window Seconds. Default 30 minutes.
-		 */
+		/** This filter is documented in includes/REST/Controller/MediaController.php */
 		$mvs_view_window = (int) apply_filters( 'mvs_view_dedup_window', 30 * MINUTE_IN_SECONDS );
 
 		// Count a visitor once per window, not once per page load. There was no
@@ -1916,6 +1912,7 @@ class MediaController extends WP_REST_Controller {
 		// schema - not something to ship in a patch for a counter. A transient
 		// keyed like the row lookup gives the same one-per-window behaviour at
 		// no upgrade cost. 2.5.1.
+		/** This filter is documented in includes/REST/Controller/MediaController.php */
 		$mvs_share_window = (int) apply_filters( 'mvs_view_dedup_window', 30 * MINUTE_IN_SECONDS );
 
 		if ( $mvs_share_window > 0 ) {
@@ -2212,6 +2209,7 @@ class MediaController extends WP_REST_Controller {
 		if ( $authors ) {
 			$mvs_primed_ids = array_keys( $authors );
 			cache_users( $mvs_primed_ids );
+			/** This action is documented in includes/Messaging/MessagingService.php */
 			do_action( 'mvs_users_primed', $mvs_primed_ids );
 		}
 
@@ -2404,6 +2402,7 @@ class MediaController extends WP_REST_Controller {
 			// step. Pro returns '' for anything it cannot render inside a REST
 			// request, and the lightbox falls back to the doc card - which is the
 			// correct rendering for a binary anyway.
+			/** This filter is documented in templates/media-single.php */
 			$mvs_doc_viewer = (string) apply_filters( 'mvs_document_viewer_html', '', $media_id, $mvs_doc_mime );
 		}
 
@@ -2489,7 +2488,7 @@ class MediaController extends WP_REST_Controller {
 		 * `data-wp-html`, so it must be trusted markup — never echo
 		 * untrusted input through this filter.
 		 *
-		 * @since 1.2.2
+		 * @since 1.3.0
 		 *
 		 * @param string $badges_html Accumulated badge HTML (initially '').
 		 * @param int    $user_id     User the badges are being collected for.
@@ -2553,6 +2552,8 @@ class MediaController extends WP_REST_Controller {
 		/**
 		 * Filter the media item REST response data.
 		 *
+		 * @since 1.0.0
+		 *
 		 * @param array $data     Response data.
 		 * @param int   $media_id Media ID.
 		 */
@@ -2597,7 +2598,7 @@ class MediaController extends WP_REST_Controller {
 				/**
 				 * Filters the maximum items per page for media feed REST requests.
 				 *
-				 * @since 1.1.0
+				 * @since 1.0.0
 				 *
 				 * @param int $maximum Maximum per_page value.
 				 */
@@ -2649,7 +2650,7 @@ class MediaController extends WP_REST_Controller {
 				/**
 				 * Filters the available sort options for the media feed.
 				 *
-				 * @since 1.1.0
+				 * @since 1.0.0
 				 *
 				 * @param string[] $options Sort option slugs.
 				 */

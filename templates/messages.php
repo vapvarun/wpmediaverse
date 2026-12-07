@@ -3,7 +3,7 @@
  * Full-page messages layout — two-column chat at /messages/.
  *
  * @package WPMediaVerse
- * @version 2.6.2
+ * @version 2.8.0
  * @since   1.1.0
  */
 
@@ -13,6 +13,7 @@ defined( 'ABSPATH' ) || exit;
 
 require MVS_PLUGIN_DIR . 'templates/partials/router-region-open.php';
 
+/** This action is documented in templates/404.php */
 do_action( 'mvs_before_content' );
 ?>
 
@@ -61,6 +62,7 @@ do_action( 'mvs_before_content' );
 <?php wp_enqueue_script( 'mvs-messages-scroll' ); ?>
 
 <?php
+/** This action is documented in templates/404.php */
 do_action( 'mvs_after_content' );
 
 require MVS_PLUGIN_DIR . 'templates/partials/router-region-close.php';

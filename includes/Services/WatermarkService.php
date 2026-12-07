@@ -49,6 +49,8 @@ class WatermarkService {
 		/**
 		 * Filter whether watermarking is enabled.
 		 *
+		 * @since 1.0.0
+		 *
 		 * @param bool $enabled Whether watermarking is enabled.
 		 */
 		return (bool) apply_filters( 'mvs_watermark_enabled', $enabled );
@@ -129,6 +131,19 @@ class WatermarkService {
 			return false;
 		}
 
+		/**
+		 * Whether to stamp the watermark into a file a member is publishing now.
+		 *
+		 * Stamp what the member publishes now; never re-process what is already in the library.
+		 * Pro answers it and returns true once the file at $path is stamped.
+		 *
+		 * @since 2.0.0
+		 *
+		 * @param bool   $stamped Default false.
+		 * @param string $path    Absolute file path.
+		 * @param string $mime    MIME type.
+		 * @param int    $user_id Uploader.
+		 */
 		$stamped = (bool) apply_filters( 'mvs_watermark_stamp_file', false, $path, $mime, $user_id );
 
 		// Do NOT fail open silently. When a stamper is registered (Pro active)

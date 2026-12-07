@@ -14,6 +14,7 @@ defined( 'ABSPATH' ) || exit;
 
 \WPMediaVerse\Core\TemplateHelpers::site_header();
 
+/** This action is documented in templates/404.php */
 do_action( 'mvs_before_content' );
 
 require MVS_PLUGIN_DIR . 'templates/partials/router-region-open.php';
@@ -385,7 +386,14 @@ $mvs_archive_url = \WPMediaVerse\Core\Plugin::container()->get( 'template_helper
 	);
 	?>
 
-	<?php do_action( 'mvs_before_explore_grid' ); ?>
+	<?php
+	/**
+	 * Fires before the media grid on Explore (and the Pro layout feeds and profiles).
+	 *
+	 * @since 1.0.0
+	 */
+	do_action( 'mvs_before_explore_grid' );
+	?>
 
 	<?php if ( $has_items ) : ?>
 		<?php $mvs_grid_cols = max( 2, min( 5, (int) get_option( 'mvs_grid_columns', 3 ) ) ); ?>
@@ -633,7 +641,7 @@ $mvs_archive_url = \WPMediaVerse\Core\Plugin::container()->get( 'template_helper
 	/**
 	 * Fires after the explore grid, symmetric with mvs_before_explore_grid.
 	 *
-	 * @since 1.1.0
+	 * @since 1.0.0
 	 */
 	do_action( 'mvs_after_explore_grid' );
 	?>
@@ -653,6 +661,7 @@ wp_enqueue_script_module(
 	MVS_VERSION
 );
 
+/** This action is documented in templates/404.php */
 do_action( 'mvs_after_content' );
 
 if ( $mvs_profile ) {

@@ -69,7 +69,17 @@ final class Maintenance {
 	 * Fire the retention hooks that used to be their own daily events. Other sweeps listen on HOOK directly.
 	 */
 	public static function run(): void {
+		/**
+		 * Fires once a day to prune old MediaVerse log rows.
+		 *
+		 * @since 2.7.0
+		 */
 		do_action( 'mvs_prune_logs' );
+		/**
+		 * Fires once a day to purge view, activity and notification rows past their retention.
+		 *
+		 * @since 2.6.0
+		 */
 		do_action( 'mvs_purge_old_views' );
 	}
 }

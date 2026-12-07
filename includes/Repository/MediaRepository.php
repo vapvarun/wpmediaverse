@@ -612,7 +612,7 @@ class MediaRepository implements MediaRepositoryInterface {
 		 * unnecessarily long credential lifetime after a privacy downgrade.
 		 * Filter to widen for high-cache sites.
 		 *
-		 * @since 1.4.0
+		 * @since 1.5.0
 		 *
 		 * @param int $ttl      TTL in seconds.
 		 * @param int $media_id Media ID.
@@ -668,7 +668,7 @@ class MediaRepository implements MediaRepositoryInterface {
 		 * /serve endpoint re-checks privacy per request, so this is only a cache
 		 * horizon, not a credential lifetime.
 		 *
-		 * @since 1.8.1
+		 * @since 1.9.0
 		 *
 		 * @param int    $ttl       TTL in seconds.
 		 * @param int    $media_id  Media ID.
@@ -3129,7 +3129,7 @@ class MediaRepository implements MediaRepositoryInterface {
 				$changed[] = $mid;
 				// Same as set(): a row with no stored privacy is written, not announced.
 				if ( null !== $row['privacy'] ) {
-					/** This action is documented in includes/Repository/MediaRepository.php set(). */
+					/** This action is documented in includes/Repository/MediaRepository.php */
 					do_action( 'mvs_media_privacy_changed', $mid, $privacy, (string) $row['privacy'] );
 				}
 			}
@@ -3335,7 +3335,7 @@ class MediaRepository implements MediaRepositoryInterface {
 			self::invalidate_row_cache( $media_id );
 
 			if ( array_key_exists( 'privacy', $index_data ) && null !== $old_privacy && (string) $old_privacy !== (string) $index_data['privacy'] ) {
-				/** This action is documented in MediaRepository::set(). */
+				/** This action is documented in includes/Repository/MediaRepository.php */
 				do_action( 'mvs_media_privacy_changed', $media_id, (string) $index_data['privacy'], (string) $old_privacy );
 			}
 		}
@@ -7543,7 +7543,7 @@ class MediaRepository implements MediaRepositoryInterface {
 		 * how the media was deleted. Firing only from the two REST paths would
 		 * leave those rows orphaned after admin/GDPR/user-deletion.
 		 *
-		 * @since 1.1.0
+		 * @since 1.0.0
 		 *
 		 * @param int    $media_id  The deleted media ID.
 		 * @param int    $author_id The author user ID.

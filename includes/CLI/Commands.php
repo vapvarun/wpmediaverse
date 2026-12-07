@@ -1015,8 +1015,10 @@ class Commands {
 		// Resolve driver instances. The mvs_storage_driver filter is the
 		// canonical entry point — it returns Pro's S3 / BunnyCDN drivers
 		// when Pro is active, falls through to LocalDriver otherwise.
+		/** This filter is documented in includes/Services/StorageService.php */
 		$source_driver = apply_filters( 'mvs_storage_driver', null, $from );
-		$dest_driver   = apply_filters( 'mvs_storage_driver', null, $to );
+		/** This filter is documented in includes/Services/StorageService.php */
+		$dest_driver = apply_filters( 'mvs_storage_driver', null, $to );
 
 		if ( ! $source_driver instanceof \WPMediaVerse\Services\StorageDriverInterface ) {
 			$source_driver = ( 'local' === $from ) ? new \WPMediaVerse\Services\LocalDriver() : null;
@@ -1269,6 +1271,7 @@ class Commands {
 			WP_CLI::error( 'Active driver is "local" - nothing to push to cloud. Set mvs_storage_driver to s3 or bunnycdn first.' );
 		}
 
+		/** This filter is documented in includes/Services/StorageService.php */
 		$driver = apply_filters( 'mvs_storage_driver', null, $driver_slug );
 		if ( ! $driver instanceof \WPMediaVerse\Services\StorageDriverInterface ) {
 			WP_CLI::error( "Storage driver '{$driver_slug}' is not available. Pro plugin required for s3/bunnycdn." );
@@ -1453,6 +1456,7 @@ class Commands {
 		$driver_slug = (string) get_option( 'mvs_storage_driver', 'local' );
 		$driver      = null;
 		if ( 'local' !== $driver_slug ) {
+			/** This filter is documented in includes/Services/StorageService.php */
 			$maybe = apply_filters( 'mvs_storage_driver', null, $driver_slug );
 			if ( $maybe instanceof \WPMediaVerse\Services\StorageDriverInterface ) {
 				$driver = $maybe;
@@ -1644,6 +1648,7 @@ class Commands {
 			WP_CLI::error( 'Active driver is "local" - cleaning local files would break the site. Migrate to a cloud driver first.' );
 		}
 
+		/** This filter is documented in includes/Services/StorageService.php */
 		$driver = apply_filters( 'mvs_storage_driver', null, $driver_slug );
 		if ( ! $driver instanceof \WPMediaVerse\Services\StorageDriverInterface ) {
 			WP_CLI::error( "Storage driver '{$driver_slug}' is not available. Pro plugin required for s3/bunnycdn." );

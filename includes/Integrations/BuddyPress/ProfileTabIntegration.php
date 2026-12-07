@@ -207,7 +207,7 @@ class ProfileTabIntegration extends BaseBPTabIntegration {
 		 * Answered by Pro. Free has no way to count documents the viewer is
 		 * allowed to see and must not guess.
 		 *
-		 * @since 2.4.2
+		 * @since 2.5.0
 		 *
 		 * @param int $count     Document count. Default 0 (no badge).
 		 * @param int $owner_id  The profile owner.

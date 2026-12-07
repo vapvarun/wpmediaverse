@@ -41,6 +41,8 @@ class ShareService {
 		/**
 		 * Fires after a media share is recorded.
 		 *
+		 * @since 1.0.0
+		 *
 		 * @param int    $media_id Media post ID.
 		 * @param int    $user_id  User ID.
 		 * @param string $platform Share platform.

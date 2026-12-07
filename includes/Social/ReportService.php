@@ -139,7 +139,17 @@ class ReportService {
 	public static function reports_enabled(): bool {
 		$enabled = (bool) get_option( 'mvs_enable_reports', true );
 
-		/** This filter is documented in templates/media-single.php */
+		/**
+		 * Whether abuse reporting (Report button and report write path) is available.
+		 *
+		 * Gates the Report buttons on the single media page and in the lightbox,
+		 * the REST write path (ReportController::report_media / report_user) and
+		 * ReportService::report(). Returning a value overrides the Reports setting.
+		 *
+		 * @since 1.6.0
+		 *
+		 * @param bool $enabled Whether reporting is enabled. Default: the Reports setting (on).
+		 */
 		return (bool) apply_filters( 'mvs_reports_enabled', $enabled );
 	}
 
@@ -225,7 +235,7 @@ class ReportService {
 		/**
 		 * Fires after a report is submitted.
 		 *
-		 * @since 1.1.0
+		 * @since 1.0.0
 		 *
 		 * @param int    $report_id   Report ID.
 		 * @param int    $reporter_id Reporter user ID.
@@ -530,7 +540,7 @@ class ReportService {
 			/**
 			 * Fires after a user is blocked.
 			 *
-			 * @since 1.1.0
+			 * @since 1.0.0
 			 *
 			 * @param int $blocker_id User doing the blocking.
 			 * @param int $blocked_id User being blocked.

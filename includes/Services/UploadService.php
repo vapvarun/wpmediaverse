@@ -217,7 +217,7 @@ class UploadService {
 		 * The storage limit (StorageLimitService) refuses here, as can any
 		 * add-on. Return a WP_Error to reject.
 		 *
-		 * @since 1.1.0
+		 * @since 1.0.0
 		 *
 		 * @param array $upload_args {
 		 *     @type string $mime       Detected MIME type.
@@ -251,7 +251,7 @@ class UploadService {
 		/**
 		 * Filters the upload destination subdirectory.
 		 *
-		 * @since 1.1.0
+		 * @since 1.0.0
 		 *
 		 * @param string $subdir    Subdirectory path (default: Y/m date format).
 		 * @param int    $user_id   Uploading user ID.
@@ -453,7 +453,7 @@ class UploadService {
 		/**
 		 * Fires just before the media record is created.
 		 *
-		 * @since 1.1.0
+		 * @since 1.0.0
 		 */
 		do_action( 'mvs_before_media_insert' );
 
@@ -599,6 +599,12 @@ class UploadService {
 		// in gamification/notification adapters without forcing every listener to repeat the query.
 		$is_first_upload = 1 === \WPMediaVerse\Core\Plugin::container()->get( 'media_repository' )->count_by_author( $user_id );
 
+		if ( 'dm' === $privacy ) {
+			// A chat attachment is not an upload: no feed, points, streaks, AI,
+			// captions or export, as in any messenger. Only the storage count moves.
+			\WPMediaVerse\Core\Plugin::container()->get( 'storage_limit' )->forget_usage( $user_id );
+			return $media_id;
+		}
 		/**
 		 * Fires after a media file has been uploaded and processed.
 		 *
@@ -607,7 +613,7 @@ class UploadService {
 		 * and media-type directly instead of looking them up. Existing listeners
 		 * registered with accepted_args=1 or =2 continue to work unchanged.
 		 *
-		 * @since 1.1.0
+		 * @since 1.0.0
 		 * @since 1.2.3 Added $user_id and $media_type positional args, and
 		 *              user_id/is_first/mime keys on $file_data.
 		 *
@@ -618,12 +624,6 @@ class UploadService {
 		 * @param int    $user_id    Uploader user ID.
 		 * @param string $media_type Resolved media type ('photo' | 'video' | 'audio' | 'document').
 		 */
-		if ( 'dm' === $privacy ) {
-			// A chat attachment is not an upload: no feed, points, streaks, AI,
-			// captions or export, as in any messenger. Only the storage count moves.
-			\WPMediaVerse\Core\Plugin::container()->get( 'storage_limit' )->forget_usage( $user_id );
-			return $media_id;
-		}
 		do_action(
 			'mvs_media_uploaded',
 			$media_id,
@@ -2247,7 +2247,7 @@ class UploadService {
 		/**
 		 * Filters the extracted media metadata before storage.
 		 *
-		 * @since 1.1.0
+		 * @since 1.0.0
 		 *
 		 * @param array  $metadata   Extracted metadata.
 		 * @param string $file_path  Absolute file path.
@@ -2365,7 +2365,7 @@ class UploadService {
 		/**
 		 * Fires before thumbnail generation begins.
 		 *
-		 * @since 1.1.0
+		 * @since 1.0.0
 		 *
 		 * @param int    $media_id  Media ID.
 		 * @param string $file_path Absolute path to the source image.
@@ -2419,6 +2419,7 @@ class UploadService {
 		$original_on_cloud = ! ( $this->storage->get_driver_for_location( $media_id ) instanceof LocalDriver );
 
 		if ( 'local' !== $driver_slug && $is_public && $original_on_cloud ) {
+			/** This filter is documented in includes/Services/StorageService.php */
 			$candidate = apply_filters( 'mvs_storage_driver', null, $driver_slug );
 			if ( $candidate instanceof StorageDriverInterface ) {
 				$cloud_driver = $candidate;
@@ -2473,7 +2474,7 @@ class UploadService {
 				 * URL-parameter service (BunnyCDN Optimizer, Cloudflare
 				 * Images, CloudFront with Lambda@Edge resize, Imgix, etc.).
 				 *
-				 * @since 1.2.2
+				 * @since 1.2.1
 				 *
 				 * @param string $url      Empty string by default (= upload size variant).
 				 * @param string $size     Size key: large / medium / thumb.
@@ -2577,7 +2578,7 @@ class UploadService {
 		/**
 		 * Fires after thumbnails have been generated and stored.
 		 *
-		 * @since 1.1.0
+		 * @since 1.0.0
 		 *
 		 * @param int    $media_id  Media ID.
 		 * @param array  $generated Array of generated thumbnail data keyed by size name.

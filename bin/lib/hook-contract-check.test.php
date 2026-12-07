@@ -62,6 +62,14 @@ foreach ( $cases as $label => list( $files, $want ) ) {
 	}
 }
 
+// A hook name given as a class constant resolves through its declaration.
+$consts = constants( array( 'a/c.php' => "<?php class C { const FILTER_X = 'mvs_x'; }" ) );
+$sites  = scan_source( "<?php\napply_filters( C::FILTER_X, 1 );", 'a/one.php', $consts );
+if ( array( 'mvs_x' ) !== array_column( $sites, 'name' ) || 1 !== count( check( $sites ) ) ) {
+	++$failed;
+	echo 'FAIL class constant name: got ', json_encode( array_column( $sites, 'name' ) ), "\n";
+}
+
 // Dynamic names keep a readable placeholder.
 $names = array_column( scan_source( "<?php\n{$doc}do_action( 'mvs_render_' . \$section['renderer'], 1 );\n{$doc}apply_filters( \"mvs_page_id_{\$slot}\", 1 );", 'a/one.php' ), 'name' );
 if ( array( 'mvs_render_{renderer}', 'mvs_page_id_{slot}' ) !== $names ) {
@@ -72,4 +80,4 @@ if ( array( 'mvs_render_{renderer}', 'mvs_page_id_{slot}' ) !== $names ) {
 if ( $failed ) {
 	exit( 1 );
 }
-echo 'hook contract gate: ', count( $cases ) + 1, " cases pass\n";
+echo 'hook contract gate: ', count( $cases ) + 2, " cases pass\n";

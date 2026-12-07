@@ -477,11 +477,16 @@ class Plugin {
 		add_action( 'wp_enqueue_scripts', array( self::class, 'auto_enqueue_confirm_style' ), 100 );
 		add_action( 'admin_enqueue_scripts', array( self::class, 'auto_enqueue_confirm_style' ), 100 );
 
-		// Optional cleanup of dead BuddyPress component links when BuddyPress is
-		// inactive. OFF by default: WPMediaVerse must never modify a site owner's
-		// authored navigation (Coding Rule #17) — removing or rewriting menu items
-		// the owner added is their call, not the plugin's. Opt in per site with:
-		// add_filter( 'mvs_strip_dead_bp_links', '__return_true' );
+		/**
+		 * Whether to remove BuddyPress links from menus while BuddyPress is inactive.
+		 *
+		 * Off by default: MediaVerse never edits the site owner's navigation. Opt in per site with
+		 * add_filter( 'mvs_strip_dead_bp_links', '__return_true' ).
+		 *
+		 * @since 1.8.0
+		 *
+		 * @param bool $strip Default false.
+		 */
 		if ( ! function_exists( 'buddypress' ) && apply_filters( 'mvs_strip_dead_bp_links', false ) ) {
 			add_filter( 'wp_nav_menu_objects', array( self::class, 'filter_nav_menu_objects' ), 10 );
 		}
@@ -600,6 +605,8 @@ class Plugin {
 		try {
 			/**
 			 * Fires after WPMediaVerse has loaded.
+			 *
+			 * @since 1.0.0
 			 *
 			 * @param ServiceContainer $container The service container.
 			 */
@@ -772,6 +779,8 @@ class Plugin {
 
 				/**
 				 * Fires after the AI service is created so additional providers can be registered.
+				 *
+				 * @since 1.0.0
 				 *
 				 * @param AIService $service The AI service instance.
 				 */
@@ -1693,6 +1702,7 @@ class Plugin {
 			// panel via the mvs_buddynext_active handoffs), so loading MVS's
 			// messaging assets there would collide with BuddyNext.
 			|| ( (bool) get_query_var( 'mvs_messages_page' )
+				/** This filter is documented in includes/Admin/Settings/MessagingSettingsRegistrar.php */
 				&& ! apply_filters( 'mvs_buddynext_active', false ) );
 
 		// Detect mapped MVS pages — globals aren't set yet at enqueue time.
@@ -2267,6 +2277,7 @@ class Plugin {
 		// Defensive: even when explicitly opted in, never touch the menu while a
 		// sibling community plugin (e.g. BuddyNext) owns /activity/ + /members/
 		// as live pages — removing those would delete working navigation.
+		/** This filter is documented in includes/Admin/Settings/MessagingSettingsRegistrar.php */
 		if ( apply_filters( 'mvs_buddynext_active', false ) ) {
 			return $items;
 		}
@@ -2274,7 +2285,7 @@ class Plugin {
 		/**
 		 * URL fragments treated as dead BuddyPress component links when BP is off.
 		 *
-		 * @since 1.7.1
+		 * @since 1.8.0
 		 * @param string[] $patterns Default members/groups/activity archives.
 		 */
 		$bp_patterns = (array) apply_filters(
@@ -2656,6 +2667,8 @@ class Plugin {
 		 *
 		 * Pro can extend with premium design tokens (extra colors, spacing, etc).
 		 *
+		 * @since 1.0.0
+		 *
 		 * @param array $plugin_data Decoded theme.json array.
 		 */
 		$plugin_data = apply_filters( 'mvs_theme_json', $plugin_data );
@@ -2778,6 +2791,15 @@ class Plugin {
 			return;
 		}
 
+		/**
+		 * Filters the messaging transport object.
+		 *
+		 * Return another TransportInterface (for example a WebSocket transport) to replace REST polling.
+		 *
+		 * @since 1.0.0
+		 *
+		 * @param \WPMediaVerse\Messaging\TransportInterface $transport Default RestPollingTransport.
+		 */
 		$transport  = apply_filters(
 			'mvs_messaging_transport',
 			new \WPMediaVerse\Messaging\RestPollingTransport()
@@ -2880,6 +2902,7 @@ class Plugin {
 		}
 
 		// Suppress DM UI when BuddyNext handles it.
+		/** This filter is documented in includes/Admin/Settings/MessagingSettingsRegistrar.php */
 		if ( apply_filters( 'mvs_buddynext_active', false ) ) {
 			return;
 		}
@@ -2934,6 +2957,7 @@ class Plugin {
 			return;
 		}
 
+		/** This filter is documented in includes/Admin/Settings/MessagingSettingsRegistrar.php */
 		if ( apply_filters( 'mvs_buddynext_active', false ) ) {
 			return;
 		}
@@ -2972,6 +2996,7 @@ class Plugin {
 				'display_name' => $user->display_name,
 				'avatar_url'   => get_avatar_url( $user->ID, array( 'size' => 64 ) ),
 			),
+			/** This filter is documented in includes/Core/Plugin.php */
 			'transport'          => apply_filters(
 				'mvs_messaging_transport',
 				new \WPMediaVerse\Messaging\RestPollingTransport()
@@ -3325,9 +3350,19 @@ JS;
 	 * @return bool True when MediaVerse front-end assets/markup must stand down.
 	 */
 	public static function frontend_ui_suppressed(): bool {
+		/** This filter is documented in includes/Admin/Settings/MessagingSettingsRegistrar.php */
 		$suppressed = apply_filters( 'mvs_buddynext_active', false )
 			&& ! self::is_mvs_frontend_context();
 
+		/**
+		 * Whether MediaVerse keeps its own front-end UI off this request.
+		 *
+		 * The single source of truth for the front-end presence policy.
+		 *
+		 * @since 1.6.0
+		 *
+		 * @param bool $suppressed Default: BuddyNext is active and this is not a MediaVerse page.
+		 */
 		return (bool) apply_filters( 'mvs_suppress_frontend_ui', $suppressed );
 	}
 
@@ -3348,12 +3383,16 @@ JS;
 			return;
 		}
 
-		// Utility handles that are NOT front-end UI and may be depended on by
-		// Pro frontend modules even when MediaVerse's own UI stands down — e.g.
-		// the shared REST client `mvs-rest`, which the Pro competition stores
-		// (battles/challenges/tournaments/compete) call via window.mvsRest.
-		// Stripping it here would leave those stores unable to load. Filterable
-		// so future shared utilities can opt out of the UI-suppression sweep.
+		/**
+		 * Filters the script and style handles kept when MediaVerse suppresses its front-end UI.
+		 *
+		 * These are utilities, not UI: Pro modules depend on them (the shared `mvs-rest` client) even
+		 * when MediaVerse stands down. Add a handle here when another module needs it.
+		 *
+		 * @since 1.8.0
+		 *
+		 * @param string[] $handles Default array( 'mvs-rest' ).
+		 */
 		$keep_handles = (array) apply_filters( 'mvs_frontend_presence_keep_handles', array( 'mvs-rest' ) );
 
 		// Classic styles + scripts: dequeue and deregister anything `mvs-*`.
@@ -3499,7 +3538,7 @@ JS;
 			 * a no-op, so anything that renders INTO it must have its stylesheet on
 			 * the page already. Pro hangs the document viewer's sheet here.
 			 *
-			 * @since 2.4.2
+			 * @since 2.5.0
 			 */
 			do_action( 'mvs_shared_ui_frame' );
 
@@ -3540,6 +3579,7 @@ JS;
 		}
 
 		// Suppress when BuddyNext handles DM UI.
+		/** This filter is documented in includes/Admin/Settings/MessagingSettingsRegistrar.php */
 		if ( apply_filters( 'mvs_buddynext_active', false ) ) {
 			return;
 		}
@@ -3730,6 +3770,15 @@ JS;
 	 * @return string Slug, no surrounding slashes.
 	 */
 	public static function messages_slug(): string {
+		/**
+		 * Filters the route slug of the standalone messages page.
+		 *
+		 * Without slashes. Flush permalinks after changing it.
+		 *
+		 * @since 2.5.0
+		 *
+		 * @param string $slug Default 'messages'.
+		 */
 		return trim( (string) apply_filters( 'mvs_messages_slug', 'messages' ), '/' );
 	}
 
@@ -3744,6 +3793,15 @@ JS;
 	 * @return string
 	 */
 	public static function messages_url(): string {
+		/**
+		 * Filters the absolute URL of the standalone messages page.
+		 *
+		 * Every link to a member's messages reads this.
+		 *
+		 * @since 2.5.0
+		 *
+		 * @param string $url Default: the home URL plus the messages slug.
+		 */
 		return (string) apply_filters( 'mvs_messages_url', home_url( '/' . self::messages_slug() . '/' ) );
 	}
 
@@ -3823,6 +3881,7 @@ JS;
 				}
 
 				// Suppress when BuddyNext handles DM UI.
+				/** This filter is documented in includes/Admin/Settings/MessagingSettingsRegistrar.php */
 				if ( apply_filters( 'mvs_buddynext_active', false ) ) {
 					return;
 				}

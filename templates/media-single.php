@@ -43,6 +43,7 @@ $mvs_created      = $mvs_media['created_at'] ?? '';
 
 \WPMediaVerse\Core\TemplateHelpers::site_header();
 
+/** This action is documented in templates/404.php */
 do_action( 'mvs_before_content' );
 
 require MVS_PLUGIN_DIR . 'templates/partials/router-region-open.php';
@@ -286,7 +287,7 @@ $mvs_archive_url = \WPMediaVerse\Core\Plugin::container()->get( 'template_helper
 					 * granting access can answer it too. Empty string renders nothing, so an
 					 * unshared item looks exactly as it did.
 					 *
-					 * @since 2.4.0
+					 * @since 2.4.1
 					 *
 					 * @param string $summary  Human-readable summary. Default '' (render nothing).
 					 * @param int    $media_id Media id.
@@ -625,6 +626,7 @@ $mvs_archive_url = \WPMediaVerse\Core\Plugin::container()->get( 'template_helper
 				// mvs_comment_edit_window option, so any site that changed it got a
 				// UI that hid Edit while the API still allowed it — or offered Edit
 				// that then 403'd.
+				/** This filter is documented in includes/REST/Controller/CommentController.php */
 				'commentEditWindow'   => (int) apply_filters(
 					'mvs_comment_edit_window',
 					(int) get_option( 'mvs_comment_edit_window', 15 * MINUTE_IN_SECONDS )
@@ -688,11 +690,18 @@ $mvs_archive_url = \WPMediaVerse\Core\Plugin::container()->get( 'template_helper
 				</div>
 				<div class="mvs-social-bar__actions">
 					<?php
-					// One way to keep an item: Save (2.6.0). Without Pro it saves to the
-					// member's Favorites; with Pro the collection picker below does, and
-					// its first row is Favorites. This filter is documented in
-					// templates/partials/shared-ui-frame.php.
-					$mvs_legacy_fav     = (bool) apply_filters( 'mvs_show_favorite_button', false );
+					/**
+					 * Whether to show the separate Favorite button, as before 2.6.0.
+					 *
+					 * Save is the one way to keep an item: without Pro it saves to Favorites, with Pro the
+					 * collection picker does. Also read by the lightbox (partials/shared-ui-frame.php).
+					 *
+					 * @since 2.6.0
+					 *
+					 * @param bool $show Default false.
+					 */
+					$mvs_legacy_fav = (bool) apply_filters( 'mvs_show_favorite_button', false );
+					/** This filter is documented in includes/Admin/CollectionMetaBox.php */
 					$mvs_collections_on = (bool) apply_filters( 'mvs_collections_enabled', false );
 					$mvs_keep_icon      = $mvs_legacy_fav ? 'star' : 'bookmark';
 					$mvs_keep_label     = $mvs_legacy_fav ? __( 'Favorite', 'wpmediaverse' ) : __( 'Save', 'wpmediaverse' );
@@ -767,24 +776,7 @@ $mvs_archive_url = \WPMediaVerse\Core\Plugin::container()->get( 'template_helper
 						<span class="mvs-btn__label" data-wp-text="context.shareLabel"><?php esc_html_e( 'Share', 'wpmediaverse' ); ?></span>
 					</button>
 					<?php
-					/**
-					 * Whether abuse reporting (Report button + report write path) is available.
-					 *
-					 * Reporting is a Pro feature: Free has no queue/UI to read or resolve
-					 * reports, so Free must neither show the Report control nor collect
-					 * reports. Defaults to false (hidden) in Free. Pro flips it true by
-					 * hooking this filter; a site can do the same with a one-line
-					 * `add_filter( 'mvs_reports_enabled', '__return_true' )` in a mu-plugin.
-					 *
-					 * Gates: Report buttons in templates/media-single.php and
-					 * templates/partials/shared-ui-frame.php (lightbox), plus the REST
-					 * write path (ReportController::report_media / report_user) and the
-					 * service chokepoint (Social\ReportService::report).
-					 *
-					 * @since 1.6.0
-					 *
-					 * @param bool $enabled Whether reporting is enabled. Default false.
-					 */
+					// Report button gate: the mvs_reports_enabled filter over the Reports setting.
 					$mvs_reports_enabled = \WPMediaVerse\Social\ReportService::reports_enabled();
 					?>
 					<?php if ( $mvs_can_edit ) : ?>
@@ -842,7 +834,7 @@ $mvs_archive_url = \WPMediaVerse\Core\Plugin::container()->get( 'template_helper
 			<!-- Comments Section -->
 			<div class="mvs-comments-section">
 				<h3 class="mvs-comments-title"><?php esc_html_e( 'Comments', 'wpmediaverse' ); ?></h3>
-				<?php if ( is_user_logged_in() && apply_filters( 'mvs_can_comment', true, $mvs_media_id, get_current_user_id() ) ) : ?>
+				<?php /** This filter is documented in includes/Social/CommentService.php */ if ( is_user_logged_in() && apply_filters( 'mvs_can_comment', true, $mvs_media_id, get_current_user_id() ) ) : ?>
 					<form class="mvs-comment-form" data-wp-on--submit="actions.submitComment">
 						<textarea placeholder="<?php esc_attr_e( 'Write a comment...', 'wpmediaverse' ); ?>" rows="2"
 							data-wp-bind--value="context.commentText"
@@ -929,6 +921,7 @@ $mvs_archive_url = \WPMediaVerse\Core\Plugin::container()->get( 'template_helper
 // shared-ui-frame.php in wp_footer — no per-template copy needed.
 require MVS_PLUGIN_DIR . 'templates/partials/router-region-close.php';
 
+/** This action is documented in templates/404.php */
 do_action( 'mvs_after_content' );
 
 \WPMediaVerse\Core\TemplateHelpers::site_footer();

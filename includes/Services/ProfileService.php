@@ -146,7 +146,7 @@ class ProfileService {
 		/**
 		 * Filters the profile data returned by the profile service.
 		 *
-		 * @since 1.1.0
+		 * @since 1.0.0
 		 *
 		 * @param array $profile Profile data.
 		 * @param int   $user_id User ID.
@@ -167,7 +167,7 @@ class ProfileService {
 		/**
 		 * Filters the profile fields before saving.
 		 *
-		 * @since 1.1.0
+		 * @since 1.0.0
 		 *
 		 * @param array $fields  Fields being updated.
 		 * @param int   $user_id User ID.
@@ -230,7 +230,7 @@ class ProfileService {
 		/**
 		 * Fires after a user profile is updated via MVS.
 		 *
-		 * @since 1.1.0
+		 * @since 1.0.0
 		 *
 		 * @param int   $user_id User ID.
 		 * @param array $fields  Fields that were updated.
@@ -392,7 +392,7 @@ class ProfileService {
 		/**
 		 * Filters the allowed MIME types for avatar uploads.
 		 *
-		 * @since 1.1.0
+		 * @since 1.0.0
 		 *
 		 * @param string[] $types   Allowed MIME types.
 		 * @param int      $user_id User ID.
@@ -409,6 +409,16 @@ class ProfileService {
 	 * @return int
 	 */
 	public static function avatar_max_size( int $user_id = 0 ): int {
+		/**
+		 * Filters the maximum avatar file size, in bytes.
+		 *
+		 * Capped by the member's upload size limit.
+		 *
+		 * @since 1.0.0
+		 *
+		 * @param int $bytes   Default 2 MB.
+		 * @param int $user_id Member uploading.
+		 */
 		return min( (int) apply_filters( 'mvs_avatar_max_size', 2 * MB_IN_BYTES, $user_id ), \WPMediaVerse\Core\SettingsHelper::get_max_upload_size( $user_id ) );
 	}
 
@@ -547,7 +557,7 @@ class ProfileService {
 		/**
 		 * Fires after a custom avatar is uploaded.
 		 *
-		 * @since 1.1.0
+		 * @since 1.0.0
 		 *
 		 * @param int $user_id       User ID.
 		 * @param int $attachment_id Attachment ID.
@@ -578,7 +588,7 @@ class ProfileService {
 		/**
 		 * Fires after a custom avatar is deleted.
 		 *
-		 * @since 1.1.0
+		 * @since 1.0.0
 		 *
 		 * @param int $user_id User ID.
 		 */
@@ -760,6 +770,8 @@ class ProfileService {
 		 * user everywhere MediaVerse renders it — templates, blocks, and REST
 		 * payloads alike — without touching each call site.
 		 *
+		 * @since 2.0.0
+		 *
 		 * @param string $url     Current avatar URL (custom or core).
 		 * @param int    $user_id Resolved user ID.
 		 * @param int    $size    Requested avatar size in px.
@@ -803,6 +815,7 @@ class ProfileService {
 
 		// Same MV-scoped avatar seam as filter_avatar_data(), applied on the
 		// direct get_avatar_url filter so BuddyNext wins on both code paths.
+		/** This filter is documented in includes/Services/ProfileService.php */
 		return (string) apply_filters( 'mvs_user_avatar_url', $url, $user_id, $size );
 	}
 
@@ -832,6 +845,7 @@ class ProfileService {
 			return false;
 		}
 
+		/** This filter is documented in includes/Services/ProfileService.php */
 		return (string) apply_filters( 'mvs_user_avatar_url', $url, $user_id, $size ?: 96 );
 	}
 

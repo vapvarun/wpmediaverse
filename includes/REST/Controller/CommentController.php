@@ -314,9 +314,15 @@ class CommentController extends WP_REST_Controller {
 			return new WP_Error( 'mvs_forbidden', __( 'You can only edit your own comments.', 'wpmediaverse' ), array( 'status' => 403 ) );
 		}
 
-		// Edit window — option-driven with filter override. Option is declared in
-		// SettingsRegistrar::register_undocumented_settings(); filter kept for
-		// back-compat and programmatic override per-site.
+		/**
+		 * Filters how long, in seconds, a member can still edit a comment.
+		 *
+		 * Wins over the comment edit window setting.
+		 *
+		 * @since 1.0.0
+		 *
+		 * @param int $seconds Default: the setting, 15 minutes.
+		 */
 		$edit_window = (int) apply_filters(
 			'mvs_comment_edit_window',
 			(int) get_option( 'mvs_comment_edit_window', 15 * MINUTE_IN_SECONDS )

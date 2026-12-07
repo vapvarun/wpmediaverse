@@ -62,6 +62,15 @@ class DisplaySettingsRegistrar {
 					4 => __( '4 columns', 'wpmediaverse' ),
 					5 => __( '5 columns', 'wpmediaverse' ),
 				),
+				/**
+				 * Filters the text appended to the grid columns setting description.
+				 *
+				 * Pro uses it to say which layouts the setting applies to.
+				 *
+				 * @since 2.5.0
+				 *
+				 * @param string $note Default ''.
+				 */
 				'description' => __( 'Columns in the square grid.', 'wpmediaverse' ) . apply_filters( 'mvs_grid_columns_scope_note', '' ),
 			)
 		);

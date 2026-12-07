@@ -467,6 +467,32 @@ check_css_logical_properties() {
     fi
 }
 
+# ------------------------------------------------------------------------------
+# Rule 14: the hook contract. Every do_action / apply_filters of an mvs_ or
+# wpmediaverse_ hook passes the same arguments at every call site (Free and Pro
+# together), has one full docblock with @since and one @param per argument, and
+# "This filter|action is documented in <file>" at its other sites; the old
+# wpmediaverse_ prefix is fired only through the _deprecated functions. The gate
+# and its self-test are bin/lib/hook-contract-check{,.test}.php; Pro runs the same
+# copy (its Rule 12). Pro is scanned too when it is checked out beside Free.
+check_hook_contract() {
+    local out dirs=("$PLUGIN_DIR")
+    need php 14 || return
+    if ! out="$(php "$SCRIPT_DIR/lib/hook-contract-check.test.php" 2>&1)"; then
+        violation "Rule 14 — the hook contract gate's own self-test failed: $out"
+        return
+    fi
+    [ -d "$PLUGIN_DIR/../wpmediaverse-pro" ] && dirs+=("$PLUGIN_DIR/../wpmediaverse-pro")
+    out="$(php "$SCRIPT_DIR/lib/hook-contract-check.php" "${dirs[@]}" 2>&1)"
+    if [ -n "$out" ]; then
+        while IFS= read -r line; do
+            [ -n "$line" ] && violation "Rule 14 — hook contract: $line"
+        done <<< "$out"
+    else
+        ok "Rule 14 — every hook is fired one way and documented once"
+    fi
+}
+
 echo "=== WPMediaVerse coding-rules check ==="
 echo "Plugin: $PLUGIN_DIR"
 echo ""
@@ -482,6 +508,7 @@ check_no_exec_family_calls
 check_code_standard
 check_extension_guards
 check_css_logical_properties
+check_hook_contract
 
 echo ""
 COUNT=$(violations_count)

@@ -56,7 +56,17 @@ class MessagingService {
 			);
 		}
 
-		// BuddyNext integration hook — allows external block lists.
+		/**
+		 * Whether a member may message another member.
+		 *
+		 * Lets a community plugin apply its own block list. Return false to refuse.
+		 *
+		 * @since 1.0.0
+		 *
+		 * @param bool $allowed      Default true.
+		 * @param int  $sender_id    Sender user ID.
+		 * @param int  $recipient_id Recipient user ID.
+		 */
 		$allowed = apply_filters( 'mvs_can_send_message', true, $sender_id, $recipient_id );
 		if ( ! $allowed ) {
 			/**
@@ -67,6 +77,8 @@ class MessagingService {
 			 * report the specific reason here, letting clients show an accurate notice
 			 * instead of a generic "blocked". Defaults to 'blocked'. The value should be
 			 * one of the codes denial_message() understands.
+			 *
+			 * @since 1.8.0
 			 *
 			 * @param string $reason       Default 'blocked'.
 			 * @param int    $sender_id    Sender user ID.
@@ -111,6 +123,15 @@ class MessagingService {
 			array( 'everyone', 'followers', 'mutual', 'nobody' )
 		);
 
+		/**
+		 * Filters who may message the recipient.
+		 *
+		 * @since 1.0.0
+		 *
+		 * @param string $access       'everyone', 'followers', 'mutual' or 'nobody'.
+		 * @param int    $sender_id    Sender user ID.
+		 * @param int    $recipient_id Recipient user ID.
+		 */
 		$access = apply_filters( 'mvs_dm_access_level', $access, $sender_id, $recipient_id );
 
 		if ( 'nobody' === $access ) {
@@ -201,6 +222,8 @@ class MessagingService {
 		/**
 		 * Filters the human-readable message for a DM denial reason code.
 		 *
+		 * @since 1.8.0
+		 *
 		 * @param string $message Default message.
 		 * @param string $reason  Reason code.
 		 */
@@ -218,6 +241,13 @@ class MessagingService {
 	 * @return bool True if within limit.
 	 */
 	public function check_message_rate( int $user_id ): bool {
+		/**
+		 * Filters how many messages a member may send per minute.
+		 *
+		 * @since 1.0.0
+		 *
+		 * @param int $limit Default 30.
+		 */
 		$limit = (int) apply_filters( 'mvs_dm_message_rate_limit', self::RATE_MESSAGES_PER_MIN );
 		$key   = 'mvs_dm_msg_rate_' . $user_id;
 		$count = (int) get_transient( $key );
@@ -237,6 +267,13 @@ class MessagingService {
 	 * @return bool True if within limit.
 	 */
 	public function check_convo_rate( int $user_id ): bool {
+		/**
+		 * Filters how many conversations a member may start per hour.
+		 *
+		 * @since 1.0.0
+		 *
+		 * @param int $limit Default 10.
+		 */
 		$limit = (int) apply_filters( 'mvs_dm_convo_rate_limit', self::RATE_CONVOS_PER_HOUR );
 		$key   = 'mvs_dm_convo_rate_' . $user_id;
 		$count = (int) get_transient( $key );
@@ -466,6 +503,8 @@ class MessagingService {
 
 		/**
 		 * Fires when a new conversation is created.
+		 *
+		 * @since 1.0.0
 		 *
 		 * @param int   $conv_id         Conversation ID.
 		 * @param int   $user_a          Creator user ID.
@@ -1395,7 +1434,7 @@ class MessagingService {
 
 		$all_ids = array_merge( array( $creator_id ), $members );
 
-		/** This action is documented in includes/Messaging/MessagingService.php (find_or_create_conversation). */
+		/** This action is documented in includes/Messaging/MessagingService.php */
 		do_action( 'mvs_conversation_created', $conv_id, $creator_id, $all_ids );
 
 		/**
@@ -1711,6 +1750,14 @@ class MessagingService {
 		);
 
 		if ( false !== $result && $result > 0 ) {
+			/**
+			 * Fires after a member accepts a message request.
+			 *
+			 * @since 1.0.0
+			 *
+			 * @param int $conversation_id Conversation ID.
+			 * @param int $user_id         Member who accepted.
+			 */
 			do_action( 'mvs_message_request_accepted', $conversation_id, $user_id );
 			return true;
 		}
@@ -1830,7 +1877,14 @@ class MessagingService {
 
 		$content      = isset( $data['content'] ) ? $this->sanitize_message( $data['content'] ) : '';
 		$message_type = sanitize_text_field( $data['message_type'] ?? 'text' );
-		$max_length   = (int) apply_filters( 'mvs_message_max_length', self::MAX_MESSAGE_LENGTH );
+		/**
+		 * Filters the maximum length of a message, in characters.
+		 *
+		 * @since 1.0.0
+		 *
+		 * @param int $max_length Default 2000.
+		 */
+		$max_length = (int) apply_filters( 'mvs_message_max_length', self::MAX_MESSAGE_LENGTH );
 
 		// Validate content: text-only messages require content, but attachment/media messages allow empty text.
 		$has_attachment = ! empty( $data['attachment_id'] ) || ! empty( $data['media_id'] );
@@ -1876,6 +1930,18 @@ class MessagingService {
 		// Fires for attachment-only sends too (empty text), so a host that refuses
 		// a sender, for example a suspended member, covers every send path.
 		if ( '' !== $content || $has_attachment ) {
+			/**
+			 * Content moderation for a direct message before it is sent.
+			 *
+			 * Return a WP_Error to block the send.
+			 *
+			 * @since 1.9.0
+			 *
+			 * @param true|\WP_Error $result          Default true.
+			 * @param string         $content         Message text.
+			 * @param int            $sender_id       Sender user ID.
+			 * @param int            $conversation_id Conversation ID.
+			 */
 			$moderation = apply_filters( 'mvs_message_content_check', true, $content, $sender_id, $conversation_id );
 			if ( is_wp_error( $moderation ) ) {
 				return array(
@@ -1887,6 +1953,13 @@ class MessagingService {
 			}
 		}
 
+		/**
+		 * Filters the allowed message types. Any other type is stored as text.
+		 *
+		 * @since 1.0.0
+		 *
+		 * @param string[] $types Default text, media_share, image, video, audio, voice, file, system.
+		 */
 		$allowed_types = apply_filters(
 			'mvs_message_types',
 			array( 'text', 'media_share', 'image', 'video', 'audio', 'voice', 'file', 'system' )
@@ -2000,15 +2073,18 @@ class MessagingService {
 			);
 		}
 
-		// A new message also un-archives the thread for participants who had
-		// archived it. Archiving means "done with this for now", not "never
-		// show me this person again" — every mainstream chat app resurfaces an
-		// archived thread when the other person writes. Without this the
-		// message lands in a thread the recipient only sees if they think to
-		// open the archived tab.
-		//
-		// Filter escape hatch (Production Rule #3): return false to keep
-		// archived threads archived on new activity.
+		/**
+		 * Whether a new message moves an archived conversation back to the inbox.
+		 *
+		 * Archiving means "done for now", so a new message resurfaces the thread, as in every
+		 * mainstream chat app. Return false to keep archived threads archived.
+		 *
+		 * @since 2.3.0
+		 *
+		 * @param bool $unarchive       Default true.
+		 * @param int  $conversation_id Conversation ID.
+		 * @param int  $sender_id       Sender user ID.
+		 */
 		if ( apply_filters( 'mvs_dm_unarchive_on_activity', true, $conversation_id, $sender_id ) ) {
 			$wpdb->update(
 				$part_table,
@@ -2037,6 +2113,8 @@ class MessagingService {
 		/**
 		 * Fires after a message is sent.
 		 *
+		 * @since 1.0.0
+		 *
 		 * @param int   $message_id    Message ID.
 		 * @param int   $conversation_id Conversation ID.
 		 * @param int   $sender_id     Sender user ID.
@@ -2049,6 +2127,15 @@ class MessagingService {
 			if ( ! empty( $data['metadata']['duration'] ) ) {
 				$duration = (float) $data['metadata']['duration'];
 			}
+			/**
+			 * Fires after a voice message is sent.
+			 *
+			 * @since 1.0.0
+			 *
+			 * @param int   $message_id      Message ID.
+			 * @param int   $conversation_id Conversation ID.
+			 * @param float $duration        Length in seconds, 0 when unknown.
+			 */
 			do_action( 'mvs_voice_message_sent', $message_id, $conversation_id, $duration );
 		}
 
@@ -2144,6 +2231,7 @@ class MessagingService {
 		// least one sender to prime.
 		$mvs_primed_ids = array_unique( $sender_ids );
 		cache_users( $mvs_primed_ids );
+		/** This action is documented in includes/Messaging/MessagingService.php */
 		do_action( 'mvs_users_primed', $mvs_primed_ids );
 
 		foreach ( $rows as &$row ) {
@@ -2315,6 +2403,7 @@ class MessagingService {
 
 		$mvs_primed_ids = array_values( array_unique( array_map( 'intval', wp_list_pluck( $messages, 'sender_id' ) ) ) );
 		cache_users( $mvs_primed_ids );
+		/** This action is documented in includes/Messaging/MessagingService.php */
 		do_action( 'mvs_users_primed', $mvs_primed_ids );
 
 		// Enrich messages.
@@ -2492,6 +2581,15 @@ class MessagingService {
 			// delete - the client only updates its own state optimistically.
 			$this->refresh_conversation_last_message( (int) $row->conversation_id );
 
+			/**
+			 * Fires after a message is deleted or unsent.
+			 *
+			 * @since 1.0.0
+			 *
+			 * @param int  $message_id Message ID.
+			 * @param int  $user_id    Member who removed it.
+			 * @param bool $is_unsend  True when unsent for everyone, false when deleted.
+			 */
 			do_action( 'mvs_message_deleted', $message_id, $user_id, false );
 		}
 
@@ -2687,6 +2785,7 @@ class MessagingService {
 		// delete_message does.
 		$this->refresh_conversation_last_message( (int) $msg->conversation_id );
 
+		/** This action is documented in includes/Messaging/MessagingService.php */
 		do_action( 'mvs_message_deleted', $message_id, $user_id, true );
 
 		return array(
@@ -2721,6 +2820,14 @@ class MessagingService {
 		);
 
 		if ( false !== $result ) {
+			/**
+			 * Fires after a member marks a conversation as read.
+			 *
+			 * @since 1.0.0
+			 *
+			 * @param int $conversation_id Conversation ID.
+			 * @param int $user_id         Member who read it.
+			 */
 			do_action( 'mvs_conversation_read', $conversation_id, $user_id );
 		}
 
@@ -2909,6 +3016,15 @@ class MessagingService {
 
 		if ( $result ) {
 			$this->touch_message( $message_id );
+			/**
+			 * Fires after a member reacts to a message.
+			 *
+			 * @since 1.0.0
+			 *
+			 * @param int    $message_id Message ID.
+			 * @param int    $user_id    Member who reacted.
+			 * @param string $emoji      Emoji character.
+			 */
 			do_action( 'mvs_message_reaction_added', $message_id, $user_id, $emoji );
 		}
 
@@ -3075,6 +3191,15 @@ class MessagingService {
 	 * @return bool
 	 */
 	public function is_user_online( int $user_id ): bool {
+		/**
+		 * Whether the viewer may see a member's online status.
+		 *
+		 * @since 1.0.0
+		 *
+		 * @param bool $show      Default true.
+		 * @param int  $viewer_id Current user ID.
+		 * @param int  $user_id   Member whose status is asked.
+		 */
 		$show = apply_filters( 'mvs_show_online_status', true, get_current_user_id(), $user_id );
 		if ( ! $show ) {
 			return false;
@@ -3091,6 +3216,7 @@ class MessagingService {
 	 * @return string ISO 8601 datetime or empty.
 	 */
 	public function get_last_active( int $user_id ): string {
+		/** This filter is documented in includes/Messaging/MessagingService.php */
 		$show = apply_filters( 'mvs_show_online_status', true, get_current_user_id(), $user_id );
 		if ( ! $show ) {
 			return '';

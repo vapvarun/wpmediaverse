@@ -451,9 +451,17 @@ class TemplateLoader {
 			'top'
 		);
 
-		// Single media by slug (non-numeric) — must be LAST to avoid catching special routes.
-		// Exclude reserved sub-paths (battles, challenges, tournaments, leaderboard, etc.)
-		// so Pro and third-party plugins can register their own /media/{feature}/ pages.
+		// Single media by slug (non-numeric) must be the LAST rule so it does not catch these paths.
+		/**
+		 * Filters the sub-paths under /media/ that are not media slugs.
+		 *
+		 * Pro and other plugins add their own /media/{feature}/ pages here so the single-media
+		 * route does not catch them.
+		 *
+		 * @since 1.0.0
+		 *
+		 * @param string[] $paths Default: the built-in reserved paths.
+		 */
 		$reserved = apply_filters(
 			'mvs_reserved_media_paths',
 			array(
@@ -520,6 +528,7 @@ class TemplateLoader {
 	private function is_mvs_virtual_route(): bool {
 		foreach ( Plugin::virtual_route_vars() as $var ) {
 			// Messages is not ours when BuddyNext draws the inbox.
+			/** This filter is documented in includes/Admin/Settings/MessagingSettingsRegistrar.php */
 			if ( get_query_var( $var ) && ( 'mvs_messages_page' !== $var || ! apply_filters( 'mvs_buddynext_active', false ) ) ) {
 				return true;
 			}
@@ -890,7 +899,7 @@ class TemplateLoader {
 		 * rather than as a separate public page. Return '' (the default, and always
 		 * the case for standalone WPMediaVerse) to render the native single page.
 		 *
-		 * @since 2.4.0 The media type is passed so a host can answer differently
+		 * @since 1.9.0 The media type is passed so a host can answer differently
 		 *              for a document than for a photo.
 		 *
 		 * @param string $redirect_url Target URL, or '' to render the native page.
@@ -1073,6 +1082,13 @@ class TemplateLoader {
 		$request   = isset( $GLOBALS['wp']->request ) ? (string) $GLOBALS['wp']->request : '';
 		$canonical = home_url( user_trailingslashit( $request ) );
 
+		/**
+		 * Filters the separator between the page title and the site name on MediaVerse routes.
+		 *
+		 * @since 2.1.0
+		 *
+		 * @param string $separator Default '-'.
+		 */
 		$sep        = (string) apply_filters( 'mvs_seo_title_separator', '-' );
 		$full_title = trim( $title ) . ' ' . $sep . ' ' . get_bloginfo( 'name' );
 
@@ -1428,7 +1444,7 @@ class TemplateLoader {
 				/**
 				 * Filters the body classes added to WPMediaVerse pages.
 				 *
-				 * @since 1.1.0
+				 * @since 1.0.0
 				 *
 				 * @param string[] $mvs_classes MVS-specific body classes.
 				 */
@@ -1851,6 +1867,8 @@ class TemplateLoader {
 		/**
 		 * Filters the located template path.
 		 *
+		 * @since 1.0.0
+		 *
 		 * @param string $template      Full template path.
 		 * @param string $template_name Template file name.
 		 * @param string $template_path Subdirectory path.
@@ -1874,7 +1892,7 @@ class TemplateLoader {
 		/**
 		 * Filters template variables before rendering.
 		 *
-		 * @since 1.1.0
+		 * @since 1.0.0
 		 *
 		 * @param array  $args          Template variables.
 		 * @param string $template_name Template file name.
@@ -1888,7 +1906,7 @@ class TemplateLoader {
 		/**
 		 * Fires before a template part is rendered.
 		 *
-		 * @since 1.1.0
+		 * @since 1.0.0
 		 *
 		 * @param string $template_name Template file name.
 		 * @param array  $args          Template variables.
@@ -1900,7 +1918,7 @@ class TemplateLoader {
 		/**
 		 * Fires after a template part is rendered.
 		 *
-		 * @since 1.1.0
+		 * @since 1.0.0
 		 *
 		 * @param string $template_name Template file name.
 		 * @param array  $args          Template variables.

@@ -50,6 +50,7 @@ wp_interactivity_state(
 		// edit/delete flags must resolve the same regardless of what opened the
 		// lightbox (Basecamp 10148635942).
 		'currentUserId'       => is_user_logged_in() ? get_current_user_id() : 0,
+		/** This filter is documented in includes/REST/Controller/CommentController.php */
 		'commentEditWindow'   => (int) apply_filters(
 			'mvs_comment_edit_window',
 			(int) get_option( 'mvs_comment_edit_window', 15 * MINUTE_IN_SECONDS )
@@ -555,7 +556,9 @@ wp_interactivity_state(
 					 *
 					 * @param bool $show Default false.
 					 */
-					$mvs_legacy_fav     = (bool) apply_filters( 'mvs_show_favorite_button', false );
+					/** This filter is documented in templates/media-single.php */
+					$mvs_legacy_fav = (bool) apply_filters( 'mvs_show_favorite_button', false );
+					/** This filter is documented in includes/Admin/CollectionMetaBox.php */
 					$mvs_collections_on = (bool) apply_filters( 'mvs_collections_enabled', false );
 					?>
 					<?php if ( $mvs_is_logged_in && $mvs_legacy_fav ) : ?>

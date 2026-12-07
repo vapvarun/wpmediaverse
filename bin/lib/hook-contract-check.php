@@ -23,6 +23,8 @@
  *                (new hooks are mvs_; the old prefix lives on only as a deprecated alias).
  * Dynamic names ("mvs_x_{$y}", 'mvs_x_' . $y['slot']) are checked as their literal prefix plus a {placeholder}: the
  * last string key in the variable part, else the variable's name (mvs_x_{y}, mvs_x_{slot}).
+ * A name given as a class constant (DriveContract::FILTER_DRIVE_ACCESS) is resolved through the `const X = 'mvs_...'`
+ * declarations in the scanned code, matched on the constant's name, which must be unique.
  * _ref_array and _deprecated calls count the elements of their literal argument array. A _deprecated call is the
  * old name kept alive for a renamed hook: its version and replacement are in the call itself, so it needs no
  * docblock.
@@ -102,8 +104,11 @@ function code_only( array $tokens ): array {
 /**
  * The hook name an argument spells, a {placeholder} standing in for a variable part, or null when it is not literal.
  */
-function hook_name( array $arg ): ?string {
+function hook_name( array $arg, array $consts = array() ): ?string {
 	$first = $arg[0] ?? null;
+	if ( 3 === count( $arg ) && is_array( $arg[1] ) && T_DOUBLE_COLON === $arg[1][0] && is_array( $arg[2] ) && T_STRING === $arg[2][0] ) {
+		return $consts[ $arg[2][1] ] ?? null;
+	}
 	if ( is_array( $first ) && T_CONSTANT_ENCAPSED_STRING === $first[0] ) {
 		$name = substr( $first[1], 1, -1 );
 		$rest = array_slice( $arg, 1 );
@@ -177,7 +182,7 @@ function docblock( array $t, int $i ): ?string {
  *
  * @return array<int,array{name:string,kind:string,fn:string,argc:?int,doc:?string,file:string,line:int,deprecated:?array}>
  */
-function scan_source( string $src, string $file ): array {
+function scan_source( string $src, string $file, array $consts = array() ): array {
 	$t     = token_get_all( $src );
 	$sites = array();
 	$names = array( T_STRING );
@@ -201,7 +206,7 @@ function scan_source( string $src, string $file ): array {
 			continue;
 		}
 		list( $args ) = args( $t, $open );
-		$name         = $args ? hook_name( $args[0] ) : null;
+		$name         = $args ? hook_name( $args[0], $consts ) : null;
 		if ( null === $name || ! owned( $name ) ) {
 			continue;
 		}
@@ -239,7 +244,8 @@ function owned( string $name ): bool {
  * Every MediaVerse hook call in the given plugin directories; file paths are relative to each plugin's parent.
  */
 function scan( array $plugin_dirs ): array {
-	$sites = array();
+	$sites   = array();
+	$sources = array();
 	foreach ( $plugin_dirs as $dir ) {
 		$dir = rtrim( $dir, '/' );
 		if ( ! is_dir( $dir ) ) {
@@ -255,10 +261,50 @@ function scan( array $plugin_dirs ): array {
 		}
 		sort( $files );
 		foreach ( $files as $rel ) {
-			$sites = array_merge( $sites, scan_source( (string) file_get_contents( "$dir/$rel" ), basename( $dir ) . '/' . $rel ) );
+			$sources[ basename( $dir ) . '/' . $rel ] = (string) file_get_contents( "$dir/$rel" );
 		}
 	}
+	$consts = constants( $sources );
+	foreach ( $sources as $file => $src ) {
+		$sites = array_merge( $sites, scan_source( $src, $file, $consts ) );
+	}
 	return $sites;
+}
+
+/**
+ * Hook names declared as constants: `const NAME = 'mvs_...'` => NAME => value. A name declared twice with different
+ * values is dropped, so a call through it is not guessed.
+ *
+ * @param array<string,string> $sources File => PHP source.
+ * @return array<string,string>
+ */
+function constants( array $sources ): array {
+	$found = array();
+	foreach ( $sources as $src ) {
+		$t = token_get_all( $src );
+		foreach ( $t as $i => $tok ) {
+			if ( ! is_array( $tok ) || T_CONST !== $tok[0] ) {
+				continue;
+			}
+			$n  = step( $t, $i, 1 );
+			$eq = null === $n ? null : step( $t, $n, 1 );
+			$v  = null === $eq ? null : step( $t, $eq, 1 );
+			if ( null === $v || '=' !== $t[ $eq ] || ! is_array( $t[ $n ] ) || ! is_array( $t[ $v ] ) || T_CONSTANT_ENCAPSED_STRING !== $t[ $v ][0] ) {
+				continue;
+			}
+			$value = substr( $t[ $v ][1], 1, -1 );
+			if ( owned( $value ) ) {
+				$found[ $t[ $n ][1] ][ $value ] = true;
+			}
+		}
+	}
+	$out = array();
+	foreach ( $found as $name => $values ) {
+		if ( 1 === count( $values ) ) {
+			$out[ $name ] = (string) array_key_first( $values );
+		}
+	}
+	return $out;
 }
 
 /**

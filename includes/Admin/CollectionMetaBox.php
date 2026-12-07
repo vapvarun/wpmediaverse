@@ -64,8 +64,16 @@ class CollectionMetaBox {
 	public function render( $post ): void {
 		$collection_type = $this->service->get_type( $post->ID );
 
-		// get_type() reads an unset type as 'manual', and existing collections rely on that. Only a brand-new
-		// collection (auto-draft) on a site that cannot fill a manual one - no Save button - starts as Smart.
+		/**
+		 * Whether Collections are on (Pro turns them on).
+		 *
+		 * On a site without Collections a brand-new collection starts as Smart, because a
+		 * manual one has no Save button there. Existing collections keep their type.
+		 *
+		 * @since 1.8.0
+		 *
+		 * @param bool $enabled Default false.
+		 */
 		$mvs_collections_on = (bool) apply_filters( 'mvs_collections_enabled', false );
 		if ( ! $mvs_collections_on && 'auto-draft' === $post->post_status ) {
 			$collection_type = 'smart';

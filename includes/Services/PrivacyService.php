@@ -93,6 +93,15 @@ class PrivacyService {
 			array_unique(
 				array_map(
 					'strval',
+					/**
+					 * Filters the accepted privacy levels.
+					 *
+					 * An extension that adds a level must add it here too, or writes of that level are refused.
+					 *
+					 * @since 2.4.0
+					 *
+					 * @param string[] $levels Default: the built-in levels.
+					 */
 					(array) apply_filters(
 						'mvs_privacy_levels',
 						array( 'public', 'members', 'loggedin', 'followers', 'friends', 'group', 'space', 'private', 'dm', 'custom' )
@@ -128,6 +137,18 @@ class PrivacyService {
 	 * @return array{0:string, 1:int} Drive type and id; array( 'user', 0 ) when personal.
 	 */
 	public static function resolve_drive_for_user( int $user_id, array $args = array() ): array {
+		/**
+		 * Filters which drive a new media item is bound to.
+		 *
+		 * Frozen contract, mirrored in Pro's DriveContract::FILTER_MEDIA_DRIVE. The binding is kept
+		 * only when the drive-access filter grants write or own; otherwise it is the personal drive.
+		 *
+		 * @since 2.4.0
+		 *
+		 * @param array $drive   array( string $drive_type, int $drive_id ). Default array( 'user', 0 ).
+		 * @param int   $user_id Member doing the write.
+		 * @param array $args    Write args.
+		 */
 		$drive = apply_filters( 'mvs_media_drive', array( 'user', 0 ), $user_id, $args );
 
 		if ( ! is_array( $drive ) || ! isset( $drive[0] ) || 'user' === (string) $drive[0] ) {
@@ -174,6 +195,20 @@ class PrivacyService {
 	 * @return string `none`, `read`, `write` or `own`.
 	 */
 	public static function media_drive_access( string $drive_type, int $drive_id, int $user_id ): string {
+		/**
+		 * What a viewer may do with a drive they do not personally own.
+		 *
+		 * The one filter a drive provider must answer (the BuddyNext bridge does for
+		 * Space drives). Returns a level, not a bool: `none`, `read`, `write` or
+		 * `own` (Pro's DriveContract::ACCESS_LEVELS).
+		 *
+		 * @since 2.4.0
+		 *
+		 * @param string $level      Default 'none'.
+		 * @param string $drive_type Drive type.
+		 * @param int    $drive_id   Drive ID.
+		 * @param int    $user_id    Viewer.
+		 */
 		$level = (string) apply_filters( 'mvs_document_drive_access', 'none', $drive_type, $drive_id, $user_id );
 
 		/**
@@ -534,6 +569,8 @@ class PrivacyService {
 		 * collection post: every listener reads the id as media, and the two
 		 * id sequences collide, so an album check would otherwise be answered from an
 		 * unrelated photo's row (an inherit-privacy flag, a competition entry).
+		 *
+		 * @since 1.0.0
 		 *
 		 * @param bool|null $result   Access result. Null to use default logic.
 		 * @param int       $media_id Media ID (mvs_media_index).

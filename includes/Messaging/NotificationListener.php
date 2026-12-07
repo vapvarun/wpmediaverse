@@ -67,6 +67,7 @@ class NotificationListener {
 
 			// When BuddyNext is active it owns notification routing and its own coalescing.
 			// Still clear the MVS unread cache so the BuddyNext nav badge can read it.
+			/** This filter is documented in includes/Admin/Settings/MessagingSettingsRegistrar.php */
 			if ( apply_filters( 'mvs_buddynext_active', false ) ) {
 				delete_transient( 'mvs_dm_unread_' . $recipient_id );
 				continue;

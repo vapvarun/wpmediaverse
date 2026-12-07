@@ -171,7 +171,7 @@ class Shortcodes {
 			 * Answered by Pro. Default '' means "not mine" and Free falls back
 			 * to its own grid below.
 			 *
-			 * @since 2.4.2
+			 * @since 2.5.0
 			 *
 			 * @param string $html   Rendered markup. Default ''.
 			 * @param string $layout Requested layout slug.
@@ -242,7 +242,7 @@ class Shortcodes {
 		 *
 		 * Pro uses this to display the quota usage widget.
 		 *
-		 * @since 1.1.0
+		 * @since 1.0.0
 		 */
 		do_action( 'mvs_before_upload_form' );
 
@@ -964,6 +964,18 @@ class Shortcodes {
 		$mvs_doc_folder_att = (int) $atts['folder'];
 
 		if ( $mvs_doc_folder_att > 0 ) {
+			/**
+			 * Filters the HTML of a document drive listing.
+			 *
+			 * Free's dashboard and the [mvs_documents] shortcode ask; Pro answers. Empty means there is
+			 * no Documents engine on the site.
+			 *
+			 * @since 2.4.0
+			 *
+			 * @param string $html  Default ''.
+			 * @param string $drive Drive key, e.g. 'my-drive'.
+			 * @param array  $args  Listing args: folder, page.
+			 */
 			$mvs_doc_folder_html = (string) apply_filters(
 				'mvs_documents_drive_html',
 				'',
@@ -1021,6 +1033,7 @@ class Shortcodes {
 		// stays: it still answers when that redirect is filtered off, when there
 		// is no dashboard page, and for themes/embeds that call the shortcode.
 		if ( '' !== $mvs_doc_root ) {
+			/** This filter is documented in includes/Shortcodes/Shortcodes.php */
 			$mvs_doc_root_html = (string) apply_filters(
 				'mvs_documents_drive_html',
 				'',

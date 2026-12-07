@@ -390,7 +390,13 @@ class ActivityFormIntegration {
 		$tags = array_map( 'sanitize_text_field', $tags );
 		$tags = array_values( array_unique( $tags ) );
 
-		/** Filter: max tags applied to media from one activity post. Default 15. */
+		/**
+		 * Filters the maximum number of tags applied to media from one activity post.
+		 *
+		 * @since 1.6.0
+		 *
+		 * @param int $max_tags Maximum tags. Default 15.
+		 */
 		$max_tags = (int) apply_filters( 'mvs_activity_max_tags', 15 );
 
 		return array_slice( $tags, 0, max( 1, $max_tags ) );

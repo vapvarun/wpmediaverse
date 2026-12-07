@@ -209,11 +209,12 @@ iPhone photos and voice memos upload, every upload follows the owner's file sett
 * Dev      - `GET /mvs/v1/me/messages/unread-count` answers `{ unread, requests }`.
 * Dev      - New `mvs_privacy_prime_grants` action lets an add-on answer a page of privacy grants in one query.
 * Dev      - MediaVerse 2.8.0 asks for MediaVerse Pro 2.8.0 and shows the update notice for an older Pro.
-* Dev      - Templates updated (2.8.0): album.php, explore.php, media-single.php, partials/chat-conversation.php, partials/chat-list.php, partials/chat-message.php, partials/dashboard-content.php, partials/follows-modal.php, partials/media-edit-form.php, partials/profile-actions.php, partials/profile-edit-panel.php, partials/router-region-open.php, partials/shared-ui-frame.php, profile-edit.php.
+* Dev      - Templates updated (2.8.0): 404.php, album.php, collection.php, cpt-archive.php, explore.php, media-single.php, messages.php, partials/chat-conversation.php, partials/chat-list.php, partials/chat-message.php, partials/dashboard-content.php, partials/follows-modal.php, partials/media-edit-form.php, partials/profile-actions.php, partials/profile-edit-panel.php, partials/router-region-open.php, partials/shared-ui-frame.php, profile-edit.php.
 * Dev      - Dates::datetime_input_to_utc() turns a datetime-local field value, read in the display timezone, into stored UTC; it is the inverse of datetime_local_input().
 * Dev      - Storage drivers that can clear a CDN implement EdgePurgeInterface (can_purge() and a batched purge( array $paths )).
 * Dev      - mvs_rest_require_auth, mvs_rest_can_access and mvs_activity_max_media now get the same arguments at every call site: the request (or null outside a REST request) and the media group key ('' on the composer path).
 * Dev      - The four wpmediaverse_ hooks are now mvs_companions, mvs_wp_cron_disabled, mvs_client_nav_enabled and mvs_client_nav_deny_paths; the old names still work and raise a deprecation notice.
+* Dev      - Every hook has one full docblock with the release it first shipped in, and coding Rule 14 fails when a hook is fired with different arguments or lacks its docblock.
 * Compat   - Aligned with WPMediaVerse Pro 2.8.0. Install both updates together.
 
 = 2.7.1 - November 2026 =

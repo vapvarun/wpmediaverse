@@ -185,6 +185,8 @@ class MediaTag {
 			/**
 			 * Filter the computed term count before persisting.
 			 *
+			 * @since 1.1.2
+			 *
 			 * @param int $count            Computed media count for the term.
 			 * @param int $term_taxonomy_id Term taxonomy ID.
 			 */

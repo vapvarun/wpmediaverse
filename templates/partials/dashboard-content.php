@@ -337,7 +337,7 @@ wp_interactivity_state(
 	 * shares the content's edges; it used to fire outside it and Pro's streak
 	 * panel sat 20px wider than everything below it.
 	 *
-	 * @since 1.1.0
+	 * @since 1.0.0
 	 */
 	do_action( 'mvs_dashboard_before_content' );
 	?>
@@ -356,6 +356,7 @@ wp_interactivity_state(
 	$mvs_prompt_dismissed = (bool) get_user_meta( $mvs_current_user->ID, '_mvs_profile_prompt_dismissed', true );
 
 	// BuddyNext owns the profile and its completion meter on its sites (Basecamp 10364778286).
+	/** This filter is documented in includes/Admin/Settings/MessagingSettingsRegistrar.php */
 	if ( $mvs_profile_incomplete && ! $mvs_prompt_dismissed && ! apply_filters( 'mvs_buddynext_active', false ) ) :
 		?>
 	<div class="mvs-profile-prompt" id="mvs-profile-prompt">
@@ -405,6 +406,7 @@ wp_interactivity_state(
 	// the function_exists check alone let the duplicate through on exactly the
 	// stack that has its own bell. The mvs_buddynext_active filter (already
 	// honoured elsewhere) closes that gap.
+	/** This filter is documented in includes/Admin/Settings/MessagingSettingsRegistrar.php */
 	$mvs_show_dashboard_bell = ! function_exists( 'buddypress' ) && ! apply_filters( 'mvs_buddynext_active', false );
 	?>
 	<?php
@@ -515,6 +517,7 @@ wp_interactivity_state(
 	// a `probe` request with a marker instead of the whole drive, precisely so
 	// this question can be asked without rendering the answer twice. Nothing
 	// asked it, so that branch was unreachable too. This asks.
+	/** This filter is documented in includes/Shortcodes/Shortcodes.php */
 	$mvs_dash_drive = (string) apply_filters(
 		'mvs_documents_drive_html',
 		'',
@@ -690,7 +693,7 @@ wp_interactivity_state(
 		 *                   every other item became a link. Still fired; nothing
 		 *                   is removed in a minor.
 		 *
-		 * @since 1.1.0
+		 * @since 1.0.0
 		 */
 		do_action( 'mvs_dashboard_tabs' );
 		?>
@@ -729,6 +732,7 @@ wp_interactivity_state(
 			// — not from a folder id in a query string. Pro turns the slug path
 			// into a folder, scoped to this member's own drive, so one member's
 			// `/2026/` can never resolve to another's.
+			/** This filter is documented in includes/Shortcodes/Shortcodes.php */
 			echo apply_filters(
 				'mvs_documents_drive_html',
 				'',
@@ -764,6 +768,8 @@ wp_interactivity_state(
 		 * hatch: a child theme can echo content here (or key off $panel to
 		 * target one panel) without overriding this 1,400-line partial. It
 		 * fires once per panel so the four stay symmetrical.
+		 *
+		 * @since 2.4.0
 		 *
 		 * @param string $panel Panel slug: media|albums|favorites|collections.
 		 */
@@ -1268,6 +1274,7 @@ wp_interactivity_state(
 		$mvs_tb_collections = $mvs_toolbar_state( 'collections', 'date' );
 		// Manual collections are filled by Pro's Save button; without it a
 		// collection is rules only, so the copy must not promise a Save.
+		/** This filter is documented in includes/Admin/CollectionMetaBox.php */
 		$mvs_can_fill_manual = (bool) apply_filters( 'mvs_collections_enabled', false );
 		?>
 		<p class="mvs-panel-lead">
@@ -1403,7 +1410,7 @@ wp_interactivity_state(
 	 *
 	 * Pro uses this to inject gamification panels (Challenges, Battles, Tournaments).
 	 *
-	 * @since 1.1.0
+	 * @since 1.0.0
 	 */
 	do_action( 'mvs_dashboard_panels' );
 	?>
@@ -1695,7 +1702,7 @@ wp_interactivity_state(
 	 * Fired INSIDE the .mvs-dashboard wrapper so Interactivity API directives
 	 * (e.g. data-wp-bind--hidden) work in the rendered markup.
 	 *
-	 * @since 1.1.0
+	 * @since 1.0.0
 	 */
 	do_action( 'mvs_dashboard_after_content' );
 	?>
