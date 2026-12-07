@@ -154,13 +154,11 @@ class UploadService {
 		}
 
 		$mime = $this->admit( $file, $user_id, $is_dm );
-		if ( ! is_wp_error( $mime ) && in_array( $mime, HeicConverter::MIMES, true ) ) {
-			$file = HeicConverter::to_jpeg( $file );
-			$mime = is_wp_error( $file ) ? $file : 'image/jpeg';
+		$normal = is_wp_error( $mime ) ? $mime : HeicConverter::normalise( $file, $mime );
+		if ( is_wp_error( $normal ) ) {
+			return $normal;
 		}
-		if ( is_wp_error( $mime ) ) {
-			return $mime;
-		}
+		list( $file, $mime ) = $normal;
 
 		// Measured on the server (not client-reported); admit() already refused an oversized file.
 		$actual_size = filesize( $file['tmp_name'] );
@@ -989,7 +987,18 @@ class UploadService {
 	private static function image_size( string $path ) {
 		return self::quiet(
 			static function () use ( $path ) {
-				return function_exists( 'wp_getimagesize' ) ? wp_getimagesize( $path ) : getimagesize( $path );
+				$size = function_exists( 'wp_getimagesize' ) ? wp_getimagesize( $path ) : getimagesize( $path );
+				if ( $size || ! class_exists( 'Imagick' ) ) {
+					return $size;
+				}
+				// PHP before 8.5 cannot size a HEIC; reading the header only keeps the pixel limits ahead of any decode.
+				try {
+					$image = new \Imagick();
+					$image->pingImage( $path );
+					return array( $image->getImageWidth(), $image->getImageHeight() );
+				} catch ( \Exception $e ) {
+					return false;
+				}
 			}
 		);
 	}
@@ -1084,6 +1093,13 @@ class UploadService {
 		}
 
 		$size = self::image_size( $path );
+		if ( ! $size && in_array( $mime, HeicConverter::MIMES, true ) ) {
+			return new WP_Error(
+				'mvs_invalid_image',
+				__( 'This image is not a normal photo file. Save it again from a photo editor and try again.', 'wpmediaverse' ),
+				array( 'status' => 400 )
+			);
+		}
 
 		if ( is_array( $size ) && ! empty( $size[0] ) && ! empty( $size[1] ) ) {
 			/**

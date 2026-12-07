@@ -25,6 +25,21 @@ final class HeicConverter {
 	public const MIMES = array( 'image/heic', 'image/heif' );
 
 	/**
+	 * The one step every ingest path runs after admission: HEIC becomes JPEG, anything else passes through.
+	 *
+	 * @param array<string,mixed> $file Uploaded file ($_FILES shape).
+	 * @param string              $mime Admitted MIME type.
+	 * @return array{0: array<string,mixed>, 1: string}|WP_Error The file and its MIME type now, or the refusal.
+	 */
+	public static function normalise( array $file, string $mime ) {
+		if ( ! in_array( $mime, self::MIMES, true ) ) {
+			return array( $file, $mime );
+		}
+		$file = self::to_jpeg( $file );
+		return is_wp_error( $file ) ? $file : array( $file, 'image/jpeg' );
+	}
+
+	/**
 	 * Convert the uploaded file in place.
 	 *
 	 * @param array<string,mixed> $file Uploaded file ($_FILES shape).

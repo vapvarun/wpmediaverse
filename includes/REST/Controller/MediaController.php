@@ -1304,9 +1304,11 @@ class MediaController extends WP_REST_Controller {
 			?? $upload_service->reject_empty_file( $file )
 			?? $upload_service->reject_disallowed_type( $mime, get_current_user_id() )
 			?? ( 0 === strpos( $mime, 'image/' ) ? $upload_service->reject_hostile_image( $file['tmp_name'], $mime ) : null );
-		if ( $mvs_refusal ) {
-			return $mvs_refusal;
+		$normal         = $mvs_refusal ?? \WPMediaVerse\Services\HeicConverter::normalise( $file, $mime );
+		if ( is_wp_error( $normal ) ) {
+			return $normal;
 		}
+		list( $file, $mime ) = $normal;
 
 		// The SAME quota gate as a fresh upload, for the same reason as the MIME
 		// guard above: without it a member who is out
