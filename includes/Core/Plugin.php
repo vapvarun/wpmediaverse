@@ -276,6 +276,7 @@ class Plugin {
 			self::$container->get( 'admin.collection_metabox' );
 			self::$container->get( 'admin.album_metabox' );
 			self::$container->get( 'admin.integrations' );
+			( new \WPMediaVerse\Admin\NoticeSuppressor() )->init();
 
 			// Reorder submenu so Overview is first, then separator, then content, then tools.
 			add_action( 'admin_menu', array( self::class, 'reorder_submenu' ), 999 );

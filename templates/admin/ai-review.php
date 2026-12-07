@@ -49,16 +49,7 @@ defined( 'ABSPATH' ) || exit;
 	</div>
 
 	<?php
-	$mvs_ai_notice = get_transient( 'mvs_ai_review_notice' );
-	if ( is_array( $mvs_ai_notice ) && ! empty( $mvs_ai_notice['message'] ) ) {
-		delete_transient( 'mvs_ai_review_notice' );
-		$mvs_ai_notice_class = 'success' === ( $mvs_ai_notice['type'] ?? '' ) ? 'notice-success' : 'notice-warning';
-		printf(
-			'<div class="notice %1$s is-dismissible"><p>%2$s</p></div>',
-			esc_attr( $mvs_ai_notice_class ),
-			esc_html( (string) $mvs_ai_notice['message'] )
-		);
-	}
+	\WPMediaVerse\Admin\Notices::print_flash( 'mvs_ai_review_notice' );
 	?>
 
 	<div class="mvs-admin-widget">

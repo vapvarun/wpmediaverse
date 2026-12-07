@@ -168,6 +168,9 @@ if ( file_exists( MVS_PLUGIN_DIR . 'libs/edd-sl-sdk/edd-sl-sdk.php' )
 	add_action(
 		'admin_notices',
 		static function () {
+			if ( ! current_user_can( 'update_plugins' ) || ! \WPMediaVerse\Admin\OverviewPage::is_housekeeping_screen() ) {
+				return;
+			}
 			echo '<div class="notice notice-warning"><p>'
 				. esc_html__( 'MediaVerse: the bundled licensing and update SDK is incomplete, so automatic updates are turned off. Reinstall the plugin from a complete package to restore them. Every other feature works normally.', 'wpmediaverse' )
 				. '</p></div>';

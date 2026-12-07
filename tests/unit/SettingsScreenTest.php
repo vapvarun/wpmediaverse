@@ -156,6 +156,20 @@ class SettingsScreenTest extends WP_UnitTestCase {
 		delete_option( 'mvs_storage_driver' );
 	}
 
+	public function test_permissions_save_reports_how_many_roles_changed(): void {
+		wp_set_current_user( self::factory()->user->create( array( 'role' => 'administrator' ) ) );
+		unset( $_GET['settings-updated'] );
+		$_GET['permissions-saved'] = '2';
+		set_current_screen( 'mvs-settings' );
+
+		ob_start();
+		$this->page->handle_settings_notices();
+		$html = (string) ob_get_clean();
+		unset( $_GET['permissions-saved'] );
+
+		$this->assertStringContainsString( 'Permissions updated for 2 roles.', $html );
+	}
+
 	/**
 	 * Names of the options a tab's form would post.
 	 *

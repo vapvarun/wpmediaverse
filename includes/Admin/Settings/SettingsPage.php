@@ -142,8 +142,10 @@ class SettingsPage {
 			return;
 		}
 
+		// The Permissions tab saves through admin-post and comes back with `permissions-saved`, not
+		// `settings-updated`; both are a save to report.
 		// phpcs:ignore WordPress.Security.NonceVerification.Recommended
-		if ( ! isset( $_GET['settings-updated'] ) ) {
+		if ( ! isset( $_GET['settings-updated'] ) && ! isset( $_GET['permissions-saved'] ) ) {
 			return;
 		}
 

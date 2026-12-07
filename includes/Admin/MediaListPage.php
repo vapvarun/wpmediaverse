@@ -79,29 +79,9 @@ class MediaListPage {
 			}
 		}
 
-		// Per-row repair-thumb notice.
-		$repair_notice = get_transient( 'mvs_repair_thumb_notice' );
-		if ( is_array( $repair_notice ) && ! empty( $repair_notice['message'] ) ) {
-			delete_transient( 'mvs_repair_thumb_notice' );
-			$class = 'success' === ( $repair_notice['type'] ?? '' ) ? 'notice-success' : 'notice-warning';
-			printf(
-				'<div class="notice %1$s is-dismissible"><p>%2$s</p></div>',
-				esc_attr( $class ),
-				esc_html( (string) $repair_notice['message'] )
-			);
-		}
+		Notices::print_flash( 'mvs_repair_thumb_notice' );
 
-		// Per-row optimize notice.
-		$optimize_notice = get_transient( 'mvs_optimize_notice' );
-		if ( is_array( $optimize_notice ) && ! empty( $optimize_notice['message'] ) ) {
-			delete_transient( 'mvs_optimize_notice' );
-			$class = 'success' === ( $optimize_notice['type'] ?? '' ) ? 'notice-success' : 'notice-warning';
-			printf(
-				'<div class="notice %1$s is-dismissible"><p>%2$s</p></div>',
-				esc_attr( $class ),
-				esc_html( (string) $optimize_notice['message'] )
-			);
-		}
+		Notices::print_flash( 'mvs_optimize_notice' );
 
 		// Filters.
 		$search         = isset( $_GET['s'] ) ? sanitize_text_field( wp_unslash( $_GET['s'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification
@@ -835,7 +815,7 @@ class MediaListPage {
 				}
 				check_admin_referer( 'mvs_repair_thumb_' . $media_id );
 				$repair_result = self::repair_media_thumb( $media_id );
-				set_transient(
+				Notices::flash(
 					'mvs_repair_thumb_notice',
 					array(
 						'type'     => $repair_result['ok'] ? 'success' : 'warning',
@@ -883,7 +863,7 @@ class MediaListPage {
 					);
 				}
 				$notice['media_id'] = $media_id;
-				set_transient( 'mvs_optimize_notice', $notice, 60 );
+				Notices::flash( 'mvs_optimize_notice', $notice, 60 );
 				break;
 
 			case 'ai_accept':
@@ -1199,7 +1179,7 @@ class MediaListPage {
 		$repo->set( $media_id, 'ai_status', 'accepted' );
 		$repo->set( $media_id, 'ai_reviewed', current_time( 'mysql', true ) );
 
-		set_transient(
+		Notices::flash(
 			'mvs_ai_review_notice',
 			array(
 				'type'    => 'success',
@@ -1233,7 +1213,7 @@ class MediaListPage {
 		$repo->set( $media_id, 'ai_status', 'rejected' );
 		$repo->set( $media_id, 'ai_reviewed', current_time( 'mysql', true ) );
 
-		set_transient(
+		Notices::flash(
 			'mvs_ai_review_notice',
 			array(
 				'type'    => 'success',
@@ -1278,7 +1258,7 @@ class MediaListPage {
 			);
 		}
 
-		set_transient(
+		Notices::flash(
 			'mvs_ai_review_notice',
 			array(
 				'type'    => 'success',
@@ -1403,26 +1383,8 @@ class MediaListPage {
 			</div>
 
 			<?php
-			$optimize_notice = get_transient( 'mvs_optimize_notice' );
-			if ( is_array( $optimize_notice ) && ! empty( $optimize_notice['message'] ) ) {
-				delete_transient( 'mvs_optimize_notice' );
-				$class = 'success' === ( $optimize_notice['type'] ?? '' ) ? 'notice-success' : 'notice-warning';
-				printf(
-					'<div class="notice %1$s is-dismissible"><p>%2$s</p></div>',
-					esc_attr( $class ),
-					esc_html( (string) $optimize_notice['message'] )
-				);
-			}
-			$repair_notice = get_transient( 'mvs_repair_thumb_notice' );
-			if ( is_array( $repair_notice ) && ! empty( $repair_notice['message'] ) ) {
-				delete_transient( 'mvs_repair_thumb_notice' );
-				$class = 'success' === ( $repair_notice['type'] ?? '' ) ? 'notice-success' : 'notice-warning';
-				printf(
-					'<div class="notice %1$s is-dismissible"><p>%2$s</p></div>',
-					esc_attr( $class ),
-					esc_html( (string) $repair_notice['message'] )
-				);
-			}
+			Notices::print_flash( 'mvs_optimize_notice' );
+			Notices::print_flash( 'mvs_repair_thumb_notice' );
 			?>
 
 			<div class="mvs-admin-widget">

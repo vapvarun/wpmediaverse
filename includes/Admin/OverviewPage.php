@@ -60,6 +60,26 @@ class OverviewPage {
 	}
 
 	/**
+	 * Whether the current request is one of MediaVerse's own admin PAGES (menu pages, not the album and
+	 * collection post screens). Read from the `page` slug first: submenu screen ids are built from the
+	 * translated parent menu title, so an id test alone misses them on other locales.
+	 *
+	 * @since 2.8.0
+	 *
+	 * @return bool
+	 */
+	public static function is_mvs_page(): bool {
+		$page = isset( $_GET['page'] ) ? sanitize_key( wp_unslash( $_GET['page'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only screen detection.
+		if ( '' !== $page ) {
+			return 'wpmediaverse' === $page || str_starts_with( $page, 'mvs-' );
+		}
+
+		$screen = function_exists( 'get_current_screen' ) ? get_current_screen() : null;
+
+		return $screen instanceof \WP_Screen && '' === (string) $screen->post_type && self::is_mvs_screen( $screen );
+	}
+
+	/**
 	 * Where plugin-housekeeping notices (licence activation, Pro too old) may show: the Plugins and Updates screens
 	 * and MediaVerse's own screens, never the dashboard or another plugin's pages.
 	 *
@@ -392,7 +412,7 @@ class OverviewPage {
 							</ul>
 
 							<?php if ( ! $all_ok ) : ?>
-								<div class="notice notice-warning inline mvs-notice-mt is-dismissible">
+								<div class="notice notice-warning inline mvs-notice-mt">
 									<p>
 										<?php esc_html_e( 'Some pages are missing. Deactivate and reactivate the plugin to create them, or add pages manually with shortcodes:', 'wpmediaverse' ); ?>
 									</p>
