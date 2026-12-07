@@ -43,6 +43,8 @@ class MessagingSettingsRegistrar {
 		// never boots - no routes, chat panel, /messages/ page or Message buttons,
 		// and no `messaging` service, so BuddyNext's Messages hides itself too.
 		// Stored conversations are kept. Read through Plugin::messaging_enabled().
+		// Every other field in this section declares show_when on it, so with messages
+		// off the settings that would change nothing are hidden (ai-provider-fields.js).
 		register_setting(
 			SettingsPage::OPTION_GROUP . '_social',
 			self::ENABLED_OPTION,
@@ -83,6 +85,7 @@ class MessagingSettingsRegistrar {
 			'mvs_messaging',
 			array(
 				'option'      => 'mvs_dm_access',
+				'show_when'   => self::ENABLED_OPTION,
 				'choices'     => array(
 					'everyone'  => __( 'Everyone', 'wpmediaverse' ),
 					'followers' => __( 'Followers only (others go to Requests)', 'wpmediaverse' ),
@@ -111,6 +114,7 @@ class MessagingSettingsRegistrar {
 			'mvs_messaging',
 			array(
 				'option'      => 'mvs_dm_min_age',
+				'show_when'   => self::ENABLED_OPTION,
 				'description' => __( 'Accounts younger than this cannot send messages. 0 turns this off.', 'wpmediaverse' ),
 			)
 		);
@@ -134,6 +138,7 @@ class MessagingSettingsRegistrar {
 			'mvs_messaging',
 			array(
 				'option'      => 'mvs_show_online_status',
+				'show_when'   => self::ENABLED_OPTION,
 				'choices'     => array(
 					'everyone'  => __( 'Everyone', 'wpmediaverse' ),
 					'followers' => __( 'Followers only', 'wpmediaverse' ),
@@ -177,6 +182,7 @@ class MessagingSettingsRegistrar {
 			'mvs_messaging',
 			array(
 				'option'      => 'mvs_chat_panel_visibility',
+				'show_when'   => self::ENABLED_OPTION,
 				'choices'     => \WPMediaVerse\Core\SettingsHelper::chat_panel_choices(),
 				'description' => __( 'Where the floating chat icon appears for logged-in members.', 'wpmediaverse' ),
 			)
@@ -203,6 +209,7 @@ class MessagingSettingsRegistrar {
 			'mvs_messaging',
 			array(
 				'option'      => 'mvs_chat_position',
+				'show_when'   => self::ENABLED_OPTION,
 				'choices'     => array(
 					'right' => __( 'Bottom right (default)', 'wpmediaverse' ),
 					'left'  => __( 'Bottom left', 'wpmediaverse' ),
