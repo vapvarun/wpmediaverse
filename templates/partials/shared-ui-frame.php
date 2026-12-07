@@ -684,7 +684,7 @@ wp_interactivity_state(
 											data-wp-on--input="actions.updateLightboxEditText"></textarea>
 										<p class="mvs-lightbox-comment-edit-error" role="alert" tabindex="-1" hidden data-wp-bind--hidden="state.hideLightboxCommentEditError" data-wp-text="context.item.editError"></p>
 										<div class="mvs-lightbox-comment-edit-actions">
-											<button class="mvs-btn mvs-btn--small" type="button"
+											<button class="mvs-btn mvs-btn--small mvs-btn--primary" type="button"
 												data-wp-on--click="actions.saveEditLightboxComment"><?php esc_html_e( 'Save', 'wpmediaverse' ); ?></button>
 											<button class="mvs-btn mvs-btn--small mvs-btn--secondary" type="button"
 												data-wp-on--click="actions.cancelEditLightboxComment"><?php esc_html_e( 'Cancel', 'wpmediaverse' ); ?></button>

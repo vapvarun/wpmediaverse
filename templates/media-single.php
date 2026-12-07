@@ -884,7 +884,7 @@ $mvs_archive_url = \WPMediaVerse\Core\Plugin::container()->get( 'template_helper
 										data-wp-bind--value="context.item.editText"
 										data-wp-on--input="actions.updateEditCommentText"></textarea>
 									<div class="mvs-comment-edit-actions">
-										<button class="mvs-btn mvs-btn--small" type="button"
+										<button class="mvs-btn mvs-btn--small mvs-btn--primary" type="button"
 											data-wp-on--click="actions.saveEditComment"><?php esc_html_e( 'Save', 'wpmediaverse' ); ?></button>
 										<button class="mvs-btn mvs-btn--small mvs-btn--secondary" type="button"
 											data-wp-on--click="actions.cancelEditComment"><?php esc_html_e( 'Cancel', 'wpmediaverse' ); ?></button>

@@ -216,7 +216,7 @@ $mvs_archive_url = \WPMediaVerse\Core\Plugin::container()->get( 'template_helper
 							</div>
 							<?php endif; ?>
 							<div class="mvs-inline-edit-actions">
-								<button class="mvs-btn" type="button"
+								<button class="mvs-btn mvs-btn--primary" type="button"
 									data-wp-on--click="actions.saveEdit"
 									data-wp-bind--disabled="context.saving">
 									<span data-wp-bind--hidden="context.saving"><?php esc_html_e( 'Save', 'wpmediaverse' ); ?></span>
