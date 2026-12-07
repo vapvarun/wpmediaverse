@@ -288,6 +288,7 @@ class Plugin {
 
 		// Register REST API routes.
 		add_action( 'rest_api_init', array( self::class, 'register_rest_routes' ) );
+		\WPMediaVerse\REST\ArgValidation::register();
 
 		// Block/suspension gate for every write route in both namespaces. Runs at
 		// dispatch, not per controller, because Application Passwords bypass the

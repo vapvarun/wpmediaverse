@@ -122,4 +122,34 @@ class MediaQueryParamValidationTest extends WP_UnitTestCase {
 			);
 		}
 	}
+
+	/**
+	 * An enum that also sanitizes is still checked: QA's 2.8.0 review found scope and album_type answered 200.
+	 */
+	public function test_enums_that_sanitize_are_still_validated(): void {
+		$this->assertSame( array( 400, 'rest_invalid_param' ), $this->status( '/mvs/v1/media', array( 'scope' => 'bogus' ) ) );
+		$this->assertSame( array( 400, 'rest_invalid_param' ), $this->status( '/mvs/v1/albums', array( 'album_type' => 'bogus' ) ) );
+		$this->assertSame( 200, $this->status( '/mvs/v1/albums', array( 'album_type' => 'playlist' ) )[0] );
+	}
+
+	/**
+	 * No MediaVerse route argument that declares an enum or a range is left without a validator.
+	 */
+	public function test_every_bounded_arg_is_validated(): void {
+		$missing = array();
+		foreach ( rest_get_server()->get_routes() as $route => $handlers ) {
+			if ( ! preg_match( '#^/mvs(-pro)?/v1#', $route ) ) {
+				continue;
+			}
+			foreach ( $handlers as $handler ) {
+				foreach ( (array) ( $handler['args'] ?? array() ) as $name => $arg ) {
+					$bounded = isset( $arg['enum'] ) || isset( $arg['minimum'] ) || isset( $arg['maximum'] );
+					if ( $bounded && ! empty( $arg['sanitize_callback'] ) && empty( $arg['validate_callback'] ) ) {
+						$missing[] = "$route $name";
+					}
+				}
+			}
+		}
+		$this->assertSame( array(), $missing );
+	}
 }
