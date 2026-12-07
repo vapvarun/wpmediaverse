@@ -358,7 +358,8 @@ body:has(.mvs-chat-root--left) .mvs-fab-container {
 
 .mvs-chat-tabs__tab {
 	flex: 1;
-	padding: 10px;
+	/* 4px at the sides: four tabs share a 360px panel, and Requests carries a count. */
+	padding: 10px 4px;
 	text-align: center;
 	font-size: 13px;
 	font-weight: 600;
@@ -407,17 +408,20 @@ body:has(.mvs-chat-root--left) .mvs-fab-container {
 	border-bottom-color: var(--mvs-chat-primary) !important;
 }
 
+/* Count on a tab: pending message requests on Requests. Same pill as a row's unread count. */
 .mvs-chat-tabs__badge {
 	display: inline-block;
 	min-width: 18px;
 	height: 18px;
 	padding: 0 5px;
 	border-radius: 9px;
-	background: var(--mvs-chat-danger);
-	color: #fff;
+	background: var(--mvs-chat-fill);
+	color: var(--mvs-chat-on-fill);
 	font-size: 11px;
+	font-weight: 700;
 	line-height: 18px;
 	margin-inline-start: 4px;
+	vertical-align: middle;
 }
 
 /* ----------------------------------------------------------------
@@ -562,6 +566,23 @@ body:has(.mvs-chat-root--left) .mvs-fab-container {
 .mvs-chat-conv-item__pin {
 	font-size: 10px;
 	color: var(--mvs-chat-text-secondary);
+}
+
+/* A pending message request in the list: a label, so it does not look like an accepted chat. */
+.mvs-chat-conv-item__request {
+	padding: 1px 6px;
+	border: 1px solid var(--mvs-chat-primary-text);
+	border-radius: 9px;
+	color: var(--mvs-chat-primary-text);
+	font-size: 10px;
+	font-weight: 700;
+	line-height: 1.4;
+	white-space: nowrap;
+}
+
+.mvs-chat-tabs__badge[hidden],
+.mvs-chat-conv-item__request[hidden] {
+	display: none;
 }
 
 /* ----------------------------------------------------------------

@@ -226,6 +226,7 @@ function listRow( conv ) {
 		conv.isGroup     = false;
 	}
 	conv.hasUnread = !! conv.unread_count;
+	conv.isRequest = 'request_pending' === conv.participant_status;
 	return conv;
 }
 
@@ -344,6 +345,7 @@ const { state, actions } = store( 'mvs/messaging', {
 		replyingTo: null,
 		sendingMessage: false,
 		totalUnread: 0,
+		requestCount: 0, // pending message requests (GET /me/messages/unread-count 'requests')
 		chatPanelOpen: false,
 		chatView: 'list', // list, conversation, new
 		activeTab: 'all', // all, unread, requests, archived
@@ -395,6 +397,10 @@ const { state, actions } = store( 'mvs/messaging', {
 		// Derived state getters.
 		get hasUnread() {
 			return state.totalUnread > 0;
+		},
+
+		get hasRequests() {
+			return state.requestCount > 0;
 		},
 
 		get activeConversation() {
@@ -1213,7 +1219,11 @@ const { state, actions } = store( 'mvs/messaging', {
 				yield apiFetch( '/conversations/' + convId + '/accept', { method: 'POST' } );
 				// Update local state.
 				const conv = state.activeConversation;
-				if ( conv ) conv.participant_status = 'active';
+				if ( conv ) {
+					conv.participant_status = 'active';
+					conv.isRequest = false;
+				}
+				actions.refreshUnreadCount();
 			} catch ( e ) {
 				actions.showToast( e.message );
 			}
@@ -1226,6 +1236,7 @@ const { state, actions } = store( 'mvs/messaging', {
 			try {
 				yield apiFetch( '/conversations/' + convId + '/decline', { method: 'POST' } );
 				state.conversations = state.conversations.filter( c => String( c.id ) !== String( convId ) );
+				actions.refreshUnreadCount();
 				actions.goBackToList();
 			} catch ( e ) {
 				actions.showToast( e.message );
@@ -2244,6 +2255,7 @@ const { state, actions } = store( 'mvs/messaging', {
 			try {
 				const data = yield apiFetch( '/me/messages/unread-count' );
 				state.totalUnread = data.unread || 0;
+				state.requestCount = data.requests || 0;
 			} catch ( e ) {
 				// Silently fail.
 			}

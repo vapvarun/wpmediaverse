@@ -1173,10 +1173,10 @@ Since 2.6.2 a chat attachment lives only in its conversation. It is not listed i
 
 ### GET /me/messages/unread-count
 
-Return the total unread message count for the current user.
+Return the current user's unread message count and pending message requests. Requests are not counted in `unread` (they never ring the bell); `requests` is the number shown on the Requests tab.
 
 ```json
-{ "count": 3 }
+{ "unread": 3, "requests": 1 }
 ```
 
 ### GET /messages/poll

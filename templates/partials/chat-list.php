@@ -3,7 +3,7 @@
  * Chat list — conversation list with tabs.
  *
  * @package WPMediaVerse
- * @version 2.6.4
+ * @version 2.8.0
  * @since   1.1.0
  */
 
@@ -51,7 +51,9 @@ defined( 'ABSPATH' ) || exit;
 		?>
 		data-wp-bind--data-active="state.isTabRequests"
 		type="button"
-	><?php esc_html_e( 'Requests', 'wpmediaverse' ); ?></button>
+	><?php esc_html_e( 'Requests', 'wpmediaverse' ); ?>
+		<span class="mvs-chat-tabs__badge" data-wp-text="state.requestCount" data-wp-bind--hidden="!state.hasRequests" hidden></span>
+	</button>
 	<button
 		class="mvs-chat-tabs__tab"
 		data-wp-on--click="actions.setTab"
@@ -94,6 +96,7 @@ defined( 'ABSPATH' ) || exit;
 				<div class="mvs-chat-conv-item__preview" data-wp-text="context.item.last_message_preview"></div>
 			</div>
 			<div class="mvs-chat-conv-item__meta">
+				<span class="mvs-chat-conv-item__request" data-wp-bind--hidden="!context.item.isRequest" hidden><?php esc_html_e( 'Request', 'wpmediaverse' ); ?></span>
 				<span class="mvs-chat-conv-item__pin" data-wp-bind--hidden="!context.item.is_pinned"><?php esc_html_e( 'Pinned', 'wpmediaverse' ); ?></span>
 				<span
 					class="mvs-chat-conv-item__unread"
