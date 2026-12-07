@@ -60,6 +60,7 @@ Every option the code reads, with the default it falls back to. **A blank defaul
 | `mvs_watermark_text` | `get_bloginfo( 'name'` | 1 |  | includes/Core/Watermarker.php |
 | `mvs_watermark_position` | `'bottom-right'` | 1 |  | includes/Core/Watermarker.php |
 | `mvs_watermark_opacity` | `40` | 1 |  | includes/Core/Watermarker.php |
+| `mvs_watermark_logo_size` | `20` | 1 |  | includes/Core/Watermarker.php |
 | `mvs_watermark_font_size` | `24` | 1 |  | includes/Core/Watermarker.php |
 | `mvs_watermark_color` | `'#ffffff'` | 1 |  | includes/Core/Watermarker.php |
 | `mvs_pro_rewrite_version` | `` | 1 |  | includes/Core/Plugin.php |

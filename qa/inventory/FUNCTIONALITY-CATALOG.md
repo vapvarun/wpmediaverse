@@ -5427,9 +5427,9 @@ Note: the existing manual runbook's Journey P1 (Compete Hub) describes an older 
 - **Where:** Storage tab; `mvs_watermark_type=image`, `mvs_watermark_image_id`.
 - **Setup:** Watermark enabled, type = "Image (logo)", a PNG with transparency selected from the Media Library.
 - **Steps:** 1) Select a logo, upload an image. 2) Set type to "Image (logo)" but leave `mvs_watermark_image_id` at 0 (unset). 3) Set position to "Tiled".
-- **Expected:** Step 1: logo is scaled to 20% of the base image's width (proportional height), alpha-blended at the configured opacity, placed per `mvs_watermark_position`. Step 2: "image watermarking is skipped" per the field's own description — the upload is stored completely un-watermarked, with no error surfaced. Step 3: logo repeats across the entire canvas on a grid, ~40px gaps.
+- **Expected:** Step 1: logo is scaled to `mvs_watermark_logo_size` % of the base image's width (default 20, proportional height), alpha-blended at the configured opacity with its transparent pixels left transparent (no dark box below 100%), placed per `mvs_watermark_position`. Step 2: "image watermarking is skipped" per the field's own description — the upload is stored completely un-watermarked, with no error surfaced. Step 3: logo repeats across the entire canvas on a grid, ~40px gaps.
 - **UX expectation:** Step 2 is the highest-risk edge case in the whole feature: an owner who thinks they've "enabled watermarking" but forgot to pick a logo image gets ordinary, unmarked uploads with zero indication anything is wrong — no admin notice fires for this specific combination (contrast with MV-WMK-006's role-selection notice, which DOES warn). Flag this explicitly in any QA pass.
-- **Settings that change it:** `mvs_watermark_image_id` (media attachment id, required for this mode), `mvs_watermark_position`, `mvs_watermark_opacity`.
+- **Settings that change it:** `mvs_watermark_image_id` (media attachment id, required for this mode), `mvs_watermark_position`, `mvs_watermark_opacity`, `mvs_watermark_logo_size` (5-50, default 20).
 - **Edge cases:** a corrupt/unreadable logo file (fails to load via GD, same silent-skip path); a logo in an unsupported format (only PNG/JPEG/GIF/WebP are loaded via `load_gd_image()` — anything else returns null and skips).
 
 #### MV-WMK-004 — Logo + text ("both") mode

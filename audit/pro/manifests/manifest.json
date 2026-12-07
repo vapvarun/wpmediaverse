@@ -4112,6 +4112,10 @@
       "where": "includes/Admin/ProSettings.php"
     },
     {
+      "option": "mvs_watermark_logo_size",
+      "where": "includes/Admin/ProSettings.php"
+    },
+    {
       "option": "mvs_watermark_opacity",
       "where": "includes/Admin/ProSettings.php"
     },
