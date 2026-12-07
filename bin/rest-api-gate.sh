@@ -44,7 +44,12 @@ fi
 PROBE="docs/api/.gate-e-probe"
 TOKEN="$$-$RANDOM"
 printf '%s' "$TOKEN" > "$ROOT/$PROBE"
-SEEN="$($WP eval "echo (string) @file_get_contents( '$REMOTE/$PROBE' );" 2>/dev/null | tail -1)"
+# A shared folder (Docker on a Mac) can show a new file a moment late, so give it a few tries.
+for _ in 1 2 3 4 5; do
+	SEEN="$($WP eval "echo (string) @file_get_contents( '$REMOTE/$PROBE' );" 2>/dev/null | tail -1)"
+	[ "$SEEN" = "$TOKEN" ] && break
+	sleep 1
+done
 rm -f "$ROOT/$PROBE"
 if [ "$SEEN" != "$TOKEN" ]; then
 	echo "rest-api-gate: the site loads WPMediaVerse from $REMOTE, which is not this checkout ($ROOT)" >&2

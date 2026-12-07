@@ -2,7 +2,7 @@
     "openapi": "3.1.0",
     "info": {
         "title": "WPMediaVerse REST API",
-        "version": "2.7.1",
+        "version": "2.8.0",
         "description": "REST API for WPMediaVerse (Free + Pro). Free routes live under `mvs/v1` and Pro routes under `mvs-pro/v1`; this one document covers both. BuddyNext and the mobile app use this same contract.\n\nThis document is generated from the live route registrations with every route-gating feature switched on, scoped to the MediaVerse namespaces only, so it never includes routes from other plugins on the same install.",
         "contact": {
             "name": "WPMediaVerse",
@@ -312,6 +312,8 @@
                         "required": false,
                         "schema": {
                             "type": "integer",
+                            "minimum": 1,
+                            "maximum": 50,
                             "default": 20
                         },
                         "description": ""
@@ -322,6 +324,7 @@
                         "required": false,
                         "schema": {
                             "type": "integer",
+                            "minimum": 1,
                             "default": 1
                         },
                         "description": ""
@@ -658,6 +661,8 @@
                         "required": false,
                         "schema": {
                             "type": "integer",
+                            "minimum": 1,
+                            "maximum": 50,
                             "default": 20
                         },
                         "description": ""
@@ -668,6 +673,7 @@
                         "required": false,
                         "schema": {
                             "type": "integer",
+                            "minimum": 1,
                             "default": 1
                         },
                         "description": ""
@@ -5958,6 +5964,7 @@
                         "required": false,
                         "schema": {
                             "type": "integer",
+                            "minimum": 1,
                             "default": 1
                         },
                         "description": ""
@@ -5968,6 +5975,8 @@
                         "required": false,
                         "schema": {
                             "type": "integer",
+                            "minimum": 1,
+                            "maximum": 100,
                             "default": 50
                         },
                         "description": ""
@@ -6060,6 +6069,7 @@
                         "required": false,
                         "schema": {
                             "type": "integer",
+                            "minimum": 1,
                             "default": 1
                         },
                         "description": ""
@@ -6070,6 +6080,8 @@
                         "required": false,
                         "schema": {
                             "type": "integer",
+                            "minimum": 1,
+                            "maximum": 100,
                             "default": 50
                         },
                         "description": ""
@@ -6145,6 +6157,8 @@
                         "required": false,
                         "schema": {
                             "type": "integer",
+                            "minimum": 1,
+                            "maximum": 50,
                             "default": 20
                         },
                         "description": ""
@@ -6155,6 +6169,7 @@
                         "required": false,
                         "schema": {
                             "type": "integer",
+                            "minimum": 1,
                             "default": 1
                         },
                         "description": ""
@@ -12999,6 +13014,17 @@
                             "minimum": 1,
                             "maximum": 100,
                             "default": 20
+                        },
+                        "description": ""
+                    },
+                    {
+                        "name": "page",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "minimum": 1,
+                            "default": 1
                         },
                         "description": ""
                     },
