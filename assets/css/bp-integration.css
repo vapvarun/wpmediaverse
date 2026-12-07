@@ -147,7 +147,7 @@
     padding: 10px 12px;
     font-size: 14px;
     color: var(--mvs-text);
-    background: var(--mvs-bg);
+    background-color: var(--mvs-bg);
     border: 1px solid var(--mvs-border);
     border-radius: 6px;
     /* 40px floor from the responsive contract — these are touch targets. */
