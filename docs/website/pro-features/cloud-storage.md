@@ -180,7 +180,7 @@ When these constants are defined, MediaVerse Pro uses them instead of the databa
 |--------|-----------|
 | BunnyCDN | `MVS_PRO_BUNNY_API_KEY` |
 | Cloudflare R2 | `MVS_PRO_R2_ACCESS_KEY`, `MVS_PRO_R2_SECRET_KEY`, `MVS_PRO_R2_PURGE_TOKEN` |
-| DigitalOcean Spaces | `MVS_PRO_DO_ACCESS_KEY`, `MVS_PRO_DO_SECRET_KEY` |
+| DigitalOcean Spaces | `MVS_PRO_DO_ACCESS_KEY`, `MVS_PRO_DO_SECRET_KEY`, `MVS_PRO_DO_PURGE_TOKEN` |
 
 ### Required IAM Policy
 
@@ -269,10 +269,12 @@ Go to **MediaVerse > Settings > Storage**, set **Where files are stored** to **D
 | Access Key | `mvs_pro_do_access_key` | From API > Spaces Keys. Not your DigitalOcean login |
 | Secret Key | `mvs_pro_do_secret_key` | From the same key pair |
 | CDN Endpoint | `mvs_pro_do_cdn_domain` | Optional. A Spaces CDN endpoint or custom domain. Leave blank to serve from the origin endpoint |
+| CDN Endpoint ID (clear the cache) | `mvs_pro_do_cdn_endpoint_id` | Optional. The ID of the Space's CDN endpoint. Find it with the DigitalOcean API (`GET /v2/cdn/endpoints`) or `doctl compute cdn list`. Added in 2.8.0 |
+| DigitalOcean API Token | `mvs_pro_do_purge_token` | Optional. A personal access token from **API > Tokens** with write access (not the Spaces key). It is never shown again after saving. Added in 2.8.0 |
 
 Then click **Test DigitalOcean Spaces Connection**.
 
-Spaces has no cache clearing in MediaVerse: a photo you take down or make private keeps answering from the Spaces CDN until its cache expires.
+With the CDN Endpoint ID and the API token, taking a photo down or making it private also clears it from the Spaces CDN straight away (MediaVerse calls the DigitalOcean API to purge that file's path). Without them the old CDN link keeps working until the cache expires. The connection test does not check the token; it is only used when a photo is taken down or made private.
 
 ## Moving Existing Media
 

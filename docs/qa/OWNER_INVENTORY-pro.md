@@ -60,6 +60,7 @@ Every option the code reads, with the default it falls back to. **A blank defaul
 | `mvs_watermark_text` | `get_bloginfo( 'name'` | 1 |  | includes/Core/Watermarker.php |
 | `mvs_watermark_position` | `'bottom-right'` | 1 |  | includes/Core/Watermarker.php |
 | `mvs_watermark_opacity` | `40` | 1 |  | includes/Core/Watermarker.php |
+| `mvs_watermark_logo_size` | `20` | 1 |  | includes/Core/Watermarker.php |
 | `mvs_watermark_font_size` | `24` | 1 |  | includes/Core/Watermarker.php |
 | `mvs_watermark_color` | `'#ffffff'` | 1 |  | includes/Core/Watermarker.php |
 | `mvs_pro_rewrite_version` | `` | 1 |  | includes/Core/Plugin.php |
@@ -83,6 +84,8 @@ Every option the code reads, with the default it falls back to. **A blank defaul
 | `mvs_watermark_apply` | `'all'` | 1 |  | includes/Admin/ProSettings.php |
 | `mvs_gamification_first_run` | `'0'` | 1 |  | includes/Admin/CompetitionsDashboard.php |
 | `mvs_pro_do_cdn_domain` | `''` | 1 |  | includes/Integrations/DigitalOceanSpaces/StorageDriver.php |
+| `mvs_pro_do_cdn_endpoint_id` | `''` | 1 |  | includes/Integrations/DigitalOceanSpaces/StorageDriver.php |
+| `mvs_pro_do_purge_token` | `''` | 1 |  | includes/Integrations/DigitalOceanSpaces/StorageDriver.php |
 | `mvs_pro_s3_cdn_domain` | `''` | 1 |  | includes/Integrations/AmazonS3/StorageDriver.php |
 | `mvs_pro_bunny_cdn_hostname` | `''` | 1 |  | includes/Integrations/BunnyCDN/StorageDriver.php |
 | `mvs_pro_bunny_region` | `''` | 1 |  | includes/Integrations/BunnyCDN/StorageDriver.php |

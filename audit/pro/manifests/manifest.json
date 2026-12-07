@@ -1417,7 +1417,7 @@
     {
       "option": "mvs_pro_documents_anon_links",
       "default": "0 (off - upgrading must never start handing out links that work without signing in)",
-      "controls": "Whether share links may be minted and redeemed without signing in. Checked on redemption as well as minting, so turning it off closes links already issued.",
+      "controls": "Whether share links may be minted and redeemed without signing in. Checked on redemption as well as minting, so turning it off closes links already issued. Deprecated in 2.8.0: the settings field renders only while it is on, Admin\\AnonLinksNotice warns on MediaVerse screens while it is on, and PermissionService::grants_for() omits link grants while it is off.",
       "file": "includes/Documents/DocumentSettings.php::anon_links()"
     },
     {
@@ -2110,7 +2110,9 @@
         "mvs_pro_do_region",
         "mvs_pro_do_access_key",
         "mvs_pro_do_secret_key",
-        "mvs_pro_do_cdn_domain"
+        "mvs_pro_do_cdn_domain",
+        "mvs_pro_do_cdn_endpoint_id",
+        "mvs_pro_do_purge_token"
       ]
     }
   ],
@@ -3977,6 +3979,14 @@
       "where": "includes/Admin/ProSettings.php"
     },
     {
+      "option": "mvs_pro_do_cdn_endpoint_id",
+      "where": "includes/Admin/ProSettings.php"
+    },
+    {
+      "option": "mvs_pro_do_purge_token",
+      "where": "includes/Admin/ProSettings.php"
+    },
+    {
       "option": "mvs_pro_do_region",
       "where": "includes/Admin/ProSettings.php"
     },
@@ -4109,6 +4119,10 @@
     },
     {
       "option": "mvs_watermark_image_id",
+      "where": "includes/Admin/ProSettings.php"
+    },
+    {
+      "option": "mvs_watermark_logo_size",
       "where": "includes/Admin/ProSettings.php"
     },
     {

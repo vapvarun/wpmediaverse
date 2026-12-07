@@ -248,6 +248,7 @@ On the **Mobile App** tab since 2.6.0 (moved from Display).
 | `mvs_watermark_image_id` | Watermark Image | integer | `0` |
 | `mvs_watermark_position` | Position | string | `bottom-right` |
 | `mvs_watermark_opacity` | Opacity (%) | integer | `40` |
+| `mvs_watermark_logo_size` | Logo size (% of image width) | integer | `20` |
 | `mvs_watermark_font_size` | Text Size | integer | `24` |
 | `mvs_watermark_color` | Text Color | string | `#ffffff` |
 

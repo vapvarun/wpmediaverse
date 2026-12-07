@@ -177,6 +177,7 @@ iPhone photos and voice memos upload, every upload follows the owner's file sett
 * Dev      - New `mvs_can_create_group` filter and `MessagingController::can_create_group()` decide who may start a group chat.
 * Dev      - `mvs_display_timezone` accepts a string or a DateTimeZone everywhere, and `TemplateHelpers::date_label()` uses `Dates::date_label()`.
 * Dev      - New `Jobs::at_once()` queues a timed job once even when two requests run in the same second.
+* Dev      - The zip no longer ships minified copies of scripts and styles that nothing loads, and the release build fails if one slips in.
 * Dev      - Templates updated (2.8.0): album.php, explore.php, media-single.php, partials/chat-conversation.php, partials/dashboard-content.php, partials/media-edit-form.php, partials/profile-edit-panel.php, partials/shared-ui-frame.php, profile-edit.php.
 * Compat   - Aligned with WPMediaVerse Pro 2.8.0. Install both updates together.
 

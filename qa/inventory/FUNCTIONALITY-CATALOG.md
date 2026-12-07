@@ -4795,6 +4795,14 @@ Note: the existing manual runbook's Journey P1 (Compete Hub) describes an older 
 - **Settings that change it:** `mvs_pro_documents_anon_links` (absent = OFF).
 - **Edge cases:** attempting to create a link while the setting is off → refused, "Anonymous links are off on this site."
 
+#### MV-DOC-026b — Anonymous share links are deprecated (2.8.0)
+- **Edition:** Pro
+- **Who:** site owner.
+- **Where:** any MediaVerse admin screen; Settings > Documents; a document's share dialog and Who has access list.
+- **Setup:** A: `mvs_pro_documents_anon_links` = 1 with one link minted. B: the option off or absent.
+- **Expected:** A: one warning notice on MediaVerse screens says the links are deprecated, that handed-out links keep working, and to share with people or a role or make the document public; the settings field reads "(deprecated)"; the link keeps opening. B: no notice, no links field in Settings, no "create a link" wording in the share dialog, and an old link grant is not listed under Who has access.
+- **Settings that change it:** `mvs_pro_documents_anon_links`.
+
 #### MV-DOC-027 — Anonymous share links on/off, and closing already-issued links
 - **Edition:** Pro
 - **Who:** anonymous (logged-out) visitor holding a link token.
@@ -5311,7 +5319,7 @@ Note: the existing manual runbook's Journey P1 (Compete Hub) describes an older 
 - **Edition:** Pro
 - **Who:** Admin only.
 - **Where:** Settings -> Storage tab, section shown when `mvs_storage_driver=dospaces`.
-- **Setup:** Fields: `mvs_pro_do_bucket` (Space Name), `mvs_pro_do_region` (default `nyc3`), `mvs_pro_do_access_key` (masked), `mvs_pro_do_secret_key` (masked, "Secret Key"), `mvs_pro_do_cdn_domain` (optional; supports the `{name}.{region}.cdn.digitaloceanspaces.com` pattern or a fully custom domain).
+- **Setup:** Fields: `mvs_pro_do_bucket` (Space Name), `mvs_pro_do_region` (default `nyc3`), `mvs_pro_do_access_key` (masked), `mvs_pro_do_secret_key` (masked, "Secret Key"), `mvs_pro_do_cdn_domain` (optional; supports the `{name}.{region}.cdn.digitaloceanspaces.com` pattern or a fully custom domain), `mvs_pro_do_cdn_endpoint_id` + `mvs_pro_do_purge_token` (optional, masked; with both, a take-down purges the file from the Spaces CDN through the DigitalOcean API).
 - **Steps:** 1) Select DigitalOcean Spaces. 2) Enter Space name, region, keys. 3) Save. 4) Test Connection (`mvs_pro_test_dospaces`, round-trip helper).
 - **Expected:** Host built as `{bucket}.{region}.digitaloceanspaces.com` (virtual-hosted, same addressing style as S3, inherited unchanged from the S3 base class). Success message: "Connected to DigitalOcean Space "{bucket}" in {region}."
 - **UX expectation:** No DO-specific error hints exist (unlike BunnyCDN) — a wrong region or wrong key both fall through to the shared round-trip failure text: "Upload of the test file failed — check the credentials, bucket name, and region." Verify this generic message doesn't mislead admins the way BunnyCDN's did before its fix (this is a known gap, not a bug to report unless it demonstrably confuses testers).
@@ -5427,9 +5435,9 @@ Note: the existing manual runbook's Journey P1 (Compete Hub) describes an older 
 - **Where:** Storage tab; `mvs_watermark_type=image`, `mvs_watermark_image_id`.
 - **Setup:** Watermark enabled, type = "Image (logo)", a PNG with transparency selected from the Media Library.
 - **Steps:** 1) Select a logo, upload an image. 2) Set type to "Image (logo)" but leave `mvs_watermark_image_id` at 0 (unset). 3) Set position to "Tiled".
-- **Expected:** Step 1: logo is scaled to 20% of the base image's width (proportional height), alpha-blended at the configured opacity, placed per `mvs_watermark_position`. Step 2: "image watermarking is skipped" per the field's own description — the upload is stored completely un-watermarked, with no error surfaced. Step 3: logo repeats across the entire canvas on a grid, ~40px gaps.
+- **Expected:** Step 1: logo is scaled to `mvs_watermark_logo_size` % of the base image's width (default 20, proportional height), alpha-blended at the configured opacity with its transparent pixels left transparent (no dark box below 100%), placed per `mvs_watermark_position`. Step 2: "image watermarking is skipped" per the field's own description — the upload is stored completely un-watermarked, with no error surfaced. Step 3: logo repeats across the entire canvas on a grid, ~40px gaps.
 - **UX expectation:** Step 2 is the highest-risk edge case in the whole feature: an owner who thinks they've "enabled watermarking" but forgot to pick a logo image gets ordinary, unmarked uploads with zero indication anything is wrong — no admin notice fires for this specific combination (contrast with MV-WMK-006's role-selection notice, which DOES warn). Flag this explicitly in any QA pass.
-- **Settings that change it:** `mvs_watermark_image_id` (media attachment id, required for this mode), `mvs_watermark_position`, `mvs_watermark_opacity`.
+- **Settings that change it:** `mvs_watermark_image_id` (media attachment id, required for this mode), `mvs_watermark_position`, `mvs_watermark_opacity`, `mvs_watermark_logo_size` (5-50, default 20).
 - **Edge cases:** a corrupt/unreadable logo file (fails to load via GD, same silent-skip path); a logo in an unsupported format (only PNG/JPEG/GIF/WebP are loaded via `load_gd_image()` — anything else returns null and skips).
 
 #### MV-WMK-004 — Logo + text ("both") mode

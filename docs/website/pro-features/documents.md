@@ -25,7 +25,7 @@ Beside their own drive members get:
 - Set privacy per document: **Only me**, **All site members** or **Anyone**. On a space drive there is also **Everyone on this drive**
 - Set privacy on a folder and have everything inside it follow
 - Share a document with a specific member, choose whether they can view or edit, and withdraw that access later. Sharing with a whole role is not available; use the **All site members** privacy level instead
-- Create a link that opens without signing in, when the site allows it. A link never gives more access than the person who made it has
+- Create a link that opens without signing in, only on a site that already has these links switched on. **Deprecated in 2.8.0** (see below). A link never gives more access than the person who made it has
 - Download any document straight from its row, when **Allow document downloads** is on (it is to begin with). Whoever can open a document can download it; its owner and site moderators always can
 
 Changing who can see a document, or linking it into a space, needs the right to share it. Having view access alone is not enough.
@@ -97,7 +97,7 @@ Opened straight in the browser (a link or a bookmark), a refusal shows a plain p
 
 ### Who has access
 
-The **Who has access** list in a document's menu shows the people it is shared with by name, and links. It does not repeat the privacy level: a document set to **All site members** with no named shares says "No one by name", because its privacy setting already lets members in. "Only you" appears only on a private document.
+The **Who has access** list in a document's menu shows the people it is shared with by name, and links while links are switched on. It does not repeat the privacy level: a document set to **All site members** with no named shares says "No one by name", because its privacy setting already lets members in. "Only you" appears only on a private document.
 
 ## One File, Several Spaces
 
@@ -160,9 +160,17 @@ Settings live at **MediaVerse > Settings > Documents**:
 | Maximum document size | Upload ceiling in MB. Default `0`, which follows the server's own limit |
 | Allowed file types | Which document types this site takes. All types are on to begin with |
 | New documents start as | What a newly uploaded document starts as. Default: Only me |
-| Share links that work without logging in | Whether members can create links that open without signing in. Default: off. Turning it off also closes links already handed out |
+| Share links that work without logging in (deprecated) | Shown only on a site that has it switched on. Whether members can create links that open without signing in. Turning it off closes links already handed out, and the setting then disappears |
 | Search inside documents | Whether uploads are text-extracted in the background so drive search can find them. Default: on. PDFs are not text-extracted, so a PDF is found by its title or tags only |
 | Allow document downloads | Whether people who can open a document may download it. Default: on. Separate from Allow Downloads on the Display tab, which covers photos, video and audio. A document's owner and site moderators can always download it |
+
+### Links that open without signing in are deprecated
+
+MediaVerse is a community plugin: every document belongs to a member, and a visitor may only open what a member made public. Links that open a document without signing in work around that, so they are **deprecated as of 2.8.0** and will be removed in a future major version.
+
+- **Sites that have them switched on:** nothing changes yet. Links already handed out keep working, and MediaVerse screens show a notice saying what to use instead. Share a document with people or a role, or set its privacy to **Anyone** to give it a public address.
+- **Sites that have them off (the default):** no screen mentions links. The setting is hidden, the share dialog offers only people and roles, and old link grants are not listed in **Who has access**, because they do not work while links are off.
+- **When they are removed:** an old link will answer with a short "this link no longer works" message.
 
 Turning documents off for a role **hides the surfaces without deleting a single file**. Turning it back on brings every drive back exactly as it was.
 
@@ -212,7 +220,7 @@ gives the same result in a classic editor.
 | `POST`/`DELETE` | `/mvs-pro/v1/folders/{id}` | Rename, move or trash a folder. `DELETE ...?force=true` permanently deletes a folder that is already in the trash |
 | `POST` | `/mvs-pro/v1/folders/{id}/restore` | Restore a folder and what it took to the trash |
 | `GET`/`POST` | `/mvs-pro/v1/documents/{id}/permissions` | Read or grant access |
-| `POST` | `/mvs-pro/v1/documents/{id}/permissions/link` | Mint a share link |
+| `POST` | `/mvs-pro/v1/documents/{id}/permissions/link` | Mint a share link. Deprecated in 2.8.0; refused unless the site has links switched on |
 | `DELETE` | `/mvs-pro/v1/permissions/{id}` | Withdraw access |
 
 Every route works with an Application Password alone - no cookies, no nonce - so a mobile app can drive the whole feature.
@@ -227,7 +235,7 @@ Folder responses tell the client what the viewer may do, so an app never has to 
 | `mvs_document_max_size` | filter | Upload ceiling, overriding the setting |
 | `mvs_document_allowed_types` | filter | Accepted types, overriding the setting |
 | `mvs_document_default_privacy` | filter | What a new document starts as |
-| `mvs_document_anon_links` | filter | Whether anonymous share links may be minted |
+| `mvs_document_anon_links` | filter | Whether anonymous share links may be minted. Deprecated in 2.8.0 with the links |
 | `mvs_document_readable_via_post` | filter | Whether a viewer who can read a post may open (view only) a document attached to it |
 | `mvs_document_row_actions` | filter | Add row actions to the admin document list |
 | `mvs_document_admin_panels` | filter | Add panels to the admin document editor |

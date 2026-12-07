@@ -4,43 +4,6 @@ module.exports = function( grunt ) {
 	grunt.initConfig( {
 		pkg: grunt.file.readJSON( 'package.json' ),
 
-		// RTL CSS generation
-
-		// CSS minification
-		cssmin: {
-			dist: {
-				files: [
-					{
-						expand: true,
-						cwd: 'assets/css/',
-						src: [ '*.css', '!*.min.css' ],
-						dest: 'assets/css/',
-						ext: '.min.css',
-					},
-				],
-			},
-		},
-
-		// JS minification
-		uglify: {
-			dist: {
-				options: {
-					mangle: {
-						reserved: [ 'jQuery' ],
-					},
-				},
-				files: [
-					{
-						expand: true,
-						cwd: 'assets/js/',
-						src: [ '*.js', '!*.min.js' ],
-						dest: 'assets/js/',
-						ext: '.min.js',
-					},
-				],
-			},
-		},
-
 		// Clean dist folder
 		clean: {
 			dist: [ 'dist/' ],
@@ -111,6 +74,17 @@ module.exports = function( grunt ) {
 
 							// ── Markdown files (keep readme.txt only) ──
 							'!**/*.md',
+
+							// ── Minified copies: nothing enqueues a .min file (every handle loads the
+							// source), so they are not shipped. Vendored libraries are the exception
+							// and are re-included below. bin/build-release.sh fails a zip that ships
+							// an untracked .min. ──
+							'!assets/**/*.min.js',
+							'!assets/**/*.min.css',
+							'!templates/**/*.min.js',
+							'!templates/**/*.min.css',
+							'assets/js/vendor/*.min.js',
+							'assets/js/vendor/*.min.css',
 							'!readme.txt.bak',
 
 							// ── OS / placeholder files (plugin-check rejects hidden files) ──
@@ -162,8 +136,6 @@ module.exports = function( grunt ) {
 	} );
 
 	// Load plugins
-	grunt.loadNpmTasks( 'grunt-contrib-cssmin' );
-	grunt.loadNpmTasks( 'grunt-contrib-uglify' );
 	grunt.loadNpmTasks( 'grunt-contrib-clean' );
 	grunt.loadNpmTasks( 'grunt-contrib-copy' );
 	grunt.loadNpmTasks( 'grunt-contrib-compress' );
@@ -313,7 +285,7 @@ module.exports = function( grunt ) {
 		} );
 	} );
 
-	// Build: blocks + RTL + minify + pot
+	// Build: blocks + pot. No minify step: nothing enqueues a .min file, so none is built or shipped.
 	// NOTE: 'rtlcss' was removed from this pipeline in 2.3.0. It generated
 	// assets/css/*-rtl.css, which nothing ever enqueued — there is no
 	// wp_style_add_data( $handle, 'rtl', 'replace' ) anywhere in Free or Pro.
@@ -338,7 +310,7 @@ module.exports = function( grunt ) {
 		} );
 	} );
 
-	grunt.registerTask( 'build', [ 'blocks', 'cssmin', 'uglify', 'makepot' ] );
+	grunt.registerTask( 'build', [ 'blocks', 'makepot' ] );
 
 	// Dist: full build + strip dev deps + package zip + restore dev deps
 	// `clean:dist` runs FIRST, before `build`. It used to sit after, which meant
