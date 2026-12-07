@@ -462,11 +462,12 @@
     --mvs-sticky-stack: 0px;
 
     /* Z-index layers — never use bare integers in plugin CSS.
-       The overlay-and-above band sits in the 9990s: theme sticky headers run
-       high (Reign #masthead is 999/1000, BuddyBoss ~991), and at the old
-       200–500 an MVS dropdown/modal/toast painted BEHIND the pinned header
-       (Basecamp 10240335491). The band clears common theme headers while
-       staying under the WP admin bar (99999), which must remain on top.
+       The overlay-and-above band sits just under the WP admin bar (99999),
+       which must remain on top: theme sticky headers run high (Reign #masthead
+       999/1000, BuddyBoss ~991, BuddyX and BuddyX Pro 9999 on phones), and a
+       full-screen MVS layer (chat panel, modal, drive sheet) under a theme
+       header loses its top bar. The lightbox (shared-ui-frame.css) and the
+       collection picker already sit at 99999/100000.
        Ceiling note: a theme with a fixed header at 99999 (e.g. Divi) would
        still win; that is a deliberate stop short of the admin bar rather than
        an oversight. Page chrome that legitimately sits below a theme header
@@ -475,12 +476,12 @@
     --mvs-z-sticky:  50;
     /* Floating chat button: above theme chrome (sticky headers, bottom bars), below every MediaVerse overlay, modal and toast. */
     --mvs-z-fab:     9980;
-    --mvs-z-chat-overlay: 9985;
-    --mvs-z-chat-panel:   9986;
-    --mvs-z-overlay: 9990;
-    --mvs-z-modal:   9991;
-    --mvs-z-toast:   9992;
-    --mvs-z-tooltip: 9993;
+    --mvs-z-chat-overlay: 99985;
+    --mvs-z-chat-panel:   99986;
+    --mvs-z-overlay: 99990;
+    --mvs-z-modal:   99991;
+    --mvs-z-toast:   99992;
+    --mvs-z-tooltip: 99993;
 
     /* Motion */
     --mvs-duration-fast: 120ms;

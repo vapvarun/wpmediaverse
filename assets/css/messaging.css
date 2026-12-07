@@ -154,7 +154,7 @@ body:has(.mvs-chat-root--left) .mvs-fab-container {
 	inset-inline-end: 0;
 	bottom: 0;
 	width: var(--mvs-chat-panel-width);
-	z-index: var(--mvs-z-chat-panel, 9986);
+	z-index: var(--mvs-z-chat-panel, 99986);
 	background: var(--mvs-chat-bg);
 	border-inline-start: 1px solid var(--mvs-chat-border);
 	box-shadow: var(--mvs-chat-shadow);
@@ -207,7 +207,7 @@ body:has(.mvs-chat-root--left) .mvs-fab-container {
 .mvs-chat-panel__overlay {
 	position: fixed;
 	inset: 0;
-	z-index: var(--mvs-z-chat-overlay, 9985);
+	z-index: var(--mvs-z-chat-overlay, 99985);
 	background: rgba(0, 0, 0, 0.3);
 	opacity: 0;
 	pointer-events: none;
