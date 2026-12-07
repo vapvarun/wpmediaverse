@@ -163,6 +163,7 @@ Only one driver is active at a time. Switching drivers does not move existing fi
 | Access Key ID | `mvs_pro_s3_access_key` | Your AWS IAM access key ID |
 | Secret Access Key | `mvs_pro_s3_secret_key` | Your AWS IAM secret access key |
 | CloudFront / CDN Domain (optional) | `mvs_pro_s3_cdn_domain` | Optional CloudFront or custom domain for file URLs. Leave empty to use the direct S3 URL |
+| CloudFront Distribution ID (clear the cache) | `mvs_pro_s3_cloudfront_distribution_id` | Optional. The ID of the CloudFront distribution in front of the bucket, for example `E2ABC123XYZ`. With it, taking a photo down or making it private also clears it from the CloudFront cache straight away; without it the old link keeps working until the cache expires. The access key needs `cloudfront:CreateInvalidation`. Added in 2.8.0 |
 
 ### Storing Credentials in wp-config.php
 
@@ -178,7 +179,7 @@ When these constants are defined, MediaVerse Pro uses them instead of the databa
 | Driver | Constants |
 |--------|-----------|
 | BunnyCDN | `MVS_PRO_BUNNY_API_KEY` |
-| Cloudflare R2 | `MVS_PRO_R2_ACCESS_KEY`, `MVS_PRO_R2_SECRET_KEY` |
+| Cloudflare R2 | `MVS_PRO_R2_ACCESS_KEY`, `MVS_PRO_R2_SECRET_KEY`, `MVS_PRO_R2_PURGE_TOKEN` |
 | DigitalOcean Spaces | `MVS_PRO_DO_ACCESS_KEY`, `MVS_PRO_DO_SECRET_KEY` |
 
 ### Required IAM Policy
@@ -200,6 +201,8 @@ Your IAM user needs at minimum:
   ]
 }
 ```
+
+If you fill in **CloudFront Distribution ID**, also allow `cloudfront:CreateInvalidation` on that distribution.
 
 ### CDN Domain
 
@@ -250,6 +253,8 @@ Go to **MediaVerse > Settings > Storage**, set **Where files are stored** to **C
 | Access Key ID | `mvs_pro_r2_access_key` | From an R2 API token with Object Read & Write. Not your Cloudflare login |
 | Secret Access Key | `mvs_pro_r2_secret_key` | From the same token |
 | Public Domain | `mvs_pro_r2_cdn_domain` | A custom domain or `*.r2.dev` subdomain that serves public media. Recommended: without it, public media will not display |
+| Zone ID (clear the cache) | `mvs_pro_r2_zone_id` | Optional. The Cloudflare zone of your custom domain (the website's Overview page). An `r2.dev` address is not cached by a zone and needs nothing here. Added in 2.8.0 |
+| Cache Purge API Token | `mvs_pro_r2_purge_token` | Optional. A Cloudflare API token with Zone > Cache Purge for that zone (not the R2 token). With the zone ID, taking a photo down or making it private also clears it from the Cloudflare cache straight away; without them the old link keeps working until the cache expires. Added in 2.8.0 |
 
 Then click **Test R2 Connection**. A warning shows while R2 is active and no Public Domain is set.
 
@@ -266,6 +271,8 @@ Go to **MediaVerse > Settings > Storage**, set **Where files are stored** to **D
 | CDN Endpoint | `mvs_pro_do_cdn_domain` | Optional. A Spaces CDN endpoint or custom domain. Leave blank to serve from the origin endpoint |
 
 Then click **Test DigitalOcean Spaces Connection**.
+
+Spaces has no cache clearing in MediaVerse: a photo you take down or make private keeps answering from the Spaces CDN until its cache expires.
 
 ## Moving Existing Media
 
