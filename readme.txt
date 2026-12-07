@@ -212,6 +212,7 @@ iPhone photos and voice memos upload, every upload follows the owner's file sett
 * Dev      - Templates updated (2.8.0): album.php, explore.php, media-single.php, partials/chat-conversation.php, partials/chat-list.php, partials/chat-message.php, partials/dashboard-content.php, partials/follows-modal.php, partials/media-edit-form.php, partials/profile-actions.php, partials/profile-edit-panel.php, partials/shared-ui-frame.php, profile-edit.php.
 * Dev      - Dates::datetime_input_to_utc() turns a datetime-local field value, read in the display timezone, into stored UTC; it is the inverse of datetime_local_input().
 * Dev      - Storage drivers that can clear a CDN implement EdgePurgeInterface (can_purge() and a batched purge( array $paths )).
+* Dev      - mvs_rest_require_auth, mvs_rest_can_access and mvs_activity_max_media now get the same arguments at every call site: the request (or null outside a REST request) and the media group key ('' on the composer path).
 * Compat   - Aligned with WPMediaVerse Pro 2.8.0. Install both updates together.
 
 = 2.7.1 - November 2026 =

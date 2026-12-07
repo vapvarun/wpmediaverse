@@ -559,15 +559,17 @@ class ActivitySyncIntegration {
 		}
 
 		/**
-		 * Filters how many carousel images are rendered into one activity.
+		 * Filters how many media items one activity post carries.
 		 *
-		 * Mirrors `mvs_activity_max_media`, which caps the BuddyPress composer
-		 * path, so both routes into the feed obey one number.
+		 * One number for both routes into the feed: the BuddyPress composer (its
+		 * picker cap and the attach step) and carousel or gallery uploads.
 		 *
-		 * @since 2.3.0
+		 * @since 1.0.0
+		 * @since 2.3.0 Also caps carousel uploads, which pass their group key.
+		 * @since 2.8.0 The composer passes '' as `$media_group`, so every call has two arguments.
 		 *
-		 * @param int    $max         Maximum images. Default 6.
-		 * @param string $media_group Group key.
+		 * @param int    $max         Maximum media items. Default 6.
+		 * @param string $media_group Carousel group key, or '' on the composer path.
 		 */
 		$max        = (int) apply_filters( 'mvs_activity_max_media', 6, $media_group );
 		$rendered   = array_slice( $member_ids, 0, max( 1, $max ) );

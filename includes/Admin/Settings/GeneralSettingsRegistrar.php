@@ -353,6 +353,7 @@ class GeneralSettingsRegistrar {
 		// A community plugin (BuddyNext's private mode) answers the same signal
 		// and its answer wins, so a switch here would do nothing. Show its answer.
 		if ( \WPMediaVerse\REST\CommunityPrivacyGate::host_decides() ) {
+			/** This filter is documented in includes/REST/CommunityPrivacyGate.php */
 			$args['locked']      = (bool) apply_filters( 'mvs_rest_require_auth', false, null );
 			$args['description'] = $args['locked']
 				? __( 'On: your community plugin keeps this site private, so visitors are already sent to the login page. Change it in that plugin\'s settings.', 'wpmediaverse' )
