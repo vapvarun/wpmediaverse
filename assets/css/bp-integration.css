@@ -478,6 +478,12 @@
     pointer-events: auto;
 }
 
+/* The owner's actions hold the top-end corner (always shown on phones), so a gallery badge on the same tile sits under them.
+   The buttons grow to the touch floor on phones, so the offset reads that token rather than the 30px desktop size. */
+#buddypress .mvs-bp-screen .mvs-grid-item:has(.mvs-grid-item-actions) .mvs-gallery-badge {
+    top: calc(8px + var(--mvs-touch-min, 44px) + 6px);
+}
+
 #buddypress .mvs-bp-screen .mvs-grid-item-action {
     display: inline-flex;
     align-items: center;
