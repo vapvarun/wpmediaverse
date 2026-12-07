@@ -74,6 +74,6 @@ The AI & moderation activity log is available at **Tools > MediaVerse Logs**. It
 
 ## Budget Alerts
 
-When monthly AI spend reaches 80% of your budget, MediaVerse adds an admin notice. When the budget is fully consumed, **all** AI calls - analysis, tagging, and moderation - are suspended and a warning appears on the settings page. Because a fresh install ships with a conservative `$10` default cap, AI never silently runs against an unbounded bill before you have chosen a budget.
+**MediaVerse > Stats** shows this month's estimated spend against your budget. When the estimate reaches the budget, **all** AI calls - analysis, tagging, and moderation - stop until the next month; uploads still work, they are simply not sent to AI. There is no advance warning notice, so check the Stats page if you run close to the cap. Because a fresh install ships with a conservative `$10` default cap, AI never silently runs against an unbounded bill before you have chosen a budget.
 
 **Provider without a key:** MediaVerse uses only the provider you selected. If it has no API key, AI features pause and the AI tab says so - it no longer switches to another provider that has a key. Developers can restore the old fallback with the `mvs_ai_provider_fallback` filter.

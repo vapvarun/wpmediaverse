@@ -8,9 +8,10 @@ MediaVerse integrates with OpenAI Vision (GPT-4o Mini by default) to automatical
 
 When **Auto-Analyze Uploads** (**MediaVerse > Settings > AI**, off by default) is enabled, MediaVerse sends each uploaded image to OpenAI immediately after storage. The analysis returns:
 
-- A natural-language description of the image
+- A natural-language description of the image, with a confidence score
 - Suggested tags (comma-separated keywords)
-- Safety categories with confidence scores (adult content, violence, etc.)
+
+Safety checks are not part of analysis: they run as a separate AI Moderation call, described below.
 
 The description is saved to the `ai_description` media metadata key. If **Auto-Apply Tags** is enabled, the suggested tags are assigned to the `mvs_tag` taxonomy.
 
