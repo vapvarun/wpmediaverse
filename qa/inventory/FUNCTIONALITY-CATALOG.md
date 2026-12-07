@@ -1355,7 +1355,7 @@ Free frontend, then Free admin, settings, tools and REST, then Pro.
 - **Where:** Composer. `POST /conversations/{id}/typing`.
 - **Setup:** Two members in the same conversation, both with it open.
 - **Steps:** 1. Start typing as Member A. 2. Watch Member B's view.
-- **Expected:** B sees a "typing…" indicator while A is actively composing; it clears shortly after A stops.
+- **Expected:** B sees a "typing…" indicator while A is actively composing; it clears shortly after A stops. In a two-person chat it reads just "typing..." (one possible author); in a group it names who is typing ("Amara is typing...").
 - **UX expectation:** Indicator should not persist forever if A closes the tab mid-type (a TTL/timeout should clear it).
 - **Settings that change it:** none.
 - **Edge cases:** none.
