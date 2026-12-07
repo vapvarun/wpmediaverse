@@ -3202,7 +3202,7 @@ General pattern confirmed across controllers: an unauthenticated caller on a wri
 - **Expected:** No admin surface exists in wp-admin for viewing/auditing/undoing a block (CAPABILITIES.md confirms this limit explicitly) — the API is the ONLY way to see or manage blocks.
 - **UX expectation:** Report and unblock/unfollow must always be exempt from the block gate ("a blocked member must always be able to withdraw consent or report their blocker") — this is a specific, code-documented design rule worth testing directly, not assuming.
 - **Settings that change it:** None (block/follow/report have no admin settings).
-- **Edge cases:** Since there's no admin UI for blocks, a site owner cannot currently un-block two members on a customer's behalf except by asking one of them to do it via the API/app — flag as a known gap, not a bug to "fix" in Free.
+- **Edge cases:** Since there's no admin UI for blocks, a site owner cannot currently un-block two members on a customer's behalf except by asking one of them to do it via the API/app — flag as a known gap, not a bug to "fix" in Free. `users/search` drops a leading `@` (2.8.0), so `@handle` finds the member by their public handle; it still never matches login names or email addresses (an exact one typed into a share field is resolved on submit, not suggested).
 
 #### MV-API-015 — Me: profile, media, stats, storage, favorites, blocked, interests, transactions, notifications, avatar, deletion, devices
 - **Edition:** Free
