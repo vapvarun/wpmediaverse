@@ -194,7 +194,8 @@ class ReportRepository {
 		if ( \WPMediaVerse\Core\Jobs::is_queued( self::SWEEP_HOOK ) ) {
 			return;
 		}
-		if ( ! \WPMediaVerse\Core\Jobs::async( self::SWEEP_HOOK, array( 0 ) ) ) {
+		// The unique insert keeps two requests from both starting cursor 0.
+		if ( ! \WPMediaVerse\Core\Jobs::async_once( self::SWEEP_HOOK, array( 0 ) ) ) {
 			self::sweep_orphans( 0 );
 		}
 	}

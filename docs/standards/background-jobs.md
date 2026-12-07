@@ -17,6 +17,7 @@ when_ready( callable $callback ): void
 async( string $hook, array $args = [], bool $cron_fallback = true, int $cron_delay = 0 ): bool
 async_once( string $hook, array $args = [] ): bool
 at( int $timestamp, string $hook, array $args = [], bool $unique = false ): bool
+at_once( int $timestamp, string $hook, array $args = [] ): bool
 is_queued( string $hook, ?array $args = null ): bool
 is_pending( string $hook, ?array $args = null ): bool
 next( string $hook ): int
@@ -46,7 +47,10 @@ adopt_pending( array $hooks ): int
   coming (a reaper, a follow-up pass, a continuation queued from inside the running job). `async_once()` queues
   unless a copy with the same arguments is waiting. On Action Scheduler it tries a unique insert first, so two
   requests cannot both add a copy; when that is refused only because a copy is running, it adds a plain copy
-  unless one is pending.
+  unless one is pending. `at_once()` is its timed twin with the same rule.
+  **Never write `if ( ! is_pending() ) { at(); }`**: two requests in the same second both pass the check and both
+  insert (two autopilot runs, two challenges that Monday). Use `at_once()`; it also lets a job re-arm itself
+  from its own run. `tests/unit/JobsAtOnceTest.php` replays the race against the store a migrated site runs.
   A continuation queued from inside its own running job must never use `is_queued()` with its own arguments:
   the running row matches and the chain stops after one batch.
 - `next()` answers the soonest pending run time, falling back to WP-Cron; 0 when none is pending, one runs now,
@@ -148,7 +152,9 @@ lookups are group-agnostic.
    so its guard counts pending copies only (`async_once()` or `is_pending()`), never `is_queued()`.
 4. **Duplicate guards go through `Jobs`.** Action Scheduler's `$unique` (4.0.0) refuses a job when a pending or
    running row with the same hook, group and arguments exists. `Jobs::async_once()` uses it and then allows a
-   copy behind a running one; `Jobs::at( ..., true )` passes it through. For "is this work already under way"
+   copy behind a running one; `Jobs::at_once()` does the same for a timed job; `Jobs::at( ..., true )` passes the
+   flag through. The test bootstrap runs Action Scheduler's hybrid store, whose "unique" is a read then a write,
+   so a test of a race swaps in `ActionScheduler_DBStore` (the store a migrated site runs). For "is this work already under way"
    use `Jobs::is_queued()`; see section 1.
 5. **Never skip.** A job is never dropped because the queue is busy or stalled; at most an identical pending
    copy is reused.

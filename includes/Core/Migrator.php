@@ -2318,9 +2318,7 @@ class Migrator {
 			update_option( self::DRIVE_BACKFILL_OPTION, 0, false );
 		}
 
-		if ( ! Jobs::is_pending( self::DRIVE_BACKFILL_HOOK ) ) {
-			Jobs::at( time() + self::DRIVE_BACKFILL_FIRST_DELAY, self::DRIVE_BACKFILL_HOOK );
-		}
+		Jobs::at_once( time() + self::DRIVE_BACKFILL_FIRST_DELAY, self::DRIVE_BACKFILL_HOOK );
 	}
 
 	/**
@@ -2430,9 +2428,7 @@ class Migrator {
 		update_option( self::DRIVE_BACKFILL_OPTION, $highest, false );
 
 		// More to do — come back for it.
-		if ( ! Jobs::is_pending( self::DRIVE_BACKFILL_HOOK ) ) {
-			Jobs::at( time() + self::DRIVE_BACKFILL_NEXT_DELAY, self::DRIVE_BACKFILL_HOOK );
-		}
+		Jobs::at_once( time() + self::DRIVE_BACKFILL_NEXT_DELAY, self::DRIVE_BACKFILL_HOOK );
 
 		return $stamped;
 	}

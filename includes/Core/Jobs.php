@@ -222,6 +222,28 @@ final class Jobs {
 	}
 
 	/**
+	 * Run a job once at a given time, unless a copy with the same arguments is already waiting. The timed twin of
+	 * async_once(), with the same rule: a unique insert first, so two requests cannot both add a copy (a check
+	 * followed by at() can); a copy that is running now does not count, so a job may re-arm itself from its own run.
+	 *
+	 * @since 2.8.0
+	 *
+	 * @param int                      $timestamp Unix time.
+	 * @param string                   $hook      Action hook.
+	 * @param array<int|string, mixed> $args      Hook arguments.
+	 * @return bool Whether a copy is waiting now (queued here or already).
+	 */
+	public static function at_once( int $timestamp, string $hook, array $args = array() ): bool {
+		if ( ! self::has_as() ) {
+			return self::is_pending( $hook, $args ) || self::at( $timestamp, $hook, $args );
+		}
+		if ( as_schedule_single_action( $timestamp, $hook, $args, self::GROUP, true ) ) {
+			return true;
+		}
+		return self::as_pending( $hook, $args ) || (bool) as_schedule_single_action( $timestamp, $hook, $args, self::GROUP );
+	}
+
+	/**
 	 * Whether a pending or running copy exists, in either scheduler. Use it to avoid starting the same work twice;
 	 * use is_pending() when the question is whether a later run is still coming.
 	 *
