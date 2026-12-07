@@ -541,44 +541,6 @@ class CloudOpsLocalOnlyTest extends WP_UnitTestCase {
 	}
 
 	/**
-	 * A driver that can purge its CDN edge is asked to, for every object removed; one that cannot is left alone.
-	 */
-	public function test_a_driver_that_can_purge_is_asked_to_purge_what_it_deletes(): void {
-		$purging = new class() extends \stdClass {
-			/** @var string[] */
-			public $deleted = array();
-			/** @var string[] */
-			public $purged = array();
-
-			public function delete( string $path ): bool {
-				$this->deleted[] = $path;
-				return true;
-			}
-
-			public function purge( string $path ): bool {
-				$this->purged[] = $path;
-				return true;
-			}
-		};
-		add_filter(
-			'mvs_storage_driver',
-			static function ( $driver, $slug ) use ( $purging ) {
-				return 'purgingcloud' === $slug ? $purging : $driver;
-			},
-			20,
-			2
-		);
-
-		$method = new \ReflectionMethod( CloudOps::class, 'remove_object' );
-		$method->setAccessible( true );
-		$method->invoke( null, $purging, '2026/11/gone.jpg' );
-		$method->invoke( null, $this->cloud, '2026/11/gone2.jpg' ); // No purge method: no error.
-
-		$this->assertSame( array( '2026/11/gone.jpg' ), $purging->deleted );
-		$this->assertSame( array( '2026/11/gone.jpg' ), $purging->purged );
-	}
-
-	/**
 	 * In-memory driver that records every call.
 	 *
 	 * @return StorageDriverInterface

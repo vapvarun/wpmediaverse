@@ -193,16 +193,18 @@ class AppCredentials {
 	}
 
 	/**
-	 * Is this bucket (ip:… or user:…) currently locked out?
+	 * Seconds this bucket (ip:… or user:…) stays locked out; 0 when it is not locked out.
+	 *
+	 * @since 2.8.0 Replaces is_locked_out(), so the 429 can say when to try again.
 	 *
 	 * @param string $bucket Bucket key.
 	 */
-	public static function is_locked_out( string $bucket ): bool {
+	public static function lockout_seconds( string $bucket ): int {
 		$data = get_transient( self::failure_key( $bucket ) );
-
-		return is_array( $data )
-			&& ( $data['count'] ?? 0 ) >= self::MAX_FAILURES
-			&& ( time() - (int) ( $data['start'] ?? 0 ) ) < self::FAILURE_WINDOW;
+		if ( ! is_array( $data ) || ( $data['count'] ?? 0 ) < self::MAX_FAILURES ) {
+			return 0;
+		}
+		return max( 0, self::FAILURE_WINDOW - ( time() - (int) ( $data['start'] ?? 0 ) ) );
 	}
 
 	/**

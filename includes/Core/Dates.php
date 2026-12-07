@@ -87,6 +87,41 @@ final class Dates {
 	}
 
 	/**
+	 * What an editor typed into a datetime-local field, read in the display timezone, as stored UTC.
+	 *
+	 * The exact inverse of datetime_local_input(), so a value round-trips. Feeding the field to strtotime() would
+	 * read it in PHP's timezone (UTC under WordPress) and store a 12:54 IST time 5.5 hours late. With $stored_utc, a
+	 * field saved unchanged keeps the stored seconds: the field shows minutes only.
+	 *
+	 * @since 2.8.0 Moved from Pro's ChallengeService::parse_local_datetime() and parse_edited_datetime().
+	 *
+	 * @param string|null $local      "2026-04-17T12:54", "2026-04-17 12:54" or "2026-04-17 12:54:30".
+	 * @param string      $stored_utc The value stored before this edit ("Y-m-d H:i:s" UTC), or ''.
+	 * @return string|null UTC "Y-m-d H:i:s", or null when blank or unparseable.
+	 */
+	public static function datetime_input_to_utc( ?string $local, string $stored_utc = '' ): ?string {
+		$local = str_replace( 'T', ' ', trim( (string) $local ) );
+		if ( '' === $local ) {
+			return null;
+		}
+		$tz = self::display_timezone();
+		try {
+			$dt = \DateTimeImmutable::createFromFormat( '!Y-m-d H:i:s', $local, $tz )
+				?: \DateTimeImmutable::createFromFormat( '!Y-m-d H:i', $local, $tz )
+				?: new \DateTimeImmutable( $local, $tz );
+		} catch ( \Exception $e ) {
+			return null;
+		}
+		$ts  = $dt->getTimestamp();
+		$old = '' !== $stored_utc ? strtotime( $stored_utc . ' UTC' ) : false;
+		// Same minute, and the field carried no seconds of its own: the editor did not change it.
+		if ( false !== $old && 0 === $ts % 60 && intdiv( $ts, 60 ) === intdiv( $old, 60 ) ) {
+			$ts = $old;
+		}
+		return gmdate( 'Y-m-d H:i:s', $ts );
+	}
+
+	/**
 	 * Resolve an optional caller-supplied backdated timestamp.
 	 *
 	 * Importer seam: a migration

@@ -1010,16 +1010,18 @@ class UploadService {
 	 * and a warning per upload is noise in a site's log.
 	 *
 	 * @param string $path Image file.
+	 * @param string $mime Sniffed MIME type of the file.
 	 * @return array<int|string, mixed>|false The header information, or false.
 	 */
-	private static function image_size( string $path ) {
+	private static function image_size( string $path, string $mime ) {
 		return self::quiet(
-			static function () use ( $path ) {
+			static function () use ( $path, $mime ) {
 				$size = function_exists( 'wp_getimagesize' ) ? wp_getimagesize( $path ) : getimagesize( $path );
-				if ( $size || ! class_exists( 'Imagick' ) ) {
+				if ( $size || ! in_array( $mime, HeicConverter::MIMES, true ) || ! class_exists( 'Imagick' ) ) {
 					return $size;
 				}
 				// PHP before 8.5 cannot size a HEIC; reading the header only keeps the pixel limits ahead of any decode.
+				// Any other type PHP cannot size stays away from ImageMagick's parsers.
 				try {
 					$image = new \Imagick();
 					$image->pingImage( $path );
@@ -1120,7 +1122,7 @@ class UploadService {
 			);
 		}
 
-		$size = self::image_size( $path );
+		$size = self::image_size( $path, $mime );
 		if ( ! $size && in_array( $mime, HeicConverter::MIMES, true ) ) {
 			return new WP_Error(
 				'mvs_invalid_image',
@@ -2229,7 +2231,7 @@ class UploadService {
 				break;
 
 			case 'image':
-				$size = self::image_size( $file_path );
+				$size = self::image_size( $file_path, $mime );
 				if ( $size ) {
 					$metadata['width']  = (int) $size[0];
 					$metadata['height'] = (int) $size[1];

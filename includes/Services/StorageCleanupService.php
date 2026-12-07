@@ -70,12 +70,6 @@ class StorageCleanupService {
 	private $pending = array();
 
 	/**
-	 * Encoded size cap per queued action's paths. Action Scheduler refuses args over 8,000 JSON characters (and the
-	 * refused paths would be orphaned for good), so a bulk delete is packed into as few actions as fit under it.
-	 */
-	const ARGS_BUDGET = 7000;
-
-	/**
 	 * Constructor.
 	 *
 	 * @param StorageService $storage Storage service.
@@ -118,24 +112,12 @@ class StorageCleanupService {
 	}
 
 	/**
-	 * Queue this request's orphaned paths, packed into actions of at most ARGS_BUDGET encoded characters.
+	 * Queue this request's orphaned paths, packed into as few actions as Action Scheduler accepts (Jobs::pack()).
 	 */
 	public function flush(): void {
 		$paths         = array_values( array_unique( $this->pending ) );
 		$this->pending = array();
-		$chunk         = array();
-		$size          = 0;
-		foreach ( $paths as $path ) {
-			$len = strlen( (string) wp_json_encode( $path ) ) + 1;
-			if ( $chunk && $size + $len > self::ARGS_BUDGET ) {
-				$this->queue_chunk( $chunk );
-				$chunk = array();
-				$size  = 0;
-			}
-			$chunk[] = $path;
-			$size   += $len;
-		}
-		if ( $chunk ) {
+		foreach ( \WPMediaVerse\Core\Jobs::pack( $paths ) as $chunk ) {
 			$this->queue_chunk( $chunk );
 		}
 	}

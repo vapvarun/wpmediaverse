@@ -266,7 +266,7 @@ class CloudOps {
 
 		// Only files the destination verifiably holds. A variant skipped as
 		// "absent on both sides" is never deleted on the source's word alone.
-		$leftover = $keep_source ? array() : self::remove_from_source( $media_id, $source_driver, $on_dest );
+		$leftover = $keep_source ? array() : self::remove_from_source( $media_id, $from, $source_driver, $on_dest );
 
 		self::cleanup_tmp_dirs( $tmp_dirs );
 
@@ -284,16 +284,17 @@ class CloudOps {
 	 * done, because an object left on the source keeps serving the old link.
 	 *
 	 * @param int                    $media_id Media id (for the log line).
+	 * @param string                 $slug     The old storage's driver slug.
 	 * @param StorageDriverInterface $driver   The old storage.
 	 * @param string[]               $paths    Files the destination holds.
 	 * @return string[] Paths that could not be deleted.
 	 */
-	private static function remove_from_source( int $media_id, $driver, array $paths ): array {
+	private static function remove_from_source( int $media_id, string $slug, $driver, array $paths ): array {
 		$leftover = array();
 		foreach ( $paths as $path ) {
 			$gone = false;
 			for ( $try = 0; $try < self::DELETE_TRIES && ! $gone; $try++ ) {
-				$gone = self::remove_object( $driver, (string) $path );
+				$gone = self::remove_object( $slug, $driver, (string) $path );
 			}
 			if ( ! $gone ) {
 				$leftover[] = (string) $path;
@@ -312,22 +313,20 @@ class CloudOps {
 	}
 
 	/**
-	 * Delete one object from a cloud driver and, where the driver can, purge its CDN edge copy.
-	 *
-	 * Deleting the stored object does not remove what a CDN has cached: the old link keeps working until the edge
-	 * expires it. A driver that can purge (a Bunny pull zone, a CloudFront distribution) offers a purge( $path )
-	 * method; one that cannot is simply not asked, so existing and third-party drivers are unaffected.
+	 * Delete one object from a cloud driver and queue its CDN edge purge (StorageService::queue_purge()).
 	 *
 	 * @since 2.7.1
+	 * @since 2.8.0 The purge is queued with the request's other deletes, not called inline per file.
 	 *
+	 * @param string                 $slug   Driver slug.
 	 * @param StorageDriverInterface $driver Driver holding the object.
 	 * @param string                 $path   Relative path.
 	 * @return bool Whether the object was deleted.
 	 */
-	private static function remove_object( $driver, string $path ): bool {
+	private static function remove_object( string $slug, $driver, string $path ): bool {
 		$deleted = (bool) $driver->delete( $path );
-		if ( $deleted && method_exists( $driver, 'purge' ) ) {
-			$driver->purge( $path );
+		if ( $deleted ) {
+			\WPMediaVerse\Core\Plugin::container()->get( 'storage' )->queue_purge( $slug, $driver, $path );
 		}
 		return $deleted;
 	}
@@ -357,7 +356,7 @@ class CloudOps {
 			}
 			$gone = false;
 			for ( $try = 0; $try < self::DELETE_TRIES && ! $gone; $try++ ) {
-				$gone = self::remove_object( $driver, $path );
+				$gone = self::remove_object( $slug, $driver, $path );
 			}
 			if ( $gone ) {
 				++$deleted;
@@ -740,7 +739,7 @@ class CloudOps {
 	 * @param string $slug Driver slug.
 	 * @return StorageDriverInterface|null
 	 */
-	private static function resolve_driver( string $slug ): ?StorageDriverInterface {
+	public static function resolve_driver( string $slug ): ?StorageDriverInterface {
 		$driver = apply_filters( 'mvs_storage_driver', null, $slug );
 
 		if ( $driver instanceof StorageDriverInterface ) {

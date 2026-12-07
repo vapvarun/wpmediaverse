@@ -370,7 +370,7 @@ class Plugin {
 			5,
 			3
 		);
-		add_action( \WPMediaVerse\Services\StorageService::PURGE_HOOK, array( self::$container->get( 'storage' ), 'purge_edge' ) );
+		add_action( \WPMediaVerse\Services\StorageService::PURGE_HOOK, array( self::$container->get( 'storage' ), 'purge_edge' ), 10, 2 );
 
 		// …and then actually remove the cloud copy. Localizing the URLs stopped
 		// US serving the CDN; it did not stop anyone holding the old URL. The

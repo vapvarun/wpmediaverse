@@ -50,6 +50,24 @@ class RateLimitHeadersTest extends WP_UnitTestCase {
 		$this->assertSame( (int) $headers['Retry-After'], $body['data']['retry_after'] );
 	}
 
+	public function test_app_login_lockout_carries_retry_after(): void {
+		for ( $i = 0; $i < 5; $i++ ) {
+			\WPMediaVerse\Auth\AppCredentials::record_failure( 'user:locked-member' );
+		}
+		$request = new \WP_REST_Request( 'POST', '/mvs/v1/auth/app-password' );
+		$request->set_param( 'username', 'locked-member' );
+		$request->set_param( 'password', 'wrong' );
+
+		$response = $this->served( rest_do_request( $request ) );
+		$headers  = $response->get_headers();
+
+		$this->assertSame( 429, $response->get_status() );
+		$this->assertSame( 'mvs_too_many_attempts', $response->get_data()['code'] );
+		$this->assertArrayHasKey( 'Retry-After', $headers );
+		$this->assertGreaterThan( 14 * MINUTE_IN_SECONDS, (int) $headers['Retry-After'] );
+		$this->assertLessThanOrEqual( 15 * MINUTE_IN_SECONDS, (int) $headers['Retry-After'] );
+	}
+
 	public function test_other_responses_get_no_rate_limit_headers(): void {
 		$ok    = $this->served( new WP_REST_Response( array( 'ok' => true ), 200 ) );
 		$other = $this->served( new \WP_Error( 'too_busy', 'x', array( 'status' => 429 ) ) );
