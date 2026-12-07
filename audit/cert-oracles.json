@@ -7,7 +7,7 @@
     {
       "id": "mvs_allow_downloads",
       "kind": "option",
-      "route": "/mvs/v1/media/1/download",
+      "route": "/mvs/v1/media/{media}/download",
       "method": "POST",
       "params": {},
       "off_code": "mvs_downloads_disabled"
