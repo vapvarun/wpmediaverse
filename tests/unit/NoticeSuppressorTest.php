@@ -17,6 +17,7 @@ class NoticeSuppressorTest extends WP_UnitTestCase {
 
 	public function tear_down(): void {
 		unset( $_GET['page'] );
+		set_current_screen( 'front' );
 		remove_all_actions( 'admin_notices' );
 		remove_all_filters( 'mvs_suppress_foreign_admin_notices' );
 		parent::tear_down();
@@ -52,5 +53,13 @@ class NoticeSuppressorTest extends WP_UnitTestCase {
 
 		$this->assertSame( 10, has_action( 'admin_notices', 'mvs_test_foreign_notice' ) );
 	}
-}
 
+	public function test_album_and_collection_screens_count_as_ours(): void {
+		set_current_screen( 'mvs_album' );
+		add_action( 'admin_notices', 'mvs_test_foreign_notice' );
+
+		( new NoticeSuppressor() )->maybe_suppress();
+
+		$this->assertFalse( has_action( 'admin_notices', 'mvs_test_foreign_notice' ), 'The CSS rule that used to hide foreign notices on album screens is gone; the server must do it.' );
+	}
+}

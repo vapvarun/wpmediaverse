@@ -145,29 +145,6 @@
 	--mvs-font:          -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen-Sans, Ubuntu, Cantarell, "Helvetica Neue", sans-serif;
 }
 
-/* ==========================================================================
-   Suppress Third-Party Notices on MVS Pages
-   ========================================================================== */
-
-.toplevel_page_wpmediaverse .notice:not(.mvs-notice):not(.settings-error),
-.toplevel_page_wpmediaverse .update-nag,
-.toplevel_page_wpmediaverse div.error:not(.mvs-notice):not(.settings-error),
-.toplevel_page_wpmediaverse div.updated:not(.mvs-notice):not(.settings-error),
-[class*="wpmediaverse_page"] .notice:not(.mvs-notice):not(.settings-error),
-[class*="wpmediaverse_page"] .update-nag,
-[class*="wpmediaverse_page"] div.error:not(.mvs-notice):not(.settings-error),
-[class*="wpmediaverse_page"] div.updated:not(.mvs-notice):not(.settings-error),
-.post-type-mvs_album .notice:not(.mvs-notice):not(.settings-error),
-.post-type-mvs_album .update-nag,
-.post-type-mvs_album div.error:not(.mvs-notice):not(.settings-error),
-.post-type-mvs_album div.updated:not(.mvs-notice):not(.settings-error),
-.post-type-mvs_collection .notice:not(.mvs-notice):not(.settings-error),
-.post-type-mvs_collection .update-nag,
-.post-type-mvs_collection div.error:not(.mvs-notice):not(.settings-error),
-.post-type-mvs_collection div.updated:not(.mvs-notice):not(.settings-error) {
-	display: none !important;
-}
-
 /* WordPress's password / private visibility does nothing for albums and
    collections; their privacy is the Settings box (Basecamp 10354828394). */
 .post-type-mvs_album .inline-edit-row .inline-edit-group:has(.inline-edit-password-input),

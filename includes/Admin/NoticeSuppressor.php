@@ -28,10 +28,13 @@ class NoticeSuppressor {
 	}
 
 	/**
-	 * Remove foreign notice callbacks, on MediaVerse pages only.
+	 * Remove foreign notice callbacks, on MediaVerse pages and the album and collection screens only.
 	 */
 	public function maybe_suppress(): void {
-		if ( ! OverviewPage::is_mvs_page() ) {
+		$screen = function_exists( 'get_current_screen' ) ? get_current_screen() : null;
+		$is_own = OverviewPage::is_mvs_page()
+			|| ( $screen instanceof \WP_Screen && in_array( (string) $screen->post_type, array( 'mvs_album', 'mvs_collection' ), true ) );
+		if ( ! $is_own ) {
 			return;
 		}
 
