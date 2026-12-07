@@ -286,6 +286,7 @@
      */
     --mvs-danger-text: oklch(from var(--mvs-danger) min(l, 0.45) c h);
     --mvs-success-text: oklch(from var(--mvs-success) min(l, 0.45) c h);
+    --mvs-warning-text: oklch(from var(--mvs-warning) min(l, 0.45) c h);
 
     /* Semantic backgrounds — derived tints (work in light + dark via alpha) */
     --mvs-info-bg: rgba(var(--mvs-primary-rgb), 0.08);
@@ -552,6 +553,7 @@ body.dark-mode {
        variants lift. */
     --mvs-danger-text: oklch(from var(--mvs-danger) max(l, 0.72) c h);
     --mvs-success-text: oklch(from var(--mvs-success) max(l, 0.72) c h);
+    --mvs-warning-text: oklch(from var(--mvs-warning) max(l, 0.72) c h);
     --mvs-info-bg: rgba(var(--mvs-primary-rgb), 0.18);
     --mvs-info-bg-light: rgba(var(--mvs-primary-rgb), 0.10);
     --mvs-success-bg: rgba(var(--mvs-success-rgb), 0.18);
@@ -1424,7 +1426,7 @@ body.dark-mode .mvs-skeleton::after {
 
 .mvs-media-meta__privacy i,
 .mvs-media-meta__privacy svg {
-    color: var(--mvs-warning);
+    color: var(--mvs-warning-text, var(--mvs-warning));
 }
 
 .mvs-media-meta__privacy i,
@@ -3253,7 +3255,7 @@ a.mvs-dashboard-card-title:hover {
     font-size: 0.8em;
     font-weight: 600;
     background: var(--mvs-warning-bg);
-    color: var(--mvs-warning);
+    color: var(--mvs-warning-text, var(--mvs-warning));
 }
 
 /* On a grid tile the marker sits over the image, opposite the gallery count. */
@@ -3270,12 +3272,12 @@ a.mvs-dashboard-card-title:hover {
 
 .mvs-privacy-badge--public {
     background: var(--mvs-success-bg);
-    color: var(--mvs-success);
+    color: var(--mvs-success-text, var(--mvs-success));
 }
 
 .mvs-privacy-badge--members {
     background: var(--mvs-warning-bg);
-    color: var(--mvs-warning);
+    color: var(--mvs-warning-text, var(--mvs-warning));
 }
 
 .mvs-privacy-badge--private {
@@ -4495,7 +4497,7 @@ a.mvs-dashboard-card-title:hover {
 
 .mvs-bp-upload-status--success {
     background: var(--mvs-success-bg);
-    color: var(--mvs-success);
+    color: var(--mvs-success-text, var(--mvs-success));
 }
 
 .mvs-bp-upload-status--error {
@@ -5353,7 +5355,7 @@ a.mvs-dashboard-card-title:hover {
     background: var(--mvs-success-bg);
     border-radius: var(--mvs-radius-sm);
     font-size: 0.9em;
-    color: var(--mvs-success);
+    color: var(--mvs-success-text, var(--mvs-success));
     font-weight: 500;
 }
 
@@ -6121,7 +6123,7 @@ a.mvs-dashboard-card-title:hover {
 
 .mvs-profile-message--success {
     background: var(--mvs-success-bg);
-    color: var(--mvs-success);
+    color: var(--mvs-success-text, var(--mvs-success));
     border: 1px solid #c3e6cb;
 }
 
@@ -6172,7 +6174,7 @@ a.mvs-dashboard-card-title:hover {
 
 .mvs-profile-avatar-remove {
     font-size: 0.8125rem;
-    color: var(--mvs-danger);
+    color: var(--mvs-danger-text, var(--mvs-danger));
     background: none;
     border: none;
     cursor: pointer;
@@ -6378,7 +6380,7 @@ a.mvs-dashboard-card-title:hover {
 .mvs-btn--text:focus,
 .mvs-btn--text:active {
     background: rgba(214, 54, 56, 0.08);
-    color: var(--mvs-danger);
+    color: var(--mvs-danger-text, var(--mvs-danger));
     border: none;
 }
 
@@ -6400,7 +6402,7 @@ a.mvs-dashboard-card-title:hover {
 .mvs-block-toggle:hover,
 .mvs-block-toggle:focus,
 .mvs-block-toggle--blocked {
-    color: var(--mvs-danger);
+    color: var(--mvs-danger-text, var(--mvs-danger));
 }
 
 /* Mobile */
@@ -6946,12 +6948,12 @@ a.mvs-dashboard-card-title:hover {
 
 .mvs-profile-prompt-text {
     flex: 1;
-    color: var(--mvs-warning);
+    color: var(--mvs-warning-text, var(--mvs-warning));
 }
 
 .mvs-profile-prompt-text .mvs-dashboard-profile-edit-btn {
     background: transparent;
-    color: var(--mvs-warning);
+    color: var(--mvs-warning-text, var(--mvs-warning));
     font-weight: 700;
     text-decoration: underline;
     border: 0;
@@ -6972,7 +6974,7 @@ a.mvs-dashboard-card-title:hover {
     border: none;
     font-size: 18px;
     cursor: pointer;
-    color: var(--mvs-warning);
+    color: var(--mvs-warning-text, var(--mvs-warning));
     padding: 4px;
     line-height: 1;
 }
@@ -7811,7 +7813,7 @@ a.mvs-dashboard-card-thumb:focus-visible {
 }
 
 .mvs-lightbox-action.active {
-    color: var(--mvs-danger);
+    color: var(--mvs-danger-text, var(--mvs-danger));
 }
 
 .mvs-lightbox-action [data-lucide],
@@ -7862,7 +7864,7 @@ a.mvs-dashboard-card-thumb:focus-visible {
 .mvs-lightbox-action.active,
 .mvs-lightbox-action.active:hover,
 .mvs-lightbox-action.active:focus {
-    color: var(--mvs-danger) !important;
+    color: var(--mvs-danger-text, var(--mvs-danger)) !important;
 }
 
 .mvs-lb-fav.active svg {
@@ -8624,11 +8626,11 @@ a.mvs-dashboard-card-thumb:focus-visible {
 }
 
 .mvs-usage-history__delta--up {
-    color: var(--mvs-success);
+    color: var(--mvs-success-text, var(--mvs-success));
 }
 
 .mvs-usage-history__delta--down {
-    color: var(--mvs-danger);
+    color: var(--mvs-danger-text, var(--mvs-danger));
 }
 
 .mvs-usage-history__more {
@@ -8952,7 +8954,7 @@ button.mvs-follows-open,
 .mvs-documents__chip--powerpoint,
 .mvs-documents__chip--odf_presentation {
 	background: var(--mvs-warning-bg);
-	color: var(--mvs-warning);
+	color: var(--mvs-warning-text, var(--mvs-warning));
 }
 
 .mvs-documents__pagination {
@@ -9736,7 +9738,7 @@ a.mvs-dashboard-tab:focus-visible {
 
 .mvs-dashboard-card-delete:hover,
 .mvs-dashboard-card-delete:focus-visible {
-    color: var(--mvs-danger);
+    color: var(--mvs-danger-text, var(--mvs-danger));
     border-color: var(--mvs-danger);
     background: transparent;
 }

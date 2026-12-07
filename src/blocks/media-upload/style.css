@@ -59,7 +59,7 @@
 }
 
 .mvs-upload-error {
-	color: var(--mvs-danger);
+	color: var(--mvs-danger-text, var(--mvs-danger));
 	background: var(--mvs-danger-bg);
 	padding: 8px 12px;
 	border-radius: 4px;
@@ -77,7 +77,7 @@
 .mvs-upload-error__dismiss {
 	background: none;
 	border: 0;
-	color: var(--mvs-danger);
+	color: var(--mvs-danger-text, var(--mvs-danger));
 	cursor: pointer;
 	font-size: 18px;
 	line-height: 1;
@@ -104,7 +104,7 @@
 
 .mvs-upload-success {
 	margin-top: 8px;
-	color: var(--mvs-success);
+	color: var(--mvs-success-text, var(--mvs-success));
 	background: var(--mvs-success-bg);
 	padding: 8px 12px;
 	border-radius: 4px;

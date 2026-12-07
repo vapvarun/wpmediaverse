@@ -226,7 +226,7 @@
 }
 
 #buddypress .mvs-bp-screen .mvs-bp-album-msg.mvs-bp-album-msg-error {
-    color: var(--mvs-danger);
+    color: var(--mvs-danger-text, var(--mvs-danger));
 }
 
 /* Pre-.mvs-bp-screen album form (legacy inline variant emitted before
@@ -238,7 +238,7 @@
 }
 
 #buddypress .mvs-bp-album-msg.mvs-bp-album-msg-error {
-    color: var(--mvs-danger);
+    color: var(--mvs-danger-text, var(--mvs-danger));
 }
 
 /* Back link inside the single-album sub-view on profile/group media tabs. */
@@ -1524,7 +1524,7 @@
 }
 
 #buddypress .mvs-activity-media-error {
-    color: var(--mvs-danger);
+    color: var(--mvs-danger-text, var(--mvs-danger));
     font-size: 13px;
 }
 /* The mvs-spin @keyframes is defined in frontend.css (shared with other

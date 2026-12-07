@@ -263,7 +263,7 @@
 }
 
 .mvs-stat-card--danger .mvs-stat-number {
-	color: var(--mvs-danger);
+	color: var(--mvs-danger-text, var(--mvs-danger));
 }
 
 .mvs-stat-card--success {
@@ -528,7 +528,7 @@ a.mvs-stat-card:focus {
 }
 
 .mvs-status-list .mvs-status-bad {
-	color: var(--mvs-danger);
+	color: var(--mvs-danger-text, var(--mvs-danger));
 }
 
 /* ==========================================================================
@@ -1798,7 +1798,7 @@ a.mvs-stat-card:focus {
 
 /* Empty state success icon */
 .mvs-empty-state-admin__success {
-	color: var(--mvs-success) !important;
+	color: var(--mvs-success-text, var(--mvs-success)) !important;
 }
 
 /* Permissions capability matrix */
@@ -1970,7 +1970,7 @@ a.mvs-stat-card:focus {
 }
 
 .mvs-btn--danger {
-	color: var(--mvs-danger);
+	color: var(--mvs-danger-text, var(--mvs-danger));
 	border-color: var(--mvs-danger);
 }
 
@@ -1996,7 +1996,7 @@ a.mvs-btn--primary:visited {
 
 a.mvs-btn--danger:focus,
 a.mvs-btn--danger:visited {
-	color: var(--mvs-danger);
+	color: var(--mvs-danger-text, var(--mvs-danger));
 }
 
 a.mvs-btn--danger:active {
@@ -2072,13 +2072,13 @@ a.mvs-btn--danger:active {
 }
 
 .mvs-section-divider { margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--mvs-border-light); }
-.mvs-btn-text-danger { color: var(--mvs-danger); }
+.mvs-btn-text-danger { color: var(--mvs-danger-text, var(--mvs-danger)); }
 /* Lucide icon base and size variants */
 .wpmediaverse-admin [data-lucide] { width: 18px; height: 18px; stroke-width: 1.75; }
 .mvs-icon--sm { width: 14px; height: 14px; }
 .mvs-icon--lg { width: 24px; height: 24px; }
 .mvs-icon--xl { width: 32px; height: 32px; }
-.mvs-icon-success { color: var(--mvs-success); }
+.mvs-icon-success { color: var(--mvs-success-text, var(--mvs-success)); }
 .mvs-status-inline { margin-left: 8px; }
 .mvs-progress-container { margin-top: 8px; }
 .mvs-progress-bar { width: 0; height: 4px; background: var(--mvs-accent); border-radius: 2px; transition: width 0.3s; }
