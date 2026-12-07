@@ -1407,6 +1407,33 @@ class TemplateHelpers implements TemplateHelpersInterface {
 	}
 
 	/**
+	 * The picked-files list of an upload surface: one row per file with its preview or kind, its name and a remove
+	 * button (rows from mvsRest.pickedItems()). Shared by the Upload block and My Media; the enclosing store supplies
+	 * the paths and an actions.removePending.
+	 *
+	 * @since 2.8.0
+	 *
+	 * @param string $items       Interactivity path to the rows, e.g. 'context.pendingItems'.
+	 * @param string $has_pending Interactivity path that is true while files are picked.
+	 */
+	public static function upload_picked_list( string $items, string $has_pending ): void {
+		?>
+		<ul class="mvs-upload-picked-list" hidden data-wp-bind--hidden="!<?php echo esc_attr( $has_pending ); ?>">
+			<template data-wp-each="<?php echo esc_attr( $items ); ?>" data-wp-each-key="context.item.key">
+				<li class="mvs-upload-picked-item">
+					<img class="mvs-upload-picked-thumb" alt="" data-wp-bind--hidden="!context.item.thumb" data-wp-bind--src="context.item.thumb" />
+					<span class="mvs-upload-picked-kind" data-wp-bind--hidden="context.item.thumb" data-wp-text="context.item.kind"></span>
+					<span class="mvs-upload-picked-name" data-wp-text="context.item.name"></span>
+					<button type="button" class="mvs-upload-picked-remove" data-wp-on--click="actions.removePending" data-wp-bind--aria-label="context.item.removeLabel">
+						<svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z" fill="currentColor"/></svg>
+					</button>
+				</li>
+			</template>
+		</ul>
+		<?php
+	}
+
+	/**
 	 * A gallery tile's badge: its count, and for a mix of kinds one icon per kind with the kinds in its title.
 	 * Mirrored by card-builders.js for tiles drawn in the browser.
 	 *

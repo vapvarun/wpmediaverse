@@ -706,6 +706,86 @@
 	 * @param {string[]} names File names the server flagged as duplicates.
 	 * @return {string} The note, or '' for none.
 	 */
+	function i18nFn( name ) {
+		return ( window.wp && window.wp.i18n && window.wp.i18n[ name ] ) ? window.wp.i18n[ name ] : null;
+	}
+
+	/**
+	 * One row per picked file, for every upload surface (the Upload block and My Media):
+	 * a preview for a photo, its kind for anything else, its name and a remove label.
+	 *
+	 * @param {File[]} files Picked files.
+	 * @return {Object[]} Rows: key, name, thumb (object URL or ''), kind, removeLabel.
+	 */
+	function pickedItems( files ) {
+		var tr = i18nFn( '__' ) || function ( s ) { return s; };
+		var kinds = {
+			image: tr( 'Photo', 'wpmediaverse' ),
+			video: tr( 'Video', 'wpmediaverse' ),
+			audio: tr( 'Audio', 'wpmediaverse' ),
+		};
+		/* translators: %s: file name. */
+		var remove = tr( 'Remove %s', 'wpmediaverse' );
+		return Array.prototype.map.call( files, function ( f, i ) {
+			var kind = String( f.type || '' ).split( '/' )[ 0 ];
+			return {
+				key: i + ':' + f.name + ':' + f.size,
+				name: f.name,
+				thumb: 'image' === kind ? URL.createObjectURL( f ) : '',
+				kind: kinds[ kind ] || tr( 'File', 'wpmediaverse' ),
+				removeLabel: remove.replace( '%s', f.name ),
+			};
+		} );
+	}
+
+	/**
+	 * Free the photo previews of picked rows.
+	 *
+	 * @param {Object[]} items Rows from pickedItems().
+	 */
+	function releasePicked( items ) {
+		( items || [] ).forEach( function ( it ) {
+			if ( it.thumb ) {
+				URL.revokeObjectURL( it.thumb );
+			}
+		} );
+	}
+
+	/**
+	 * Drop one picked row and its file.
+	 *
+	 * @param {Object[]} items Rows.
+	 * @param {File[]}   files Files, in the same order.
+	 * @param {string}   key   Row key.
+	 * @return {{items: Object[], files: File[]}|null} The remaining rows and files; null when the key is unknown.
+	 */
+	function removePicked( items, files, key ) {
+		var at = ( items || [] ).findIndex( function ( it ) { return it.key === key; } );
+		if ( at < 0 ) {
+			return null;
+		}
+		releasePicked( [ items[ at ] ] );
+		return {
+			items: items.filter( function ( it, i ) { return i !== at; } ),
+			files: Array.prototype.filter.call( files || [], function ( f, i ) { return i !== at; } ),
+		};
+	}
+
+	/**
+	 * "These details apply to all N files.", or '' for a single file.
+	 *
+	 * @param {number} n Files picked.
+	 * @return {string}
+	 */
+	function appliesToAll( n ) {
+		if ( n < 2 ) {
+			return '';
+		}
+		var nx = i18nFn( '_n' ) || function ( one, many, c ) { return 1 === c ? one : many; };
+		/* translators: %d: number of files picked. */
+		return nx( 'These details apply to all %d files.', 'These details apply to all %d files.', n, 'wpmediaverse' ).replace( '%d', n );
+	}
+
 	function duplicateNote( names ) {
 		if ( ! names || ! names.length ) {
 			return '';
@@ -723,6 +803,10 @@
 
 	window.mvsRest = {
 		duplicateNote: duplicateNote,
+		pickedItems: pickedItems,
+		removePicked: removePicked,
+		releasePicked: releasePicked,
+		appliesToAll: appliesToAll,
 		restFetch: restFetch,
 		createAlbum: createAlbum,
 		markAsStory: markAsStory,

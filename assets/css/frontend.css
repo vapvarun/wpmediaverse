@@ -9972,3 +9972,90 @@ a.mvs-dashboard-tab:focus-visible {
 
 /* The chat panel's controls are in this list's twin at the end of messaging.css: the chat loads on every
    page, and this file only on MediaVerse pages. */
+
+/* Picked files on every upload surface (Upload block, My Media): TemplateHelpers::upload_picked_list(). */
+.mvs-upload-picked-list {
+	list-style: none;
+	margin: 0 auto 8px;
+	padding: 0;
+	max-inline-size: 32rem;
+	display: grid;
+	gap: var(--mvs-space-2, 8px);
+	text-align: start;
+}
+
+.mvs-upload-picked-item {
+	display: flex;
+	align-items: center;
+	gap: var(--mvs-space-2, 8px);
+	padding: 4px;
+	border: 1px solid var(--mvs-border-light);
+	border-radius: var(--mvs-radius-sm, 8px);
+	background: var(--mvs-surface, transparent);
+}
+
+.mvs-upload-picked-thumb,
+.mvs-upload-picked-kind {
+	flex: none;
+	inline-size: 48px;
+	block-size: 48px;
+	border-radius: var(--mvs-radius-sm, 8px);
+}
+
+.mvs-upload-picked-thumb {
+	object-fit: cover;
+}
+
+.mvs-upload-picked-kind {
+	display: grid;
+	place-items: center;
+	font-size: var(--mvs-font-xs, 12px);
+	font-weight: 600;
+	color: var(--mvs-text-secondary);
+	background: var(--mvs-info-bg);
+}
+
+.mvs-upload-picked-name {
+	flex: 1;
+	min-inline-size: 0;
+	font-weight: 600;
+	color: var(--mvs-text);
+	overflow-wrap: anywhere;
+}
+
+.mvs-upload-picked-remove {
+	flex: none;
+	display: grid;
+	place-items: center;
+	inline-size: var(--mvs-touch-min, 44px);
+	block-size: var(--mvs-touch-min, 44px);
+	padding: 0;
+	border: 0;
+	background: transparent;
+	color: var(--mvs-text-secondary);
+	cursor: pointer;
+}
+
+.mvs-upload-picked-remove:hover,
+.mvs-upload-picked-remove:focus-visible {
+	color: var(--mvs-danger-text);
+}
+
+.mvs-upload-fields-hint {
+	margin: 0 0 4px;
+	font-size: var(--mvs-font-sm, 14px);
+	color: var(--mvs-text-secondary);
+}
+
+.mvs-upload-picked-list[hidden],
+.mvs-upload-picked-thumb[hidden],
+.mvs-upload-picked-kind[hidden],
+.mvs-upload-fields-hint[hidden] {
+	display: none;
+}
+
+/* In My Media the panel is full width: the rows span it. */
+.mvs-dashboard-upload .mvs-upload-picked-list {
+	max-inline-size: none;
+	margin: var(--mvs-space-3, 12px) 0;
+}

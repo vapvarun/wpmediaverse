@@ -178,6 +178,7 @@ const { state, actions } = store( 'mvs/dashboard', {
 			privacy: '',
 			story: false,
 			pendingFiles: [],
+			pendingItems: [],
 			pendingCount: 0,
 			hasPending: false,
 		},
@@ -268,6 +269,9 @@ const { state, actions } = store( 'mvs/dashboard', {
 		// Derived state
 		get uploadPercentText() {
 			return state.upload.uploading ? state.upload.percent + '%' : '';
+		},
+		get uploadAppliesToAll() {
+			return window.mvsRest?.appliesToAll( state.upload.pendingCount ) || '';
 		},
 		get uploadConfirmLabel() {
 			const n = state.upload.pendingCount;
@@ -851,6 +855,8 @@ const { state, actions } = store( 'mvs/dashboard', {
 		// uploading immediately, so the user can fill in title/description/tags/
 		// privacy before the upload starts (matches the media-upload block).
 		stageUploadFiles( files ) {
+			window.mvsRest?.releasePicked( state.upload.pendingItems );
+			state.upload.pendingItems = window.mvsRest?.pickedItems( files ) || [];
 			state.upload.pendingFiles = files;
 			state.upload.pendingCount = files.length;
 			state.upload.hasPending = true;
@@ -863,7 +869,18 @@ const { state, actions } = store( 'mvs/dashboard', {
 			actions.uploadFiles( files );
 		},
 
+		removePending() {
+			const left = window.mvsRest?.removePicked( state.upload.pendingItems, state.upload.pendingFiles, getContext().item.key );
+			if ( ! left ) return;
+			state.upload.pendingItems = left.items;
+			state.upload.pendingFiles = left.files;
+			state.upload.pendingCount = left.files.length;
+			if ( ! left.files.length ) actions.cancelUpload();
+		},
+
 		cancelUpload() {
+			window.mvsRest?.releasePicked( state.upload.pendingItems );
+			state.upload.pendingItems = [];
 			state.upload.pendingFiles = [];
 			state.upload.pendingCount = 0;
 			state.upload.hasPending = false;
@@ -883,6 +900,8 @@ const { state, actions } = store( 'mvs/dashboard', {
 
 			// Leave the review step now that the upload is confirmed.
 			state.upload.hasPending = false;
+			window.mvsRest?.releasePicked( state.upload.pendingItems );
+			state.upload.pendingItems = [];
 			state.upload.pendingFiles = [];
 			state.upload.pendingCount = 0;
 

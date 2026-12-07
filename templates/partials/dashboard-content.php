@@ -841,8 +841,10 @@ wp_interactivity_state(
 			// (Basecamp 10252222135). The placeholders stay — they are useful
 			// as hints — but they are no longer carrying the label's job.
 			?>
+			<?php \WPMediaVerse\Core\TemplateHelpers::upload_picked_list( 'state.upload.pendingItems', 'state.upload.hasPending' ); ?>
 			<?php // Details appear once a file is picked: nothing to describe before that. ?>
 			<div class="mvs-dashboard-upload-fields" data-wp-bind--hidden="!state.upload.hasPending" hidden>
+				<p class="mvs-upload-fields-hint" hidden data-wp-bind--hidden="!state.uploadAppliesToAll" data-wp-text="state.uploadAppliesToAll"></p>
 				<label class="mvs-sr-only" for="mvs-upload-meta-title"><?php esc_html_e( 'Media title', 'wpmediaverse' ); ?></label>
 				<input type="text" id="mvs-upload-meta-title" placeholder="<?php esc_attr_e( 'Title (optional)', 'wpmediaverse' ); ?>" class="mvs-upload-meta-title"
 					data-wp-on--input="actions.setUploadTitle" />

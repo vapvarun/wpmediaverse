@@ -665,7 +665,7 @@ Free frontend, then Free admin, settings, tools and REST, then Pro.
 #### MV-UPL-009 — Pick several files at once
 - **Edition:** Free
 - **Who:** Member
-- **Where:** Upload block (`/upload-media/`); the gallery badge on every grid (`TemplateHelpers::gallery_badge()`, `card-builders.js`).
+- **Where:** Upload block (`/upload-media/`) and the My Media upload panel (`/my-media/media/`), one shared list (`TemplateHelpers::upload_picked_list()`, `mvsRest.pickedItems()`); the gallery badge on every grid (`TemplateHelpers::gallery_badge()`, `card-builders.js`).
 - **Setup:** A photo, a video and an audio file.
 - **Steps:** 1. Pick all three together. 2. Remove one with its x. 3. Upload.
 - **Expected:** One row per file: a preview for a photo, "Video" / "Audio" for the others, the name and a remove button. Above the title field: "These details apply to all N files." The button counts what is left. The uploaded files form one gallery; its badge shows one icon per kind and its title reads "2 items: Photo, Video". A gallery of one kind keeps the plain count badge.

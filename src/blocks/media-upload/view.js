@@ -102,7 +102,7 @@ function formatBytes( bytes ) {
 
 // Free the photo previews of the picked rows and clear them.
 function releaseThumbs( ctx ) {
-	( ctx.pendingItems || [] ).forEach( ( it ) => it.thumb && URL.revokeObjectURL( it.thumb ) );
+	window.mvsRest?.releasePicked( ctx.pendingItems );
 	ctx.pendingItems = [];
 }
 
@@ -142,7 +142,7 @@ const { state, actions } = store( 'mvs/media-upload', {
 			return ( getContext().pendingCount || 0 ) > 1;
 		},
 		get appliesToAllLabel() {
-			return ( state.i18n?.appliesToAll || 'These details apply to all %d files.' ).replace( '%d', getContext().pendingCount || 0 );
+			return window.mvsRest?.appliesToAll( getContext().pendingCount || 0 ) || '';
 		},
 		get pendingLabel() {
 			const n = getContext().pendingCount || 0;
@@ -222,17 +222,7 @@ const { state, actions } = store( 'mvs/media-upload', {
 			ctx.pendingFiles = files;
 			ctx.pendingCount = files.length;
 			releaseThumbs( ctx );
-			// One row per file: a preview for a photo, its kind for anything else, its name and a remove button.
-			ctx.pendingItems = files.map( ( f, i ) => {
-				const kind = ( f.type || '' ).split( '/' )[ 0 ];
-				return {
-					key: i + ':' + f.name + ':' + f.size,
-					name: f.name,
-					thumb: 'image' === kind ? URL.createObjectURL( f ) : '',
-					kind: state.i18n?.[ 'kind' + ( { image: 'Image', video: 'Video', audio: 'Audio' }[ kind ] || 'File' ) ] || kind,
-					removeLabel: ( state.i18n?.removeFile || 'Remove %s' ).replace( '%s', f.name ),
-				};
-			} );
+			ctx.pendingItems = window.mvsRest?.pickedItems( files ) || [];
 			ctx.hasPending = true;
 			ctx.successMessage = '';
 		},
@@ -246,13 +236,12 @@ const { state, actions } = store( 'mvs/media-upload', {
 		},
 		removePending() {
 			const ctx = getContext();
-			const at = ( ctx.pendingItems || [] ).findIndex( ( it ) => it.key === ctx.item.key );
-			if ( at < 0 ) {
+			const left = window.mvsRest?.removePicked( ctx.pendingItems, ctx.pendingFiles, ctx.item.key );
+			if ( ! left ) {
 				return;
 			}
-			if ( ctx.pendingItems[ at ].thumb ) URL.revokeObjectURL( ctx.pendingItems[ at ].thumb );
-			ctx.pendingFiles = ctx.pendingFiles.filter( ( f, i ) => i !== at );
-			ctx.pendingItems = ctx.pendingItems.filter( ( it, i ) => i !== at );
+			ctx.pendingFiles = left.files;
+			ctx.pendingItems = left.items;
 			ctx.pendingCount = ctx.pendingFiles.length;
 			if ( ! ctx.pendingCount ) {
 				actions.cancelPending();
