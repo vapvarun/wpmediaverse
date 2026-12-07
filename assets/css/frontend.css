@@ -2917,9 +2917,9 @@ body.dark-mode .mvs-skeleton::after {
         color: var(--mvs-primary-text, var(--mvs-primary)) !important;
     }
 
-    /* A group with no heading still shows its break. */
+    /* A group with no heading still shows its break. The light border token vanished on dark rails (#2e2e2e on #23262f). */
     .mvs-dashboard-tabs .mvs-dashboard-tab--group-start {
-        border-block-start: 1px solid var(--mvs-border-light) !important;
+        border-block-start: 1px solid var(--mvs-border-strong) !important;
     }
 }
 

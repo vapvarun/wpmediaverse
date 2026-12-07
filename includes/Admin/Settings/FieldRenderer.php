@@ -121,7 +121,8 @@ class FieldRenderer {
 		// A stored value above what the server allows (the 100 MB default on a smaller host) can never be uploaded,
 		// and as the field's own value it fails the browser's max check, so the very first Save was blocked. Show
 		// the largest value that works.
-		$bytes    = min( (int) get_option( $args['option'], \WPMediaVerse\Core\SettingsHelper::default_max_upload_size() ), $server_max );
+		$stored   = (int) get_option( $args['option'], \WPMediaVerse\Core\SettingsHelper::default_max_upload_size() );
+		$bytes    = min( $stored, $server_max );
 		$mb_value = round( $bytes / MB_IN_BYTES );
 
 		printf(
@@ -138,6 +139,18 @@ class FieldRenderer {
 				esc_html( $server_mb )
 			)
 		);
+		if ( $stored > $server_max ) {
+			// Say why the field shows less than was saved, and where the real limit lives.
+			printf(
+				'<p class="description mvs-field-note">%s</p>',
+				sprintf(
+					/* translators: 1: saved size in MB, 2: server upload limit in MB */
+					esc_html__( 'The saved value is %1$s MB, but your server accepts at most %2$s MB, so uploads stop at %2$s MB. To allow larger files, ask your host to raise upload_max_filesize and post_max_size.', 'wpmediaverse' ),
+					esc_html( (string) round( $stored / MB_IN_BYTES ) ),
+					esc_html( (string) $server_mb )
+				)
+			);
+		}
 	}
 
 	/**

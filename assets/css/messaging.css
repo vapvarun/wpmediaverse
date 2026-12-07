@@ -946,13 +946,17 @@ body:has(.mvs-chat-root--left) .mvs-fab-container {
 
 .mvs-chat-msg__video {
 	display: block;
-	max-width: min(260px, 100%);
+	/* A fixed cap, not a percentage: percentages do not count when the bubble sizes itself, so the
+	   800px source widened the bubble to 75% of the chat and left an empty strip beside the media. */
+	width: 100%;
+	max-width: 260px;
 	height: auto;
 	border-radius: 12px;
 }
 
 .mvs-chat-msg__image-link {
 	display: block;
+	max-width: 260px;
 	border-radius: 12px;
 }
 

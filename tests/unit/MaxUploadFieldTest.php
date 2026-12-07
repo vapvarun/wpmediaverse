@@ -32,6 +32,7 @@ class MaxUploadFieldTest extends WP_UnitTestCase {
 
 		$this->assertStringContainsString( 'value="2"', $html, 'The field value must pass its own max check.' );
 		$this->assertStringContainsString( 'max="2"', $html );
+		$this->assertStringContainsString( 'The saved value is 100 MB', $html, 'The owner is told why the field shows less than was saved.' );
 	}
 
 	public function test_a_size_within_the_host_limit_is_shown_as_stored(): void {
@@ -44,5 +45,6 @@ class MaxUploadFieldTest extends WP_UnitTestCase {
 		remove_filter( 'upload_size_limit', $sixty_four );
 
 		$this->assertStringContainsString( 'value="8"', $html );
+		$this->assertStringNotContainsString( 'The saved value is', $html, 'No note when the saved size fits.' );
 	}
 }

@@ -24,7 +24,7 @@ class BuddyPressManager {
 	 * only while its Media component is on: a profile tab registered under the same slug ended in a fatal error.
 	 * So on BuddyBoss the whole BuddyPress integration stays off (init() below), with one check in one place.
 	 *
-	 * @since 2.7.2
+	 * @since 2.7.1
 	 *
 	 * @return bool
 	 */
@@ -32,7 +32,7 @@ class BuddyPressManager {
 		/**
 		 * Filters whether BuddyBoss Platform is treated as active (default: its version constant or its older plugin function exists).
 		 *
-		 * @since 2.7.2
+		 * @since 2.7.1
 		 *
 		 * @param bool $active Whether BuddyBoss Platform is active. Default: BP_PLATFORM_VERSION is defined (every
 		 *                     current release) or the older plugin-basename function exists.
