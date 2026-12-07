@@ -640,7 +640,8 @@ class ProfileService {
 	 * WordPress reports an avatar as found for every member with an email, so it cannot tell a Gravatar from the
 	 * grey placeholder. For a member with no uploaded avatar, on a site that shows Gravatars, Gravatar is asked once
 	 * with d=404 and the answer kept for a week. A site that shows no avatars, an avatar provider other than
-	 * Gravatar, or a failed request all count as "has one": never ask a member for something we cannot see.
+	 * Gravatar, or a failed request all count as "has one": never ask a member for something we cannot see. A failed
+	 * request is kept for an hour, so a host that cannot reach Gravatar does not wait on it every page load.
 	 *
 	 * @since 2.8.0
 	 *
@@ -656,23 +657,24 @@ class ProfileService {
 			return true;
 		}
 		$cached = get_user_meta( $user_id, self::GRAVATAR_META, true );
-		if ( is_array( $cached ) && isset( $cached['found'], $cached['at'] ) && (int) $cached['at'] > time() - WEEK_IN_SECONDS ) {
+		if ( is_array( $cached ) && isset( $cached['found'], $cached['at'] ) && (int) $cached['at'] > time() - (int) ( $cached['ttl'] ?? WEEK_IN_SECONDS ) ) {
 			return (bool) $cached['found'];
 		}
 		$response = wp_remote_head( $url, array( 'timeout' => 3 ) );
 		$code     = (int) wp_remote_retrieve_response_code( $response );
-		if ( 200 !== $code && 404 !== $code ) {
-			return true; // Unknown this time: do not nag, and ask again next load.
-		}
+		$known    = 200 === $code || 404 === $code;
+		// Unknown counts as found (do not nag) and is asked again after an hour.
+		$found = 404 !== $code;
 		update_user_meta(
 			$user_id,
 			self::GRAVATAR_META,
 			array(
-				'found' => 200 === $code,
+				'found' => $found,
 				'at'    => time(),
+				'ttl'   => $known ? WEEK_IN_SECONDS : HOUR_IN_SECONDS,
 			)
 		);
-		return 200 === $code;
+		return $found;
 	}
 
 	/**

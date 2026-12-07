@@ -67,12 +67,20 @@ class ProfilePromptTest extends WP_UnitTestCase {
 		$this->assertStringNotContainsString( 'Add a photo', $html );
 	}
 
-	public function test_a_failed_check_does_not_nag_and_is_not_cached(): void {
-		$user = self::factory()->user->create();
+	public function test_a_failed_check_does_not_nag_and_is_kept_for_an_hour(): void {
+		$user    = self::factory()->user->create();
+		$profile = Plugin::container()->get( 'profile' );
 		$this->gravatar_answers( 'error' );
 
-		$this->assertTrue( Plugin::container()->get( 'profile' )->has_avatar( $user ) );
-		$this->assertSame( '', get_user_meta( $user, ProfileService::GRAVATAR_META, true ) );
+		$this->assertTrue( $profile->has_avatar( $user ) );
+		$this->assertTrue( $profile->has_avatar( $user ) );
+		$this->assertSame( 1, $this->asked, 'An unreachable Gravatar is not asked on every load.' );
+
+		$kept       = get_user_meta( $user, ProfileService::GRAVATAR_META, true );
+		$kept['at'] = time() - HOUR_IN_SECONDS - 1;
+		update_user_meta( $user, ProfileService::GRAVATAR_META, $kept );
+		$this->assertTrue( $profile->has_avatar( $user ) );
+		$this->assertSame( 2, $this->asked, 'After an hour it is asked again.' );
 	}
 
 	public function test_no_request_when_the_site_shows_no_avatars(): void {
