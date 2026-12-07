@@ -1656,7 +1656,7 @@ Free frontend, then Free admin, settings, tools and REST, then Pro.
 - **Setup:** BuddyPress active, a member with uploads and at least one album.
 - **Steps:** 1. Visit a BuddyPress member's profile. 2. Click the "Media" nav item. 3. Switch between its "Media"/"Albums" sub-tabs. 4. Check for "Documents" with the documents switch on vs. off.
 - **Expected:** Real thumbnails render (not a raw page URL / broken image), matching the member's viewable uploads. "Documents" sub-tab is present only when the documents feature is enabled site-wide.
-- **UX expectation:** Empty state (no broken `<img>` tags) when the member has nothing to show under a given sub-tab.
+- **UX expectation:** Empty state (no broken `<img>` tags) when the member has nothing to show under a given sub-tab. On Reign 8.1+ with Icon + Label navigation, each sub-tab has its own icon: Media an image, Albums the album icon, Documents a page (mapped through the theme's `reign_bp_nav_icons` filter), never the generic info circle.
 - **Settings that change it:** the documents master switch (for the Documents sub-tab's presence).
 - **Edge cases:** This tab must respect the SAME privacy rules as the standalone `/media/@user/` profile — a stranger should not see more (or less) here than there. Galleries show as one tile with a badge, the same rule as Explore, on page 1 and on Load More. The nav count still counts every item the viewer may see.
 

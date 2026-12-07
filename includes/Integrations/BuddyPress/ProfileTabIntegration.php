@@ -48,6 +48,26 @@ class ProfileTabIntegration extends BaseBPTabIntegration {
 		// to the plugin's own /media/@login/ route and BP/BuddyNext override via
 		// this filter. No bp_* calls in core templates or helpers.
 		add_filter( 'mvs_user_profile_url', array( $this, 'filter_user_profile_url' ), 10, 2 );
+
+		// Themes that draw an icon per BuddyPress tab (Reign 8.1+) learn ours here; without it they show their
+		// generic icon on Media and Documents.
+		add_filter( 'reign_bp_nav_icons', array( $this, 'nav_icons' ) );
+	}
+
+	/**
+	 * Icons for the Media sub-tabs, keyed by nav slug. "all" is a common slug, so it is claimed only on a
+	 * member's Media screen.
+	 *
+	 * @param mixed $icons Slug => icon name.
+	 * @return array<string,string>
+	 */
+	public function nav_icons( $icons ): array {
+		$icons              = (array) $icons;
+		$icons['documents'] = 'file-text';
+		if ( function_exists( 'bp_is_user' ) && bp_is_user() && bp_is_current_component( 'media' ) ) {
+			$icons['all'] = 'image';
+		}
+		return $icons;
 	}
 
 
