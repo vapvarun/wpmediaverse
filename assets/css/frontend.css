@@ -1838,8 +1838,9 @@ body.dark-mode .mvs-skeleton::after {
     aspect-ratio: auto;
 }
 
-/* A lone orphan on the last row would otherwise stretch the full width. */
-.mvs-grid--original .mvs-grid-item:last-child {
+/* A lone orphan on the last row would otherwise stretch the full width. A grid holding a single tile (one search
+   result) has no row to match, so that tile fills it. */
+.mvs-grid--original:where(:has(.mvs-grid-item ~ .mvs-grid-item)) .mvs-grid-item:last-child {
     max-width: min(100%, calc(var(--mvs-ar, 1.5) * var(--mvs-grid-row-height)));
 }
 
