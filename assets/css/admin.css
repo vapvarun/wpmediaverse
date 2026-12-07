@@ -1882,9 +1882,10 @@ a.mvs-stat-card:focus {
 	flex: 1 1 100%;
 }
 
-/* Page links under every MediaVerse list (Tags, Logs, Moderation, All Media).
-   paginate_links() prints bare .page-numbers, which core never styles: they
-   were 8x15px text links. Each one is a 40px box, wrapping on a phone. */
+/* Page links under every MediaVerse list, Free and Pro, all printed by
+   TemplateHelpers::render_admin_pager(). paginate_links() prints bare
+   .page-numbers, which core never styles: they were 8x15px text links. Each one
+   is a box at the admin touch floor, wrapping on a phone. */
 .wpmediaverse-admin .tablenav-pages .pagination-links {
 	display: inline-flex;
 	flex-wrap: wrap;
@@ -1897,8 +1898,8 @@ a.mvs-stat-card:focus {
 	align-items: center;
 	justify-content: center;
 	box-sizing: border-box;
-	min-inline-size: 40px;
-	min-block-size: 40px;
+	min-inline-size: var(--mvs-admin-touch-min);
+	min-block-size: var(--mvs-admin-touch-min);
 	padding-inline: 8px;
 	border: 1px solid var(--mvs-border-control);
 	border-radius: var(--mvs-radius-sm);
@@ -1930,6 +1931,9 @@ a.mvs-stat-card:focus {
 	color: var(--mvs-text-secondary);
 }
 
+/* The scoped selector beats `.wpmediaverse-admin [data-lucide]`; the bare one
+   sizes the panel on a screen outside that scope (Pro Analytics). */
+.mvs-empty-state-admin [data-lucide],
 .wpmediaverse-admin .mvs-empty-state-admin [data-lucide] {
 	width: 48px;
 	height: 48px;
@@ -2456,8 +2460,9 @@ a.mvs-btn--danger:active {
  * Documents admin screen.
  *
  * The table itself is a core `wp-list-table` and inherits core's styling and
- * its ≤782px collapse; what is styled here is the filter bar, the empty state,
- * and the trashed badge — the parts core knows nothing about.
+ * its ≤782px collapse; what is styled here is the filter bar
+ * and the trashed badge, the parts core knows nothing about (the empty state
+ * is the shared .mvs-empty-state-admin).
  *
  * Uses the :root tokens directly, NOT the `--mvs-admin-*` aliases: those are
  * declared inside `.mvs-settings-wrap` only, so on this page they resolve to
@@ -2479,23 +2484,6 @@ a.mvs-btn--danger:active {
 .mvs-documents-admin__filters input[type="search"] {
     min-width: 200px;
     flex: 1 1 200px;
-}
-
-.mvs-documents-admin__empty {
-    padding: 32px 24px;
-    border: 1px solid var(--mvs-border-light);
-    border-radius: var(--mvs-radius-lg);
-    background: var(--mvs-surface-muted);
-    text-align: center;
-    color: var(--mvs-text);
-}
-
-.mvs-documents-admin__empty p {
-    margin: 0 0 8px;
-}
-
-.mvs-documents-admin__empty .description {
-    color: var(--mvs-text-secondary);
 }
 
 .mvs-documents-admin__badge {

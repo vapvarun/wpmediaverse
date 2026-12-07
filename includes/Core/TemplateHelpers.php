@@ -2197,6 +2197,7 @@ class TemplateHelpers implements TemplateHelpersInterface {
 	 *     @type string $message Body line (optional).
 	 *     @type array  $actions List of [ 'url' | 'on_click' => , 'label' => , 'variant' => ] links, or buttons bound to an Interactivity action.
 	 *     @type string $class   Extra wrapper class(es).
+	 *     @type string $after   Pre-escaped HTML inside the panel after the actions (Explore's popular tags).
 	 * }
 	 * @return string Escaped HTML.
 	 */
@@ -2239,6 +2240,9 @@ class TemplateHelpers implements TemplateHelpersInterface {
 					);
 			}
 			$html .= '</div>';
+		}
+		if ( ! empty( $args['after'] ) ) {
+			$html .= (string) $args['after'];
 		}
 		$html .= '</div>';
 
@@ -2718,6 +2722,63 @@ class TemplateHelpers implements TemplateHelpersInterface {
 		$html .= '</div>';
 
 		return $html;
+	}
+
+	/**
+	 * Page links under a MediaVerse admin list: `.tablenav-pages` with the item
+	 * count and `.pagination-links`, the markup admin.css sizes. Every list screen
+	 * (Free and Pro) prints its pager through here, so none prints bare
+	 * paginate_links() links again.
+	 *
+	 * @since 2.8.0
+	 *
+	 * @param int    $total_items Rows matching the list, shown as "N items".
+	 * @param int    $total_pages Number of pages.
+	 * @param int    $current     Current 1-based page.
+	 * @param string $base_url    URL the page arg is added to; '' means the current request.
+	 * @param string $param       Query arg carrying the page number.
+	 * @return string Escaped HTML, or '' when the list fits on one page.
+	 */
+	public static function render_admin_pager( int $total_items, int $total_pages, int $current, string $base_url = '', string $param = 'paged' ): string {
+		if ( $total_pages < 2 ) {
+			return '';
+		}
+
+		// paginate_links() keeps the pager short on a big list: first, last and
+		// two either side of the current page, with ellipses.
+		$links = (array) paginate_links(
+			array(
+				'base'      => '' === $base_url ? add_query_arg( $param, '%#%' ) : add_query_arg( $param, '%#%', $base_url ),
+				'format'    => '',
+				'current'   => min( max( 1, $current ), $total_pages ),
+				'total'     => $total_pages,
+				'type'      => 'array',
+				'prev_text' => '<span aria-hidden="true">&lsaquo;</span><span class="screen-reader-text">' . esc_html__( 'Previous page', 'wpmediaverse' ) . '</span>',
+				'next_text' => '<span aria-hidden="true">&rsaquo;</span><span class="screen-reader-text">' . esc_html__( 'Next page', 'wpmediaverse' ) . '</span>',
+			)
+		);
+
+		$count = sprintf(
+			/* translators: %s: number of items, formatted for the current locale. */
+			_n( '%s item', '%s items', $total_items, 'wpmediaverse' ),
+			number_format_i18n( $total_items )
+		);
+
+		return '<div class="tablenav-pages"><span class="displaying-num">' . esc_html( $count ) . '</span>'
+			. '<span class="pagination-links">' . wp_kses(
+				implode( "\n", $links ),
+				array(
+					'a'    => array(
+						'href'  => true,
+						'class' => true,
+					),
+					'span' => array(
+						'class'        => true,
+						'aria-current' => true,
+						'aria-hidden'  => true,
+					),
+				)
+			) . '</span></div>';
 	}
 
 	/**

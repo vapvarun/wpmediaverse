@@ -65,7 +65,9 @@ class AccountDeletionService {
 	const META_SUSPENDED_BY_DELETION = 'mvs_suspended_by_deletion';
 
 	/**
-	 * Cron hook that sweeps due deletions.
+	 * Cron hook that swept due deletions before 2.8.0. Nothing schedules or
+	 * listens to it now (the daily maintenance job runs the sweep); it is kept
+	 * so migration 48, deactivation and uninstall can clear old events.
 	 */
 	const CRON_HOOK = 'mvs_process_account_deletions';
 
@@ -75,10 +77,9 @@ class AccountDeletionService {
 	const DEFAULT_GRACE_DAYS = 14;
 
 	/**
-	 * Hook the sweep: on the daily maintenance job, and on the one-off job a request queues for its due time.
+	 * Hook the sweep on the daily maintenance job.
 	 */
 	public function init(): void {
-		add_action( self::CRON_HOOK, array( $this, 'process_due' ), 10, 0 );
 		add_action( \WPMediaVerse\Core\Maintenance::HOOK, array( $this, 'process_due' ), 10, 0 );
 	}
 

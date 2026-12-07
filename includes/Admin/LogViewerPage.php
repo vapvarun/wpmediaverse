@@ -277,20 +277,7 @@ class LogViewerPage {
 
 						<?php if ( $total_pages > 1 ) : ?>
 							<div class="tablenav bottom">
-								<div class="tablenav-pages">
-									<?php
-									echo wp_kses_post(
-										paginate_links(
-											array(
-												'base'    => add_query_arg( 'paged', '%#%' ),
-												'format'  => '',
-												'current' => $paged,
-												'total'   => $total_pages,
-											)
-										)
-									);
-									?>
-								</div>
+								<?php echo \WPMediaVerse\Core\TemplateHelpers::render_admin_pager( (int) $result['total'], (int) $total_pages, $paged ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped in render_admin_pager(). ?>
 							</div>
 						<?php endif; ?>
 					<?php endif; ?>

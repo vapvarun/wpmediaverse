@@ -994,6 +994,6 @@ One rule per question, so a listing, its badge and its lightbox agree.
 |------|----------|-------------|
 | `mvs_prune_logs` | Daily | Prune old error log entries via `LoggerService::prune()` |
 | `mvs_purge_old_views` | Daily | Drop expired rows from `mvs_media_views` via `ViewRetentionService::purge()` |
-| `mvs_process_account_deletions` | Daily | Run due self-service deletions via `AccountDeletionService::process_due()` |
+| `mvs_daily_maintenance` | Daily | Runs due self-service deletions via `AccountDeletionService::process_due()` (the old `mvs_process_account_deletions` event is only cleared on upgrade, deactivation and uninstall) |
 | `mvs_deliver_webhook` | Action Scheduler | Async webhook delivery with payload |
 | `mvs_ai_process_media` | Action Scheduler | Async AI analysis of a newly uploaded item |
