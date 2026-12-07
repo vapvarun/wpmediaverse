@@ -2110,7 +2110,9 @@
         "mvs_pro_do_region",
         "mvs_pro_do_access_key",
         "mvs_pro_do_secret_key",
-        "mvs_pro_do_cdn_domain"
+        "mvs_pro_do_cdn_domain",
+        "mvs_pro_do_cdn_endpoint_id",
+        "mvs_pro_do_purge_token"
       ]
     }
   ],
@@ -3974,6 +3976,14 @@
     },
     {
       "option": "mvs_pro_do_cdn_domain",
+      "where": "includes/Admin/ProSettings.php"
+    },
+    {
+      "option": "mvs_pro_do_cdn_endpoint_id",
+      "where": "includes/Admin/ProSettings.php"
+    },
+    {
+      "option": "mvs_pro_do_purge_token",
       "where": "includes/Admin/ProSettings.php"
     },
     {
