@@ -1999,6 +1999,12 @@ body.dark-mode .mvs-skeleton::after {
     :root {
         --mvs-grid-row-height: 140px;
     }
+
+    /* A justified tile under about half a phone row cannot show its author, so it wraps to its own row instead of
+       riding as a sliver beside a landscape tile. Flexbox breaks lines on the size clamped by this floor. */
+    .mvs-grid--original .mvs-grid-item {
+        min-width: min(100%, max(120px, 45%));
+    }
 }
 
 .mvs-grid-item-placeholder {
@@ -2102,6 +2108,11 @@ body.dark-mode .mvs-skeleton::after {
     box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
     display: flex;
     flex-direction: column;
+}
+
+/* Column layouts let a tile shrink to its track. The justified layout keeps its own floor (it wraps a tile that
+   would get narrower), so this must not reach it. */
+.mvs-feed:where(:not(.mvs-grid--original)) .mvs-grid-item {
     min-width: 0;
 }
 
