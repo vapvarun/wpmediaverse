@@ -2521,9 +2521,13 @@ const { state, actions } = store( 'mvs/shared-ui', {
 					return;
 				}
 
-				if ( event.key === 'ArrowLeft' && state.lightboxHasPrev ) {
+				// The arrow pointing at an item opens it, so right-to-left swaps the keys (as the swipe does).
+				const rtl = 'rtl' === document.documentElement.dir;
+				const back = rtl ? 'ArrowRight' : 'ArrowLeft';
+				const forward = rtl ? 'ArrowLeft' : 'ArrowRight';
+				if ( event.key === back && state.lightboxHasPrev ) {
 					actions.lightboxPrev();
-				} else if ( event.key === 'ArrowRight' && state.lightboxHasNext ) {
+				} else if ( event.key === forward && state.lightboxHasNext ) {
 					actions.lightboxNext();
 				} else if ( ( event.key === 'f' || event.key === 'F' ) && ! state.lightboxHideFullscreen ) {
 					state.lightboxFullscreen = ! state.lightboxFullscreen;

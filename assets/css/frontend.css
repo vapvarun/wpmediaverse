@@ -7615,11 +7615,16 @@ a.mvs-dashboard-card-thumb:focus-visible {
 }
 
 .mvs-lightbox-nav--prev {
-    left: 12px; /* rtl-physical: prev/next arrow icons and the arrow keys are not mirrored in RTL */
+    inset-inline-start: 12px;
 }
 
 .mvs-lightbox-nav--next {
-    right: 12px; /* rtl-physical: see .mvs-lightbox-nav--prev */
+    inset-inline-end: 12px;
+}
+
+/* Right-to-left reads the other way: Previous sits on the right and points right, as the swipe and arrow keys do. */
+[dir="rtl"] .mvs-lightbox-nav svg {
+    transform: scaleX(-1);
 }
 
 .mvs-lightbox-position {

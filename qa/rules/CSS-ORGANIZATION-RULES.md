@@ -209,8 +209,9 @@ RTL correctness comes from two places instead:
 Enforced: `bin/coding-rules-check.sh` Rule 13 (Free) and Rule 11 (Pro) run
 `bin/lib/css-logical-check.php` over `assets/` and `templates/` CSS. Allowed:
 `left: 50%` centring, and a declaration whose line carries a
-`/* rtl-physical: <reason> */` comment (today: the lightbox and Instagram
-carousel prev/next, whose chevrons are not mirrored). Symmetric pairs are
+`/* rtl-physical: <reason> */` comment (none today: the lightbox and Instagram
+carousel prev/next mirror, with their chevrons flipped and, in the lightbox, the
+arrow keys and swipe swapped). Symmetric pairs are
 written as `inset-inline`, `margin-inline` or `border-inline`. `src/` is not
 scanned: wp-scripts builds an `-rtl.css` twin of block CSS that WordPress serves
 on right-to-left sites. Keep `[dir="rtl"]` rules only for what the browser does
