@@ -15,7 +15,7 @@
 
 import { store, getContext, getElement } from '@wordpress/interactivity';
 import { syncEvents } from '../../../assets/js/frontend/sync-events.js';
-import { neighbourTile } from './neighbour-tile.js';
+import { neighbourTile, groupStart } from './lightbox-steps.js';
 
 // i18n: this is a script MODULE, so window.wp.i18n.__() is English-locked here
 // (no getLocaleData for the domain). Strings are PHP-translated and injected into
@@ -275,30 +275,13 @@ function mapLightboxComment( c ) {
 	};
 }
 
-// Set by lightboxPrev when it steps back into the previous grid tile, so a
-// gallery entered backwards opens on its last photo.
-let enterGroupAtEnd = false;
+// Set by lightboxPrev / lightboxNext when they step into a neighbouring tile, so a
+// gallery entered backwards opens on its last photo and forwards on its first.
+let enterGroupAt = '';
 
 // REST context of the open lightbox, so stepping inside a gallery can load the
 // shown item's own reactions and comments.
 let lightboxCtx = null;
-
-/**
- * Where a gallery opens: on the photo that was clicked (an album tile, one image of a post), else its first one.
- * Entering a gallery backwards opens it on its last photo.
- *
- * @param {Array}         items   The gallery's items.
- * @param {number|string} mediaId The clicked media.
- * @param {boolean}       atEnd   Entering from the next item.
- * @return {number} Index to show.
- */
-function groupStart( items, mediaId, atEnd = false ) {
-	if ( atEnd ) {
-		return items.length - 1;
-	}
-	const at = items.findIndex( ( item ) => Number( item.id ) === Number( mediaId ) );
-	return at > 0 ? at : 0;
-}
 
 /**
  * The /media/{id}/group query for a tile: the filter its listing printed on its
@@ -1945,7 +1928,7 @@ const { state, actions } = store( 'mvs/shared-ui', {
 					const groupRes = await window.mvsRest.restFetch( restUrl + 'media/' + mediaId + '/group' + galleryQuery( mediaId ) );
 					const groupData = groupRes.data;
 					if ( Array.isArray( groupData ) && groupData.length > 1 ) {
-						const start = groupStart( groupData, mediaId, enterGroupAtEnd );
+						const start = groupStart( groupData, mediaId, enterGroupAt );
 						state.lightboxGroupItems = groupData;
 						state.lightboxCurrentIndex = start;
 						state.lightboxMediaData = groupData[ start ];
@@ -1953,12 +1936,12 @@ const { state, actions } = store( 'mvs/shared-ui', {
 						loadLightboxMedia();
 					}
 				}
-				enterGroupAtEnd = false;
+				enterGroupAt = '';
 
 				lightboxCtx = { restUrl, nonce, isLoggedIn };
 				actions.lightboxLoadSocial( lightboxCtx, state.lightboxMediaId );
 			} catch {
-				enterGroupAtEnd = false;
+				enterGroupAt = '';
 				state.lightboxLoading = false;
 				actions.showToast( ( state.i18n?.failedLoad || 'Failed to load media.' ), 'error' );
 			}
@@ -2435,7 +2418,7 @@ const { state, actions } = store( 'mvs/shared-ui', {
 			}
 			const prevId = neighbourTile( window.mvsGridRegistry || [], state.lightboxTileId, state.lightboxGroupItems.map( ( i ) => i.id ), -1 );
 			if ( prevId ) {
-				enterGroupAtEnd = true; // Going back into a gallery starts at its last photo.
+				enterGroupAt = 'end'; // Going back into a gallery starts at its last photo.
 				actions.openLightboxById( prevId );
 			}
 		},
@@ -2446,6 +2429,7 @@ const { state, actions } = store( 'mvs/shared-ui', {
 			}
 			const nextId = neighbourTile( window.mvsGridRegistry || [], state.lightboxTileId, state.lightboxGroupItems.map( ( i ) => i.id ), 1 );
 			if ( nextId ) {
+				enterGroupAt = 'start'; // Going forward into a gallery starts at its first photo.
 				actions.openLightboxById( nextId );
 			}
 		},

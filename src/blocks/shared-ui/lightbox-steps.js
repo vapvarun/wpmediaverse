@@ -1,4 +1,8 @@
 /**
+ * Lightbox stepping between grid tiles and into galleries.
+ */
+
+/**
  * The grid tile the lightbox steps to from the open one.
  *
  * Skips the open post's own gallery items: a list that shows each of them as a
@@ -21,4 +25,24 @@ export function neighbourTile( gridIds, tileId, groupIds, step ) {
 		}
 	}
 	return 0;
+}
+
+/**
+ * Where a gallery opens: on the clicked photo, or at an edge when the lightbox
+ * stepped into it from a neighbouring tile.
+ *
+ * @param {Object[]} items   The gallery's items.
+ * @param {number}   mediaId The id the lightbox was asked to open.
+ * @param {string}   enterAt 'start' or 'end' when stepped into, '' for a click.
+ * @return {number} Index of the item to show.
+ */
+export function groupStart( items, mediaId, enterAt = '' ) {
+	if ( 'end' === enterAt ) {
+		return items.length - 1;
+	}
+	if ( 'start' === enterAt ) {
+		return 0;
+	}
+	const at = items.findIndex( ( item ) => Number( item.id ) === Number( mediaId ) );
+	return at > 0 ? at : 0;
 }
