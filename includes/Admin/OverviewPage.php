@@ -431,13 +431,20 @@ class OverviewPage {
 						</div>
 						<div class="mvs-widget-body mvs-widget-body--flush">
 							<?php if ( empty( $recent_media ) ) : ?>
-								<div class="mvs-empty-state">
-									<i data-lucide="image"></i>
-									<p><?php esc_html_e( 'No media uploaded yet.', 'wpmediaverse' ); ?></p>
-									<a href="<?php echo esc_url( admin_url( 'admin.php?page=mvs-media' ) ); ?>" class="mvs-btn mvs-btn--primary">
-										<?php esc_html_e( 'Upload First Media', 'wpmediaverse' ); ?>
-									</a>
-								</div>
+								<?php
+								// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- the helper escapes; 'actions' is built escaped here.
+								echo \WPMediaVerse\Core\Plugin::container()->get( 'template_helpers' )->render_admin_empty_state(
+									array(
+										'icon'    => 'image',
+										'message' => __( 'No media uploaded yet.', 'wpmediaverse' ),
+										'actions' => sprintf(
+											'<a href="%1$s" class="mvs-btn mvs-btn--primary">%2$s</a>',
+											esc_url( admin_url( 'admin.php?page=mvs-media' ) ),
+											esc_html__( 'Upload First Media', 'wpmediaverse' )
+										),
+									)
+								);
+								?>
 							<?php else : ?>
 								<table class="mvs-recent-table">
 									<thead>

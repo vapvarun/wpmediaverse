@@ -1950,6 +1950,15 @@ a.mvs-stat-card:focus {
 	margin: 0;
 }
 
+/* Buttons under an admin empty state (render_admin_empty_state() 'actions'). */
+.mvs-empty-state-admin__actions {
+	display: flex;
+	flex-wrap: wrap;
+	justify-content: center;
+	gap: 8px;
+	margin-block-start: 16px;
+}
+
 /* ==========================================================================
    Utility Classes (inline style replacements)
    ========================================================================== */

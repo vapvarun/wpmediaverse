@@ -2643,24 +2643,36 @@ class TemplateHelpers implements TemplateHelpersInterface {
 	 * Companion to render_block_empty_state() for wp-admin list tables and
 	 * dashboard panels, using the `.mvs-empty-state-admin` styles.
 	 *
-	 * @param array $args { @type string $icon, @type string $title, @type string $message }
+	 * @param array $args {
+	 *     @type string $icon    Lucide icon name.
+	 *     @type string $title   Heading.
+	 *     @type string $message Sentence under the heading.
+	 *     @type string $tone    '' (muted icon) or 'success' (green icon, for "all clear").
+	 *     @type string $actions Buttons or links under the message. Already-escaped HTML: the caller
+	 *                           builds it with esc_url()/esc_html(); it is printed as given.
+	 * }
 	 * @return string Escaped HTML.
 	 */
 	public function render_admin_empty_state( array $args = array() ): string {
 		$icon    = isset( $args['icon'] ) ? (string) $args['icon'] : 'inbox';
 		$title   = isset( $args['title'] ) ? (string) $args['title'] : '';
 		$message = isset( $args['message'] ) ? (string) $args['message'] : '';
+		$actions = isset( $args['actions'] ) ? (string) $args['actions'] : '';
+		$tone    = isset( $args['tone'] ) && 'success' === $args['tone'] ? ' class="mvs-empty-state-admin__success"' : '';
 
 		// The markup admin.css styles (icon, h3, p). Emitting <p> titles with
 		// classes no stylesheet defines would leave nothing using the helper and
 		// every admin screen hand-rolling its own.
 		$html  = '<div class="mvs-empty-state-admin" role="status">';
-		$html .= '<i data-lucide="' . esc_attr( $icon ) . '" aria-hidden="true"></i>';
+		$html .= '<i data-lucide="' . esc_attr( $icon ) . '"' . $tone . ' aria-hidden="true"></i>';
 		if ( '' !== $title ) {
 			$html .= '<h3>' . esc_html( $title ) . '</h3>';
 		}
 		if ( '' !== $message ) {
 			$html .= '<p>' . esc_html( $message ) . '</p>';
+		}
+		if ( '' !== $actions ) {
+			$html .= '<div class="mvs-empty-state-admin__actions">' . $actions . '</div>';
 		}
 		$html .= '</div>';
 
