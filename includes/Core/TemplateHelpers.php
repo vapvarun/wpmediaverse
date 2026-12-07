@@ -2523,14 +2523,8 @@ class TemplateHelpers implements TemplateHelpersInterface {
 	 * @return string IANA name, or a "+05:30" style offset on sites set to a UTC offset.
 	 */
 	public static function display_timezone(): string {
-		/**
-		 * Filters the timezone JavaScript formats dates and times in.
-		 *
-		 * @since 2.7.0
-		 *
-		 * @param string $timezone IANA name or UTC offset; defaults to the site timezone.
-		 */
-		return (string) apply_filters( 'mvs_display_timezone', wp_timezone_string() );
+		// One filter, one answer for PHP and JS: mvs_display_timezone runs in Dates.
+		return Dates::display_timezone( get_current_user_id() )->getName();
 	}
 
 	/**

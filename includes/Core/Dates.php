@@ -42,10 +42,21 @@ final class Dates {
 		 *
 		 * @since 2.7.1
 		 *
+		 * Return a DateTimeZone or a timezone string (IANA name or "+05:30" offset);
+		 * anything PHP cannot read falls back to the site timezone.
+		 *
 		 * @param \DateTimeZone $timezone The site timezone.
 		 * @param int           $user_id  Member the time is shown to, or 0.
 		 */
-		return apply_filters( 'mvs_display_timezone', wp_timezone(), $user_id );
+		$timezone = apply_filters( 'mvs_display_timezone', wp_timezone(), $user_id );
+		if ( $timezone instanceof \DateTimeZone ) {
+			return $timezone;
+		}
+		try {
+			return new \DateTimeZone( (string) $timezone );
+		} catch ( \Exception $e ) {
+			return wp_timezone();
+		}
 	}
 
 	/**

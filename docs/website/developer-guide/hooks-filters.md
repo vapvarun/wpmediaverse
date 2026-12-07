@@ -479,18 +479,19 @@ add_filter( 'mvs_storage_cleanup_max_attempts', function () {
 
 ### `mvs_display_timezone` **(New in 2.7.0)**
 
-Filters the timezone that dates and times formatted in the browser display in. MediaVerse never uses the visitor's browser zone; the default is the site timezone from Settings > General. Return a member's own zone to show their local time.
+Filters the timezone every MediaVerse date and time is shown in: admin screens, member pages, emails and dates formatted in the browser. MediaVerse never uses the visitor's browser zone; the default is the site timezone from Settings > General. Return a member's own zone to show their local time. Return a `DateTimeZone` or a string (an IANA name such as `Asia/Kolkata`, or a `+05:30` offset); a value PHP cannot read falls back to the site timezone. Since 2.8.0 both forms work everywhere; in 2.7.1 a string return broke admin screens.
 
 ```php
-add_filter( 'mvs_display_timezone', function ( $timezone ) {
-    $mine = get_user_meta( get_current_user_id(), 'timezone_string', true );
+add_filter( 'mvs_display_timezone', function ( $timezone, $user_id ) {
+    $mine = $user_id ? get_user_meta( $user_id, 'timezone_string', true ) : '';
     return $mine ? $mine : $timezone;
-} );
+}, 10, 2 );
 ```
 
 | Parameter | Type | Description |
 |---|---|---|
-| `$timezone` | `string` | IANA name such as `Asia/Kolkata`, or a `+05:30` style offset on sites set to a UTC offset. |
+| `$timezone` | `DateTimeZone` | The site timezone. |
+| `$user_id` | `int` | Member the time is shown to (the signed-in member for browser dates), or 0. |
 
 ---
 

@@ -51,4 +51,22 @@ class DatesDisplayTest extends WP_UnitTestCase {
 		$this->assertSame( '2026-12-04T23:30', Dates::datetime_local_input( '2026-12-05 04:30:00' ) );
 		$this->assertSame( '', Dates::datetime_local_input( null ) );
 	}
+
+	/**
+	 * The filter's string form (documented since 2.7.0) works in the PHP helper too;
+	 * it returned the string from a DateTimeZone method and fataled admin screens.
+	 */
+	public function test_a_string_timezone_from_the_filter_works_in_php_and_js(): void {
+		$cb = static fn() => 'Asia/Kolkata';
+		add_filter( 'mvs_display_timezone', $cb );
+		$this->assertSame( 'Asia/Kolkata', \WPMediaVerse\Core\Dates::display_timezone()->getName() );
+		$this->assertSame( 'Asia/Kolkata', \WPMediaVerse\Core\TemplateHelpers::display_timezone() );
+		$this->assertSame( '2026-01-01 05:30', \WPMediaVerse\Core\Dates::date_label( '2026-01-01 00:00:00', '', 'Y-m-d H:i' ) );
+		remove_filter( 'mvs_display_timezone', $cb );
+
+		$bad = static fn() => 'Not/AZone';
+		add_filter( 'mvs_display_timezone', $bad );
+		$this->assertSame( wp_timezone()->getName(), \WPMediaVerse\Core\Dates::display_timezone()->getName(), 'Unreadable falls back to the site zone.' );
+		remove_filter( 'mvs_display_timezone', $bad );
+	}
 }
