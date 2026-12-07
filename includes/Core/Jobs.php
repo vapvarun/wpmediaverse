@@ -151,6 +151,42 @@ final class Jobs {
 	}
 
 	/**
+	 * Encoded size cap for one job's list argument. Action Scheduler refuses args over 8,000 JSON characters (and the
+	 * refused items would be lost), so a long list is packed into as few jobs as fit under it.
+	 *
+	 * @since 2.8.0
+	 */
+	public const ARGS_BUDGET = 7000;
+
+	/**
+	 * Split a list of strings into chunks that each fit one job's arguments (ARGS_BUDGET).
+	 *
+	 * @since 2.8.0
+	 *
+	 * @param string[] $items Items, for example relative file paths.
+	 * @return array<int, string[]> Chunks, in order.
+	 */
+	public static function pack( array $items ): array {
+		$chunks = array();
+		$chunk  = array();
+		$size   = 0;
+		foreach ( $items as $item ) {
+			$len = strlen( (string) wp_json_encode( $item ) ) + 1;
+			if ( $chunk && $size + $len > self::ARGS_BUDGET ) {
+				$chunks[] = $chunk;
+				$chunk    = array();
+				$size     = 0;
+			}
+			$chunk[] = $item;
+			$size   += $len;
+		}
+		if ( $chunk ) {
+			$chunks[] = $chunk;
+		}
+		return $chunks;
+	}
+
+	/**
 	 * Queue a job to run as soon as possible.
 	 *
 	 * @since 2.7.0

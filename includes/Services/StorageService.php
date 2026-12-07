@@ -22,6 +22,13 @@ class StorageService {
 	private $driver;
 
 	/**
+	 * Deleted files waiting for their CDN purge, by driver slug; queued together at shutdown (flush_purges()).
+	 *
+	 * @var array<string, string[]>
+	 */
+	private $pending_purges = array();
+
+	/**
 	 * Get the configured storage driver.
 	 *
 	 * @return StorageDriverInterface
@@ -93,10 +100,8 @@ class StorageService {
 		$active = $this->get_driver();
 		if ( ! $active instanceof LocalDriver ) {
 			$deleted = (bool) $active->delete( $rel_path );
-			// A driver that can clear its CDN edge copy does, in its own job (each purge is an outside call of up
-			// to 15 s, and a batch holds many paths). Inline only when no scheduler takes the job.
-			if ( $deleted && method_exists( $active, 'purge' ) && ! \WPMediaVerse\Core\Jobs::async( self::PURGE_HOOK, array( $rel_path ) ) ) {
-				$active->purge( $rel_path );
+			if ( $deleted ) {
+				$this->queue_purge( (string) get_option( 'mvs_storage_driver', 'local' ), $active, $rel_path );
 			}
 			$ok = $deleted && $ok;
 		}
@@ -380,17 +385,71 @@ class StorageService {
 	public const PURGE_HOOK = 'mvs_purge_edge_copy';
 
 	/**
-	 * Clear one deleted file's CDN edge copy through the active driver (the PURGE_HOOK job).
+	 * Note a file a driver deleted, for its CDN edge purge.
+	 *
+	 * The one purge path for every cloud delete (delete_everywhere() and CloudOps). Each purge is an outside call of
+	 * up to 15 s, so it never runs inside the delete: the request's paths are collected and, at shutdown, queued as
+	 * one PURGE_HOOK job per chunk Action Scheduler accepts. A mass delete writes a few jobs, not one per file. A
+	 * driver that cannot purge, or whose purge is not set up, is not asked.
 	 *
 	 * @since 2.8.0
 	 *
-	 * @param string $rel_path Relative path.
-	 * @return void
+	 * @param string                 $slug   Driver slug, to resolve the driver again in the job.
+	 * @param StorageDriverInterface $driver Driver that deleted the file.
+	 * @param string                 $path   Relative path.
 	 */
-	public function purge_edge( string $rel_path ): void {
-		$driver = $this->get_driver();
-		if ( method_exists( $driver, 'purge' ) ) {
-			$driver->purge( ltrim( $rel_path, '/' ) );
+	public function queue_purge( string $slug, StorageDriverInterface $driver, string $path ): void {
+		if ( ! $driver instanceof EdgePurgeInterface || ! $driver->can_purge() ) {
+			return;
+		}
+		if ( ! $this->pending_purges ) {
+			// After StorageCleanupService::flush() (priority 10), which can delete inline on shutdown.
+			add_action( 'shutdown', array( $this, 'flush_purges' ), 20 );
+		}
+		$this->pending_purges[ $slug ][] = ltrim( $path, '/' );
+	}
+
+	/**
+	 * Queue the collected purges, one job per chunk; purge now only when no scheduler takes the job.
+	 *
+	 * @since 2.8.0
+	 */
+	public function flush_purges(): void {
+		$pending              = $this->pending_purges;
+		$this->pending_purges = array();
+		remove_action( 'shutdown', array( $this, 'flush_purges' ), 20 );
+		foreach ( $pending as $slug => $paths ) {
+			foreach ( \WPMediaVerse\Core\Jobs::pack( array_values( array_unique( $paths ) ) ) as $chunk ) {
+				if ( ! \WPMediaVerse\Core\Jobs::async( self::PURGE_HOOK, array( $chunk, (string) $slug ) ) ) {
+					$this->purge_edge( $chunk, (string) $slug );
+				}
+			}
+		}
+	}
+
+	/**
+	 * Clear deleted files' CDN edge copies (the PURGE_HOOK job). A purge the CDN refuses is logged as a warning:
+	 * the old links keep working until the edge cache expires them.
+	 *
+	 * @since 2.8.0
+	 *
+	 * @param string[] $paths Relative paths.
+	 * @param string   $slug  Driver slug that deleted them.
+	 */
+	public function purge_edge( array $paths, string $slug ): void {
+		$driver = CloudOps::resolve_driver( $slug );
+		if ( ! $driver instanceof EdgePurgeInterface || ! $driver->can_purge() || ! $paths ) {
+			return;
+		}
+		if ( ! $driver->purge( array_values( array_map( 'strval', $paths ) ) ) ) {
+			LoggerService::warning(
+				'storage',
+				sprintf( 'The CDN did not clear %d deleted file(s); their old links work until the edge cache expires.', count( $paths ) ),
+				array(
+					'driver' => $slug,
+					'paths'  => array_values( $paths ),
+				)
+			);
 		}
 	}
 
