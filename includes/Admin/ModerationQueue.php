@@ -455,18 +455,7 @@ class ModerationQueue {
 
 					<?php
 					if ( $result['pages'] > 1 ) {
-						echo '<div class="tablenav bottom"><div class="tablenav-pages">';
-						echo wp_kses_post(
-							paginate_links(
-								array(
-									'base'    => add_query_arg( 'paged', '%#%' ),
-									'format'  => '',
-									'current' => $paged,
-									'total'   => $result['pages'],
-								)
-							)
-						);
-						echo '</div></div>';
+						echo '<div class="tablenav bottom">' . \WPMediaVerse\Core\TemplateHelpers::render_admin_pager( (int) $result['total'], (int) $result['pages'], $paged ) . '</div>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped in render_admin_pager().
 					}
 					?>
 				<?php endif; ?>

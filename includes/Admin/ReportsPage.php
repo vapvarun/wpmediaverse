@@ -248,24 +248,7 @@ class ReportsPage {
 		echo '</tbody></table>';
 
 		if ( $pages > 1 ) {
-			echo '<div class="tablenav"><div class="tablenav-pages">';
-			echo wp_kses_post(
-				paginate_links(
-					array(
-						'base'    => add_query_arg(
-							array(
-								'report_status' => $status,
-								'paged'         => '%#%',
-							),
-							$base_url
-						),
-						'format'  => '',
-						'current' => $paged,
-						'total'   => $pages,
-					)
-				)
-			);
-			echo '</div></div>';
+			echo '<div class="tablenav">' . \WPMediaVerse\Core\TemplateHelpers::render_admin_pager( (int) $total, $pages, $paged, add_query_arg( 'report_status', $status, $base_url ) ) . '</div>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped in render_admin_pager().
 		}
 	}
 

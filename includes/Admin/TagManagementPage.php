@@ -200,7 +200,7 @@ class TagManagementPage {
 				</select>
 				<input type="submit" name="doaction" id="doaction" class="button action" value="<?php esc_attr_e( 'Apply', 'wpmediaverse' ); ?>" />
 			</div>
-			<?php $this->render_pagination( $base_url, $total, $paged, $total_pages ); ?>
+			<?php echo \WPMediaVerse\Core\TemplateHelpers::render_admin_pager( $total, $total_pages, $paged, $base_url ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped in render_admin_pager(). ?>
 			<br class="clear" />
 		</div>
 
@@ -256,7 +256,7 @@ class TagManagementPage {
 				</select>
 				<input type="submit" name="doaction2" id="doaction2" class="button action" value="<?php esc_attr_e( 'Apply', 'wpmediaverse' ); ?>" />
 			</div>
-			<?php $this->render_pagination( $base_url, $total, $paged, $total_pages ); ?>
+			<?php echo \WPMediaVerse\Core\TemplateHelpers::render_admin_pager( $total, $total_pages, $paged, $base_url ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped in render_admin_pager(). ?>
 			<br class="clear" />
 		</div>
 		<?php
@@ -355,68 +355,6 @@ class TagManagementPage {
 			<th class="manage-column column-actions"><?php esc_html_e( 'Actions', 'wpmediaverse' ); ?></th>
 		</tr>
 		<?php
-	}
-
-	/**
-	 * Render pagination.
-	 *
-	 * @param string $base_url    Base URL.
-	 * @param int    $total       Total number of items.
-	 * @param int    $paged       Current page number.
-	 * @param int    $total_pages Total number of pages.
-	 * @param string $param       Query arg carrying the page number. Defaults
-	 *                            to 'paged' (the tag list); the linked-media
-	 *                            list on the edit screen reuses this with
-	 *                            'media_paged' so the two pagers don't collide.
-	 */
-	private function render_pagination( string $base_url, int $total, int $paged, int $total_pages, string $param = 'paged' ): void {
-
-		if ( $total_pages <= 1 ) {
-			return;
-		}
-
-		// paginate_links() keeps the pager short on a site with thousands of tags (first, last and two either
-		// side of the current page, with ellipses) instead of one link per page.
-		$page_links = (array) paginate_links(
-			array(
-				'base'      => add_query_arg( $param, '%#%', $base_url ),
-				'format'    => '',
-				'current'   => $paged,
-				'total'     => $total_pages,
-				'type'      => 'array',
-				'prev_text' => '<span aria-hidden="true">&lsaquo;</span><span class="screen-reader-text">' . esc_html__( 'Previous page', 'wpmediaverse' ) . '</span>',
-				'next_text' => '<span aria-hidden="true">&rsaquo;</span><span class="screen-reader-text">' . esc_html__( 'Next page', 'wpmediaverse' ) . '</span>',
-			)
-		);
-
-		echo '<div class="tablenav-pages">';
-		printf(
-			'<span class="displaying-num">%s</span>',
-			esc_html(
-				sprintf(
-					/* translators: %s: number of items, formatted for the current locale. */
-					_n( '%s item', '%s items', $total, 'wpmediaverse' ),
-					number_format_i18n( $total )
-				)
-			)
-		);
-		echo '<span class="pagination-links">';
-		echo wp_kses(
-			implode( "\n", $page_links ),
-			array(
-				'a'    => array(
-					'href'  => true,
-					'class' => true,
-				),
-				'span' => array(
-					'class'        => true,
-					'aria-current' => true,
-					'aria-hidden'  => true,
-				),
-			)
-		);
-		echo '</span>';
-		echo '</div>';
 	}
 
 	/**
@@ -950,7 +888,7 @@ class TagManagementPage {
 						<?php endforeach; ?>
 					</tbody>
 				</table>
-				<?php $this->render_pagination( $edit_url, $media_total, $media_paged, $media_total_pages, 'media_paged' ); ?>
+				<?php echo \WPMediaVerse\Core\TemplateHelpers::render_admin_pager( $media_total, $media_total_pages, $media_paged, $edit_url, 'media_paged' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped in render_admin_pager(). ?>
 				<p class="description">
 					<?php
 					printf(

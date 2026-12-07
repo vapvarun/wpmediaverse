@@ -54,7 +54,7 @@ $mvs_sort_link = static function ( string $column, string $label, string $active
 	return '<a href="' . esc_url( $url ) . '">' . esc_html( $label . $indicator ) . '</a>';
 };
 ?>
-<div class="wrap mvs-admin mvs-documents-admin">
+<div class="wrap wpmediaverse-admin mvs-documents-admin">
 	<h1 class="wp-heading-inline"><?php esc_html_e( 'Documents', 'wpmediaverse' ); ?></h1>
 
 	<?php if ( '' !== $mvs_notice ) : ?>
@@ -97,15 +97,27 @@ $mvs_sort_link = static function ( string $column, string $label, string $active
 
 		<?php if ( ! $mvs_items ) : ?>
 			<?php // Coding Rule 11: an empty result says WHY it is empty. ?>
-			<div class="mvs-documents-admin__empty">
-				<?php if ( '' !== $mvs_search || '' !== $mvs_doc_type || '' !== $mvs_privacy ) : ?>
-					<p><?php esc_html_e( 'No documents match these filters.', 'wpmediaverse' ); ?></p>
-					<a class="button" href="<?php echo esc_url( $mvs_base_url ); ?>"><?php esc_html_e( 'Clear filters', 'wpmediaverse' ); ?></a>
-				<?php else : ?>
-					<p><?php esc_html_e( 'No documents have been uploaded yet.', 'wpmediaverse' ); ?></p>
-					<p class="description"><?php esc_html_e( 'Documents uploaded by members appear here.', 'wpmediaverse' ); ?></p>
-				<?php endif; ?>
-			</div>
+			<?php
+			$mvs_filtered = '' !== $mvs_search || '' !== $mvs_doc_type || '' !== $mvs_privacy;
+			// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- pre-escaped HTML.
+			echo \WPMediaVerse\Core\Plugin::container()->get( 'template_helpers' )->render_admin_empty_state(
+				$mvs_filtered
+					? array(
+						'icon'    => 'file-text',
+						'title'   => __( 'No documents match these filters.', 'wpmediaverse' ),
+						'actions' => sprintf(
+							'<a class="button" href="%1$s">%2$s</a>',
+							esc_url( $mvs_base_url ),
+							esc_html__( 'Clear filters', 'wpmediaverse' )
+						),
+					)
+					: array(
+						'icon'    => 'file-text',
+						'title'   => __( 'No documents have been uploaded yet.', 'wpmediaverse' ),
+						'message' => __( 'Documents uploaded by members appear here.', 'wpmediaverse' ),
+					)
+			);
+			?>
 		<?php else : ?>
 
 			<form method="post" action="<?php echo esc_url( $mvs_base_url ); ?>">
@@ -316,22 +328,7 @@ $mvs_sort_link = static function ( string $column, string $label, string $active
 
 			<?php if ( $mvs_pages > 1 ) : ?>
 				<div class="tablenav bottom">
-					<div class="tablenav-pages">
-						<?php
-						echo wp_kses_post(
-							paginate_links(
-								array(
-									'base'      => add_query_arg( 'paged', '%#%', $mvs_base_url ),
-									'format'    => '',
-									'current'   => $mvs_page,
-									'total'     => $mvs_pages,
-									'prev_text' => __( '&laquo; Previous', 'wpmediaverse' ),
-									'next_text' => __( 'Next &raquo;', 'wpmediaverse' ),
-								)
-							)
-						);
-						?>
-					</div>
+					<?php echo \WPMediaVerse\Core\TemplateHelpers::render_admin_pager( (int) $mvs_total, (int) $mvs_pages, (int) $mvs_page, $mvs_base_url ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped in render_admin_pager(). ?>
 				</div>
 			<?php endif; ?>
 
