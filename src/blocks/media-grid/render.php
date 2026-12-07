@@ -229,11 +229,16 @@ $mvs_classes = trim(
 );
 $wrapper       = empty( $mvs_shortcode_context ) ? get_block_wrapper_attributes( array( 'class' => $mvs_classes ) ) : 'class="' . esc_attr( $mvs_classes ) . '"';
 
-// Lightbox handled by shared-ui Interactivity API module.
+// Show lightbox: a tile click opens the shared-ui lightbox (load-more.js handles clicks inside
+// [data-mvs-grid-container]) instead of going to the media page. Off, the tile is a plain link.
+if ( $show_lightbox && ! empty( $media_items ) ) {
+	\WPMediaVerse\Core\Plugin::enqueue_shared_ui_for_feed();
+	wp_enqueue_script( 'mvs-load-more' );
+}
 ?>
 <div <?php echo $wrapper; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>>
 	<?php if ( ! empty( $media_items ) ) : ?>
-		<div class="mvs-media-grid mvs-cols-<?php echo absint( $columns ); ?><?php echo $mvs_layout_class ? ' ' . esc_attr( $mvs_layout_class ) : ''; ?>" style="--mvs-grid-gap: <?php echo absint( $gap ); ?>px" data-mvs-gallery-filter="<?php echo esc_attr( http_build_query( $mvs_grid_gallery_params ) ); ?>">
+		<div class="mvs-media-grid mvs-cols-<?php echo absint( $columns ); ?><?php echo $mvs_layout_class ? ' ' . esc_attr( $mvs_layout_class ) : ''; ?>" style="--mvs-grid-gap: <?php echo absint( $gap ); ?>px" data-mvs-gallery-filter="<?php echo esc_attr( http_build_query( $mvs_grid_gallery_params ) ); ?>"<?php echo $show_lightbox ? ' data-mvs-grid-container' : ''; ?>>
 			<?php
 			$mvs_grid_stats = \WPMediaVerse\Core\Plugin::container()->get( 'template_helpers' )->bulk_get_stats( array_map( 'intval', array_column( $media_items, 'media_id' ) ) );
 			foreach ( $media_items as $item ) :
@@ -309,7 +314,7 @@ $wrapper       = empty( $mvs_shortcode_context ) ? get_block_wrapper_attributes(
 					</a>
 					<?php
 					// Same row as every other grid; the uploader only in List, so the block's grid is unchanged.
-					$mvs_grid_helpers->render_grid_meta( $item_id, '' !== trim( (string) $item_title ) ? (string) $item_title : __( 'View media', 'wpmediaverse' ), $mvs_grid_stats[ $item_id ] ?? array(), str_contains( $mvs_layout_class, 'list' ) ? $mvs_grid_author_id : 0 );
+					$mvs_grid_helpers->render_grid_meta( $item_id, '' !== trim( (string) $item_title ) ? (string) $item_title : __( 'View media', 'wpmediaverse' ), $mvs_grid_stats[ $item_id ] ?? array(), str_contains( $mvs_layout_class, 'list' ) ? $mvs_grid_author_id : 0, $show_reactions );
 					?>
 				</div>
 			<?php endforeach; ?>

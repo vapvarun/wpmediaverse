@@ -1748,15 +1748,16 @@ class TemplateHelpers implements TemplateHelpersInterface {
 	 * @param string            $name      Title shown in the row.
 	 * @param array<string,int> $stats     views, reactions, comments.
 	 * @param int               $author_id Uploader; 0 prints no uploader.
+	 * @param bool              $reactions False leaves the reaction count out (media grid block's Show reactions).
 	 */
-	public function render_grid_meta( int $media_id, string $name, array $stats, int $author_id ): void {
+	public function render_grid_meta( int $media_id, string $name, array $stats, int $author_id, bool $reactions = true ): void {
 		$created = (string) \WPMediaVerse\Core\Plugin::container()->get( 'media_repository' )->get( $media_id, 'created_at' );
 		echo '<div class="mvs-grid-item-details">';
 		echo '<span class="mvs-grid-item-name">' . esc_html( $name ) . '</span>';
 		if ( '' !== $created ) {
 			echo '<time class="mvs-grid-item-date" datetime="' . esc_attr( gmdate( 'c', (int) strtotime( $created . ' UTC' ) ) ) . '">' . esc_html( self::date_label( $created ) ) . '</time>';
 		}
-		$this->render_grid_stats( (int) ( $stats['views'] ?? 0 ), (int) ( $stats['reactions'] ?? 0 ), (int) ( $stats['comments'] ?? 0 ) );
+		$this->render_grid_stats( (int) ( $stats['views'] ?? 0 ), $reactions ? (int) ( $stats['reactions'] ?? 0 ) : null, (int) ( $stats['comments'] ?? 0 ) );
 		echo '</div>';
 
 		if ( ! $author_id ) {
@@ -1779,11 +1780,11 @@ class TemplateHelpers implements TemplateHelpersInterface {
 	 *
 	 * Lucide icons, aria-hidden, each count with a real label for screen readers.
 	 *
-	 * @param int $views     Views.
-	 * @param int $reactions Reactions.
-	 * @param int $comments  Comments.
+	 * @param int      $views     Views.
+	 * @param int|null $reactions Reactions; null prints no reaction count.
+	 * @param int      $comments  Comments.
 	 */
-	private function render_grid_stats( int $views, int $reactions, int $comments ): void {
+	private function render_grid_stats( int $views, ?int $reactions, int $comments ): void {
 		echo '<div class="mvs-grid-item-stats">';
 		if ( $views ) {
 			echo '<span class="mvs-grid-stat">';
@@ -1793,12 +1794,14 @@ class TemplateHelpers implements TemplateHelpersInterface {
 			echo '<span aria-hidden="true">' . esc_html( number_format_i18n( $views ) ) . '</span>';
 			echo '</span>';
 		}
+		if ( null !== $reactions ) {
 			echo '<span class="mvs-grid-stat">';
 			echo '<i data-lucide="heart" aria-hidden="true"></i>';
 			/* translators: %s: number of reactions. */
 			echo '<span class="mvs-sr-only">' . esc_html( sprintf( _n( '%s reaction', '%s reactions', (int) $reactions, 'wpmediaverse' ), number_format_i18n( $reactions ) ) ) . '</span>';
 			echo '<span aria-hidden="true">' . esc_html( number_format_i18n( $reactions ) ) . '</span>';
 			echo '</span>';
+		}
 			echo '<span class="mvs-grid-stat">';
 			echo '<i data-lucide="message-circle" aria-hidden="true"></i>';
 			/* translators: %s: number of comments. */
