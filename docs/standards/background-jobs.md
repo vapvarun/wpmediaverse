@@ -230,7 +230,7 @@ Site Health lists them until they move, and activation gives them another week.
 | Hook | Trigger | Rows per event | Arguments |
 |---|---|---|---|
 | `mvs_competitions_tick` | next competition deadline | at most 1 pending, single action at the deadline | none |
-| `mvs_autopilot_create_weekly_challenge` | autopilot on | 1 recurring weekly | none |
+| `mvs_autopilot_create_weekly_challenge` | autopilot on | 1 one-off at the owner's day and hour, re-armed after each run and after activation (a recurring interval drifted after a late run) | none |
 | `mvs_daily_streak_check` | streaks on | 1 recurring (cron `0 2 * * *`); continuation per batch | none, or `[ cursor ]` |
 | `mvs_story_cleanup` | a story's end time (`StoryService::create()`); continuation; daily backstop | 1 per story, 1 continuation per batch | none, or `[ cursor ]` |
 | `mvs_expire_boosts` | a boost's end time (`BoostService::create()`); daily backstop | 1 per boost | none |

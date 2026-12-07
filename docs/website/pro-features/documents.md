@@ -162,7 +162,7 @@ Settings live at **MediaVerse > Settings > Documents**:
 | New documents start as | What a newly uploaded document starts as. Default: Only me |
 | Share links that work without logging in | Whether members can create links that open without signing in. Default: off. Turning it off also closes links already handed out |
 | Search inside documents | Whether uploads are text-extracted in the background so drive search can find them. Default: on. PDFs are not text-extracted, so a PDF is found by its title or tags only |
-| Allow document downloads | Whether people who can open a document may download it. Default: on. Separate from Allow Downloads on the Display tab, which covers photos, video and audio. Owners and moderators always get their own files |
+| Allow document downloads | Whether people who can open a document may download it. Default: on. Separate from Allow Downloads on the Display tab, which covers photos, video and audio. A document's owner and site moderators can always download it |
 
 Turning documents off for a role **hides the surfaces without deleting a single file**. Turning it back on brings every drive back exactly as it was.
 

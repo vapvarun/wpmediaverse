@@ -508,7 +508,7 @@ add_filter( 'mvs_suppress_foreign_admin_notices', '__return_false' );
 
 ### `mvs_document_downloads_allowed` **(New in 2.8.0)**
 
-Whether documents may be downloaded by the people who can open them. Default `true`; MediaVerse Pro answers it from **Settings > Documents > Allow document downloads**. Documents ignore Media's Allow Downloads and the per-item download flag. A document's owner and site moderators can always download their own files.
+Whether documents may be downloaded by the people who can open them. Default `true`; MediaVerse Pro answers it from **Settings > Documents > Allow document downloads**. Documents ignore Media's Allow Downloads and the per-item download flag. A document's owner and site moderators can always download it.
 
 ```php
 // Members may preview documents but not download them.
