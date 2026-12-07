@@ -2569,16 +2569,7 @@ class TemplateHelpers implements TemplateHelpersInterface {
 		if ( '' === $when || str_starts_with( $when, '0000-00-00' ) ) {
 			return '';
 		}
-		$ts = is_numeric( $when ) ? (int) $when : strtotime( $when . ' UTC' );
-		if ( ! $ts ) {
-			return '';
-		}
-		try {
-			$zone = new \DateTimeZone( self::display_timezone() );
-		} catch ( \Exception $e ) {
-			$zone = wp_timezone();
-		}
-		return (string) wp_date( '' !== $format ? $format : (string) get_option( 'date_format' ), $ts, $zone );
+		return Dates::date_label( is_numeric( $when ) ? (int) $when : $when, '', '' !== $format ? $format : null, get_current_user_id() );
 	}
 
 	/**
