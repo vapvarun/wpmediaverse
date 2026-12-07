@@ -152,4 +152,29 @@ class MediaQueryParamValidationTest extends WP_UnitTestCase {
 		}
 		$this->assertSame( array(), $missing );
 	}
+
+	/**
+	 * /tags pages: a client can read past the first page, and the totals come back in the headers.
+	 */
+	public function test_tags_page_past_the_first(): void {
+		wp_set_current_user( self::factory()->user->create( array( 'role' => 'administrator' ) ) );
+		foreach ( range( 1, 25 ) as $n ) {
+			wp_insert_term( sprintf( 'paged-tag-%02d', $n ), 'mvs_tag' );
+		}
+		$request = new \WP_REST_Request( 'GET', '/mvs/v1/tags' );
+		$request->set_query_params(
+			array(
+				'per_page' => 10,
+				'page'     => 2,
+				'search'   => 'paged-tag',
+			)
+		);
+		$response = rest_get_server()->dispatch( $request );
+
+		$this->assertSame( 200, $response->get_status() );
+		$this->assertSame( 'paged-tag-11', $response->get_data()[0]['name'] );
+		$this->assertCount( 10, $response->get_data() );
+		$this->assertSame( '25', $response->get_headers()['X-WP-Total'] );
+		$this->assertSame( '3', $response->get_headers()['X-WP-TotalPages'] );
+	}
 }

@@ -1077,6 +1077,36 @@ class TemplateHelpers implements TemplateHelpersInterface {
 	}
 
 	/**
+	 * "Log in or create an account" for a visitor prompt, linked to MediaVerse's login and registration doors.
+	 *
+	 * A member who is only signed out needs the login link as much as a newcomer needs the sign-up one, and the
+	 * sign-up link shows only while the site takes registrations. The caller adds the purpose, e.g. "to enter
+	 * challenges."
+	 *
+	 * @since 2.8.0
+	 *
+	 * @param string $redirect Where to come back to; the current page when empty.
+	 * @return string Escaped HTML.
+	 */
+	public static function visitor_auth_links( string $redirect = '' ): string {
+		if ( '' === $redirect ) {
+			$redirect = home_url( add_query_arg( array() ) );
+		}
+		$login = '<a href="' . esc_url( self::login_url( $redirect ) ) . '">';
+		if ( ! get_option( 'users_can_register' ) ) {
+			return $login . esc_html__( 'Log in', 'wpmediaverse' ) . '</a>';
+		}
+		return sprintf(
+			/* translators: 1: opening login link tag, 2: closing tag, 3: opening sign-up link tag, 4: closing tag. */
+			esc_html__( '%1$sLog in%2$s or %3$screate an account%4$s', 'wpmediaverse' ),
+			$login,
+			'</a>',
+			'<a href="' . esc_url( self::registration_url( $redirect ) ) . '">',
+			'</a>'
+		);
+	}
+
+	/**
 	 * Render a `<picture>` element that prefers WebP when a variant exists.
 	 *
 	 * Single-image renderers (media-single, lightbox, custom templates) that
