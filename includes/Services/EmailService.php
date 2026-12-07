@@ -457,7 +457,8 @@ class EmailService {
 			'response'  => $status,
 			'link_url'  => home_url( '/' ),
 			/* translators: %s: site name. */
-			'link_text' => sprintf( __( 'Go to %s', 'wpmediaverse' ), wp_specialchars_decode( get_bloginfo( 'name' ), ENT_QUOTES ) ),
+			// wp_die() prints link_text as given, so it is escaped here.
+			'link_text' => esc_html( sprintf( __( 'Go to %s', 'wpmediaverse' ), wp_specialchars_decode( get_bloginfo( 'name' ), ENT_QUOTES ) ) ),
 		);
 	}
 
