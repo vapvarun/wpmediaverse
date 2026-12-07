@@ -1391,7 +1391,54 @@ class MessagingService {
 		 */
 		do_action( 'mvs_group_conversation_created', $conv_id, $creator_id, $all_ids, $opts );
 
+		// A Space's own chat fills from its membership and an import replays
+		// history: neither is someone adding people, so neither posts the line.
+		if ( empty( $opts['container_type'] ) && empty( $opts['created_at'] ) ) {
+			$this->announce_added( $conv_id, $creator_id, $members );
+		}
+
 		return $conv_id;
+	}
+
+	/**
+	 * Post "Aisha added Ben and Carol" in a group thread.
+	 *
+	 * A system message through send_message(), so the added members are told the
+	 * way every message tells them: the bell, push and email preferences, and
+	 * BuddyNext's notifications through mvs_message_sent. No separate channel.
+	 *
+	 * @param int   $conversation_id Group conversation.
+	 * @param int   $actor_id        Who added them.
+	 * @param int[] $user_ids        Members added (the actor is ignored).
+	 */
+	private function announce_added( int $conversation_id, int $actor_id, array $user_ids ): void {
+		$names = array();
+		foreach ( $user_ids as $uid ) {
+			$user = (int) $uid !== $actor_id ? get_userdata( (int) $uid ) : false;
+			if ( $user ) {
+				$names[] = $user->display_name;
+			}
+		}
+		$actor = get_userdata( $actor_id );
+		if ( ! $names || ! $actor ) {
+			return;
+		}
+		if ( count( $names ) > 3 ) {
+			$more  = count( $names ) - 3;
+			$names = array_slice( $names, 0, 3 );
+			/* translators: %d: number of other members added. */
+			$names[] = sprintf( _n( '%d other', '%d others', $more, 'wpmediaverse' ), $more );
+		}
+
+		$this->send_message(
+			$conversation_id,
+			$actor_id,
+			array(
+				/* translators: 1: member who added people, 2: the people added, as a list ("Ben, Carol and Dan"). */
+				'content'      => sprintf( __( '%1$s added %2$s', 'wpmediaverse' ), $actor->display_name, wp_sprintf( '%l', $names ) ),
+				'message_type' => 'system',
+			)
+		);
 	}
 
 	/**
@@ -1481,6 +1528,9 @@ class MessagingService {
 				array( '%s' ),
 				array( '%d', '%d' )
 			);
+			if ( $joining ) {
+				$this->announce_added( $conversation_id, get_current_user_id(), array( $user_id ) );
+			}
 			return true;
 		}
 
@@ -1496,6 +1546,7 @@ class MessagingService {
 			 * @param string $role            Assigned role.
 			 */
 			do_action( 'mvs_participant_added', $conversation_id, $user_id, $role );
+			$this->announce_added( $conversation_id, get_current_user_id(), array( $user_id ) );
 		}
 		return $ok;
 	}
