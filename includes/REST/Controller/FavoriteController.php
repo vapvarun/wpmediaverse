@@ -233,6 +233,8 @@ class FavoriteController extends WP_REST_Controller {
 		/**
 		 * Fires after a favorite is toggled.
 		 *
+		 * @since 1.0.0
+		 *
 		 * @param int    $media_id Media post ID.
 		 * @param int    $user_id  User ID.
 		 * @param string $action   Action taken: added or removed.

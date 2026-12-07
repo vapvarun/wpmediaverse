@@ -187,11 +187,15 @@ final class PresetActivation {
 		 * DOES run a real system cron can return false to keep the scheduled-event
 		 * path (and its bounded hourly retry) instead of the inline give-up.
 		 *
-		 * @since 2.6.1
+		 * @since 2.8.0 Replaces `wpmediaverse_wp_cron_disabled` (2.6.1), which still runs but is deprecated.
 		 *
 		 * @param bool $disabled True when a scheduled event cannot be relied on.
 		 */
-		return (bool) apply_filters( 'wpmediaverse_wp_cron_disabled', $disabled );
+		$disabled = (bool) apply_filters( 'mvs_wp_cron_disabled', $disabled );
+		if ( has_filter( 'wpmediaverse_wp_cron_disabled' ) ) {
+			$disabled = (bool) apply_filters_deprecated( 'wpmediaverse_wp_cron_disabled', array( $disabled ), '2.8.0', 'mvs_wp_cron_disabled' );
+		}
+		return $disabled;
 	}
 
 	/**

@@ -127,7 +127,7 @@ class NotificationService {
 		 *
 		 * Return false to suppress the notification.
 		 *
-		 * @since 1.1.0
+		 * @since 1.0.0
 		 *
 		 * @param bool   $should_send Whether to send the notification.
 		 * @param int    $user_id     Recipient user ID.
@@ -142,7 +142,7 @@ class NotificationService {
 		/**
 		 * Filters the notification data before it is stored.
 		 *
-		 * @since 1.1.0
+		 * @since 1.0.0
 		 *
 		 * @param array  $data Notification data array.
 		 * @param string $type Notification type.
@@ -176,10 +176,11 @@ class NotificationService {
 		if ( $notification_id ) {
 			wp_cache_delete( 'mvs_notif_count_' . $user_id, 'mvs' );
 
+			$rendered = $this->build_message_and_link( $type, $actor_id, $media_id, $comment_id );
 			/**
 			 * Fires after a notification is created.
 			 *
-			 * @since 1.1.0
+			 * @since 1.0.0
 			 * @since 1.7.0 Added $message and $link (appended, backward-compatible)
 			 *              so consumers such as BuddyNext's central notification
 			 *              center can mirror the exact notification 1:1 without
@@ -202,7 +203,6 @@ class NotificationService {
 			 *                                accepted_args). See
 			 *                                CommunityNotificationContract::payload().
 			 */
-			$rendered = $this->build_message_and_link( $type, $actor_id, $media_id, $comment_id );
 			do_action(
 				'mvs_notification_created',
 				$notification_id,

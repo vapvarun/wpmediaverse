@@ -158,6 +158,16 @@ class MessagingSettingsRegistrar {
 	 * @return void
 	 */
 	private function register_chat_panel_settings(): void {
+		/**
+		 * Whether BuddyNext is the active community layer.
+		 *
+		 * BuddyNext's MediaVerse bridge returns true. MediaVerse then hands it the screens it owns
+		 * (messaging settings, community notifications, front-end UI outside MediaVerse pages).
+		 *
+		 * @since 1.0.0
+		 *
+		 * @param bool $active Default false.
+		 */
 		if ( apply_filters( 'mvs_buddynext_active', false ) ) {
 			return;
 		}

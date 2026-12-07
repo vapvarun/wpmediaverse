@@ -1217,7 +1217,7 @@ Common error codes:
 | `mvs_duplicate` | 409 | Duplicate file (when duplicate_action=skip) |
 | `mvs_not_found` | 404 | Resource not found |
 | `mvs_user_not_found` | 404 | User not found |
-| `mvs_not_logged_in` / `mvs_unauthorized` | 401 | Authentication required |
+| `mvs_unauthorized` | 401 | Authentication required |
 | `mvs_forbidden` / `rest_forbidden` | 403 | Access denied by privacy/capability rules |
 | `mvs_storage_failed` | 500 | Storage driver error |
 | (rate limit) | 429 | Too many requests |

@@ -524,7 +524,7 @@ class OverviewPage {
 			/**
 			 * Fires after the overview page widgets, for third-party dashboard widgets.
 			 *
-			 * @since 1.1.0
+			 * @since 1.0.0
 			 */
 			do_action( 'mvs_dashboard_widgets' );
 			?>
@@ -696,6 +696,8 @@ class OverviewPage {
 		/**
 		 * Filters whether the demo import is offered. Return true to offer it on
 		 * a site that already has media.
+		 *
+		 * @since 2.6.0
 		 *
 		 * @param bool $offer True when the site has no published media.
 		 */

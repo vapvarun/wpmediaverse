@@ -262,6 +262,7 @@ class AlbumService {
 	 */
 	public function keep_own_privacy_if_in_album( int $media_id, string $privacy ): bool {
 		$album_id = $this->album_of( $media_id );
+		/** This filter is documented in includes/Services/AlbumService.php */
 		if ( $album_id <= 0 || ! apply_filters( 'mvs_album_inherit_privacy', true, $album_id, array( $media_id ) ) ) {
 			return false;
 		}
@@ -927,26 +928,26 @@ class AlbumService {
 			// distinct from the author lookup so gamification adapters can award
 			// the right user.
 
-			/**
-			 * Fires after media items are added to an album.
-			 *
-			 * @since 1.1.0
-			 * @since 1.2.3 Added $actor_id as positional arg 2 — was previously
-			 *              ($album_id, $media_ids, $added). The in-tree
-			 *              ActivitySyncIntegration listener was updated in the
-			 *              same change.
-			 * @since 2.5.1 $media_ids holds only the ids the album accepted, not
-			 *              the raw request.
-			 *
-			 * @param int   $album_id  Album post ID.
-			 * @param int   $actor_id  User who added the items (may differ from
-			 *                         album owner on co-collaborated albums).
-			 * @param array $media_ids Media post IDs that were added.
-			 * @param int   $added     Number of items successfully added.
-			 */
 			// An import files thousands of photos; announcing each one would post
 			// thousands of activity updates. Importers pass 'announce' => false.
 			if ( ! isset( $args['announce'] ) || false !== $args['announce'] ) {
+				/**
+				 * Fires after media items are added to an album.
+				 *
+				 * @since 1.0.0
+				 * @since 1.2.3 Added $actor_id as positional arg 2 — was previously
+				 *              ($album_id, $media_ids, $added). The in-tree
+				 *              ActivitySyncIntegration listener was updated in the
+				 *              same change.
+				 * @since 2.5.1 $media_ids holds only the ids the album accepted, not
+				 *              the raw request.
+				 *
+				 * @param int   $album_id  Album post ID.
+				 * @param int   $actor_id  User who added the items (may differ from
+				 *                         album owner on co-collaborated albums).
+				 * @param array $media_ids Media post IDs that were added.
+				 * @param int   $added     Number of items successfully added.
+				 */
 				do_action( 'mvs_album_items_added', $album_id, $actor_id, $accepted, $added );
 			}
 		}
@@ -1145,6 +1146,8 @@ class AlbumService {
 
 		/**
 		 * Fires after an album's cover image is explicitly set.
+		 *
+		 * @since 1.1.3
 		 *
 		 * @param int $album_id Album post ID.
 		 * @param int $media_id Media ID now pinned as cover.

@@ -15,6 +15,7 @@ defined( 'ABSPATH' ) || exit;
 
 \WPMediaVerse\Core\TemplateHelpers::site_header();
 
+/** This action is documented in templates/404.php */
 do_action( 'mvs_before_content' );
 
 require MVS_PLUGIN_DIR . 'templates/partials/router-region-open.php';
@@ -39,6 +40,7 @@ $mvs_archive_url = \WPMediaVerse\Core\Plugin::container()->get( 'template_helper
 			echo '<div class="mvs-empty-state"><p>' . esc_html__( 'Album not found.', 'wpmediaverse' ) . '</p></div>';
 			echo '</div>';
 			include MVS_PLUGIN_DIR . 'templates/partials/router-region-close.php';
+			/** This action is documented in templates/404.php */
 			do_action( 'mvs_after_content' );
 			\WPMediaVerse\Core\TemplateHelpers::site_footer();
 			return;
@@ -461,6 +463,7 @@ endif;
 // shared-ui-frame.php in wp_footer — no per-template copy needed.
 require MVS_PLUGIN_DIR . 'templates/partials/router-region-close.php';
 
+/** This action is documented in templates/404.php */
 do_action( 'mvs_after_content' );
 
 \WPMediaVerse\Core\TemplateHelpers::site_footer();

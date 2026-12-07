@@ -40,7 +40,7 @@ final class Dates {
 		/**
 		 * Filters the timezone MediaVerse shows times in.
 		 *
-		 * @since 2.7.1
+		 * @since 2.7.0
 		 *
 		 * Return a DateTimeZone or a timezone string (IANA name or "+05:30" offset);
 		 * anything PHP cannot read falls back to the site timezone.
@@ -184,6 +184,8 @@ final class Dates {
 		 * Filters the response keys that receive an ISO-8601 `<key>_gmt` sibling.
 		 *
 		 * Pro / add-ons extend this to cover their own UTC timestamp fields.
+		 *
+		 * @since 2.1.0
 		 *
 		 * @param string[] $keys Timestamp key names (must hold UTC values).
 		 */

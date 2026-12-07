@@ -6,13 +6,14 @@
  * Override by copying to your-theme/wpmediaverse/collection.php
  *
  * @package WPMediaVerse
- * @version 2.6.4
+ * @version 2.8.0
  */
 
 defined( 'ABSPATH' ) || exit;
 
 \WPMediaVerse\Core\TemplateHelpers::site_header();
 
+/** This action is documented in templates/404.php */
 do_action( 'mvs_before_content' );
 
 require MVS_PLUGIN_DIR . 'templates/partials/router-region-open.php';
@@ -36,6 +37,7 @@ require MVS_PLUGIN_DIR . 'templates/partials/router-region-open.php';
 			echo '<div class="mvs-empty-state"><p>' . esc_html__( 'Collection not found.', 'wpmediaverse' ) . '</p></div>';
 			echo '</div>';
 			include MVS_PLUGIN_DIR . 'templates/partials/router-region-close.php';
+			/** This action is documented in templates/404.php */
 			do_action( 'mvs_after_content' );
 			\WPMediaVerse\Core\TemplateHelpers::site_footer();
 			return;
@@ -187,6 +189,7 @@ wp_enqueue_style( 'mvs-frontend' );
 
 require MVS_PLUGIN_DIR . 'templates/partials/router-region-close.php';
 
+/** This action is documented in templates/404.php */
 do_action( 'mvs_after_content' );
 
 \WPMediaVerse\Core\TemplateHelpers::site_footer();

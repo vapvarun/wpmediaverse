@@ -41,16 +41,7 @@ final class Pagination {
 	 * @return int Clamped value in [1, max].
 	 */
 	public static function resolve_per_page( $request, int $default = 20 ): int {
-		/**
-		 * Filter the global per_page cap for every list endpoint.
-		 *
-		 * Identical filter name as the schema `'maximum'` declarations so
-		 * raising it once raises both the schema bound and the runtime clamp.
-		 *
-		 * @since 1.1.0
-		 *
-		 * @param int $max Maximum per_page.
-		 */
+		/** This filter is documented in includes/REST/Controller/MediaController.php */
 		$max = (int) apply_filters( 'mvs_rest_pagination_max', self::DEFAULT_MAX );
 		if ( $max < 1 ) {
 			$max = self::DEFAULT_MAX;

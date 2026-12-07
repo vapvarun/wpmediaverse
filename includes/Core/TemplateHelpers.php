@@ -223,6 +223,8 @@ class TemplateHelpers implements TemplateHelpersInterface {
 		/**
 		 * Filter the user profile URL.
 		 *
+		 * @since 1.0.0
+		 *
 		 * @param string $url     Profile URL (standalone default).
 		 * @param int    $user_id User ID.
 		 */
@@ -245,6 +247,8 @@ class TemplateHelpers implements TemplateHelpersInterface {
 		$name = get_the_author_meta( 'display_name', $user_id );
 		/**
 		 * Filter the user display name for media contexts.
+		 *
+		 * @since 1.0.0
 		 *
 		 * @param string $name    Display name.
 		 * @param int    $user_id User ID.
@@ -648,6 +652,9 @@ class TemplateHelpers implements TemplateHelpersInterface {
 	 * @return string Absolute URL of the bundled SVG asset.
 	 */
 	public static function default_video_poster_url(): string {
+		// Resolve via the plugin URL constant (defined in the entry file),
+		// matching how every other asset URL is built across the plugin.
+		$default = MVS_PLUGIN_URL . 'assets/images/default-video-poster.svg';
 		/**
 		 * Filter the default video poster URL.
 		 *
@@ -661,9 +668,6 @@ class TemplateHelpers implements TemplateHelpersInterface {
 		 *
 		 * @param string $url Default: plugin-bundled SVG asset URL.
 		 */
-		// Resolve via the plugin URL constant (defined in the entry file),
-		// matching how every other asset URL is built across the plugin.
-		$default = MVS_PLUGIN_URL . 'assets/images/default-video-poster.svg';
 		return (string) apply_filters( 'mvs_default_video_poster_url', $default );
 	}
 
@@ -732,7 +736,7 @@ class TemplateHelpers implements TemplateHelpersInterface {
 		/**
 		 * Filter the display label for every privacy level.
 		 *
-		 * @since 2.4.2
+		 * @since 2.5.0
 		 *
 		 * @param array<string,string> $labels Privacy slug => label.
 		 */
@@ -874,7 +878,7 @@ class TemplateHelpers implements TemplateHelpersInterface {
 		/**
 		 * Filter the privacy levels offered in a picker.
 		 *
-		 * @since 2.4.2
+		 * @since 2.5.0
 		 *
 		 * @param array<string,string> $choices Privacy slug => label.
 		 */
@@ -2108,6 +2112,8 @@ class TemplateHelpers implements TemplateHelpersInterface {
 		 *
 		 * Pro extensions register their own contexts here (e.g. 'leaderboard').
 		 *
+		 * @since 1.1.2
+		 *
 		 * @param array|null $parent  ['url' => ..., 'label' => ...] or null.
 		 * @param string     $context Context string passed by the template.
 		 * @param array      $args    Context args.
@@ -2597,7 +2603,7 @@ class TemplateHelpers implements TemplateHelpersInterface {
 		/**
 		 * Filter the direction labels for a sort field.
 		 *
-		 * @since 2.4.2
+		 * @since 2.5.0
 		 *
 		 * @param array<string,string> $labels     desc/asc labels.
 		 * @param string               $sort_field The field being sorted.

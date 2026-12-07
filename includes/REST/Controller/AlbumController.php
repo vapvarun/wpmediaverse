@@ -779,7 +779,7 @@ class AlbumController extends WP_REST_Controller {
 		/**
 		 * Filters the album REST response data.
 		 *
-		 * @since 1.1.0
+		 * @since 1.0.0
 		 *
 		 * @param array $data     Album response data.
 		 * @param int   $album_id Album post ID.

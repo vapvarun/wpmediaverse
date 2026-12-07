@@ -91,6 +91,8 @@ class ModerationService {
 		/**
 		 * Fires when a media item's moderation status changes.
 		 *
+		 * @since 1.0.0
+		 *
 		 * @param int    $media_id   Media ID (mvs_media_index PK, not a wp_posts ID).
 		 * @param string $status     New status.
 		 * @param string $old_status Previous status.

@@ -239,12 +239,18 @@ class CommentService {
 			return new WP_Error( 'mvs_invalid_user', __( 'Invalid user.', 'wpmediaverse' ), array( 'status' => 400 ) );
 		}
 
-		// Comment-permission gate at the single write, not on one route: being
-		// able to VIEW is enough to comment on ordinary media, but a document
-		// reached through a view-only share must not be commentable. Pro narrows
-		// the filter for documents; all other media keeps the default true. Lives
-		// here so every client — web, lightbox, BP composer, REST, the planned
-		// mobile app — is covered rather than just create_item.
+		/**
+		 * Whether a member may comment on a media item.
+		 *
+		 * Checked at the single write, so every client is covered, and by the single media page,
+		 * which hides the form. Pro narrows it for documents reached through a view-only share.
+		 *
+		 * @since 2.4.0
+		 *
+		 * @param bool $can      Default true.
+		 * @param int  $media_id Media ID.
+		 * @param int  $user_id  Commenter.
+		 */
 		if ( ! (bool) apply_filters( 'mvs_can_comment', true, $media_id, $user_id ) ) {
 			return new WP_Error(
 				'mvs_comment_forbidden',
@@ -319,6 +325,8 @@ class CommentService {
 
 		/**
 		 * Fires after a media comment is created.
+		 *
+		 * @since 1.0.0
 		 *
 		 * @param int    $media_id   Media post ID.
 		 * @param int    $user_id    Commenter user ID.
@@ -451,6 +459,7 @@ class CommentService {
 		$authors = array_values( array_unique( array_filter( array_map( static fn( $c ) => (int) $c->user_id, $comments ) ) ) );
 		if ( $authors ) {
 			cache_users( $authors );
+			/** This action is documented in includes/Messaging/MessagingService.php */
 			do_action( 'mvs_users_primed', $authors ); // Same batch-priming action every listing fires.
 		}
 

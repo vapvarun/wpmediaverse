@@ -137,6 +137,8 @@ class NotificationIntegration {
 			 * Filter whether to suppress the BP-mirrored media_comment notification
 			 * when a BP-native activity-comment notification already fires.
 			 *
+			 * @since 2.0.0
+			 *
 			 * @param bool $suppress Default true (suppress the duplicate).
 			 * @param int  $media_id Media ID.
 			 * @param int  $user_id  Recipient (media owner) user ID.

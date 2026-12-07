@@ -205,6 +205,14 @@ class WebhookService {
 				'body'      => $body,
 				'headers'   => $headers,
 				'timeout'   => 15,
+				/**
+				 * Whether outgoing webhook requests verify the SSL certificate.
+				 *
+				 * @since 1.1.0
+				 *
+				 * @param bool   $verify Default true, except on a local environment.
+				 * @param string $url    Webhook URL.
+				 */
 				'sslverify' => (bool) apply_filters( 'mvs_webhook_sslverify', ! ( function_exists( 'wp_is_local_environment' ) && wp_is_local_environment() ), $url ),
 			)
 		);

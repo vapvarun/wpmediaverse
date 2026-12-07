@@ -281,6 +281,8 @@ class ActivityMediaLinkage {
 		 * MVS media IDs they've collected from the form, instead of
 		 * forcing this service to regex-parse saved content.
 		 *
+		 * @since 1.2.0
+		 *
 		 * @param int[]  $ids         Resolved media IDs.
 		 * @param int    $activity_id BP activity ID.
 		 * @param object $activity    Activity object.

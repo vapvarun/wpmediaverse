@@ -99,7 +99,7 @@ class ReactionService {
 		/**
 		 * Fires after a reaction is added to a media item.
 		 *
-		 * @since 1.1.0
+		 * @since 1.0.0
 		 *
 		 * @param int    $media_id      Media ID.
 		 * @param int    $user_id       User who reacted.

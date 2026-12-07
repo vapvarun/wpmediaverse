@@ -84,6 +84,8 @@ class MessagingController extends WP_REST_Controller {
 		/**
 		 * Filter the largest file a message attachment may be, in bytes.
 		 *
+		 * @since 1.0.0
+		 *
 		 * @param int $bytes Default 10 MB.
 		 */
 		$bytes = (int) apply_filters( 'mvs_dm_max_upload_size', 10 * MB_IN_BYTES );
@@ -1076,6 +1078,15 @@ class MessagingController extends WP_REST_Controller {
 			\WPMediaVerse\Core\SettingsHelper::get_allowed_file_types(),
 			static fn( $mime ) => (bool) preg_match( '#^(image|video|audio)/#', (string) $mime )
 		);
+		/**
+		 * Filters the MIME types allowed as direct message attachments.
+		 *
+		 * Since 2.2.0 the default is media only (image, video, audio); add a type here to allow it.
+		 *
+		 * @since 2.8.0
+		 *
+		 * @param string[] $types Default: the allowed image, video and audio types plus recorded voice.
+		 */
 		return (array) apply_filters( 'mvs_dm_allowed_file_types', array_values( array_unique( array_merge( $media, array( 'audio/webm', 'audio/mp4' ) ) ) ) );
 	}
 }

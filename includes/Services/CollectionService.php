@@ -168,7 +168,7 @@ class CollectionService {
 		 * wants document collections. Default is media (image/video/audio) that
 		 * is public or the curator's own.
 		 *
-		 * @since 2.4.2
+		 * @since 2.5.0
 		 *
 		 * @param bool $allowed    Whether the item may be added.
 		 * @param int  $media_id   Media item being added.

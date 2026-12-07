@@ -298,7 +298,7 @@ class AIService {
 		/**
 		 * Filters the AI moderation result before the flagging decision.
 		 *
-		 * @since 1.1.0
+		 * @since 1.0.0
 		 *
 		 * @param array $result   Moderation result with 'safe' key.
 		 * @param int   $media_id Media post ID.
@@ -346,6 +346,8 @@ class AIService {
 			/**
 			 * Fires when AI flags media content.
 			 *
+			 * @since 1.0.0
+			 *
 			 * @param int   $media_id Media post ID.
 			 * @param array $result   Moderation result.
 			 */
@@ -382,7 +384,7 @@ class AIService {
 		 *
 		 * Return false to skip AI processing entirely.
 		 *
-		 * @since 1.1.0
+		 * @since 1.0.0
 		 *
 		 * @param bool $should_analyze Whether to analyze the media.
 		 * @param int  $media_id       Media post ID.
@@ -429,7 +431,7 @@ class AIService {
 		/**
 		 * Filters the combined AI processing result before returning.
 		 *
-		 * @since 1.1.0
+		 * @since 1.0.0
 		 *
 		 * @param array $output   Combined AI results (description, tags, moderation).
 		 * @param int   $media_id Media post ID.
@@ -531,7 +533,7 @@ class AIService {
 		/**
 		 * Filter the estimated per-call AI cost used for budget tracking.
 		 *
-		 * @since 1.8.0
+		 * @since 1.0.0
 		 *
 		 * @param float  $cost_per_call Estimated USD cost per AI call.
 		 * @param string $provider_id   Active provider id (e.g. openai, anthropic).

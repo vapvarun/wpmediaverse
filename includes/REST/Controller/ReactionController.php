@@ -187,6 +187,8 @@ class ReactionController extends WP_REST_Controller {
 		/**
 		 * Fires after a reaction is toggled on a media item.
 		 *
+		 * @since 1.0.0
+		 *
 		 * @param int    $media_id      Media post ID.
 		 * @param int    $user_id       User ID.
 		 * @param string $reaction_type Reaction type.

@@ -40,6 +40,8 @@ class StorageService {
 			/**
 			 * Filter the storage driver instance.
 			 *
+			 * @since 1.0.0
+			 *
 			 * @param StorageDriverInterface|null $driver      Current driver.
 			 * @param string                      $driver_name Configured driver name.
 			 */
@@ -177,6 +179,19 @@ class StorageService {
 		// flagged or draft item still never goes up.
 		$repo    = $container->get( 'media_repository' );
 		$privacy = (string) $repo->get_raw( $media_id, 'privacy' );
+		/**
+		 * Whether media narrower than public may live on cloud storage.
+		 *
+		 * For an owner whose bucket is private. A held, rejected, flagged or draft item still stays
+		 * on the server.
+		 *
+		 * @since 1.2.1
+		 *
+		 * @param bool   $allow       Default false.
+		 * @param int    $media_id    Media ID.
+		 * @param string $privacy     Privacy level.
+		 * @param string $driver_slug Target cloud driver slug; '' when no move is in progress.
+		 */
 		return 'publish' === (string) $repo->get_raw( $media_id, 'status' )
 			&& 'approved' === (string) $repo->get_raw( $media_id, 'moderation_status' )
 			&& (bool) apply_filters( 'mvs_cloudops_allow_non_public_to_cloud', false, $media_id, $privacy, '' );
@@ -259,6 +274,7 @@ class StorageService {
 		// map) fall back to the active driver, which knows its own base URL.
 		$name = self::driver_name_for_url( $file_url );
 		if ( '' !== $name ) {
+			/** This filter is documented in includes/Services/StorageService.php */
 			$driver = apply_filters( 'mvs_storage_driver', null, $name );
 			if ( $driver instanceof StorageDriverInterface ) {
 				return $driver;

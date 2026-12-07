@@ -740,6 +740,7 @@ class CloudOps {
 	 * @return StorageDriverInterface|null
 	 */
 	public static function resolve_driver( string $slug ): ?StorageDriverInterface {
+		/** This filter is documented in includes/Services/StorageService.php */
 		$driver = apply_filters( 'mvs_storage_driver', null, $slug );
 
 		if ( $driver instanceof StorageDriverInterface ) {

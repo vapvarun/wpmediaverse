@@ -165,7 +165,8 @@ class ActivityFormIntegration {
 				'restUrl'   => esc_url_raw( rest_url( 'mvs/v1/' ) ),
 				'bpRestUrl' => esc_url_raw( rest_url( 'buddypress/v1/' ) ),
 				'nonce'     => wp_create_nonce( 'wp_rest' ),
-				'maxMedia'  => (int) apply_filters( 'mvs_activity_max_media', 6 ),
+				/** This filter is documented in includes/Integrations/BuddyPress/ActivitySyncIntegration.php */
+				'maxMedia'  => (int) apply_filters( 'mvs_activity_max_media', 6, '' ),
 				// The lightbox copy gates owner-only controls (Edit) and Report on it.
 				'userId'    => get_current_user_id(),
 			)
@@ -192,8 +193,8 @@ class ActivityFormIntegration {
 			return;
 		}
 
-		/** Filter: max media items per activity post. Default 6. */
-		$max_media = (int) apply_filters( 'mvs_activity_max_media', 6 );
+		/** This filter is documented in includes/Integrations/BuddyPress/ActivitySyncIntegration.php */
+		$max_media = (int) apply_filters( 'mvs_activity_max_media', 6, '' );
 		$media_ids = array_slice( $media_ids, 0, $max_media );
 
 		$repo = \WPMediaVerse\Core\Plugin::container()->get( 'media_repository' );
@@ -389,7 +390,13 @@ class ActivityFormIntegration {
 		$tags = array_map( 'sanitize_text_field', $tags );
 		$tags = array_values( array_unique( $tags ) );
 
-		/** Filter: max tags applied to media from one activity post. Default 15. */
+		/**
+		 * Filters the maximum number of tags applied to media from one activity post.
+		 *
+		 * @since 1.6.0
+		 *
+		 * @param int $max_tags Maximum tags. Default 15.
+		 */
 		$max_tags = (int) apply_filters( 'mvs_activity_max_tags', 15 );
 
 		return array_slice( $tags, 0, max( 1, $max_tags ) );

@@ -229,6 +229,8 @@ class ModerationQueue {
 		 * both add a `user-reports` tab here.
 		 * Each tab entry: 'slug' => array( 'label' => string, 'count' => int, 'callback' => callable ).
 		 *
+		 * @since 1.1.0
+		 *
 		 * @param array $tabs Tab definitions.
 		 */
 		return (array) apply_filters( 'mvs_moderation_tabs', $tabs );

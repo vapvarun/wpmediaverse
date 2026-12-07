@@ -347,13 +347,7 @@ class TagController extends WP_REST_Controller {
 			}
 		}
 
-		/**
-		 * Fires after tags are merged.
-		 *
-		 * @param int   $source_id Source term ID (deleted).
-		 * @param int   $target_id Target term ID (kept).
-		 * @param int[] $posts     Post IDs affected.
-		 */
+		/** This action is documented in includes/Admin/TagManagementPage.php */
 		do_action( 'mvs_tags_merged', $source_id, $target_id, $posts );
 
 		return rest_ensure_response(

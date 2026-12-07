@@ -663,7 +663,7 @@ class CollectionController extends WP_REST_Controller {
 		/**
 		 * Filters the collection REST response data.
 		 *
-		 * @since 1.1.0
+		 * @since 1.0.0
 		 *
 		 * @param array $data          Collection response data.
 		 * @param int   $collection_id Collection post ID.

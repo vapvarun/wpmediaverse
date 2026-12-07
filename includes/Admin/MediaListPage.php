@@ -959,7 +959,7 @@ class MediaListPage {
 		 * they have a working replacement, and must not shell out to a binary
 		 * (Coding Rule 21).
 		 *
-		 * @since 1.2.3
+		 * @since 1.3.0
 		 *
 		 * @param int   $regenerated Size-variant count regenerated so far.
 		 * @param int   $media_id    Media being repaired.
@@ -1032,7 +1032,7 @@ class MediaListPage {
 		 * (no ffmpeg - it embeds media, it does not process it), so a cover-less
 		 * video is not repairable by core and keeps its default poster.
 		 *
-		 * @since 1.2.3
+		 * @since 1.3.0
 		 *
 		 * @param bool   $can       Whether a repair path exists.
 		 * @param int    $media_id  Media ID.

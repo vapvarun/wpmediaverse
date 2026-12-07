@@ -291,6 +291,7 @@ if ( $show_lightbox && ! empty( $media_items ) ) {
 						// `badge_html` field via `data-wp-init`/`data-wp-watch`,
 						// so we mirror the REST payload contract here.
 						'name'        => \WPMediaVerse\Core\Plugin::container()->get( 'template_helpers' )->get_display_name_plain( $mvs_grid_author_id ),
+						/** This filter is documented in includes/REST/Controller/MediaController.php */
 						'badge_html'  => (string) apply_filters( 'mvs_user_badge_html', '', (int) $mvs_grid_author_id ),
 						'avatar'      => get_avatar_url( $mvs_grid_author_id, array( 'size' => 64 ) ),
 						'profile_url' => \WPMediaVerse\Core\Plugin::container()->get( 'template_helpers' )->get_user_profile_url( $mvs_grid_author_id ),

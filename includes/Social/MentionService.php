@@ -54,6 +54,8 @@ class MentionService {
 			/**
 			 * Fires after mentions are parsed and stored.
 			 *
+			 * @since 1.0.0
+			 *
 			 * @param int   $media_id      Media post ID.
 			 * @param int[] $mentioned_ids  User IDs that were mentioned.
 			 * @param string $context       Context: 'comment' or 'description'.
@@ -105,7 +107,7 @@ class MentionService {
 		}
 
 		if ( ! empty( $new ) ) {
-			/** This action is documented in parse_and_store(). */
+			/** This action is documented in includes/Social/MentionService.php */
 			do_action( 'mvs_mentions_created', $media_id, $new, 'description', 0 );
 		}
 

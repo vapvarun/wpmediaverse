@@ -63,17 +63,18 @@ class SettingsPage {
 	 * Keeps: Overview, All Media, Albums, Collections, Moderation, Stats, Settings.
 	 */
 	public function cleanup_admin_menu(): void {
-		// No-op in 1.1.3.
-		//
-		// Pro-side hiding is not done from here: CSS targeting
-		// Pro slugs by name would be a Free-knows-Pro boundary violation. Pro
-		// registers Reports/Analytics with parent=null (WP-standard for
-		// hidden-but-URL-accessible pages) and orders Competitions children
-		// next to the hub via Core/Plugin::reorder_submenu at admin_menu:999.
-		//
-		// Kept as a hook surface: plugins can still use the
-		// `mvs_hide_submenu_slugs` filter to hide their own Free-side slugs
-		// without re-implementing the prune logic.
+		// Pro hides its own pages by registering them with parent=null, not from here: CSS
+		// naming Pro slugs would make Free know Pro.
+		/**
+		 * Filters the MediaVerse admin submenu slugs to hide.
+		 *
+		 * The pages stay reachable by URL; only the menu links go. Plugins can hide their own
+		 * Free-side slugs here without re-implementing the prune.
+		 *
+		 * @since 1.1.3
+		 *
+		 * @param string[] $slugs Default empty.
+		 */
 		$hide_slugs = (array) apply_filters( 'mvs_hide_submenu_slugs', array() );
 		if ( empty( $hide_slugs ) ) {
 			return;
@@ -115,7 +116,7 @@ class SettingsPage {
 		/**
 		 * Fires before WPMediaVerse settings are saved.
 		 *
-		 * @since 1.1.0
+		 * @since 1.0.0
 		 *
 		 * @param string $option_page The settings page being saved.
 		 */
@@ -402,6 +403,8 @@ class SettingsPage {
 		 *
 		 * Pro plugins add sections here (S3, BunnyCDN, Feed Layout, Captions, etc.).
 		 *
+		 * @since 1.0.0
+		 *
 		 * @param array $sections Section definitions keyed by ID.
 		 */
 		$sections = apply_filters( 'mvs_settings_sections', $sections );
@@ -439,6 +442,8 @@ class SettingsPage {
 
 		/**
 		 * Filter group labels for sidebar navigation.
+		 *
+		 * @since 1.0.0
 		 *
 		 * @param array $group_labels Group labels keyed by group ID.
 		 */

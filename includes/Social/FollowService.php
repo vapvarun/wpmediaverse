@@ -93,7 +93,7 @@ class FollowService {
 			/**
 			 * Fires after a user follows another user.
 			 *
-			 * @since 1.1.0
+			 * @since 1.0.0
 			 *
 			 * @param int $follower_id  The user doing the following.
 			 * @param int $following_id The user being followed.
@@ -132,7 +132,7 @@ class FollowService {
 			/**
 			 * Fires after a user unfollows another user.
 			 *
-			 * @since 1.1.0
+			 * @since 1.0.0
 			 *
 			 * @param int $follower_id  The user unfollowing.
 			 * @param int $following_id The user being unfollowed.

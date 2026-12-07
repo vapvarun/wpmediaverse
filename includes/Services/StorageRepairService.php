@@ -129,6 +129,13 @@ class StorageRepairService {
 	 * @return bool
 	 */
 	public static function is_enabled(): bool {
+		/**
+		 * Whether the background storage repair runs. Return false to turn it off.
+		 *
+		 * @since 1.9.0
+		 *
+		 * @param bool $enabled Default true.
+		 */
 		return (bool) apply_filters( 'mvs_storage_repair_enabled', true );
 	}
 
@@ -336,6 +343,7 @@ class StorageRepairService {
 	 * @param string $slug     Active driver slug.
 	 */
 	private function refresh_thumb_urls( int $media_id, string $slug ): void {
+		/** This filter is documented in includes/Services/StorageService.php */
 		$driver = apply_filters( 'mvs_storage_driver', null, $slug );
 		if ( ! $driver instanceof StorageDriverInterface ) {
 			return;

@@ -159,6 +159,7 @@ if ( $mvs_member_actions && is_user_logged_in() && get_current_user_id() !== $mv
 		$mvs_member_is_following = $follows->is_following( get_current_user_id(), $mvs_member_resolved_user_id );
 		if ( ! $mvs_member_is_following ) {
 			// A private account holds the follow as a request; the profile button asks the same filter.
+			/** This filter is documented in templates/partials/profile-actions.php */
 			$mvs_member_is_requested = (bool) apply_filters( 'mvs_follow_is_requested', false, get_current_user_id(), $mvs_member_resolved_user_id );
 		}
 	}

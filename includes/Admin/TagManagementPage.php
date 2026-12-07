@@ -655,7 +655,7 @@ class TagManagementPage {
 		 * hook name REST's `merge_tags` fires, which DOES carry the list for
 		 * its (always-synchronous, so always small) merges.
 		 *
-		 * @since 2.6.0
+		 * @since 1.0.0
 		 *
 		 * @param int   $source_id Source term id (deleted).
 		 * @param int   $target_id Target term id (kept).

@@ -56,6 +56,13 @@ class ActivityService {
 	 * @return int|false Activity ID or false.
 	 */
 	public function record( int $user_id, string $type, int $media_id = 0, int $album_id = 0, string $content = '' ) {
+		/**
+		 * Filters the activity types MediaVerse records.
+		 *
+		 * @since 1.0.0
+		 *
+		 * @param string[] $types Default ActivityService::TYPES.
+		 */
 		$allowed_types = apply_filters( 'mvs_activity_types', self::TYPES );
 		if ( ! in_array( $type, $allowed_types, true ) ) {
 			return false;
@@ -200,6 +207,7 @@ class ActivityService {
 		if ( $actor_ids ) {
 			$mvs_primed_ids = array_unique( $actor_ids );
 			cache_users( $mvs_primed_ids );
+			/** This action is documented in includes/Messaging/MessagingService.php */
 			do_action( 'mvs_users_primed', $mvs_primed_ids );
 		}
 		if ( $media_ids ) {
