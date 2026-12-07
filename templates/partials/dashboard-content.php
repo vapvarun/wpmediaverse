@@ -6,7 +6,7 @@
  * Expects $mvs_dash_ctx (array) to be set before inclusion.
  *
  * @package WPMediaVerse
- * @version 2.7.1
+ * @version 2.8.0
  */
 
 defined( 'ABSPATH' ) || exit;
@@ -1416,14 +1416,18 @@ wp_interactivity_state(
 				<div class="mvs-field">
 					<label for="mvs-dash-collection-title"><?php esc_html_e( 'Title', 'wpmediaverse' ); ?></label>
 					<input id="mvs-dash-collection-title" type="text" data-wp-bind--value="state.collectionModal.title"
+						data-wp-bind--readonly="state.collectionModal.isFavorites"
 						data-wp-on--input="actions.setCollectionTitle" />
 				</div>
+				<p class="mvs-field-hint" data-wp-bind--hidden="!state.collectionModal.isFavorites">
+					<?php esc_html_e( 'Your Favorites collection keeps its name and stays private: only you can see it. You can change its description.', 'wpmediaverse' ); ?>
+				</p>
 				<div class="mvs-field">
 					<label for="mvs-dash-collection-description"><?php esc_html_e( 'Description', 'wpmediaverse' ); ?></label>
 					<textarea id="mvs-dash-collection-description" data-wp-bind--value="state.collectionModal.description"
 						data-wp-on--input="actions.setCollectionDesc" rows="2"></textarea>
 				</div>
-				<div class="mvs-field">
+				<div class="mvs-field" data-wp-bind--hidden="state.collectionModal.isFavorites">
 					<label for="mvs-dash-collection-privacy"><?php esc_html_e( 'Visibility', 'wpmediaverse' ); ?></label>
 					<select id="mvs-dash-collection-privacy" data-wp-bind--value="state.collectionModal.privacy"
 						data-wp-on--change="actions.setCollectionPrivacy">
@@ -1447,7 +1451,7 @@ wp_interactivity_state(
 					</p>
 				</div>
 
-				<div class="mvs-field">
+				<div class="mvs-field" data-wp-bind--hidden="state.collectionModal.isFavorites">
 					<label><?php esc_html_e( 'Type', 'wpmediaverse' ); ?></label>
 					<?php
 					// Manual collections are filled from the "Save" button on a media

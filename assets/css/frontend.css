@@ -3567,6 +3567,14 @@ a.mvs-dashboard-card-title:hover {
     min-height: 80px;
 }
 
+/* A fixed value (the Favorites name) reads as text, not as a box to type in. */
+.mvs-field input[readonly] {
+    background-color: var(--mvs-bg-subtle);
+    border-color: var(--mvs-border);
+    color: var(--mvs-text-muted);
+    cursor: default;
+}
+
 /* Same clipping as .mvs-dashboard-upload-row: 200px leaves ~156px of text
    room, under the 207px/239px the longest privacy labels need. The modal is
    560px wide, so 100% is safe. Basecamp 10309750901. */

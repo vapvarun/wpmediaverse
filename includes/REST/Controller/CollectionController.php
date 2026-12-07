@@ -390,6 +390,15 @@ class CollectionController extends WP_REST_Controller {
 		$collection_id = $request->get_param( 'id' );
 		$update_data   = array( 'ID' => $collection_id );
 
+		// The built-in Favorites collection keeps its name and stays private; only
+		// its description is editable. Say so instead of a bare parameter error.
+		if ( \WPMediaVerse\Social\FavoriteService::favorites_owner( (int) $collection_id ) ) {
+			$sent_title = $request->get_param( 'title' );
+			if ( null !== $request->get_param( 'privacy' ) || ( null !== $sent_title && sanitize_text_field( $sent_title ) !== get_the_title( (int) $collection_id ) ) ) {
+				return new WP_Error( 'mvs_favorites_collection_locked', __( 'Your Favorites collection keeps its name and stays private. You can change its description.', 'wpmediaverse' ), array( 'status' => 400 ) );
+			}
+		}
+
 		$title = $request->get_param( 'title' );
 		if ( null !== $title ) {
 			$update_data['post_title'] = sanitize_text_field( $title );

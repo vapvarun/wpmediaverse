@@ -863,7 +863,7 @@ Free frontend, then Free admin, settings, tools and REST, then Pro.
 - **Where:** My Media dashboard > Collections tab > "Favorites" card (not on the main rail since 2.6.0 — reached via this card or the direct URL `/my-media/favorites/`).
 - **Setup:** Favourite a few items (see MV-MED-004).
 - **Steps:** 1. Favourite 2-3 items across different pages. 2. Open the Favorites card from the Collections panel.
-- **Expected:** Every member has exactly one automatic, always-private Favorites collection that cannot be deleted (`DELETE` on it is refused with `mvs_favorites_collection_locked`) and never carries the "Private:" title prefix other private collections might.
+- **Expected:** Every member has exactly one automatic, always-private Favorites collection that cannot be deleted (`DELETE` on it is refused with `mvs_favorites_collection_locked`); its name and visibility are fixed too (an edit changing either is refused with the same code and the message "Your Favorites collection keeps its name and stays private. You can change its description."), the dashboard Edit dialog shows the name read-only with that note and no Visibility or Type fields, and wp-admin shows both as fixed text (2.8.0) and never carries the "Private:" title prefix other private collections might.
 - **UX expectation:** Un-favouriting an item elsewhere removes it from this list live (or on next visit) — no separate "remove from collection" action needed for Favorites specifically.
 - **Settings that change it:** `orderby` supports `favorited` (default), `title`, `date` via the listing's sort control.
 - **Edge cases:** none beyond MV-MED-004.

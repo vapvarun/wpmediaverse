@@ -104,4 +104,35 @@ class FavoritesCollectionTest extends WP_UnitTestCase {
 		remove_filter( 'mvs_collections_enabled', '__return_false', 99 );
 		$this->assertStringContainsString( 'mvs-lb-fav', $legacy, 'The filter did not bring the Favorite button back.' );
 	}
+
+	/**
+	 * Favorites keeps its name and stays private; the member is told so, and the
+	 * description stays editable.
+	 */
+	public function test_favorites_title_and_privacy_are_locked_with_a_clear_message(): void {
+		$fav_id = Plugin::container()->get( 'favorites' )->favorites_collection_id( $this->member, true );
+		wp_set_current_user( $this->member );
+		$edit = function ( array $params ) use ( $fav_id ) {
+			$req = new \WP_REST_Request( 'POST', '/mvs/v1/collections/' . $fav_id );
+			foreach ( $params as $k => $v ) {
+				$req->set_param( $k, $v );
+			}
+			return rest_do_request( $req );
+		};
+
+		$res = $edit( array( 'title' => '' ) );
+		$this->assertSame( 'mvs_favorites_collection_locked', $res->get_data()['code'] ?? '' );
+		$res = $edit( array( 'privacy' => 'public' ) );
+		$this->assertSame( 'mvs_favorites_collection_locked', $res->get_data()['code'] ?? '' );
+		$this->assertSame( 'private', Plugin::container()->get( 'collections' )->get_privacy( $fav_id ) );
+
+		$res = $edit(
+			array(
+				'title'       => get_the_title( $fav_id ),
+				'description' => 'Things I love',
+			)
+		);
+		$this->assertSame( 200, $res->get_status(), 'Saving the unchanged name with a new description works.' );
+		$this->assertSame( 'Things I love', get_post( $fav_id )->post_content );
+	}
 }

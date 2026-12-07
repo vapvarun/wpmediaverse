@@ -151,6 +151,12 @@ class CollectionMetaBox {
 			<?php endif; ?>
 		</p>
 
+		<?php if ( 'private' === $mvs_privacy ) : ?>
+		<?php // Favorites is always a manual collection, filled by the member's Favorite button. ?>
+		<p class="mvs-metabox-hint"><?php esc_html_e( 'Manual: the member fills it with the Favorite button on any media item.', 'wpmediaverse' ); ?></p>
+		<?php return; ?>
+		<?php endif; ?>
+
 		<div class="mvs-metabox-type-toggle">
 			<?php if ( $mvs_can_fill_manual ) : ?>
 			<label>
@@ -163,6 +169,10 @@ class CollectionMetaBox {
 				<span><?php esc_html_e( 'Smart', 'wpmediaverse' ); ?></span>
 			</label>
 		</div>
+
+		<?php if ( ! $mvs_can_fill_manual ) : ?>
+		<p class="mvs-metabox-hint"><?php esc_html_e( 'Smart collections fill themselves from the rules below. Manual collections, filled with a Save button on each media item, come with MediaVerse Pro.', 'wpmediaverse' ); ?></p>
+		<?php endif; ?>
 
 		<p class="mvs-metabox-hint<?php echo 'manual' !== $collection_type ? ' mvs-hidden' : ''; ?>" id="mvs-manual-hint">
 			<?php esc_html_e( 'Add media with the Save button on any media item.', 'wpmediaverse' ); ?>

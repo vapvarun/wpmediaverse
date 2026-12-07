@@ -237,6 +237,8 @@ const { state, actions } = store( 'mvs/dashboard', {
 			visible: false,
 			isEdit: false,
 			collectionId: 0,
+			// The built-in Favorites collection keeps its name, stays private and manual.
+			isFavorites: false,
 			title: '',
 			description: '',
 			// Two levels only. The vocabulary lives in PHP
@@ -2014,6 +2016,7 @@ const { state, actions } = store( 'mvs/dashboard', {
 			state.collectionModal.title = '';
 			state.collectionModal.description = '';
 			state.collectionModal.privacy = 'public';
+			state.collectionModal.isFavorites = false;
 			state.collectionModal.collectionType = 'smart';
 			state.collectionModal.rules = [ { key: '', value: '', index: 0 } ];
 			state.collectionModal.saving = false;
@@ -2029,6 +2032,7 @@ const { state, actions } = store( 'mvs/dashboard', {
 			state.collectionModal.visible = true;
 			state.collectionModal.isEdit = true;
 			state.collectionModal.collectionId = id;
+			state.collectionModal.isFavorites = !! item.is_favorites;
 			state.collectionModal.title = item.title || '';
 			state.collectionModal.description = item.description || '';
 			state.collectionModal.privacy = item.privacy || 'public';
@@ -2148,11 +2152,13 @@ const { state, actions } = store( 'mvs/dashboard', {
 			const ctx = getContext();
 			state.collectionModal.saving = true;
 
-			const payload = {
-				title: state.collectionModal.title,
-				description: state.collectionModal.description,
-				privacy: state.collectionModal.privacy,
-			};
+			const payload = state.collectionModal.isFavorites
+				? { description: state.collectionModal.description }
+				: {
+					title: state.collectionModal.title,
+					description: state.collectionModal.description,
+					privacy: state.collectionModal.privacy,
+				};
 
 			const validRules = state.collectionModal.rules
 				.filter( ( r ) => r.key && r.value )
