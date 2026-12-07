@@ -22,7 +22,7 @@ MediaVerse 2.8.0 accepts iPhone photos and voice memos, makes every upload follo
 
 - Chat attachments, avatars, Replace and every file picker follow the file types and size limit in **MediaVerse > Settings > General**. The settings say when WordPress itself refuses a type, so you can tell why it is not offered.
 - Replacing a file stores the new one on your server and copies it to cloud storage in the background, the same way a new upload works. Old copies leave your server at once and the cloud shortly after. On a Bunny site this took a Replace from about 20 seconds to well under one.
-- Removing a file from the CDN cache runs in a background job.
+- Removing files from the CDN cache runs in a few background batches instead of one call per file, and a CDN that refuses to clear a file is logged in **MediaVerse > Logs**.
 - **Moderation** opens on the tab that has work, shows each report's details and reason, and can remove the media and resolve the report in one step.
 - In **MediaVerse > All Media**, a draft or trashed item reads **Not visible** instead of its privacy. The privacy badges are shorter, the AI column shows only when an AI provider is set, and the Draft view explains what drafts are.
 - The **Overview** sends you to the Upload page and lists every MediaVerse page.
@@ -35,7 +35,7 @@ MediaVerse 2.8.0 accepts iPhone photos and voice memos, makes every upload follo
 - **Explore Documents** tells visitors when documents are not available and links to Explore, instead of showing an empty page.
 - Every secret settings field has a button to show or hide its value, and the Messages settings hide the options that only apply while messaging is on.
 - **Max Upload Size** says when the saved value is above what your server accepts, and how to raise the server limit. See [General settings](../settings/general.md).
-- The Tags list has pages, and empty lists on the Overview and All Media explain what to do next.
+- The Tags list has pages, and empty lists on the Overview and All Media explain what to do next. Every admin list, Documents included, uses the same page links, sized for a thumb on phones.
 - Explore and the feeds no longer count the whole library for every page, so big libraries load faster; past 1,000 items the toolbar reads "1,000+ items".
 - Right-to-left sites get mirrored layouts without double flips.
 - A photo in the trash is no longer returned by the REST API, except to moderators.
@@ -47,7 +47,12 @@ MediaVerse 2.8.0 accepts iPhone photos and voice memos, makes every upload follo
 - `Jobs::at_once()` queues a timed job once, even when two requests run in the same second.
 - `wp mvs cloud-thumbs-backfill --verify` restores a size the CDN does not have. See [WP-CLI](../developer-guide/wp-cli.md).
 - `GET /mvs/v1/media` refuses an unknown `media_type`, `orderby` or `order` with a 400, and `media_type` takes a comma list. On the global listing `X-WP-TotalPages` reads one page ahead while more items exist; author listings keep an exact count. See [REST API](../developer-guide/rest-api.md).
-- A rate-limited request answers with `Retry-After`, `X-RateLimit-Limit` and `X-RateLimit-Remaining`.
+- A rate-limited request answers with `Retry-After`, `X-RateLimit-Limit` and `X-RateLimit-Remaining`, and so does an app login locked out after too many wrong passwords.
+- Every MediaVerse REST route refuses a `per_page`, `page` or listed value outside its allowed range with a 400 instead of ignoring it, and `GET /mvs/v1/tags` takes `page` and returns `X-WP-Total`.
+- New hooks: `mvs_media_updated`, `mvs_album_items_removed`, `mvs_album_items_reordered`, `mvs_should_send_email`, `mvs_email_headers`, `mvs_comment_response`, and the All Media list's `mvs_media_list_columns`, `mvs_media_list_custom_column`, `mvs_media_row_actions`, `mvs_media_bulk_actions` and `mvs_media_bulk_action`. See [Hooks and filters](../developer-guide/hooks-filters.md).
+- The four `wpmediaverse_` hooks are now `mvs_companions`, `mvs_wp_cron_disabled`, `mvs_client_nav_enabled` and `mvs_client_nav_deny_paths`. The old names keep working with a deprecation notice.
+- Browser events go through `window.mvsEmit()` and use `mvs:` names, with new `mvs:upload-complete`, `mvs:lightbox-open` and `mvs:lightbox-close`. The old `mvs-` names keep firing until 2.9.0. See the JavaScript events section of [Hooks and filters](../developer-guide/hooks-filters.md).
+- `Dates::datetime_input_to_utc()` reads a datetime-local field back to stored UTC.
 - `GET /mvs/v1/me/messages/unread-count` answers `{ unread, requests }`.
 - New action `mvs_privacy_prime_grants` lets an add-on answer a page of privacy grants in one query.
 
@@ -63,4 +68,6 @@ MediaVerse 2.8.0 accepts iPhone photos and voice memos, makes every upload follo
 - Every challenge email links to the challenge, and saving a challenge without touching its dates keeps their time.
 - Document links that open without logging in are deprecated. A site that has them on sees a notice; existing links keep working.
 - The Instagram, Pinterest and Dribbble layouts give every control a 44px touch target on touch screens.
-- The Flickr import counts only the photos that arrived and names the ones that did not.
+- The Flickr import counts only the photos that arrived, names the ones that did not, and says it succeeded only when every photo arrived.
+- CloudFront clears a batch of deleted files with one invalidation, and Cloudflare R2 and Spaces clear up to 30 files per request.
+- A boost stops ranking the moment it expires.
