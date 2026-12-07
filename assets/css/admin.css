@@ -194,6 +194,13 @@
 	flex-shrink: 0;
 }
 
+/* On a phone the admin floor is a thumb target: WordPress core's own admin controls grow to 40px below 782px. */
+@media (max-width: 782px) {
+	:root {
+		--mvs-admin-touch-min: 40px;
+	}
+}
+
 @media (max-width: 782px) {
 	.mvs-page-header {
 		flex-direction: column;
