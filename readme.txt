@@ -205,6 +205,7 @@ iPhone photos and voice memos upload, every upload follows the owner's file sett
 * Dev      - New `Jobs::at_once()` queues a timed job once even when two requests run in the same second.
 * Dev      - The zip no longer ships minified copies of scripts and styles that nothing loads, and the release build fails if one slips in.
 * Dev      - `GET /mvs/v1/media` refuses an unknown media_type, orderby or order with a 400, and media_type takes a comma list.
+* Dev      - Every MediaVerse REST route refuses a per_page, page or listed value outside its allowed range with a 400 instead of quietly ignoring it, and `GET /mvs/v1/tags` takes page and returns X-WP-Total.
 * Dev      - On the global media listing `X-WP-TotalPages` reads one page ahead while more items exist; author listings keep an exact count.
 * Dev      - `GET /mvs/v1/me/messages/unread-count` answers `{ unread, requests }`.
 * Dev      - New `mvs_privacy_prime_grants` action lets an add-on answer a page of privacy grants in one query.
