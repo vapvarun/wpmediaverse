@@ -43,6 +43,8 @@
 	--mvs-chat-radius: 18px;
 	--mvs-chat-panel-width: 360px;
 	--mvs-chat-sidebar-width: 320px;
+	/* Widest a photo, video, audio player or media card gets inside a message bubble. */
+	--mvs-chat-media-max: 260px;
 }
 
 /* Dark mode: theme-controlled. Honors every Wbcom Community-OS dark signal:
@@ -955,8 +957,8 @@ body:has(.mvs-chat-root--left) .mvs-fab-container {
    Media in Messages
    ---------------------------------------------------------------- */
 .mvs-chat-msg__image {
-	/* Never wider than its bubble: in a narrow chat panel 75% is less than 260px. */
-	max-width: min(260px, 100%);
+	/* Never wider than its bubble: in a narrow chat panel 75% is less than the media cap. */
+	max-width: min(var(--mvs-chat-media-max), 100%);
 	max-height: 300px;
 	object-fit: contain;
 	border-radius: 12px;
@@ -969,14 +971,14 @@ body:has(.mvs-chat-root--left) .mvs-fab-container {
 	/* A fixed cap, not a percentage: percentages do not count when the bubble sizes itself, so the
 	   800px source widened the bubble to 75% of the chat and left an empty strip beside the media. */
 	width: 100%;
-	max-width: 260px;
+	max-width: var(--mvs-chat-media-max);
 	height: auto;
 	border-radius: 12px;
 }
 
 .mvs-chat-msg__image-link {
 	display: block;
-	max-width: 260px;
+	max-width: var(--mvs-chat-media-max);
 	border-radius: 12px;
 }
 
@@ -987,7 +989,7 @@ body:has(.mvs-chat-root--left) .mvs-fab-container {
 
 .mvs-chat-msg__audio {
 	display: block;
-	width: 260px;
+	width: var(--mvs-chat-media-max);
 	max-width: 100%;
 }
 
@@ -1033,7 +1035,7 @@ body:has(.mvs-chat-root--left) .mvs-fab-container {
 	border: 1px solid var(--mvs-chat-border);
 	text-decoration: none;
 	color: inherit;
-	max-width: 260px;
+	max-width: var(--mvs-chat-media-max);
 }
 
 .mvs-chat-msg__media-card-thumb {
@@ -1882,9 +1884,9 @@ body:has(.mvs-chat-root--left) .mvs-fab-container {
 }
 
 /* Touch floor for the chat widget: the twin of the list at the end of frontend.css, kept here because the
-   chat loads on every page. Coarse pointer as well as phone width: under the old phone-only query an 820px
-   tablet still got 32x32 header buttons and 90x38 tabs. */
-@media (pointer: coarse), (max-width: 767px) {
+   chat loads on every page. Same query as every touch floor (see --mvs-touch-min in frontend.css): under the
+   old phone-only query an 820px tablet still got 32x32 header buttons and 90x38 tabs. */
+@media (pointer: coarse), (max-width: 1024px) {
 	/* Every control in the widget clears --mvs-touch-min on touch, not just the
 	   composer. The header buttons sat at 32x32 (24px icon + 4px padding) and
 	   the filter tabs at 37.5px tall, which is under the floor the plugin sets

@@ -192,6 +192,8 @@ iPhone photos and voice memos upload, every upload follows the owner's file sett
 * Fix      - The divider above Edit profile in the My Media menu shows in dark mode.
 * Fix      - The All Media AI Review link shows only when an AI provider is set.
 * Fix      - Photos opened from My Media and Favourites step through the rest of their post with next and previous, and a photo that fails to load shows an error instead of an empty lightbox.
+* Fix      - Touch screens and any window up to tablet width give every MediaVerse control the same 44px tap target, instead of some controls switching at 640, 767 or 1024px.
+* Fix      - The tag, upload error and Retry focus rings use the same readable ring colour as every other control.
 * Security - A signed link to a CDN-only file opens the CDN copy, and the Open Graph image is never signed past the privacy check.
 * Security - A photo in the trash is no longer returned by the REST API, except to moderators.
 * Dev      - New `mvs_can_create_group` filter and `MessagingController::can_create_group()` decide who may start a group chat.

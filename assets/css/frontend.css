@@ -425,8 +425,12 @@
 
     /* ─── Mobile UX guideline tokens (see docs/MOBILE_UX_GUIDELINE.md §2.2) ── */
 
-    /* Touch target floor — Apple HIG / WCAG 2.5.5 (AAA). Every interactive
-       element below the desktop breakpoint must clear this in both axes. */
+    /* Touch target floor - Apple HIG / WCAG 2.5.5 (AAA). Every touch-floor
+       block reads this token under ONE query, `(pointer: coarse), (max-width:
+       1024px)`: a touch screen of any width, or any window at tablet width or
+       below. A media query cannot read a custom property, so each block repeats
+       that exact query; never a different one (a 700px window got 44px on some
+       controls and not others when the blocks used 640, 767 and 1024). */
     --mvs-touch-min: 44px;
 
     /* Spacing scale — mirrors theme.json so PHP and CSS share one ramp. */
@@ -771,8 +775,9 @@ body.mvs-page select {
    tablet tier — so at exactly 1024px, which is iPad landscape, this floor was
    the ONLY tablet rule in the plugin that switched itself off. The three other
    tablet blocks in this file already say 1024; this one was the outlier
-   (Basecamp 10252222205). */
-@media (max-width: 1024px) {
+   (Basecamp 10252222205). A coarse pointer above 1024 (a large tablet in
+   landscape) gets the floor too: the one touch query, see --mvs-touch-min. */
+@media (pointer: coarse), (max-width: 1024px) {
     .mvs-page .mvs-btn,
     .mvs-page .mvs-icon-btn,
     .mvs-page .mvs-fab,
@@ -2208,15 +2213,14 @@ body.dark-mode .mvs-skeleton::after {
     text-decoration: underline;
 }
 
+/* The ring is the shared one (section 35); this only rounds it. */
 .mvs-grid-item-author-link:focus-visible {
-    outline: 2px solid var(--mvs-focus-ring, var(--mvs-primary));
-    outline-offset: 2px;
     border-radius: var(--mvs-radius-xs);
 }
 
 /* On touch screens the author row is a tap target: reach the plugin's touch
    floor instead of the 24px the avatar gives it. Desktop keeps the compact row. */
-@media (pointer: coarse), (max-width: 640px) {
+@media (pointer: coarse), (max-width: 1024px) {
     .mvs-grid-item-author-link {
         min-height: var(--mvs-touch-min, 44px);
     }
@@ -3399,12 +3403,6 @@ a.mvs-dashboard-card-title:hover {
     font-size: var(--mvs-font-sm);
     font-variant-numeric: tabular-nums;
     white-space: nowrap;
-}
-
-.mvs-panel-toolbar__search:focus-visible,
-.mvs-panel-toolbar__select:focus-visible {
-    outline: 2px solid var(--mvs-focus-ring, var(--mvs-primary));
-    outline-offset: 2px;
 }
 
 @media (max-width: 640px) {
@@ -5204,11 +5202,6 @@ a.mvs-dashboard-card-title:hover {
     transition: border-color 0.2s;
 }
 
-.mvs-collection-search-input:focus-visible {
-    outline: 2px solid var(--mvs-focus-ring, var(--mvs-primary));
-    outline-offset: 2px;
-}
-
 .mvs-collection-search-input:focus {
     border-color: var(--mvs-primary);
     box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
@@ -5739,14 +5732,6 @@ a.mvs-dashboard-card-title:hover {
 .mvs-media-picker-item:hover .mvs-media-picker-cover-btn,
 .mvs-media-picker-cover-btn:focus-visible {
     opacity: 1;
-}
-
-/* Revealed on keyboard focus but drew no ring (the theme strips button
-   outlines), so a keyboard user could not see which thumbnail's button was
-   active. Basecamp 10320657228. */
-.mvs-media-picker-cover-btn:focus-visible {
-    outline: 2px solid var(--mvs-focus-ring, var(--mvs-primary));
-    outline-offset: 2px;
 }
 
 /* A hover-only reveal is unreachable on touch: there is no hover on a phone or
@@ -6596,11 +6581,6 @@ a.mvs-dashboard-card-title:hover {
 .mvs-search-field input:focus-visible {
     outline: 2px solid var(--mvs-focus-ring, var(--mvs-primary));
     outline-offset: -2px;
-}
-
-.mvs-search-field input:focus-visible {
-    outline: 2px solid var(--mvs-focus-ring, var(--mvs-primary));
-    outline-offset: -2px;
     border-radius: 2px;
 }
 
@@ -7100,7 +7080,7 @@ a.mvs-dashboard-card-title:hover {
    stretch or sit inline — the chat tab row is the documented case — so width
    floors stay with the icon-only controls that need them. Height is the
    dimension these misses actually fail on. */
-@media (max-width: 640px) {
+@media (pointer: coarse), (max-width: 1024px) {
 
 	[class*="mvs-"] button,
 	button[class*="mvs-"],
@@ -7122,24 +7102,12 @@ a.mvs-dashboard-card-title:hover {
    35. Accessibility — Focus & Reduced Motion
    ========================================================================== */
 
-/* Visible focus ring on all interactive elements */
-.mvs-btn:focus-visible,
-.mvs-reaction-btn:focus-visible,
-.mvs-favorite-btn:focus-visible,
-.mvs-share-btn:focus-visible,
-.mvs-follow-btn:focus-visible,
-.mvs-dashboard-tab:focus-visible,
+/* Visible focus ring on all interactive elements: the rule below is the one
+   ring for every MediaVerse control (it replaced the per-selector copies). The
+   comment form's button and textarea carry no class of their own, so the
+   class-based rule cannot see them; they keep this one. */
 .mvs-comment-form button:focus-visible,
-.mvs-comment-form textarea:focus-visible,
-.mvs-tag-cloud-item:focus-visible,
-.mvs-notification-bell-toggle:focus-visible,
-.mvs-modal-close:focus-visible,
-.mvs-dashboard-dropzone:focus-visible,
-.mvs-search-mode-btn:focus-visible,
-.mvs-bulk-check:focus-visible,
-.mvs-fab:focus-visible,
-.mvs-toggle-btn:focus-visible,
-.mvs-load-more-btn:focus-visible {
+.mvs-comment-form textarea:focus-visible {
     outline: 2px solid var(--mvs-focus-ring, var(--mvs-primary));
     outline-offset: 2px;
 }
@@ -7925,11 +7893,6 @@ a.mvs-dashboard-card-thumb:focus-visible {
     .mvs-lightbox-fullscreen:focus-visible {
         outline-color: var(--mvs-focus-ring, var(--mvs-primary));
     }
-}
-
-.mvs-lightbox-action:focus-visible {
-    outline: 2px solid var(--mvs-focus-ring, var(--mvs-primary));
-    outline-offset: 2px;
 }
 
 .mvs-lightbox-action--report {
@@ -9119,11 +9082,6 @@ button.mvs-follows-open,
     text-decoration: none;
 }
 
-.mvs-doc-download:focus-visible {
-    outline: 2px solid var(--mvs-focus-ring, var(--mvs-primary));
-    outline-offset: 2px;
-}
-
 @media (prefers-reduced-motion: reduce) {
 
     .mvs-doc-download {
@@ -9709,7 +9667,7 @@ a.mvs-dashboard-tab:focus-visible {
     align-items: center;
 }
 
-@media (pointer: coarse), (max-width: 640px) {
+@media (pointer: coarse), (max-width: 1024px) {
     .mvs-dashboard-rail-head__link {
         min-height: var(--mvs-touch-min);
     }
@@ -9937,7 +9895,7 @@ a.mvs-dashboard-tab:focus-visible {
  * found by measuring the member surfaces at 820px with a coarse pointer. Desktop keeps the compact sizes.
  * New stand-alone controls go in this list instead of getting a patch of their own.
  */
-@media (pointer: coarse), (max-width: 640px) {
+@media (pointer: coarse), (max-width: 1024px) {
     #mvs-search-input,
     .mvs-chat-search__input,
     .mvs-comment-form button,
