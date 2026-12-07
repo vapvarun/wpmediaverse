@@ -206,42 +206,7 @@ class TagManagementPage {
 
 		<table class="wp-list-table widefat fixed striped table-view-list">
 			<thead>
-				<?php
-				// ID and Slug columns left in 2.6.0 (the slug is on the edit
-				// screen). $allowed_orderby still accepts both, so a bookmarked
-				// sort keeps working.
-				$sort_columns = array(
-					'name'  => array(
-						'label' => __( 'Name', 'wpmediaverse' ),
-						'class' => 'column-primary',
-					),
-					'count' => array(
-						'label' => __( 'Count', 'wpmediaverse' ),
-						'class' => 'column-count',
-					),
-				);
-				?>
-				<tr>
-					<td class="manage-column column-cb check-column"><input type="checkbox" id="cb-select-all-1" /></td>
-					<?php foreach ( $sort_columns as $col_key => $col ) : ?>
-						<?php
-						$is_current   = ( $orderby === $col_key );
-						$next_order   = ( $is_current && 'ASC' === $order ) ? 'desc' : 'asc';
-						$sort_url     = add_query_arg(
-							array(
-								'orderby' => $col_key,
-								'order'   => $next_order,
-							),
-							$base_url
-						);
-						$sorted_class = $is_current ? ' sorted ' . strtolower( $order ) : ' sortable asc';
-						?>
-						<th class="manage-column <?php echo esc_attr( $col['class'] . $sorted_class ); ?>">
-							<a href="<?php echo esc_url( $sort_url ); ?>"><span><?php echo esc_html( $col['label'] ); ?></span><span class="sorting-indicators"><span class="sorting-indicator asc" aria-hidden="true"></span><span class="sorting-indicator desc" aria-hidden="true"></span></span></a>
-						</th>
-					<?php endforeach; ?>
-					<th class="manage-column column-actions"><?php esc_html_e( 'Actions', 'wpmediaverse' ); ?></th>
-				</tr>
+				<?php $this->render_header_row( $orderby, $order, $base_url, 1 ); ?>
 			</thead>
 			<tbody>
 				<?php if ( empty( $tags ) ) : ?>
@@ -278,12 +243,7 @@ class TagManagementPage {
 				<?php endif; ?>
 			</tbody>
 			<tfoot>
-				<tr>
-					<td class="manage-column column-cb check-column"><input type="checkbox" id="cb-select-all-2" /></td>
-					<th class="manage-column column-primary"><?php esc_html_e( 'Name', 'wpmediaverse' ); ?></th>
-					<th class="manage-column column-count"><?php esc_html_e( 'Count', 'wpmediaverse' ); ?></th>
-					<th class="manage-column column-actions"><?php esc_html_e( 'Actions', 'wpmediaverse' ); ?></th>
-				</tr>
+				<?php $this->render_header_row( $orderby, $order, $base_url, 2 ); ?>
 			</tfoot>
 		</table>
 
@@ -338,13 +298,61 @@ class TagManagementPage {
 				// collapse, and this button (wired by core's common.js) expands the
 				// row so Edit and Delete stay reachable.
 				?>
-				<button type="button" class="toggle-row"><span class="screen-reader-text"><?php esc_html_e( 'Show more details', 'wpmediaverse' ); ?></span></button>
+				<button type="button" class="toggle-row" aria-expanded="false"><span class="screen-reader-text"><?php esc_html_e( 'Show more details', 'wpmediaverse' ); ?></span></button>
 			</td>
 			<td class="column-count" data-colname="<?php esc_attr_e( 'Count', 'wpmediaverse' ); ?>"><?php echo esc_html( (string) $tag->count ); ?></td>
 			<td class="column-actions" data-colname="<?php esc_attr_e( 'Actions', 'wpmediaverse' ); ?>">
 				<a href="<?php echo esc_url( $edit_url ); ?>" class="button button-small"><?php esc_html_e( 'Edit', 'wpmediaverse' ); ?></a>
 				<a href="<?php echo esc_url( $delete_url ); ?>" class="button button-small button-link-delete" data-mvs-confirm="<?php echo esc_attr__( 'Are you sure you want to delete this tag?', 'wpmediaverse' ); ?>"><?php esc_html_e( 'Delete', 'wpmediaverse' ); ?></a>
 			</td>
+		</tr>
+		<?php
+	}
+
+	/**
+	 * One header row, printed in both thead and tfoot (as core's list tables do), so the footer carries the
+	 * same sort links and styling as the header instead of a plain copy.
+	 *
+	 * @param string $orderby  Current sort column.
+	 * @param string $order    Current order, ASC or DESC.
+	 * @param string $base_url List URL the sort links build on.
+	 * @param int    $index    1 for the header, 2 for the footer (unique select-all id).
+	 */
+	private function render_header_row( string $orderby, string $order, string $base_url, int $index ): void {
+		// ID and Slug columns left in 2.6.0 (the slug is on the edit
+		// screen). $allowed_orderby still accepts both, so a bookmarked
+		// sort keeps working.
+		$sort_columns = array(
+			'name'  => array(
+				'label' => __( 'Name', 'wpmediaverse' ),
+				'class' => 'column-primary',
+			),
+			'count' => array(
+				'label' => __( 'Count', 'wpmediaverse' ),
+				'class' => 'column-count',
+			),
+		);
+		?>
+		<tr>
+			<td class="manage-column column-cb check-column"><input type="checkbox" id="<?php echo esc_attr( 'cb-select-all-' . $index ); ?>" /></td>
+			<?php foreach ( $sort_columns as $col_key => $col ) : ?>
+				<?php
+				$is_current   = ( $orderby === $col_key );
+				$next_order   = ( $is_current && 'ASC' === $order ) ? 'desc' : 'asc';
+				$sort_url     = add_query_arg(
+					array(
+						'orderby' => $col_key,
+						'order'   => $next_order,
+					),
+					$base_url
+				);
+				$sorted_class = $is_current ? ' sorted ' . strtolower( $order ) : ' sortable asc';
+				?>
+				<th class="manage-column <?php echo esc_attr( $col['class'] . $sorted_class ); ?>">
+					<a href="<?php echo esc_url( $sort_url ); ?>"><span><?php echo esc_html( $col['label'] ); ?></span><span class="sorting-indicators"><span class="sorting-indicator asc" aria-hidden="true"></span><span class="sorting-indicator desc" aria-hidden="true"></span></span></a>
+				</th>
+			<?php endforeach; ?>
+			<th class="manage-column column-actions"><?php esc_html_e( 'Actions', 'wpmediaverse' ); ?></th>
 		</tr>
 		<?php
 	}
@@ -367,15 +375,19 @@ class TagManagementPage {
 			return;
 		}
 
-		$page_links = array();
-
-		for ( $i = 1; $i <= $total_pages; $i++ ) {
-			if ( $i === $paged ) {
-				$page_links[] = '<span class="page-numbers current">' . esc_html( (string) $i ) . '</span>';
-			} else {
-				$page_links[] = '<a class="page-numbers" href="' . esc_url( add_query_arg( $param, $i, $base_url ) ) . '">' . esc_html( (string) $i ) . '</a>';
-			}
-		}
+		// paginate_links() keeps the pager short on a site with thousands of tags (first, last and two either
+		// side of the current page, with ellipses) instead of one link per page.
+		$page_links = (array) paginate_links(
+			array(
+				'base'      => add_query_arg( $param, '%#%', $base_url ),
+				'format'    => '',
+				'current'   => $paged,
+				'total'     => $total_pages,
+				'type'      => 'array',
+				'prev_text' => '<span aria-hidden="true">&lsaquo;</span><span class="screen-reader-text">' . esc_html__( 'Previous page', 'wpmediaverse' ) . '</span>',
+				'next_text' => '<span aria-hidden="true">&rsaquo;</span><span class="screen-reader-text">' . esc_html__( 'Next page', 'wpmediaverse' ) . '</span>',
+			)
+		);
 
 		echo '<div class="tablenav-pages">';
 		printf(
@@ -397,7 +409,9 @@ class TagManagementPage {
 					'class' => true,
 				),
 				'span' => array(
-					'class' => true,
+					'class'        => true,
+					'aria-current' => true,
+					'aria-hidden'  => true,
 				),
 			)
 		);

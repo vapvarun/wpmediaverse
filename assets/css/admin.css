@@ -1882,6 +1882,48 @@ a.mvs-stat-card:focus {
 	flex: 1 1 100%;
 }
 
+/* Page links under every MediaVerse list (Tags, Logs, Moderation, All Media).
+   paginate_links() prints bare .page-numbers, which core never styles: they
+   were 8x15px text links. Each one is a 40px box, wrapping on a phone. */
+.wpmediaverse-admin .tablenav-pages .pagination-links {
+	display: inline-flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 4px;
+}
+
+.wpmediaverse-admin .tablenav-pages .page-numbers {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	box-sizing: border-box;
+	min-inline-size: 40px;
+	min-block-size: 40px;
+	padding-inline: 8px;
+	border: 1px solid var(--mvs-border-control);
+	border-radius: var(--mvs-radius-sm);
+	background: var(--mvs-surface);
+	color: var(--mvs-primary);
+	line-height: 1;
+	text-decoration: none;
+}
+
+.wpmediaverse-admin .tablenav-pages .page-numbers.current {
+	border-color: var(--mvs-primary);
+	color: var(--mvs-text);
+	font-weight: 600;
+}
+
+.wpmediaverse-admin .tablenav-pages .page-numbers.dots {
+	border-color: transparent;
+	background: none;
+	color: var(--mvs-text);
+}
+
+.wpmediaverse-admin .tablenav-pages a.page-numbers:hover {
+	border-color: var(--mvs-primary);
+}
+
 .mvs-empty-state-admin {
 	text-align: center;
 	padding: 40px 20px;
