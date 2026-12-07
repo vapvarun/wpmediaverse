@@ -229,8 +229,8 @@ final class MediaTypes {
 
 	/**
 	 * finfo names the container, not what is in it: a voice note recorded in the browser (WebM with only an Opus
-	 * track, or Safari's MP4 with only an AAC track) comes back as video/webm or video/mp4. Read the track list in
-	 * the file's header and call a file with sound and no picture audio, so it is checked and stored as audio.
+	 * track, or Safari's MP4 with only an AAC track) comes back as video/webm or video/mp4. WordPress's getID3 reads the real track list;
+	 * every track sound, none picture, is audio, so it is checked and stored as audio. Unreadable stays video.
 	 *
 	 * @since 2.8.0
 	 *
@@ -242,76 +242,20 @@ final class MediaTypes {
 		if ( 'video/webm' !== $mime && 'video/mp4' !== $mime ) {
 			return $mime;
 		}
-		// The track list must sit whole in the first 256 KB; any doubt (cut off, unreadable, a video codec) keeps it video.
-		$head  = (string) file_get_contents( $path, false, null, 0, 262144 ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents
-		$is_mp4 = 'video/mp4' === $mime;
-		$tracks = $is_mp4 ? self::mp4_moov( $head ) : self::webm_tracks( $head );
-		if ( null === $tracks ) {
+		// WordPress's own media parser (getID3) reads the container's real structure; anything it cannot read stays video.
+		if ( ! class_exists( 'getID3', false ) ) {
+			require_once ABSPATH . 'wp-includes/ID3/getid3.php';
+		}
+		$info = ( new \getID3() )->analyze( $path );
+		if ( ! empty( $info['error'] ) || ! empty( $info['video'] ) || empty( $info['audio'] ) ) {
 			return $mime;
 		}
-		if ( $is_mp4 ) {
-			// Each track's hdlr box names its kind: 'soun' for sound; anything else ('vide', 'pict', ...) is a picture.
-			// 'mdir' and 'ID32' are the metadata box's own hdlr, not a track.
-			preg_match_all( '/hdlr.{8}(.{4})/s', $tracks, $kinds );
-			$kinds = array_values( array_diff( array_unique( $kinds[1] ), array( 'mdir', 'ID32' ) ) );
-			return array( 'soun' ) === $kinds ? 'audio/mp4' : $mime;
+		if ( 'video/webm' === $mime ) {
+			$types = array_column( (array) ( $info['matroska']['tracks']['tracks'] ?? array() ), 'TrackType' );
+			// Matroska TrackType 2 is audio; every track must be audio.
+			return $types && array( 2 ) === array_values( array_unique( array_map( 'intval', $types ) ) ) ? 'audio/webm' : $mime;
 		}
-		// Matroska codec ids: V_ is any video codec, A_ an audio one.
-		return str_contains( $tracks, 'A_' ) && ! str_contains( $tracks, 'V_' ) ? 'audio/webm' : $mime;
-	}
-
-	/**
-	 * The whole moov box of an MP4 header (walking the top-level boxes), or null when it is not all there.
-	 *
-	 * @param string $head File's first bytes.
-	 * @return string|null
-	 */
-	private static function mp4_moov( string $head ): ?string {
-		$at  = 0;
-		$end = strlen( $head );
-		while ( $at + 8 <= $end ) {
-			$size = (int) unpack( 'N', substr( $head, $at, 4 ) )[1];
-			$type = substr( $head, $at + 4, 4 );
-			if ( 1 === $size && $at + 16 <= $end ) {
-				$size = (int) unpack( 'J', substr( $head, $at + 8, 8 ) )[1];
-			}
-			if ( $size < 8 ) {
-				return null;
-			}
-			if ( 'moov' === $type ) {
-				return $at + $size <= $end ? substr( $head, $at, $size ) : null;
-			}
-			$at += $size;
-		}
-		return null;
-	}
-
-	/**
-	 * The whole Tracks element of a WebM header, or null when it is not all there.
-	 *
-	 * @param string $head File's first bytes.
-	 * @return string|null
-	 */
-	private static function webm_tracks( string $head ): ?string {
-		$at = strpos( $head, "\x16\x54\xAE\x6B" );
-		if ( false === $at || ! isset( $head[ $at + 4 ] ) ) {
-			return null;
-		}
-		// EBML size: the first byte's leading zeros give the length, the rest of its bits start the value.
-		$first = ord( $head[ $at + 4 ] );
-		$len   = 1;
-		while ( $len <= 8 && ! ( $first & ( 0x80 >> ( $len - 1 ) ) ) ) {
-			++$len;
-		}
-		if ( $len > 8 || $at + 4 + $len > strlen( $head ) ) {
-			return null;
-		}
-		$size = $first & ( 0xFF >> $len );
-		for ( $k = 1; $k < $len; $k++ ) {
-			$size = ( $size << 8 ) | ord( $head[ $at + 4 + $k ] );
-		}
-		$start = $at + 4 + $len;
-		return $start + $size <= strlen( $head ) ? substr( $head, $start, $size ) : null;
+		return 'audio/mp4' === ( $info['mime_type'] ?? '' ) && empty( $info['quicktime']['video']['resolution_x'] ) ? 'audio/mp4' : $mime;
 	}
 
 	/**

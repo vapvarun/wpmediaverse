@@ -201,20 +201,14 @@ class UploadDoorsTest extends WP_UnitTestCase {
 	}
 
 	public function test_a_video_never_passes_as_audio_when_its_track_list_is_in_doubt(): void {
-		$dir   = dirname( __DIR__ ) . '/fixtures/';
+		$dir = dirname( __DIR__ ) . '/fixtures/';
+		$this->assertSame( 'video/mp4', \WPMediaVerse\Core\MediaTypes::audio_only_container( 'video/mp4', $dir . 'av-clip.mp4' ), 'picture and sound' );
+		$this->assertSame( 'video/webm', \WPMediaVerse\Core\MediaTypes::audio_only_container( 'video/webm', $dir . 'vp9-clip.webm' ), 'picture and sound' );
+		// A voice note's header with the audio-only Tracks marker written into a Void element ahead of a cut-off file.
 		$voice = (string) file_get_contents( $dir . 'opus-voice-note.webm' );
 		$tmp   = wp_tempnam( 'qa272.webm' );
-		// An unlisted video codec next to the Opus track.
-		file_put_contents( $tmp, str_replace( 'A_OPUS', 'V_THEO', $voice ) . '' ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_file_put_contents
-		$this->assertSame( 'video/webm', \WPMediaVerse\Core\MediaTypes::audio_only_container( 'video/webm', $tmp ) );
-		// A Tracks element that runs past what is read.
-		$at = strpos( $voice, "\x16\x54\xAE\x6B" );
-		file_put_contents( $tmp, substr( $voice, 0, $at + 4 ) . "\x01\x00\x00\x00\x10\x00\x00\x00" . substr( $voice, $at + 5 ) ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_file_put_contents
-		$this->assertSame( 'video/webm', \WPMediaVerse\Core\MediaTypes::audio_only_container( 'video/webm', $tmp ) );
-		// An MP4 with a sound track and a picture track.
-		$aac = (string) file_get_contents( $dir . 'aac-voice-note.mp4' );
-		file_put_contents( $tmp, preg_replace( '/hdlr(.{8})soun/s', 'hdlr$1vide', $aac, 1 ) ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_file_put_contents
-		$this->assertSame( 'video/mp4', \WPMediaVerse\Core\MediaTypes::audio_only_container( 'video/mp4', $tmp ) );
+		file_put_contents( $tmp, substr( $voice, 0, 40 ) . "\xEC\x8A\x16\x54\xAE\x6B\x84A_OP" ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_file_put_contents
+		$this->assertSame( 'video/webm', \WPMediaVerse\Core\MediaTypes::audio_only_container( 'video/webm', $tmp ), 'unreadable stays video' );
 		unlink( $tmp ); // phpcs:ignore WordPress.WP.AlternativeFunctions.unlink_unlink
 	}
 
