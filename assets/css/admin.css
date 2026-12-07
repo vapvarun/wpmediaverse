@@ -2088,7 +2088,7 @@ a.mvs-btn--danger:active {
 .mvs-icon--lg { width: 24px; height: 24px; }
 .mvs-icon--xl { width: 32px; height: 32px; }
 .mvs-icon-success { color: var(--mvs-success-text, var(--mvs-success)); }
-.mvs-status-inline { margin-left: 8px; }
+.mvs-status-inline { margin-inline-start: 8px; }
 .mvs-progress-container { margin-top: 8px; }
 .mvs-progress-bar { width: 0; height: 4px; background: var(--mvs-accent); border-radius: 2px; transition: width 0.3s; }
 
@@ -2136,7 +2136,7 @@ a.mvs-btn--danger:active {
 		-webkit-overflow-scrolling: touch;
 	}
 }
-.mvs-log-table th { text-align: left; padding: 8px 12px; border-bottom: 1px solid var(--mvs-border); font-size: 12px; text-transform: uppercase; letter-spacing: 0.5px; color: var(--mvs-text-muted); }
+.mvs-log-table th { text-align: start; padding: 8px 12px; border-bottom: 1px solid var(--mvs-border); font-size: 12px; text-transform: uppercase; letter-spacing: 0.5px; color: var(--mvs-text-muted); }
 .mvs-log-table td { padding: 8px 12px; border-bottom: 1px solid var(--mvs-bg); vertical-align: middle; }
 .mvs-log-table tr:last-child td { border-bottom: none; }
 .mvs-log-table .column-date { width: 160px; }
@@ -2156,12 +2156,12 @@ a.mvs-btn--danger:active {
 .mvs-stat-card--active { box-shadow: 0 0 0 2px var(--mvs-accent); }
 .mvs-moderation-thumb { width: 60px; height: 60px; object-fit: cover; border-radius: 4px; }
 .mvs-moderation-thumb-placeholder { display: inline-flex; align-items: center; justify-content: center; width: 60px; height: 60px; background: var(--mvs-bg); border-radius: var(--mvs-radius-sm); color: var(--mvs-border); }
-.mvs-form-inline-spaced { display: inline; margin-left: 4px; }
+.mvs-form-inline-spaced { display: inline; margin-inline-start: 4px; }
 /* A table wider than its container scrolls inside this wrapper instead of
    pushing the whole admin page sideways (Basecamp 10354828173). */
 .mvs-table-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; }
 .mvs-moderation-table { width: 100%; border-spacing: 0; }
-.mvs-moderation-table th { text-align: left; padding: 8px 12px; border-bottom: 1px solid var(--mvs-border); font-size: 12px; text-transform: uppercase; letter-spacing: 0.5px; color: var(--mvs-text-muted); }
+.mvs-moderation-table th { text-align: start; padding: 8px 12px; border-bottom: 1px solid var(--mvs-border); font-size: 12px; text-transform: uppercase; letter-spacing: 0.5px; color: var(--mvs-text-muted); }
 .mvs-moderation-table td { padding: 8px 12px; border-bottom: 1px solid var(--mvs-bg); vertical-align: middle; }
 .mvs-moderation-table tr:last-child td { border-bottom: none; }
 .mvs-moderation-table .column-cb { width: 40px; }

@@ -2,7 +2,8 @@
  * WPMediaVerse — Frontend Styles
  *
  * Base styles for templates, shortcodes, and unstyled blocks.
- * Mobile-first. RTL-ready via [dir="rtl"] overrides.
+ * Mobile-first. RTL by logical properties (inset-inline-*, margin-inline-*); [dir="rtl"]
+ * rules only mirror what the browser does not: arrow icons and gradient masks.
  * Dark mode via BuddyNext [data-theme="dark"] token cascade.
  *
  * @package WPMediaVerse
@@ -2394,11 +2395,11 @@ body.dark-mode .mvs-skeleton::after {
 }
 
 .mvs-story-nav--prev {
-    left: 0;
+    inset-inline-start: 0;
 }
 
 .mvs-story-nav--next {
-    right: 0;
+    inset-inline-end: 0;
 }
 
 /* ==========================================================================
@@ -7329,48 +7330,6 @@ a.mvs-dashboard-card-thumb:focus-visible {
 }
 
 /* ==========================================================================
-   RTL Support
-   ========================================================================== */
-
-[dir="rtl"] .mvs-grid-item-info {
-    flex-direction: row-reverse;
-}
-
-[dir="rtl"] .mvs-grid-item-overlay {
-    text-align: right;
-}
-
-[dir="rtl"] .mvs-search-bar {
-    flex-direction: row-reverse;
-}
-
-[dir="rtl"] .mvs-search-field {
-    flex-direction: row-reverse;
-}
-
-[dir="rtl"] .mvs-explore-header {
-    text-align: right;
-}
-
-[dir="rtl"] .mvs-tag-cloud {
-    direction: rtl;
-}
-
-[dir="rtl"] .mvs-logged-out-banner__content {
-    text-align: right;
-}
-
-[dir="rtl"] .mvs-chat-trigger {
-    right: auto;
-    left: 20px;
-}
-
-[dir="rtl"] .mvs-bp-album-form,
-[dir="rtl"] .mvs-bp-album-msg {
-    text-align: right;
-}
-
-/* ==========================================================================
    Mobile — Search Bar Responsive Fixes
    ========================================================================== */
 
@@ -7683,13 +7642,12 @@ a.mvs-dashboard-card-thumb:focus-visible {
     line-height: 1;
 }
 
-/* Prev/next stay physical (not inset-inline): their arrow icons and the arrow keys are not mirrored in RTL. */
 .mvs-lightbox-nav--prev {
-    left: 12px;
+    left: 12px; /* rtl-physical: prev/next arrow icons and the arrow keys are not mirrored in RTL */
 }
 
 .mvs-lightbox-nav--next {
-    right: 12px;
+    right: 12px; /* rtl-physical: see .mvs-lightbox-nav--prev */
 }
 
 .mvs-lightbox-position {
