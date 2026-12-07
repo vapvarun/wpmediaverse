@@ -109,7 +109,7 @@ $mvs_edit_prefix = isset( $mvs_edit_prefix ) ? sanitize_html_class( (string) $mv
 			</p>
 		</div>
 		<?php endif; ?>
-		<div class="mvs-replace-file-row">
+		<div class="mvs-replace-file-row" data-wp-bind--hidden="!state.editModalCanReplace">
 			<label class="mvs-btn mvs-btn--secondary mvs-btn--small mvs-replace-file-label">
 				<span aria-hidden="true">&#8635;</span> <?php esc_html_e( 'Replace File', 'wpmediaverse' ); ?>
 				<?php // Visually hidden, not `hidden`: a hidden input can't take keyboard focus. ?>

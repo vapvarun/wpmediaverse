@@ -171,6 +171,7 @@ const { state, actions } = store( 'mvs/dashboard', {
 			dragOver: false,
 			uploading: false,
 			status: '',
+			refusedNote: '',
 			percent: 0,
 			title: '',
 			description: '',
@@ -854,7 +855,17 @@ const { state, actions } = store( 'mvs/dashboard', {
 		// Hold the selected files and reveal the details step instead of
 		// uploading immediately, so the user can fill in title/description/tags/
 		// privacy before the upload starts (matches the media-upload block).
-		stageUploadFiles( files ) {
+		stageUploadFiles( picked ) {
+			// The site's rules (type and size) at pick time: only files it takes reach the review step; the rest are named.
+			const sorted = window.mvsRest?.sortPicked ? window.mvsRest.sortPicked( picked ) : { kept: picked, note: '' };
+			state.upload.refusedNote = sorted.note;
+			if ( sorted.note ) {
+				sharedUI.actions.showToast( sorted.note, 'error' );
+			}
+			const files = sorted.kept;
+			if ( ! files.length ) {
+				return;
+			}
 			window.mvsRest?.releasePicked( state.upload.pendingItems );
 			state.upload.pendingItems = window.mvsRest?.pickedItems( files ) || [];
 			state.upload.pendingFiles = files;
@@ -879,6 +890,7 @@ const { state, actions } = store( 'mvs/dashboard', {
 		},
 
 		cancelUpload() {
+			state.upload.refusedNote = '';
 			window.mvsRest?.releasePicked( state.upload.pendingItems );
 			state.upload.pendingItems = [];
 			state.upload.pendingFiles = [];
@@ -905,14 +917,9 @@ const { state, actions } = store( 'mvs/dashboard', {
 			state.upload.pendingFiles = [];
 			state.upload.pendingCount = 0;
 
-			// The site's rules (type and size), before anything is sent; every file left out is named with its reason.
-			const sorted = window.mvsRest?.sortPicked ? window.mvsRest.sortPicked( files ) : { kept: files, note: '' };
-			const refusedNote = sorted.note ? ' ' + sorted.note : '';
-			if ( ! sorted.kept.length ) {
-				sharedUI.actions.showToast( sorted.note, 'error' );
-				return;
-			}
-			files = sorted.kept;
+			// Files the site refused were named when picked; the final note repeats them.
+			const refusedNote = state.upload.refusedNote ? ' ' + state.upload.refusedNote : '';
+			state.upload.refusedNote = '';
 
 			state.upload.uploading = true;
 			state.upload.percent = 0;

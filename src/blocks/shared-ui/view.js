@@ -588,6 +588,7 @@ const { state, actions } = store( 'mvs/shared-ui', {
 		editModalTagDropdown: false,
 		editModalReplaceProgress: '',
 		editModalReplaceAccept: '',
+		editModalCanReplace: true,
 		// Off by default — title edits leave the URL slug alone. The user
 		// can opt in via the "Update URL slug from title" checkbox; the
 		// save handler will compute sanitize_title(title) on the JS side
@@ -1195,8 +1196,10 @@ const { state, actions } = store( 'mvs/shared-ui', {
 				state.editModalAlbum = data.album || null;
 				state.editModalAllowDownload = data.allow_download !== false;
 				// Replace takes a file of the same kind only (the server refuses another), so the picker offers just those.
-				state.editModalReplaceAccept = window.mvsRestConfig?.upload?.acceptByKind?.[ data.media_type ]
-					|| ( [ 'image', 'video', 'audio' ].includes( data.media_type ) ? data.media_type + '/*' : '' );
+				// When the owner allows no type of this kind (video switched off), there is nothing to replace it with.
+				const byKind = window.mvsRestConfig?.upload?.acceptByKind || {};
+				state.editModalReplaceAccept = data.media_type in byKind ? byKind[ data.media_type ] : '';
+				state.editModalCanReplace = ! ( data.media_type in byKind ) || '' !== byKind[ data.media_type ];
 				state.editModalTagList = Array.from( data.tags || [] );
 				state.editModalTagInput = '';
 				state.editModalTagResults = [];
