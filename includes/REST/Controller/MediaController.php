@@ -1130,8 +1130,11 @@ class MediaController extends WP_REST_Controller {
 		// false) so a `false` value correctly stores '0'. Only honored
 		// when the global mvs_allow_downloads toggle is also on at read
 		// time. Stored as '1' / '0' string so it round-trips cleanly.
+		// Ignored while the site switch is off: the response then reports false for
+		// every item, so a client saving back what it read (the edit modal does)
+		// would lock the item's downloads for good once the switch is back on.
 		$allow_download_param = $request->get_param( 'allow_download' );
-		if ( null !== $allow_download_param ) {
+		if ( null !== $allow_download_param && (bool) get_option( 'mvs_allow_downloads', true ) ) {
 			$update_data['allow_download'] = rest_sanitize_boolean( $allow_download_param ) ? '1' : '0';
 		}
 

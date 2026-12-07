@@ -73,4 +73,28 @@ class DownloadsAllowedTest extends WP_UnitTestCase {
 		update_option( 'mvs_allow_downloads', '' );
 		$this->assertSame( ' controlsList="nodownload"', TemplateHelpers::player_download_attr( $open ) );
 	}
+
+	/**
+	 * Saving an item while the site switch is off must not record "no download":
+	 * the edit modal reads allow_download (false then) and sends it back.
+	 */
+	public function test_an_edit_saved_while_downloads_are_off_does_not_lock_the_item(): void {
+		$id    = $this->media();
+		$owner = (int) $this->repo()->get_author( $id );
+		wp_set_current_user( $owner );
+		update_option( 'mvs_allow_downloads', '' );
+
+		$req = new \WP_REST_Request( 'POST', '/mvs/v1/media/' . $id );
+		$req->set_param( 'allow_download', false );
+		$req->set_param( 'description', 'edited while off' );
+		$this->assertSame( 200, rest_do_request( $req )->get_status() );
+
+		update_option( 'mvs_allow_downloads', true );
+		$this->assertTrue( $this->repo()->downloads_allowed( $id ), 'Switching downloads back on reopens the item.' );
+
+		$req = new \WP_REST_Request( 'POST', '/mvs/v1/media/' . $id );
+		$req->set_param( 'allow_download', false );
+		rest_do_request( $req );
+		$this->assertFalse( $this->repo()->downloads_allowed( $id ), 'With the switch on, the owner can still opt the item out.' );
+	}
 }
