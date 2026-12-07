@@ -23,14 +23,14 @@ Access these settings at **MediaVerse > Settings > General**.
 
 ## Emails Section
 
-MediaVerse emails members about the few things they would otherwise miss while away. Each email is one checkbox. On a new install they start on. On a site that updates, each email starts off the first time it appears (the original three in 2.6.0, New follower and Comment on their media in 2.6.1), so turn on the ones you want.
+MediaVerse emails members about the few things they would otherwise miss while away. Each email is one checkbox. On a new install the four that matter most start on, and New follower starts off (members still see it in their notifications). On a site that updates, each email starts off the first time it appears (the original three in 2.6.0, New follower and Comment on their media in 2.6.1), so turn on the ones you want.
 
 | Option | Default | Description |
 |--------|---------|-------------|
 | Photo battle invites | On (new install) / Off (update) | Someone challenged the member to a photo battle (MediaVerse Pro). |
 | Documents shared with a member | On (new install) / Off (update) | Someone shared a document with the member (MediaVerse Pro). |
 | Report reviewed | On (new install) / Off (update) | A moderator resolved or dismissed a report the member filed. The email does not say what was decided. |
-| New follower | On (new install) / Off (update) | Someone started following the member. |
+| New follower | Off | Someone started following the member. |
 | Comment on their media | On (new install) / Off (update) | Someone commented on a photo, video or file the member posted. |
 
 > **BuddyNext sites:** when BuddyNext is active, MediaVerse sends none of its activity emails and this section does not appear. BuddyNext sends member emails for MediaVerse activity, and members choose them in BuddyNext's notification settings. The account deletion confirmation is always sent.

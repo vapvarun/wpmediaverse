@@ -35,6 +35,13 @@ class EmailService {
 		'media_comment'   => 'mvs_email_media_comment',
 	);
 
+	/**
+	 * Emails a new site starts with switched on: the ones a member cannot learn about any other way, or that close
+	 * a loop they opened. New follower stays bell-only. Written once by the fresh-install migration (Migrator v39),
+	 * never read as a default, so an existing site keeps its own choices.
+	 */
+	public const NEW_SITE_ON = array( 'battle_invite', 'document_shared', 'report_resolved', 'media_comment' );
+
 	/** User meta: 'off' when the member does not want activity emails. */
 	public const MEMBER_META = 'mvs_email_activity';
 

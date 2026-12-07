@@ -165,24 +165,16 @@ class MemberEmailsTest extends WP_UnitTestCase {
 	}
 
 	public function test_upgrades_start_off_and_new_installs_start_on(): void {
-		$migrate = new \ReflectionMethod( \WPMediaVerse\Core\Migrator::class, 'migrate_to_39' );
-		if ( PHP_VERSION_ID < 80100 ) {
-			$migrate->setAccessible( true );
-		}
-
+		// Through run(), as a real update does: the stored version moves on after every step, which a direct call
+		// to migrate_to_39 never showed.
 		foreach ( EmailService::TYPES as $option ) {
 			delete_option( $option );
 		}
 		update_option( \WPMediaVerse\Core\Migrator::VERSION_OPTION, 38 );
-		$migrate->invoke( new \WPMediaVerse\Core\Migrator() );
-		$this->assertSame( '0', get_option( EmailService::TYPES['battle_invite'] ), 'An update switched member emails on.' );
-
-		foreach ( EmailService::TYPES as $option ) {
-			delete_option( $option );
+		( new \WPMediaVerse\Core\Migrator() )->run();
+		foreach ( EmailService::TYPES as $type => $option ) {
+			$this->assertSame( '0', get_option( $option ), "An update switched the $type email on." );
 		}
-		update_option( \WPMediaVerse\Core\Migrator::VERSION_OPTION, 0 );
-		$migrate->invoke( new \WPMediaVerse\Core\Migrator() );
-		$this->assertSame( '1', get_option( EmailService::TYPES['battle_invite'] ), 'A new install did not start with emails on.' );
-		update_option( \WPMediaVerse\Core\Migrator::VERSION_OPTION, \WPMediaVerse\Core\Migrator::CURRENT_VERSION );
+		// The fresh-install half runs through activation: NewSiteEmailDefaultsTest.
 	}
 }

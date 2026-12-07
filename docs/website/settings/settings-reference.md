@@ -142,7 +142,7 @@ Note the pairing: `mvs_ai_auto_tag` decides whether tags are *generated*, and `m
 | `mvs_email_battle_invite` | Photo battle invites | boolean | `false` (a new install turns it on) |
 | `mvs_email_document_shared` | Documents shared with a member | boolean | `false` (a new install turns it on) |
 | `mvs_email_report_outcome` | Report reviewed | boolean | `false` (a new install turns it on) |
-| `mvs_email_new_follower` | New follower | boolean | `false` (a new install turns it on) |
+| `mvs_email_new_follower` | New follower | boolean | `false` |
 | `mvs_email_media_comment` | Comment on their media | boolean | `false` (a new install turns it on) |
 
 ### Pages

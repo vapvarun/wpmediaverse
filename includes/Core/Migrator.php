@@ -219,10 +219,19 @@ class Migrator {
 	}
 
 	/**
+	 * The schema version this run started from; 0 on a fresh install, -1 outside run() (a repair is never a fresh
+	 * install). Steps ask this, because the stored version moves on after every step.
+	 *
+	 * @var int
+	 */
+	private $started_from = -1;
+
+	/**
 	 * Run pending migrations.
 	 */
 	public function run(): void {
-		$installed_version = (int) get_option( self::VERSION_OPTION, 0 );
+		$installed_version  = (int) get_option( self::VERSION_OPTION, 0 );
+		$this->started_from = $installed_version;
 
 		if ( $installed_version >= self::CURRENT_VERSION ) {
 			return;
@@ -2757,19 +2766,16 @@ class Migrator {
 	/**
 	 * Migration v39 - member email defaults (2.6.0).
 	 *
-	 * A new install starts with the member emails on. A site updating to
-	 * 2.6.0 starts with them off, so an update does not suddenly email every
-	 * member; the owner turns them on in Settings > General > Emails (owner
-	 * decision). add_option() never overwrites a choice already made.
+	 * A new install starts with the emails in EmailService::NEW_SITE_ON on and the rest off. A site updating to
+	 * 2.6.0 starts with them all off, so an update does not suddenly email every member; the owner turns them on in
+	 * Settings > General > Emails (owner decision). add_option() never overwrites a choice already made.
 	 *
 	 * @since 2.6.0
 	 */
 	private function migrate_to_39(): void {
-		// The stored version is still the one this run started from.
-		$fresh = 0 === (int) get_option( self::VERSION_OPTION, 0 );
-
-		foreach ( \WPMediaVerse\Services\EmailService::TYPES as $option ) {
-			add_option( $option, $fresh ? '1' : '0' );
+		foreach ( \WPMediaVerse\Services\EmailService::TYPES as $type => $option ) {
+			$on = 0 === $this->started_from && in_array( $type, \WPMediaVerse\Services\EmailService::NEW_SITE_ON, true );
+			add_option( $option, $on ? '1' : '0' );
 		}
 	}
 
