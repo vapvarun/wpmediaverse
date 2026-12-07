@@ -294,6 +294,9 @@ class Plugin {
 		// login gate and only three of ~112 write endpoints check.
 		\WPMediaVerse\REST\RestGate::register();
 
+		// Retry-After and X-RateLimit-* headers on every 429 from RateLimiter.
+		\WPMediaVerse\REST\RateLimiter::register();
+
 		// One seam for app-facing timestamps: at dispatch, add an ISO-8601
 		// `<key>_gmt` sibling to every whitelisted timestamp field in mvs
 		// responses, so no controller emits it by hand and future endpoints

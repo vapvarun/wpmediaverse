@@ -160,18 +160,17 @@ class MediaTypeGroupTest extends WP_UnitTestCase {
 	}
 
 	/**
-	 * An unknown media_type param must narrow to nothing, never widen the feed.
+	 * An unknown media_type param is refused, never widens the feed.
 	 */
 	public function test_unknown_media_type_param_does_not_widen_the_feed(): void {
-		$doc = $this->insert_row( 'document', 'Sneaky Document' );
+		$this->insert_row( 'document', 'Sneaky Document' );
 
 		$request = new \WP_REST_Request( 'GET', '/mvs/v1/media' );
 		$request->set_param( 'media_type', 'nonsense' );
 		$response = rest_get_server()->dispatch( $request );
 
-		$ids = wp_list_pluck( (array) $response->get_data(), 'id' );
-
-		$this->assertNotContains( $doc, $ids, 'An unknown type param widened the feed to documents.' );
+		$this->assertSame( 400, $response->get_status(), 'An unknown type param was answered with a feed.' );
+		$this->assertSame( 'rest_invalid_param', $response->get_data()['code'] ?? '' );
 	}
 
 	/**

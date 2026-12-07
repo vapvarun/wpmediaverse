@@ -45,6 +45,10 @@ final class ImageGuard {
 
 	/**
 	 * Most segments a JPEG may have before its image ends (cameras write well under 100).
+	 *
+	 * Every length-carrying segment counts, the ten or so every JPEG needs (DQT, SOF, DHT, SOS) included,
+	 * because each one is a step the EXIF reader walks: counting only APPn would let a file pad with
+	 * thousands of tables instead. The cap sits 20x above a camera file, so the few required ones never matter.
 	 */
 	private const MAX_JPEG_SEGMENTS = 2000;
 

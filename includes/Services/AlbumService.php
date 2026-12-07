@@ -630,6 +630,8 @@ class AlbumService {
 			$this->primed['first'][ $album_id ] = $first ? (int) $first['media_id'] : null;
 		}
 		$repo->prefetch( $all );
+		// Chat-share and extension grants for every album's items in one go, not per album.
+		\WPMediaVerse\Core\Plugin::container()->get( 'privacy' )->prime_grants( $all, $viewer );
 
 		foreach ( $album_ids as $album_id ) {
 			$key = $album_id . ':' . $viewer;
@@ -648,6 +650,7 @@ class AlbumService {
 	 */
 	private function filter_listable( array $mvs_ids, int $mvs_viewer ): array {
 		$mvs_privacy = \WPMediaVerse\Core\Plugin::container()->get( 'privacy' );
+		$mvs_privacy->prime_grants( $mvs_ids, $mvs_viewer );
 
 		return array_values(
 			array_filter(
@@ -774,6 +777,7 @@ class AlbumService {
 			// prime_list() loaded the items: the same own + others split, from the request cache.
 			$repo    = \WPMediaVerse\Core\Plugin::container()->get( 'media_repository' );
 			$privacy = \WPMediaVerse\Core\Plugin::container()->get( 'privacy' );
+			$privacy->prime_grants( $this->primed['items'][ $album_id ], $mvs_viewer );
 
 			return count(
 				array_filter(
@@ -786,6 +790,8 @@ class AlbumService {
 			$repo    = \WPMediaVerse\Core\Plugin::container()->get( 'media_repository' );
 			$others  = array_map( 'intval', array_column( $repo->album_items( $album_id, array( 'exclude_author' => $owner ) ), 'media_id' ) );
 			$privacy = \WPMediaVerse\Core\Plugin::container()->get( 'privacy' );
+			$repo->prefetch( $others );
+			$privacy->prime_grants( $others, $mvs_viewer );
 
 			return $repo->count_album_items( $album_id, array( 'author' => $owner ) )
 				+ count( array_filter( $others, static fn( $id ) => $privacy->can_list( $id, $mvs_viewer ) ) );

@@ -2499,7 +2499,11 @@ const { state, actions } = store( 'mvs/dashboard', {
 					state[ active ].s = search;
 				}
 				if ( orderby ) {
-					state[ active ].orderby = orderby;
+					// "oldest" is the select's spelling of the default field ascending, as in toolbarSort.
+					state[ active ].orderby = 'oldest' === orderby ? PANELS[ active ].orderby : orderby;
+					if ( 'oldest' === orderby ) {
+						state[ active ].order = 'asc';
+					}
 				}
 				if ( 'asc' === order || 'desc' === order ) {
 					state[ active ].order = order;

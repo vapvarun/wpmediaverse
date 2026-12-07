@@ -494,8 +494,8 @@ class MediaController extends WP_REST_Controller {
 		// app, so the leak would ship to every client at once.
 		//
 		// Documents are read through the Pro document routes instead.
-		// media_type takes one type or a comma list ("video,audio", the Media
-		// Player picker). Unknown names are dropped; none left = the media library.
+		// media_type takes one type or a comma list ("video,audio", the Media Player
+		// picker); validate_media_type() refuses an unknown name. None = the media library.
 		$mvs_types           = array_values( array_filter( array_map( 'trim', explode( ',', (string) $media_type ) ), array( MediaTypes::class, 'is_known' ) ) );
 		$mvs_wants_documents = (bool) array_intersect( $mvs_types, MediaTypes::DOCUMENTS );
 		if ( $mvs_wants_documents && ! self::media_feed_allows_documents() ) {
@@ -668,18 +668,19 @@ class MediaController extends WP_REST_Controller {
 		$per_page = $feed_args['per_page'];
 		$offset   = $feed_args['offset'];
 
-		// The fragments above stay here because they are the published contract
-		// of `mvs_feed_query_args`; the EXECUTION belongs to the repository,
-		// which owns the table (architecture invariant 6, coding Rule 7).
+		// The fragments above are the published contract of `mvs_feed_query_args`; the
+		// EXECUTION belongs to the repository, which owns the table (coding Rule 7).
 		$feed_page = \WPMediaVerse\Core\Plugin::container()->get( 'media_repository' )->feed_page(
 			array(
-				'where'    => $where,
-				'params'   => $params,
-				'join'     => ! empty( $join_clauses ) ? ' ' . implode( ' ', $join_clauses ) : '',
-				'orderby'  => $request->get_param( 'orderby' ),
-				'order'    => $feed_args['order'] ?? $request->get_param( 'order' ),
-				'per_page' => $per_page,
-				'offset'   => $offset,
+				'where'      => $where,
+				'params'     => $params,
+				'join'       => ! empty( $join_clauses ) ? ' ' . implode( ' ', $join_clauses ) : '',
+				'orderby'    => $request->get_param( 'orderby' ),
+				'order'      => $feed_args['order'] ?? $request->get_param( 'order' ),
+				'per_page'   => $per_page,
+				'offset'     => $offset,
+				// Exact count only for one member's listing (Media tab, dashboard); the rest look one row ahead.
+				'with_total' => (bool) $author,
 			)
 		);
 
@@ -734,7 +735,9 @@ class MediaController extends WP_REST_Controller {
 	 */
 	public function get_item( $request ) {
 		$media_id = (int) $request->get_param( 'id' );
-		if ( ! \WPMediaVerse\Core\Plugin::container()->get( 'media_repository' )->exists( $media_id ) ) {
+		// A trashed photo reads as missing to anyone its links would 403 for (its owner included).
+		if ( ! \WPMediaVerse\Core\Plugin::container()->get( 'media_repository' )->exists( $media_id )
+			|| \WPMediaVerse\Core\Plugin::container()->get( 'signed_urls' )->refuses_trashed( $media_id, get_current_user_id() ) ) {
 			return new WP_Error( 'mvs_not_found', __( 'Media item not found.', 'wpmediaverse' ), array( 'status' => 404 ) );
 		}
 
@@ -2617,6 +2620,7 @@ class MediaController extends WP_REST_Controller {
 			'media_type'   => array(
 				'type'              => 'string',
 				'enum'              => array( 'image', 'video', 'audio', 'document' ),
+				'validate_callback' => array( self::class, 'validate_media_type' ),
 				'sanitize_callback' => 'sanitize_text_field',
 			),
 			'author'       => array(
@@ -2654,12 +2658,14 @@ class MediaController extends WP_REST_Controller {
 				// created_at / title / views match the Explore toolbar, so Load More
 				// continues whatever order the visitor chose.
 				'enum'              => apply_filters( 'mvs_feed_sort_options', array( 'date', 'trending', 'popular', 'created_at', 'title', 'views' ) ),
+				'validate_callback' => 'rest_validate_request_arg',
 				'sanitize_callback' => 'sanitize_text_field',
 			),
 			'order'        => array(
 				'type'              => 'string',
 				'enum'              => array( 'asc', 'desc' ),
 				'default'           => 'desc',
+				'validate_callback' => 'rest_validate_request_arg',
 				'sanitize_callback' => 'sanitize_key',
 			),
 			'tag'          => array(
@@ -2694,6 +2700,38 @@ class MediaController extends WP_REST_Controller {
 				'sanitize_callback' => 'rest_sanitize_boolean',
 			),
 		);
+	}
+
+	/**
+	 * Validate media_type: one type or a comma list, each from the route's enum.
+	 *
+	 * The enum alone cannot do it: the Media Player picker asks for
+	 * "video,audio", which a plain enum check refuses. An unknown or
+	 * mis-cased name answers WordPress's standard 400 rest_invalid_param
+	 * instead of silently widening the feed to every type.
+	 *
+	 * @since 2.8.0
+	 *
+	 * @param mixed           $value   Raw value.
+	 * @param WP_REST_Request $request Request.
+	 * @param string          $param   Parameter name.
+	 * @return true|WP_Error
+	 */
+	public static function validate_media_type( $value, $request, $param ) {
+		if ( ! is_string( $value ) ) {
+			return rest_validate_request_arg( $value, $request, $param );
+		}
+		if ( '' === $value ) {
+			return true;
+		}
+		$args = $request->get_attributes()['args'][ $param ] ?? array();
+		foreach ( explode( ',', $value ) as $type ) {
+			$valid = rest_validate_value_from_schema( trim( $type ), $args, $param );
+			if ( is_wp_error( $valid ) ) {
+				return $valid;
+			}
+		}
+		return true;
 	}
 
 	/**

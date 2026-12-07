@@ -1096,41 +1096,60 @@ class MessagingService {
 	 * @return bool
 	 */
 	public function user_received_media( int $user_id, int $media_id ): bool {
-		if ( $user_id <= 0 || $media_id <= 0 ) {
-			return false;
-		}
+		return in_array( $media_id, $this->received_media_ids( $user_id, array( $media_id ) ), true );
+	}
 
-		$owner_id = (int) \WPMediaVerse\Core\Plugin::container()->get( 'media_repository' )->get( $media_id, 'post_author' );
-		if ( $owner_id <= 0 ) {
-			return false;
+	/**
+	 * Which of these media a user received from their owners in a conversation
+	 * they still take part in. The batch form of user_received_media(): one
+	 * query for a whole list instead of one per item.
+	 *
+	 * @since 2.8.0
+	 *
+	 * @param int   $user_id   Viewer user id.
+	 * @param int[] $media_ids Media ids.
+	 * @return int[] The ids the user received.
+	 */
+	public function received_media_ids( int $user_id, array $media_ids ): array {
+		$media_ids = array_values( array_unique( array_filter( array_map( 'intval', $media_ids ) ) ) );
+		if ( $user_id <= 0 || ! $media_ids ) {
+			return array();
 		}
 
 		global $wpdb;
-		$msg_table  = $wpdb->prefix . 'mvs_messages';
-		$part_table = $wpdb->prefix . 'mvs_conversation_participants';
+		$msg_table    = $wpdb->prefix . 'mvs_messages';
+		$part_table   = $wpdb->prefix . 'mvs_conversation_participants';
+		$placeholders = implode( ',', array_fill( 0, count( $media_ids ), '%d' ) );
 
 		// A message the sender deleted for everyone or unsent no longer shares the
-		// item.
+		// item. Driven from the viewer's own conversations (participants user_status).
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
-		$found = $wpdb->get_var(
+		$rows = $wpdb->get_results(
 			$wpdb->prepare(
-				"SELECT 1
-				   FROM {$msg_table} m
-				   INNER JOIN {$part_table} p ON p.conversation_id = m.conversation_id
-				  WHERE m.media_id = %d
-				    AND m.sender_id = %d
-				    AND p.user_id = %d
+				"SELECT DISTINCT m.media_id, m.sender_id
+				   FROM {$part_table} p
+				   INNER JOIN {$msg_table} m ON m.conversation_id = p.conversation_id
+				  WHERE p.user_id = %d
 				    AND p.status = 'active'
+				    AND m.media_id IN ({$placeholders})
 				    AND m.is_deleted = 0
-				    AND m.deleted_for_all = 0
-				  LIMIT 1",
-				$media_id,
-				$owner_id,
-				$user_id
+				    AND m.deleted_for_all = 0", // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+				$user_id,
+				...$media_ids
 			)
 		);
 
-		return null !== $found;
+		// Only the owner's own share counts.
+		$repo     = \WPMediaVerse\Core\Plugin::container()->get( 'media_repository' );
+		$received = array();
+		foreach ( (array) $rows as $row ) {
+			$owner_id = (int) $repo->get( (int) $row->media_id, 'post_author' );
+			if ( $owner_id > 0 && $owner_id === (int) $row->sender_id ) {
+				$received[] = (int) $row->media_id;
+			}
+		}
+
+		return array_values( array_unique( $received ) );
 	}
 
 	/**
