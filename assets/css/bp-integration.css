@@ -1732,3 +1732,11 @@
         flex-basis: 100%;
     }
 }
+
+/* Touch floor: the same query and size as every other MediaVerse control (see --mvs-touch-min). */
+@media (pointer: coarse), (max-width: 1024px) {
+    #buddypress .mvs-bp-screen .mvs-bp-upload-field,
+    #buddypress #whats-new-form #whats-new-options #mvs-activity-media-btn {
+        min-height: var(--mvs-touch-min, 44px);
+    }
+}

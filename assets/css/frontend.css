@@ -8976,11 +8976,8 @@ button.mvs-follows-open,
 	}
 
 	/* The row is the whole visual hit area on a phone, but the LINK is what a
-	 * finger aims at, and at desktop line-height it lands at 30px. Raise it past
-	 * the 40px floor rather than relying on the row's padding, which is not
-	 * clickable. */
+	 * finger aims at; its height comes from the touch floor list below. */
 	.mvs-documents__name {
-		min-height: 40px;
 		display: flex;
 		align-items: center;
 	}
@@ -9897,6 +9894,8 @@ a.mvs-dashboard-tab:focus-visible {
  */
 @media (pointer: coarse), (max-width: 1024px) {
     #mvs-search-input,
+    .mvs-search-field input,
+    .mvs-documents__name,
     .mvs-chat-search__input,
     .mvs-comment-form button,
     .mvs-lightbox-comment-input,

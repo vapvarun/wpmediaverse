@@ -163,3 +163,11 @@ body.dark-mode .mvs-frontend-confirm-dialog .mvs-frontend-confirm-cancel:hover {
 		min-height: 44px;
 	}
 }
+
+/* Touch floor: the same query and size as every other MediaVerse control (see --mvs-touch-min). */
+@media (pointer: coarse), (max-width: 1024px) {
+	.mvs-frontend-confirm-dialog .mvs-frontend-confirm-cancel,
+	.mvs-frontend-confirm-dialog .mvs-frontend-confirm-ok {
+		min-height: var(--mvs-touch-min, 44px);
+	}
+}
