@@ -4030,9 +4030,9 @@ class MediaRepository implements MediaRepositoryInterface {
 	 * Status and moderation limits for listing one author's media to a viewer.
 	 *
 	 * The ONE place, used by query_by_author(), count_visible_by_author() and the profile grids so a count can never
-	 * exceed the tiles. Only PUBLISHED items are listed (a draft has no page to open and the tile renderer skips it).
-	 * The author and moderators also see published items that are pending, flagged or rejected; everyone else sees
-	 * only the approved ones. A caller that names a moderation status keeps it.
+	 * exceed the tiles. PUBLISHED items are listed; an ordinary draft never is. The author and moderators also see
+	 * published items that are pending, flagged or rejected, and uploads held for review (`with_held`: draft AND
+	 * pending); everyone else sees only the approved ones. A caller that names a moderation status keeps it.
 	 * Public so a template that builds its own query() args (the profile grid) asks this instead of repeating it.
 	 *
 	 * @since 2.7.1
@@ -4041,14 +4041,30 @@ class MediaRepository implements MediaRepositoryInterface {
 	 * @param int    $viewer     Viewer (0 = visitor).
 	 * @param string $status     Requested status (BuddyNext passes publish).
 	 * @param string $moderation Requested moderation status, '' for the default.
-	 * @return array{status:string, moderation_status:string}
+	 * @return array{status:string, moderation_status:string, with_held:bool}
 	 */
 	public function author_listing_scope( int $user_id, int $viewer, string $status, string $moderation ): array {
 		$sees_all = $viewer > 0 && ( $viewer === $user_id || user_can( $viewer, 'moderate_mvs_media' ) );
 
+		/**
+		 * Whether the author and moderators see the author's uploads held for review.
+		 *
+		 * A held upload is a draft awaiting approval; its author must see it, marked
+		 * pending, instead of an empty tab. Return false to list published items only.
+		 *
+		 * @since 2.8.0
+		 *
+		 * @param bool $with_held Default true for the author and moderators.
+		 * @param int  $user_id   Author.
+		 * @param int  $viewer    Viewer.
+		 */
+		$with_held = $sees_all && 'publish' === $status && in_array( $moderation, array( '', 'pending' ), true )
+			&& (bool) apply_filters( 'mvs_list_held_uploads', true, $user_id, $viewer );
+
 		return array(
 			'status'            => $status,
 			'moderation_status' => '' !== $moderation ? $moderation : ( $sees_all ? '' : 'approved' ),
+			'with_held'         => $with_held,
 		);
 	}
 
@@ -4120,6 +4136,7 @@ class MediaRepository implements MediaRepositoryInterface {
 			'author_id'               => $user_id,
 			'status'                  => $scope['status'],
 			'moderation_status'       => $scope['moderation_status'],
+			'with_held'               => $scope['with_held'],
 			'limit'                   => (int) $args['limit'],
 			'offset'                  => (int) $args['offset'],
 			'orderby'                 => (string) $args['orderby'],
@@ -4260,6 +4277,7 @@ class MediaRepository implements MediaRepositoryInterface {
 			'author_id'               => $user_id,
 			'status'                  => $scope['status'],
 			'moderation_status'       => $scope['moderation_status'],
+			'with_held'               => $scope['with_held'],
 			'privacy'                 => $this->resolve_profile_privacy_mode(
 				$user_id,
 				$viewer,
@@ -4462,6 +4480,10 @@ class MediaRepository implements MediaRepositoryInterface {
 				'id_after'                 => 0,
 				'media_ids'                => array(),
 				'status_in'                => array(),
+				// With status 'publish': also list uploads held for review
+				// (draft AND pending), never an ordinary composer draft. Set by
+				// author_listing_scope() for the author and moderators.
+				'with_held'                => false,
 				// The NEGATION, and it exists rather than being expressed as a
 				// positive list on purpose. `relocalize-private` wants "every
 				// privacy level except public"; spelled positively that list has
@@ -4565,7 +4587,9 @@ class MediaRepository implements MediaRepositoryInterface {
 		// table. Asserted by MediaQueryWalkArgsTest.
 		$mvs_status_in = array_values( array_filter( array_map( 'strval', (array) $args['status_in'] ) ) );
 
-		if ( ! $mvs_status_in && '' !== (string) $args['status'] ) {
+		if ( ! $mvs_status_in && 'publish' === (string) $args['status'] && ! empty( $args['with_held'] ) ) {
+			$where[] = "( m.status = 'publish' OR ( m.status = 'draft' AND m.moderation_status = 'pending' ) )";
+		} elseif ( ! $mvs_status_in && '' !== (string) $args['status'] ) {
 			$where[]  = 'm.status = %s';
 			$params[] = (string) $args['status'];
 		}

@@ -83,6 +83,16 @@ interface TemplateHelpersInterface {
 	public function media_thumbnail( int $media_id, array $args = array() ): string;
 
 	/**
+	 * The review marker ("Under review", "Not approved") for a grid tile.
+	 *
+	 * @since 2.8.0
+	 *
+	 * @param array $media_row Media index row (needs moderation_status).
+	 * @return string Escaped markup, or ''.
+	 */
+	public function review_badge( array $media_row ): string;
+
+	/**
 	 * The <track> for a video's captions, or '' when it has none.
 	 *
 	 * @param int $media_id Media ID.

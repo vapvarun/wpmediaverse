@@ -465,9 +465,13 @@ class MediaController extends WP_REST_Controller {
 		// Same rule as the profile's server-rendered tiles and count (MediaRepository::author_listing_scope()):
 		// the owner and moderators see held and rejected items too, so Load More cannot start a row late.
 		$mvs_viewer_id = get_current_user_id();
-		if ( $author && '' === \WPMediaVerse\Core\Plugin::container()->get( 'media_repository' )->author_listing_scope( (int) $author, $mvs_viewer_id, 'publish', '' )['moderation_status'] ) {
+		$mvs_scope     = $author ? \WPMediaVerse\Core\Plugin::container()->get( 'media_repository' )->author_listing_scope( (int) $author, $mvs_viewer_id, 'publish', '' ) : null;
+		if ( $mvs_scope && '' === $mvs_scope['moderation_status'] ) {
 			$where[1] = "moderation_status IN ( 'approved', 'flagged', 'pending', 'rejected' )";
 			array_pop( $params );
+		}
+		if ( $mvs_scope && $mvs_scope['with_held'] ) {
+			$where[0] = "( status = %s OR ( status = 'draft' AND moderation_status = 'pending' ) )";
 		}
 
 		// POSITIVE INCLUSION, never exclusion. This clause must not read

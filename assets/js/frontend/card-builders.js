@@ -81,6 +81,46 @@
 	}
 
 	/**
+	 * The review marker page 1 prints (TemplateHelpers::review_badge()): "Under
+	 * review" for a held or flagged item, "Not approved" for a rejected one.
+	 *
+	 * @param {Object} item REST media item.
+	 * @return {HTMLElement|null}
+	 */
+	function reviewBadge( item ) {
+		var i18n = window.mvsCardBuildersI18n || {};
+		var state = item.moderation_status || 'approved';
+		var label = '';
+		if ( 'pending' === state || 'flagged' === state ) {
+			label = i18n.underReview;
+		} else if ( 'rejected' === state ) {
+			label = i18n.notApproved;
+		}
+		if ( ! label ) {
+			return null;
+		}
+		var badge = el( 'span', 'mvs-review-badge mvs-review-badge--tile' );
+		badge.textContent = label;
+		return badge;
+	}
+
+	/**
+	 * Append the review marker to a tile's media container, when the item has one.
+	 *
+	 * @param {HTMLElement} parent Media container.
+	 * @param {Object}      item   REST media item.
+	 */
+	function appendReviewBadge( parent, item ) {
+		var badge = reviewBadge( item );
+		if ( badge ) {
+			parent.appendChild( badge );
+		}
+	}
+
+	// Pro's own builders (Instagram) print the same marker.
+	window.mvsReviewBadge = reviewBadge;
+
+	/**
 	 * A tile's counts, the same markup as TemplateHelpers::render_grid_stats():
 	 * Lucide icons (hydrated with the rest of the card), a screen-reader label
 	 * and an aria-hidden number.
@@ -445,6 +485,7 @@
 		buildMediaThumbnail( item, { alt: item.alt || title } ).forEach( function ( node ) {
 			anchor.appendChild( node );
 		} );
+		appendReviewBadge( anchor, item );
 
 		// Gallery badge.
 		if ( isGallery && groupCnt > 1 ) {
@@ -569,6 +610,7 @@
 		buildMediaThumbnail( item, { alt: item.alt || title } ).forEach( function ( node ) {
 			imgWrap.appendChild( node );
 		} );
+		appendReviewBadge( imgWrap, item );
 		root.appendChild( imgWrap );
 
 		// Body.
@@ -684,6 +726,7 @@
 		buildMediaThumbnail( item, { alt: item.alt || title, showPlay: false } ).forEach( function ( node ) {
 			root.appendChild( node );
 		} );
+		appendReviewBadge( root, item );
 
 		// Video badge.
 		if ( isVideo ) {
@@ -782,6 +825,7 @@
 		buildMediaThumbnail( item, { alt: item.alt || title } ).forEach( function ( node ) {
 			imageLink.appendChild( node );
 		} );
+		appendReviewBadge( imageLink, item );
 
 		// Overlay.
 		var overlay = el( 'div', 'mvs-dribbble-card__overlay', { 'aria-hidden': 'true' } );

@@ -1390,6 +1390,32 @@ class TemplateHelpers implements TemplateHelpersInterface {
 	}
 
 	/**
+	 * The review marker for a tile only its author and moderators are listed.
+	 *
+	 * "Under review" for an item held or flagged for review, "Not approved" for one
+	 * a moderator rejected, nothing for an approved item. The same words the member
+	 * dashboard uses; every grid renderer, PHP and JS, shows the same marker.
+	 *
+	 * @since 2.8.0
+	 *
+	 * @param array $media_row Media index row (needs moderation_status).
+	 * @return string Escaped markup, or ''.
+	 */
+	public function review_badge( array $media_row ): string {
+		$state = (string) ( $media_row['moderation_status'] ?? 'approved' );
+
+		if ( in_array( $state, array( 'pending', 'flagged' ), true ) ) {
+			$label = __( 'Under review', 'wpmediaverse' );
+		} elseif ( 'rejected' === $state ) {
+			$label = __( 'Not approved', 'wpmediaverse' );
+		} else {
+			return '';
+		}
+
+		return '<span class="mvs-review-badge mvs-review-badge--tile">' . esc_html( $label ) . '</span>';
+	}
+
+	/**
 	 * Render a complete grid item (thumbnail + overlay + info row).
 	 *
 	 * Reads media data from mvs_media_index via MediaRepository -- no get_post().
@@ -1418,7 +1444,8 @@ class TemplateHelpers implements TemplateHelpersInterface {
 			return;
 		}
 		$media_status = $media_row['status'] ?? 'publish';
-		if ( 'publish' !== $media_status ) {
+		$is_held      = 'draft' === $media_status && 'pending' === (string) ( $media_row['moderation_status'] ?? '' );
+		if ( 'publish' !== $media_status && ! $is_held ) {
 			return;
 		}
 
@@ -1518,6 +1545,8 @@ class TemplateHelpers implements TemplateHelpersInterface {
 		// No alt passed: media_thumbnail() resolves it (AI description, else
 		// title), the same text the lightbox and the JS cards use.
 		$this->render_grid_thumbnail( $media_id, $size );
+
+		echo $this->review_badge( $media_row ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- the helper escapes.
 
 		// Gallery badge showing item count.
 		if ( $is_gallery ) {

@@ -147,6 +147,9 @@ class Plugin {
 			'galleryItem'  => __( '%d item', 'wpmediaverse' ),
 			/* translators: %d: number of items in the gallery (two or more). */
 			'galleryItems' => __( '%d items', 'wpmediaverse' ),
+			// The review marker page 1 prints (TemplateHelpers::review_badge()).
+			'underReview'  => __( 'Under review', 'wpmediaverse' ),
+			'notApproved'  => __( 'Not approved', 'wpmediaverse' ),
 		);
 	}
 

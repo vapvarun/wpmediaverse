@@ -7,7 +7,7 @@
  * Override by copying to your-theme/wpmediaverse/explore.php
  *
  * @package WPMediaVerse
- * @version 2.6.2
+ * @version 2.8.0
  */
 
 defined( 'ABSPATH' ) || exit;
@@ -273,11 +273,13 @@ $mvs_archive_url = \WPMediaVerse\Core\Plugin::container()->get( 'template_helper
 	if ( $mvs_profile ) {
 		$mvs_query_args['author_id'] = (int) $mvs_profile->ID;
 
-		// Same moderation limit as the header count (count_visible_by_author): the owner and moderators also see
-		// published items that are pending or rejected, everyone else only the approved ones.
-		$mvs_query_args['moderation_status'] = \WPMediaVerse\Core\Plugin::container()
+		// Same scope as the header count (count_visible_by_author): the owner and moderators also see published
+		// items that are pending or rejected and uploads held for review, everyone else only the approved ones.
+		$mvs_scope                           = \WPMediaVerse\Core\Plugin::container()
 			->get( 'media_repository' )
-			->author_listing_scope( (int) $mvs_profile->ID, $mvs_viewer_id, 'publish', '' )['moderation_status'];
+			->author_listing_scope( (int) $mvs_profile->ID, $mvs_viewer_id, 'publish', '' );
+		$mvs_query_args['moderation_status'] = $mvs_scope['moderation_status'];
+		$mvs_query_args['with_held']         = $mvs_scope['with_held'];
 	}
 
 	// Tag filter: resolve slug to term_taxonomy_id. An unknown slug forces the

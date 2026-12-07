@@ -3,7 +3,8 @@
  * What a member's Media tab lists and counts, per viewer. One rule for the tiles and the count.
  *
  * Visitors and other members see only published AND approved items their privacy allows; the owner and moderators
- * also see the owner's published items that are pending or rejected. A draft has no page to open, so it is never listed. BuddyNext's calls (status publish, a viewer id) are unchanged.
+ * also see the owner's published items that are pending or rejected, and uploads held for review (draft AND pending).
+ * An ordinary composer draft is never listed. BuddyNext's calls (status publish, a viewer id) are unchanged.
  *
  * @package WPMediaVerse
  */
@@ -51,6 +52,7 @@ class AuthorListingScopeTest extends WP_UnitTestCase {
 				'moderation_status' => 'pending',
 			)
 		);
+		$make( 'composer-draft', array( 'status' => 'draft' ) );
 		$make( 'rejected', array( 'moderation_status' => 'rejected' ) );
 		$make( 'private', array( 'privacy' => 'private' ) );
 	}
@@ -80,12 +82,16 @@ class AuthorListingScopeTest extends WP_UnitTestCase {
 		$this->assertSame( array( 'open' ), $this->listed( $other ), 'Another member: no held, rejected or private item.' );
 	}
 
-	public function test_the_owner_and_a_moderator_also_see_rejected_and_private_but_never_a_draft(): void {
+	public function test_the_owner_and_a_moderator_also_see_held_rejected_and_private_but_never_a_composer_draft(): void {
 		$moderator = self::factory()->user->create( array( 'role' => 'administrator' ) );
-		$all       = array( 'open', 'private', 'rejected' );
+		$all       = array( 'held', 'open', 'private', 'rejected' );
 
-		$this->assertSame( $all, $this->listed( $this->owner ), 'The owner sees every published item of theirs; the held draft stays in the moderation queue.' );
+		$this->assertSame( $all, $this->listed( $this->owner ), 'The owner sees their held upload, never an ordinary draft.' );
 		$this->assertSame( $all, $this->listed( $moderator ), 'A moderator sees the same.' );
+
+		add_filter( 'mvs_list_held_uploads', '__return_false' );
+		$this->assertSame( array( 'open', 'private', 'rejected' ), $this->listed( $this->owner ), 'The filter restores published-only.' );
+		remove_filter( 'mvs_list_held_uploads', '__return_false' );
 	}
 
 	/**
@@ -108,5 +114,21 @@ class AuthorListingScopeTest extends WP_UnitTestCase {
 		$this->assertContains( 'rejected', $ids_for( $moderator ), 'A moderator sees the rejected published item, like the tiles.' );
 		$this->assertNotContains( 'rejected', $ids_for( 0 ), 'A visitor does not.' );
 		$this->assertContains( 'rejected', $ids_for( $this->owner ), 'The owner does.' );
+		$this->assertContains( 'held', $ids_for( $this->owner ), 'Load More lists the held upload to its owner, like the tiles.' );
+		$this->assertNotContains( 'held', $ids_for( 0 ), 'A visitor never gets it.' );
+		$this->assertNotContains( 'composer-draft', $ids_for( $this->owner ), 'An ordinary draft is never listed.' );
+	}
+
+	public function test_a_held_tile_carries_the_review_marker(): void {
+		$helpers = Plugin::container()->get( 'template_helpers' );
+		$repo    = Plugin::container()->get( 'media_repository' );
+		$this->assertStringContainsString( 'Under review', $helpers->review_badge( $repo->get_all( $this->ids['held'] ) ) );
+		$this->assertStringContainsString( 'Not approved', $helpers->review_badge( $repo->get_all( $this->ids['rejected'] ) ) );
+		$this->assertSame( '', $helpers->review_badge( $repo->get_all( $this->ids['open'] ) ) );
+
+		wp_set_current_user( $this->owner );
+		ob_start();
+		$helpers->render_grid_item( $this->ids['held'] );
+		$this->assertStringContainsString( 'mvs-review-badge--tile', (string) ob_get_clean(), 'The grid renders the held tile with its marker.' );
 	}
 }

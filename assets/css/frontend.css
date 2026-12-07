@@ -3249,6 +3249,18 @@ a.mvs-dashboard-card-title:hover {
     color: var(--mvs-warning);
 }
 
+/* On a grid tile the marker sits over the image, opposite the gallery count. */
+.mvs-review-badge--tile {
+    position: absolute;
+    inset-block-start: var(--mvs-space-2);
+    inset-inline-start: var(--mvs-space-2);
+    z-index: var(--mvs-z-base);
+    pointer-events: none;
+    /* Over a photo the tinted chip has no fixed contrast; the scrim does. */
+    background: var(--mvs-overlay);
+    color: var(--mvs-on-overlay);
+}
+
 .mvs-privacy-badge--public {
     background: var(--mvs-success-bg);
     color: var(--mvs-success);

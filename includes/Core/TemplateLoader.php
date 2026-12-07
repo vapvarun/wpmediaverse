@@ -831,11 +831,19 @@ class TemplateLoader {
 
 			// `get_batch()` does not filter status, and this route must not serve
 			// a trashed item as a public page.
-			if ( $media && 'publish' !== (string) ( $media['status'] ?? '' ) ) {
+			if ( $media && 'publish' !== (string) ( $media['status'] ?? '' ) && ! self::is_held( $media ) ) {
 				$media = null;
 			}
 		} else {
 			$media = $repo->get_by_slug( $slug );
+
+			// An upload held for review has a page for those who may see it (its
+			// author and moderators), so its tile is not a dead link. can_view_media()
+			// below decides who; everyone else gets the missing-item 404.
+			if ( ! $media ) {
+				$held  = $repo->get_by_slug( $slug, 'draft' );
+				$media = $held && self::is_held( $held ) ? $held : null;
+			}
 		}
 
 		if ( ! $media ) {
@@ -1228,6 +1236,17 @@ class TemplateLoader {
 		if ( $template ) {
 			$this->render_template( $template );
 		}
+	}
+
+	/**
+	 * Whether a media row is an upload held for review: a draft awaiting approval,
+	 * never an ordinary composer draft.
+	 *
+	 * @param array $media Media row.
+	 * @return bool
+	 */
+	private static function is_held( array $media ): bool {
+		return 'draft' === (string) ( $media['status'] ?? '' ) && 'pending' === (string) ( $media['moderation_status'] ?? '' );
 	}
 
 	/**
