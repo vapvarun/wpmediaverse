@@ -4507,7 +4507,7 @@ Note: the existing manual runbook's Journey P1 (Compete Hub) describes an older 
 - **Expected:** Drive renders folders then documents; empty drive shows an explanatory empty state (documented copy explicitly mentions files are private until shared). Logged-out gets 401 `mvs_unauthorized` ("You must be signed in."). Role without capability gets 403 `mvs_documents_unavailable` ("Documents are not available on this account.").
 - **UX expectation:** The Documents tab must be hidden from the nav entirely for a role without the capability — never offered-then-refused. Empty state must render its explanatory copy, not a blank panel. A revoked capability must be enforced live, even in an already-open browser tab (server re-checks on every write).
 - **Settings that change it:** `mvs_pro_documents_enabled` (master switch, absent=ON) hides the whole surface when off; Permissions matrix "Use Documents" column / `mvs_pro_documents_use_roles` transport field controls the capability.
-- **Edge cases:** master toggle off (surface fully hidden, nothing deleted); role capability revoked while a drive tab is already open in a browser (writes must still be blocked server-side); 390px stacking.
+- **Edge cases:** master toggle off (surface fully hidden, nothing deleted); role capability revoked while a drive tab is already open in a browser (writes must still be blocked server-side); 390px stacking. Columns: Name, Size (a folder shows "N items"), Modified (the full date fits), Owner. Owner is left out when every row is the viewer's own. A long name wraps to a second line before it is cut. The "With the ticked items" move bar shows only while a row is ticked (without JavaScript it stays on screen).
 
 #### MV-DOC-002 — Uploading a document, licensed member
 - **Edition:** Pro
@@ -4515,7 +4515,7 @@ Note: the existing manual runbook's Journey P1 (Compete Hub) describes an older 
 - **Where:** `POST /wp-json/mvs-pro/v1/documents/upload` (frontend upload control on the drive).
 - **Setup:** Licence active; site accepts the file's type and size.
 - **Steps:** 1. Open drive. 2. Choose a file within allowed type/size. 3. Submit.
-- **Expected:** 201 with the new document row; permission check runs write-access check then the licence guard (licensed, passes). Document lands at the default privacy level unless `privacy` param sent.
+- **Expected:** 201 with the new document row; permission check runs write-access check then the licence guard (licensed, passes). Document lands at the default privacy level unless `privacy` param sent. An untitled upload is titled from the file's own name without the extension, as media are ("Résumé – Ana Müller (final v3).pdf" becomes "Résumé – Ana Müller (final v3)"); the drive's upload control sends no title.
 - **UX expectation:** Upload progress/success feedback follows the same pattern as media uploads elsewhere in the plugin; a rejected type/size must show the specific reason (below), never a bare "upload failed." The queue dialog says "1 file" for one file and "N files" for more, and the sidebar Documents count updates when the drive refreshes, with no page reload.
 - **Settings that change it:** `mvs_pro_documents_max_size`, `mvs_pro_documents_allowed_types`, `mvs_pro_documents_default_privacy`.
 - **Edge cases:** `doc_type` param mismatch with actual file is refused, never silently corrected; oversized file → 400 `mvs_document_too_large`; disallowed type → 400 `mvs_document_type_not_allowed`; failed content scan → 400 `mvs_document_scan_failed`.
@@ -4573,7 +4573,7 @@ Note: the existing manual runbook's Journey P1 (Compete Hub) describes an older 
 - **Expected:** PDF bytes stream inline (the only mime ever served inline) — opens embedded via pdf.js, no download prompt required to view.
 - **UX expectation:** Back-link on this permalink reads "Documents" pointing at the documents archive, not "Explore" — confirm a photo's single page still says "Explore" (regression risk both ways). Missing underlying file shows "the file for this document is missing", never a blank panel.
 - **Settings that change it:** none.
-- **Edge cases:** missing file on disk; malformed PDF should still show the missing/error state cleanly.
+- **Edge cases:** missing file on disk; malformed PDF should still show the missing/error state cleanly. A PDF of two or more pages shows "Page N of M" pinned at the top of the preview box, following the page in view; the first and last page read exactly at the two ends.
 
 #### MV-DOC-008 — Previewing text/Markdown/CSV (tier 2, server HTML)
 - **Edition:** Pro
