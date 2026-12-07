@@ -1838,10 +1838,13 @@ body.dark-mode .mvs-skeleton::after {
     aspect-ratio: auto;
 }
 
-/* A lone orphan on the last row would otherwise stretch the full width. A grid holding a single tile (one search
-   result) has no row to match, so that tile fills it. */
-.mvs-grid--original:where(:has(.mvs-grid-item ~ .mvs-grid-item)) .mvs-grid-item:last-child {
-    max-width: min(100%, calc(var(--mvs-ar, 1.5) * var(--mvs-grid-row-height)));
+/* A lone orphan on the last row would otherwise stretch the full width, so it keeps its natural width. Unless that
+   is already half the row or more: then no second tile could have shared the row (a landscape photo on a phone,
+   where every row holds one), and the tile fills it like its neighbours. The (w - 50%) * 1000 term is 100% or
+   more past the halfway point and negative before it. */
+.mvs-grid--original .mvs-grid-item:last-child {
+    --mvs-natural-w: calc(var(--mvs-ar, 1.5) * var(--mvs-grid-row-height));
+    max-width: min(100%, max(var(--mvs-natural-w), calc((var(--mvs-natural-w) - 50%) * 1000)));
 }
 
 /* The card's <a> wrapper is forced square by `.mvs-feed .mvs-grid-item-link`
