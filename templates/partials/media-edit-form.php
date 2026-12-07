@@ -81,7 +81,7 @@ $mvs_edit_prefix = isset( $mvs_edit_prefix ) ? sanitize_html_class( (string) $mv
 					data-wp-on--change="actions.updateEditPrivacy"
 					data-wp-bind--value="state.editModalPrivacy">
 					<?php // A level the picker does not offer shows as a readable, disabled option so the owner can see what the item is set to. ?>
-					<option data-wp-bind--hidden="!state.editModalPrivacyUnlisted" data-wp-bind--selected="state.editModalPrivacyUnlisted" data-wp-bind--value="state.editModalPrivacy" data-wp-text="state.editModalPrivacyLabel"></option>
+					<option data-wp-bind--hidden="!state.editModalPrivacyUnlisted" data-wp-bind--selected="state.editModalPrivacyUnlisted" data-wp-bind--value="state.editModalPrivacyUnlistedValue" data-wp-text="state.editModalPrivacyLabel"></option>
 					<?php \WPMediaVerse\Core\TemplateHelpers::privacy_options(); ?>
 				</select>
 				<p id="<?php echo esc_attr( $mvs_edit_prefix ); ?>-privacy-album" class="mvs-modal-note" hidden data-wp-bind--hidden="!state.editPrivacyFollowsAlbum" data-wp-text="state.editPrivacyFollowsText"></p>

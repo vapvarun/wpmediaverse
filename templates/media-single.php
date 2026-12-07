@@ -185,6 +185,7 @@ $mvs_archive_url = \WPMediaVerse\Core\Plugin::container()->get( 'template_helper
 					echo wp_interactivity_data_wp_context(
 						array(
 							'followAuthorId' => $mvs_author_id,
+							'isFollowing'    => false,
 							'restUrl'        => esc_url_raw( rest_url( 'mvs/v1/' ) ),
 							'nonce'          => wp_create_nonce( 'wp_rest' ),
 						)
@@ -201,6 +202,7 @@ $mvs_archive_url = \WPMediaVerse\Core\Plugin::container()->get( 'template_helper
 					?>
 					<button class="mvs-btn mvs-btn--small mvs-follow-btn<?php echo $is_document ? ' mvs-follow-btn--quiet' : ''; ?>" type="button"
 						data-wp-class--active="context.isFollowing"
+						aria-pressed="false" data-wp-bind--aria-pressed="context.isFollowing"
 						data-wp-on--click="actions.toggleFollow"
 						aria-label="
 						<?php

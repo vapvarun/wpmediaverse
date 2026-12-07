@@ -3853,6 +3853,27 @@ a.mvs-dashboard-card-title:hover {
     border-color: var(--mvs-primary);
 }
 
+/* The tile's select toggle: a real button laid over the whole tile, so Set
+   Cover (z-index 3) can sit beside it rather than inside it. Two classes to
+   outrank theme button styling. */
+.mvs-media-picker-item .mvs-media-picker-toggle {
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    box-shadow: none;
+    cursor: pointer;
+}
+
+.mvs-media-picker-item .mvs-media-picker-toggle:focus-visible {
+    outline: 2px solid var(--mvs-focus-ring, var(--mvs-primary));
+    outline-offset: -2px;
+}
+
 /* The picker reuses the grid's MARKUP classes, but the grid's sizing is scoped
    to `.mvs-grid-item`, so inside a picker cell a video/audio tile matched no
    sizing rule at all and rendered ragged next to the images. Sized here for

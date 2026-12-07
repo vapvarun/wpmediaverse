@@ -514,8 +514,12 @@ const { state, actions } = store( 'mvs/dashboard', {
 		get albumModalPrivacyUnlisted() {
 			return state.privacyUnlisted( state.albumModal.privacy );
 		},
+		// Value and text only for a level the picker does not offer, so it never shadows the real option.
 		get albumModalPrivacyLabel() {
-			return state.privacyLabelFor( state.albumModal.privacy );
+			return state.albumModalPrivacyUnlisted ? state.privacyLabelFor( state.albumModal.privacy ) : '';
+		},
+		get albumModalPrivacyUnlistedValue() {
+			return state.albumModalPrivacyUnlisted ? state.albumModal.privacy : '';
 		},
 		/**
 		 * Is the stored level one the picker does not offer?
@@ -1686,18 +1690,7 @@ const { state, actions } = store( 'mvs/dashboard', {
 			return { count, names };
 		},
 
-		// Picker items are role="button": Enter/Space toggle like a click.
-		pickerItemKeydown( event ) {
-			if ( event.target !== event.currentTarget ) return;
-			if ( 'Enter' === event.key || ' ' === event.key ) {
-				event.preventDefault();
-				actions.togglePickerItem( event );
-			}
-		},
-
 		togglePickerItem( event ) {
-			// Don't toggle selection when clicking "Set Cover" button.
-			if ( event.target.closest( '.mvs-media-picker-cover-btn' ) ) return;
 			const id = parseInt( event.target.closest( '[data-picker-id]' )?.dataset.pickerId, 10 );
 			if ( ! id ) return;
 			if ( state.albumModal.selectedIds.includes( id ) ) {

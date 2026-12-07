@@ -1609,7 +1609,7 @@ wp_interactivity_state(
 						// NOT data-wp-each - that is SSR-expanded by PHP, and these
 						// options are derived client-side, so hydration mismatches.
 						?>
-						<option data-wp-bind--hidden="!state.albumModalPrivacyUnlisted" data-wp-bind--selected="state.albumModalPrivacyUnlisted" data-wp-bind--value="state.albumModal.privacy" data-wp-text="state.albumModalPrivacyLabel"></option>
+						<option data-wp-bind--hidden="!state.albumModalPrivacyUnlisted" data-wp-bind--selected="state.albumModalPrivacyUnlisted" data-wp-bind--value="state.albumModalPrivacyUnlistedValue" data-wp-text="state.albumModalPrivacyLabel"></option>
 						<?php \WPMediaVerse\Core\TemplateHelpers::privacy_options(); ?>
 					</select>
 				</div>
@@ -1628,12 +1628,12 @@ wp_interactivity_state(
 							<div class="mvs-media-picker-item"
 								data-wp-bind--data-picker-id="context.item.id"
 								data-wp-class--selected="state.isPickerSelected"
-								data-wp-class--mvs-media-picker-cover="state.isPickerCover"
-								role="button" tabindex="0"
-								aria-pressed="false" data-wp-bind--aria-pressed="state.isPickerSelected"
-								data-wp-bind--aria-label="state.pickerItemName"
-								data-wp-on--click="actions.togglePickerItem"
-								data-wp-on--keydown="actions.pickerItemKeydown">
+								data-wp-class--mvs-media-picker-cover="state.isPickerCover">
+								<?php // The select toggle and Set Cover are sibling buttons: a control inside a role="button" tile is invalid. ?>
+								<button type="button" class="mvs-media-picker-toggle"
+									aria-pressed="false" data-wp-bind--aria-pressed="state.isPickerSelected"
+									data-wp-bind--aria-label="state.pickerItemName"
+									data-wp-on--click="actions.togglePickerItem"></button>
 								<img data-wp-bind--hidden="!state.showPickerImage" data-wp-bind--src="state.pickerThumbUrl" alt="" data-wp-bind--alt="context.item.alt" loading="lazy" />
 								<video class="mvs-grid-video-preview" preload="metadata" muted playsinline disablepictureinpicture aria-hidden="true"
 									data-wp-bind--hidden="!state.showPickerVideoPreview"

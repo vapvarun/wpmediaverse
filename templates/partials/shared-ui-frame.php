@@ -296,7 +296,7 @@ wp_interactivity_state(
 								// by PHP and these options are derived client-side.
 								// Basecamp 10290748981.
 								?>
-								<option data-wp-bind--hidden="!state.uploadModalPrivacyUnlisted" data-wp-bind--selected="state.uploadModalPrivacyUnlisted" data-wp-bind--value="state.uploadModalPrivacy" data-wp-text="state.uploadModalPrivacyLabel"></option>
+								<option data-wp-bind--hidden="!state.uploadModalPrivacyUnlisted" data-wp-bind--selected="state.uploadModalPrivacyUnlisted" data-wp-bind--value="state.uploadModalPrivacyUnlistedValue" data-wp-text="state.uploadModalPrivacyLabel"></option>
 								<?php \WPMediaVerse\Core\TemplateHelpers::privacy_options(); ?>
 							</select>
 						</div>

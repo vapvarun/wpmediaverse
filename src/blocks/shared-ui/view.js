@@ -408,14 +408,24 @@ const { state, actions } = store( 'mvs/shared-ui', {
 		get uploadModalPrivacyUnlisted() {
 			return state.privacyUnlisted( state.uploadModalPrivacy );
 		},
+		// The placeholder option carries a value and text only for a level the picker does not offer;
+		// otherwise it would match the real option and be selected (and read) in its place.
 		get uploadModalPrivacyLabel() {
-			return state.privacyLabelFor( state.uploadModalPrivacy );
+			return state.uploadModalPrivacyUnlisted ? state.privacyLabelFor( state.uploadModalPrivacy ) : '';
+		},
+		get uploadModalPrivacyUnlistedValue() {
+			return state.uploadModalPrivacyUnlisted ? state.uploadModalPrivacy : '';
 		},
 		get editModalPrivacyUnlisted() {
 			return state.privacyUnlisted( state.editModalPrivacy );
 		},
+		// The placeholder option carries a value and text only for a level the picker does not offer;
+		// otherwise it would match the real option and be selected (and read) in its place.
 		get editModalPrivacyLabel() {
-			return state.privacyLabelFor( state.editModalPrivacy );
+			return state.editModalPrivacyUnlisted ? state.privacyLabelFor( state.editModalPrivacy ) : '';
+		},
+		get editModalPrivacyUnlistedValue() {
+			return state.editModalPrivacyUnlisted ? state.editModalPrivacy : '';
 		},
 		/**
 		 * Is the stored level one the picker does not offer?
