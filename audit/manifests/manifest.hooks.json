@@ -2495,6 +2495,19 @@
       "consumed_by": []
     },
     {
+      "name": "mvs_privacy_prime_grants",
+      "type": "action",
+      "args_count": 2,
+      "args_signature": [
+        "int[] $media_ids",
+        "int $viewer_id"
+      ],
+      "where": "includes/Services/PrivacyService.php:1063",
+      "consumed_by": [
+        "wpmediaverse-pro includes/Competitions/EntryVisibility.php::prime"
+      ]
+    },
+    {
       "name": "mvs_privacy_choices",
       "type": "filter",
       "args_count": 1,
