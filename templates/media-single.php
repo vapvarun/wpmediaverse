@@ -6,7 +6,7 @@
  * Override by copying to your-theme/wpmediaverse/media-single.php
  *
  * @package WPMediaVerse
- * @version 2.7.0
+ * @version 2.8.0
  */
 
 defined( 'ABSPATH' ) || exit;
@@ -109,6 +109,13 @@ $mvs_author_plain = $mvs_author ? (string) $mvs_author->display_name : __( 'Unkn
 $mvs_author_name  = $mvs_author
 	? \WPMediaVerse\Core\Plugin::container()->get( 'template_helpers' )->get_display_name( $mvs_author_id )
 	: $mvs_author_plain;
+// What a filter appends after the name (a streak or verified badge) stays visible while a long name is shortened;
+// a filter that rewrites the name itself keeps the whole output in the shortened part.
+$mvs_author_badges = '';
+if ( 0 === strpos( $mvs_author_name, esc_html( $mvs_author_plain ) ) ) {
+	$mvs_author_badges = substr( $mvs_author_name, strlen( esc_html( $mvs_author_plain ) ) );
+	$mvs_author_name   = esc_html( $mvs_author_plain );
+}
 
 // Format date.
 $mvs_date_display = $mvs_created ? \WPMediaVerse\Core\TemplateHelpers::date_label( $mvs_created ) : '';
@@ -154,10 +161,10 @@ $mvs_archive_url = \WPMediaVerse\Core\Plugin::container()->get( 'template_helper
 					<div class="mvs-media-author-text">
 						<?php if ( $mvs_author_url ) : ?>
 					<a href="<?php echo esc_url( $mvs_author_url ); ?>" class="mvs-media-author-name">
-							<?php echo wp_kses_post( $mvs_author_name ); ?>
+						<span class="mvs-media-author-name-text"><?php echo wp_kses_post( $mvs_author_name ); ?></span><?php echo wp_kses_post( $mvs_author_badges ); ?>
 					</a>
 					<?php else : ?>
-					<span class="mvs-media-author-name"><?php echo wp_kses_post( $mvs_author_name ); ?></span>
+					<span class="mvs-media-author-name"><span class="mvs-media-author-name-text"><?php echo wp_kses_post( $mvs_author_name ); ?></span><?php echo wp_kses_post( $mvs_author_badges ); ?></span>
 					<?php endif; ?>
 						<span class="mvs-media-date"><?php echo esc_html( $mvs_date_display ); ?>
 							<?php if ( $duration_display ) : ?>

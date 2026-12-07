@@ -1291,6 +1291,10 @@ body.dark-mode .mvs-skeleton::after {
     min-width: 0;
 }
 
+.mvs-media-author-avatar-link {
+    flex-shrink: 0;
+}
+
 .mvs-media-author-avatar {
     width: 40px;
     height: 40px;
@@ -1306,13 +1310,26 @@ body.dark-mode .mvs-skeleton::after {
 }
 
 .mvs-media-author-name {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    min-width: 0;
     font-weight: 600;
     font-size: 0.9375rem;
     color: var(--mvs-text);
     text-decoration: none;
+}
+
+/* Only the name shortens; badges a filter appends after it keep their size. */
+.mvs-media-author-name-text {
+    min-width: 0;
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
+}
+
+.mvs-media-author-name > :not(.mvs-media-author-name-text) {
+    flex: none;
 }
 
 .mvs-media-author-name:hover {
