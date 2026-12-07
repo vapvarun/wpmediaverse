@@ -32,11 +32,14 @@ const MIME_LABELS = {
  *
  * @param {File}     file         File to check.
  * @param {string[]} allowedTypes Array of allowed MIME strings from context.
+ * @param {string}   accept       The picker's accept value (MIME types and extensions).
  * @return {boolean} True when file type is allowed.
  */
-function isAllowedFile( file, allowedTypes ) {
+function isAllowedFile( file, allowedTypes, accept ) {
 	if ( ! file.type ) {
-		return false;
+		// Some browsers report no type for a file they do not know (HEIC, M4A): judge it by its extension.
+		const ext = '.' + String( file.name || '' ).split( '.' ).pop().toLowerCase();
+		return String( accept || '' ).split( ',' ).includes( ext );
 	}
 	if ( allowedTypes && allowedTypes.length ) {
 		return allowedTypes.includes( file.type );
@@ -72,7 +75,7 @@ function filterFiles( files, ctx ) {
 	const valid = [];
 	const rejected = [];
 	for ( const file of files ) {
-		if ( isAllowedFile( file, ctx.allowedTypes ) ) {
+		if ( isAllowedFile( file, ctx.allowedTypes, ctx.accept ) ) {
 			valid.push( file );
 		} else {
 			rejected.push( file.name );

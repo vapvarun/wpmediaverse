@@ -7,7 +7,7 @@
  * Override by copying to your-theme/wpmediaverse/profile-edit.php
  *
  * @package WPMediaVerse
- * @version 2.6.3
+ * @version 2.8.0
  * @since   1.1.0
  */
 
@@ -135,7 +135,7 @@ wp_enqueue_script_module(
 				<span data-wp-bind--hidden="context.uploadingAvatar"><?php esc_html_e( 'Change Avatar', 'wpmediaverse' ); ?></span>
 				<span data-wp-bind--hidden="!context.uploadingAvatar" hidden><?php esc_html_e( 'Uploading...', 'wpmediaverse' ); ?></span>
 				<input type="file"
-					accept="image/jpeg,image/png,image/gif,image/webp"
+					accept="<?php echo esc_attr( \WPMediaVerse\Services\UploadService::accept_attribute( \WPMediaVerse\Services\ProfileService::avatar_types( get_current_user_id() ) ) ); ?>"
 					class="mvs-profile-avatar-input"
 					data-wp-on--change="actions.uploadAvatar" />
 			</label>
@@ -146,7 +146,7 @@ wp_enqueue_script_module(
 				<?php esc_html_e( 'Remove (use Gravatar)', 'wpmediaverse' ); ?>
 			</button>
 			<p class="mvs-profile-avatar-hint">
-				<?php esc_html_e( 'JPEG, PNG, GIF, or WebP. Max 2 MB.', 'wpmediaverse' ); ?>
+				<?php echo esc_html( \WPMediaVerse\Services\ProfileService::avatar_hint( get_current_user_id() ) ); ?>
 			</p>
 		</div>
 	</div>

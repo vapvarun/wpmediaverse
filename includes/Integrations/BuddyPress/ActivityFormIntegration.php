@@ -45,7 +45,7 @@ class ActivityFormIntegration {
 		$default_privacy    = \WPMediaVerse\Core\SettingsHelper::get_default_privacy();
 		?>
 		<div id="mvs-activity-media-btn-wrap" class="mvs-activity-media-btn-wrap"<?php echo function_exists( 'bp_is_group' ) && bp_is_group() ? ' data-mvs-group="1"' : ''; ?>>
-			<input type="file" id="mvs-activity-media-file" accept="image/*,video/*,audio/*" multiple style="display:none" />
+			<input type="file" id="mvs-activity-media-file" accept="<?php echo esc_attr( \WPMediaVerse\Services\UploadService::picker_accept() ); ?>" multiple style="display:none" />
 			<button
 				type="button"
 				id="mvs-activity-media-btn"

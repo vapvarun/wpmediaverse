@@ -38,6 +38,7 @@ class DmScopeIsServerSetTest extends WP_UnitTestCase {
 
 	public function tear_down(): void {
 		remove_all_filters( 'mvs_allowed_file_types' );
+		remove_all_filters( 'mvs_dm_allowed_file_types' );
 		remove_filter( 'mvs_upload_skip_move_uploaded_file_check', '__return_true' );
 		array_map( 'unlink', (array) glob( $this->tmp_dir . '/*' ) );
 		rmdir( $this->tmp_dir );
@@ -82,6 +83,8 @@ class DmScopeIsServerSetTest extends WP_UnitTestCase {
 	}
 
 	public function test_the_messaging_flow_still_gets_the_chat_list(): void {
+		// A site that lets chat carry video the media library does not: only the server-set chat scope reads this.
+		add_filter( 'mvs_dm_allowed_file_types', static fn() => array( 'video/mp4' ) );
 		$result = Plugin::container()->get( 'upload' )->handle(
 			$this->video(),
 			get_current_user_id(),

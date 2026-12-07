@@ -211,32 +211,6 @@ class UploadService {
 		// Determine media type from MIME.
 		$media_type = $this->get_media_type( $mime );
 
-		// Block dangerous file extensions (defense-in-depth).
-		$ext = strtolower( pathinfo( $file['name'], PATHINFO_EXTENSION ) );
-
-		$blocked_extensions = array( 'php', 'phtml', 'php3', 'php4', 'php5', 'php7', 'phps', 'pht', 'phar', 'cgi', 'pl', 'py', 'jsp', 'asp', 'aspx', 'sh', 'bash', 'exe', 'bat', 'cmd', 'com', 'htaccess', 'htpasswd' );
-		if ( in_array( $ext, $blocked_extensions, true ) ) {
-			return new WP_Error(
-				'mvs_blocked_extension',
-				__( 'This file extension is not allowed.', 'wpmediaverse' ),
-				array( 'status' => 400 )
-			);
-		}
-
-		// Also block double extensions (e.g. image.php.jpg).
-		$name_parts = explode( '.', $file['name'] );
-		if ( count( $name_parts ) > 2 ) {
-			foreach ( array_slice( $name_parts, 1, -1 ) as $middle_ext ) {
-				if ( in_array( strtolower( $middle_ext ), $blocked_extensions, true ) ) {
-					return new WP_Error(
-						'mvs_blocked_extension',
-						__( 'This file extension is not allowed.', 'wpmediaverse' ),
-						array( 'status' => 400 )
-					);
-				}
-			}
-		}
-
 		/**
 		 * Filters the upload arguments before processing.
 		 *
@@ -928,6 +902,58 @@ class UploadService {
 	}
 
 	/**
+	 * Extensions a server could run or obey. Refused anywhere in a name (image.php.jpg too), whatever the bytes are.
+	 */
+	public const BLOCKED_EXTENSIONS = array( 'php', 'phtml', 'php3', 'php4', 'php5', 'php7', 'php8', 'phps', 'pht', 'phar', 'cgi', 'pl', 'py', 'jsp', 'asp', 'aspx', 'sh', 'bash', 'exe', 'bat', 'cmd', 'com', 'htaccess', 'htpasswd' );
+
+	/**
+	 * The one extension check, for every door that takes a file (upload, replace, Pro documents). Runs before any
+	 * step rewrites the file.
+	 *
+	 * @param string $name File name as the browser sent it.
+	 * @return WP_Error|null Refusal, or null to proceed.
+	 */
+	public static function reject_blocked_extension( string $name ): ?WP_Error {
+		$parts = array_map( 'strtolower', array_slice( explode( '.', $name ), 1 ) );
+		if ( ! array_intersect( $parts, self::BLOCKED_EXTENSIONS ) ) {
+			return null;
+		}
+		return new WP_Error( 'mvs_blocked_extension', __( 'This file extension is not allowed.', 'wpmediaverse' ), array( 'status' => 400 ) );
+	}
+
+	/**
+	 * The one reading of PHP's upload outcome, for every door that takes a file. A body over post_max_size reaches
+	 * PHP with no file at all, so a missing file on such a request is "too big", not "no file".
+	 *
+	 * @param array<string,mixed>|null $file Uploaded file ($_FILES shape), or null when none arrived.
+	 * @return WP_Error|null Refusal, or null when a file arrived whole.
+	 */
+	public static function reject_upload_error( ?array $file ): ?WP_Error {
+		$error   = $file ? (int) ( $file['error'] ?? UPLOAD_ERR_OK ) : UPLOAD_ERR_NO_FILE;
+		$post    = function_exists( 'wp_convert_hr_to_bytes' ) ? wp_convert_hr_to_bytes( (string) ini_get( 'post_max_size' ) ) : 0;
+		$length  = isset( $_SERVER['CONTENT_LENGTH'] ) ? (int) $_SERVER['CONTENT_LENGTH'] : 0;
+		$too_big = in_array( $error, array( UPLOAD_ERR_INI_SIZE, UPLOAD_ERR_FORM_SIZE ), true ) || ( ! $file && $post > 0 && $length > $post );
+		if ( $too_big ) {
+			return new WP_Error(
+				'mvs_upload_error',
+				/* translators: %s: the server's maximum upload size, e.g. 2 MB. */
+				sprintf( __( 'This file is larger than the server allows (%s). Choose a smaller file.', 'wpmediaverse' ), size_format( wp_max_upload_size() ) ),
+				array( 'status' => 413 )
+			);
+		}
+		if ( ! $file || ( UPLOAD_ERR_OK === $error && empty( $file['tmp_name'] ) ) ) {
+			return new WP_Error( 'mvs_no_file', __( 'No file was uploaded.', 'wpmediaverse' ), array( 'status' => 400 ) );
+		}
+		if ( UPLOAD_ERR_PARTIAL === $error || UPLOAD_ERR_NO_FILE === $error ) {
+			return new WP_Error( 'mvs_upload_error', __( 'The upload was interrupted. Please try again.', 'wpmediaverse' ), array( 'status' => 400 ) );
+		}
+		if ( UPLOAD_ERR_OK !== $error ) {
+			return new WP_Error( 'mvs_upload_error', __( 'File upload error.', 'wpmediaverse' ), array( 'status' => 400 ) );
+		}
+		return null;
+	}
+
+	/**
 	 * The ONE admission check for a new file: not empty, a type the owner allows (chat has its own list),
 	 * and not over the size limit. Returns the detected MIME, or the refusal to hand back unchanged.
 	 *
@@ -937,7 +963,7 @@ class UploadService {
 	 * @return string|WP_Error Detected MIME type, or the error.
 	 */
 	private function admit( array $file, int $user_id, bool $is_dm ) {
-		$mvs_refusal = $this->reject_empty_file( $file );
+		$mvs_refusal = self::reject_blocked_extension( (string) ( $file['name'] ?? '' ) ) ?? $this->reject_empty_file( $file );
 		if ( $mvs_refusal ) {
 			return $mvs_refusal;
 		}
@@ -1398,6 +1424,57 @@ class UploadService {
 			$also[] = 'video/quicktime';
 		}
 		return array_values( array_unique( array_merge( $mimes, array_values( $also ) ) ) );
+	}
+
+	/**
+	 * Use the browser-captured first frame as the video's poster.
+	 *
+	 * The fallback when the file has no embedded cover. Shared by upload and
+	 * replace-file and chat, so no video is left without a poster.
+	 *
+	 * @param int                 $media_id Media id.
+	 * @param array<string,mixed> $files    Request file params; reads `thumbnail`.
+	 * @return void
+	 */
+	public function apply_client_poster( int $media_id, array $files ): void {
+		if ( empty( $files['thumbnail'] ) || ! empty( $files['thumbnail']['error'] ) ) {
+			return;
+		}
+
+		$existing_thumb = \WPMediaVerse\Core\Plugin::container()->get( 'media_repository' )->get_raw( $media_id, 'thumb_large' );
+
+		// Regenerate when there is no thumb yet OR the stored value is not an image URL
+		// (a prior write could have stored the video file URL itself).
+		if ( is_string( $existing_thumb ) && '' !== $existing_thumb && preg_match( '#\.(jpe?g|png|gif|webp|avif)(?:[?\#].*)?$#i', $existing_thumb ) ) {
+			return;
+		}
+
+		$staged_path = \WPMediaVerse\Core\Plugin::container()->get( 'poster' )->stage_client_frame( $media_id, $files['thumbnail']['tmp_name'] );
+		if ( $staged_path ) {
+			$this->generate_thumbnails( $media_id, $staged_path, 'image/jpeg' );
+		}
+	}
+
+	/**
+	 * What a media picker offers: the owner's types minus those every upload refuses.
+	 *
+	 * @since 2.8.0
+	 *
+	 * @return string[]
+	 */
+	public static function picker_mimes(): array {
+		return array_values( array_diff( \WPMediaVerse\Core\SettingsHelper::get_allowed_file_types(), self::hard_refused_mimes() ) );
+	}
+
+	/**
+	 * The `accept` value for a media picker.
+	 *
+	 * @since 2.8.0
+	 *
+	 * @return string
+	 */
+	public static function picker_accept(): string {
+		return self::accept_attribute( self::picker_mimes() );
 	}
 
 	/**

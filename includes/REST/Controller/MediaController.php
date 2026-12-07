@@ -846,26 +846,12 @@ class MediaController extends WP_REST_Controller {
 			return $rate_check;
 		}
 
-		$files = $request->get_file_params();
-		if ( empty( $files['file'] ) ) {
-			return new WP_Error( 'mvs_no_file', __( 'No file was uploaded.', 'wpmediaverse' ), array( 'status' => 400 ) );
+		$files       = $request->get_file_params();
+		$mvs_refusal = \WPMediaVerse\Services\UploadService::reject_upload_error( $files['file'] ?? null );
+		if ( $mvs_refusal ) {
+			return $mvs_refusal;
 		}
-
 		$file = $files['file'];
-		if ( $file['error'] ) {
-			if ( in_array( (int) $file['error'], array( UPLOAD_ERR_INI_SIZE, UPLOAD_ERR_FORM_SIZE ), true ) ) {
-				return new WP_Error(
-					'mvs_upload_error',
-					/* translators: %s: the server's maximum upload size, e.g. 2 MB. */
-					sprintf( __( 'This file is larger than the server allows (%s). Choose a smaller file.', 'wpmediaverse' ), size_format( wp_max_upload_size() ) ),
-					array( 'status' => 413 )
-				);
-			}
-			if ( UPLOAD_ERR_PARTIAL === (int) $file['error'] || UPLOAD_ERR_NO_FILE === (int) $file['error'] ) {
-				return new WP_Error( 'mvs_upload_error', __( 'The upload was interrupted. Please try again.', 'wpmediaverse' ), array( 'status' => 400 ) );
-			}
-			return new WP_Error( 'mvs_upload_error', __( 'File upload error.', 'wpmediaverse' ), array( 'status' => 400 ) );
-		}
 
 		$upload_service = Plugin::container()->get( 'upload' );
 		$args           = array(
@@ -905,7 +891,7 @@ class MediaController extends WP_REST_Controller {
 			return $media_id;
 		}
 
-		$this->apply_client_poster( $media_id, $files );
+		Plugin::container()->get( 'upload' )->apply_client_poster( $media_id, $files );
 
 		// Apply tags and categories if provided.
 		$tags = $request->get_param( 'tags' );
@@ -1226,34 +1212,6 @@ class MediaController extends WP_REST_Controller {
 		return $item;
 	}
 
-	/**
-	 * Use the browser-captured first frame as the video's poster.
-	 *
-	 * The fallback when the file has no embedded cover. Shared by upload and
-	 * replace-file, so a replaced video is not left without a poster.
-	 *
-	 * @param int                 $media_id Media id.
-	 * @param array<string,mixed> $files    Request file params; reads `thumbnail`.
-	 * @return void
-	 */
-	private function apply_client_poster( int $media_id, array $files ): void {
-		if ( empty( $files['thumbnail'] ) || ! empty( $files['thumbnail']['error'] ) ) {
-			return;
-		}
-
-		$existing_thumb = \WPMediaVerse\Core\Plugin::container()->get( 'media_repository' )->get_raw( $media_id, 'thumb_large' );
-
-		// Regenerate when there is no thumb yet OR the stored value is not an image URL
-		// (a prior write could have stored the video file URL itself).
-		if ( is_string( $existing_thumb ) && '' !== $existing_thumb && preg_match( '#\.(jpe?g|png|gif|webp|avif)(?:[?\#].*)?$#i', $existing_thumb ) ) {
-			return;
-		}
-
-		$staged_path = \WPMediaVerse\Core\Plugin::container()->get( 'poster' )->stage_client_frame( $media_id, $files['thumbnail']['tmp_name'] );
-		if ( $staged_path ) {
-			Plugin::container()->get( 'upload' )->generate_thumbnails( $media_id, $staged_path, 'image/jpeg' );
-		}
-	}
 
 	/**
 	 * Replace swaps the file of an item for a new version of the same thing, so the kind cannot change: an audio
@@ -1315,17 +1273,18 @@ class MediaController extends WP_REST_Controller {
 			);
 		}
 
-		$files = $request->get_file_params();
-		if ( empty( $files['file'] ) ) {
-			return new \WP_Error( 'mvs_no_file', __( 'No file provided.', 'wpmediaverse' ), array( 'status' => 400 ) );
+		$files       = $request->get_file_params();
+		$mvs_refusal = \WPMediaVerse\Services\UploadService::reject_upload_error( $files['file'] ?? null );
+		if ( $mvs_refusal ) {
+			return $mvs_refusal;
 		}
-
 		$file = $files['file'];
 
 		// The SAME type check as a new upload (one door: UploadService::reject_disallowed_type()).
 		$upload_service = Plugin::container()->get( 'upload' );
 		$mime           = $upload_service->detect_mime( $file['tmp_name'], (string) ( $file['name'] ?? '' ) );
-		$mvs_refusal    = $upload_service->host_refusal( $file, get_current_user_id(), array( '_replace' => $media_id ) )
+		$mvs_refusal    = $upload_service::reject_blocked_extension( (string) ( $file['name'] ?? '' ) )
+			?? $upload_service->host_refusal( $file, get_current_user_id(), array( '_replace' => $media_id ) )
 			?? $upload_service->reject_empty_file( $file )
 			?? $upload_service->reject_disallowed_type( $mime, get_current_user_id() )
 			?? self::reject_kind_change( (string) Plugin::container()->get( 'media_repository' )->get_raw( $media_id, 'media_type' ), $upload_service->get_media_type_public( $mime ) )
@@ -1583,7 +1542,7 @@ class MediaController extends WP_REST_Controller {
 		$upload_service = Plugin::container()->get( 'upload' );
 		$upload_service->process_stored_file( $media_id, $dest_path, $media_type, $mime );
 		if ( 'video' === $media_type ) {
-			$this->apply_client_poster( $media_id, $files );
+			Plugin::container()->get( 'upload' )->apply_client_poster( $media_id, $files );
 		}
 
 		$file_data = array(

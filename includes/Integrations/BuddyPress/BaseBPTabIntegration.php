@@ -455,7 +455,7 @@ abstract class BaseBPTabIntegration {
 		</div>
 
 		<div class="mvs-bp-upload-wrap" id="mvs-bp-upload-wrap" style="display:none;">
-			<input type="file" multiple accept="image/*,video/*,audio/*" class="mvs-bp-file-input" id="mvs-bp-file-input" style="display:none" />
+			<input type="file" multiple accept="<?php echo esc_attr( \WPMediaVerse\Services\UploadService::picker_accept() ); ?>" class="mvs-bp-file-input" id="mvs-bp-file-input" style="display:none" />
 			<div class="mvs-bp-dropzone" id="mvs-bp-dropzone">
 				<i data-lucide="upload-cloud" aria-hidden="true"></i>
 				<span class="mvs-bp-dropzone-text"><?php esc_html_e( 'Drop files here or click to upload', 'wpmediaverse' ); ?></span>
@@ -821,7 +821,7 @@ abstract class BaseBPTabIntegration {
 		// an album; this tab only adds its context fields (a group id) for it.
 		wp_enqueue_script( 'mvs-album-upload' );
 		echo '<div id="mvs-album-upload-wrap" class="mvs-bp-upload-wrap" style="display:none;" data-album-id="' . (int) $album_id . '" data-upload-extra="' . esc_attr( (string) wp_json_encode( (object) $this->extra_upload_fields() ) ) . '">';
-		echo '<input type="file" multiple accept="image/*,video/*,audio/*" id="mvs-album-file-input" style="display:none" />';
+		echo '<input type="file" multiple accept="' . esc_attr( \WPMediaVerse\Services\UploadService::picker_accept() ) . '" id="mvs-album-file-input" style="display:none" />';
 		echo '<div class="mvs-bp-dropzone" id="mvs-album-dropzone">';
 		echo '<i data-lucide="upload-cloud" aria-hidden="true"></i>';
 		echo '<span class="mvs-bp-dropzone-text">' . esc_html__( 'Drop files here or click to upload into this album', 'wpmediaverse' ) . '</span>';

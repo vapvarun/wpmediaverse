@@ -2936,6 +2936,7 @@ class Plugin {
 			// Checked before upload, so an over-limit video is refused at once
 			// instead of after the member waits for the whole file to send.
 			'attachmentMaxBytes' => \WPMediaVerse\Messaging\MessagingController::max_attachment_size(),
+			'attachmentAccept'   => \WPMediaVerse\Services\UploadService::accept_attribute( \WPMediaVerse\Messaging\MessagingController::allowed_attachment_types() ),
 			'attachmentTooLarge' => \WPMediaVerse\Messaging\MessagingController::attachment_too_large_message(),
 			'nonce'              => wp_create_nonce( 'wp_rest' ),
 			'currentUser'        => array(

@@ -177,6 +177,10 @@ final class ConfigController extends WP_REST_Controller {
 			// core's authorize screen or the credentials exchange
 			// (`features.password_login` above is that switch).
 			'auth'              => \WPMediaVerse\Auth\AppConnect::auth_block(),
+
+			// What this member may upload where, from the same readers the server checks with, so the app never
+			// sends a file only to be told 413 or "type not allowed" at the end. Pro adds `documents` alongside.
+			'uploads'           => self::uploads_block( get_current_user_id() ),
 		);
 
 		/**
@@ -195,6 +199,25 @@ final class ConfigController extends WP_REST_Controller {
 		$config = (array) apply_filters( 'mvs_app_config', $config );
 
 		return $this->respond_with_etag( $config, $request );
+	}
+
+	/**
+	 * Upload limits per door, as the server enforces them.
+	 *
+	 * @param int $user_id Member.
+	 * @return array<string, array{max_size:int, allowed_mimes:string[], accept:string}>
+	 */
+	private static function uploads_block( int $user_id ): array {
+		$door  = static fn( int $max, array $mimes ) => array(
+			'max_size'      => $max,
+			'allowed_mimes' => \WPMediaVerse\Services\UploadService::client_mimes( $mimes ),
+			'accept'        => \WPMediaVerse\Services\UploadService::accept_attribute( $mimes ),
+		);
+		return array(
+			'media'  => $door( \WPMediaVerse\Core\SettingsHelper::get_max_upload_size( $user_id ), \WPMediaVerse\Services\UploadService::picker_mimes() ),
+			'chat'   => $door( \WPMediaVerse\Messaging\MessagingController::max_attachment_size(), \WPMediaVerse\Messaging\MessagingController::allowed_attachment_types() ),
+			'avatar' => $door( \WPMediaVerse\Services\ProfileService::avatar_max_size( $user_id ), \WPMediaVerse\Services\ProfileService::avatar_types( $user_id ) ),
+		);
 	}
 
 	/**
@@ -344,6 +367,12 @@ final class ConfigController extends WP_REST_Controller {
 					'type'                 => 'object',
 					'context'              => array( 'view' ),
 					'additionalProperties' => array( 'type' => 'boolean' ),
+				),
+				'uploads'           => array(
+					'description'          => __( 'Upload limits per door (media, chat, avatar): max_size in bytes, allowed_mimes, accept.', 'wpmediaverse' ),
+					'type'                 => 'object',
+					'context'              => array( 'view' ),
+					'additionalProperties' => array( 'type' => 'object' ),
 				),
 			),
 		);

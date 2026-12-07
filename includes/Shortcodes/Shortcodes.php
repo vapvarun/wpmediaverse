@@ -775,7 +775,7 @@ class Shortcodes {
 						<span data-wp-bind--hidden="context.uploadingAvatar"><?php esc_html_e( 'Change Avatar', 'wpmediaverse' ); ?></span>
 						<span data-wp-bind--hidden="!context.uploadingAvatar"><?php esc_html_e( 'Uploading...', 'wpmediaverse' ); ?></span>
 						<input type="file"
-							accept="image/jpeg,image/png,image/gif,image/webp"
+							accept="<?php echo esc_attr( \WPMediaVerse\Services\UploadService::accept_attribute( \WPMediaVerse\Services\ProfileService::avatar_types( get_current_user_id() ) ) ); ?>"
 							class="mvs-profile-avatar-input"
 							data-wp-on--change="actions.uploadAvatar" />
 					</label>
@@ -786,7 +786,7 @@ class Shortcodes {
 						<?php esc_html_e( 'Remove (use Gravatar)', 'wpmediaverse' ); ?>
 					</button>
 					<p class="mvs-profile-avatar-hint">
-						<?php esc_html_e( 'JPEG, PNG, GIF, or WebP. Max 2 MB.', 'wpmediaverse' ); ?>
+						<?php echo esc_html( \WPMediaVerse\Services\ProfileService::avatar_hint( get_current_user_id() ) ); ?>
 					</p>
 				</div>
 			</div>

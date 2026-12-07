@@ -379,6 +379,64 @@ class ProfileService {
 	}
 
 	/**
+	 * The photo types an avatar may be: the owner's image types that every browser shows as is.
+	 *
+	 * @since 2.8.0
+	 *
+	 * @param int $user_id Member.
+	 * @return string[]
+	 */
+	public static function avatar_types( int $user_id = 0 ): array {
+		$types = array_values( array_intersect( array( 'image/jpeg', 'image/png', 'image/gif', 'image/webp' ), \WPMediaVerse\Core\SettingsHelper::get_allowed_file_types() ) );
+
+		/**
+		 * Filters the allowed MIME types for avatar uploads.
+		 *
+		 * @since 1.1.0
+		 *
+		 * @param string[] $types   Allowed MIME types.
+		 * @param int      $user_id User ID.
+		 */
+		return (array) apply_filters( 'mvs_avatar_allowed_types', $types, $user_id );
+	}
+
+	/**
+	 * The largest avatar, in bytes: 2 MB unless filtered, never above the member's upload limit.
+	 *
+	 * @since 2.8.0
+	 *
+	 * @param int $user_id Member.
+	 * @return int
+	 */
+	public static function avatar_max_size( int $user_id = 0 ): int {
+		return min( (int) apply_filters( 'mvs_avatar_max_size', 2 * MB_IN_BYTES, $user_id ), \WPMediaVerse\Core\SettingsHelper::get_max_upload_size( $user_id ) );
+	}
+
+	/**
+	 * The one hint under every avatar picker, from the same values the upload checks.
+	 *
+	 * @since 2.8.0
+	 *
+	 * @param int $user_id Member.
+	 * @return string
+	 */
+	public static function avatar_hint( int $user_id = 0 ): string {
+		$names = array(
+			'image/jpeg' => 'JPEG',
+			'image/png'  => 'PNG',
+			'image/gif'  => 'GIF',
+			'image/webp' => 'WebP',
+		);
+		$types = array_map( static fn( $mime ) => $names[ $mime ] ?? strtoupper( (string) preg_replace( '#^image/#', '', $mime ) ), self::avatar_types( $user_id ) );
+		return sprintf(
+			/* translators: 1: file types, e.g. "JPEG, PNG", 2: size limit, e.g. "2 MB". */
+			__( '%1$s. Max %2$s.', 'wpmediaverse' ),
+			implode( ', ', $types ),
+			size_format( self::avatar_max_size( $user_id ) )
+		);
+	}
+
+	/**
 	 * Upload and set a custom avatar for a user.
 	 *
 	 * @since 1.1.0
@@ -388,39 +446,33 @@ class ProfileService {
 	 * @return int|\WP_Error Attachment ID or WP_Error.
 	 */
 	public function upload_avatar( int $user_id, array $file ) {
-		// Validate file type.
-		$allowed_types = array( 'image/jpeg', 'image/png', 'image/gif', 'image/webp' );
-
-		/**
-		 * Filters the allowed MIME types for avatar uploads.
-		 *
-		 * @since 1.1.0
-		 *
-		 * @param string[] $allowed_types Allowed MIME types.
-		 * @param int      $user_id      User ID.
-		 */
-		$allowed_types = apply_filters( 'mvs_avatar_allowed_types', $allowed_types, $user_id );
+		$allowed_types = self::avatar_types( $user_id );
 
 		// Judged by the file's CONTENT like every other upload, never by its name.
 		$mime = \WPMediaVerse\Core\MediaTypes::canonical_mime( \WPMediaVerse\Core\MediaTypes::sniff( (string) ( $file['tmp_name'] ?? '' ), (string) ( $file['name'] ?? '' ) ) );
 		if ( '' === $mime || ! in_array( $mime, $allowed_types, true ) ) {
 			return new \WP_Error(
 				'mvs_invalid_avatar_type',
-				__( 'Invalid file type. Please upload a JPEG, PNG, GIF, or WebP image.', 'wpmediaverse' ),
+				/* translators: %s: the accepted types and size, e.g. "JPEG, PNG. Max 2 MB." */
+				sprintf( __( 'This file cannot be an avatar. Use: %s', 'wpmediaverse' ), self::avatar_hint( $user_id ) ),
 				array( 'status' => 400 )
 			);
 		}
 
-		// The same two doors as every other file a member sends: the host's say, and an image that is safe to open.
-		$mvs_uploads  = \WPMediaVerse\Core\Plugin::container()->get( 'upload' );
-		$mvs_refusal  = $mvs_uploads->host_refusal( $file, $user_id, array( '_avatar' => true ) ) ?? $mvs_uploads->reject_hostile_image( (string) ( $file['tmp_name'] ?? '' ), $mime );
+		// The same doors as every other file a member sends: the host's say, an image that is safe to open, and the
+		// member's storage limit.
+		$mvs_uploads = \WPMediaVerse\Core\Plugin::container()->get( 'upload' );
+		$mvs_size    = (int) filesize( (string) ( $file['tmp_name'] ?? '' ) );
+		$mvs_limit   = \WPMediaVerse\Core\Plugin::container()->has( 'storage_limit' ) ? \WPMediaVerse\Core\Plugin::container()->get( 'storage_limit' ) : null;
+		$mvs_refusal = $mvs_uploads->host_refusal( $file, $user_id, array( '_avatar' => true ) )
+			?? $mvs_uploads->reject_hostile_image( (string) ( $file['tmp_name'] ?? '' ), $mime )
+			?? ( $mvs_limit ? $mvs_limit->check( $user_id, $mvs_size ) : null );
 		if ( $mvs_refusal ) {
 			return $mvs_refusal;
 		}
 
-		// Max file size: 2MB default.
-		$max_size = apply_filters( 'mvs_avatar_max_size', 2 * MB_IN_BYTES, $user_id );
-		if ( $file['size'] > $max_size ) {
+		$max_size = self::avatar_max_size( $user_id );
+		if ( $mvs_size > $max_size ) {
 			return new \WP_Error(
 				'mvs_avatar_too_large',
 				sprintf(
@@ -428,8 +480,14 @@ class ProfileService {
 					__( 'Avatar file is too large. Maximum size is %s.', 'wpmediaverse' ),
 					size_format( $max_size )
 				),
-				array( 'status' => 400 )
+				array( 'status' => 413 )
 			);
+		}
+
+		// Same privacy rule as every photo: the upright view kept, the location dropped.
+		$mvs_uploads->apply_exif_orientation( (string) $file['tmp_name'], $mime );
+		if ( get_option( 'mvs_strip_exif', true ) ) {
+			$mvs_uploads->strip_exif( (string) $file['tmp_name'] );
 		}
 
 		require_once ABSPATH . 'wp-admin/includes/image.php';

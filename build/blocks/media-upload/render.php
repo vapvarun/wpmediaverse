@@ -61,7 +61,7 @@ $mvs_classes = trim(
 $wrapper       = empty( $mvs_shortcode_context ) ? get_block_wrapper_attributes( array( 'class' => $mvs_classes ) ) : 'class="' . esc_attr( $mvs_classes ) . '"';
 $rest_url      = esc_url( rest_url( 'mvs/v1/media' ) );
 $nonce         = wp_create_nonce( 'wp_rest' );
-$allowed_types = get_option( 'mvs_allowed_file_types', 'image/jpeg,image/png,image/gif,image/webp,video/mp4,video/webm,audio/mpeg,audio/ogg' );
+$allowed_types = \WPMediaVerse\Services\UploadService::picker_mimes();
 // Stories is a Pro feature, off by default. Show the "share as story" toggle
 // only when the option is on AND Pro is actually active to honour it.
 //
@@ -152,7 +152,9 @@ wp_interactivity_state(
 			'files'          => array(),
 			'privacy'        => $show_privacy ? get_option( 'mvs_default_privacy', 'public' ) : '',
 			'isStory'        => $mvs_prefill_story,
-			'allowedTypes'   => \WPMediaVerse\Services\UploadService::client_mimes( array_map( 'trim', explode( ',', $allowed_types ) ) ),
+			'allowedTypes'   => \WPMediaVerse\Services\UploadService::client_mimes( $allowed_types ),
+			// The picker's extensions, for a file the browser reports with no type.
+			'accept'         => \WPMediaVerse\Services\UploadService::accept_attribute( $allowed_types ),
 		)
 	);
 	?>
@@ -181,7 +183,7 @@ wp_interactivity_state(
 		<input type="file" class="mvs-upload-input" multiple
 			aria-label="<?php esc_attr_e( 'Choose files to upload', 'wpmediaverse' ); ?>"
 			data-wp-on--change="actions.handleFileSelect"
-			accept="<?php echo esc_attr( \WPMediaVerse\Services\UploadService::accept_attribute( array_map( 'trim', explode( ',', $allowed_types ) ) ) ); ?>"
+			accept="<?php echo esc_attr( \WPMediaVerse\Services\UploadService::accept_attribute( $allowed_types ) ); ?>"
 		/>
 		<?php
 		if ( $show_privacy ) :

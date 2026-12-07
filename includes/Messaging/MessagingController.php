@@ -10,7 +10,6 @@ namespace WPMediaVerse\Messaging;
 
 defined( 'ABSPATH' ) || exit;
 
-use WPMediaVerse\Services\StorageLimitService;
 use WP_REST_Controller;
 use WP_REST_Server;
 use WP_REST_Request;
@@ -58,7 +57,10 @@ class MessagingController extends WP_REST_Controller {
 		 *
 		 * @param int $bytes Default 10 MB.
 		 */
-		return (int) apply_filters( 'mvs_dm_max_upload_size', 10 * MB_IN_BYTES );
+		$bytes = (int) apply_filters( 'mvs_dm_max_upload_size', 10 * MB_IN_BYTES );
+
+		// Never above the owner's upload limit for this member: a chat must not be a way round it.
+		return min( $bytes, \WPMediaVerse\Core\SettingsHelper::get_max_upload_size( get_current_user_id() ) );
 	}
 
 	/**
@@ -972,37 +974,27 @@ class MessagingController extends WP_REST_Controller {
 	 *
 	 * Allows any logged-in user to upload DM attachments (images, audio, files)
 	 * without requiring the `upload_files` capability.
+	 *
+	 * @param WP_REST_Request $request Request.
+	 * @return WP_REST_Response|\WP_Error
 	 */
-	public function upload_attachment( WP_REST_Request $request ): WP_REST_Response {
-		$files = $request->get_file_params();
-
-		if ( empty( $files['file'] ) ) {
-			return new WP_REST_Response( array( 'message' => 'No file provided.' ), 400 );
+	public function upload_attachment( WP_REST_Request $request ) {
+		$mvs_rate = \WPMediaVerse\REST\RateLimiter::check( 'dm_upload', 30, MINUTE_IN_SECONDS );
+		if ( is_wp_error( $mvs_rate ) ) {
+			return $mvs_rate;
 		}
-
-		$file = $files['file'];
-
-		$real_mime = \WPMediaVerse\Core\MediaTypes::canonical_mime( \WPMediaVerse\Core\MediaTypes::sniff( $file['tmp_name'], (string) ( $file['name'] ?? '' ) ) );
-
-		if ( ! in_array( $real_mime, self::allowed_attachment_types(), true ) ) {
-			return new WP_REST_Response( array( 'message' => 'File type not allowed.' ), 400 );
-		}
-
-		if ( $file['size'] > self::max_attachment_size() ) {
-			return new WP_REST_Response( array( 'message' => self::attachment_too_large_message() ), 400 );
-		}
-
-		// The member's fair-use storage limit covers chat attachments too.
-		$mvs_storage = \WPMediaVerse\Core\Plugin::container()->get( 'storage_limit' );
-		$mvs_refused = $mvs_storage->check( get_current_user_id(), (int) $file['size'] );
-		if ( $mvs_refused ) {
-			return new WP_REST_Response( array( 'message' => $mvs_refused->get_error_message() ), 413 );
+		$files       = $request->get_file_params();
+		$file        = $files['file'] ?? null;
+		$mvs_refusal = \WPMediaVerse\Services\UploadService::reject_upload_error( $file );
+		if ( $mvs_refusal ) {
+			return $mvs_refusal;
 		}
 
 		// Stored as conversation-scoped 'dm' media, like the app and BuddyNext
 		// chat: protected folder, random name, URLs signed per participant. A
 		// plain WordPress attachment under its original name in the public
-		// uploads folder would be listed by /wp/v2/media.
+		// uploads folder would be listed by /wp/v2/media. handle() runs the chat
+		// type list, the chat size limit and the member's storage limit.
 		$media_id = \WPMediaVerse\Core\Plugin::container()->get( 'upload' )->handle(
 			$file,
 			get_current_user_id(),
@@ -1012,15 +1004,10 @@ class MessagingController extends WP_REST_Controller {
 			)
 		);
 		if ( is_wp_error( $media_id ) ) {
-			$status = (int) ( $media_id->get_error_data()['status'] ?? 400 );
-			return new WP_REST_Response(
-				array(
-					'code'    => $media_id->get_error_code(),
-					'message' => $media_id->get_error_message(),
-				),
-				$status
-			);
+			return $media_id;
 		}
+		\WPMediaVerse\Core\Plugin::container()->get( 'upload' )->apply_client_poster( (int) $media_id, $files );
+		$real_mime = (string) \WPMediaVerse\Core\Plugin::container()->get( 'media_repository' )->get( (int) $media_id, 'file_type' );
 
 		$repo   = \WPMediaVerse\Core\Plugin::container()->get( 'media_repository' );
 		$signed = \WPMediaVerse\Core\Plugin::container()->get( 'signed_urls' );
@@ -1049,20 +1036,12 @@ class MessagingController extends WP_REST_Controller {
 	 * @return string[]
 	 */
 	public static function allowed_attachment_types(): array {
-		return (array) apply_filters(
-			'mvs_dm_allowed_file_types',
-			array(
-				'image/jpeg',
-				'image/png',
-				'image/gif',
-				'image/webp',
-				'audio/webm',
-				'audio/mp4',
-				'audio/mpeg',
-				'audio/ogg',
-				'video/mp4',
-				'video/webm',
-			)
+		// The owner's photo, video and audio types (a type switched off for uploads is off in chat too), plus the
+		// formats a browser records a voice note in.
+		$media = array_filter(
+			\WPMediaVerse\Core\SettingsHelper::get_allowed_file_types(),
+			static fn( $mime ) => (bool) preg_match( '#^(image|video|audio)/#', (string) $mime )
 		);
+		return (array) apply_filters( 'mvs_dm_allowed_file_types', array_values( array_unique( array_merge( $media, array( 'audio/webm', 'audio/mp4' ) ) ) ) );
 	}
 }

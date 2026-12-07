@@ -649,7 +649,7 @@ Free frontend, then Free admin, settings, tools and REST, then Pro.
 - **Expected:** All three refused before any DB row is created: empty file → `mvs_empty_file`; disallowed/hard-refused MIME (documents are always hard-refused into the media library, double-extension smuggling like `image.php.jpg` is caught) → `mvs_invalid_type`; oversize (measured server-side via `filesize()`, never trusting the client) → `mvs_file_too_large` naming the MB ceiling.
 - **UX expectation:** Each refusal shows a specific, readable error message (not a generic "upload failed"); the modal stays open with other valid files (if any, in a gallery upload) unaffected.
 - **Settings that change it:** `mvs_max_upload_size` (Settings > General > "Max Upload Size", default 100MB). `mvs_allowed_file_types`.
-- **Edge cases:** A blocked-extension file (`.php`, `.phtml`, `.exe`, `.sh`, etc. — 24-entry blocklist) is refused regardless of what MIME type it claims to be; this is defense-in-depth on top of the MIME allowlist.
+- **Edge cases:** A blocked-extension file (`.php`, `.phtml`, `.exe`, `.sh`, etc., `UploadService::BLOCKED_EXTENSIONS`) is refused as `mvs_blocked_extension` before any processing, wherever the extension sits in the name (`image.php.jpg`), regardless of the MIME it claims. The same check and the same reading of PHP's upload result run on every door that takes a file: upload, replace (MV-MED-015), chat (MV-MSG-005), avatar (MV-PRF-012) and Pro documents. A file over the server's PHP limit (or a request over `post_max_size`) answers 413 "This file is larger than the server allows (N MB)" on all of them, never "no file". A type WordPress itself no longer takes (removed through `upload_mimes`, for example by a security plugin) is never offered or accepted, even when the owner's list has it.
 
 #### MV-UPL-006 — Duplicate detection
 - **Edition:** Free
@@ -1088,11 +1088,11 @@ Free frontend, then Free admin, settings, tools and REST, then Pro.
 - **Edition:** Free
 - **Who:** Member (own avatar)
 - **Where:** Edit profile panel, avatar section. `POST`/`DELETE /mvs/v1/me/avatar`.
-- **Setup:** A JPEG/PNG/GIF/WebP image under 2MB.
+- **Setup:** A JPEG/PNG/GIF/WebP image under 2MB (or under the member's upload limit, if that is lower).
 - **Steps:** 1. Click "Change Avatar", pick a file over 2MB or of a disallowed type. 2. Pick a valid file. 3. Click "Remove (use Gravatar)".
-- **Expected:** Valid upload replaces the avatar immediately in the preview. Oversize/invalid type refused. Remove reverts to the Gravatar fallback and hides the Remove button itself (only shown while a custom avatar exists).
+- **Expected:** Valid upload replaces the avatar immediately in the preview. Oversize refused with 413 naming the limit; a type not offered refused with the same hint the picker shows. GPS data is stripped and the photo is turned upright, as for every upload, and the member's storage limit applies. Remove reverts to the Gravatar fallback and hides the Remove button itself (only shown while a custom avatar exists).
 - **UX expectation:** "Uploading…" label swap while in flight (button text toggles). No stale preview left showing after a successful remove.
-- **Settings that change it:** none (2MB / allowed-types are hardcoded for the avatar upload path, not admin-configurable).
+- **Settings that change it:** The avatar types are the owner's image types (Allowed File Types) limited to JPEG, PNG, GIF and WebP; the size is 2 MB (filter `mvs_avatar_max_size`) and never above Max Upload Size. The hint under every avatar picker ("JPEG, PNG, GIF, WebP. Max 2 MB.") is built from those values (`ProfileService::avatar_hint()`), so it follows both settings and both filters.
 - **Edge cases:** none.
 
 ---
@@ -1276,9 +1276,9 @@ Free frontend, then Free admin, settings, tools and REST, then Pro.
 - **Edition:** Free
 - **Who:** Member
 - **Where:** Attachment picker (and voice recorder) in the composer. `POST /mvs/v1/messages/upload` returns a `media_id`, then `POST /conversations/{id}/messages` with `media_id` (2.6.2; `attachment_id` before).
-- **Setup:** An image/video/audio file under 10MB (PDFs are excluded from DM attachments since 2.2.0 and still excluded).
+- **Setup:** An image/video/audio file under 10MB (PDFs are excluded from DM attachments since 2.2.0 and still excluded). The chat types are the owner's photo, video and audio types (Allowed File Types) plus the voice-note formats (`audio/webm`, `audio/mp4`); the 10 MB cap never goes above Max Upload Size.
 - **Steps:** 1. Click the attachment icon. 2. Pick a valid file. 3. Try a file over 10MB. 4. Try a PDF.
-- **Expected:** Valid media-type attachment uploads and sends as a message. Oversize file refused (10MB cap, filter-only — no wp-admin UI field for changing it). PDF refused (not a valid DM attachment type, verified by file content via `finfo_file()`, not by extension).
+- **Expected:** Valid media-type attachment uploads and sends as a message; a video carries the first frame the browser captured as its poster. With video switched off in Allowed File Types, the picker no longer offers video and the server refuses one. Every refusal has a code and a translated message; uploads are limited to 30 a minute per member. Oversize file refused (10MB cap, filter-only — no wp-admin UI field for changing it). PDF refused (not a valid DM attachment type, verified by file content via `finfo_file()`, not by extension).
 - **UX expectation:** Upload progress shown while the attachment uploads before the message actually sends. A rejected attachment should say clearly why (too large / wrong type), not just fail silently.
 - **Settings that change it:** none in the wp-admin UI (10MB cap is filter-only, `mvs_dm_max_upload_size`).
 - **Edge cases:** Since 2.6.2 the file is stored as conversation-scoped `dm` media (protected folder, random name, URLs signed per participant), never a WordPress attachment: logged out, `/wp-json/wp/v2/media` lists nothing and an outsider cannot open it. It is not an upload: no feed post, points, streak, AI, captions, export or `mvs_media_uploaded`, and it never appears in My Media, Explore or admin grids. Sending the same file twice is allowed whatever the duplicate setting (Basecamp 10392474704). Deleting or unsending the message removes the file for everyone, unless another live message still shows it. A chat file can never change privacy afterwards (400 `mvs_privacy_dm_fixed`). Chat files sent before 2.6.2 (public WordPress attachments) are hidden from every attachment listing at once and moved into `dm` media by a background job started from the first admin page load or cron (option `mvs_chat_attachments_moved`: moved / removed / failed / done); uploads never sent are deleted, and the old public URL then 404s. A file that cannot be moved stays hidden from listings (its old URL still works), is retried once a day, and Site Health shows "N files sent in messages could not be moved to protected storage" only while any remain; reasons are under Tools > MediaVerse Logs (messaging). Check: on an upgraded site, the old file URL 404s after the first admin visit and both people still see the photo in chat.
@@ -3246,7 +3246,7 @@ General pattern confirmed across controllers: an unauthenticated caller on a wri
 - **Expected:** `app/config`'s public-by-necessity status is explicitly documented in code (Rule-2 allowlisted, alongside `/serve` and `/auth/app-password`).
 - **UX expectation:** A private community's Members Only gate must NOT accidentally start blocking `/app/config` in some future change — that would break the app's ability to even show a login screen; this is a specific regression to watch for.
 - **Settings that change it:** MV-SET-014 (must stay exempt, not "should").
-- **Edge cases:** `app/config` content should differ meaningfully based on which features/settings are active (e.g. whether messaging is on) so the app doesn't render dead UI for a disabled feature — cross-check against MV-SET-020's hard-off behavior.
+- **Edge cases:** `app/config` carries `uploads.media`, `uploads.chat` and `uploads.avatar`, each `{ max_size, allowed_mimes, accept }` for the signed-in member, read from the same helpers the server checks with (Pro adds `documents`). Check: change Max Upload Size and Allowed File Types and the values follow. `app/config` content should differ meaningfully based on which features/settings are active (e.g. whether messaging is on) so the app doesn't render dead UI for a disabled feature — cross-check against MV-SET-020's hard-off behavior.
 
 #### MV-API-019 — Admin: welcome dismiss
 - **Edition:** Free
@@ -4518,7 +4518,7 @@ Note: the existing manual runbook's Journey P1 (Compete Hub) describes an older 
 - **Expected:** 201 with the new document row; permission check runs write-access check then the licence guard (licensed, passes). Document lands at the default privacy level unless `privacy` param sent. An untitled upload is titled from the file's own name without the extension, as media are ("Résumé – Ana Müller (final v3).pdf" becomes "Résumé – Ana Müller (final v3)"); the drive's upload control sends no title.
 - **UX expectation:** Upload progress/success feedback follows the same pattern as media uploads elsewhere in the plugin; a rejected type/size must show the specific reason (below), never a bare "upload failed." The queue dialog says "1 file" for one file and "N files" for more, and the sidebar Documents count updates when the drive refreshes, with no page reload.
 - **Settings that change it:** `mvs_pro_documents_max_size`, `mvs_pro_documents_allowed_types`, `mvs_pro_documents_default_privacy`.
-- **Edge cases:** `doc_type` param mismatch with actual file is refused, never silently corrected; oversized file → 400 `mvs_document_too_large`; disallowed type → 400 `mvs_document_type_not_allowed`; failed content scan → 400 `mvs_document_scan_failed`.
+- **Edge cases:** A file over the drive's size limit is refused in the upload list before it is sent ("larger than N, the limit here"); a file over the server's PHP limit answers 413 `mvs_document_upload_failed`; a blocked extension anywhere in the name (`contract.php.pdf`) answers `mvs_document_type_unsupported`, the same check as a media upload. `doc_type` param mismatch with actual file is refused, never silently corrected; oversized file → 400 `mvs_document_too_large`; disallowed type → 400 `mvs_document_type_not_allowed`; failed content scan → 400 `mvs_document_scan_failed`.
 
 #### MV-DOC-003 — Uploading a document, unlicensed member (refused)
 - **Edition:** Pro
@@ -5688,6 +5688,17 @@ Note: the existing manual runbook's Journey P1 (Compete Hub) describes an older 
 - **UX expectation:** Import must NOT create an activity-stream post per imported photo — the code explicitly passes `array('announce' => false)` to `add_items()` for exactly this reason ("an import must not post an activity update per photo"). If activity posts appear per imported item during a bulk import, that is a regression, not expected behavior.
 - **Settings that change it:** `--skip-albums` (CLI) / the equivalent card option skips album creation/assignment entirely — media imports standalone with no album.
 - **Edge cases:** A source album whose privacy would normally escalate (e.g. rtMedia group-context albums escalate from public to group privacy per `create_rtmedia_album()`) — verify the escalation only happens when the derived privacy is not already stricter ("only when nothing stricter was already derived, matching how individual media are imported").
+
+#### MV-IMP-007 - Imported files are typed by what they are
+- **Edition:** Pro
+- **Who:** Site owner
+- **Where:** Every importer, CLI and admin card: rtMedia, MediaPress, BuddyBoss (`ImportedMediaType::resolve()`).
+- **Setup:** A source site with a real photo, video, audio file and PDF, plus a `.zip` in BuddyBoss's document table, a `.psd` in an rtMedia photo album and an SVG.
+- **Steps:** 1. Run the import (CLI or admin card). 2. Open My Media, Explore and the document drive for the imported author.
+- **Expected:** Photo, video and audio import as those types, read from the file's bytes, not from the source's table, album or label. The PDF imports as a document. The `.zip`, `.psd` and SVG import as `legacy_document`: kept in the media library, never in a drive and never as a photo.
+- **UX expectation:** No imported tile that will not open; no drive entry nobody can preview.
+- **Settings that change it:** none.
+- **Edge cases:** A BuddyBoss row with no attachment and no stored MIME is typed from its URL's extension. Check: run once on the CLI and once from the admin card; both give the same types.
 
 #### MV-IMP-007 — Flickr OAuth connect flow
 - **Edition:** Pro

@@ -1565,9 +1565,8 @@ const { state, actions } = store( 'mvs/messaging', {
 				input.type = 'file';
 				input.id = 'mvs-dm-file-picker';
 				input.hidden = true;
-				// Media only — MediaVerse DMs share image/video/audio, not documents.
-				// The server enforces the same allowlist (mvs_dm_allowed_file_types).
-				input.accept = 'image/*,video/*,audio/*';
+				// The chat types the server takes (MessagingController::allowed_attachment_types()).
+				input.accept = config.attachmentAccept || 'image/*,video/*,audio/*';
 				document.body.appendChild( input );
 			}
 			input.value = '';
@@ -1619,7 +1618,11 @@ const { state, actions } = store( 'mvs/messaging', {
 			state.attachmentPercent = 0;
 
 			try {
-				const res = yield window.mvsRest.uploadMedia( REST + '/messages/upload', file, {}, ( loaded, total ) => {
+				// A video's first frame rides along as its poster, as it does on every other upload.
+				const poster = 0 === String( file.type ).indexOf( 'video/' ) && window.mvsRest.captureVideoFrame
+					? yield window.mvsRest.captureVideoFrame( file )
+					: null;
+				const res = yield window.mvsRest.uploadMedia( REST + '/messages/upload', file, { poster }, ( loaded, total ) => {
 					if ( requestId === attachmentRequestId ) {
 						state.attachmentPercent = total ? Math.min( 100, Math.round( ( loaded / total ) * 100 ) ) : 0;
 					}

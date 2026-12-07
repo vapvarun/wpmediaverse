@@ -473,7 +473,28 @@ class SettingsHelper {
 		 *
 		 * @param string[] $types Array of allowed MIME type strings.
 		 */
-		return (array) apply_filters( 'mvs_allowed_file_types', array_map( 'trim', explode( ',', $types ) ) );
+		return (array) apply_filters( 'mvs_allowed_file_types', self::wordpress_allows( array_map( 'trim', explode( ',', $types ) ) ) );
+	}
+
+	/**
+	 * Drop the types WordPress itself (or a security plugin, through upload_mimes) no longer takes. Judged by
+	 * extension where one is known, because WordPress files M4A under audio/mpeg while MediaVerse stores audio/mp4.
+	 *
+	 * @param string[] $mimes MIME types.
+	 * @return string[]
+	 */
+	private static function wordpress_allows( array $mimes ): array {
+		$wp   = get_allowed_mime_types();
+		$exts = explode( '|', implode( '|', array_keys( $wp ) ) );
+		$map  = \WPMediaVerse\Services\UploadService::mime_extension_map();
+		$keep = static function ( $mime ) use ( $wp, $exts, $map ) {
+			if ( in_array( $mime, $wp, true ) ) {
+				return true;
+			}
+			$own = isset( $map[ $mime ] ) ? explode( ',', str_replace( '.', '', $map[ $mime ] ) ) : array();
+			return (bool) array_intersect( $own, $exts );
+		};
+		return array_values( array_filter( $mimes, $keep ) );
 	}
 
 	/**
