@@ -84,7 +84,11 @@ class AdminListColumnsTest extends WP_UnitTestCase {
 			)
 		);
 
-		$this->assertStringContainsString( 'colspan="9"', $html );
+		// Spans exactly the columns the header shows (the AI column is hidden when no provider is set).
+		$this->assertSame( 1, preg_match( '#<thead>(.*?)</thead>#s', $html, $head ) );
+		$columns = preg_match_all( '#<t[hd][\s>]#', $head[1] );
+		$this->assertGreaterThan( 0, $columns );
+		$this->assertStringContainsString( 'colspan="' . $columns . '"', $html );
 	}
 
 	public function test_details_view_still_offers_re_optimize(): void {
