@@ -7172,10 +7172,6 @@ a.mvs-dashboard-card-thumb:focus-visible {
         overflow-wrap: break-word;
     }
 
-    .mvs-media-author-name {
-        max-width: 150px;
-    }
-
     .mvs-grid-item-info {
         max-width: 100%;
         overflow: hidden;
