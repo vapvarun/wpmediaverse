@@ -20,6 +20,9 @@ defined( 'ABSPATH' ) || exit;
  */
 class ProfileService {
 
+	/** User meta caching whether Gravatar has a picture for the member: array{found:bool, at:int}. */
+	const GRAVATAR_META = '_mvs_gravatar_found';
+
 	/**
 	 * Usermeta key for custom avatar attachment ID.
 	 *
@@ -571,6 +574,47 @@ class ProfileService {
 		 * @param int  $user_id User ID.
 		 */
 		return (bool) apply_filters( 'mvs_has_custom_avatar', $has, $user_id );
+	}
+
+	/**
+	 * Whether this member shows a picture of their own: one uploaded here, or a real Gravatar.
+	 *
+	 * WordPress reports an avatar as found for every member with an email, so it cannot tell a Gravatar from the
+	 * grey placeholder. For a member with no uploaded avatar, on a site that shows Gravatars, Gravatar is asked once
+	 * with d=404 and the answer kept for a week. A site that shows no avatars, an avatar provider other than
+	 * Gravatar, or a failed request all count as "has one": never ask a member for something we cannot see.
+	 *
+	 * @since 2.8.0
+	 *
+	 * @param int $user_id User ID.
+	 * @return bool
+	 */
+	public function has_avatar( int $user_id ): bool {
+		if ( $this->has_custom_avatar( $user_id ) || ! get_option( 'show_avatars' ) ) {
+			return true;
+		}
+		$url = (string) get_avatar_url( $user_id, array( 'default' => '404' ) );
+		if ( ! preg_match( '#^https?://([a-z0-9-]+\.)?gravatar\.com/#i', $url ) ) {
+			return true;
+		}
+		$cached = get_user_meta( $user_id, self::GRAVATAR_META, true );
+		if ( is_array( $cached ) && isset( $cached['found'], $cached['at'] ) && (int) $cached['at'] > time() - WEEK_IN_SECONDS ) {
+			return (bool) $cached['found'];
+		}
+		$response = wp_remote_head( $url, array( 'timeout' => 3 ) );
+		$code     = (int) wp_remote_retrieve_response_code( $response );
+		if ( 200 !== $code && 404 !== $code ) {
+			return true; // Unknown this time: do not nag, and ask again next load.
+		}
+		update_user_meta(
+			$user_id,
+			self::GRAVATAR_META,
+			array(
+				'found' => 200 === $code,
+				'at'    => time(),
+			)
+		);
+		return 200 === $code;
 	}
 
 	/**

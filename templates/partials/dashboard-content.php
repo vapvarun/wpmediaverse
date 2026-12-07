@@ -81,15 +81,9 @@ $mvs_sort_options_favorites = array(
 // Profile data for the header.
 $mvs_current_user = wp_get_current_user();
 $mvs_avatar_url   = get_avatar_url( $mvs_current_user->ID, array( 'size' => 96 ) );
-$mvs_has_custom   = false;
-if ( isset( $mvs_container ) && $mvs_container->has( 'profile' ) ) {
-	$mvs_has_custom = $mvs_container->get( 'profile' )->has_custom_avatar( $mvs_current_user->ID );
-} elseif ( class_exists( '\WPMediaVerse\Core\Plugin' ) ) {
-	$mvs_c = \WPMediaVerse\Core\Plugin::container();
-	if ( $mvs_c->has( 'profile' ) ) {
-		$mvs_has_custom = $mvs_c->get( 'profile' )->has_custom_avatar( $mvs_current_user->ID );
-	}
-}
+$mvs_c            = isset( $mvs_container ) ? $mvs_container : ( class_exists( '\WPMediaVerse\Core\Plugin' ) ? \WPMediaVerse\Core\Plugin::container() : null );
+$mvs_profile_svc  = $mvs_c && $mvs_c->has( 'profile' ) ? $mvs_c->get( 'profile' ) : null;
+$mvs_has_custom   = $mvs_profile_svc ? $mvs_profile_svc->has_custom_avatar( $mvs_current_user->ID ) : false;
 
 // Merge profile context into dashboard context.
 $mvs_dash_ctx['firstName']       = $mvs_current_user->first_name;
@@ -333,16 +327,8 @@ wp_interactivity_state(
 
 
 	<?php
-	// Profile completion prompt (if no avatar or empty bio).
-	//
-	// "Has avatar" means either a plugin-uploaded custom avatar OR a Gravatar
-	// keyed off the user's email. `get_avatar_data()` returns `found_avatar`
-	// true only when Gravatar returned an actual image (not the mystery-man
-	// placeholder), so the banner correctly stays hidden for users whose
-	// Gravatar is set.
-	$mvs_avatar_data        = get_avatar_data( $mvs_current_user->ID );
-	$mvs_has_gravatar       = ! empty( $mvs_avatar_data['found_avatar'] );
-	$mvs_has_any_avatar     = $mvs_has_custom || $mvs_has_gravatar;
+	// Profile completion prompt: no avatar of their own (uploaded, or a real Gravatar) or an empty bio.
+	$mvs_has_any_avatar     = $mvs_profile_svc ? $mvs_profile_svc->has_avatar( $mvs_current_user->ID ) : $mvs_has_custom;
 	$mvs_profile_incomplete = ! $mvs_has_any_avatar || empty( $mvs_current_user->description );
 
 	// DISMISSED IS ASKED SERVER-SIDE. This used to render regardless and let
@@ -358,19 +344,16 @@ wp_interactivity_state(
 	<div class="mvs-profile-prompt" id="mvs-profile-prompt">
 		<span class="mvs-profile-prompt-icon"><i data-lucide="user-round" aria-hidden="true"></i></span>
 		<span class="mvs-profile-prompt-text">
-			<?php esc_html_e( 'Complete your profile.', 'wpmediaverse' ); ?>
-			<span class="mvs-profile-prompt-more">
 			<?php
-			// Name only what is missing: a member with an avatar is not asked for one.
+			// The visible sentence names what is missing: phones show only this line.
 			if ( ! $mvs_has_any_avatar && empty( $mvs_current_user->description ) ) {
-				esc_html_e( 'Add an avatar and bio to help others find you.', 'wpmediaverse' );
+				esc_html_e( 'Add a photo and a short bio to complete your profile.', 'wpmediaverse' );
 			} elseif ( ! $mvs_has_any_avatar ) {
-				esc_html_e( 'Add an avatar to help others find you.', 'wpmediaverse' );
+				esc_html_e( 'Add a photo to complete your profile.', 'wpmediaverse' );
 			} else {
-				esc_html_e( 'Add a short bio to help others find you.', 'wpmediaverse' );
+				esc_html_e( 'Add a short bio to complete your profile.', 'wpmediaverse' );
 			}
 			?>
-			</span>
 			<button class="mvs-btn mvs-btn--secondary mvs-btn--small mvs-dashboard-profile-edit-btn"
 				type="button"
 				data-wp-on--click="actions.toggleProfileEdit">

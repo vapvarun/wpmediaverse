@@ -6962,8 +6962,7 @@ a.mvs-dashboard-card-title:hover {
 
 	/* The icon is decoration; its width is what lets the sentence and the
 	   link share one line at 390. */
-	.mvs-profile-prompt-icon,
-	.mvs-profile-prompt-more {
+	.mvs-profile-prompt-icon {
 		display: none;
 	}
 }
