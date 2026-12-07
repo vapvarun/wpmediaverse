@@ -2167,6 +2167,7 @@ class TemplateHelpers implements TemplateHelpersInterface {
 	 *     @type string $message Body line (optional).
 	 *     @type array  $actions List of [ 'url' | 'on_click' => , 'label' => , 'variant' => ] links, or buttons bound to an Interactivity action.
 	 *     @type string $class   Extra wrapper class(es).
+	 *     @type string $after   Pre-escaped HTML inside the panel after the actions (Explore's popular tags).
 	 * }
 	 * @return string Escaped HTML.
 	 */
@@ -2209,6 +2210,9 @@ class TemplateHelpers implements TemplateHelpersInterface {
 					);
 			}
 			$html .= '</div>';
+		}
+		if ( ! empty( $args['after'] ) ) {
+			$html .= (string) $args['after'];
 		}
 		$html .= '</div>';
 

@@ -1931,6 +1931,9 @@ a.mvs-stat-card:focus {
 	color: var(--mvs-text-secondary);
 }
 
+/* The scoped selector beats `.wpmediaverse-admin [data-lucide]`; the bare one
+   sizes the panel on a screen outside that scope (Pro Analytics). */
+.mvs-empty-state-admin [data-lucide],
 .wpmediaverse-admin .mvs-empty-state-admin [data-lucide] {
 	width: 48px;
 	height: 48px;

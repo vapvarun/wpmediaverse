@@ -168,6 +168,7 @@ iPhone photos and voice memos upload, every upload follows the owner's file sett
 * Improve  - Albums check private photos shared in chat or entered in competitions with one lookup per page instead of one per photo.
 * Improve  - A rate-limited request answers with Retry-After and X-RateLimit headers.
 * Improve  - Every admin list, Documents included, pages with the same page links sized for touch, and an empty Documents list shows the same empty panel as the other lists.
+* Improve  - Every empty Explore view shows the same empty-state panel, which screen readers announce.
 * Fix      - Opening an unsubscribe link no longer unsubscribes on its own: the page asks first, and its button or a mail client's one-click unsubscribe does it.
 * Fix      - Editing an item while site downloads are off no longer turns that item's downloads off for good.
 * Fix      - Replace File keeps the item's kind.
