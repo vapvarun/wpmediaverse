@@ -1748,15 +1748,16 @@ class TemplateHelpers implements TemplateHelpersInterface {
 	 * @param string            $name      Title shown in the row.
 	 * @param array<string,int> $stats     views, reactions, comments.
 	 * @param int               $author_id Uploader; 0 prints no uploader.
+	 * @param bool              $reactions False leaves the reaction count out (media grid block's Show reactions).
 	 */
-	public function render_grid_meta( int $media_id, string $name, array $stats, int $author_id ): void {
+	public function render_grid_meta( int $media_id, string $name, array $stats, int $author_id, bool $reactions = true ): void {
 		$created = (string) \WPMediaVerse\Core\Plugin::container()->get( 'media_repository' )->get( $media_id, 'created_at' );
 		echo '<div class="mvs-grid-item-details">';
 		echo '<span class="mvs-grid-item-name">' . esc_html( $name ) . '</span>';
 		if ( '' !== $created ) {
 			echo '<time class="mvs-grid-item-date" datetime="' . esc_attr( gmdate( 'c', (int) strtotime( $created . ' UTC' ) ) ) . '">' . esc_html( self::date_label( $created ) ) . '</time>';
 		}
-		$this->render_grid_stats( (int) ( $stats['views'] ?? 0 ), (int) ( $stats['reactions'] ?? 0 ), (int) ( $stats['comments'] ?? 0 ) );
+		$this->render_grid_stats( (int) ( $stats['views'] ?? 0 ), $reactions ? (int) ( $stats['reactions'] ?? 0 ) : null, (int) ( $stats['comments'] ?? 0 ) );
 		echo '</div>';
 
 		if ( ! $author_id ) {
@@ -1779,11 +1780,11 @@ class TemplateHelpers implements TemplateHelpersInterface {
 	 *
 	 * Lucide icons, aria-hidden, each count with a real label for screen readers.
 	 *
-	 * @param int $views     Views.
-	 * @param int $reactions Reactions.
-	 * @param int $comments  Comments.
+	 * @param int      $views     Views.
+	 * @param int|null $reactions Reactions; null prints no reaction count.
+	 * @param int      $comments  Comments.
 	 */
-	private function render_grid_stats( int $views, int $reactions, int $comments ): void {
+	private function render_grid_stats( int $views, ?int $reactions, int $comments ): void {
 		echo '<div class="mvs-grid-item-stats">';
 		if ( $views ) {
 			echo '<span class="mvs-grid-stat">';
@@ -1793,12 +1794,14 @@ class TemplateHelpers implements TemplateHelpersInterface {
 			echo '<span aria-hidden="true">' . esc_html( number_format_i18n( $views ) ) . '</span>';
 			echo '</span>';
 		}
+		if ( null !== $reactions ) {
 			echo '<span class="mvs-grid-stat">';
 			echo '<i data-lucide="heart" aria-hidden="true"></i>';
 			/* translators: %s: number of reactions. */
 			echo '<span class="mvs-sr-only">' . esc_html( sprintf( _n( '%s reaction', '%s reactions', (int) $reactions, 'wpmediaverse' ), number_format_i18n( $reactions ) ) ) . '</span>';
 			echo '<span aria-hidden="true">' . esc_html( number_format_i18n( $reactions ) ) . '</span>';
 			echo '</span>';
+		}
 			echo '<span class="mvs-grid-stat">';
 			echo '<i data-lucide="message-circle" aria-hidden="true"></i>';
 			/* translators: %s: number of comments. */
@@ -2643,24 +2646,36 @@ class TemplateHelpers implements TemplateHelpersInterface {
 	 * Companion to render_block_empty_state() for wp-admin list tables and
 	 * dashboard panels, using the `.mvs-empty-state-admin` styles.
 	 *
-	 * @param array $args { @type string $icon, @type string $title, @type string $message }
+	 * @param array $args {
+	 *     @type string $icon    Lucide icon name.
+	 *     @type string $title   Heading.
+	 *     @type string $message Sentence under the heading.
+	 *     @type string $tone    '' (muted icon) or 'success' (green icon, for "all clear").
+	 *     @type string $actions Buttons or links under the message. Already-escaped HTML: the caller
+	 *                           builds it with esc_url()/esc_html(); it is printed as given.
+	 * }
 	 * @return string Escaped HTML.
 	 */
 	public function render_admin_empty_state( array $args = array() ): string {
 		$icon    = isset( $args['icon'] ) ? (string) $args['icon'] : 'inbox';
 		$title   = isset( $args['title'] ) ? (string) $args['title'] : '';
 		$message = isset( $args['message'] ) ? (string) $args['message'] : '';
+		$actions = isset( $args['actions'] ) ? (string) $args['actions'] : '';
+		$tone    = isset( $args['tone'] ) && 'success' === $args['tone'] ? ' class="mvs-empty-state-admin__success"' : '';
 
 		// The markup admin.css styles (icon, h3, p). Emitting <p> titles with
 		// classes no stylesheet defines would leave nothing using the helper and
 		// every admin screen hand-rolling its own.
 		$html  = '<div class="mvs-empty-state-admin" role="status">';
-		$html .= '<i data-lucide="' . esc_attr( $icon ) . '" aria-hidden="true"></i>';
+		$html .= '<i data-lucide="' . esc_attr( $icon ) . '"' . $tone . ' aria-hidden="true"></i>';
 		if ( '' !== $title ) {
 			$html .= '<h3>' . esc_html( $title ) . '</h3>';
 		}
 		if ( '' !== $message ) {
 			$html .= '<p>' . esc_html( $message ) . '</p>';
+		}
+		if ( '' !== $actions ) {
+			$html .= '<div class="mvs-empty-state-admin__actions">' . $actions . '</div>';
 		}
 		$html .= '</div>';
 

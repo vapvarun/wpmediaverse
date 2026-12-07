@@ -231,25 +231,29 @@ class MediaListPage {
 									$has_active_filters = ! empty( $search ) || ! empty( $type_filter ) || ! empty( $privacy_filter );
 									$base_url           = admin_url( 'admin.php?page=mvs-media' );
 									?>
-									<tr>
-										<td colspan="<?php echo esc_attr( (string) ( self::show_ai_column() ? 9 : 8 ) ); ?>">
-											<div class="mvs-empty-state-admin">
-												<i data-lucide="images"></i>
-												<?php if ( $has_active_filters ) : ?>
-													<h3><?php esc_html_e( 'No media matches your filters', 'wpmediaverse' ); ?></h3>
-													<p>
-														<?php esc_html_e( 'Try a different search term or a different type / privacy filter.', 'wpmediaverse' ); ?>
-													</p>
-													<p>
-														<a class="button" href="<?php echo esc_url( $base_url ); ?>">
-															<?php esc_html_e( 'Clear filters', 'wpmediaverse' ); ?>
-														</a>
-													</p>
-												<?php else : ?>
-													<h3><?php esc_html_e( 'No media yet', 'wpmediaverse' ); ?></h3>
-													<p><?php esc_html_e( 'Once users upload media it will appear here.', 'wpmediaverse' ); ?></p>
-												<?php endif; ?>
-											</div>
+									<tr class="no-items">
+										<td class="colspanchange" colspan="<?php echo esc_attr( (string) ( self::show_ai_column() ? 9 : 8 ) ); ?>">
+											<?php
+											// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- the helper escapes; 'actions' is built escaped here.
+											echo \WPMediaVerse\Core\Plugin::container()->get( 'template_helpers' )->render_admin_empty_state(
+												$has_active_filters
+													? array(
+														'icon'    => 'images',
+														'title'   => __( 'No media matches your filters', 'wpmediaverse' ),
+														'message' => __( 'Try a different search term or a different type / privacy filter.', 'wpmediaverse' ),
+														'actions' => sprintf(
+															'<a class="button" href="%1$s">%2$s</a>',
+															esc_url( $base_url ),
+															esc_html__( 'Clear filters', 'wpmediaverse' )
+														),
+													)
+													: array(
+														'icon'    => 'images',
+														'title'   => __( 'No media yet', 'wpmediaverse' ),
+														'message' => __( 'Once users upload media it will appear here.', 'wpmediaverse' ),
+													)
+											);
+											?>
 										</td>
 									</tr>
 								<?php else : ?>

@@ -953,6 +953,8 @@ class MessagingController extends WP_REST_Controller {
 
 	/**
 	 * GET /me/messages/unread-count
+	 *
+	 * Response: { unread: int, requests: int }.
 	 */
 	public function unread_count( WP_REST_Request $request ): WP_REST_Response {
 		$user_id = get_current_user_id();
@@ -960,7 +962,10 @@ class MessagingController extends WP_REST_Controller {
 
 		return new WP_REST_Response(
 			array(
-				'unread' => $this->service->get_total_unread( $user_id ),
+				'unread'   => $this->service->get_total_unread( $user_id ),
+				// Pending message requests, for the badge on the Requests tab: requests are kept out
+				// of 'unread' so they never ring the bell, and the list loads one tab at a time.
+				'requests' => $this->service->count_conversations( $user_id, 'requests' ),
 			),
 			200
 		);

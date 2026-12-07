@@ -174,7 +174,7 @@ interface TemplateHelpersInterface {
 	/**
 	 * Return a canonical admin empty-state panel (Coding Rule #11).
 	 *
-	 * @param array $args { icon, title, message }
+	 * @param array $args { icon, title, message, tone ('' or 'success'), actions (caller-escaped HTML) }
 	 * @return string Escaped HTML.
 	 */
 	public function render_admin_empty_state( array $args = array() ): string;

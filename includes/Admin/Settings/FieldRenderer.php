@@ -386,6 +386,25 @@ class FieldRenderer {
 	}
 
 	/**
+	 * The show/hide (eye) button beside a credential field.
+	 *
+	 * Flips that field between type="password" and type="text", so the owner can
+	 * check a pasted key before saving. It only shows what was typed on this
+	 * page: a stored key is never printed into value=. assets/js/admin/secret-fields.js
+	 * handles the click; Pro prints the same markup for its own secret fields.
+	 *
+	 * @param string $field_id Id of the input it reveals.
+	 */
+	public static function render_secret_reveal_toggle( string $field_id ): void {
+		printf(
+			'<button type="button" class="button mvs-secret-reveal" aria-controls="%1$s" aria-pressed="false" aria-label="%2$s" data-show-label="%2$s" data-hide-label="%3$s"><span class="dashicons dashicons-visibility" aria-hidden="true"></span></button>',
+			esc_attr( $field_id ),
+			esc_attr__( 'Show value', 'wpmediaverse' ),
+			esc_attr__( 'Hide value', 'wpmediaverse' )
+		);
+	}
+
+	/**
 	 * Render a password input field.
 	 *
 	 * @param array $args Field arguments.
@@ -409,12 +428,14 @@ class FieldRenderer {
 		}
 
 		printf(
-			'<input type="password" name="%1$s" id="%1$s" value="%2$s" class="regular-text" autocomplete="off" placeholder="%3$s" />',
+			'<span class="mvs-secret-field"><input type="password" name="%1$s" id="%1$s" value="%2$s" class="regular-text" autocomplete="off" placeholder="%3$s" />',
 			esc_attr( $args['option'] ),
 			'',
 			/* translators: %s: masked form of the stored key. */
 			esc_attr( $display ? sprintf( __( 'Current: %s', 'wpmediaverse' ), $display ) : '' )
 		);
+		self::render_secret_reveal_toggle( $args['option'] );
+		echo '</span>';
 		if ( $value ) {
 			self::render_secret_remove_control( $args['option'] );
 			echo '<p class="description">' . esc_html__( 'Leave empty to keep the current key.', 'wpmediaverse' ) . '</p>';
@@ -694,11 +715,14 @@ class FieldRenderer {
 			</p>
 			<p>
 				<label for="<?php echo esc_attr( $secret_id ); ?>"><?php esc_html_e( 'Secret:', 'wpmediaverse' ); ?></label><br />
+				<span class="mvs-secret-field">
 				<input type="password" name="<?php echo esc_attr( $name ); ?>[secret]" id="<?php echo esc_attr( $secret_id ); ?>" class="regular-text" autocomplete="off"
 					value=""
 					<?php /* translators: %s: masked form of the stored secret. */ ?>
 					placeholder="<?php echo esc_attr( '' !== $wh_display ? sprintf( __( 'Current: %s', 'wpmediaverse' ), $wh_display ) : __( 'Shared secret for signing', 'wpmediaverse' ) ); ?>"
 				/>
+				<?php self::render_secret_reveal_toggle( $secret_id ); ?>
+				</span>
 				<?php if ( '' !== $wh_secret ) : ?>
 					<?php self::render_secret_remove_control( $secret_id ); ?>
 					<span class="description"><?php esc_html_e( 'Leave empty to keep the current secret.', 'wpmediaverse' ); ?></span>

@@ -175,4 +175,38 @@ class AdminListColumnsTest extends WP_UnitTestCase {
 
 		$this->assertStringContainsString( 'Beaches', $html );
 	}
+
+	public function test_tags_footer_repeats_the_sortable_header_row(): void {
+		wp_insert_term( 'Harbours', 'mvs_tag' );
+
+		$html = $this->render_tags( array( 'page' => 'mvs-tags' ) );
+		$foot = substr( $html, (int) strpos( $html, '<tfoot>' ) );
+		$foot = substr( $foot, 0, (int) strpos( $foot, '</tfoot>' ) );
+
+		$this->assertStringContainsString( 'orderby=name', $foot, 'The footer row carries the same sort links as the header.' );
+		$this->assertStringContainsString( 'orderby=count', $foot );
+		$this->assertStringContainsString( 'id="cb-select-all-2"', $foot );
+	}
+
+	public function test_tags_row_toggle_starts_collapsed_for_screen_readers(): void {
+		wp_insert_term( 'Lighthouses', 'mvs_tag' );
+
+		$html = $this->render_tags( array( 'page' => 'mvs-tags' ) );
+
+		$this->assertStringContainsString( 'class="toggle-row" aria-expanded="false"', $html );
+	}
+
+	public function test_tags_pager_stays_short_on_a_large_list(): void {
+		for ( $i = 1; $i <= 201; $i++ ) {
+			wp_insert_term( 'Pager tag ' . $i, 'mvs_tag' );
+		}
+
+		$html = $this->render_tags( array( 'page' => 'mvs-tags' ) );
+
+		// 201 tags = 11 pages: first, a few around page 1, an ellipsis and the last, never all eleven.
+		$this->assertStringContainsString( 'page-numbers dots', $html );
+		$this->assertStringContainsString( 'paged=11', $html );
+		$this->assertStringNotContainsString( 'paged=7"', $html );
+		$this->assertStringContainsString( 'Next page', $html );
+	}
 }

@@ -40,9 +40,12 @@ input.mvs-explore-search {
 }
 
 input.mvs-explore-search:focus {
-	outline: none;
 	border-color: var(--mvs-primary);
-	box-shadow: 0 0 0 1px var(--mvs-primary);
+}
+
+input.mvs-explore-search:focus-visible {
+	outline: 2px solid var(--mvs-focus-ring, var(--mvs-primary));
+	outline-offset: 2px;
 }
 
 /* .mvs-load-more / .mvs-load-more-btn are owned by assets/css/frontend/load-more.css.

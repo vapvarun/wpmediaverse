@@ -442,6 +442,31 @@ check_extension_guards() {
     fi
 }
 
+# ------------------------------------------------------------------------------
+# Rule 13: hand-written CSS names sides by reading direction (inset-inline-*,
+# margin-inline-*, padding-inline-*, border-inline-*, text-align: start/end).
+# rtlcss left the build in 2.3.0, so a physical left/right stays on that side
+# of the screen on a right-to-left site. Allowed: left: 50% centring, and a
+# declaration whose line carries an `rtl-physical: <reason>` comment. The gate
+# and its self-test are bin/lib/css-logical-check{,.test}.php; Pro runs the same
+# copy (its Rule 11).
+check_css_logical_properties() {
+    local out
+    need php 13 || return
+    if ! out="$(php "$SCRIPT_DIR/lib/css-logical-check.test.php" 2>&1)"; then
+        violation "Rule 13 — the logical-properties gate's own self-test failed: $out"
+        return
+    fi
+    out="$(php "$SCRIPT_DIR/lib/css-logical-check.php" "$PLUGIN_DIR" 2>&1)"
+    if [ -n "$out" ]; then
+        while IFS= read -r line; do
+            [ -n "$line" ] && violation "Rule 13 — physical side in CSS (use the inline-* logical property): $line"
+        done <<< "$out"
+    else
+        ok "Rule 13 — CSS sides follow the reading direction (logical properties)"
+    fi
+}
+
 echo "=== WPMediaVerse coding-rules check ==="
 echo "Plugin: $PLUGIN_DIR"
 echo ""
@@ -456,6 +481,7 @@ check_no_direct_media_index_query_outside_repository
 check_no_exec_family_calls
 check_code_standard
 check_extension_guards
+check_css_logical_properties
 
 echo ""
 COUNT=$(violations_count)

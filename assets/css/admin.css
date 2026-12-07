@@ -1882,6 +1882,48 @@ a.mvs-stat-card:focus {
 	flex: 1 1 100%;
 }
 
+/* Page links under every MediaVerse list (Tags, Logs, Moderation, All Media).
+   paginate_links() prints bare .page-numbers, which core never styles: they
+   were 8x15px text links. Each one is a 40px box, wrapping on a phone. */
+.wpmediaverse-admin .tablenav-pages .pagination-links {
+	display: inline-flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 4px;
+}
+
+.wpmediaverse-admin .tablenav-pages .page-numbers {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	box-sizing: border-box;
+	min-inline-size: 40px;
+	min-block-size: 40px;
+	padding-inline: 8px;
+	border: 1px solid var(--mvs-border-control);
+	border-radius: var(--mvs-radius-sm);
+	background: var(--mvs-surface);
+	color: var(--mvs-primary);
+	line-height: 1;
+	text-decoration: none;
+}
+
+.wpmediaverse-admin .tablenav-pages .page-numbers.current {
+	border-color: var(--mvs-primary);
+	color: var(--mvs-text);
+	font-weight: 600;
+}
+
+.wpmediaverse-admin .tablenav-pages .page-numbers.dots {
+	border-color: transparent;
+	background: none;
+	color: var(--mvs-text);
+}
+
+.wpmediaverse-admin .tablenav-pages a.page-numbers:hover {
+	border-color: var(--mvs-primary);
+}
+
 .mvs-empty-state-admin {
 	text-align: center;
 	padding: 40px 20px;
@@ -1906,6 +1948,15 @@ a.mvs-stat-card:focus {
 .mvs-empty-state-admin p {
 	font-size: 14px;
 	margin: 0;
+}
+
+/* Buttons under an admin empty state (render_admin_empty_state() 'actions'). */
+.mvs-empty-state-admin__actions {
+	display: flex;
+	flex-wrap: wrap;
+	justify-content: center;
+	gap: 8px;
+	margin-block-start: 16px;
 }
 
 /* ==========================================================================
@@ -2088,7 +2139,7 @@ a.mvs-btn--danger:active {
 .mvs-icon--lg { width: 24px; height: 24px; }
 .mvs-icon--xl { width: 32px; height: 32px; }
 .mvs-icon-success { color: var(--mvs-success-text, var(--mvs-success)); }
-.mvs-status-inline { margin-left: 8px; }
+.mvs-status-inline { margin-inline-start: 8px; }
 .mvs-progress-container { margin-top: 8px; }
 .mvs-progress-bar { width: 0; height: 4px; background: var(--mvs-accent); border-radius: 2px; transition: width 0.3s; }
 
@@ -2136,7 +2187,7 @@ a.mvs-btn--danger:active {
 		-webkit-overflow-scrolling: touch;
 	}
 }
-.mvs-log-table th { text-align: left; padding: 8px 12px; border-bottom: 1px solid var(--mvs-border); font-size: 12px; text-transform: uppercase; letter-spacing: 0.5px; color: var(--mvs-text-muted); }
+.mvs-log-table th { text-align: start; padding: 8px 12px; border-bottom: 1px solid var(--mvs-border); font-size: 12px; text-transform: uppercase; letter-spacing: 0.5px; color: var(--mvs-text-muted); }
 .mvs-log-table td { padding: 8px 12px; border-bottom: 1px solid var(--mvs-bg); vertical-align: middle; }
 .mvs-log-table tr:last-child td { border-bottom: none; }
 .mvs-log-table .column-date { width: 160px; }
@@ -2156,12 +2207,12 @@ a.mvs-btn--danger:active {
 .mvs-stat-card--active { box-shadow: 0 0 0 2px var(--mvs-accent); }
 .mvs-moderation-thumb { width: 60px; height: 60px; object-fit: cover; border-radius: 4px; }
 .mvs-moderation-thumb-placeholder { display: inline-flex; align-items: center; justify-content: center; width: 60px; height: 60px; background: var(--mvs-bg); border-radius: var(--mvs-radius-sm); color: var(--mvs-border); }
-.mvs-form-inline-spaced { display: inline; margin-left: 4px; }
+.mvs-form-inline-spaced { display: inline; margin-inline-start: 4px; }
 /* A table wider than its container scrolls inside this wrapper instead of
    pushing the whole admin page sideways (Basecamp 10354828173). */
 .mvs-table-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; }
 .mvs-moderation-table { width: 100%; border-spacing: 0; }
-.mvs-moderation-table th { text-align: left; padding: 8px 12px; border-bottom: 1px solid var(--mvs-border); font-size: 12px; text-transform: uppercase; letter-spacing: 0.5px; color: var(--mvs-text-muted); }
+.mvs-moderation-table th { text-align: start; padding: 8px 12px; border-bottom: 1px solid var(--mvs-border); font-size: 12px; text-transform: uppercase; letter-spacing: 0.5px; color: var(--mvs-text-muted); }
 .mvs-moderation-table td { padding: 8px 12px; border-bottom: 1px solid var(--mvs-bg); vertical-align: middle; }
 .mvs-moderation-table tr:last-child td { border-bottom: none; }
 .mvs-moderation-table .column-cb { width: 40px; }
@@ -2551,6 +2602,35 @@ a.mvs-btn--danger:active {
 	align-items: center;
 	min-height: var(--mvs-admin-touch-min);
 	padding-inline: 4px;
+}
+
+/* Credential field + its show/hide (eye) button (secret-fields.js). The pair
+   stays on one line so the eye never wraps away from its field on a phone. */
+.mvs-secret-field {
+	display: inline-flex;
+	align-items: center;
+	gap: 4px;
+	max-inline-size: 100%;
+	vertical-align: middle;
+}
+
+.mvs-secret-field input {
+	flex: 1 1 auto;
+	min-inline-size: 0;
+}
+
+.wp-core-ui .mvs-secret-field .mvs-secret-reveal { /* beats core .wp-core-ui .button */
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	flex: 0 0 auto;
+	min-inline-size: var(--mvs-admin-touch-min);
+	min-block-size: var(--mvs-admin-touch-min);
+	padding: 0;
+}
+
+.mvs-secret-reveal .dashicons {
+	line-height: 1;
 }
 
 /* Tag deletes and merges still running in the background (Tags screen). */

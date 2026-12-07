@@ -936,12 +936,15 @@ class Shortcodes {
 		// surfaces the switch takes down. A member would have met a list of dead
 		// links on the one document page still standing.
 		//
-		// Editors get told why the page went blank; visitors get nothing rather
-		// than an explanation of a setting that is none of their business.
+		// The page itself can stay in the owner's menu, so nobody lands on a blank
+		// page: everyone gets a short line and a way back to Explore. Editors are
+		// also told why; visitors are not given a setting that is none of their business.
 		if ( ! \WPMediaVerse\Core\Plugin::documents_enabled() ) {
-			return current_user_can( 'manage_options' )
-				? '<p class="mvs-documents__notice">' . esc_html__( 'Documents are switched off in MediaVerse settings, so this page has nothing to list.', 'wpmediaverse' ) . '</p>'
-				: '';
+			$why  = current_user_can( 'manage_options' )
+				? __( 'Documents are switched off in MediaVerse settings, so this page has nothing to list.', 'wpmediaverse' )
+				: __( 'There are no documents to show here.', 'wpmediaverse' );
+			$back = \WPMediaVerse\Core\Plugin::container()->get( 'template_helpers' )->explore_url();
+			return '<p class="mvs-documents__notice">' . esc_html( $why ) . ' <a href="' . esc_url( $back ) . '">' . esc_html__( 'Browse media', 'wpmediaverse' ) . '</a></p>';
 		}
 
 		$atts = shortcode_atts(

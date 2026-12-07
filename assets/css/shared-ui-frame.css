@@ -505,8 +505,6 @@ body:has(.mvs-chat-panel[data-open="true"]):not(:has(.mvs-chat-root--left)) .mvs
 .mvs-modal-field textarea:focus,
 .mvs-modal-field select:focus {
 	border-color: var(--mvs-primary);
-	outline: none;
-	box-shadow: 0 0 0 2px rgba(0, 115, 170, 0.15);
 }
 
 /* Two-column row inside the Edit modal — used for paired controls
@@ -601,8 +599,6 @@ body:has(.mvs-chat-panel[data-open="true"]):not(:has(.mvs-chat-root--left)) .mvs
 .mvs-modal-field-row input:focus,
 .mvs-modal-field-row select:focus {
 	border-color: var(--mvs-primary);
-	outline: none;
-	box-shadow: 0 0 0 2px rgba(0, 115, 170, 0.15);
 }
 
 /* ─── Modal Footer ─── */
@@ -924,10 +920,12 @@ body:has(.mvs-chat-panel[data-open="true"]):not(:has(.mvs-chat-root--left)) .mvs
 .mvs-modal-field-input:focus-visible,
 .mvs-modal-field input[type="text"]:focus-visible,
 .mvs-modal-field textarea:focus-visible,
-.mvs-modal-field select:focus-visible {
-	outline: none;
+.mvs-modal-field select:focus-visible,
+.mvs-modal-field-row input:focus-visible,
+.mvs-modal-field-row select:focus-visible {
 	border-color: var( --mvs-primary, #2271b1 );
-	box-shadow: 0 0 0 1px var( --mvs-primary, #2271b1 );
+	outline: 2px solid var(--mvs-focus-ring, var(--mvs-primary));
+	outline-offset: 2px;
 }
 
 .mvs-modal-field--checkbox label {
