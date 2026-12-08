@@ -1,7 +1,7 @@
 {
   "release_version": "2.8.0",
   "mode": "combo",
-  "ran_at": "2026-12-07T22:07:44Z",
+  "ran_at": "2026-12-08T05:35:09Z",
   "free_version": "2.8.0",
   "pro_version": "2.8.0",
   "sections": {
@@ -44,5 +44,10 @@
     "Fresh install (A1, A2) of the built zips on the docker-smoke stack at release Step 8",
     "CDN purge on delete against a real cloud copy (needs the Bunny key)",
     "Real boost purchase (needs WB Gamification installed)"
-  ]
+  ],
+  "delta_rewalk": {
+    "base_full_walk": "2026-12-07T22:07:44Z",
+    "scope": "2.8.0 uniformity pass (Free 93fe364b..7f891d2a, Pro 8002dc29..8e21ad39): every MediaVerse admin screen at 1440 and 390 on Modern and Default schemes, not-found views, Messages and Compete logged out at 1440/390, avatar remove confirm and cancel, album delete confirm, comment Post, drive toolbar, profile fields, member fills light and dark at 390. debug.log on mediaverse.local: no new lines after the fix.",
+    "gates": "Free PHPUnit 1288 OK, Pro 852 OK, PHPStan/PHPCS/coding rules both, Pro architecture 11/11, JS tests"
+  }
 }
