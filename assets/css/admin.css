@@ -100,16 +100,6 @@ body.wp-admin {
 	--mvs-a-danger-text: #b32d2e;
 }
 
-/* The Default scheme sets no --wp-admin-theme-color of its own, so the
-   variable falls through to the block library's #007cba while WordPress's own
-   Default buttons and links are #2271b1. Pin the Default scheme to core's
-   button colours so MediaVerse matches the screens around it. */
-body.admin-color-fresh {
-	--mvs-accent:        #2271b1;
-	--mvs-accent-hover:  #135e96;
-	--mvs-primary:       #2271b1;
-	--mvs-primary-hover: #135e96;
-}
 
 /* See frontend.css: lightness is not luminance, so let the browser do the real
    comparison where it can. Admin's accent is a fixed WP blue, but this
@@ -120,6 +110,13 @@ body.admin-color-fresh {
 	body.wp-admin {
 		--mvs-btn-primary-fg: contrast-color(var(--mvs-primary));
 	}
+}
+
+/* In wp-admin the fill is always the admin scheme's colour, and WordPress
+   labels its own .button-primary on that colour in white on every scheme. A
+   MediaVerse primary beside it uses the same pair, not its own pick. */
+body.wp-admin {
+	--mvs-btn-primary-fg: #fff;
 }
 
 :root {

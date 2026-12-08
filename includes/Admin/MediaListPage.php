@@ -740,7 +740,13 @@ class MediaListPage {
 		$helpers = \WPMediaVerse\Core\Plugin::container()->get( 'template_helpers' );
 		echo '<div class="wrap wpmediaverse-admin">';
 		// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- both helpers escape.
-		echo $helpers->render_admin_page_header( array( 'title' => __( 'Media not found', 'wpmediaverse' ) ) );
+		echo $helpers->render_admin_page_header(
+			array(
+				'title'       => __( 'Media not found', 'wpmediaverse' ),
+				'icon'        => 'image-off',
+				'description' => __( 'The media item this link points to is not in the library.', 'wpmediaverse' ),
+			)
+		);
 		// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- both helpers escape.
 		echo $helpers->render_admin_empty_state(
 			array(
