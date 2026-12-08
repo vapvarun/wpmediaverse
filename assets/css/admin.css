@@ -2175,6 +2175,28 @@ a.mvs-stat-card:focus {
 /* A table wider than its container scrolls inside this wrapper instead of
    pushing the whole admin page sideways (Basecamp 10354828173). */
 .mvs-table-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+/* Core's phone list-table layout (flex rows, hidden cells revealed by a
+   toggle) needs `column-primary` and `data-colname` markup. A MediaVerse
+   table built without it keeps its table layout and scrolls in its own box
+   instead of wrapping its header into broken rows. */
+@media (max-width: 782px) {
+
+	.wrap.wpmediaverse-admin .wp-list-table:not(:has(.column-primary)) {
+		display: block;
+		overflow-x: auto;
+		-webkit-overflow-scrolling: touch;
+		white-space: nowrap;
+	}
+
+	.wrap.wpmediaverse-admin .wp-list-table:not(:has(.column-primary)) tr {
+		display: table-row;
+	}
+
+	.wrap.wpmediaverse-admin .wp-list-table:not(:has(.column-primary)) tr td,
+	.wrap.wpmediaverse-admin .wp-list-table:not(:has(.column-primary)) tr th {
+		display: table-cell;
+	}
+}
 .mvs-moderation-table { width: 100%; border-spacing: 0; }
 .mvs-moderation-table th { text-align: start; padding: 8px 12px; border-bottom: 1px solid var(--mvs-border); font-size: 12px; text-transform: uppercase; letter-spacing: 0.5px; color: var(--mvs-text-muted); }
 .mvs-moderation-table td { padding: 8px 12px; border-bottom: 1px solid var(--mvs-bg); vertical-align: middle; }
