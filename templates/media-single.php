@@ -839,7 +839,7 @@ $mvs_archive_url = \WPMediaVerse\Core\Plugin::container()->get( 'template_helper
 						<textarea placeholder="<?php esc_attr_e( 'Write a comment...', 'wpmediaverse' ); ?>" rows="2"
 							data-wp-bind--value="context.commentText"
 							data-wp-on--input="actions.updateCommentText"></textarea>
-						<button type="submit" aria-label="<?php esc_attr_e( 'Post comment', 'wpmediaverse' ); ?>"><?php esc_html_e( 'Post', 'wpmediaverse' ); ?></button>
+						<button type="submit" class="mvs-btn mvs-btn--primary" aria-label="<?php esc_attr_e( 'Post comment', 'wpmediaverse' ); ?>"><?php esc_html_e( 'Post', 'wpmediaverse' ); ?></button>
 					</form>
 				<?php elseif ( ! is_user_logged_in() ) : ?>
 					<p class="mvs-login-to-comment">

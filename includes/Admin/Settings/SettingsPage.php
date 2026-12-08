@@ -516,25 +516,17 @@ class SettingsPage {
 			)
 		);
 		?>
-		<div class="wrap wpmediaverse-admin">
-			<!-- Page Header -->
-			<div class="mvs-settings-page-header">
-				<div class="mvs-settings-page-header__left">
-					<h1 class="mvs-settings-page-header__title">
-						<?php esc_html_e( 'MediaVerse', 'wpmediaverse' ); ?>
-						<span class="mvs-settings-page-header__version"><?php echo esc_html( 'v' . MVS_VERSION ); ?></span>
-					</h1>
-					<p class="mvs-settings-page-header__desc">
-						<?php esc_html_e( 'Media platform settings and configuration', 'wpmediaverse' ); ?>
-					</p>
-				</div>
-				<div class="mvs-settings-page-header__actions">
-					<a href="<?php echo esc_url( admin_url( 'admin.php?page=mvs-setup' ) ); ?>" class="mvs-btn">
-						<i data-lucide="wand-2" class="mvs-icon--sm"></i>
-						<?php esc_html_e( 'Run Setup Wizard', 'wpmediaverse' ); ?>
-					</a>
-				</div>
-			</div>
+		<div class="wrap wpmediaverse-admin mvs-settings-page">
+			<?php
+			echo \WPMediaVerse\Core\Plugin::container()->get( 'template_helpers' )->render_admin_page_header( // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped by the helper.
+				array(
+					'title'       => __( 'Settings', 'wpmediaverse' ),
+					'icon'        => 'settings',
+					'description' => __( 'Choose how members upload, share and see media on your site.', 'wpmediaverse' ),
+					'actions'     => '<a href="' . esc_url( admin_url( 'admin.php?page=mvs-setup' ) ) . '" class="mvs-btn"><i data-lucide="wand-2" class="mvs-icon--sm" aria-hidden="true"></i>' . esc_html__( 'Run Setup Wizard', 'wpmediaverse' ) . '</a>',
+				)
+			);
+			?>
 
 		<div class="mvs-settings-wrap">
 			<!-- Sidebar -->

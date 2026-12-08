@@ -70,6 +70,7 @@ wp_interactivity_state(
 			'reportPrompt'         => __( 'Why are you reporting this?', 'wpmediaverse' ),
 			'reportDetails'        => __( 'Add details (optional)', 'wpmediaverse' ),
 			'confirm'              => __( 'Confirm', 'wpmediaverse' ),
+			'deleteAction'         => __( 'Delete', 'wpmediaverse' ),
 			/* translators: %s: number of views (1). */
 			'viewOne'              => _n( '%s view', '%s views', 1, 'wpmediaverse' ),
 			/* translators: %s: number of views (2 or more). */

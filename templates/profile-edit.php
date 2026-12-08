@@ -87,24 +87,7 @@ require MVS_PLUGIN_DIR . 'templates/partials/router-region-open.php';
 
 wp_enqueue_style( 'mvs-frontend' );
 
-$mvs_profile_asset_file = MVS_PLUGIN_DIR . 'build/blocks/profile-edit/view.asset.php';
-$mvs_profile_asset      = file_exists( $mvs_profile_asset_file )
-	? require $mvs_profile_asset_file
-	: array(
-		'dependencies' => array(
-			array(
-				'id'     => '@wordpress/interactivity',
-				'import' => 'static',
-			),
-		),
-		'version'      => MVS_VERSION,
-	);
-wp_enqueue_script_module(
-	'mvs-profile-edit',
-	MVS_PLUGIN_URL . 'assets/js/profile-edit.js',
-	$mvs_profile_asset['dependencies'],
-	$mvs_profile_asset['version']
-);
+\WPMediaVerse\Core\TemplateHelpers::enqueue_profile_edit();
 ?>
 <div class="mvs-profile-edit mvs-page"
 	data-wp-interactive="mvs/profile-edit"

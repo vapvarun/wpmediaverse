@@ -126,15 +126,15 @@ class MediaListPage {
 		$mvs_columns = self::extra_columns();
 		?>
 		<div class="wrap wpmediaverse-admin">
-			<div class="mvs-page-header">
-				<div class="mvs-page-header__left">
-					<h1 class="mvs-page-header__title">
-						<i data-lucide="images"></i>
-						<?php esc_html_e( 'All Media', 'wpmediaverse' ); ?>
-					</h1>
-					<p class="mvs-page-header__desc"><?php esc_html_e( 'Manage all uploaded media across your community.', 'wpmediaverse' ); ?></p>
-				</div>
-			</div>
+			<?php
+			echo \WPMediaVerse\Core\Plugin::container()->get( 'template_helpers' )->render_admin_page_header( // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped by the helper.
+				array(
+					'title'       => __( 'All Media', 'wpmediaverse' ),
+					'icon'        => 'images',
+					'description' => __( 'Manage all uploaded media across your community.', 'wpmediaverse' ),
+				)
+			);
+			?>
 
 			<?php self::render_status_tabs( $status_counts, $status_filter, $base_url ); ?>
 
@@ -1496,20 +1496,16 @@ class MediaListPage {
 		);
 		?>
 		<div class="wrap wpmediaverse-admin">
-			<div class="mvs-page-header">
-				<div class="mvs-page-header__left">
-					<h1 class="mvs-page-header__title">
-						<i data-lucide="image"></i>
-						<?php
-						/* translators: %d: media id */
-						echo esc_html( sprintf( __( 'Media #%d', 'wpmediaverse' ), $media_id ) );
-						?>
-					</h1>
-					<p class="mvs-page-header__desc">
-						<a href="<?php echo esc_url( admin_url( 'admin.php?page=mvs-media' ) ); ?>">&larr; <?php esc_html_e( 'All media', 'wpmediaverse' ); ?></a>
-					</p>
-				</div>
-			</div>
+			<?php
+			echo \WPMediaVerse\Core\Plugin::container()->get( 'template_helpers' )->render_admin_page_header( // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped by the helper.
+				array(
+					/* translators: %d: media id */
+					'title'   => sprintf( __( 'Media #%d', 'wpmediaverse' ), $media_id ),
+					'icon'    => 'image',
+					'actions' => '<a class="button" href="' . esc_url( admin_url( 'admin.php?page=mvs-media' ) ) . '">&larr; ' . esc_html__( 'All media', 'wpmediaverse' ) . '</a>',
+				)
+			);
+			?>
 
 			<?php
 			Notices::print_flash( 'mvs_optimize_notice' );

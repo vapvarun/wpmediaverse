@@ -3875,11 +3875,6 @@ JS;
 					return;
 				}
 
-				if ( ! is_user_logged_in() ) {
-					auth_redirect();
-					return;
-				}
-
 				// Suppress when BuddyNext handles DM UI.
 				/** This filter is documented in includes/Admin/Settings/MessagingSettingsRegistrar.php */
 				if ( apply_filters( 'mvs_buddynext_active', false ) ) {
@@ -3893,7 +3888,10 @@ JS;
 					}
 				);
 
-				$template = \WPMediaVerse\Core\TemplateLoader::locate( 'messages.php' );
+				// A visitor gets the in-page login gate every other member-only page shows,
+				// not a bounce to wp-login.php. That gate lives in our own template, so a
+				// theme's older copy of messages.php is only used for members.
+				$template = is_user_logged_in() ? \WPMediaVerse\Core\TemplateLoader::locate( 'messages.php' ) : '';
 				if ( ! $template ) {
 					$template = MVS_PLUGIN_DIR . 'templates/messages.php';
 				}

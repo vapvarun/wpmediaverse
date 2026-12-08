@@ -161,7 +161,13 @@ class ReportsPage {
 		}
 
 		echo '<div class="wrap wpmediaverse-admin">';
-		echo '<h1>' . esc_html__( 'Member Reports', 'wpmediaverse' ) . '</h1>';
+		echo \WPMediaVerse\Core\Plugin::container()->get( 'template_helpers' )->render_admin_page_header( // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped by the helper.
+			array(
+				'title'       => __( 'Member Reports', 'wpmediaverse' ),
+				'icon'        => 'flag',
+				'description' => __( 'Review reports members send about media, comments and other members.', 'wpmediaverse' ),
+			)
+		);
 		$this->render_content();
 		echo '</div>';
 	}

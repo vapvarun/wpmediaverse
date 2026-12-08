@@ -33,20 +33,16 @@
 defined( 'ABSPATH' ) || exit;
 ?>
 <div class="wrap wpmediaverse-admin">
-	<div class="mvs-page-header">
-		<div class="mvs-page-header__left">
-			<h1 class="mvs-page-header__title">
-				<i data-lucide="sparkles"></i>
-				<?php
-				/* translators: %d: media id */
-				echo esc_html( sprintf( __( 'AI Review - Media #%d', 'wpmediaverse' ), $media_id ) );
-				?>
-			</h1>
-			<p class="mvs-page-header__desc">
-				<a href="<?php echo esc_url( $list_url ); ?>">&larr; <?php esc_html_e( 'All media', 'wpmediaverse' ); ?></a>
-			</p>
-		</div>
-	</div>
+	<?php
+	echo \WPMediaVerse\Core\Plugin::container()->get( 'template_helpers' )->render_admin_page_header( // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped by the helper.
+		array(
+			/* translators: %d: media id */
+			'title'   => sprintf( __( 'AI Review - Media #%d', 'wpmediaverse' ), $media_id ),
+			'icon'    => 'sparkles',
+			'actions' => '<a class="button" href="' . esc_url( $list_url ) . '">&larr; ' . esc_html__( 'All media', 'wpmediaverse' ) . '</a>',
+		)
+	);
+	?>
 
 	<?php
 	\WPMediaVerse\Admin\Notices::print_flash( 'mvs_ai_review_notice' );

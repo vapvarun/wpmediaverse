@@ -10,8 +10,12 @@
    Design Tokens
    ========================================================================== */
 
-:root {
-	/* Admin design tokens.
+:root,
+body.wp-admin {
+	/* Admin design tokens. Declared on body as well: WordPress sets the admin
+	   colour scheme's --wp-admin-theme-color on body (the block library also
+	   sets a default on :root), and a custom property resolves where it is
+	   declared, so a :root-only block would read the default blue.
 	   Hardcoded concrete values (not var() aliases) because frontend.css is
 	   NOT enqueued on wp-admin, so we cannot inherit its :root tokens.
 	   Previous circular refs like `--mvs-surface: var(--mvs-surface)` resolved
@@ -50,16 +54,17 @@
 	 * button colour, `--mvs-accent` is indigo and `--mvs-danger` is red — three
 	 * distinct roles. The two halves of the product simply disagreed.
 	 *
-	 * 2271b1 / 135e96 are WordPress's own admin primary and its hover, so the
-	 * plugin now reads as part of wp-admin rather than as a permanent warning.
+	 * They follow the member's admin colour scheme (--wp-admin-theme-color and
+	 * its darker-10 hover; WordPress's own 2271b1 / 135e96 when no scheme sets
+	 * one), so the plugin reads as part of wp-admin, not as a permanent warning.
 	 * Verified nothing destructive was styled with `--mvs-accent` before
 	 * changing it — it drives links, focus rings, active tabs and card headers,
 	 * so turning it blue cannot make a dangerous control look safe.
 	 */
-	--mvs-accent:        #2271b1;
-	--mvs-accent-hover:  #135e96;
-	--mvs-primary:       #2271b1;
-	--mvs-primary-hover: #135e96;
+	--mvs-accent:        var(--wp-admin-theme-color, #2271b1);
+	--mvs-accent-hover:  var(--wp-admin-theme-color-darker-10, #135e96);
+	--mvs-primary:       var(--wp-admin-theme-color, #2271b1);
+	--mvs-primary-hover: var(--wp-admin-theme-color-darker-10, #135e96);
 
 	/*
 	 * The accent-fill pair, mirrored from frontend.css so that a control styled
@@ -100,7 +105,8 @@
    stylesheet also backs controls that render on the frontend dashboard, where
    the accent is the site owner's brand and may be saturated. */
 @supports (color: contrast-color(red)) {
-	:root {
+	:root,
+	body.wp-admin {
 		--mvs-btn-primary-fg: contrast-color(var(--mvs-primary));
 	}
 }
@@ -175,11 +181,24 @@
 	line-height: 1.3;
 }
 
-.mvs-page-header__title [data-lucide] {
+/* Two classes so it beats the 18px `.wpmediaverse-admin [data-lucide]` base. */
+.mvs-page-header .mvs-page-header__title [data-lucide] {
 	width: 22px;
 	height: 22px;
 	stroke-width: 1.75;
 	color: var(--mvs-accent);
+}
+
+.mvs-page-header__badge {
+	display: inline-block;
+	background: var(--mvs-bg);
+	border: 1px solid var(--mvs-border-light);
+	border-radius: var(--mvs-radius-sm);
+	padding: 2px 8px;
+	font-size: 12px;
+	font-weight: 500;
+	line-height: 1.5;
+	color: var(--mvs-text-muted);
 }
 
 .mvs-page-header__desc {
@@ -190,8 +209,22 @@
 
 .mvs-page-header__actions {
 	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
 	gap: 8px;
 	flex-shrink: 0;
+}
+
+/* WordPress's "Add New" link sits beside an h1 with a start margin and a
+   vertical nudge; in the actions slot the gap spaces it instead. */
+.mvs-page-header__actions .page-title-action {
+	margin-inline-start: 0;
+	top: 0;
+}
+
+/* The header carries its own spacing, so the notice anchor adds none. */
+.mvs-page-header + .wp-header-end {
+	margin: 0;
 }
 
 /* On a phone the admin floor is a thumb target: WordPress core's own admin controls grow to 40px below 782px. */
@@ -803,30 +836,6 @@ a.mvs-stat-card:focus {
 }
 
 /* ==========================================================================
-   Page Header
-   ========================================================================== */
-
-.wp-heading-inline .mvs-version {
-	background: var(--mvs-bg);
-	border-radius: 3px;
-	padding: 2px 8px;
-	font-size: 12px;
-	color: var(--mvs-text-muted);
-	font-weight: 400;
-	vertical-align: middle;
-	margin-inline-start: 8px;
-}
-
-
-
-/* Legacy header (Overview page etc.) */
-.mvs-page-header + .description {
-	margin-top: 0;
-	margin-bottom: 12px;
-	color: var(--mvs-text-muted);
-}
-
-/* ==========================================================================
    Welcome Banner (Overview)
    ========================================================================== */
 
@@ -1261,27 +1270,11 @@ a.mvs-stat-card:focus {
 	stroke-width: 1.75;
 }
 
-/* ==========================================================================
-   Settings Page — Top Header Bar
-   ========================================================================== */
-
-.mvs-settings-page-header {
-	display: flex;
-	align-items: center;
-	justify-content: space-between;
-	background: var(--mvs-surface);
-	border: 1px solid var(--mvs-border-light);
-	border-radius: var(--mvs-radius-lg);
-	padding: 16px 24px;
-	margin: 20px 0 0;
-}
-
 /* Hide WP's auto-generated duplicate "Settings saved" notices on our settings page.
    We render a single notice below the Save button instead. MediaVerse's own
    notices (.mvs-notice) stay visible: this also hid the Pro "needs WB
    Gamification" notice, which WordPress moves into the header. */
-.wpmediaverse-admin > .wrap > .notice:not(.mvs-notice):not(.settings-error),
-.wpmediaverse-admin .mvs-settings-page-header .notice:not(.mvs-notice):not(.settings-error) {
+.mvs-settings-page > .notice:not(.mvs-notice):not(.settings-error) {
 	display: none;
 }
 
@@ -1325,46 +1318,6 @@ a.mvs-stat-card:focus {
 .mvs-save-notice__dismiss:hover,
 .mvs-save-notice__dismiss:focus {
 	color: var(--mvs-text, var(--mvs-text));
-}
-
-.mvs-settings-page-header__title {
-	font-size: 20px;
-	font-weight: 600;
-	margin: 0;
-	display: flex;
-	align-items: center;
-	gap: 10px;
-}
-
-.mvs-settings-page-header__version {
-	display: inline-block;
-	background: var(--mvs-bg);
-	border: 1px solid var(--mvs-border-light);
-	border-radius: var(--mvs-radius-sm);
-	padding: 2px 8px;
-	font-size: 12px;
-	font-weight: 500;
-	color: var(--mvs-text-muted);
-}
-
-.mvs-settings-page-header__desc {
-	margin: 4px 0 0;
-	font-size: 13px;
-	color: var(--mvs-text-muted);
-}
-
-.mvs-settings-page-header__actions {
-	display: flex;
-	gap: 8px;
-	flex-shrink: 0;
-}
-
-@media (max-width: 782px) {
-	.mvs-settings-page-header {
-		flex-direction: column;
-		gap: 12px;
-		align-items: flex-start;
-	}
 }
 
 /* ==========================================================================
@@ -1792,6 +1745,28 @@ a.mvs-stat-card:focus {
 	margin: 0;
 }
 
+/* A list toolbar is one row of controls at one height: the filter selects
+   render 40px, so the search field, its button and the Apply / Filter buttons
+   beside them match at every width (core shrinks buttons to 32px on desktop
+   and its phone rule leaves the search submit at 34px). */
+.wp-core-ui .wpmediaverse-admin .search-box input[type="search"],
+.wp-core-ui .wpmediaverse-admin .search-box .button,
+.wp-core-ui .wpmediaverse-admin .tablenav .actions select,
+.wp-core-ui .wpmediaverse-admin .tablenav .actions .button,
+.wp-core-ui .wpmediaverse-admin .mvs-widget-header--toolbar select,
+.wp-core-ui .wpmediaverse-admin .mvs-widget-header--toolbar .button {
+	box-sizing: border-box;
+	min-height: 40px;
+	vertical-align: middle;
+}
+
+.wp-core-ui .wpmediaverse-admin .search-box .button,
+.wp-core-ui .wpmediaverse-admin .tablenav .actions .button,
+.wp-core-ui .wpmediaverse-admin .mvs-widget-header--toolbar .button {
+	line-height: 38px;
+	padding-block: 0;
+}
+
 .mvs-admin-widget .mvs-widget-header .tablenav-pages {
 	margin: 0;
 }
@@ -1998,7 +1973,14 @@ a.mvs-stat-card:focus {
    Button System
    ========================================================================== */
 
-.mvs-btn {
+/* Every selector here starts at `.wp-admin` so MediaVerse's admin buttons own
+   their look in wp-admin whatever loads after admin.css: Pro's gamification.css
+   restyles .mvs-btn for the member pages and is enqueued on the admin screens
+   too, which made the same button differ in size and colour between screens.
+   border-box keeps the admin floor (min-height) the full height of an <a> as
+   well as a <button>. */
+.wp-admin .mvs-btn {
+	box-sizing: border-box;
 	display: inline-flex;
 	align-items: center;
 	gap: 6px;
@@ -2019,33 +2001,34 @@ a.mvs-stat-card:focus {
 	line-height: 1;
 }
 
-.mvs-btn:hover {
+.wp-admin .mvs-btn:hover {
 	background: var(--mvs-surface-alt);
 	color: var(--mvs-text);
 	text-decoration: none;
 }
 
-.mvs-btn:active {
+.wp-admin .mvs-btn:active {
 	transform: scale(0.97);
 }
 
-.mvs-btn--primary {
+.wp-admin .mvs-btn--primary {
 	background: var(--mvs-accent);
-	color: var(--mvs-surface);
+	color: var(--mvs-btn-primary-fg);
 	border-color: var(--mvs-accent);
 }
 
-.mvs-btn--primary:hover {
+.wp-admin .mvs-btn--primary:hover {
 	background: var(--mvs-accent-hover);
-	color: var(--mvs-surface);
+	border-color: var(--mvs-accent-hover);
+	color: var(--mvs-btn-primary-fg);
 }
 
-.mvs-btn--danger {
+.wp-admin .mvs-btn--danger {
 	color: var(--mvs-danger-text, var(--mvs-danger));
 	border-color: var(--mvs-danger);
 }
 
-.mvs-btn--danger:hover {
+.wp-admin .mvs-btn--danger:hover {
 	background: var(--mvs-danger);
 	color: var(--mvs-surface);
 }
@@ -2053,35 +2036,34 @@ a.mvs-stat-card:focus {
 /* Core colours a:hover, a:focus and a:active at (0,1,1), above a one-class
    button colour, so a pressed or focused link button lost its label (1.55:1
    on the primary fill). Each link button keeps its own pair in every state. */
-a.mvs-btn:focus,
-a.mvs-btn:active,
-a.mvs-btn:visited {
+.wp-admin a.mvs-btn:focus,
+.wp-admin a.mvs-btn:active,
+.wp-admin a.mvs-btn:visited {
 	color: var(--mvs-text);
 }
 
-a.mvs-btn--primary:focus,
-a.mvs-btn--primary:active,
-a.mvs-btn--primary:visited {
-	color: var(--mvs-surface);
+.wp-admin a.mvs-btn--primary:focus,
+.wp-admin a.mvs-btn--primary:active,
+.wp-admin a.mvs-btn--primary:visited {
+	color: var(--mvs-btn-primary-fg);
 }
 
-a.mvs-btn--danger:focus,
-a.mvs-btn--danger:visited {
+.wp-admin a.mvs-btn--danger:focus,
+.wp-admin a.mvs-btn--danger:visited {
 	color: var(--mvs-danger-text, var(--mvs-danger));
 }
 
-a.mvs-btn--danger:active {
+.wp-admin a.mvs-btn--danger:active {
 	background: var(--mvs-danger);
 	color: var(--mvs-surface);
 }
 
-.mvs-btn--sm {
-	height: 28px;
+.wp-admin .mvs-btn--sm {
 	font-size: 12px;
 	padding: 0 10px;
 }
 
-.mvs-btn--hero {
+.wp-admin .mvs-btn--hero {
 	height: 46px;
 	padding: 0 36px;
 	font-size: 17px;
@@ -2089,7 +2071,7 @@ a.mvs-btn--danger:active {
 	border-radius: 8px;
 }
 
-.mvs-btn--full {
+.wp-admin .mvs-btn--full {
 	width: 100%;
 	justify-content: center;
 }
@@ -2099,48 +2081,8 @@ a.mvs-btn--danger:active {
 	height: 16px;
 }
 
-/* Override WP submit_button() on all MVS admin pages */
-.wpmediaverse-admin .submit .button,
-.wpmediaverse-admin .submit .button-primary,
-.mvs-settings-section__footer .button-primary {
-	display: inline-flex;
-	align-items: center;
-	gap: 6px;
-	height: 32px;
-	padding: 0 14px;
-	font-size: 13px;
-	font-weight: 500;
-	border-radius: var(--mvs-radius-md);
-	border: 1px solid var(--mvs-border-control);
-	background: var(--mvs-surface);
-	color: var(--mvs-text);
-	cursor: pointer;
-	transition: all 0.12s ease;
-	line-height: 1;
-}
-
-.wpmediaverse-admin .submit .button-primary,
-.mvs-settings-section__footer .button-primary {
-	border-color: var(--mvs-accent);
-	background: var(--mvs-accent);
-	color: var(--mvs-surface);
-}
-
-.wpmediaverse-admin .submit .button:hover {
-	background: var(--mvs-surface-alt);
-}
-
-.wpmediaverse-admin .submit .button-primary:hover,
-.mvs-settings-section__footer .button-primary:hover {
-	background: var(--mvs-accent-hover);
-	border-color: var(--mvs-accent-hover);
-}
-
-.wpmediaverse-admin .submit .button:active,
-.wpmediaverse-admin .submit .button-primary:active,
-.mvs-settings-section__footer .button-primary:active {
-	transform: scale(0.97);
-}
+/* WordPress's own .button / .button-primary keep the admin colour scheme and
+   core radius here: MediaVerse styles its own .mvs-btn, never core buttons. */
 
 .mvs-section-divider { margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--mvs-border-light); }
 .mvs-btn-text-danger { color: var(--mvs-danger-text, var(--mvs-danger)); }

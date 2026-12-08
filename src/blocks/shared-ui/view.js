@@ -2246,7 +2246,7 @@ const { state, actions } = store( 'mvs/shared-ui', {
 				} else {
 					actions.showToast( ( res.data && res.data.message ) || ( state.i18n?.deleteFailed || 'Delete failed.' ), 'error' );
 				}
-			} );
+			}, ( state.i18n?.deleteAction || 'Delete' ) );
 		},
 
 		async reportLightboxComment() {

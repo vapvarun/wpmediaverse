@@ -22,9 +22,9 @@ final class Notices {
 	/**
 	 * Store a message for the current user's next page load.
 	 *
-	 * @param string $key    Message name, e.g. 'mvs_optimize_notice'.
-	 * @param array  $notice `type` (success|warning|error|info) and `message`; other keys are kept for the reader.
-	 * @param int    $ttl    Seconds to keep it.
+	 * @param string              $key    Message name, e.g. 'mvs_optimize_notice'.
+	 * @param array<string,mixed> $notice `type` (success|warning|error|info) and `message`; other keys are kept for the reader.
+	 * @param int                 $ttl    Seconds to keep it.
 	 */
 	public static function flash( string $key, array $notice, int $ttl = 60 ): void {
 		set_transient( self::storage_key( $key ), $notice, $ttl );
@@ -34,7 +34,7 @@ final class Notices {
 	 * Take the current user's message, removing it.
 	 *
 	 * @param string $key Message name.
-	 * @return array|null The stored notice, or null when there is none.
+	 * @return array<string,mixed>|null The stored notice, or null when there is none.
 	 */
 	public static function take( string $key ): ?array {
 		$notice = get_transient( self::storage_key( $key ) );

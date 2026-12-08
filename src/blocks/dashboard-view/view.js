@@ -1161,7 +1161,7 @@ const { state, actions } = store( 'mvs/dashboard', {
 				} catch {
 					sharedUI.actions.showToast( ( state.i18n?.deleteFailed || 'Delete failed.' ), 'error' );
 				}
-			} );
+			}, ( state.i18n?.deleteAction || 'Delete' ) );
 		},
 
 		/* =====================================================================
@@ -1298,7 +1298,8 @@ const { state, actions } = store( 'mvs/dashboard', {
 					} catch {
 						sharedUI.actions.showToast( ( state.i18n?.bulkFailed || 'Bulk action failed.' ), 'error' );
 					}
-				}
+				},
+				state.i18n?.deleteAction || 'Delete'
 			);
 		},
 		/**
@@ -1879,7 +1880,7 @@ const { state, actions } = store( 'mvs/dashboard', {
 				} catch {
 					sharedUI.actions.showToast( ( state.i18n?.deleteFailed || 'Delete failed.' ), 'error' );
 				}
-			} );
+			}, ( state.i18n?.deleteAction || 'Delete' ) );
 		},
 
 		/* =====================================================================
@@ -2231,7 +2232,7 @@ const { state, actions } = store( 'mvs/dashboard', {
 				} catch {
 					sharedUI.actions.showToast( ( state.i18n?.deleteFailed || 'Delete failed.' ), 'error' );
 				}
-			} );
+			}, ( state.i18n?.deleteAction || 'Delete' ) );
 		},
 
 		/* =====================================================================

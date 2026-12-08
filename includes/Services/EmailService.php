@@ -485,7 +485,7 @@ class EmailService {
 	 * The unsubscribe pages are bare wp_die() screens: give each a way back to the site.
 	 *
 	 * @param int $status HTTP status.
-	 * @return array wp_die() arguments.
+	 * @return array<string,mixed> wp_die() arguments.
 	 */
 	private function unsubscribe_page_args( int $status ): array {
 		return array(

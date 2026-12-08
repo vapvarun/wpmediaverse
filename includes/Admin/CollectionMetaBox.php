@@ -226,9 +226,11 @@ class CollectionMetaBox {
 				</select>
 			<?php endif; ?>
 		</p>
-		<?php if ( 'private' !== $mvs_privacy ) : ?>
-			<?php return true; ?>
-		<?php endif; ?>
+		<?php
+		if ( 'private' !== $mvs_privacy ) {
+			return true;
+		}
+		?>
 		<p class="mvs-metabox-hint"><?php esc_html_e( 'Manual: the member fills it with the Favorite button on any media item.', 'wpmediaverse' ); ?></p>
 		<?php
 		return false;

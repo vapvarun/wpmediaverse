@@ -866,11 +866,6 @@ parameters:
 			path: includes/Core/TemplateHelpers.php
 
 		-
-			message: "#^Parameter \\#1 \\$text of function esc_html expects string, int\\<2, max\\> given\\.$#"
-			count: 1
-			path: includes/Core/TemplateHelpers.php
-
-		-
 			message: "#^Method WPMediaVerse\\\\Core\\\\TemplateHelpersInterface\\:\\:bulk_get_stats\\(\\) has parameter \\$media_ids with no value type specified in iterable type array\\.$#"
 			count: 1
 			path: includes/Core/TemplateHelpersInterface.php

@@ -1240,7 +1240,7 @@ class TemplateLoader {
 	 * Through the repository (Rule 7). A trashed item or an ordinary draft is null, so it 404s.
 	 *
 	 * @param string $slug Media slug (or numeric ID).
-	 * @return array|null
+	 * @return array<string,mixed>|null
 	 */
 	private static function find_single_media( string $slug ): ?array {
 		$repo = Plugin::container()->get( 'media_repository' );
@@ -1273,7 +1273,7 @@ class TemplateLoader {
 	 * Whether a media row is an upload held for review: a draft awaiting approval,
 	 * never an ordinary composer draft.
 	 *
-	 * @param array $media Media row.
+	 * @param array<string,mixed> $media Media row.
 	 * @return bool
 	 */
 	private static function is_held( array $media ): bool {

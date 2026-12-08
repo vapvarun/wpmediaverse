@@ -142,10 +142,17 @@ class TagManagementPage {
 		$base_url = admin_url( 'admin.php?page=mvs-tags' );
 		?>
 		<div class="wrap wpmediaverse-admin">
-			<h1 class="wp-heading-inline"><?php esc_html_e( 'Tags', 'wpmediaverse' ); ?></h1>
-			<a href="<?php echo esc_url( add_query_arg( 'action', 'new', $base_url ) ); ?>" class="page-title-action"><?php esc_html_e( 'Add New Tag', 'wpmediaverse' ); ?></a>
-			<a href="<?php echo esc_url( $base_url ); ?>" class="page-title-action"><?php esc_html_e( 'Refresh', 'wpmediaverse' ); ?></a>
-			<hr class="wp-header-end">
+			<?php
+			echo \WPMediaVerse\Core\Plugin::container()->get( 'template_helpers' )->render_admin_page_header( // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped by the helper.
+				array(
+					'title'       => __( 'Tags', 'wpmediaverse' ),
+					'icon'        => 'tags',
+					'description' => __( 'Rename, merge and clean up the tags members add to their media.', 'wpmediaverse' ),
+					'actions'     => '<a href="' . esc_url( add_query_arg( 'action', 'new', $base_url ) ) . '" class="page-title-action">' . esc_html__( 'Add New Tag', 'wpmediaverse' ) . '</a>'
+						. '<a href="' . esc_url( $base_url ) . '" class="page-title-action">' . esc_html__( 'Refresh', 'wpmediaverse' ) . '</a>',
+				)
+			);
+			?>
 
 			<form method="get" action="">
 				<input type="hidden" name="page" value="mvs-tags" />
@@ -807,17 +814,16 @@ class TagManagementPage {
 		}
 		?>
 		<div class="wrap wpmediaverse-admin">
-			<h1 class="wp-heading-inline">
-				<?php
-				printf(
+			<?php
+			echo \WPMediaVerse\Core\Plugin::container()->get( 'template_helpers' )->render_admin_page_header( // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped by the helper.
+				array(
 					// translators: %s: tag name.
-					esc_html__( 'Edit Tag: %s', 'wpmediaverse' ),
-					esc_html( $tag->name )
-				);
-				?>
-			</h1>
-			<a href="<?php echo esc_url( $cancel_url ); ?>" class="page-title-action"><?php esc_html_e( '← Back to Tags', 'wpmediaverse' ); ?></a>
-			<hr class="wp-header-end">
+					'title'   => sprintf( __( 'Edit Tag: %s', 'wpmediaverse' ), $tag->name ),
+					'icon'    => 'tag',
+					'actions' => '<a href="' . esc_url( $cancel_url ) . '" class="page-title-action">' . esc_html__( '← Back to Tags', 'wpmediaverse' ) . '</a>',
+				)
+			);
+			?>
 
 			<form method="post" action="<?php echo esc_url( $form_action ); ?>">
 				<?php wp_nonce_field( 'edit-tag_' . $tag_id, '_wpnonce' ); ?>
@@ -939,9 +945,15 @@ class TagManagementPage {
 		$form_action = admin_url( 'admin.php?page=mvs-tags' );
 		?>
 		<div class="wrap wpmediaverse-admin">
-			<h1 class="wp-heading-inline"><?php esc_html_e( 'Add New Tag', 'wpmediaverse' ); ?></h1>
-			<a href="<?php echo esc_url( $cancel_url ); ?>" class="page-title-action"><?php esc_html_e( '&larr; Back to Tags', 'wpmediaverse' ); ?></a>
-			<hr class="wp-header-end">
+			<?php
+			echo \WPMediaVerse\Core\Plugin::container()->get( 'template_helpers' )->render_admin_page_header( // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped by the helper.
+				array(
+					'title'   => __( 'Add New Tag', 'wpmediaverse' ),
+					'icon'    => 'tag',
+					'actions' => '<a href="' . esc_url( $cancel_url ) . '" class="page-title-action">' . esc_html__( '← Back to Tags', 'wpmediaverse' ) . '</a>',
+				)
+			);
+			?>
 
 			<form method="post" action="<?php echo esc_url( $form_action ); ?>">
 				<?php wp_nonce_field( 'create-tag', '_wpnonce' ); ?>

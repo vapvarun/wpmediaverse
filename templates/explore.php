@@ -414,6 +414,7 @@ $mvs_archive_url = \WPMediaVerse\Core\Plugin::container()->get( 'template_helper
 						/* translators: %d: number of selected items. */
 						'selected'      => __( '%d selected', 'wpmediaverse' ),
 						'deleteConfirm' => __( 'Delete the selected items? This cannot be undone.', 'wpmediaverse' ),
+						'deleteAction'  => __( 'Delete', 'wpmediaverse' ),
 						'deleted'       => __( 'Selected items deleted.', 'wpmediaverse' ),
 						'privacyDone'   => __( 'Privacy updated.', 'wpmediaverse' ),
 						'tagsAdded'     => __( 'Tags added.', 'wpmediaverse' ),

@@ -158,16 +158,15 @@ class StatsPage {
 
 		?>
 		<div class="wrap wpmediaverse-admin">
-			<div class="mvs-page-header">
-				<div class="mvs-page-header__left">
-					<h1 class="mvs-page-header__title">
-						<i data-lucide="bar-chart-3"></i>
-						<?php esc_html_e( 'Media Stats', 'wpmediaverse' ); ?>
-						<span class="mvs-version"><?php echo esc_html( 'v' . MVS_VERSION ); ?></span>
-					</h1>
-					<p class="mvs-page-header__desc"><?php esc_html_e( 'Track views, downloads, reactions, and AI usage across your media library.', 'wpmediaverse' ); ?></p>
-				</div>
-			</div>
+			<?php
+			echo \WPMediaVerse\Core\Plugin::container()->get( 'template_helpers' )->render_admin_page_header( // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped by the helper.
+				array(
+					'title'       => __( 'Media Stats', 'wpmediaverse' ),
+					'icon'        => 'bar-chart-3',
+					'description' => __( 'Track views, downloads, reactions, and AI usage across your media library.', 'wpmediaverse' ),
+				)
+			);
+			?>
 
 			<?php // Show tabs only when more than 1 tab exists. ?>
 			<?php if ( count( $tabs ) > 1 ) : ?>

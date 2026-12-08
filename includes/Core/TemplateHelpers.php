@@ -1081,33 +1081,83 @@ class TemplateHelpers implements TemplateHelpersInterface {
 	}
 
 	/**
-	 * "Log in or create an account" for a visitor prompt, linked to MediaVerse's login and registration doors.
+	 * Enqueue the profile-edit store (mvs/profile-edit) with its messages.
 	 *
-	 * A member who is only signed out needs the login link as much as a newcomer needs the sign-up one, and the
-	 * sign-up link shows only while the site takes registrations. The caller adds the purpose, e.g. "to enter
-	 * challenges."
+	 * The one place the store is loaded, for the [mvs_profile_edit] shortcode, the
+	 * /profile-edit/ page and the dashboard's Edit profile tab. The module is a
+	 * script module, which cannot call __(), so its messages are translated here
+	 * and read from state with an English fallback.
+	 *
+	 * @since 2.8.0
+	 */
+	public static function enqueue_profile_edit(): void {
+		$asset_file = MVS_PLUGIN_DIR . 'build/blocks/profile-edit/view.asset.php';
+		$asset      = file_exists( $asset_file )
+			? require $asset_file
+			: array(
+				'dependencies' => array(
+					array(
+						'id'     => '@wordpress/interactivity',
+						'import' => 'static',
+					),
+				),
+				'version'      => MVS_VERSION,
+			);
+		wp_enqueue_script_module(
+			'mvs-profile-edit',
+			MVS_PLUGIN_URL . 'assets/js/profile-edit.js',
+			$asset['dependencies'],
+			$asset['version']
+		);
+
+		wp_interactivity_state(
+			'mvs/profile-edit',
+			array(
+				'i18n' => array(
+					'profileSaved'        => __( 'Profile updated successfully.', 'wpmediaverse' ),
+					'profileFailed'       => __( 'Failed to save profile.', 'wpmediaverse' ),
+					'avatarSaved'         => __( 'Avatar updated.', 'wpmediaverse' ),
+					'avatarFailed'        => __( 'Failed to upload avatar.', 'wpmediaverse' ),
+					'uploadFailed'        => __( 'Upload failed. Please try again.', 'wpmediaverse' ),
+					'avatarRemoved'       => __( 'Avatar removed. Using Gravatar.', 'wpmediaverse' ),
+					'avatarRemoveFailed'  => __( 'Failed to remove avatar.', 'wpmediaverse' ),
+					'networkError'        => __( 'Network error. Please try again.', 'wpmediaverse' ),
+					'removeAvatarConfirm' => __( 'Remove your profile photo? The uploaded file is deleted.', 'wpmediaverse' ),
+					'removeAvatar'        => __( 'Remove', 'wpmediaverse' ),
+				),
+			)
+		);
+	}
+
+	/**
+	 * The visitor's version of a member-only action button ("Log in to enter", "Log in to vote").
+	 *
+	 * It sits in the slot where a member sees the action itself, as the same primary `.mvs-btn`, and goes
+	 * through the same login door as render_login_gate(), so a visitor meets one look and one door on every
+	 * MediaVerse screen instead of a text link here and a button there.
 	 *
 	 * @since 2.8.0
 	 *
-	 * @param string $redirect Where to come back to; the current page when empty.
+	 * @param string               $label    Translated button text, naming what logging in is for.
+	 * @param array<string,string> $attrs    Extra attributes, e.g. a `data-wp-bind--hidden` binding. A `class`
+	 *                                       entry is added to the button's own classes.
+	 * @param string               $redirect Where to come back to; the current page when empty.
 	 * @return string Escaped HTML.
 	 */
-	public static function visitor_auth_links( string $redirect = '' ): string {
+	public static function visitor_login_button( string $label, array $attrs = array(), string $redirect = '' ): string {
 		if ( '' === $redirect ) {
 			$redirect = home_url( add_query_arg( array() ) );
 		}
-		$login = '<a href="' . esc_url( self::login_url( $redirect ) ) . '">';
-		if ( ! get_option( 'users_can_register' ) ) {
-			return $login . esc_html__( 'Log in', 'wpmediaverse' ) . '</a>';
+		$class = trim( 'mvs-btn mvs-btn--primary ' . ( $attrs['class'] ?? '' ) );
+		unset( $attrs['class'], $attrs['href'] );
+
+		$extra = '';
+		foreach ( $attrs as $name => $value ) {
+			$extra .= ' ' . esc_attr( (string) $name ) . '="' . esc_attr( (string) $value ) . '"';
 		}
-		return sprintf(
-			/* translators: 1: opening login link tag, 2: closing tag, 3: opening sign-up link tag, 4: closing tag. */
-			esc_html__( '%1$sLog in%2$s or %3$screate an account%4$s', 'wpmediaverse' ),
-			$login,
-			'</a>',
-			'<a href="' . esc_url( self::registration_url( $redirect ) ) . '">',
-			'</a>'
-		);
+
+		return '<a class="' . esc_attr( $class ) . '" href="' . esc_url( self::login_url( $redirect ) ) . '"' . $extra . '>'
+			. esc_html( $label ) . '</a>';
 	}
 
 	/**
@@ -1581,7 +1631,7 @@ class TemplateHelpers implements TemplateHelpersInterface {
 	 *
 	 * @since 2.8.0
 	 *
-	 * @param array $media_row Media index row (needs moderation_status).
+	 * @param array<string,mixed> $media_row Media index row (needs moderation_status).
 	 * @return string Escaped markup, or ''.
 	 */
 	public function review_badge( array $media_row ): string {
@@ -2155,15 +2205,17 @@ class TemplateHelpers implements TemplateHelpersInterface {
 	 * @param string $icon    Lucide icon name.
 	 * @param string $title   Heading, e.g. "Log in to upload".
 	 * @param string $message One plain line.
+	 * @param string $return  Where login sends the visitor back to. Default: the current post's
+	 *                        permalink; a virtual route (no post, e.g. /messages/) passes its own URL.
 	 * @return string Escaped HTML.
 	 */
-	public function render_login_gate( string $icon, string $title, string $message ): string {
+	public function render_login_gate( string $icon, string $title, string $message, string $return = '' ): string {
 		// A shortcode on an ordinary page returns this before loading anything
 		// else, so the gate brings its own look and icon.
 		wp_enqueue_style( 'mvs-frontend' );
 		wp_enqueue_script( 'mvs-lucide' );
 
-		$return  = (string) get_permalink();
+		$return  = '' !== $return ? $return : (string) get_permalink();
 		$actions = array(
 			array(
 				'url'     => self::login_url( $return ),
@@ -2726,6 +2778,52 @@ class TemplateHelpers implements TemplateHelpersInterface {
 			$html .= '<div class="mvs-empty-state-admin__actions">' . $actions . '</div>';
 		}
 		$html .= '</div>';
+
+		return $html;
+	}
+
+	/**
+	 * The one header every MediaVerse admin page opens with (Free and Pro):
+	 * icon + title, an optional badge, a one-line description and an actions
+	 * slot, followed by `.wp-header-end` so WordPress drops admin notices below
+	 * the header instead of inside it.
+	 *
+	 * @since 2.8.0
+	 *
+	 * @param array<string,string> $args {
+	 *     @type string $title       Page title. Required.
+	 *     @type string $icon        Lucide icon name.
+	 *     @type string $badge       Short label after the title (the version, on Overview only).
+	 *     @type string $description One plain sentence under the title.
+	 *     @type string $actions     Buttons or links on the right. Already-escaped HTML: the caller
+	 *                               builds it with esc_url()/esc_html(); it is printed as given.
+	 * }
+	 * @return string Escaped HTML.
+	 */
+	public function render_admin_page_header( array $args ): string {
+		$title       = isset( $args['title'] ) ? (string) $args['title'] : '';
+		$icon        = isset( $args['icon'] ) ? (string) $args['icon'] : '';
+		$badge       = isset( $args['badge'] ) ? (string) $args['badge'] : '';
+		$description = isset( $args['description'] ) ? (string) $args['description'] : '';
+		$actions     = isset( $args['actions'] ) ? (string) $args['actions'] : '';
+
+		$html = '<div class="mvs-page-header"><div class="mvs-page-header__left"><h1 class="mvs-page-header__title">';
+		if ( '' !== $icon ) {
+			$html .= '<i data-lucide="' . esc_attr( $icon ) . '" aria-hidden="true"></i>';
+		}
+		$html .= '<span>' . esc_html( $title ) . '</span>';
+		if ( '' !== $badge ) {
+			$html .= '<span class="mvs-page-header__badge">' . esc_html( $badge ) . '</span>';
+		}
+		$html .= '</h1>';
+		if ( '' !== $description ) {
+			$html .= '<p class="mvs-page-header__desc">' . esc_html( $description ) . '</p>';
+		}
+		$html .= '</div>';
+		if ( '' !== $actions ) {
+			$html .= '<div class="mvs-page-header__actions">' . $actions . '</div>';
+		}
+		$html .= '</div><hr class="wp-header-end">';
 
 		return $html;
 	}

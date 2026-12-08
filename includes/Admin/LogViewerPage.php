@@ -137,15 +137,15 @@ class LogViewerPage {
 
 		?>
 		<div class="wrap wpmediaverse-admin">
-			<div class="mvs-page-header">
-				<div class="mvs-page-header__left">
-					<h1 class="mvs-page-header__title">
-						<i data-lucide="scroll-text"></i>
-						<?php esc_html_e( 'Log Viewer', 'wpmediaverse' ); ?>
-					</h1>
-					<p class="mvs-page-header__desc"><?php esc_html_e( 'View plugin logs for debugging and monitoring. Logs older than 30 days are automatically removed.', 'wpmediaverse' ); ?></p>
-				</div>
-			</div>
+			<?php
+			echo \WPMediaVerse\Core\Plugin::container()->get( 'template_helpers' )->render_admin_page_header( // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped by the helper.
+				array(
+					'title'       => __( 'Log Viewer', 'wpmediaverse' ),
+					'icon'        => 'scroll-text',
+					'description' => __( 'View plugin logs for debugging and monitoring. Logs older than 30 days are automatically removed.', 'wpmediaverse' ),
+				)
+			);
+			?>
 
 			<?php if ( $cleared ) : ?>
 				<div class="notice notice-success is-dismissible">

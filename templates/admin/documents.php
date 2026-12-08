@@ -55,7 +55,15 @@ $mvs_sort_link = static function ( string $column, string $label, string $active
 };
 ?>
 <div class="wrap wpmediaverse-admin mvs-documents-admin">
-	<h1 class="wp-heading-inline"><?php esc_html_e( 'Documents', 'wpmediaverse' ); ?></h1>
+	<?php
+	echo \WPMediaVerse\Core\Plugin::container()->get( 'template_helpers' )->render_admin_page_header( // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped by the helper.
+		array(
+			'title'       => __( 'Documents', 'wpmediaverse' ),
+			'icon'        => 'file-text',
+			'description' => __( 'Every document members have uploaded. Open one to fix its title, slug or tags.', 'wpmediaverse' ),
+		)
+	);
+	?>
 
 	<?php if ( '' !== $mvs_notice ) : ?>
 		<div class="notice notice-success is-dismissible"><p><?php echo esc_html( $mvs_notice ); ?></p></div>

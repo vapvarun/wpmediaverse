@@ -124,24 +124,7 @@ $mvs_dash_ctx['allowedExtensions'] = implode( ',', $mvs_allowed_exts );
 $mvs_dash_ctx['allowedMimeTypes']  = implode( ',', \WPMediaVerse\Services\UploadService::client_mimes( $mvs_allowed_mimes ) );
 
 // Enqueue profile edit store.
-$mvs_pe_asset_file = MVS_PLUGIN_DIR . 'build/blocks/profile-edit/view.asset.php';
-$mvs_pe_asset      = file_exists( $mvs_pe_asset_file )
-	? require $mvs_pe_asset_file
-	: array(
-		'dependencies' => array(
-			array(
-				'id'     => '@wordpress/interactivity',
-				'import' => 'static',
-			),
-		),
-		'version'      => defined( 'MVS_VERSION' ) ? MVS_VERSION : '1.1.0',
-	);
-wp_enqueue_script_module(
-	'mvs-profile-edit',
-	( defined( 'MVS_PLUGIN_URL' ) ? MVS_PLUGIN_URL : '' ) . 'assets/js/profile-edit.js',
-	$mvs_pe_asset['dependencies'],
-	$mvs_pe_asset['version']
-);
+\WPMediaVerse\Core\TemplateHelpers::enqueue_profile_edit();
 
 // Enqueue dashboard store (mvs/dashboard — handles media/albums/favorites/collections tabs).
 wp_enqueue_script_module(
@@ -180,6 +163,8 @@ wp_interactivity_state(
 			: \WPMediaVerse\Core\DashboardSections::resolve( get_query_var( 'mvs_section' ) ? (string) get_query_var( 'mvs_section' ) : 'media' ),
 		'i18n'        => array(
 			'kinds'                   => \WPMediaVerse\Core\TemplateHelpers::media_kind_labels(),
+			// The confirm button names the act on every delete dialog.
+			'deleteAction'            => __( 'Delete', 'wpmediaverse' ),
 			/* translators: %s: the search the member typed. */
 			'noResultsFor'            => __( 'No results for "%s".', 'wpmediaverse' ),
 			// Rule-builder select options + placeholders.

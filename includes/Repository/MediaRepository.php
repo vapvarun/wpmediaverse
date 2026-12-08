@@ -4790,9 +4790,9 @@ class MediaRepository implements MediaRepositoryInterface {
 	 * `with_held` widens a publish listing to uploads held for review (draft AND pending), for their author and
 	 * moderators (see author_listing_scope()).
 	 *
-	 * @param array $args      Normalised query args.
-	 * @param bool  $status_in Whether `status_in` is set; it replaces `status`.
-	 * @return array{0:string[],1:array} WHERE fragments and bound params.
+	 * @param array<string,mixed> $args      Normalised query args.
+	 * @param bool                $status_in Whether `status_in` is set; it replaces `status`.
+	 * @return array{0:string[],1:array<int,mixed>} WHERE fragments and bound params.
 	 */
 	private function lifecycle_where( array $args, bool $status_in ): array {
 		$where  = array();

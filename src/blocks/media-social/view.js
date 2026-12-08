@@ -430,7 +430,7 @@ const { state } = store( 'mvs/media-social', {
 					await fetchComments( ctx );
 					sharedUI.actions.showToast( ( state.i18n?.commentDeleted || 'Comment deleted.' ), 'success' );
 				}
-			} );
+			}, ( state.i18n?.deleteAction || 'Delete' ) );
 		},
 
 		/* --- Share --- */

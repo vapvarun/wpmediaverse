@@ -235,7 +235,8 @@ const { state, actions } = store( 'mvs/explore', {
 				state.i18n?.deleteConfirm || 'Delete the selected items? This cannot be undone.',
 				() => {
 					actions.exploreBulk( 'delete', {}, 'deleted', 'Selected items deleted.', ctx );
-				}
+				},
+				state.i18n?.deleteAction || 'Delete'
 			);
 		},
 		async exploreBulkPrivacy() {

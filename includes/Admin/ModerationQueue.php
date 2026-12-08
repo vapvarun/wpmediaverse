@@ -242,7 +242,7 @@ class ModerationQueue {
 	 *
 	 * @since 2.8.0
 	 *
-	 * @param array $tabs Tab definitions from build_tabs().
+	 * @param array<string,mixed> $tabs Tab definitions from build_tabs().
 	 * @return string Tab slug.
 	 */
 	public static function default_tab( array $tabs ): string {
@@ -283,15 +283,15 @@ class ModerationQueue {
 
 		?>
 		<div class="wrap wpmediaverse-admin">
-			<div class="mvs-page-header">
-				<div class="mvs-page-header__left">
-					<h1 class="mvs-page-header__title">
-						<i data-lucide="shield-check"></i>
-						<?php esc_html_e( 'Moderation', 'wpmediaverse' ); ?>
-					</h1>
-					<p class="mvs-page-header__desc"><?php esc_html_e( 'Review and manage flagged, pending, and reported media items.', 'wpmediaverse' ); ?></p>
-				</div>
-			</div>
+			<?php
+			echo \WPMediaVerse\Core\Plugin::container()->get( 'template_helpers' )->render_admin_page_header( // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped by the helper.
+				array(
+					'title'       => __( 'Moderation', 'wpmediaverse' ),
+					'icon'        => 'shield-check',
+					'description' => __( 'Review and manage flagged, pending, and reported media items.', 'wpmediaverse' ),
+				)
+			);
+			?>
 
 			<?php
 			// phpcs:ignore WordPress.Security.NonceVerification.Recommended

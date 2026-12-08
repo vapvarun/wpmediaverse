@@ -87,7 +87,7 @@ interface TemplateHelpersInterface {
 	 *
 	 * @since 2.8.0
 	 *
-	 * @param array $media_row Media index row (needs moderation_status).
+	 * @param array<string,mixed> $media_row Media index row (needs moderation_status).
 	 * @return string Escaped markup, or ''.
 	 */
 	public function review_badge( array $media_row ): string;
@@ -178,6 +178,14 @@ interface TemplateHelpersInterface {
 	 * @return string Escaped HTML.
 	 */
 	public function render_admin_empty_state( array $args = array() ): string;
+
+	/**
+	 * Return the shared MediaVerse admin page header, ending in `.wp-header-end`.
+	 *
+	 * @param array<string,string> $args { title (required), icon, badge, description, actions (caller-escaped HTML) }
+	 * @return string Escaped HTML.
+	 */
+	public function render_admin_page_header( array $args ): string;
 
 	/**
 	 * Return the toolbar that sits above a panel's list or grid.

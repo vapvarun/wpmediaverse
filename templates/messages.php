@@ -15,6 +15,24 @@ require MVS_PLUGIN_DIR . 'templates/partials/router-region-open.php';
 
 /** This action is documented in templates/404.php */
 do_action( 'mvs_before_content' );
+
+if ( ! is_user_logged_in() ) {
+	// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- render_login_gate() returns escaped HTML.
+	echo \WPMediaVerse\Core\Plugin::container()->get( 'template_helpers' )->render_login_gate(
+		'message-circle',
+		__( 'Log in to see your messages', 'wpmediaverse' ),
+		__( 'Your conversations and message requests live here.', 'wpmediaverse' ),
+		\WPMediaVerse\Core\Plugin::messages_url()
+	);
+
+	/** This action is documented in templates/404.php */
+	do_action( 'mvs_after_content' );
+
+	require MVS_PLUGIN_DIR . 'templates/partials/router-region-close.php';
+
+	\WPMediaVerse\Core\TemplateHelpers::site_footer();
+	return;
+}
 ?>
 
 <div

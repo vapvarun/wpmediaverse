@@ -145,14 +145,14 @@
 .mvs-status-badge--muted   { background: var(--mvs-surface-alt, #f6f7f7); color: var(--mvs-text-muted, #646970); }
 
 /* ── Connected state ghost button ──────────────────────────────────────── */
-.mvs-btn--ghost {
+.wp-admin .mvs-btn.mvs-btn--ghost {
 	background: transparent;
 	border: 1px solid var(--mvs-border-control);
 	color: var(--mvs-text-muted, #646970);
 	box-shadow: none;
 	cursor: default;
 }
-.mvs-btn--ghost:hover {
+.wp-admin .mvs-btn.mvs-btn--ghost:hover {
 	background: transparent;
 	border-color: var(--mvs-border-control);
 	color: var(--mvs-text-muted, #646970);
