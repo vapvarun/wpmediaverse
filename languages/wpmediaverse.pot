@@ -9,7 +9,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-08T08:52:52+00:00\n"
+"POT-Creation-Date: 2026-12-08T09:09:45+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: wpmediaverse\n"
@@ -134,7 +134,7 @@ msgstr ""
 #: includes/Core/Plugin.php:131
 #: includes/Core/Plugin.php:3024
 #: includes/Core/TemplateHelpers.php:1517
-#: includes/Messaging/MessagingService.php:2634
+#: includes/Messaging/MessagingService.php:2632
 #: includes/REST/Controller/CollectionController.php:714
 #: templates/partials/dashboard-content.php:173
 #: templates/partials/usage-history.php:31
@@ -150,7 +150,7 @@ msgstr ""
 #: includes/Core/Plugin.php:3025
 #: includes/Core/TemplateHelpers.php:1518
 #: includes/Core/TemplateHelpers.php:2436
-#: includes/Messaging/MessagingService.php:2635
+#: includes/Messaging/MessagingService.php:2633
 #: includes/REST/Controller/CollectionController.php:715
 #: templates/partials/dashboard-content.php:174
 #: templates/partials/usage-history.php:32
@@ -4087,30 +4087,30 @@ msgid "Reacted"
 msgstr ""
 
 #: includes/Core/Plugin.php:3022
-#: includes/Messaging/MessagingService.php:2632
+#: includes/Messaging/MessagingService.php:2630
 msgid "Voice message"
 msgstr ""
 
 #: includes/Core/Plugin.php:3023
 #: includes/Core/TemplateHelpers.php:1516
-#: includes/Messaging/MessagingService.php:2633
+#: includes/Messaging/MessagingService.php:2631
 msgid "Photo"
 msgstr ""
 
 #: includes/Core/Plugin.php:3026
-#: includes/Messaging/MessagingService.php:2636
+#: includes/Messaging/MessagingService.php:2634
 #: templates/media-single.php:519
 #: templates/media-single.php:522
 msgid "File"
 msgstr ""
 
 #: includes/Core/Plugin.php:3027
-#: includes/Messaging/MessagingService.php:2637
+#: includes/Messaging/MessagingService.php:2635
 msgid "Shared a media"
 msgstr ""
 
 #: includes/Core/Plugin.php:3028
-#: includes/Messaging/MessagingService.php:2651
+#: includes/Messaging/MessagingService.php:2649
 msgid "Attachment"
 msgstr ""
 
