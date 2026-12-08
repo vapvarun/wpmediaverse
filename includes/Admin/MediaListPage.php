@@ -731,6 +731,29 @@ class MediaListPage {
 	}
 
 	/**
+	 * The screen for a media id that is missing or no longer exists.
+	 *
+	 * Rendered in place: the page has already started printing when a view
+	 * runs, so a redirect from here fails and leaves a blank screen.
+	 */
+	private static function render_media_not_found(): void {
+		$helpers = \WPMediaVerse\Core\Plugin::container()->get( 'template_helpers' );
+		echo '<div class="wrap wpmediaverse-admin">';
+		// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- both helpers escape.
+		echo $helpers->render_admin_page_header( array( 'title' => __( 'Media not found', 'wpmediaverse' ) ) );
+		// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- both helpers escape.
+		echo $helpers->render_admin_empty_state(
+			array(
+				'icon'    => 'image-off',
+				'title'   => __( 'This media item does not exist', 'wpmediaverse' ),
+				'message' => __( 'It may have been deleted, or the link is missing its id.', 'wpmediaverse' ),
+				'actions' => '<a class="button button-primary" href="' . esc_url( admin_url( 'admin.php?page=mvs-media' ) ) . '">' . esc_html__( 'Back to all media', 'wpmediaverse' ) . '</a>',
+			)
+		);
+		echo '</div>';
+	}
+
+	/**
 	 * Render the AI Review mini-page for a single media item.
 	 *
 	 * Reachable via ?page=mvs-media&view=ai-review&media_id=X. Prepares and
@@ -744,18 +767,13 @@ class MediaListPage {
 	private static function render_ai_review(): void {
 		$media_id = isset( $_GET['media_id'] ) ? (int) $_GET['media_id'] : 0; // phpcs:ignore WordPress.Security.NonceVerification
 		if ( $media_id <= 0 ) {
-			wp_safe_redirect( admin_url( 'admin.php?page=mvs-media' ) );
-			exit;
+			self::render_media_not_found();
+			return;
 		}
 
 		$repo = \WPMediaVerse\Core\Plugin::container()->get( 'media_repository' );
 		if ( ! $repo || ! $repo->exists( $media_id ) ) {
-			?>
-			<div class="wrap wpmediaverse-admin">
-				<h1><?php esc_html_e( 'Media not found', 'wpmediaverse' ); ?></h1>
-				<p><a href="<?php echo esc_url( admin_url( 'admin.php?page=mvs-media' ) ); ?>"><?php esc_html_e( 'Back to all media', 'wpmediaverse' ); ?></a></p>
-			</div>
-			<?php
+			self::render_media_not_found();
 			return;
 		}
 
@@ -1424,8 +1442,8 @@ class MediaListPage {
 	private static function render_detail(): void {
 		$media_id = isset( $_GET['media_id'] ) ? (int) $_GET['media_id'] : 0; // phpcs:ignore WordPress.Security.NonceVerification
 		if ( $media_id <= 0 ) {
-			wp_safe_redirect( admin_url( 'admin.php?page=mvs-media' ) );
-			exit;
+			self::render_media_not_found();
+			return;
 		}
 
 		global $wpdb;
@@ -1434,12 +1452,7 @@ class MediaListPage {
 			->get( 'media_repository' )
 			->get_batch( array( $media_id ) )[ $media_id ] ?? null;
 		if ( ! $item ) {
-			?>
-			<div class="wrap wpmediaverse-admin">
-				<h1><?php esc_html_e( 'Media not found', 'wpmediaverse' ); ?></h1>
-				<p><a href="<?php echo esc_url( admin_url( 'admin.php?page=mvs-media' ) ); ?>"><?php esc_html_e( 'Back to all media', 'wpmediaverse' ); ?></a></p>
-			</div>
-			<?php
+			self::render_media_not_found();
 			return;
 		}
 

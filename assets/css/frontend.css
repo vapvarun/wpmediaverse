@@ -6900,6 +6900,8 @@ a.mvs-dashboard-card-title:hover {
 
 .mvs-empty-state-frontend .mvs-empty-state-actions {
     display: flex;
+    flex-wrap: wrap;
+    gap: var(--mvs-space-2);
     justify-content: center;
     margin-bottom: 24px;
 }
