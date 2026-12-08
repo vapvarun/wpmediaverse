@@ -24,8 +24,8 @@ wp mvs stats
 | Total Views       | 9841  |
 | Total Reactions   | 512   |
 | Total Favorites   | 203   |
-| DB Version        | 40    |
-| Plugin Version    | 2.6.1 |
+| DB Version        | 49    |
+| Plugin Version    | 2.8.0 |
 +-------------------+-------+
 ```
 

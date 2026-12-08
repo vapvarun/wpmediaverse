@@ -12,7 +12,7 @@ MediaVerse Pro extends the free plugin with advanced layout modes, cloud storage
 
 ## Requirements
 
-- MediaVerse (free) 2.6.2 or higher installed and activated (Pro halts with an admin notice on older Free). Free and Pro are released together at the same version, so update both at once
+- MediaVerse (free) 2.8.0 or higher installed and activated (Pro halts with an admin notice on older Free). Free and Pro are released together at the same version, so update both at once
 - WordPress 6.5+
 - PHP 8.1+
 - MySQL 5.7+ or MariaDB 10.4+

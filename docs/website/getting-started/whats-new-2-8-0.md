@@ -6,7 +6,7 @@ MediaVerse 2.8.0 accepts iPhone photos and voice memos, makes every upload follo
 
 ## Members
 
-- iPhone photos (HEIC) and voice memos (M4A) upload as media. A HEIC photo is converted so every browser can show it, on upload and on Replace. See [Media Upload](../features/media-upload.md).
+- iPhone photos (HEIC) and voice memos (M4A) upload as media. A HEIC photo is converted so every browser can show it, on upload and on Replace. On a site upgraded from 2.7, both types are turned on when the list of allowed file types was never changed from the default; a list you changed stays as it is. See [Media Upload](../features/media-upload.md).
 - The upload window takes photos, videos and audio together as one gallery. Each picked file gets its own row, details can be applied to all of them, and a duplicate is named instead of skipped silently.
 - A file that is too big, or of a type the site does not allow, is refused in the browser before it uploads, and the message names the file.
 - An album page can add media you already shared, not only new uploads.

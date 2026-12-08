@@ -19,7 +19,7 @@ class Migrator {
 	 */
 	const LOCK_NAME = 'mvs_migrator';
 
-	const CURRENT_VERSION = 48;
+	const CURRENT_VERSION = 49;
 
 	/**
 	 * Tables older versions created that no current version does. Uninstall
@@ -130,9 +130,10 @@ class Migrator {
 	/**
 	 * One-time steps that apply an owner-facing choice, skipped when a repair
 	 * re-runs the migrations (see rebuild_schema()): v45 takes the moderator caps off
-	 * Editors, and a repair must not take back a re-grant the owner made since.
+	 * Editors, and a repair must not take back a re-grant the owner made since. v49 turns on two
+	 * upload types, and a repair must not turn them back on after the owner saved them off.
 	 */
-	const NOT_ON_REPAIR = array( 45 );
+	const NOT_ON_REPAIR = array( 45, 49 );
 
 	/**
 	 * Run pending migrations on this request, and check for missing tables once a day on an admin request.
@@ -332,6 +333,24 @@ class Migrator {
 			}
 		);
 		Maintenance::request_arm();
+	}
+
+	/**
+	 * Allowed upload types as 2.7.x stored them by default, before HEIC and M4A joined the list.
+	 */
+	const PRE_280_FILE_TYPES = 'image/jpeg,image/png,image/gif,image/webp,video/mp4,video/webm,audio/mpeg,audio/ogg';
+
+	/**
+	 * Migration v49 - an upgraded site still on the old default list gets HEIC and M4A.
+	 *
+	 * Only a list that is exactly the 2.7.x default changes; a list the owner customised stays as it is.
+	 *
+	 * @since 2.8.0
+	 */
+	private function migrate_to_49(): void {
+		if ( self::PRE_280_FILE_TYPES === get_option( 'mvs_allowed_file_types' ) ) {
+			update_option( 'mvs_allowed_file_types', SettingsHelper::DEFAULT_ALLOWED_FILE_TYPES );
+		}
 	}
 
 	/**

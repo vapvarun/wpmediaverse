@@ -8,90 +8,17 @@ import { store, getContext } from '@wordpress/interactivity';
 import { syncEvents } from '../../../assets/js/frontend/sync-events.js';
 
 /**
- * Map of MIME types to human-readable labels for error messages.
- */
-const MIME_LABELS = {
-	'image/jpeg': 'JPEG',
-	'image/png': 'PNG',
-	'image/gif': 'GIF',
-	'image/webp': 'WebP',
-	'video/mp4': 'MP4',
-	'video/webm': 'WebM',
-	'audio/mpeg': 'MP3',
-	'audio/ogg': 'OGG',
-	'audio/mp4': 'M4A',
-	'audio/x-m4a': 'M4A',
-	'image/svg+xml': 'SVG',
-};
-
-/**
- * Check whether a file matches the server-configured allowed MIME types.
+ * Keep the files the site takes and name every refused one, by reason, in one note: the same type and size rules
+ * (and the same words) as the upload window and My Media.
  *
- * Falls back to broad prefix matching (image/, video/, audio/) when the
- * browser does not report a MIME type for the file.
- *
- * @param {File}     file         File to check.
- * @param {string[]} allowedTypes Array of allowed MIME strings from context.
- * @param {string}   accept       The picker's accept value (MIME types and extensions).
- * @return {boolean} True when file type is allowed.
+ * @param {File[]} files Picked files.
+ * @param {Object} ctx   Interactivity API context; its uploadError gets the note.
+ * @return {File[]} The files to stage.
  */
-function isAllowedFile( file, allowedTypes, accept ) {
-	// Browsers name the same file differently (video/x-m4v, audio/mp3, or no type at all for HEIC): a known
-	// extension counts as much as a known type.
-	const ext = '.' + String( file.name || '' ).split( '.' ).pop().toLowerCase();
-	if ( String( accept || '' ).split( ',' ).includes( ext ) ) {
-		return true;
-	}
-	if ( ! file.type ) {
-		return false;
-	}
-	if ( allowedTypes && allowedTypes.length ) {
-		return allowedTypes.includes( file.type );
-	}
-	// Fallback: allow any image/video/audio when server config is missing.
-	return [ 'image/', 'video/', 'audio/' ].some( ( p ) => file.type.startsWith( p ) );
-}
-
-/**
- * Build a human-readable label string from the allowed MIME list.
- *
- * @param {string[]} allowedTypes Array of allowed MIME strings.
- * @return {string} Formatted label like "JPEG, PNG, GIF, WebP, MP4, WebM, MP3, OGG".
- */
-function formatAllowedLabels( allowedTypes ) {
-	if ( ! allowedTypes || ! allowedTypes.length ) {
-		return ( state.i18n?.allowedFallback || 'images, videos, and audio files' );
-	}
-	return allowedTypes
-		// .mov is accepted with MP4; members know it as an iPhone video, not by its MIME subtype.
-		.map( ( mime ) => ( 'video/quicktime' === mime ? ( state.i18n?.movLabel || 'MOV (iPhone video)' ) : MIME_LABELS[ mime ] ) || mime.split( '/' ).pop().toUpperCase() )
-		.join( ', ' );
-}
-
-/**
- * Validate files against allowed types. Sets ctx.uploadError for rejected files.
- *
- * @param {File[]} files Array of files to validate.
- * @param {Object} ctx   Interactivity API context.
- * @return {File[]} Only the files that passed validation.
- */
-function filterFiles( files, ctx ) {
-	const valid = [];
-	const rejected = [];
-	for ( const file of files ) {
-		if ( isAllowedFile( file, ctx.allowedTypes, ctx.accept ) ) {
-			valid.push( file );
-		} else {
-			rejected.push( file.name );
-		}
-	}
-	if ( rejected.length ) {
-		const allowed = formatAllowedLabels( ctx.allowedTypes );
-		ctx.uploadError = ( state.i18n?.fileTypeNotAllowed || 'File type not allowed: %1$s. Supported formats: %2$s.' )
-			.replace( '%1$s', rejected.join( ', ' ) )
-			.replace( '%2$s', allowed );
-	}
-	return valid;
+function keepAllowed( files, ctx ) {
+	const sorted = window.mvsRest.sortPicked( files );
+	ctx.uploadError = sorted.note;
+	return sorted.kept;
 }
 
 function formatBytes( bytes ) {
@@ -197,8 +124,7 @@ const { state, actions } = store( 'mvs/media-upload', {
 			event.preventDefault();
 			const ctx = getContext();
 			ctx.dragOver = false;
-			ctx.uploadError = '';
-			const files = filterFiles(
+			const files = keepAllowed(
 				Array.from( event.dataTransfer.files ).slice( 0, ctx.maxFiles ),
 				ctx
 			);
@@ -208,8 +134,7 @@ const { state, actions } = store( 'mvs/media-upload', {
 		},
 		handleFileSelect( event ) {
 			const ctx = getContext();
-			ctx.uploadError = '';
-			const files = filterFiles(
+			const files = keepAllowed(
 				Array.from( event.target.files ).slice( 0, ctx.maxFiles ),
 				ctx
 			);
