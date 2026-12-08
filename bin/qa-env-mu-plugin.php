@@ -8,6 +8,7 @@
  * - mvs_qa_stock               the active theme's customizer mods read as empty (stock look).
  * - mvs_qa_free_only           MediaVerse Pro is not loaded.
  * - mvs_qa_pro_modules         every Pro module switch reads as on.
+ * - mvs_qa_admin_color=<scheme> wp-admin renders in that colour scheme (fresh = Default, modern, ...) without changing the account.
  *
  * @package WPMediaVerse
  */
@@ -50,4 +51,9 @@ if ( '' !== $mvs_qa( 'mvs_qa_pro_modules' ) ) {
 	foreach ( array( 'competitions', 'battles', 'challenges', 'tournaments', 'boosts', 'streaks', 'stories', 'connectors' ) as $mvs_qa_module ) {
 		add_filter( "pre_option_mvs_{$mvs_qa_module}_enabled", static fn() => '1' );
 	}
+}
+
+$mvs_qa_color = $mvs_qa( 'mvs_qa_admin_color' );
+if ( '' !== $mvs_qa_color ) {
+	add_filter( 'get_user_option_admin_color', static fn() => $mvs_qa_color );
 }

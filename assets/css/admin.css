@@ -255,7 +255,8 @@ body.wp-admin {
 
 .mvs-admin-stats {
 	display: grid;
-	grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+	/* auto-fit: a short row of cards stretches to the full width instead of leaving an empty track. */
+	grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
 	gap: 12px;
 	margin: 20px 0;
 }

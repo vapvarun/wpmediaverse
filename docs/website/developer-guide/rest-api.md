@@ -196,6 +196,27 @@ Pass the same filter as the listing so the lightbox opens the set its badge coun
 | `s` | string | Only members matching this search term |
 | `group` | int | Only members shared with this BuddyPress group |
 
+### GET /media/{id}/spaces
+
+**Auth:** Public (privacy enforced per item). A caller who may not view `{id}`, or an `{id}` that does not exist, gets `404 mvs_not_found`.
+
+Return the spaces a document or media item is linked into, so a host plugin such as BuddyNext can show where it lives. Only spaces the caller may open are listed. A link into a private space is left out, so an outsider cannot learn that the space exists.
+
+| Parameter | Type | Description |
+|-----------|------|-------------|
+| `id` | int | Media ID (in the URL, required) |
+
+**Response:**
+
+```json
+{
+  "media_id": 123,
+  "space_ids": [4, 9]
+}
+```
+
+`space_ids` is an empty array when the item is in no space, or in none the caller may open.
+
 ### GET /media/{id}/signed-url
 
 **Auth:** Authenticated with view access to the media.
@@ -221,6 +242,10 @@ Stream the underlying file (full file or a thumbnail variant) for a validated si
 | `mvs_sig` | yes | HMAC-SHA256 signature |
 | `mvs_size` | no | `large` / `medium` / `thumbnail` / `watermark` to serve a variant |
 | `mvs_dl` | no | When `1`, sets `Content-Disposition: attachment` and increments the download counter |
+
+### GET /offload-probe/{token}
+
+**Internal - do not use.** MediaVerse calls this route on its own site to test whether your web server can serve files directly (the "server file offload" self-test). The `{token}` is a 32-character single-use value that lives for one minute and maps to a temporary probe file. It answers with headers and no useful body, and any other token returns `404 mvs_offload_probe`. The route has no login check by design, because the plugin's own request carries no session. Clients and apps must not call it, and its behavior can change without notice.
 
 ### GET /me/media
 

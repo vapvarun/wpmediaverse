@@ -32,6 +32,12 @@ MediaVerse emails members about the few things they would otherwise miss while a
 | Report reviewed | On (new install) / Off (update) | A moderator resolved or dismissed a report the member filed. The email does not say what was decided. |
 | New follower | Off | Someone started following the member. |
 | Comment on their media | On (new install) / Off (update) | Someone commented on a photo, video or file the member posted. |
+| Challenge set up | On | Tells the person who created a challenge that it is scheduled (MediaVerse Pro). |
+| Challenge entry received | On | Confirms a member's challenge entry (MediaVerse Pro). |
+| Challenge winners | On | Tells the top-placed members of a finished challenge (MediaVerse Pro). |
+| Challenge results for entrants | On | Thanks every other entrant when a challenge finishes (MediaVerse Pro). |
+
+The four challenge emails are on until you switch them off, on new installs and updates alike.
 
 > **BuddyNext sites:** when BuddyNext is active, MediaVerse sends none of its activity emails and this section does not appear. BuddyNext sends member emails for MediaVerse activity, and members choose them in BuddyNext's notification settings. The account deletion confirmation is always sent.
 

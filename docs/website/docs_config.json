@@ -188,6 +188,10 @@
           "title": "Social Features"
         },
         {
+          "slug": "edit-profile",
+          "title": "Edit Your Profile"
+        },
+        {
           "slug": "interests-onboarding",
           "title": "Interests & Personalized Onboarding"
         },

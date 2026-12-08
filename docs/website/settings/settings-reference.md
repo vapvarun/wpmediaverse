@@ -144,6 +144,10 @@ Note the pairing: `mvs_ai_auto_tag` decides whether tags are *generated*, and `m
 | `mvs_email_report_outcome` | Report reviewed | boolean | `false` (a new install turns it on) |
 | `mvs_email_new_follower` | New follower | boolean | `false` |
 | `mvs_email_media_comment` | Comment on their media | boolean | `false` (a new install turns it on) |
+| `mvs_pro_email_challenge_created` | Challenge set up (Pro) | boolean | `true` |
+| `mvs_pro_email_challenge_entry` | Challenge entry received (Pro) | boolean | `true` |
+| `mvs_pro_email_challenge_winner` | Challenge winners (Pro) | boolean | `true` |
+| `mvs_pro_email_challenge_participant` | Challenge results for entrants (Pro) | boolean | `true` |
 
 ### Pages
 

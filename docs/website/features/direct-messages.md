@@ -14,14 +14,15 @@ Send private messages, share photos, record voice notes, and have real conversat
 - Mute noisy conversations, pin important ones, or archive old chats
 - Search across all your messages to find anything instantly
 - Control who can message you: everyone, followers only, mutual followers only, or nobody
+- Start a group chat with several people (needs MediaVerse Pro)
 
-A visitor who is not logged in and opens the Messages page sees a **Log in** screen (and **Register**, when your site takes sign-ups). After logging in, they land back on their messages.
+A visitor who is not logged in and opens the Messages page sees a **Log in** screen (and **Create an account**, when your site takes sign-ups). After logging in, they land back on their messages.
 
 ## How It Works (for Users)
 
 ### Starting a Conversation
 
-![The Message button on a member profile, next to Follow](../images/profile-other.webp)
+![A member profile with Follow, Message and the more menu that holds Block and Report](../images/profile-other.webp)
 
 1. Visit any member's profile page
 2. Click **Message** - the chat panel opens in the bottom-right corner with that conversation ready
@@ -60,8 +61,43 @@ Files you attach in a chat stay in that conversation. They do not appear in **My
 
 If a member has restricted who can message them to followers only, your message goes to their **Requests** tab rather than their main inbox. They can accept or decline the request.
 
+The **Requests** tab shows a count of pending requests. In the conversation list, a pending conversation carries a **Request** label.
+
 - **Accept** - Your conversation moves to their main inbox and messaging continues normally
 - **Decline** - The request is removed. You are not notified of the decline
+
+### Group chats
+
+> **Requires Pro** - The **New group** button only appears when MediaVerse Pro is active.
+
+**To start a group chat:**
+
+1. Open the chat panel and click the compose icon.
+2. Click **New group**.
+3. Optional: type a **Group name**.
+4. Search for people and click each name to add them. A group needs at least two other people, and holds up to 50 members including you.
+5. Click **Create**.
+
+Everyone you add must be someone you could message directly. If any of them restricts who can message them, or would only get a message request from you, MediaVerse refuses the group and does not say who or why.
+
+By default every member can start a group. A site owner or a membership plugin can turn that off for chosen members with the `mvs_can_create_group` filter, which hides **New group** for them.
+
+**To manage a group:**
+
+1. Open the group and click its name to open **Group info**.
+2. A group admin can click **Rename** to change the name, **Add people** to search for and add members, or the remove button next to a member to take them out.
+3. Admins are marked **Admin** in the list.
+
+Whoever creates the group is its admin. Everyone added later is a member. Changing a member's role to admin or back to member is done through the REST API only (see "Group chats (Pro)" in the REST API section).
+
+**To leave a group:**
+
+1. Open **Group info**.
+2. Click **Leave group** and confirm. You stop receiving its messages.
+
+When a group is created, or someone is added, the thread shows a line such as "Aisha added Ben and Carol". It is not counted as unread and MediaVerse sends no notification for it. A space chat or an imported group posts no line.
+
+When someone types, a two-person chat shows "typing...". A group chat shows "Ben is typing..." with the person's name.
 
 ### What to expect in a conversation
 
@@ -89,7 +125,7 @@ Messaging yourself is refused with "You can't send a message to yourself".
 | Table | Purpose |
 |-------|---------|
 | `mvs_conversations` | One row per conversation, stores metadata (muted, pinned, archived state per participant) |
-| `mvs_conversation_participants` | Maps users to conversations (supports future group chat expansion) |
+| `mvs_conversation_participants` | Maps users to conversations (one row per member, with a role and status, for direct and group chats) |
 | `mvs_messages` | Individual messages with content, type, read status, and soft-delete flag |
 | `mvs_message_reactions` | Emoji reactions attached to individual messages |
 
@@ -130,7 +166,7 @@ There are three ways to start or open a conversation:
 
 ## Privacy Settings
 
-Each user controls their DM privacy from their account settings. Admins set the site-wide defaults at **MediaVerse > Settings > Messages**. A member's own choice can be stricter than the site setting, never looser.
+Each user controls their DM privacy under **My Media > Edit profile** (see [Edit Your Profile](edit-profile.md)). Admins set the site-wide defaults at **MediaVerse > Settings > Messages**. A member's own choice can be stricter than the site setting, never looser.
 
 | Option | Key | Values |
 |--------|-----|--------|
@@ -324,6 +360,21 @@ Add or change a reaction on a message.
 To remove a reaction, call `DELETE /messages/{id}/reactions`.
 
 ---
+
+### Group chats (Pro)
+
+Base URL: `/wp-json/mvs-pro/v1/groups`. All routes need a logged-in user.
+
+| Route | Who can call it | Description |
+|-------|-----------------|-------------|
+| `POST /groups` | A member allowed by `mvs_can_create_group` (else `403`) | Create a group. Body: `participant_ids` (array of user IDs, required), `title` (optional). Needs at least one other member and at most 50 including you |
+| `PUT /groups/{id}` | Group admin | Rename. Body: `title` |
+| `POST /groups/{id}/participants` | Group admin | Add a member. Body: `user_id`, optional `role` (`admin` or `member`) |
+| `DELETE /groups/{id}/participants/{user_id}` | Group admin | Remove a member |
+| `PUT /groups/{id}/participants/{user_id}/role` | Group admin | Set the role. Body: `role` (`admin` or `member`) |
+| `POST /groups/{id}/leave` | Any member of the group | Leave the group |
+
+Responses return `id`, `type`, `title`, `participants` and `member_count`. Two filters shape who may create a group: `mvs_can_create_group` (default `true`, return `false` to refuse a member) and `mvs_can_create_conversation`.
 
 ## Actions and Filters
 

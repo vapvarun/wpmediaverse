@@ -33,7 +33,7 @@ Lists with a **Load More** button (Explore, the front-page feed, profiles and al
 
 ## Lightbox Toolbar
 
-![The lightbox with its toolbar: fullscreen and close at the top, Save, Share, Download and Open under the title](../images/lightbox.webp)
+![The lightbox: the photo on the left; on the right the title, reactions, Save, Edit, Share, Download and Open, then the comments, with fullscreen and close at the top](../images/lightbox.webp)
 
 The full-screen lightbox includes a toolbar with three quick-action buttons.
 
