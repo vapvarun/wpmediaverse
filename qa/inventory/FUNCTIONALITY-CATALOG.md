@@ -1089,8 +1089,8 @@ Free frontend, then Free admin, settings, tools and REST, then Pro.
 - **Who:** Member (own avatar)
 - **Where:** Edit profile panel, avatar section. `POST`/`DELETE /mvs/v1/me/avatar`.
 - **Setup:** A JPEG/PNG/GIF/WebP image under 2MB (or under the member's upload limit, if that is lower).
-- **Steps:** 1. Click "Change Avatar", pick a file over 2MB or of a disallowed type. 2. Pick a valid file. 3. Click "Remove (use Gravatar)".
-- **Expected:** Valid upload replaces the avatar immediately in the preview. Oversize refused with 413 naming the limit; a type not offered refused with the same hint the picker shows. GPS data is stripped and the photo is turned upright, as for every upload, and the member's storage limit applies. Remove reverts to the Gravatar fallback and hides the Remove button itself (only shown while a custom avatar exists).
+- **Steps:** 1. Click "Change Avatar", pick a file over 2MB or of a disallowed type. 2. Pick a valid file. 3. Click "Remove (use Gravatar)" (or "Remove" in the My Media profile panel), then Cancel in the dialog. 4. Click it again and confirm.
+- **Expected:** Valid upload replaces the avatar immediately in the preview. Oversize refused with 413 naming the limit; a type not offered refused with the same hint the picker shows. GPS data is stripped and the photo is turned upright, as for every upload, and the member's storage limit applies. Remove first asks "Remove your profile photo? The uploaded file is deleted." with Cancel and Remove; Cancel sends nothing and keeps the photo. Confirming reverts to the Gravatar fallback and hides the Remove button itself (only shown while a custom avatar exists). Every message on this screen is translatable (passed from PHP into `mvs/profile-edit` state).
 - **UX expectation:** "Uploading…" label swap while in flight (button text toggles). No stale preview left showing after a successful remove.
 - **Settings that change it:** The avatar types are the owner's image types (Allowed File Types) limited to JPEG, PNG, GIF and WebP; the size is 2 MB (filter `mvs_avatar_max_size`) and never above Max Upload Size. The hint under every avatar picker ("JPEG, PNG, GIF, WebP. Max 2 MB.") is built from those values (`ProfileService::avatar_hint()`), so it follows both settings and both filters.
 - **Edge cases:** none.
@@ -1403,6 +1403,17 @@ Free frontend, then Free admin, settings, tools and REST, then Pro.
 - **UX expectation:** A tester deliberately skewing their device clock should NOT be able to make a message appear sent "in the future" or "in the past" relative to the server.
 - **Settings that change it:** none (site timezone setting under wp-admin > General affects display conversion only, not the stored instant).
 - **Edge cases:** none beyond the clock-skew check above.
+
+#### MV-MSG-017 — Messages page for a logged-out visitor
+- **Edition:** Free
+- **Who:** Logged-out visitor
+- **Where:** `/messages/` (the Messages page).
+- **Setup:** Messaging on (MV-MSG-001). Log out.
+- **Steps:** 1. Open `/messages/` logged out at 1440 and 390. 2. Click "Log in". 3. Log in.
+- **Expected:** HTTP 200 and a MediaVerse page (site header and footer) with the shared login gate: icon, "Log in to see your messages", "Your conversations and message requests live here.", a primary Log in button and, when registration is open, a Register button. No redirect straight to wp-login. After login the member lands back on `/messages/`.
+- **UX expectation:** Same gate as Upload and Edit profile (`TemplateHelpers::render_login_gate()`); both buttons at least 44px with a gap between them, no horizontal scroll at 390.
+- **Settings that change it:** `mvs_messaging_enabled`; WordPress "Anyone can register" (Register button shown or not); Members-only community mode turns the visitor away before this page (MV-ACC-001).
+- **Edge cases:** A theme override of `messages.php` is only loaded for logged-in members; visitors always get the plugin's gate.
 
 ---
 
@@ -2428,6 +2439,17 @@ Free frontend, then Free admin, settings, tools and REST, then Pro.
 - **Settings that change it:** The `manage_mvs_settings` capability (Permissions screen or `mvs_settings_sections` filter); no new setting.
 - **Edge cases:** Members still manage their own albums and collections in My Media through `mvs/v1`; this screen is not their entry point.
 - **Other people's items:** An Editor cannot edit or delete a member's album or collection, in wp-admin or by direct URL (`post.php?post=<id>&action=edit` is refused) nor over REST (PUT or DELETE on `mvs/v1/albums/{id}` and `mvs/v1/collections/{id}` answer 403 or 404); only the owner and a site manager can. Check as an Editor against an album a subscriber owns.
+
+#### MV-ADM-025 - One look across every MediaVerse admin screen
+- **Edition:** Free + Pro
+- **Who:** Administrator
+- **Where:** Every MediaVerse admin screen: Overview, All Media (list, details, AI Review), Documents, Tags, Stories, Moderation, Reports, Stats, Settings, Integrations, Import, Competitions, Photo Challenges, Tournaments, Photo Battles, Challenge Themes, Media Analytics, Tools > Log Viewer.
+- **Setup:** Pro active with Competitions and Stories on. Two admin colour schemes to compare (Users > Profile > Admin Color Scheme): Default and Modern.
+- **Steps:** 1. Open each screen at 1440 and at 390. 2. Switch the colour scheme and reopen two of them. 3. Open `admin.php?page=mvs-media&view=details`, `...&view=ai-review` and `admin.php?page=mvs-analytics&media_id=99999999`.
+- **Expected:** Exactly one page header per screen (icon, title, one-line description, actions on the right, `render_admin_page_header()`). Competitions shows Create Challenge once, in the header. Links, active tabs and outlined buttons follow the scheme: Modern `#3858e9`, Default core's `#2271b1`. At 390 headers wrap without overflow, and list tables either use core's phone layout (All Media, Tags, Documents) or keep a one-row header and scroll inside their own box (Challenges, Analytics, Reports, Log Viewer). A missing or unknown media id shows "Media not found" with the shared header, an empty state and a Back button, never a blank screen.
+- **UX expectation:** Toolbar search and selects 40px; small buttons the same height on Stats, Settings and Log Viewer; destructive buttons one red outline style.
+- **Settings that change it:** The member's admin colour scheme only.
+- **Edge cases:** The Setup wizard is a full-screen flow without the page header by design.
 
 #### MV-UI-BACK - Back link on album and collection pages
 - **Edition:** Free
@@ -3486,7 +3508,7 @@ General pattern confirmed across controllers: an unauthenticated caller on a wri
 
 #### MV-CMP-001 — Compete hub landing at /compete/
 - Edition: Pro
-- Who: any visitor may load the page. Logged-in members see "My Activity"/"My Results" and points balance; logged-out see "Create an account" prompts instead of action buttons.
+- Who: any visitor may load the page. Logged-in members see "My Activity"/"My Results" and points balance; logged-out see primary "Log in to enter / battle / compete / register" buttons in place of the action buttons, each returning to the same page after login.
 - Where: `/compete/` (query var `mvs_compete_page=1`), rendered by `templates/compete-hub.php` wrapping `templates/compete-hub-body.php` via `Frontend\CompeteHubRenderer`.
 - Setup: `mvs_competitions_enabled` = 1, and at least one of `mvs_battles_enabled`/`mvs_challenges_enabled`/`mvs_tournaments_enabled` = 1. No license required.
 - Steps: 1) Visit `/compete/` logged out — verify layout and CTAs. 2) Log in, revisit — verify header changes (points chip if the free WB Gamification plugin is active, "Back to My Media" link). 3) With no active competitions anywhere, verify the "Ready to compete?" first-run guided view appears instead of the feed. 4) Create/accept a battle, revisit — verify the first-run view is replaced by the live feed and "My Activity" shows the battle card.
@@ -3647,7 +3669,7 @@ General pattern confirmed across controllers: an unauthenticated caller on a wri
 - Setup: a battle in `voting` status with both entries submitted.
 - Steps: 1) Open a voting battle as a third-party member. 2) Click "Vote for this photo" on either side.
 - Expected: Success toast "Vote recorded!" Vote button hides once voted, replaced by a "Voted" badge.
-- UX expectation: Anon user gets no vote button at all — instead a "Log in to vote" link to the login page, never a clickable control that then 401s. Participants viewing their own battle should see voting UI disabled/hidden, not a control that 403s on click.
+- UX expectation: Anon user gets no vote button at all — instead a "Log in to vote" button (the shared primary button) that returns to the battle after login, never a clickable control that then 401s. Participants viewing their own battle should see voting UI disabled/hidden, not a control that 403s on click.
 - Settings that change it: `DEFAULT_VOTE_HOURS` (48h constant) sets the voting deadline.
 - Edge cases: participant tries to vote in their own battle → 403. Voting for a user id that isn't one of the two participants → 400. Voting after `vote_deadline` → 400. Voting on a battle not in `voting` status → 400.
 

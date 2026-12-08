@@ -17,6 +17,8 @@ MediaVerse 2.8.0 accepts iPhone photos and voice memos, makes every upload follo
 - The chat **Requests** tab shows how many message requests are waiting, and each pending conversation is labelled **Request**.
 - Every message's actions (React, Reply, Unsend, Report) can be reached with the keyboard, and a photo in chat sits in a bubble that fits it.
 - Opening the unsubscribe link in an email no longer unsubscribes you by itself: the page asks first.
+- Removing your profile photo asks first. Buttons and form fields look the same on every MediaVerse page, and on a phone a field no longer zooms the page when you tap it.
+- The Messages page shows a visitor who is not logged in a **Log in** screen that brings them back to their messages.
 
 ## Site owners
 
@@ -39,6 +41,7 @@ MediaVerse 2.8.0 accepts iPhone photos and voice memos, makes every upload follo
 - Explore and the feeds no longer count the whole library for every page, so big libraries load faster; past 1,000 items the toolbar reads "1,000+ items".
 - Right-to-left sites get mirrored layouts without double flips.
 - A photo in the trash is no longer returned by the REST API, except to moderators.
+- Every MediaVerse admin screen has the same page header and follows your admin colour scheme (**Users > Profile > Admin Color Scheme**). On a phone, list tables keep a one-row header and scroll sideways inside their own box. A missing media item shows **Media not found** instead of a blank screen.
 
 ## Developers
 
@@ -71,3 +74,5 @@ MediaVerse 2.8.0 accepts iPhone photos and voice memos, makes every upload follo
 - The Flickr import counts only the photos that arrived, names the ones that did not, and says it succeeded only when every photo arrived.
 - CloudFront clears a batch of deleted files with one invalidation, and Cloudflare R2 and Spaces clear up to 30 files per request.
 - A boost stops ranking the moment it expires.
+- Signed-out visitors on Compete, Challenges, Tournaments and Battles get one **Log in** button that brings them back to the same page.
+- The Competitions screens, Stories, Import and Media Analytics use the shared admin header, and **Create Challenge** appears once.

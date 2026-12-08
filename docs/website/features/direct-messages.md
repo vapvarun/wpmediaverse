@@ -15,6 +15,8 @@ Send private messages, share photos, record voice notes, and have real conversat
 - Search across all your messages to find anything instantly
 - Control who can message you: everyone, followers only, mutual followers only, or nobody
 
+A visitor who is not logged in and opens the Messages page sees a **Log in** screen (and **Register**, when your site takes sign-ups). After logging in, they land back on their messages.
+
 ## How It Works (for Users)
 
 ### Starting a Conversation
