@@ -30,6 +30,10 @@
 
 	var maxMedia = ( typeof mvsActivityMedia !== 'undefined' && mvsActivityMedia.maxMedia ) ? mvsActivityMedia.maxMedia : 6;
 	var attachedMedia = []; // Array of { id, thumbUrl }
+	// One gallery per post, as every other uploader sends a multi-file upload: MediaVerse then lists the
+	// post's photos as one gallery tile instead of one tile each. Positions run on across attach batches.
+	var postGroup = '';
+	var groupBase = 0;
 
 	// A video's preview frame is a blob URL; release it when the item leaves the composer.
 	// A post in a group is a group post: while a group is the target (a group page, or the "Post in"
@@ -63,6 +67,7 @@
 	function clearAttached() {
 		attachedMedia.forEach( releaseThumb );
 		attachedMedia = [];
+		postGroup     = '';
 	}
 	var isSubmitting = false; // Flag to prevent orphan cleanup during form submit
 
@@ -218,6 +223,8 @@
 				{
 					privacy: ! inGroup() && privacySel && privacySel.value ? privacySel.value : '',
 					poster: frame,
+					mediaGroup: postGroup,
+					groupPosition: groupBase + index,
 					extra: { status: 'draft' }
 				},
 				onProgress ? function( loaded, total ) {
@@ -309,6 +316,10 @@
 		var remaining = maxMedia - attachedMedia.length;
 		files = files.slice( 0, remaining );
 		if ( ! files.length ) { return; }
+		if ( ! postGroup ) {
+			postGroup = 'grp_' + Date.now() + '_' + Math.random().toString( 36 ).slice( 2, 8 );
+		}
+		groupBase = attachedMedia.length;
 
 		btn.disabled = true;
 		btn.style.opacity = '0.5';
@@ -640,652 +651,46 @@
 	} )();
 
 
-	// ── REST API helpers (shared by lightbox driver) ──
+	// ── REST API helper (slug lookup for old activity markup) ──
 	function apiGet( path ) {
 		return window.mvsRest.restFetch( restUrl + path )
 			.then( function( r ) { return r.data; } );
 	}
 
-	function apiPost( path, body ) {
-		return window.mvsRest.restFetch( restUrl + path, {
-			method: 'POST',
-			body: body || {},
-		} ).then( function( r ) { return r.data; } );
-	}
-
-	function apiDelete( path ) {
-		return window.mvsRest.restFetch( restUrl + path, {
-			method: 'DELETE',
-		} ).then( function( r ) { return r.data; } );
-	}
-
-	// ── Shared-UI Lightbox Driver for BuddyPress Pages ──────────────
-	// Drives the `.mvs-lightbox-overlay` DOM rendered by shared-ui-frame.php
-	// using vanilla JS. On Explore/Instagram pages the Interactivity API
-	// handles the same DOM; on BP pages this driver takes over.
+	// ── Lightbox for media in BuddyPress activity ────────────────────
+	// A photo in an activity opens the SAME lightbox the rest of MediaVerse uses
+	// (the mvs/shared-ui Interactivity store, through window.mvsOpenLightbox), so
+	// comments, edit/delete/report, reactions, Save and Download behave and look
+	// alike everywhere. This file used to clone that overlay and re-implement it
+	// in vanilla JS; every fix to the real lightbox then missed the activity feed
+	// (the comment header wrapped the name under the avatar, and your own comment
+	// had no edit or delete).
 	( function() {
 		var BP_SELECTORS = '#buddypress, .bp-wrap, .activity-content, .activity-inner';
 
-		// State for the shared-ui lightbox driver.
-		var suiState = {
-			mediaId: 0,
-			permalink: '',
-			fileUrl: '',   // Current item's downloadable file URL (for the Download action).
-			title: '',     // Current item's title (download filename fallback).
-			gallery: [],   // Array of { mediaId, imgSrc }
-			galleryIndex: 0,
-			active: false  // True while the shared-ui lightbox is driven by this module.
-		};
-
-		/**
-		 * Check whether the Interactivity API store is managing the lightbox.
-		 * If the WP Interactivity API store for mvs/shared-ui exists and has
-		 * lightboxVisible set, defer to it.
-		 */
-		function interactivityApiActive() {
-			// Only defer if the Interactivity API lightbox is currently OPEN
-			// (not just loaded on the page). On BP pages the IA store may exist
-			// but BP clicks should still be handled by this driver.
-			try {
-				if ( window.wp && wp.interactivity ) {
-					var state = wp.interactivity.getElement
-						? null  // v6.5+ — can't easily peek at store state
-						: null;
-					// Check if the overlay is already being driven by IA
-					// (it would have data-wp-context set and not have hidden attr).
-					var overlay = document.querySelector( '.mvs-lightbox-overlay' );
-					if ( overlay && ! overlay.hasAttribute( 'hidden' ) && overlay.hasAttribute( 'data-wp-interactive' ) ) {
-						return true; // IA is currently showing the lightbox.
-					}
-				}
-			} catch ( ex ) { /* not available */ }
-			return false;
+		// The media page, when the shared lightbox is not on this page.
+		function mediaPage( mediaId ) {
+			return restUrl.replace( /\/wp-json\/mvs\/v1\/$/, '/media/' + mediaId + '/' );
 		}
 
-		/**
-		 * Check whether the click target is inside a known BP container.
-		 */
-		function isInBPContext( el ) {
-			return !! el.closest( BP_SELECTORS );
-		}
-
-		/**
-		 * Query the shared-ui overlay element.
-		 */
-		function getOverlay() {
-			// When BP lightbox is active, use the clone; otherwise fall back to original.
-			return bpLightbox || document.querySelector( '.mvs-lightbox-overlay' );
-		}
-
-		// ── Open ──
-
-		// Clone of the lightbox overlay, detached from the IA container.
-		var bpLightbox = null;
-
-		/**
-		 * Create a clean clone of .mvs-lightbox-overlay outside the IA container.
-		 * This prevents the Interactivity API from re-binding attributes and
-		 * intercepting clicks/events on our vanilla-JS-driven lightbox.
-		 */
-		function createBPLightbox() {
-			var original = document.querySelector( '.mvs-lightbox-overlay' );
-			if ( ! original ) { return null; }
-
-			// Clone the entire overlay.
-			var clone = original.cloneNode( true );
-			clone.classList.add( 'mvs-bp-lightbox-clone' );
-
-			// Strip ALL data-wp-* attributes to fully disconnect from IA.
-			//
-			// And hand over every element IA was controlling in a KNOWN state.
-			// data-wp-bind--hidden makes IA stamp a real hidden attribute at
-			// boot; stripping the directive leaves that attribute frozen, and
-			// this vanilla driver only ever un-hides the handful of elements it
-			// knows by name. The <picture> wrapper around the lightbox image was
-			// one it did not know, and `.mvs-lightbox-media picture[hidden]`
-			// made the stale attribute authoritative — so the media area opened
-			// solid black. The comments heading was
-			// another, silently.
-			//
-			// Clearing by "did IA control this?" rather than by a list of
-			// elements means the next data-wp-bind--hidden added to the template
-			// cannot reopen this (Coding Rule 22). Safe because openSharedLightbox()
-			// re-asserts loading/media/sidebar immediately after this returns,
-			// and everything else sits inside those still-hidden containers.
-			var allEls = clone.querySelectorAll( '*' );
-			allEls.forEach( function( el ) {
-				var wasIaHidden = el.hasAttribute( 'data-wp-bind--hidden' );
-				var attrs = Array.from( el.attributes );
-				attrs.forEach( function( attr ) {
-					if ( attr.name.indexOf( 'data-wp-' ) === 0 ) {
-						el.removeAttribute( attr.name );
-					}
-				} );
-				if ( wasIaHidden ) {
-					el.removeAttribute( 'hidden' );
-				}
-			} );
-			// Also strip from the clone root.
-			var rootAttrs = Array.from( clone.attributes );
-			rootAttrs.forEach( function( attr ) {
-				if ( attr.name.indexOf( 'data-wp-' ) === 0 ) {
-					clone.removeAttribute( attr.name );
-				}
-			} );
-
-			// Enable post button (IA would have disabled it).
-			var postBtn = clone.querySelector( '.mvs-lightbox-comment-post' );
-			if ( postBtn ) { postBtn.disabled = false; }
-
-			// Append directly to body (outside IA container).
-			document.body.appendChild( clone );
-			return clone;
-		}
-
-		function removeBPLightbox() {
-			if ( bpLightbox && bpLightbox.parentNode ) {
-				bpLightbox.parentNode.removeChild( bpLightbox );
-			}
-			bpLightbox = null;
-		}
-
-		function openSharedLightbox( mediaId, gallery, galleryIndex ) {
-			// Create a clean clone outside the IA container.
-			removeBPLightbox();
-			bpLightbox = createBPLightbox();
-			if ( ! bpLightbox ) {
-				// Fallback: navigate to single media page.
-				window.location.href = restUrl.replace( /\/wp-json\/mvs\/v1\/$/, '/media/' + mediaId + '/' );
-				return;
-			}
-
-			suiState.mediaId = mediaId;
-			suiState.gallery = gallery || [];
-			suiState.galleryIndex = galleryIndex || 0;
-			suiState.active = true;
-
-			var overlay = bpLightbox;
-
-			// Show loading, hide content panels.
-			var loading = overlay.querySelector( '.mvs-lightbox-loading' );
-			var media   = overlay.querySelector( '.mvs-lightbox-media' );
-			var sidebar = overlay.querySelector( '.mvs-lightbox-sidebar' );
-			if ( loading ) { loading.removeAttribute( 'hidden' ); }
-			if ( media )   { media.setAttribute( 'hidden', '' ); }
-			if ( sidebar ) { sidebar.setAttribute( 'hidden', '' ); }
-
-			// Remove hidden from overlay to show it.
-			overlay.removeAttribute( 'hidden' );
-			document.body.style.overflow = 'hidden';
-
-			// Fetch media data.
-			apiGet( 'media/' + mediaId ).then( function( data ) {
-				if ( ! data || data.code ) {
-					closeSharedLightbox();
-					return;
-				}
-				populateSharedLightbox( overlay, data );
-				if ( data.media_group ) {
-					expandSharedGallery( overlay, mediaId );
-				}
-
-				// Social data fetches in parallel.
-				loadSharedReactions( overlay, mediaId );
-				loadSharedComments( overlay, mediaId );
-				loadSharedStats( overlay, mediaId );
-				loadSharedFavorite( overlay, mediaId );
-
-				// Record view.
-				window.mvsRest.restFetch( restUrl + 'media/' + mediaId + '/view', {
-					method: 'POST',
-				} );
-			} ).catch( function() {
-				closeSharedLightbox();
-			} );
-		}
-
-		// A tile that stands for a gallery steps through every member the viewer
-		// may see, as the Explore lightbox does: the page lists one tile per
-		// gallery, so the set cannot come from the ids printed on the page.
-		function expandSharedGallery( overlay, mediaId ) {
-			apiGet( 'media/' + mediaId + '/group' ).then( function( items ) {
-				if ( ! Array.isArray( items ) || items.length < 2 || suiState.mediaId !== mediaId ) { return; }
-				var ids   = items.map( function( i ) { return parseInt( i.id, 10 ); } );
-				var known = suiState.gallery.map( function( g ) { return g.mediaId; } );
-				if ( ids.every( function( id ) { return known.indexOf( id ) >= 0; } ) ) { return; }
-
-				var current = suiState.gallery.length ? suiState.galleryIndex : 0;
-				var outside = function( g ) { return ids.indexOf( g.mediaId ) < 0; };
-				var gallery = suiState.gallery.slice( 0, current ).filter( outside )
-					.concat( ids.map( function( id ) { return { mediaId: id, imgSrc: '' }; } ) )
-					.concat( suiState.gallery.slice( current + 1 ).filter( outside ) );
-
-				suiState.gallery      = gallery;
-				suiState.galleryIndex = gallery.map( function( g ) { return g.mediaId; } ).indexOf( mediaId );
-				updateSharedNav( overlay );
-			} ).catch( function() {} );
-		}
-
-		function populateSharedLightbox( overlay, data ) {
-			var loading = overlay.querySelector( '.mvs-lightbox-loading' );
-			var media   = overlay.querySelector( '.mvs-lightbox-media' );
-			var sidebar = overlay.querySelector( '.mvs-lightbox-sidebar' );
-			if ( loading ) { loading.setAttribute( 'hidden', '' ); }
-			if ( media )   { media.removeAttribute( 'hidden' ); }
-			if ( sidebar ) { sidebar.removeAttribute( 'hidden' ); }
-
-			// The clone un-hid every slot IA controlled (createBPLightbox), so the
-			// error box and document cards sat beside the player and squeezed it
-			// off-centre. Hide every slot by rule, then open the one this item needs.
-			if ( media ) {
-				Array.prototype.forEach.call( media.children, function( el ) {
-					if ( ! el.matches( '.mvs-lightbox-nav, .mvs-lightbox-position' ) ) {
-						el.setAttribute( 'hidden', '' );
-					}
+		// Prev/next step through the photos of the clicked activity, the way a
+		// grid click hands the lightbox its grid (frontend/load-more.js).
+		function openWithMediaId( mediaId, target ) {
+			var activityItem = target.closest( 'li.activity-item, li[id^="activity-"]' ) ||
+				target.closest( '.mvs-activity-media-grid, .activity-content' );
+			var ids = [];
+			if ( activityItem ) {
+				activityItem.querySelectorAll( '[data-mvs-media-id]' ).forEach( function( el ) {
+					var id = parseInt( el.getAttribute( 'data-mvs-media-id' ), 10 );
+					if ( id && ids.indexOf( id ) === -1 ) { ids.push( id ); }
 				} );
 			}
-
-			// Media: show the right element (img/video/audio) based on type.
-			var img = media ? ( media.querySelector( 'picture img' ) || media.querySelector( 'img' ) ) : null;
-			var vid = media ? media.querySelector( 'video' ) : null;
-			var aud = media ? media.querySelector( 'audio' ) : null;
-			var isVideo = data.media_type === 'video';
-			var isAudio = data.media_type === 'audio';
-
-			if ( img ) {
-				if ( isVideo || isAudio ) {
-					img.removeAttribute( 'src' );
-					img.setAttribute( 'hidden', '' );
-				} else {
-					img.src = data.thumbnail_url || data.file_url || '';
-					img.alt = data.title || '';
-					img.removeAttribute( 'hidden' );
-					if ( img.parentElement && 'PICTURE' === img.parentElement.tagName ) {
-						img.parentElement.removeAttribute( 'hidden' );
-					}
-				}
-			}
-			if ( vid ) {
-				if ( isVideo ) {
-					// Same as the IA lightbox: a file the browser cannot play shows why.
-					var vidError = media.querySelector( '.mvs-lightbox-media-error' );
-					vid.onerror = function() {
-						if ( ! vid.getAttribute( 'src' ) || ! vidError ) { return; }
-						vid.setAttribute( 'hidden', '' );
-						var dl = vidError.querySelector( 'a' );
-						if ( dl ) {
-							dl.href = data.file_url || '';
-							dl.hidden = false === data.allow_download;
-						}
-						vidError.removeAttribute( 'hidden' );
-					};
-					// Poster as in the IA lightbox (lightboxPosterUrl); the clone kept an
-					// empty one, so the player was black until play.
-					if ( data.thumbnail_url ) {
-						vid.poster = data.thumbnail_url;
-					} else {
-						vid.removeAttribute( 'poster' );
-					}
-					vid.src = data.file_url || '';
-					vid.removeAttribute( 'hidden' );
-					vid.load();
-				} else {
-					vid.removeAttribute( 'poster' );
-					vid.removeAttribute( 'src' );
-					vid.setAttribute( 'hidden', '' );
-				}
-			}
-			if ( aud ) {
-				if ( isAudio ) {
-					aud.src = data.file_url || '';
-					aud.removeAttribute( 'hidden' );
-					aud.load();
-				} else {
-					aud.removeAttribute( 'src' );
-					aud.setAttribute( 'hidden', '' );
-				}
-			}
-
-			// Audio cover art, the title, and no fullscreen for audio: the same
-			// rules as the Interactivity lightbox (shared-ui/view.js), set by
-			// hand because the clone strips the data-wp-* bindings and un-hides
-			// everything they controlled.
-			var cover = media ? media.querySelector( '.mvs-lightbox-audio-cover' ) : null;
-			var coverUrl = isAudio ? ( data.large_url || data.thumbnail_url || '' ) : '';
-			if ( cover ) {
-				if ( coverUrl ) {
-					cover.src = coverUrl;
-					cover.removeAttribute( 'hidden' );
-				} else {
-					cover.removeAttribute( 'src' );
-					cover.setAttribute( 'hidden', '' );
-				}
-			}
-			var titleEl = overlay.querySelector( '.mvs-lightbox-title' );
-			if ( titleEl ) {
-				titleEl.textContent = data.title || '';
-				if ( data.title ) {
-					titleEl.removeAttribute( 'hidden' );
-				} else {
-					titleEl.setAttribute( 'hidden', '' );
-				}
-			}
-			var fsBtn = overlay.querySelector( '.mvs-lightbox-fullscreen' );
-			if ( fsBtn ) {
-				if ( isAudio ) {
-					fsBtn.setAttribute( 'hidden', '' );
-					fsBtn.setAttribute( 'aria-pressed', 'false' );
-					overlay.classList.remove( 'mvs-lightbox--fullscreen' );
-				} else {
-					fsBtn.removeAttribute( 'hidden' );
-				}
-			}
-
-			// Author. The cloned lightbox strips `data-wp-*` directives, so
-			// we wire the Interactivity contract by hand: plain name from
-			// `author_data.name` on the `<strong>` via `textContent` (the
-			// legacy `author_name` field still carries badge markup for PHP
-			// back-compat and would render as literal `<span>` text here),
-			// and trusted decoration HTML from `author_data.badge_html`
-			// injected into the sibling badges node. Source is
-			// server-controlled (REST → `mvs_user_badge_html` filter); see
-			// `shared-ui/view.js` `renderAuthorBadge` for the same pattern
-			// on the Interactivity lightbox.
-			var authorData   = data.author_data || {};
-			var authorPlain  = authorData.name || '';
-			var authorBadge  = authorData.badge_html || '';
-			var authorLink   = overlay.querySelector( '.mvs-lightbox-author-link' );
-			var authorAvatar = overlay.querySelector( '.mvs-lightbox-author-avatar' );
-			var authorName   = overlay.querySelector( '.mvs-lightbox-author strong' );
-			var authorBadges = overlay.querySelector( '.mvs-lightbox-author-badges' );
-			if ( authorLink && data.author_url )      { authorLink.href = data.author_url; }
-			if ( authorAvatar && data.author_avatar ) { authorAvatar.src = data.author_avatar; }
-			if ( authorName )                         { authorName.textContent = authorPlain; }
-			if ( authorBadges ) {
-				while ( authorBadges.firstChild ) { authorBadges.removeChild( authorBadges.firstChild ); }
-				if ( authorBadge ) {
-					var parsed = new DOMParser().parseFromString( authorBadge, 'text/html' );
-					var nodes  = Array.prototype.slice.call( parsed.body.childNodes );
-					nodes.forEach( function ( n ) { authorBadges.appendChild( n ); } );
-				}
-			}
-
-			// Description block reuses the author label as a "byline" prefix.
-			// Keep it plain (no badge) — badges already render in the author
-			// header above; repeating them here would double up.
-			var descBlock = overlay.querySelector( '.mvs-lightbox-desc' );
-			if ( descBlock ) {
-				var descAuthor = descBlock.querySelector( 'strong' );
-				var descText   = descBlock.querySelector( 'span' );
-				if ( descAuthor ) { descAuthor.textContent = authorPlain; }
-				if ( descText )   { descText.textContent = data.description || ''; }
-				if ( data.description ) {
-					descBlock.removeAttribute( 'hidden' );
-				} else {
-					descBlock.setAttribute( 'hidden', '' );
-				}
-			}
-
-			// Permalink on open link.
-			suiState.permalink = data.link || data.permalink || '';
-			suiState.fileUrl   = data.file_url || '';
-			suiState.title     = data.title || '';
-			var openLink = overlay.querySelector( '.mvs-lightbox-actions a.mvs-lightbox-action[target="_blank"]' );
-			if ( openLink ) { openLink.href = suiState.permalink; }
-
-			// Download button: the clone inherits the original's stripped
-			// data-wp-bind--hidden state (stays hidden), so mirror the IA's
-			// state.lightboxHideDownload logic here — show it only when the item
-			// has a file_url and per-media downloads aren't disabled. Without this
-			// the Download action is invisible even though its handler is wired.
-			// Owner-gated controls lost their IA bindings in the clone and were all
-			// un-hidden: Edit showed to everyone, Report to the owner. Re-apply both
-			// gates from the item, as state.lightboxIsOwner does.
-			var me      = ( typeof mvsActivityMedia !== 'undefined' ) ? parseInt( mvsActivityMedia.userId, 10 ) || 0 : 0;
-			var isOwner = me > 0 && parseInt( data.author, 10 ) === me;
-			var editBtn = overlay.querySelector( '.mvs-lightbox-actions .mvs-lb-edit' );
-			if ( editBtn ) { editBtn.hidden = ! isOwner; }
-			var reportBtn = overlay.querySelector( '.mvs-lightbox-actions .mvs-lightbox-action--report' );
-			if ( reportBtn ) { reportBtn.hidden = isOwner; }
-
-			var dlBtn = overlay.querySelector( '.mvs-lightbox-actions button.mvs-lb-download' );
-			if ( dlBtn ) {
-				if ( suiState.fileUrl && data.allow_download !== false ) {
-					dlBtn.removeAttribute( 'hidden' );
-				} else {
-					dlBtn.setAttribute( 'hidden', '' );
-				}
-			}
-
-			// Gallery nav.
-			updateSharedNav( overlay );
+			window.mvsGridRegistry = ids.length ? ids : [ mediaId ];
+			window.mvsOpenLightbox( mediaId );
 		}
-
-		// ── Close ──
-
-		function closeSharedLightbox() {
-			// Pause any playing media before closing.
-			if ( bpLightbox ) {
-				var vid = bpLightbox.querySelector( 'video' );
-				var aud = bpLightbox.querySelector( 'audio' );
-				if ( vid ) { vid.pause(); vid.removeAttribute( 'src' ); }
-				if ( aud ) { aud.pause(); aud.removeAttribute( 'src' ); }
-			}
-			// Remove the BP lightbox clone from the DOM.
-			removeBPLightbox();
-			document.body.style.overflow = '';
-			suiState.active = false;
-			suiState.mediaId = 0;
-			suiState.gallery = [];
-			suiState.galleryIndex = 0;
-		}
-
-		// ── Gallery Navigation ──
-
-		function updateSharedNav( overlay ) {
-			var prevBtn = overlay.querySelector( '.mvs-lightbox-nav--prev' );
-			var nextBtn = overlay.querySelector( '.mvs-lightbox-nav--next' );
-			var posSpan = overlay.querySelector( '.mvs-lightbox-position span' );
-			var hasGallery = suiState.gallery.length > 1;
-
-			if ( prevBtn ) {
-				if ( hasGallery && suiState.galleryIndex > 0 ) {
-					prevBtn.removeAttribute( 'hidden' );
-				} else {
-					prevBtn.setAttribute( 'hidden', '' );
-				}
-			}
-			if ( nextBtn ) {
-				if ( hasGallery && suiState.galleryIndex < suiState.gallery.length - 1 ) {
-					nextBtn.removeAttribute( 'hidden' );
-				} else {
-					nextBtn.setAttribute( 'hidden', '' );
-				}
-			}
-			if ( posSpan && hasGallery ) {
-				posSpan.textContent = ( suiState.galleryIndex + 1 ) + ' / ' + suiState.gallery.length;
-			}
-		}
-
-		function navigateSharedGallery( direction ) {
-			if ( suiState.gallery.length < 2 ) { return; }
-			var newIdx = suiState.galleryIndex + direction;
-			if ( newIdx < 0 || newIdx >= suiState.gallery.length ) { return; }
-
-			suiState.galleryIndex = newIdx;
-			var item = suiState.gallery[ newIdx ];
-			suiState.mediaId = item.mediaId;
-
-			var overlay = getOverlay();
-			if ( ! overlay ) { return; }
-
-			// Show loading briefly.
-			var loading = overlay.querySelector( '.mvs-lightbox-loading' );
-			var media   = overlay.querySelector( '.mvs-lightbox-media' );
-			if ( loading ) { loading.removeAttribute( 'hidden' ); }
-			if ( media )   { media.setAttribute( 'hidden', '' ); }
-
-			apiGet( 'media/' + item.mediaId ).then( function( data ) {
-				if ( ! data || data.code ) { return; }
-				populateSharedLightbox( overlay, data );
-				loadSharedReactions( overlay, item.mediaId );
-				loadSharedComments( overlay, item.mediaId );
-				loadSharedStats( overlay, item.mediaId );
-				loadSharedFavorite( overlay, item.mediaId );
-
-				window.mvsRest.restFetch( restUrl + 'media/' + item.mediaId + '/view', {
-					method: 'POST',
-				} );
-			} );
-		}
-
-		// ── Social Data Loaders ──
-
-		function loadSharedReactions( overlay, mediaId ) {
-			apiGet( 'media/' + mediaId + '/reactions' ).then( function( data ) {
-				if ( ! data ) { return; }
-				var buttons = overlay.querySelectorAll( '.mvs-lightbox-reaction[data-reaction]' );
-				buttons.forEach( function( btn ) {
-					var type     = btn.getAttribute( 'data-reaction' );
-					var countEl  = btn.querySelectorAll( 'span' )[ 1 ];
-					var count    = ( data.counts && data.counts[ type ] ) || 0;
-					var isActive = data.user_reaction === type;
-
-					if ( countEl ) { countEl.textContent = count > 0 ? String( count ) : ''; }
-					if ( isActive ) {
-						btn.classList.add( 'active' );
-					} else {
-						btn.classList.remove( 'active' );
-					}
-				} );
-			} );
-		}
-
-		function loadSharedComments( overlay, mediaId ) {
-			var list = overlay.querySelector( '.mvs-lightbox-comment-list' );
-			if ( ! list ) { return; }
-
-			apiGet( 'media/' + mediaId + '/comments?per_page=20' ).then( function( data ) {
-				var comments = Array.isArray( data ) ? data : [];
-
-				// Remove any previously injected vanilla comment elements (leave templates alone).
-				var existing = list.querySelectorAll( '.mvs-lightbox-comment--vanilla' );
-				existing.forEach( function( el ) { el.remove(); } );
-
-				// Scoped to the overlay, not the list: the placeholder and the
-				// heading are SIBLINGS of <ul class="mvs-lightbox-comment-list">,
-				// so list.querySelector() always returned null and this whole
-				// branch was dead — the placeholder sat there next to real
-				// comments.
-				var noComments = overlay.querySelector( '.mvs-lightbox-no-comments' );
-				var heading    = overlay.querySelector( '.mvs-lightbox-comments-heading' );
-				if ( noComments ) {
-					if ( comments.length ) {
-						noComments.setAttribute( 'hidden', '' );
-					} else {
-						noComments.removeAttribute( 'hidden' );
-					}
-				}
-				if ( heading ) {
-					if ( comments.length ) {
-						heading.removeAttribute( 'hidden' );
-					} else {
-						heading.setAttribute( 'hidden', '' );
-					}
-				}
-
-				comments.forEach( function( c ) {
-					var item = document.createElement( 'div' );
-					item.className = 'mvs-lightbox-comment mvs-lightbox-comment--vanilla';
-
-					// Author link with avatar.
-					var link = document.createElement( 'a' );
-					link.className = 'mvs-lightbox-comment-author-link';
-					link.href = c.author_url || '#';
-
-					if ( c.author_avatar ) {
-						var avatar = document.createElement( 'img' );
-						avatar.className = 'mvs-lightbox-comment-avatar';
-						avatar.src = c.author_avatar;
-						avatar.alt = '';
-						avatar.width = 24;
-						avatar.height = 24;
-						link.appendChild( avatar );
-					}
-
-					var author = document.createElement( 'strong' );
-					author.textContent = c.author_name || 'Anonymous';
-					link.appendChild( author );
-
-					var text = document.createElement( 'span' );
-					text.textContent = ' ' + ( c.content || '' );
-
-					item.appendChild( link );
-					item.appendChild( text );
-					list.appendChild( item );
-				} );
-
-				list.scrollTop = list.scrollHeight;
-			} ).catch( function() { /* silent */ } );
-		}
-
-		function loadSharedStats( overlay, mediaId ) {
-			apiGet( 'media/' + mediaId + '/stats' ).then( function( data ) {
-				var statsSpan = overlay.querySelector( '.mvs-lightbox-stats span' );
-				if ( statsSpan && data && data.views !== undefined ) {
-					var views = parseInt( data.views, 10 ) || 0;
-					/* translators: %d: number of views. */
-					statsSpan.textContent = sprintf( _n( '%d view', '%d views', views, 'wpmediaverse' ), views );
-				}
-			} );
-		}
-
-		// Label the favourite button WITHOUT destroying it.
-		//
-		// The template ships <i data-lucide="star"> + <span> inside the button,
-		// and Lucide has already swapped the <i> for an SVG by the time the clone
-		// is taken. Assigning textContent wiped both and substituted a U+2665
-		// dingbat, so the clone lost its icon and the longer "Favorited" string
-		// hit the button's overflow:hidden and clipped.
-		// Write only the <span>; leave the icon alone.
-		// The button that keeps an item: Free's Save (2.6.0), or the old star in
-		// a theme copy of shared-ui-frame.php. data-mvs-* survives the clone.
-		var FAV_TOGGLE = '.mvs-lightbox-actions button[data-mvs-fav-toggle], .mvs-lightbox-actions button.mvs-lb-fav';
-
-		function setSharedFavState( btn, isFav ) {
-			if ( ! btn ) { return; }
-			btn.classList.toggle( 'active', isFav );
-			btn.setAttribute( 'aria-pressed', isFav ? 'true' : 'false' );
-			var label = btn.querySelector( 'span' );
-			// The button says which words it uses (Save/Saved or Favorite/Favorited).
-			var text  = isFav
-				? ( btn.getAttribute( 'data-mvs-label-on' ) || __( 'Favorited', 'wpmediaverse' ) )
-				: ( btn.getAttribute( 'data-mvs-label-off' ) || __( 'Favorite', 'wpmediaverse' ) );
-			if ( label ) {
-				label.textContent = text;
-			} else {
-				// Older markup with no <span>: append one rather than clobbering the icon.
-				label = document.createElement( 'span' );
-				label.textContent = text;
-				btn.appendChild( label );
-			}
-		}
-
-		function loadSharedFavorite( overlay, mediaId ) {
-			apiGet( 'media/' + mediaId + '/favorite' ).then( function( data ) {
-				// .mvs-lb-fav, not the first .mvs-lightbox-action in the bar: the
-				// first-match selector rewrites whatever button happens to lead
-				// the row, which is not the favourite one once Save/Edit render.
-				var favBtn = overlay.querySelector( FAV_TOGGLE );
-				if ( ! favBtn ) { return; }
-				setSharedFavState( favBtn, !! ( data && data.favorited ) );
-			} ).catch( function() { /* silent */ } );
-		}
-
-		// ── Click Interception (data-mvs-media-id within BP containers) ──
 
 		document.addEventListener( 'click', function( e ) {
-			// Strategy 1: element with data-mvs-media-id (new activity format).
+			// Strategy 1: element with data-mvs-media-id (current activity format).
 			var target = e.target.closest( '[data-mvs-media-id]' );
 
 			// Strategy 2: link to /media/{slug}/ containing an img (old activity format).
@@ -1296,332 +701,48 @@
 				}
 			}
 
-			if ( ! target ) { return; }
+			if ( ! target || ! target.closest( BP_SELECTORS ) ) { return; }
 
-			// Only handle within BP context to avoid conflicting with Interactivity API.
-			if ( ! isInBPContext( target ) ) { return; }
+			var mediaId = parseInt( target.getAttribute( 'data-mvs-media-id' ), 10 );
 
-			// If Interactivity API is actively managing the lightbox, defer to it.
-			if ( interactivityApiActive() ) { return; }
+			// Without the shared lightbox a link does what it says; a bare tile
+			// goes to its media page rather than doing nothing.
+			if ( typeof window.mvsOpenLightbox !== 'function' ) {
+				if ( mediaId && ! target.getAttribute( 'href' ) ) {
+					window.location.href = mediaPage( mediaId );
+				}
+				return;
+			}
 
 			e.preventDefault();
 			e.stopPropagation();
 
-			// Get media ID from attribute or resolve from slug.
-			var mediaId = parseInt( target.getAttribute( 'data-mvs-media-id' ), 10 );
-
 			if ( mediaId ) {
-				// New format: media ID is known.
 				openWithMediaId( mediaId, target );
-			} else {
-				// Old format: resolve media ID from slug via REST API.
-				var href = target.getAttribute( 'href' ) || '';
-				var slugMatch = href.match( /\/media\/([^\/]+)\/?$/ );
-				if ( ! slugMatch ) { return; }
-				var slug = slugMatch[1];
-
-				apiGet( 'media?slug=' + encodeURIComponent( slug ) ).then( function( data ) {
-					var resolved = Array.isArray( data ) ? data[0] : data;
-					if ( resolved && resolved.id ) {
-						openWithMediaId( resolved.id, target );
-						return;
-					}
-
-					// RESOLVED TO NOTHING IS A FAILURE, NOT A NO-OP. The click was
-					// already preventDefault'ed, so returning here left the member
-					// clicking a photo and getting absolutely nothing — no
-					// lightbox, no navigation, no message (Coding Rule 20).
-					//
-					// It happens for real: an activity entry outlives the media it
-					// embeds, so the slug lookup 200s with an empty array. Every
-					// media item in the feed on the reference install was in this
-					// state, which is what made the whole feed look dead.
-					//
-					// Same answer as the .catch below — let the link do what it
-					// says. The single-media page then gives the member a real
-					// answer, including "this is gone", instead of silence.
-					window.location.href = href;
-				} ).catch( function() {
-					// Fallback: navigate to single page.
-					window.location.href = href;
-				} );
+				return;
 			}
-		} );
 
-		function openWithMediaId( mediaId, target ) {
-			// Collect gallery from all media in the same activity item.
-			// The activity item first: wrapActivityMediaGrids() moves links into a
-			// grid without the ids, which stay on their original holders.
-			var activityItem = target.closest( 'li.activity-item, li[id^="activity-"]' ) ||
-				target.closest( '.mvs-activity-media-grid, .activity-content' );
-			var gallery = [];
-			var clickedIndex = 0;
+			// Old format: resolve the media id from the slug.
+			var href = target.getAttribute( 'href' ) || '';
+			var slugMatch = href.match( /\/media\/([^\/]+)\/?$/ );
+			if ( ! slugMatch ) {
+				window.location.href = href;
+				return;
+			}
 
-			if ( activityItem ) {
-				// Try data-mvs-media-id first, then links.
-				var allMediaEls = activityItem.querySelectorAll( '[data-mvs-media-id]' );
-				if ( allMediaEls.length ) {
-					allMediaEls.forEach( function( el, idx ) {
-						var mid = parseInt( el.getAttribute( 'data-mvs-media-id' ), 10 );
-						if ( mid ) {
-							gallery.push( { mediaId: mid, imgSrc: '' } );
-							if ( mid === mediaId ) { clickedIndex = gallery.length - 1; }
-						}
-					} );
+			apiGet( 'media?slug=' + encodeURIComponent( slugMatch[1] ) ).then( function( data ) {
+				var resolved = Array.isArray( data ) ? data[0] : data;
+				if ( resolved && resolved.id ) {
+					openWithMediaId( resolved.id, target );
+					return;
 				}
-			}
-
-			if ( ! gallery.length ) {
-				gallery = [ { mediaId: mediaId, imgSrc: '' } ];
-				clickedIndex = 0;
-			}
-
-			openSharedLightbox( mediaId, gallery, clickedIndex );
-		}
-
-		// ── Reactions (event delegation) ──
-
-		document.addEventListener( 'click', function( e ) {
-			if ( ! suiState.active ) { return; }
-			var btn = e.target.closest( '.mvs-lightbox-reaction[data-reaction]' );
-			if ( ! btn ) { return; }
-			if ( ! suiState.mediaId ) { return; }
-
-			var type     = btn.getAttribute( 'data-reaction' );
-			var isActive = btn.classList.contains( 'active' );
-			var promise  = isActive
-				? apiDelete( 'media/' + suiState.mediaId + '/reactions' )
-				: apiPost( 'media/' + suiState.mediaId + '/reactions', { reaction_type: type } );
-
-			promise.then( function() {
-				var overlay = getOverlay();
-				if ( overlay ) { loadSharedReactions( overlay, suiState.mediaId ); }
-			} );
-		} );
-
-		// ── Fullscreen (event delegation) ──
-
-		document.addEventListener( 'click', function( e ) {
-			if ( ! suiState.active ) { return; }
-
-			// Target the fullscreen button via its STABLE class, for the same
-			// reason as the favorite and share handlers below: createBPLightbox()
-			// clones the overlay and strips every data-wp-* attribute, so the
-			// Interactivity directive `data-wp-on--click="actions.toggleLightboxFullscreen"`
-			// is gone by the time the clone is in the DOM. The button rendered,
-			// looked live and did nothing on the Activity page while working on
-			// Explore, where the original IA overlay is used.
-			//
-			// The favorite button had this exact defect and was fixed the same way
-			// fullscreen was simply never swept with it.
-			var btn = e.target.closest( '.mvs-lightbox-fullscreen' );
-			if ( ! btn ) { return; }
-
-			var overlay = btn.closest( '.mvs-lightbox-overlay' );
-			if ( ! overlay ) { return; }
-
-			e.preventDefault();
-
-			// Mirror what actions.toggleLightboxFullscreen does on the IA side:
-			// flip the class the stylesheet keys off, and keep aria-pressed
-			// truthful for anyone not looking at the screen.
-			var isFull = overlay.classList.toggle( 'mvs-lightbox--fullscreen' );
-			btn.setAttribute( 'aria-pressed', isFull ? 'true' : 'false' );
-		} );
-
-		// ── Favorites (event delegation) ──
-
-		document.addEventListener( 'click', function( e ) {
-			if ( ! suiState.active ) { return; }
-			// Target the favorite button via a STABLE class. The BP lightbox is a
-			// clone with every data-wp-* attribute stripped (createBPLightbox), so
-			// selecting on [data-wp-on--click*=...] never matched and the handler
-			// was dead. The .mvs-lb-fav class survives the
-			// clone and is locale-independent (textContent was translation-broken).
-			var btn = e.target.closest( FAV_TOGGLE );
-			if ( ! btn ) { return; }
-			if ( ! suiState.mediaId ) { return; }
-
-			var isFav   = btn.classList.contains( 'active' );
-			var promise = isFav
-				? apiDelete( 'media/' + suiState.mediaId + '/favorite' )
-				: apiPost( 'media/' + suiState.mediaId + '/favorite', {} );
-
-			promise.then( function() {
-				setSharedFavState( btn, ! isFav );
-			} );
-		} );
-
-		// ── Share (event delegation) ──
-
-		document.addEventListener( 'click', function( e ) {
-			if ( ! suiState.active ) { return; }
-			// Target the share button via a STABLE class — see the favorite
-			// handler above; the cloned lightbox strips data-wp-* so the old
-			// [data-wp-on--click*="lightboxShare"] selector was dead.
-			var btn = e.target.closest( '.mvs-lightbox-actions button.mvs-lb-share' );
-			if ( ! btn ) { return; }
-
-			var url = suiState.permalink || window.location.href;
-			if ( navigator.share ) {
-				navigator.share( { title: 'Media', url: url } );
-			} else if ( navigator.clipboard ) {
-				navigator.clipboard.writeText( url ).then( function() {
-					var original = btn.innerHTML;
-					btn.textContent = '\u2713 ' + __( 'Copied!', 'wpmediaverse' );
-					setTimeout( function() { btn.innerHTML = original; }, 2000 );
-				} );
-			}
-		} );
-
-		// ── Save to collection (event delegation) ──
-		// The Save button has no BP handler and relied on the IA action
-		// lightboxOpenCollections, which is stripped from the clone. Replicate it:
-		// announce the media id so Pro's collection-picker.js (listening on document
-		// for 'mvs-collections-click') can open the picker.
-
-		document.addEventListener( 'click', function( e ) {
-			if ( ! suiState.active ) { return; }
-			// Not Free's Save, which keeps the item in Favorites (FAV_TOGGLE).
-			var btn = e.target.closest( '.mvs-lightbox-actions button.mvs-lb-save:not([data-mvs-fav-toggle])' );
-			if ( ! btn ) { return; }
-			if ( ! suiState.mediaId ) { return; }
-
-			btn.dispatchEvent( new CustomEvent( 'mvs-collections-click', {
-				bubbles: true,
-				cancelable: false,
-				detail: { mediaId: suiState.mediaId }
-			} ) );
-		} );
-
-		// ── Download (event delegation) ──
-		// Also relied on the stripped IA action lightboxDownload. Replicate the
-		// browser-native download via a hidden anchor (signed URLs carry the
-		// Content-Disposition header from the storage driver).
-
-		// Edit (owner only, gated in populate): the IA store's edit modal via its bridge.
-		document.addEventListener( 'click', function( e ) {
-			if ( ! suiState.active ) { return; }
-			var btn = e.target.closest( '.mvs-lightbox-actions button.mvs-lb-edit' );
-			if ( ! btn || btn.hidden || ! suiState.mediaId || typeof window.mvsOpenEditModal !== 'function' ) { return; }
-			e.preventDefault();
-			window.mvsOpenEditModal( suiState.mediaId );
-		} );
-
-		document.addEventListener( 'click', function( e ) {
-			if ( ! suiState.active ) { return; }
-			var btn = e.target.closest( '.mvs-lightbox-actions button.mvs-lb-download' );
-			if ( ! btn ) { return; }
-			if ( ! suiState.fileUrl ) { return; }
-
-			var a = document.createElement( 'a' );
-			a.href = suiState.fileUrl;
-			a.download = suiState.title || 'media';
-			a.rel = 'noopener';
-			document.body.appendChild( a );
-			a.click();
-			document.body.removeChild( a );
-		} );
-
-		// ── Comment posting ──
-
-		document.addEventListener( 'click', function( e ) {
-			if ( ! suiState.active ) { return; }
-			var btn = e.target.closest( '.mvs-lightbox-comment-post' );
-			if ( ! btn ) { return; }
-			postSharedComment();
-		} );
-
-		document.addEventListener( 'keydown', function( e ) {
-			if ( ! suiState.active ) { return; }
-			if ( e.key !== 'Enter' ) { return; }
-			var input = e.target.closest( '.mvs-lightbox-comment-input' );
-			if ( ! input ) { return; }
-			e.preventDefault();
-			postSharedComment();
-		} );
-
-		function postSharedComment() {
-			var overlay = getOverlay();
-			if ( ! overlay || ! suiState.mediaId ) { return; }
-
-			var input = overlay.querySelector( '.mvs-lightbox-comment-input' );
-			if ( ! input ) { return; }
-
-			var text = ( input.value || '' ).trim();
-			if ( ! text ) { return; }
-
-			// Disable the BUTTON, not just the input. The click handler is
-			// delegated on document and reads input.value, which is still
-			// populated while the request is in flight — so disabling only the
-			// input left every extra click posting another identical comment
-			// Guard on the button's own state too, in case the
-			// element is re-rendered mid-flight.
-			var btn = overlay.querySelector( '.mvs-lightbox-comment-post' );
-			if ( btn && btn.disabled ) { return; }
-			input.disabled = true;
-			if ( btn ) { btn.disabled = true; }
-
-			var release = function() {
-				input.disabled = false;
-				if ( btn ) { btn.disabled = false; }
-			};
-
-			apiPost( 'media/' + suiState.mediaId + '/comments', { content: text } ).then( function() {
-				input.value = '';
-				release();
-				loadSharedComments( overlay, suiState.mediaId );
+				// Resolved to nothing is a failure, not a no-op: an activity entry
+				// can outlive the media it embeds. The click was already taken, so
+				// let the link answer (the media page says "this is gone").
+				window.location.href = href;
 			} ).catch( function() {
-				release();
+				window.location.href = href;
 			} );
-		}
-
-		// ── Gallery nav (event delegation) ──
-
-		document.addEventListener( 'click', function( e ) {
-			if ( ! suiState.active ) { return; }
-			if ( e.target.closest( '.mvs-lightbox-nav--prev' ) ) {
-				e.stopPropagation();
-				navigateSharedGallery( -1 );
-				return;
-			}
-			if ( e.target.closest( '.mvs-lightbox-nav--next' ) ) {
-				e.stopPropagation();
-				navigateSharedGallery( 1 );
-				return;
-			}
-		} );
-
-		// ── Close handlers ──
-
-		document.addEventListener( 'click', function( e ) {
-			if ( ! suiState.active ) { return; }
-			// Close button.
-			if ( e.target.closest( '.mvs-lightbox-close' ) ) {
-				closeSharedLightbox();
-				return;
-			}
-			// Click on overlay background (not the inner lightbox panel).
-			if ( e.target.classList.contains( 'mvs-lightbox-overlay' ) ) {
-				closeSharedLightbox();
-				return;
-			}
-		} );
-
-		document.addEventListener( 'keydown', function( e ) {
-			if ( ! suiState.active ) { return; }
-			if ( e.key === 'Escape' ) {
-				closeSharedLightbox();
-				return;
-			}
-			if ( e.key === 'ArrowLeft' ) {
-				navigateSharedGallery( -1 );
-				return;
-			}
-			if ( e.key === 'ArrowRight' ) {
-				navigateSharedGallery( 1 );
-				return;
-			}
 		} );
 	} )();
 

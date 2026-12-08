@@ -505,35 +505,6 @@ body:has(.mvs-chat-panel[data-open="true"]):not(:has(.mvs-chat-root--left)) .mvs
 .mvs-modal-field textarea:focus,
 .mvs-modal-field select:focus {
 	border-color: var(--mvs-primary);
-	outline: none;
-	box-shadow: 0 0 0 2px rgba(0, 115, 170, 0.15);
-}
-
-/* Two-column row inside the Edit modal — used for paired controls
-   (Privacy + slug-regenerate checkbox) so they share one row instead
-   of stacking. Each cell takes 50% on desktop; collapses to a single
-   column at ≤640px so the controls don't crush together on mobile. */
-.mvs-modal-row {
-	display: flex;
-	gap: 12px;
-	margin-bottom: 12px;
-	align-items: flex-end;
-}
-
-.mvs-modal-row .mvs-modal-field {
-	margin-bottom: 0;
-}
-
-.mvs-modal-field--inline {
-	flex: 1 1 0;
-	min-width: 0;
-}
-
-/* Checkbox cell sits at the field's baseline so the label aligns with
-   the Privacy select's text rather than its label. */
-.mvs-modal-row .mvs-modal-field--checkbox {
-	flex: 0 0 auto;
-	padding-bottom: 10px;
 }
 
 .mvs-modal-field--checkbox label {
@@ -551,17 +522,6 @@ body:has(.mvs-chat-panel[data-open="true"]):not(:has(.mvs-chat-root--left)) .mvs
 	width: auto;
 	margin: 0;
 	flex-shrink: 0;
-}
-
-@media (max-width: 640px) {
-	.mvs-modal-row {
-		flex-direction: column;
-		align-items: stretch;
-	}
-
-	.mvs-modal-row .mvs-modal-field--checkbox {
-		padding-bottom: 0;
-	}
 }
 
 .mvs-modal-note {
@@ -591,7 +551,7 @@ body:has(.mvs-chat-panel[data-open="true"]):not(:has(.mvs-chat-root--left)) .mvs
 	width: auto;
 	min-width: 140px;
 	padding: 10px 12px;
-	background: var(--mvs-bg, #fff);
+	background-color: var(--mvs-bg, #fff);
     color: var(--mvs-text, #1d2327);
 	border: 1px solid var(--mvs-border-control);
 	border-radius: var(--mvs-radius-md, 8px);
@@ -601,8 +561,6 @@ body:has(.mvs-chat-panel[data-open="true"]):not(:has(.mvs-chat-root--left)) .mvs
 .mvs-modal-field-row input:focus,
 .mvs-modal-field-row select:focus {
 	border-color: var(--mvs-primary);
-	outline: none;
-	box-shadow: 0 0 0 2px rgba(0, 115, 170, 0.15);
 }
 
 /* ─── Modal Footer ─── */
@@ -915,7 +873,7 @@ body:has(.mvs-chat-panel[data-open="true"]):not(:has(.mvs-chat-root--left)) .mvs
 	font-size: 14px;
 	border: 1px solid var(--mvs-border-control);
 	border-radius: var(--mvs-radius-sm, 6px);
-	background: var( --mvs-bg, #fff );
+	background-color: var( --mvs-bg, #fff );
 	color: var( --mvs-text, #1d2327 );
 	transition: border-color 0.15s ease, box-shadow 0.15s ease;
 	box-sizing: border-box;
@@ -924,10 +882,12 @@ body:has(.mvs-chat-panel[data-open="true"]):not(:has(.mvs-chat-root--left)) .mvs
 .mvs-modal-field-input:focus-visible,
 .mvs-modal-field input[type="text"]:focus-visible,
 .mvs-modal-field textarea:focus-visible,
-.mvs-modal-field select:focus-visible {
-	outline: none;
+.mvs-modal-field select:focus-visible,
+.mvs-modal-field-row input:focus-visible,
+.mvs-modal-field-row select:focus-visible {
 	border-color: var( --mvs-primary, #2271b1 );
-	box-shadow: 0 0 0 1px var( --mvs-primary, #2271b1 );
+	outline: 2px solid var(--mvs-focus-ring, var(--mvs-primary));
+	outline-offset: 2px;
 }
 
 .mvs-modal-field--checkbox label {
@@ -1076,7 +1036,7 @@ body:has(.mvs-chat-panel[data-open="true"]):not(:has(.mvs-chat-root--left)) .mvs
 }
 
 .mvs-modal-error p:focus-visible {
-	outline: 2px solid var( --mvs-primary, #2271b1 );
+	outline: 2px solid var(--mvs-focus-ring, var(--mvs-primary));
 	outline-offset: 2px;
 }
 
@@ -1100,7 +1060,7 @@ body:has(.mvs-chat-panel[data-open="true"]):not(:has(.mvs-chat-root--left)) .mvs
 }
 
 .mvs-modal-error__retry:focus-visible {
-	outline: 2px solid var( --mvs-primary, #2271b1 );
+	outline: 2px solid var(--mvs-focus-ring, var(--mvs-primary));
 	outline-offset: 2px;
 }
 
@@ -1207,7 +1167,7 @@ body:has(.mvs-chat-panel[data-open="true"]):not(:has(.mvs-chat-root--left)) .mvs
 }
 
 .mvs-tag-pill:focus-visible {
-	outline: 2px solid var( --mvs-primary, #2271b1 );
+	outline: 2px solid var(--mvs-focus-ring, var(--mvs-primary));
 	outline-offset: 2px;
 }
 

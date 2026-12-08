@@ -10,7 +10,7 @@ Access these settings at **MediaVerse > Settings > General**.
 |--------|---------|-------------|
 | Fair-use storage limit per member (MB) | 0 (no limit) | How much each member can store in total, across every file type. Stops one account from filling the server; leave at 0 unless you need it. Give one member a different limit on their user profile (Users > edit a member > "Storage limit for this member (MB)"): blank uses this site limit, 0 means no limit for them. A member over the limit sees "You have used X of Y. Delete something to upload more." Site administrators are never limited. |
 | Max Upload Size | 100 MB | Maximum file size per upload. Enter value in MB. The plugin reads this setting server-side - WordPress's `upload_max_filesize` PHP ini value also applies. |
-| Allowed File Types | JPEG, PNG, GIF, WebP, MP4, WebM, MP3, OGG | Tick the file formats members can upload. |
+| Allowed File Types | JPEG, PNG, GIF, WebP, HEIC, MP4, WebM, MP3, OGG, M4A | Tick the file formats members can upload. iPhone photos (HEIC) are saved as JPEG; your server needs the Imagick extension with HEIC support, otherwise members are asked to share the photo as JPEG. |
 | Default Privacy Level | Public | The privacy level given to new uploads when the member does not choose one, or to every upload when "Allow Users to Set Privacy" is off. Options: Public, Members Only, Private. |
 | Members Only | Off | Ticking "Only logged-in members can see WP MediaVerse" sends visitors who are not logged in to the login page from Explore, media pages, profiles and Compete, and the API refuses them. Members see everything as before. If a community plugin such as BuddyNext controls site privacy, this row shows that plugin's answer instead of a switch; change it in that plugin. |
 | Allow Users to Set Privacy | On | Members choose who sees each upload. Off: every upload uses the default above, and members see a line in the upload modal, My Media and the upload page, for example "Public: anyone can see. The site owner sets this for every upload." |
@@ -23,21 +23,27 @@ Access these settings at **MediaVerse > Settings > General**.
 
 ## Emails Section
 
-MediaVerse emails members about the few things they would otherwise miss while away. Each email is one checkbox. On a new install they start on. On a site that updates, each email starts off the first time it appears (the original three in 2.6.0, New follower and Comment on their media in 2.6.1), so turn on the ones you want.
+MediaVerse emails members about the few things they would otherwise miss while away. Each email is one checkbox. On a new install the four that matter most start on, and New follower starts off (members still see it in their notifications). On a site that updates, each email starts off the first time it appears (the original three in 2.6.0, New follower and Comment on their media in 2.6.1), so turn on the ones you want.
 
 | Option | Default | Description |
 |--------|---------|-------------|
 | Photo battle invites | On (new install) / Off (update) | Someone challenged the member to a photo battle (MediaVerse Pro). |
 | Documents shared with a member | On (new install) / Off (update) | Someone shared a document with the member (MediaVerse Pro). |
 | Report reviewed | On (new install) / Off (update) | A moderator resolved or dismissed a report the member filed. The email does not say what was decided. |
-| New follower | On (new install) / Off (update) | Someone started following the member. |
+| New follower | Off | Someone started following the member. |
 | Comment on their media | On (new install) / Off (update) | Someone commented on a photo, video or file the member posted. |
+| Challenge set up | On | Tells the person who created a challenge that it is scheduled (MediaVerse Pro). |
+| Challenge entry received | On | Confirms a member's challenge entry (MediaVerse Pro). |
+| Challenge winners | On | Tells the top-placed members of a finished challenge (MediaVerse Pro). |
+| Challenge results for entrants | On | Thanks every other entrant when a challenge finishes (MediaVerse Pro). |
+
+The four challenge emails are on until you switch them off, on new installs and updates alike.
 
 > **BuddyNext sites:** when BuddyNext is active, MediaVerse sends none of its activity emails and this section does not appear. BuddyNext sends member emails for MediaVerse activity, and members choose them in BuddyNext's notification settings. The account deletion confirmation is always sent.
 
 Account deletion confirmations are always sent: they are how a member learns that someone with their password asked to delete the account.
 
-Emails come from your site name and the admin email address (Settings > General in WordPress). A member can stop them with "Email me about activity" in their profile settings, or with the link at the bottom of any email. Developers can change the wording with the `mvs_email_subject` and `mvs_email_body` filters.
+Emails come from your site name and the admin email address (Settings > General in WordPress). A member can stop them with "Email me about activity" in their profile settings, or with the link at the bottom of any email. That link opens a page on your site that names it and asks before it unsubscribes, so a mail scanner opening the link changes nothing; the one-click unsubscribe in mail apps such as Gmail works straight away. Developers can change the wording with the `mvs_email_subject` and `mvs_email_body` filters.
 
 ## Storage
 
@@ -63,7 +69,7 @@ Assign existing WordPress pages to MediaVerse page roles. MediaVerse uses these 
 | My Media page | `mvs_page_dashboard` | The member's own media page (the logged-in dashboard). Shows the follow feed, quick upload, and activity summary. |
 | Explore Page | `mvs_page_explore` | The public media browse archive. Used as the landing page for non-logged-in visitors. |
 | Upload Page | `mvs_page_upload` | The dedicated upload form page. Linked from the My Media page and the navigation bar. |
-| Explore Documents Page | `mvs_page_explore_documents` | The document listing. Created only when Pro can show documents, or when the site holds `legacy_document` rows from before 2.4.0 that no media grid lists. |
+| Explore Documents Page | `mvs_page_explore_documents` | The document listing. Created only when Pro can show documents, or when the site holds `legacy_document` rows from before 2.4.0 that no media grid lists. The row is shown only on those sites. |
 
 Create a standard WordPress page for each role, then select it from the corresponding dropdown. Each page should contain only the matching MediaVerse shortcode and no other content - `[mvs_dashboard]`, `[mvs_gallery]` for Explore, `[mvs_upload]`, and `[mvs_documents]` for Explore Documents. These are the exact shortcodes `Core\Activator` writes when it creates the pages on activation. There is no `[mvs_explore]` shortcode; the explore *feed* block and shortcode are `[mvs_explore_feed]`, which is a different surface.
 

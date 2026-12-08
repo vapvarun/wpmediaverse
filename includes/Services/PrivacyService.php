@@ -93,6 +93,15 @@ class PrivacyService {
 			array_unique(
 				array_map(
 					'strval',
+					/**
+					 * Filters the accepted privacy levels.
+					 *
+					 * An extension that adds a level must add it here too, or writes of that level are refused.
+					 *
+					 * @since 2.4.0
+					 *
+					 * @param string[] $levels Default: the built-in levels.
+					 */
 					(array) apply_filters(
 						'mvs_privacy_levels',
 						array( 'public', 'members', 'loggedin', 'followers', 'friends', 'group', 'space', 'private', 'dm', 'custom' )
@@ -128,6 +137,18 @@ class PrivacyService {
 	 * @return array{0:string, 1:int} Drive type and id; array( 'user', 0 ) when personal.
 	 */
 	public static function resolve_drive_for_user( int $user_id, array $args = array() ): array {
+		/**
+		 * Filters which drive a new media item is bound to.
+		 *
+		 * Frozen contract, mirrored in Pro's DriveContract::FILTER_MEDIA_DRIVE. The binding is kept
+		 * only when the drive-access filter grants write or own; otherwise it is the personal drive.
+		 *
+		 * @since 2.4.0
+		 *
+		 * @param array $drive   array( string $drive_type, int $drive_id ). Default array( 'user', 0 ).
+		 * @param int   $user_id Member doing the write.
+		 * @param array $args    Write args.
+		 */
 		$drive = apply_filters( 'mvs_media_drive', array( 'user', 0 ), $user_id, $args );
 
 		if ( ! is_array( $drive ) || ! isset( $drive[0] ) || 'user' === (string) $drive[0] ) {
@@ -174,6 +195,20 @@ class PrivacyService {
 	 * @return string `none`, `read`, `write` or `own`.
 	 */
 	public static function media_drive_access( string $drive_type, int $drive_id, int $user_id ): string {
+		/**
+		 * What a viewer may do with a drive they do not personally own.
+		 *
+		 * The one filter a drive provider must answer (the BuddyNext bridge does for
+		 * Space drives). Returns a level, not a bool: `none`, `read`, `write` or
+		 * `own` (Pro's DriveContract::ACCESS_LEVELS).
+		 *
+		 * @since 2.4.0
+		 *
+		 * @param string $level      Default 'none'.
+		 * @param string $drive_type Drive type.
+		 * @param int    $drive_id   Drive ID.
+		 * @param int    $user_id    Viewer.
+		 */
 		$level = (string) apply_filters( 'mvs_document_drive_access', 'none', $drive_type, $drive_id, $user_id );
 
 		/**
@@ -535,6 +570,8 @@ class PrivacyService {
 		 * id sequences collide, so an album check would otherwise be answered from an
 		 * unrelated photo's row (an inherit-privacy flag, a competition entry).
 		 *
+		 * @since 1.0.0
+		 *
 		 * @param bool|null $result   Access result. Null to use default logic.
 		 * @param int       $media_id Media ID (mvs_media_index).
 		 * @param int       $user_id  User ID.
@@ -551,14 +588,8 @@ class PrivacyService {
 		// fail ("We couldn't find that media"). Consulted only for restrictive
 		// levels (public/members/loggedin already resolve below) and only when
 		// the messaging engine is loaded. Owner/admin were granted earlier.
-		if ( ! $is_post_object && $user_id > 0 && in_array( $privacy, array( 'private', 'dm', 'friends', 'followers', 'group', 'space', 'custom' ), true ) ) {
-			$container = \WPMediaVerse\Core\Plugin::container();
-			if ( $container->has( 'messaging' ) ) {
-				$messaging = $container->get( 'messaging' );
-				if ( method_exists( $messaging, 'user_received_media' ) && $messaging->user_received_media( $user_id, $media_id ) ) {
-					return true;
-				}
-			}
+		if ( ! $is_post_object && $user_id > 0 && in_array( $privacy, self::DM_GRANT_LEVELS, true ) && $this->received_in_chat( $user_id, $media_id ) ) {
+			return true;
 		}
 
 		switch ( $privacy ) {
@@ -980,6 +1011,93 @@ class PrivacyService {
 	public function flush_cache(): void {
 		$this->cache         = array();
 		$this->blocked_cache = array();
+		$this->received_memo = array();
+	}
+
+	/**
+	 * Privacy levels a direct-message share can open to its recipients.
+	 *
+	 * @since 2.8.0
+	 */
+	private const DM_GRANT_LEVELS = array( 'private', 'dm', 'friends', 'followers', 'group', 'space', 'custom' );
+
+	/**
+	 * "Did this viewer receive this media in a chat", loaded by prime_grants().
+	 *
+	 * @var array<string,bool>
+	 */
+	private $received_memo = array();
+
+	/**
+	 * Whether the owner shared this media with the viewer in a chat; answered
+	 * from prime_grants() when the list was primed.
+	 *
+	 * @param int $user_id  Viewer.
+	 * @param int $media_id Media id.
+	 * @return bool
+	 */
+	private function received_in_chat( int $user_id, int $media_id ): bool {
+		if ( isset( $this->received_memo[ "{$user_id}:{$media_id}" ] ) ) {
+			return $this->received_memo[ "{$user_id}:{$media_id}" ];
+		}
+		$container = \WPMediaVerse\Core\Plugin::container();
+		return $container->has( 'messaging' ) && $container->get( 'messaging' )->user_received_media( $user_id, $media_id );
+	}
+
+	/**
+	 * Load, one query each, the grants can_view() would otherwise look up once
+	 * per item: the chat share here, and anything an extension grants through
+	 * `mvs_privacy_can_view` (Pro's competition entries) via the
+	 * `mvs_privacy_prime_grants` action. Call before checking a list; the
+	 * answers stay identical, only the query count changes.
+	 *
+	 * @since 2.8.0
+	 *
+	 * @param int[] $media_ids Media ids about to be checked (already prefetched).
+	 * @param int   $viewer_id Viewer (0 = visitor).
+	 */
+	public function prime_grants( array $media_ids, int $viewer_id ): void {
+		if ( $viewer_id > 0 && user_can( $viewer_id, 'moderate_mvs_media' ) ) {
+			return;
+		}
+		$repo   = \WPMediaVerse\Core\Plugin::container()->get( 'media_repository' );
+		$hidden = array();
+		$dm     = array();
+		foreach ( array_unique( array_map( 'intval', $media_ids ) ) as $id ) {
+			$privacy = (string) $repo->get( $id, 'privacy' );
+			if ( '' === $privacy || 'public' === $privacy || ( $viewer_id > 0 && $repo->get_author( $id ) === $viewer_id ) ) {
+				continue;
+			}
+			$hidden[] = $id;
+			if ( $viewer_id > 0 && in_array( $privacy, self::DM_GRANT_LEVELS, true ) && ! isset( $this->received_memo[ "{$viewer_id}:{$id}" ] ) ) {
+				$dm[] = $id;
+			}
+		}
+		if ( ! $hidden ) {
+			return;
+		}
+
+		$container = \WPMediaVerse\Core\Plugin::container();
+		if ( $dm && $container->has( 'messaging' ) ) {
+			$received = $container->get( 'messaging' )->received_media_ids( $viewer_id, $dm );
+			foreach ( $dm as $id ) {
+				$this->received_memo[ "{$viewer_id}:{$id}" ] = in_array( $id, $received, true );
+			}
+		}
+
+		/**
+		 * Load per-item privacy grants for a list in one query.
+		 *
+		 * Fired before a list of non-public media is checked through can_view(),
+		 * so a `mvs_privacy_can_view` listener can answer the whole list from one
+		 * query instead of one per item.
+		 *
+		 * @since 2.8.0
+		 *
+		 * @param int[] $media_ids Non-public media ids the viewer does not own.
+		 * @param int   $viewer_id Viewer (0 = visitor).
+		 */
+		do_action( 'mvs_privacy_prime_grants', $hidden, $viewer_id );
 	}
 
 	/**

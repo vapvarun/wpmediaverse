@@ -13,7 +13,7 @@
  * Expects: $mvs_current_user, $mvs_avatar_url, $mvs_has_custom, $mvs_dash_active.
  *
  * @package WPMediaVerse
- * @version 2.6.4
+ * @version 2.8.0
  * @since   2.4.0
  */
 
@@ -34,8 +34,7 @@ $mvs_deferred  = $mvs_community['fields'];
 	<?php echo ( isset( $mvs_dash_active ) && 'profile' === $mvs_dash_active ) ? '' : 'hidden'; ?>>
 			<div data-wp-interactive="mvs/profile-edit"
 			<?php
-			// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- wp_interactivity_data_wp_context() handles its own escaping.
-			echo wp_interactivity_data_wp_context(
+			$mvs_out = wp_interactivity_data_wp_context(
 				array(
 					'restUrl'         => esc_url_raw( rest_url( 'mvs/v1/' ) ),
 					'nonce'           => wp_create_nonce( 'wp_rest' ),
@@ -58,6 +57,7 @@ $mvs_deferred  = $mvs_community['fields'];
 					'errorMessage'    => '',
 				)
 			);
+			echo $mvs_out; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- wp_interactivity_data_wp_context() handles its own escaping.
 			?>
 			>
 
@@ -79,7 +79,7 @@ $mvs_deferred  = $mvs_community['fields'];
 					<label class="mvs-btn mvs-btn--secondary mvs-btn--small mvs-profile-avatar-upload-label">
 						<span data-wp-bind--hidden="context.uploadingAvatar"><?php esc_html_e( 'Change Avatar', 'wpmediaverse' ); ?></span>
 						<span data-wp-bind--hidden="!context.uploadingAvatar" hidden><?php esc_html_e( 'Uploading...', 'wpmediaverse' ); ?></span>
-						<input type="file" accept="image/jpeg,image/png,image/gif,image/webp"
+						<input type="file" accept="<?php echo esc_attr( \WPMediaVerse\Services\UploadService::accept_attribute( \WPMediaVerse\Services\ProfileService::avatar_types( get_current_user_id() ) ) ); ?>"
 							class="mvs-profile-avatar-input"
 							data-wp-on--change="actions.uploadAvatar" />
 					</label>
@@ -89,7 +89,7 @@ $mvs_deferred  = $mvs_community['fields'];
 						data-wp-on--click="actions.deleteAvatar">
 						<?php esc_html_e( 'Remove', 'wpmediaverse' ); ?>
 					</button>
-					<p class="mvs-profile-avatar-hint"><?php esc_html_e( 'Max 2 MB. JPEG, PNG, GIF, WebP.', 'wpmediaverse' ); ?></p>
+					<p class="mvs-profile-avatar-hint"><?php echo esc_html( \WPMediaVerse\Services\ProfileService::avatar_hint( get_current_user_id() ) ); ?></p>
 				</div>
 			</div>
 

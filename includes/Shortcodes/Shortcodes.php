@@ -171,7 +171,7 @@ class Shortcodes {
 			 * Answered by Pro. Default '' means "not mine" and Free falls back
 			 * to its own grid below.
 			 *
-			 * @since 2.4.2
+			 * @since 2.5.0
 			 *
 			 * @param string $html   Rendered markup. Default ''.
 			 * @param string $layout Requested layout slug.
@@ -242,7 +242,7 @@ class Shortcodes {
 		 *
 		 * Pro uses this to display the quota usage widget.
 		 *
-		 * @since 1.1.0
+		 * @since 1.0.0
 		 */
 		do_action( 'mvs_before_upload_form' );
 
@@ -694,24 +694,7 @@ class Shortcodes {
 
 		wp_enqueue_style( 'mvs-frontend' );
 
-		$mvs_profile_asset_file = MVS_PLUGIN_DIR . 'build/blocks/profile-edit/view.asset.php';
-		$mvs_profile_asset      = file_exists( $mvs_profile_asset_file )
-			? require $mvs_profile_asset_file
-			: array(
-				'dependencies' => array(
-					array(
-						'id'     => '@wordpress/interactivity',
-						'import' => 'static',
-					),
-				),
-				'version'      => MVS_VERSION,
-			);
-		wp_enqueue_script_module(
-			'mvs-profile-edit',
-			MVS_PLUGIN_URL . 'assets/js/profile-edit.js',
-			$mvs_profile_asset['dependencies'],
-			$mvs_profile_asset['version']
-		);
+		\WPMediaVerse\Core\TemplateHelpers::enqueue_profile_edit();
 
 		$mvs_user       = wp_get_current_user();
 		$mvs_user_id    = $mvs_user->ID;
@@ -775,7 +758,7 @@ class Shortcodes {
 						<span data-wp-bind--hidden="context.uploadingAvatar"><?php esc_html_e( 'Change Avatar', 'wpmediaverse' ); ?></span>
 						<span data-wp-bind--hidden="!context.uploadingAvatar"><?php esc_html_e( 'Uploading...', 'wpmediaverse' ); ?></span>
 						<input type="file"
-							accept="image/jpeg,image/png,image/gif,image/webp"
+							accept="<?php echo esc_attr( \WPMediaVerse\Services\UploadService::accept_attribute( \WPMediaVerse\Services\ProfileService::avatar_types( get_current_user_id() ) ) ); ?>"
 							class="mvs-profile-avatar-input"
 							data-wp-on--change="actions.uploadAvatar" />
 					</label>
@@ -786,7 +769,7 @@ class Shortcodes {
 						<?php esc_html_e( 'Remove (use Gravatar)', 'wpmediaverse' ); ?>
 					</button>
 					<p class="mvs-profile-avatar-hint">
-						<?php esc_html_e( 'JPEG, PNG, GIF, or WebP. Max 2 MB.', 'wpmediaverse' ); ?>
+						<?php echo esc_html( \WPMediaVerse\Services\ProfileService::avatar_hint( get_current_user_id() ) ); ?>
 					</p>
 				</div>
 			</div>
@@ -936,12 +919,15 @@ class Shortcodes {
 		// surfaces the switch takes down. A member would have met a list of dead
 		// links on the one document page still standing.
 		//
-		// Editors get told why the page went blank; visitors get nothing rather
-		// than an explanation of a setting that is none of their business.
+		// The page itself can stay in the owner's menu, so nobody lands on a blank
+		// page: everyone gets a short line and a way back to Explore. Editors are
+		// also told why; visitors are not given a setting that is none of their business.
 		if ( ! \WPMediaVerse\Core\Plugin::documents_enabled() ) {
-			return current_user_can( 'manage_options' )
-				? '<p class="mvs-documents__notice">' . esc_html__( 'Documents are switched off in MediaVerse settings, so this page has nothing to list.', 'wpmediaverse' ) . '</p>'
-				: '';
+			$why  = current_user_can( 'manage_options' )
+				? __( 'Documents are switched off in MediaVerse settings, so this page has nothing to list.', 'wpmediaverse' )
+				: __( 'There are no documents to show here.', 'wpmediaverse' );
+			$back = \WPMediaVerse\Core\Plugin::container()->get( 'template_helpers' )->explore_url();
+			return '<p class="mvs-documents__notice">' . esc_html( $why ) . ' <a href="' . esc_url( $back ) . '">' . esc_html__( 'Browse media', 'wpmediaverse' ) . '</a></p>';
 		}
 
 		$atts = shortcode_atts(
@@ -961,6 +947,18 @@ class Shortcodes {
 		$mvs_doc_folder_att = (int) $atts['folder'];
 
 		if ( $mvs_doc_folder_att > 0 ) {
+			/**
+			 * Filters the HTML of a document drive listing.
+			 *
+			 * Free's dashboard and the [mvs_documents] shortcode ask; Pro answers. Empty means there is
+			 * no Documents engine on the site.
+			 *
+			 * @since 2.4.0
+			 *
+			 * @param string $html  Default ''.
+			 * @param string $drive Drive key, e.g. 'my-drive'.
+			 * @param array  $args  Listing args: folder, page.
+			 */
 			$mvs_doc_folder_html = (string) apply_filters(
 				'mvs_documents_drive_html',
 				'',
@@ -1018,6 +1016,7 @@ class Shortcodes {
 		// stays: it still answers when that redirect is filtered off, when there
 		// is no dashboard page, and for themes/embeds that call the shortcode.
 		if ( '' !== $mvs_doc_root ) {
+			/** This filter is documented in includes/Shortcodes/Shortcodes.php */
 			$mvs_doc_root_html = (string) apply_filters(
 				'mvs_documents_drive_html',
 				'',

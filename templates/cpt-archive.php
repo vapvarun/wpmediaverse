@@ -11,13 +11,14 @@
  * Override by copying to your-theme/wpmediaverse/cpt-archive.php
  *
  * @package WPMediaVerse
- * @version 2.7.1
+ * @version 2.8.0
  */
 
 defined( 'ABSPATH' ) || exit;
 
 \WPMediaVerse\Core\TemplateHelpers::site_header();
 
+/** This action is documented in templates/404.php */
 do_action( 'mvs_before_content' );
 
 require MVS_PLUGIN_DIR . 'templates/partials/router-region-open.php';
@@ -229,6 +230,7 @@ $mvs_tpl_helpers    = $mvs_container->get( 'template_helpers' );
 <?php
 require MVS_PLUGIN_DIR . 'templates/partials/router-region-close.php';
 
+/** This action is documented in templates/404.php */
 do_action( 'mvs_after_content' );
 
 \WPMediaVerse\Core\TemplateHelpers::site_footer();

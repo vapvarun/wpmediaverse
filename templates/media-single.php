@@ -6,7 +6,7 @@
  * Override by copying to your-theme/wpmediaverse/media-single.php
  *
  * @package WPMediaVerse
- * @version 2.7.0
+ * @version 2.8.0
  */
 
 defined( 'ABSPATH' ) || exit;
@@ -43,6 +43,7 @@ $mvs_created      = $mvs_media['created_at'] ?? '';
 
 \WPMediaVerse\Core\TemplateHelpers::site_header();
 
+/** This action is documented in templates/404.php */
 do_action( 'mvs_before_content' );
 
 require MVS_PLUGIN_DIR . 'templates/partials/router-region-open.php';
@@ -109,6 +110,13 @@ $mvs_author_plain = $mvs_author ? (string) $mvs_author->display_name : __( 'Unkn
 $mvs_author_name  = $mvs_author
 	? \WPMediaVerse\Core\Plugin::container()->get( 'template_helpers' )->get_display_name( $mvs_author_id )
 	: $mvs_author_plain;
+// What a filter appends after the name (a streak or verified badge) stays visible while a long name is shortened;
+// a filter that rewrites the name itself keeps the whole output in the shortened part.
+$mvs_author_badges = '';
+if ( 0 === strpos( $mvs_author_name, esc_html( $mvs_author_plain ) ) ) {
+	$mvs_author_badges = substr( $mvs_author_name, strlen( esc_html( $mvs_author_plain ) ) );
+	$mvs_author_name   = esc_html( $mvs_author_plain );
+}
 
 // Format date.
 $mvs_date_display = $mvs_created ? \WPMediaVerse\Core\TemplateHelpers::date_label( $mvs_created ) : '';
@@ -154,10 +162,10 @@ $mvs_archive_url = \WPMediaVerse\Core\Plugin::container()->get( 'template_helper
 					<div class="mvs-media-author-text">
 						<?php if ( $mvs_author_url ) : ?>
 					<a href="<?php echo esc_url( $mvs_author_url ); ?>" class="mvs-media-author-name">
-							<?php echo wp_kses_post( $mvs_author_name ); ?>
+						<span class="mvs-media-author-name-text"><?php echo wp_kses_post( $mvs_author_name ); ?></span><?php echo wp_kses_post( $mvs_author_badges ); ?>
 					</a>
 					<?php else : ?>
-					<span class="mvs-media-author-name"><?php echo wp_kses_post( $mvs_author_name ); ?></span>
+					<span class="mvs-media-author-name"><span class="mvs-media-author-name-text"><?php echo wp_kses_post( $mvs_author_name ); ?></span><?php echo wp_kses_post( $mvs_author_badges ); ?></span>
 					<?php endif; ?>
 						<span class="mvs-media-date"><?php echo esc_html( $mvs_date_display ); ?>
 							<?php if ( $duration_display ) : ?>
@@ -174,14 +182,15 @@ $mvs_archive_url = \WPMediaVerse\Core\Plugin::container()->get( 'template_helper
 				<span class="mvs-follow-btn-wrap"
 					data-wp-interactive="mvs/media-social"
 					<?php
-					// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- wp_interactivity_data_wp_context() handles its own escaping.
-					echo wp_interactivity_data_wp_context(
+					$mvs_out = wp_interactivity_data_wp_context(
 						array(
 							'followAuthorId' => $mvs_author_id,
+							'isFollowing'    => false,
 							'restUrl'        => esc_url_raw( rest_url( 'mvs/v1/' ) ),
 							'nonce'          => wp_create_nonce( 'wp_rest' ),
 						)
 					);
+					echo $mvs_out; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- wp_interactivity_data_wp_context() handles its own escaping.
 					?>
 					data-wp-init="callbacks.initFollow">
 					<?php
@@ -194,13 +203,10 @@ $mvs_archive_url = \WPMediaVerse\Core\Plugin::container()->get( 'template_helper
 					?>
 					<button class="mvs-btn mvs-btn--small mvs-follow-btn<?php echo $is_document ? ' mvs-follow-btn--quiet' : ''; ?>" type="button"
 						data-wp-class--active="context.isFollowing"
+						aria-pressed="false" data-wp-bind--aria-pressed="context.isFollowing"
 						data-wp-on--click="actions.toggleFollow"
-						aria-label="
-						<?php
-						// translators: %s: author display name. Use the plain name (no badge HTML) for attribute context.
-						echo esc_attr( sprintf( __( 'Follow %s', 'wpmediaverse' ), $mvs_author_plain ) );
-						?>
-						">
+						<?php /* translators: %s: author display name. Plain name (no badge HTML) for attribute context. */ ?>
+						aria-label="<?php echo esc_attr( sprintf( __( 'Follow %s', 'wpmediaverse' ), $mvs_author_plain ) ); ?>">
 						<span data-wp-bind--hidden="context.isFollowing"><?php esc_html_e( 'Follow', 'wpmediaverse' ); ?></span>
 						<span data-wp-bind--hidden="!context.isFollowing"><?php esc_html_e( 'Following', 'wpmediaverse' ); ?></span>
 					</button>
@@ -281,7 +287,7 @@ $mvs_archive_url = \WPMediaVerse\Core\Plugin::container()->get( 'template_helper
 					 * granting access can answer it too. Empty string renders nothing, so an
 					 * unshared item looks exactly as it did.
 					 *
-					 * @since 2.4.0
+					 * @since 2.4.1
 					 *
 					 * @param string $summary  Human-readable summary. Default '' (render nothing).
 					 * @param int    $media_id Media id.
@@ -354,8 +360,7 @@ $mvs_archive_url = \WPMediaVerse\Core\Plugin::container()->get( 'template_helper
 				<div class="mvs-media-video"
 					data-wp-interactive="mvs/media-player"
 					<?php
-					// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- wp_interactivity_data_wp_context() handles its own escaping.
-					echo wp_interactivity_data_wp_context(
+					$mvs_out = wp_interactivity_data_wp_context(
 						array(
 							'mediaId'      => $mvs_media_id,
 							'restUrl'      => esc_url_raw( rest_url( 'mvs/v1/media/' . $mvs_media_id . '/view' ) ),
@@ -378,6 +383,7 @@ $mvs_archive_url = \WPMediaVerse\Core\Plugin::container()->get( 'template_helper
 							'resumeLabel'  => '',
 						)
 					);
+					echo $mvs_out; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- wp_interactivity_data_wp_context() handles its own escaping.
 					?>
 					<?php
 					// The view is recorded once by the mvs/media-social wrapper's
@@ -420,8 +426,7 @@ $mvs_archive_url = \WPMediaVerse\Core\Plugin::container()->get( 'template_helper
 				<div class="mvs-media-audio"
 					data-wp-interactive="mvs/media-player"
 					<?php
-					// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- wp_interactivity_data_wp_context() handles its own escaping.
-					echo wp_interactivity_data_wp_context(
+					$mvs_out = wp_interactivity_data_wp_context(
 						array(
 							'mediaId'      => $mvs_media_id,
 							'restUrl'      => esc_url_raw( rest_url( 'mvs/v1/media/' . $mvs_media_id . '/view' ) ),
@@ -437,6 +442,7 @@ $mvs_archive_url = \WPMediaVerse\Core\Plugin::container()->get( 'template_helper
 							'sessionId'    => defined( 'MVS_PRO_VERSION' ) ? substr( wp_generate_uuid4(), 0, 32 ) : '',
 						)
 					);
+					echo $mvs_out; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- wp_interactivity_data_wp_context() handles its own escaping.
 					?>
 					<?php
 					// The view is recorded once by the mvs/media-social wrapper's
@@ -620,6 +626,7 @@ $mvs_archive_url = \WPMediaVerse\Core\Plugin::container()->get( 'template_helper
 				// mvs_comment_edit_window option, so any site that changed it got a
 				// UI that hid Edit while the API still allowed it — or offered Edit
 				// that then 403'd.
+				/** This filter is documented in includes/REST/Controller/CommentController.php */
 				'commentEditWindow'   => (int) apply_filters(
 					'mvs_comment_edit_window',
 					(int) get_option( 'mvs_comment_edit_window', 15 * MINUTE_IN_SECONDS )
@@ -683,11 +690,18 @@ $mvs_archive_url = \WPMediaVerse\Core\Plugin::container()->get( 'template_helper
 				</div>
 				<div class="mvs-social-bar__actions">
 					<?php
-					// One way to keep an item: Save (2.6.0). Without Pro it saves to the
-					// member's Favorites; with Pro the collection picker below does, and
-					// its first row is Favorites. This filter is documented in
-					// templates/partials/shared-ui-frame.php.
-					$mvs_legacy_fav     = (bool) apply_filters( 'mvs_show_favorite_button', false );
+					/**
+					 * Whether to show the separate Favorite button, as before 2.6.0.
+					 *
+					 * Save is the one way to keep an item: without Pro it saves to Favorites, with Pro the
+					 * collection picker does. Also read by the lightbox (partials/shared-ui-frame.php).
+					 *
+					 * @since 2.6.0
+					 *
+					 * @param bool $show Default false.
+					 */
+					$mvs_legacy_fav = (bool) apply_filters( 'mvs_show_favorite_button', false );
+					/** This filter is documented in includes/Admin/CollectionMetaBox.php */
 					$mvs_collections_on = (bool) apply_filters( 'mvs_collections_enabled', false );
 					$mvs_keep_icon      = $mvs_legacy_fav ? 'star' : 'bookmark';
 					$mvs_keep_label     = $mvs_legacy_fav ? __( 'Favorite', 'wpmediaverse' ) : __( 'Save', 'wpmediaverse' );
@@ -762,24 +776,7 @@ $mvs_archive_url = \WPMediaVerse\Core\Plugin::container()->get( 'template_helper
 						<span class="mvs-btn__label" data-wp-text="context.shareLabel"><?php esc_html_e( 'Share', 'wpmediaverse' ); ?></span>
 					</button>
 					<?php
-					/**
-					 * Whether abuse reporting (Report button + report write path) is available.
-					 *
-					 * Reporting is a Pro feature: Free has no queue/UI to read or resolve
-					 * reports, so Free must neither show the Report control nor collect
-					 * reports. Defaults to false (hidden) in Free. Pro flips it true by
-					 * hooking this filter; a site can do the same with a one-line
-					 * `add_filter( 'mvs_reports_enabled', '__return_true' )` in a mu-plugin.
-					 *
-					 * Gates: Report buttons in templates/media-single.php and
-					 * templates/partials/shared-ui-frame.php (lightbox), plus the REST
-					 * write path (ReportController::report_media / report_user) and the
-					 * service chokepoint (Social\ReportService::report).
-					 *
-					 * @since 1.6.0
-					 *
-					 * @param bool $enabled Whether reporting is enabled. Default false.
-					 */
+					// Report button gate: the mvs_reports_enabled filter over the Reports setting.
 					$mvs_reports_enabled = \WPMediaVerse\Social\ReportService::reports_enabled();
 					?>
 					<?php if ( $mvs_can_edit ) : ?>
@@ -837,12 +834,12 @@ $mvs_archive_url = \WPMediaVerse\Core\Plugin::container()->get( 'template_helper
 			<!-- Comments Section -->
 			<div class="mvs-comments-section">
 				<h3 class="mvs-comments-title"><?php esc_html_e( 'Comments', 'wpmediaverse' ); ?></h3>
-				<?php if ( is_user_logged_in() && apply_filters( 'mvs_can_comment', true, $mvs_media_id, get_current_user_id() ) ) : ?>
+				<?php /** This filter is documented in includes/Social/CommentService.php */ if ( is_user_logged_in() && apply_filters( 'mvs_can_comment', true, $mvs_media_id, get_current_user_id() ) ) : ?>
 					<form class="mvs-comment-form" data-wp-on--submit="actions.submitComment">
 						<textarea placeholder="<?php esc_attr_e( 'Write a comment...', 'wpmediaverse' ); ?>" rows="2"
 							data-wp-bind--value="context.commentText"
 							data-wp-on--input="actions.updateCommentText"></textarea>
-						<button type="submit" aria-label="<?php esc_attr_e( 'Post comment', 'wpmediaverse' ); ?>"><?php esc_html_e( 'Post', 'wpmediaverse' ); ?></button>
+						<button type="submit" class="mvs-btn mvs-btn--primary" aria-label="<?php esc_attr_e( 'Post comment', 'wpmediaverse' ); ?>"><?php esc_html_e( 'Post', 'wpmediaverse' ); ?></button>
 					</form>
 				<?php elseif ( ! is_user_logged_in() ) : ?>
 					<p class="mvs-login-to-comment">
@@ -877,7 +874,7 @@ $mvs_archive_url = \WPMediaVerse\Core\Plugin::container()->get( 'template_helper
 										data-wp-bind--value="context.item.editText"
 										data-wp-on--input="actions.updateEditCommentText"></textarea>
 									<div class="mvs-comment-edit-actions">
-										<button class="mvs-btn mvs-btn--small" type="button"
+										<button class="mvs-btn mvs-btn--small mvs-btn--primary" type="button"
 											data-wp-on--click="actions.saveEditComment"><?php esc_html_e( 'Save', 'wpmediaverse' ); ?></button>
 										<button class="mvs-btn mvs-btn--small mvs-btn--secondary" type="button"
 											data-wp-on--click="actions.cancelEditComment"><?php esc_html_e( 'Cancel', 'wpmediaverse' ); ?></button>
@@ -924,6 +921,7 @@ $mvs_archive_url = \WPMediaVerse\Core\Plugin::container()->get( 'template_helper
 // shared-ui-frame.php in wp_footer — no per-template copy needed.
 require MVS_PLUGIN_DIR . 'templates/partials/router-region-close.php';
 
+/** This action is documented in templates/404.php */
 do_action( 'mvs_after_content' );
 
 \WPMediaVerse\Core\TemplateHelpers::site_footer();

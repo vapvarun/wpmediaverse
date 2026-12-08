@@ -83,6 +83,16 @@ interface TemplateHelpersInterface {
 	public function media_thumbnail( int $media_id, array $args = array() ): string;
 
 	/**
+	 * The review marker ("Under review", "Not approved") for a grid tile.
+	 *
+	 * @since 2.8.0
+	 *
+	 * @param array<string,mixed> $media_row Media index row (needs moderation_status).
+	 * @return string Escaped markup, or ''.
+	 */
+	public function review_badge( array $media_row ): string;
+
+	/**
 	 * The <track> for a video's captions, or '' when it has none.
 	 *
 	 * @param int $media_id Media ID.
@@ -164,10 +174,18 @@ interface TemplateHelpersInterface {
 	/**
 	 * Return a canonical admin empty-state panel (Coding Rule #11).
 	 *
-	 * @param array $args { icon, title, message }
+	 * @param array $args { icon, title, message, tone ('' or 'success'), actions (caller-escaped HTML) }
 	 * @return string Escaped HTML.
 	 */
 	public function render_admin_empty_state( array $args = array() ): string;
+
+	/**
+	 * Return the shared MediaVerse admin page header, ending in `.wp-header-end`.
+	 *
+	 * @param array<string,string> $args { title (required), icon, badge, description, actions (caller-escaped HTML) }
+	 * @return string Escaped HTML.
+	 */
+	public function render_admin_page_header( array $args ): string;
 
 	/**
 	 * Return the toolbar that sits above a panel's list or grid.

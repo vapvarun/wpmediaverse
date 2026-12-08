@@ -266,8 +266,7 @@ class SettingsRegistrar {
 		// Member abuse reporting. Defaults ON: a community whose members cannot
 		// report abuse is not safe to run, and the mobile app cannot ship
 		// without a working report path (App Store guideline 1.2). Reports land
-		// in the User Reports screen. Owners may opt out, but they must choose
-		// to.
+		// in the User Reports screen. Owners may opt out, but must choose to.
 		register_setting(
 			SettingsPage::OPTION_GROUP . '_moderation',
 			'mvs_enable_reports',
@@ -307,8 +306,9 @@ class SettingsRegistrar {
 			SettingsPage::PAGE_SLUG . '-moderation',
 			'mvs_moderation',
 			array(
-				'option' => 'mvs_ai_auto_moderate',
-				'label'  => __( 'Check new uploads with AI and act on what it flags.', 'wpmediaverse' ),
+				'option'      => 'mvs_ai_auto_moderate',
+				'label'       => __( 'Check new uploads with AI and act on what it flags.', 'wpmediaverse' ),
+				'description' => __( 'Uses one AI call per new upload. What happens to a flagged upload is the action set below. Needs an AI provider on the AI tab.', 'wpmediaverse' ),
 			)
 		);
 
@@ -487,6 +487,14 @@ class SettingsRegistrar {
 			'mvs_page_explore_documents' => __( 'Explore Documents Page', 'wpmediaverse' ),
 		);
 
+		// The documents page exists only where documents can show (the same rule activation uses to create it); the
+		// setting stays registered so a saved page survives switching documents off and on. Fields draw on the
+		// settings screen only, so the check (a count query) runs there and nowhere else.
+		global $plugin_page;
+		$hidden = SettingsPage::PAGE_SLUG === $plugin_page && ! \WPMediaVerse\Core\Activator::documents_page_needed()
+			? array( 'mvs_page_explore_documents' )
+			: array();
+
 		foreach ( $pages as $option => $label ) {
 			register_setting(
 				SettingsPage::OPTION_GROUP . '_general',
@@ -497,6 +505,9 @@ class SettingsRegistrar {
 					'default'           => 0,
 				)
 			);
+			if ( in_array( $option, $hidden, true ) ) {
+				continue;
+			}
 			FieldRenderer::add_field(
 				$option,
 				$label,

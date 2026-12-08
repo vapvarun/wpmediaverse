@@ -21,11 +21,6 @@ parameters:
 			path: includes/Admin/DocumentListPage.php
 
 		-
-			message: "#^Parameter \\#1 \\$args of function paginate_links expects array\\{base\\?\\: string, format\\?\\: string, total\\?\\: int, current\\?\\: int, aria_current\\?\\: string, show_all\\?\\: bool, end_size\\?\\: int, mid_size\\?\\: int, \\.\\.\\.\\}, array\\{base\\: string, format\\: '', current\\: int, total\\: float\\} given\\.$#"
-			count: 1
-			path: includes/Admin/LogViewerPage.php
-
-		-
 			message: "#^Method WPMediaVerse\\\\Admin\\\\MediaListPage\\:\\:render_row\\(\\) has parameter \\$item with no value type specified in iterable type array\\.$#"
 			count: 1
 			path: includes/Admin/MediaListPage.php
@@ -332,7 +327,7 @@ parameters:
 
 		-
 			message: "#^Call to static method log\\(\\) on an unknown class WP_CLI\\.$#"
-			count: 28
+			count: 29
 			path: includes/CLI/Commands.php
 
 		-
@@ -867,11 +862,6 @@ parameters:
 
 		-
 			message: "#^Method WPMediaVerse\\\\Core\\\\TemplateHelpers\\:\\:toolbar_select\\(\\) has parameter \\$select with no value type specified in iterable type array\\.$#"
-			count: 1
-			path: includes/Core/TemplateHelpers.php
-
-		-
-			message: "#^Parameter \\#1 \\$text of function esc_html expects string, int\\<2, max\\> given\\.$#"
 			count: 1
 			path: includes/Core/TemplateHelpers.php
 

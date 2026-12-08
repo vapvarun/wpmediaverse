@@ -361,7 +361,8 @@ class UserController extends WP_REST_Controller {
 			return $rate_check;
 		}
 
-		$query    = sanitize_text_field( $request->get_param( 'q' ) );
+		// '@handle' is how members write a handle; the stored nicename has no '@'.
+		$query    = ltrim( sanitize_text_field( (string) $request->get_param( 'q' ) ), '@' );
 		$per_page = \WPMediaVerse\REST\Pagination::resolve_per_page( $request );
 
 		if ( strlen( $query ) < 2 ) {

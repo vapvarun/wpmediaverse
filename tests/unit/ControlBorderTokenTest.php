@@ -54,15 +54,20 @@ class ControlBorderTokenTest extends WP_UnitTestCase {
 	}
 
 	/**
-	 * A label on a plain primary fill is picked by the fill's luminance, not
-	 * taken from the theme: white on Twenty Twenty-Five's #1d7cd5 is 4.29:1.
+	 * A primary fill and its label come from the one button pair, whose label is
+	 * picked by the fill's luminance, not taken from the theme: white on Twenty
+	 * Twenty-Five's #1d7cd5 is 4.29:1. A raw var(--mvs-primary) fill drifted from
+	 * .mvs-btn--primary beside it (2.8.0 member walk).
 	 */
-	public function test_labels_on_a_plain_primary_fill_follow_its_luminance(): void {
+	public function test_primary_fills_use_the_button_pair(): void {
 		$css = $this->css( 'frontend.css' );
 
-		$this->assertMatchesRegularExpression( '/--mvs-on-primary-solid:\s*color\(from var\(--mvs-primary\) xyz-d65 /', $css );
-		foreach ( array( '.mvs-dashboard-tabs .mvs-dashboard-tab.active .mvs-dashboard-tab__count', '.mvs-tag-cloud-item.active', '.mvs-follow-btn' ) as $selector ) {
-			$this->assertStringContainsString( 'var(--mvs-on-primary-solid', $this->rule( $css, $selector ), $selector );
+		$this->assertMatchesRegularExpression( '/--mvs-btn-primary-fg:\s*var\(--mvs-on-primary-auto/', $css );
+		$this->assertMatchesRegularExpression( '/--mvs-on-primary-auto:\s*oklch\(from var\(--mvs-primary-fill\)/', $css );
+		foreach ( array( '.mvs-dashboard-tabs .mvs-dashboard-tab.active .mvs-dashboard-tab__count', '.mvs-tag-cloud-item.active', '.mvs-follow-btn', '.mvs-btn--primary' ) as $selector ) {
+			$rule = $this->rule( $css, $selector );
+			$this->assertStringContainsString( 'var(--mvs-btn-primary-bg)', $rule, $selector );
+			$this->assertStringContainsString( 'var(--mvs-btn-primary-fg)', $rule, $selector );
 		}
 	}
 
@@ -71,15 +76,17 @@ class ControlBorderTokenTest extends WP_UnitTestCase {
 	 * (0,1,1) outranks a one-class colour (#183ad6 on #2271b1, 1.55:1).
 	 */
 	public function test_admin_link_buttons_pin_their_label_in_every_state(): void {
-		$rule = $this->rule( $this->css( 'admin.css' ), "a.mvs-btn--primary:focus,\na.mvs-btn--primary:active,\na.mvs-btn--primary:visited" );
-		$this->assertStringContainsString( 'var(--mvs-surface)', $rule );
+		$rule = $this->rule( $this->css( 'admin.css' ), ".wp-admin a.mvs-btn--primary:focus,\n.wp-admin a.mvs-btn--primary:active,\n.wp-admin a.mvs-btn--primary:visited" );
+		// The same label the fill picks in its resting state, so it follows the admin colour scheme.
+		$this->assertStringContainsString( 'var(--mvs-btn-primary-fg)', $rule );
 	}
 
 	public function test_tag_remove_is_not_faded_and_the_fab_has_a_focus_ring(): void {
 		$css = $this->css( 'frontend.css' );
 		// Faded to 0.8 the x measured 3.89:1 on the filled pill (TT25).
 		$this->assertStringNotContainsString( 'opacity', $this->rule( $css, '.mvs-tag-pill-remove' ) );
-		// Reign sets outline: none on buttons: the upload FAB needs its own ring.
-		$this->assertMatchesRegularExpression( '/\.mvs-fab:focus-visible,[^{]*\{\s*outline: 2px solid var\(--mvs-focus-ring, var\(--mvs-primary\)\)/', $css );
+		// Reign sets outline: none on buttons: the upload FAB (a button.mvs-fab) needs a ring that outranks it,
+		// which the one class-based ring gives every MediaVerse button at (0,2,0).
+		$this->assertMatchesRegularExpression( '/\[class\*="mvs-"\]:where\(button,[^{]*\):focus-visible \{\s*outline: 2px solid var\(--mvs-focus-ring, var\(--mvs-primary\)\)/', $css );
 	}
 }

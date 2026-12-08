@@ -61,7 +61,7 @@ $mvs_classes = trim(
 $wrapper       = empty( $mvs_shortcode_context ) ? get_block_wrapper_attributes( array( 'class' => $mvs_classes ) ) : 'class="' . esc_attr( $mvs_classes ) . '"';
 $rest_url      = esc_url( rest_url( 'mvs/v1/media' ) );
 $nonce         = wp_create_nonce( 'wp_rest' );
-$allowed_types = get_option( 'mvs_allowed_file_types', 'image/jpeg,image/png,image/gif,image/webp,video/mp4,video/webm,audio/mpeg,audio/ogg' );
+$allowed_types = \WPMediaVerse\Services\UploadService::picker_mimes();
 // Stories is a Pro feature, off by default. Show the "share as story" toggle
 // only when the option is on AND Pro is actually active to honour it.
 //
@@ -99,7 +99,9 @@ wp_interactivity_state(
 			/* translators: %d: number of files. */
 			'uploadNFiles'       => __( 'Upload %d files', 'wpmediaverse' ),
 			/* translators: %d: number of files. */
-			'uploadingNFiles'    => __( 'Uploading %d file(s)...', 'wpmediaverse' ),
+			'uploadingNFilesOne' => _n( 'Uploading %d file...', 'Uploading %d files...', 1, 'wpmediaverse' ),
+			/* translators: %d: number of files. */
+			'uploadingNFiles'    => _n( 'Uploading %d file...', 'Uploading %d files...', 2, 'wpmediaverse' ),
 			/* translators: %1$d: current file number, %2$d: total number of files. */
 			'uploadingProgress'  => __( 'Uploading %1$d of %2$d...', 'wpmediaverse' ),
 			/* translators: %s: file name. */
@@ -107,16 +109,19 @@ wp_interactivity_state(
 			/* translators: %s: file name. */
 			'networkError'       => __( 'Network error uploading %s.', 'wpmediaverse' ),
 			/* translators: %d: number of files uploaded. */
-			'uploadSuccess'      => __( '%d file(s) uploaded successfully!', 'wpmediaverse' ),
+			'uploadSuccessOne'   => _n( '%d file uploaded successfully!', '%d files uploaded successfully!', 1, 'wpmediaverse' ),
+			/* translators: %d: number of files uploaded. */
+			'uploadSuccess'      => _n( '%d file uploaded successfully!', '%d files uploaded successfully!', 2, 'wpmediaverse' ),
 			/* translators: %d: number of files uploaded and waiting for a moderator */
-			'uploadHeld'         => __( '%d file(s) uploaded. They will appear after a moderator approves them.', 'wpmediaverse' ),
+			'uploadHeldOne'      => _n( '%d file uploaded. It will appear after a moderator approves it.', '%d files uploaded. They will appear after a moderator approves them.', 1, 'wpmediaverse' ),
+			/* translators: %d: number of files uploaded and waiting for a moderator */
+			'uploadHeld'         => _n( '%d file uploaded. It will appear after a moderator approves it.', '%d files uploaded. They will appear after a moderator approves them.', 2, 'wpmediaverse' ),
 			/* translators: %1$d: number uploaded, %2$d: total number of files. */
-			'uploadPartial'      => __( '%1$d of %2$d file(s) uploaded.', 'wpmediaverse' ),
-			/* translators: %1$d: number of duplicate files, %2$d: existing media ID. */
-			'duplicatesDetected' => __( 'You had already uploaded %1$d of these files.', 'wpmediaverse' ),
-			/* translators: %d: number of files picked, followed by their names. */
-			'filesPicked'        => __( '%d files: ', 'wpmediaverse' ),
+			'uploadPartialOne'   => _n( '%1$d of %2$d file uploaded.', '%1$d of %2$d files uploaded.', 1, 'wpmediaverse' ),
+			/* translators: %1$d: number uploaded, %2$d: total number of files. */
+			'uploadPartial'      => _n( '%1$d of %2$d file uploaded.', '%1$d of %2$d files uploaded.', 2, 'wpmediaverse' ),
 			'allowedFallback'    => __( 'images, videos, and audio files', 'wpmediaverse' ),
+			'movLabel'           => __( 'MOV (iPhone video)', 'wpmediaverse' ),
 			/* translators: %1$s: rejected file names, %2$s: supported formats. */
 			'fileTypeNotAllowed' => __( 'File type not allowed: %1$s. Supported formats: %2$s.', 'wpmediaverse' ),
 			/* translators: 1: storage used, 2: storage limit, e.g. "48 MB of 500 MB". */
@@ -139,13 +144,17 @@ wp_interactivity_state(
 			'uploadError'    => '',
 			'successMessage' => '',
 			'lastLink'       => '',
+			'duplicateLink'  => '',
+			'pendingItems'   => array(),
 			'myMediaUrl'     => get_option( 'mvs_page_dashboard' ) ? (string) get_permalink( (int) get_option( 'mvs_page_dashboard' ) ) : '',
 			'hasPending'     => false,
 			'pendingCount'   => 0,
 			'files'          => array(),
 			'privacy'        => $show_privacy ? get_option( 'mvs_default_privacy', 'public' ) : '',
 			'isStory'        => $mvs_prefill_story,
-			'allowedTypes'   => \WPMediaVerse\Services\UploadService::client_mimes( array_map( 'trim', explode( ',', $allowed_types ) ) ),
+			'allowedTypes'   => \WPMediaVerse\Services\UploadService::client_mimes( $allowed_types ),
+			// The picker's extensions, for a file the browser reports with no type.
+			'accept'         => \WPMediaVerse\Services\UploadService::accept_attribute( $allowed_types ),
 		)
 	);
 	?>
@@ -170,12 +179,11 @@ wp_interactivity_state(
 			</svg>
 		</div>
 		<p class="mvs-upload-text" data-wp-bind--hidden="state.hasPending"><?php esc_html_e( 'Drag & drop files here or click to browse', 'wpmediaverse' ); ?></p>
-		<img class="mvs-upload-picked-thumb" alt="" hidden data-wp-bind--hidden="!state.pickedThumb" data-wp-bind--src="state.pickedThumb" />
-		<p class="mvs-upload-picked" hidden data-wp-bind--hidden="!state.hasPending" data-wp-text="state.pickedLabel"></p>
+		<?php \WPMediaVerse\Core\TemplateHelpers::upload_picked_list( 'context.pendingItems', 'state.hasPending' ); ?>
 		<input type="file" class="mvs-upload-input" multiple
 			aria-label="<?php esc_attr_e( 'Choose files to upload', 'wpmediaverse' ); ?>"
 			data-wp-on--change="actions.handleFileSelect"
-			accept="<?php echo esc_attr( \WPMediaVerse\Services\UploadService::accept_attribute( array_map( 'trim', explode( ',', $allowed_types ) ) ) ); ?>"
+			accept="<?php echo esc_attr( \WPMediaVerse\Services\UploadService::accept_attribute( $allowed_types ) ); ?>"
 		/>
 		<?php
 		if ( $show_privacy ) :
@@ -202,6 +210,7 @@ wp_interactivity_state(
 	<?php endif; ?>
 	<!-- Optional metadata fields: they appear once a file is picked. -->
 	<div class="mvs-upload-fields" data-wp-bind--hidden="!state.hasPending" hidden>
+		<p class="mvs-upload-fields-hint" hidden data-wp-bind--hidden="!state.isMultiple" data-wp-text="state.appliesToAllLabel"></p>
 		<input type="text" class="mvs-upload-title-input"
 			placeholder="<?php esc_attr_e( 'Title (optional)', 'wpmediaverse' ); ?>"
 			aria-label="<?php esc_attr_e( 'Title (optional)', 'wpmediaverse' ); ?>"
@@ -238,6 +247,7 @@ wp_interactivity_state(
 		<p role="status" data-wp-text="state.successText"></p>
 		<p class="mvs-upload-success__next">
 			<a data-wp-bind--href="context.lastLink" data-wp-bind--hidden="!context.lastLink" hidden><?php esc_html_e( 'View it', 'wpmediaverse' ); ?></a>
+			<a data-wp-bind--href="context.duplicateLink" data-wp-bind--hidden="!context.duplicateLink" hidden><?php esc_html_e( 'See the earlier copy', 'wpmediaverse' ); ?></a>
 			<a data-wp-bind--href="context.myMediaUrl" data-wp-bind--hidden="!context.myMediaUrl" hidden><?php esc_html_e( 'Go to My Media', 'wpmediaverse' ); ?></a>
 		</p>
 	</div>

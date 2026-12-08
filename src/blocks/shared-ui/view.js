@@ -15,6 +15,7 @@
 
 import { store, getContext, getElement } from '@wordpress/interactivity';
 import { syncEvents } from '../../../assets/js/frontend/sync-events.js';
+import { neighbourTile, groupStart } from './lightbox-steps.js';
 
 // i18n: this is a script MODULE, so window.wp.i18n.__() is English-locked here
 // (no getLocaleData for the domain). Strings are PHP-translated and injected into
@@ -274,9 +275,9 @@ function mapLightboxComment( c ) {
 	};
 }
 
-// Set by lightboxPrev when it steps back into the previous grid tile, so a
-// gallery entered backwards opens on its last photo.
-let enterGroupAtEnd = false;
+// Set by lightboxPrev / lightboxNext when they step into a neighbouring tile, so a
+// gallery entered backwards opens on its last photo and forwards on its first.
+let enterGroupAt = '';
 
 // REST context of the open lightbox, so stepping inside a gallery can load the
 // shown item's own reactions and comments.
@@ -334,7 +335,7 @@ function slugFromTitle( title ) {
  * @param {boolean} replaced True when the file itself was replaced.
  */
 function announceMediaUpdated( id, item, replaced ) {
-	document.dispatchEvent( new CustomEvent( 'mvs:media-updated', { detail: { id, item, replaced } } ) );
+	window.mvsEmit( 'media-updated', { id, item, replaced } );
 }
 
 const { state, actions } = store( 'mvs/shared-ui', {
@@ -376,7 +377,7 @@ const { state, actions } = store( 'mvs/shared-ui', {
 		uploadModalDone: 0,
 		uploadModalFailed: 0,
 		uploadModalDuplicates: 0,
-		uploadModalLastDuplicateId: 0,
+		uploadModalDuplicateNames: [],
 		uploadModalLastError: '',
 		uploadModalError: '', // Why nothing went up, shown inside the window.
 		uploadModalTitle: '',
@@ -391,14 +392,24 @@ const { state, actions } = store( 'mvs/shared-ui', {
 		get uploadModalPrivacyUnlisted() {
 			return state.privacyUnlisted( state.uploadModalPrivacy );
 		},
+		// The placeholder option carries a value and text only for a level the picker does not offer;
+		// otherwise it would match the real option and be selected (and read) in its place.
 		get uploadModalPrivacyLabel() {
-			return state.privacyLabelFor( state.uploadModalPrivacy );
+			return state.uploadModalPrivacyUnlisted ? state.privacyLabelFor( state.uploadModalPrivacy ) : '';
+		},
+		get uploadModalPrivacyUnlistedValue() {
+			return state.uploadModalPrivacyUnlisted ? state.uploadModalPrivacy : '';
 		},
 		get editModalPrivacyUnlisted() {
 			return state.privacyUnlisted( state.editModalPrivacy );
 		},
+		// The placeholder option carries a value and text only for a level the picker does not offer;
+		// otherwise it would match the real option and be selected (and read) in its place.
 		get editModalPrivacyLabel() {
-			return state.privacyLabelFor( state.editModalPrivacy );
+			return state.editModalPrivacyUnlisted ? state.privacyLabelFor( state.editModalPrivacy ) : '';
+		},
+		get editModalPrivacyUnlistedValue() {
+			return state.editModalPrivacyUnlisted ? state.editModalPrivacy : '';
 		},
 		/**
 		 * Is the stored level one the picker does not offer?
@@ -587,6 +598,8 @@ const { state, actions } = store( 'mvs/shared-ui', {
 		editModalTagResults: [],
 		editModalTagDropdown: false,
 		editModalReplaceProgress: '',
+		editModalReplaceAccept: '',
+		editModalCanReplace: true,
 		// Off by default — title edits leave the URL slug alone. The user
 		// can opt in via the "Update URL slug from title" checkbox; the
 		// save handler will compute sanitize_title(title) on the JS side
@@ -899,15 +912,11 @@ const { state, actions } = store( 'mvs/shared-ui', {
 		},
 		get lightboxHasPrev() {
 			if ( state.lightboxGroupItems.length > 1 && state.lightboxCurrentIndex > 0 ) return true;
-			const gridIds = window.mvsGridRegistry || [];
-			const idx = gridIds.indexOf( state.lightboxTileId );
-			return idx > 0;
+			return neighbourTile( window.mvsGridRegistry || [], state.lightboxTileId, state.lightboxGroupItems.map( ( i ) => i.id ), -1 ) > 0;
 		},
 		get lightboxHasNext() {
 			if ( state.lightboxGroupItems.length > 1 && state.lightboxCurrentIndex < state.lightboxGroupItems.length - 1 ) return true;
-			const gridIds = window.mvsGridRegistry || [];
-			const idx = gridIds.indexOf( state.lightboxTileId );
-			return idx >= 0 && idx < gridIds.length - 1;
+			return neighbourTile( window.mvsGridRegistry || [], state.lightboxTileId, state.lightboxGroupItems.map( ( i ) => i.id ), 1 ) > 0;
 		},
 	},
 	actions: syncEvents( {
@@ -980,13 +989,19 @@ const { state, actions } = store( 'mvs/shared-ui', {
 					opt.textContent = r.label;
 					select.appendChild( opt );
 				} );
+				const details = document.createElement( 'textarea' );
+				details.className = 'mvs-report-details-input';
+				details.rows = 3;
+				details.maxLength = 1000;
+				details.placeholder = state.i18n?.reportDetails || 'Add details (optional)';
+				details.setAttribute( 'aria-label', details.placeholder );
 
 				actions.showConfirm(
 					state.i18n?.reportPrompt || 'Why are you reporting this?',
 					async () => {
 						const res = await window.mvsRest.restFetch( url, {
 							method: 'POST',
-							body: { reason: select.value || 'other' },
+							body: { reason: select.value || 'other', details: details.value.trim() },
 						} );
 						if ( res.ok ) {
 							actions.showToast( state.i18n?.reportSubmitted || 'Report submitted. Thank you.', 'success' );
@@ -1002,8 +1017,8 @@ const { state, actions } = store( 'mvs/shared-ui', {
 				requestAnimationFrame( () => {
 					const container = document.querySelector( '.mvs-confirm' );
 					if ( container ) {
-						container.querySelectorAll( '.mvs-report-reason-select' ).forEach( ( el ) => el.remove() );
-						container.querySelector( 'p' )?.after( select );
+						container.querySelectorAll( '.mvs-report-reason-select, .mvs-report-details-input' ).forEach( ( el ) => el.remove() );
+						container.querySelector( 'p' )?.after( select, details );
 					}
 				} );
 			} );
@@ -1066,7 +1081,7 @@ const { state, actions } = store( 'mvs/shared-ui', {
 			state.uploadModalDone = 0;
 			state.uploadModalFailed = 0;
 			state.uploadModalDuplicates = 0;
-			state.uploadModalLastDuplicateId = 0;
+			state.uploadModalDuplicateNames = [];
 			state.uploadModalLastError = '';
 			state.uploadModalError = '';
 			state.uploadModalTitle = '';
@@ -1098,7 +1113,7 @@ const { state, actions } = store( 'mvs/shared-ui', {
 			state.uploadModalDone = 0;
 			state.uploadModalFailed = 0;
 			state.uploadModalDuplicates = 0;
-			state.uploadModalLastDuplicateId = 0;
+			state.uploadModalDuplicateNames = [];
 			state.uploadModalLastError = '';
 			state.uploadModalError = '';
 			state.uploadModalAlbum = 0;
@@ -1187,6 +1202,11 @@ const { state, actions } = store( 'mvs/shared-ui', {
 				state.editModalPrivacy = data.privacy || 'public';
 				state.editModalAlbum = data.album || null;
 				state.editModalAllowDownload = data.allow_download !== false;
+				// Replace takes a file of the same kind only (the server refuses another), so the picker offers just those.
+				// When the owner allows no type of this kind (video switched off), there is nothing to replace it with.
+				const byKind = window.mvsRestConfig?.upload?.acceptByKind || {};
+				state.editModalReplaceAccept = data.media_type in byKind ? byKind[ data.media_type ] : '';
+				state.editModalCanReplace = ! ( data.media_type in byKind ) || '' !== byKind[ data.media_type ];
 				state.editModalTagList = Array.from( data.tags || [] );
 				state.editModalTagInput = '';
 				state.editModalTagResults = [];
@@ -1435,33 +1455,25 @@ const { state, actions } = store( 'mvs/shared-ui', {
 		// group, set the mode (photo/gallery/video/audio), and preview.
 		ingestFiles( rawFiles ) {
 			if ( ! rawFiles.length ) return;
-			const ft = rawFiles[ 0 ].type || '';
-			let group = 'image/';
-			if ( ft.startsWith( 'video/' ) ) {
-				group = 'video/';
-			} else if ( ft.startsWith( 'audio/' ) ) {
-				group = 'audio/';
-			}
-			const valid = rawFiles.filter( ( f ) => ( f.type || '' ).startsWith( group ) );
-			// Name the files left out in the window's role="alert" note only: it
-			// stays put and is announced, where a toast fades and covers the buttons.
-			const skipped = rawFiles.filter( ( f ) => ! valid.includes( f ) ).map( ( f ) => f.name );
-			state.uploadModalError = skipped.length
-				? ( state.i18n?.filesSkippedType || 'Not added: %s. Upload one kind of media at a time: photos, videos or audio.' ).replace( '%s', skipped.join( ', ' ) )
-				: '';
+			// Photos, videos and audio in any mix, as on the Upload page and My Media: a mixed pick is one gallery.
+			// The site's own rules (type and size) keep what it takes and name every file left out, with the reason.
+			// The note goes in the window's role="alert" line, which stays put and is announced (a toast fades).
+			const sorted = window.mvsRest.sortPicked( rawFiles );
+			const valid = sorted.kept;
+			state.uploadModalError = sorted.note;
 			if ( ! valid.length ) return;
-			// Picking more adds to the same kind (images become a gallery; videos
-			// and audio upload as separate items). This kept only the LAST video,
-			// silently: a member who chose three videos got one, with no word about
-			// the other two, while My Media and the upload block took all three.
-			const existing = state.uploadModalFiles.filter( ( f ) => ( f.type || '' ).startsWith( group ) );
-			state.uploadModalFiles = [ ...existing, ...valid ];
+			// Picking more adds to what is already picked.
+			state.uploadModalFiles = [ ...state.uploadModalFiles, ...valid ];
 			state.uploadModalMode = actions.detectMode();
 			actions.generatePreviews();
 		},
+		// One kind keeps its own mode (several videos or audio files upload as separate items); several photos, or
+		// any mix of kinds, upload as one gallery.
 		detectMode() {
 			const f = state.uploadModalFiles;
 			if ( ! f.length ) return 'photo';
+			const kinds = new Set( f.map( ( x ) => ( x.type || '' ).split( '/' )[ 0 ] ) );
+			if ( kinds.size > 1 ) return 'gallery';
 			const t = f[ 0 ].type || '';
 			if ( t.startsWith( 'video/' ) ) return 'video';
 			if ( t.startsWith( 'audio/' ) ) return 'audio';
@@ -1618,7 +1630,7 @@ const { state, actions } = store( 'mvs/shared-ui', {
 			state.uploadModalDone = 0;
 			state.uploadModalFailed = 0;
 			state.uploadModalDuplicates = 0;
-			state.uploadModalLastDuplicateId = 0;
+			state.uploadModalDuplicateNames = [];
 
 			// "Create new album" chosen in the Add-to-album select: create it up
 			// front via the shared validate-name + POST helper so an invalid name
@@ -1686,7 +1698,7 @@ const { state, actions } = store( 'mvs/shared-ui', {
 						if ( mediaData && mediaData.id ) uploadedMediaIds.push( mediaData.id );
 						if ( mediaData && mediaData.duplicate_warning ) {
 							state.uploadModalDuplicates++;
-							state.uploadModalLastDuplicateId = mediaData.existing_media_id || 0;
+							state.uploadModalDuplicateNames = [ ...state.uploadModalDuplicateNames, files[ i ].name ];
 						}
 						// "Also share as a story" (Pro). Non-fatal: the media is
 						// uploaded either way.
@@ -1763,7 +1775,7 @@ const { state, actions } = store( 'mvs/shared-ui', {
 			if ( uploaded > 0 ) {
 				let msg;
 				let toastType;
-				const uploadedMsg = ( state.i18n?.filesUploaded || '%d file(s) uploaded!' )
+				const uploadedMsg = ( 1 === uploaded ? ( state.i18n?.filesUploadedOne || '%d file uploaded!' ) : ( state.i18n?.filesUploaded || '%d files uploaded!' ) )
 					.replace( '%d', uploaded );
 				if ( state.uploadModalFailed > 0 ) {
 					msg = ( state.i18n?.uploadedFailed || '%1$d uploaded, %2$d failed.' )
@@ -1771,11 +1783,7 @@ const { state, actions } = store( 'mvs/shared-ui', {
 						.replace( '%2$d', state.uploadModalFailed );
 					toastType = 'error';
 				} else if ( state.uploadModalDuplicates > 0 ) {
-					msg = uploadedMsg + ' ' + (
-						state.i18n?.duplicatesDetected ||
-							'You had already uploaded %1$d of these files.'
-					)
-						.replace( '%1$d', state.uploadModalDuplicates );
+					msg = uploadedMsg + ' ' + window.mvsRest.duplicateNote( state.uploadModalDuplicateNames );
 					toastType = 'warning';
 				} else {
 					msg = uploadedMsg;
@@ -1834,11 +1842,11 @@ const { state, actions } = store( 'mvs/shared-ui', {
 					);
 					const groupData = groupRes.data;
 					if ( Array.isArray( groupData ) && groupData.length > 1 ) {
+						const start = groupStart( groupData, mediaId );
 						state.lightboxGroupItems = groupData;
-						// Set current index to 0 (cover image).
-						state.lightboxCurrentIndex = 0;
-						// Show the first image.
-						state.lightboxMediaData = groupData[ 0 ];
+						state.lightboxCurrentIndex = start;
+						state.lightboxMediaData = groupData[ start ];
+						state.lightboxMediaId = groupData[ start ].id;
 						loadLightboxMedia();
 					}
 				}
@@ -1851,7 +1859,7 @@ const { state, actions } = store( 'mvs/shared-ui', {
 			}
 		},
 		/**
-		 * Remember the tile a lightbox was opened from, for openers in other stores (My Media sets the state itself).
+		 * Remember the tile a lightbox was opened from, for openers in other stores (My Media and Favourites).
 		 *
 		 * @param {Element} el The clicked tile.
 		 */
@@ -1920,7 +1928,7 @@ const { state, actions } = store( 'mvs/shared-ui', {
 					const groupRes = await window.mvsRest.restFetch( restUrl + 'media/' + mediaId + '/group' + galleryQuery( mediaId ) );
 					const groupData = groupRes.data;
 					if ( Array.isArray( groupData ) && groupData.length > 1 ) {
-						const start = enterGroupAtEnd ? groupData.length - 1 : 0;
+						const start = groupStart( groupData, mediaId, enterGroupAt );
 						state.lightboxGroupItems = groupData;
 						state.lightboxCurrentIndex = start;
 						state.lightboxMediaData = groupData[ start ];
@@ -1928,12 +1936,12 @@ const { state, actions } = store( 'mvs/shared-ui', {
 						loadLightboxMedia();
 					}
 				}
-				enterGroupAtEnd = false;
+				enterGroupAt = '';
 
 				lightboxCtx = { restUrl, nonce, isLoggedIn };
 				actions.lightboxLoadSocial( lightboxCtx, state.lightboxMediaId );
 			} catch {
-				enterGroupAtEnd = false;
+				enterGroupAt = '';
 				state.lightboxLoading = false;
 				actions.showToast( ( state.i18n?.failedLoad || 'Failed to load media.' ), 'error' );
 			}
@@ -1949,10 +1957,12 @@ const { state, actions } = store( 'mvs/shared-ui', {
 			// media in the lightbox counted nothing, and the same item viewed two
 			// ways gave two different answers.
 			// This is the single funnel for all four lightbox openers
-			// (openLightbox, openLightboxById, and the two dashboard ones), so one
+			// (openLightbox and openLightboxById; My Media and Favourites call the latter), so one
 			// line covers them. record_view() is already rate-limited and
 			// deduplicated server-side, so no guard is needed here.
 			window.mvsRest.restFetch( ctx.restUrl + 'media/' + mediaId + '/view', { method: 'POST' } );
+			// The same funnel tells the page which item the lightbox now shows.
+			window.mvsEmit( 'lightbox-open', { id: mediaId } );
 
 			// Reactions.
 			try {
@@ -2060,14 +2070,11 @@ const { state, actions } = store( 'mvs/shared-ui', {
 			if ( ! state.lightboxMediaId ) return;
 			// Extension point (Pro multi-collection picker): cancelable event;
 			// if handled, the picker opens and we skip the plain toggle.
-			const mvsFavEl    = getElement()?.ref;
-			const mvsFavEvent = new CustomEvent( 'mvs-favorite-click', {
-				bubbles: true,
+			const handled = ! window.mvsEmit( 'favorite-click', { mediaId: state.lightboxMediaId }, {
+				target: getElement()?.ref || document.body,
 				cancelable: true,
-				detail: { mediaId: state.lightboxMediaId },
 			} );
-			( mvsFavEl || document.body ).dispatchEvent( mvsFavEvent );
-			if ( mvsFavEvent.defaultPrevented ) {
+			if ( handled ) {
 				return;
 			}
 			// Optimistic flip for snappy UI; roll back on error / verify
@@ -2103,7 +2110,11 @@ const { state, actions } = store( 'mvs/shared-ui', {
 			// Save button fills or empties.
 			if ( ! savedListenerAdded ) {
 				savedListenerAdded = true;
-				document.addEventListener( 'mvs-collections-changed', async ( e ) => {
+				let lastSaved = null;
+				const onSaved = async ( e ) => {
+					// mvsEmit fires both names with one detail object: answer it once.
+					if ( e.detail === lastSaved ) return;
+					lastSaved = e.detail;
 					const id = e.detail?.mediaId;
 					if ( ! id || id !== state.lightboxMediaId ) return;
 					const restUrl = window.mvsBpActions?.restUrl || ( window.location.origin + '/wp-json/mvs/v1/' );
@@ -2111,16 +2122,12 @@ const { state, actions } = store( 'mvs/shared-ui', {
 						const f = await window.mvsRest.restFetch( restUrl + 'media/' + id + '/favorite' );
 						if ( f.ok ) state.lightboxIsFavorited = !! f.data.favorited;
 					} catch {}
-				} );
+				};
+				document.addEventListener( 'mvs:collections-changed', onSaved );
+				// shortcut: the pre-2.8.0 name a custom picker may still send; drop in 2.9.0.
+				document.addEventListener( 'mvs-collections-changed', onSaved );
 			}
-			const ref = getElement()?.ref;
-			( ref || document.body ).dispatchEvent(
-				new CustomEvent( 'mvs-collections-click', {
-					bubbles: true,
-					cancelable: false,
-					detail: { mediaId: state.lightboxMediaId },
-				} )
-			);
+			window.mvsEmit( 'collections-click', { mediaId: state.lightboxMediaId }, { target: getElement()?.ref || document.body } );
 		},
 		lightboxUpdateComment( event ) {
 			state.lightboxCommentText = event.target.value;
@@ -2239,7 +2246,7 @@ const { state, actions } = store( 'mvs/shared-ui', {
 				} else {
 					actions.showToast( ( res.data && res.data.message ) || ( state.i18n?.deleteFailed || 'Delete failed.' ), 'error' );
 				}
-			} );
+			}, ( state.i18n?.deleteAction || 'Delete' ) );
 		},
 
 		async reportLightboxComment() {
@@ -2409,11 +2416,10 @@ const { state, actions } = store( 'mvs/shared-ui', {
 				actions.lightboxShowGroupItem( state.lightboxCurrentIndex - 1 );
 				return;
 			}
-			const gridIds = window.mvsGridRegistry || [];
-			const currentIdx = gridIds.indexOf( state.lightboxTileId );
-			if ( currentIdx > 0 ) {
-				enterGroupAtEnd = true; // Going back into a gallery starts at its last photo.
-				actions.openLightboxById( gridIds[ currentIdx - 1 ] );
+			const prevId = neighbourTile( window.mvsGridRegistry || [], state.lightboxTileId, state.lightboxGroupItems.map( ( i ) => i.id ), -1 );
+			if ( prevId ) {
+				enterGroupAt = 'end'; // Going back into a gallery starts at its last photo.
+				actions.openLightboxById( prevId );
 			}
 		},
 		lightboxNext() {
@@ -2421,16 +2427,17 @@ const { state, actions } = store( 'mvs/shared-ui', {
 				actions.lightboxShowGroupItem( state.lightboxCurrentIndex + 1 );
 				return;
 			}
-			const gridIds = window.mvsGridRegistry || [];
-			const currentIdx = gridIds.indexOf( state.lightboxTileId );
-			if ( currentIdx >= 0 && currentIdx < gridIds.length - 1 ) {
-				actions.openLightboxById( gridIds[ currentIdx + 1 ] );
+			const nextId = neighbourTile( window.mvsGridRegistry || [], state.lightboxTileId, state.lightboxGroupItems.map( ( i ) => i.id ), 1 );
+			if ( nextId ) {
+				enterGroupAt = 'start'; // Going forward into a gallery starts at its first photo.
+				actions.openLightboxById( nextId );
 			}
 		},
 		toggleLightboxFullscreen() {
 			state.lightboxFullscreen = ! state.lightboxFullscreen;
 		},
 		closeLightbox() {
+			const closedId = state.lightboxMediaId;
 			state.lightboxFullscreen = false;
 			// Pause any playing video/audio before closing.
 			const video = document.querySelector( '.mvs-lightbox-video' );
@@ -2454,6 +2461,7 @@ const { state, actions } = store( 'mvs/shared-ui', {
 			state.lightboxStats = {};
 			state.lightboxCommentText = '';
 			document.body.style.overflow = '';
+			window.mvsEmit( 'lightbox-close', { id: closedId } );
 		},
 		handleModalClick( event ) {
 			event.stopPropagation();
@@ -2513,9 +2521,13 @@ const { state, actions } = store( 'mvs/shared-ui', {
 					return;
 				}
 
-				if ( event.key === 'ArrowLeft' && state.lightboxHasPrev ) {
+				// The arrow pointing at an item opens it, so right-to-left swaps the keys (as the swipe does).
+				const rtl = 'rtl' === document.documentElement.dir;
+				const back = rtl ? 'ArrowRight' : 'ArrowLeft';
+				const forward = rtl ? 'ArrowLeft' : 'ArrowRight';
+				if ( event.key === back && state.lightboxHasPrev ) {
 					actions.lightboxPrev();
-				} else if ( event.key === 'ArrowRight' && state.lightboxHasNext ) {
+				} else if ( event.key === forward && state.lightboxHasNext ) {
 					actions.lightboxNext();
 				} else if ( ( event.key === 'f' || event.key === 'F' ) && ! state.lightboxHideFullscreen ) {
 					state.lightboxFullscreen = ! state.lightboxFullscreen;
@@ -2735,7 +2747,7 @@ const { state: mvsState } = store( 'mvs', {
 					window.location.href = href;
 					return;
 				}
-				document.dispatchEvent( new CustomEvent( 'mvs:navigated', { detail: { href } } ) );
+				window.mvsEmit( 'navigated', { href } );
 				if ( ! region.hasAttribute( 'tabindex' ) ) region.setAttribute( 'tabindex', '-1' );
 				region.focus( { preventScroll: true } );
 				window.scrollTo( 0, 0 );

@@ -24,7 +24,7 @@
     },
     "DELETE /mvs/v1/collections/(?P<id>[\\d]+)": {
       "audience": "owner",
-      "permission_callback": "WPMediaVerse\\REST\\Controller\\CollectionController::owner_permissions_check",
+      "permission_callback": "WPMediaVerse\\REST\\Controller\\CollectionController::delete_item_permissions_check",
       "object_id": true,
       "writes": true
     },
@@ -66,7 +66,7 @@
     },
     "DELETE /mvs/v1/media/(?P<media_id>[\\d]+)/comments/(?P<comment_id>[\\d]+)": {
       "audience": "guarded",
-      "permission_callback": "WPMediaVerse\\REST\\Controller\\CommentController::create_item_permissions_check",
+      "permission_callback": "WPMediaVerse\\REST\\Controller\\CommentController::own_item_permissions_check",
       "object_id": true,
       "writes": true
     },
@@ -78,7 +78,7 @@
     },
     "DELETE /mvs/v1/media/(?P<media_id>[\\d]+)/reactions": {
       "audience": "guarded",
-      "permission_callback": "WPMediaVerse\\REST\\Controller\\ReactionController::create_item_permissions_check",
+      "permission_callback": "WPMediaVerse\\REST\\Controller\\ReactionController::delete_item_permissions_check",
       "object_id": true,
       "writes": true
     },
@@ -120,7 +120,7 @@
     },
     "GET /mvs/v1/ai/usage": {
       "audience": "admin",
-      "permission_callback": "WPMediaVerse\\REST\\Controller\\ModerationController::moderate_permissions_check",
+      "permission_callback": "WPMediaVerse\\REST\\Controller\\ModerationController::settings_permissions_check",
       "object_id": false,
       "writes": false
     },
@@ -790,7 +790,7 @@
     },
     "POST,PUT,PATCH /mvs/v1/media/(?P<media_id>[\\d]+)/comments/(?P<comment_id>[\\d]+)": {
       "audience": "guarded",
-      "permission_callback": "WPMediaVerse\\REST\\Controller\\CommentController::create_item_permissions_check",
+      "permission_callback": "WPMediaVerse\\REST\\Controller\\CommentController::own_item_permissions_check",
       "object_id": true,
       "writes": true
     },

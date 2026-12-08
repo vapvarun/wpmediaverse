@@ -35,6 +35,13 @@ class EmailService {
 		'media_comment'   => 'mvs_email_media_comment',
 	);
 
+	/**
+	 * Emails a new site starts with switched on: the ones a member cannot learn about any other way, or that close
+	 * a loop they opened. New follower stays bell-only. Written once by the fresh-install migration (Migrator v39),
+	 * never read as a default, so an existing site keeps its own choices.
+	 */
+	public const NEW_SITE_ON = array( 'battle_invite', 'document_shared', 'report_resolved', 'media_comment' );
+
 	/** User meta: 'off' when the member does not want activity emails. */
 	public const MEMBER_META = 'mvs_email_activity';
 
@@ -164,6 +171,7 @@ class EmailService {
 	 * @return bool
 	 */
 	public static function host_sends(): bool {
+		/** This filter is documented in includes/Admin/Settings/MessagingSettingsRegistrar.php */
 		return (bool) apply_filters( 'mvs_buddynext_active', false );
 	}
 
@@ -257,7 +265,7 @@ class EmailService {
 	 */
 	private function notification_email( int $user_id, string $type, string $message, string $link ): void {
 
-		$site = wp_specialchars_decode( get_bloginfo( 'name' ), ENT_QUOTES );
+		$site = wp_specialchars_decode( get_bloginfo( 'name' ), ENT_QUOTES ); // decode-ok: site name for a plain-text email subject.
 		switch ( $type ) {
 			case 'battle_invite':
 				/* translators: %s: site name. */
@@ -314,7 +322,7 @@ class EmailService {
 	 * @param int $scheduled_at When deletion runs (Unix time).
 	 */
 	private function deletion_email( int $user_id, int $scheduled_at ): void {
-		$site    = wp_specialchars_decode( get_bloginfo( 'name' ), ENT_QUOTES );
+		$site    = wp_specialchars_decode( get_bloginfo( 'name' ), ENT_QUOTES ); // decode-ok: site name for a plain-text email subject.
 		$date    = \WPMediaVerse\Core\TemplateHelpers::date_label( (int) $scheduled_at );
 
 		/* translators: %s: site name. */
@@ -345,12 +353,38 @@ class EmailService {
 			return false;
 		}
 
+		/**
+		 * Filters whether a member email is sent.
+		 *
+		 * Return false to skip this one email, for example only the
+		 * document_shared email, without replacing wp_mail for the whole site.
+		 *
+		 * @since 2.8.0
+		 *
+		 * @param bool   $send    Whether to send.
+		 * @param int    $user_id Recipient.
+		 * @param string $type    battle_invite | document_shared | report_resolved | account_deletion.
+		 */
+		if ( ! (bool) apply_filters( 'mvs_should_send_email', true, $user_id, $type ) ) {
+			return false;
+		}
+
+		$from    = sprintf( 'From: %s <%s>', wp_specialchars_decode( get_bloginfo( 'name' ), ENT_QUOTES ), get_option( 'admin_email' ) ); // decode-ok: site name in the From header, plain text.
+		$headers = array( $from );
+
 		if ( $unsubscribe ) {
+			$url   = $this->unsubscribe_url( $user_id );
 			$body .= "\n\n--\n" . sprintf(
 				/* translators: %s: unsubscribe URL. */
 				__( 'To stop these emails: %s', 'wpmediaverse' ),
-				$this->unsubscribe_url( $user_id )
+				$url
 			);
+			// RFC 8058: mail clients show their own unsubscribe button and POST here.
+			// shortcut: over PHP mail() PHPMailer encodes a header longer than 48
+			// characters and clients ignore it; the body link still works. SMTP
+			// transports send it as is.
+			$headers[] = 'List-Unsubscribe: <' . $url . '>';
+			$headers[] = 'List-Unsubscribe-Post: List-Unsubscribe=One-Click';
 		}
 
 		/**
@@ -375,9 +409,18 @@ class EmailService {
 		 */
 		$body = (string) apply_filters( 'mvs_email_body', $body, $type, $user_id );
 
-		$from = sprintf( 'From: %s <%s>', wp_specialchars_decode( get_bloginfo( 'name' ), ENT_QUOTES ), get_option( 'admin_email' ) );
+		/**
+		 * Filters a member email's headers, such as to add Reply-To.
+		 *
+		 * @since 2.8.0
+		 *
+		 * @param string[] $headers From, and List-Unsubscribe for activity emails.
+		 * @param string   $type    battle_invite | document_shared | report_resolved | account_deletion.
+		 * @param int      $user_id Recipient.
+		 */
+		$headers = (array) apply_filters( 'mvs_email_headers', $headers, $type, $user_id );
 
-		return (bool) wp_mail( $user->user_email, $subject, $body, array( $from ) );
+		return (bool) wp_mail( $user->user_email, $subject, $body, $headers );
 	}
 
 	/**
@@ -397,7 +440,7 @@ class EmailService {
 	}
 
 	/**
-	 * Handle an unsubscribe link.
+	 * Handle an unsubscribe link: a signed GET asks, a signed POST unsubscribes.
 	 */
 	public function maybe_unsubscribe(): void {
 		// phpcs:disable WordPress.Security.NonceVerification.Recommended -- a signed link from an email; the HMAC is the check.
@@ -409,14 +452,48 @@ class EmailService {
 		// phpcs:enable
 
 		if ( ! $user_id || ! hash_equals( $this->signature( $user_id ), $sig ) ) {
-			wp_die( esc_html__( 'This unsubscribe link is not valid.', 'wpmediaverse' ), '', array( 'response' => 400 ) );
+			wp_die( esc_html__( 'This unsubscribe link is not valid.', 'wpmediaverse' ), '', $this->unsubscribe_page_args( 400 ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- the args are a status code and a link, escaped in unsubscribe_page_args().
+		}
+
+		// Opening the link only asks. Mail scanners and link previews fetch every
+		// link in a message, so a GET that unsubscribed would turn emails off for
+		// members who never clicked. The HMAC is the check on the POST too: a mail
+		// client's one-click request carries no cookie or nonce.
+		if ( 'POST' !== strtoupper( sanitize_key( wp_unslash( $_SERVER['REQUEST_METHOD'] ?? 'GET' ) ) ) ) {
+			wp_die(
+				sprintf(
+					'<p>%1$s</p><form method="post" action="%2$s"><button type="submit" class="button">%3$s</button></form>',
+					/* translators: %s: site name. */
+					esc_html( sprintf( __( 'Stop getting activity emails from %s?', 'wpmediaverse' ), wp_specialchars_decode( get_bloginfo( 'name' ), ENT_QUOTES ) ) ), // decode-ok: escaped by the esc_html around it.
+					esc_url( $this->unsubscribe_url( $user_id ) ),
+					esc_html__( 'Unsubscribe', 'wpmediaverse' )
+				),
+				esc_html__( 'Unsubscribe', 'wpmediaverse' ),
+				$this->unsubscribe_page_args( 200 ) // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- a status code and a link, escaped in unsubscribe_page_args().
+			);
 		}
 
 		update_user_meta( $user_id, self::MEMBER_META, 'off' );
 		wp_die(
 			esc_html__( 'You will not get activity emails from this site any more. You can turn them back on in your profile settings.', 'wpmediaverse' ),
 			esc_html__( 'Unsubscribed', 'wpmediaverse' ),
-			array( 'response' => 200 )
+			$this->unsubscribe_page_args( 200 ) // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- a status code and a link, escaped in unsubscribe_page_args().
+		);
+	}
+
+	/**
+	 * The unsubscribe pages are bare wp_die() screens: give each a way back to the site.
+	 *
+	 * @param int $status HTTP status.
+	 * @return array<string,mixed> wp_die() arguments.
+	 */
+	private function unsubscribe_page_args( int $status ): array {
+		return array(
+			'response'  => $status,
+			'link_url'  => home_url( '/' ),
+			// wp_die() prints link_text as given, so it is escaped here.
+			/* translators: %s: site name. */
+			'link_text' => esc_html( sprintf( __( 'Go to %s', 'wpmediaverse' ), wp_specialchars_decode( get_bloginfo( 'name' ), ENT_QUOTES ) ) ), // decode-ok: escaped by the esc_html around it.
 		);
 	}
 

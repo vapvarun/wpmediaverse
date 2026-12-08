@@ -49,6 +49,7 @@ class AdminAggregatesService {
 		'admin_storage_size_bytes',
 		'admin_privacy_in_use',
 		'admin_recent_media_5',
+		'admin_recent_media_v2',
 	);
 
 	/**
@@ -176,7 +177,7 @@ class AdminAggregatesService {
 					COALESCE(SUM(s.shares), 0) AS total_shares';
 
 				if ( '' === $since ) {
-					// phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQL.NotPrepared
+					// phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQL.NotPrepared -- gate-ok: $sums is the fixed SUM list above; $stats is the prefixed table name
 					$row = $wpdb->get_row( "SELECT {$sums} FROM {$stats} s", ARRAY_A );
 				} else {
 					$index = $wpdb->prefix . 'mvs_media_index';
@@ -349,11 +350,18 @@ class AdminAggregatesService {
 	 */
 	public function recent_media(): array {
 		$rows = $this->cache->remember_persistent(
-			'admin_recent_media_5',
+			'admin_recent_media_v2',
 			static function (): array {
 				global $wpdb;
+
+				// Library types only, the same set total_media() counts: a document has no thumbnail.
+				list( $type_sql, $type_params ) = \WPMediaVerse\Core\MediaTypes::in_clause( \WPMediaVerse\Core\MediaTypes::library_types() );
+
 				$result = $wpdb->get_results( // phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.NotPrepared
-					"SELECT * FROM {$wpdb->prefix}mvs_media_index WHERE status = 'publish' ORDER BY created_at DESC LIMIT 5",
+					$wpdb->prepare(
+						"SELECT * FROM {$wpdb->prefix}mvs_media_index WHERE status = 'publish' AND {$type_sql} ORDER BY created_at DESC LIMIT 5",
+						...$type_params
+					),
 					ARRAY_A
 				);
 				return $result ?: array();

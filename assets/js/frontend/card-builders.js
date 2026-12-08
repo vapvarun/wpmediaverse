@@ -81,6 +81,76 @@
 	}
 
 	/**
+	 * The review marker page 1 prints (TemplateHelpers::review_badge()): "Under
+	 * review" for a held or flagged item, "Not approved" for a rejected one.
+	 *
+	 * @param {Object} item REST media item.
+	 * @return {HTMLElement|null}
+	 */
+	function reviewBadge( item ) {
+		var i18n = window.mvsCardBuildersI18n || {};
+		var state = item.moderation_status || 'approved';
+		var label = '';
+		if ( 'pending' === state || 'flagged' === state ) {
+			label = i18n.underReview;
+		} else if ( 'rejected' === state ) {
+			label = i18n.notApproved;
+		}
+		if ( ! label ) {
+			return null;
+		}
+		var badge = el( 'span', 'mvs-review-badge mvs-review-badge--tile' );
+		badge.textContent = label;
+		return badge;
+	}
+
+	/**
+	 * Append the review marker to a tile's media container, when the item has one.
+	 *
+	 * @param {HTMLElement} parent Media container.
+	 * @param {Object}      item   REST media item.
+	 */
+	function appendReviewBadge( parent, item ) {
+		var badge = reviewBadge( item );
+		if ( badge ) {
+			parent.appendChild( badge );
+		}
+	}
+
+	// Pro's own builders (Instagram) print the same marker.
+	window.mvsReviewBadge = reviewBadge;
+
+	/**
+	 * A gallery cover's badge, as TemplateHelpers::gallery_badge() prints it: the count, and for a mixed gallery
+	 * one icon per kind with the kinds named. Every layout builder adds it, since each hides the gallery's members.
+	 *
+	 * @param {Element} parent Positioned tile element.
+	 * @param {Object}  item   REST media item (group_count, group_kinds).
+	 */
+	function appendGalleryBadge( parent, item ) {
+		var count = parseInt( item.group_count, 10 ) || 0;
+		if ( count < 2 ) {
+			return;
+		}
+		var cbI18n = window.mvsCardBuildersI18n || {};
+		var kinds = Array.isArray( item.group_kinds ) ? item.group_kinds : [];
+		var mixed = kinds.length > 1;
+		var badgeTitle = ( cbI18n[ 1 === count ? 'galleryItem' : 'galleryItems' ] || '%d' ).replace( '%d', count );
+		if ( mixed ) {
+			badgeTitle = ( cbI18n.galleryMix || '%1$s: %2$s' )
+				.replace( '%1$s', badgeTitle )
+				.replace( '%2$s', kinds.map( function ( k ) { return ( cbI18n.kinds || {} )[ k ] || k; } ).join( ', ' ) );
+		}
+		var badge = el( 'span', 'mvs-gallery-badge', { title: badgeTitle, 'aria-label': badgeTitle } );
+		var kindIcons = { image: 'format-image', video: 'format-video', audio: 'format-audio', document: 'media-document', legacy_document: 'media-document' };
+		( mixed ? kinds : [ '' ] ).forEach( function ( k ) {
+			badge.appendChild( el( 'span', 'dashicons dashicons-' + ( kindIcons[ k ] || 'images-alt2' ) ) );
+		} );
+		badge.appendChild( document.createTextNode( ' ' + count ) );
+		parent.appendChild( badge );
+	}
+
+	/**
 	 * A tile's counts, the same markup as TemplateHelpers::render_grid_stats():
 	 * Lucide icons (hydrated with the rest of the card), a screen-reader label
 	 * and an aria-hidden number.
@@ -445,17 +515,10 @@
 		buildMediaThumbnail( item, { alt: item.alt || title } ).forEach( function ( node ) {
 			anchor.appendChild( node );
 		} );
+		appendReviewBadge( anchor, item );
 
 		// Gallery badge.
-		if ( isGallery && groupCnt > 1 ) {
-			var badge = el( 'span', 'mvs-gallery-badge', {
-				title: ( ( window.mvsCardBuildersI18n || {} )[ 1 === groupCnt ? 'galleryItem' : 'galleryItems' ] || '%d' ).replace( '%d', groupCnt ),
-			} );
-			var dashicon = el( 'span', 'dashicons dashicons-images-alt2' );
-			badge.appendChild( dashicon );
-			badge.appendChild( document.createTextNode( ' ' + groupCnt ) );
-			anchor.appendChild( badge );
-		}
+		appendGalleryBadge( anchor, item );
 
 		// Stats overlay (grid layouts).
 		var overlay = el( 'div', 'mvs-grid-item-overlay' );
@@ -569,6 +632,8 @@
 		buildMediaThumbnail( item, { alt: item.alt || title } ).forEach( function ( node ) {
 			imgWrap.appendChild( node );
 		} );
+		appendReviewBadge( imgWrap, item );
+		appendGalleryBadge( imgWrap, item );
 		root.appendChild( imgWrap );
 
 		// Body.
@@ -684,6 +749,8 @@
 		buildMediaThumbnail( item, { alt: item.alt || title, showPlay: false } ).forEach( function ( node ) {
 			root.appendChild( node );
 		} );
+		appendReviewBadge( root, item );
+		appendGalleryBadge( root, item );
 
 		// Video badge.
 		if ( isVideo ) {
@@ -782,6 +849,8 @@
 		buildMediaThumbnail( item, { alt: item.alt || title } ).forEach( function ( node ) {
 			imageLink.appendChild( node );
 		} );
+		appendReviewBadge( imageLink, item );
+		appendGalleryBadge( imageLink, item );
 
 		// Overlay.
 		var overlay = el( 'div', 'mvs-dribbble-card__overlay', { 'aria-hidden': 'true' } );

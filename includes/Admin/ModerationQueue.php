@@ -35,6 +35,43 @@ class ModerationQueue {
 
 		add_action( 'admin_menu', array( $this, 'add_menu_page' ) );
 		add_action( 'admin_init', array( $this, 'handle_actions' ) );
+		add_action( 'admin_post_mvs_report_takedown', array( self::class, 'handle_takedown' ) );
+	}
+
+	/**
+	 * "Remove media and resolve" from a report row, on either reports screen (Free's, or Pro's User Reports).
+	 *
+	 * @since 2.8.0
+	 */
+	public static function handle_takedown(): void {
+		$report_id = isset( $_POST['report_id'] ) ? absint( $_POST['report_id'] ) : 0;
+		check_admin_referer( 'mvs_report_takedown_' . $report_id );
+		if ( ! current_user_can( 'manage_options' ) && ! current_user_can( 'moderate_mvs_media' ) ) {
+			wp_die( esc_html__( 'You are not allowed to moderate reports.', 'wpmediaverse' ), 403 );
+		}
+
+		$done = \WPMediaVerse\Core\Plugin::container()->get( 'reports' )->take_down( $report_id );
+
+		wp_safe_redirect( add_query_arg( 'updated', $done ? 'taken-down' : 'takedown-failed', wp_get_referer() ?: admin_url( 'admin.php?page=' . self::PAGE_SLUG . '&tab=user-reports' ) ) );
+		exit;
+	}
+
+	/**
+	 * The "Remove media and resolve" button for a pending report on media.
+	 *
+	 * @since 2.8.0
+	 *
+	 * @param int $report_id Report id.
+	 */
+	public static function the_takedown_button( int $report_id ): void {
+		?>
+		<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" class="mvs-report-status-form">
+			<?php wp_nonce_field( 'mvs_report_takedown_' . $report_id ); ?>
+			<input type="hidden" name="action" value="mvs_report_takedown" />
+			<input type="hidden" name="report_id" value="<?php echo esc_attr( (string) $report_id ); ?>" />
+			<button type="submit" class="button button-small"><?php esc_html_e( 'Remove media and resolve', 'wpmediaverse' ); ?></button>
+		</form>
+		<?php
 	}
 
 	/**
@@ -192,9 +229,29 @@ class ModerationQueue {
 		 * both add a `user-reports` tab here.
 		 * Each tab entry: 'slug' => array( 'label' => string, 'count' => int, 'callback' => callable ).
 		 *
+		 * @since 1.1.0
+		 *
 		 * @param array $tabs Tab definitions.
 		 */
 		return (array) apply_filters( 'mvs_moderation_tabs', $tabs );
+	}
+
+	/**
+	 * The tab the screen opens on: the first one with work waiting, so the menu badge and the opening tab agree.
+	 * Resolved items are history, never work. With nothing waiting, the first tab.
+	 *
+	 * @since 2.8.0
+	 *
+	 * @param array<string,mixed> $tabs Tab definitions from build_tabs().
+	 * @return string Tab slug.
+	 */
+	public static function default_tab( array $tabs ): string {
+		foreach ( $tabs as $slug => $tab ) {
+			if ( 'resolved' !== $slug && (int) ( $tab['count'] ?? 0 ) > 0 ) {
+				return (string) $slug;
+			}
+		}
+		return (string) array_key_first( $tabs );
 	}
 
 	/**
@@ -218,7 +275,7 @@ class ModerationQueue {
 		// phpcs:ignore WordPress.Security.NonceVerification.Recommended
 		$active_tab = isset( $_GET['tab'] ) ? sanitize_key( $_GET['tab'] ) : '';
 		if ( ! isset( $tabs[ $active_tab ] ) ) {
-			$active_tab = (string) array_key_first( $tabs );
+			$active_tab = self::default_tab( $tabs );
 		}
 
 		// phpcs:ignore WordPress.Security.NonceVerification.Recommended
@@ -226,25 +283,28 @@ class ModerationQueue {
 
 		?>
 		<div class="wrap wpmediaverse-admin">
-			<div class="mvs-page-header">
-				<div class="mvs-page-header__left">
-					<h1 class="mvs-page-header__title">
-						<i data-lucide="shield-check"></i>
-						<?php esc_html_e( 'Moderation', 'wpmediaverse' ); ?>
-					</h1>
-					<p class="mvs-page-header__desc"><?php esc_html_e( 'Review and manage flagged, pending, and reported media items.', 'wpmediaverse' ); ?></p>
-				</div>
-			</div>
+			<?php
+			$mvs_out = \WPMediaVerse\Core\Plugin::container()->get( 'template_helpers' )->render_admin_page_header(
+				array(
+					'title'       => __( 'Moderation', 'wpmediaverse' ),
+					'icon'        => 'shield-check',
+					'description' => __( 'Review and manage flagged, pending, and reported media items.', 'wpmediaverse' ),
+				)
+			);
+			echo $mvs_out; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped by the helper.
+			?>
 
 			<?php
 			// phpcs:ignore WordPress.Security.NonceVerification.Recommended
 			$bulk_count = isset( $_GET['count'] ) ? absint( $_GET['count'] ) : 0;
 			?>
 			<?php if ( $updated ) : ?>
-				<div class="notice notice-success is-dismissible">
+				<div class="notice <?php echo 'takedown-failed' === $updated ? 'notice-error' : 'notice-success'; ?> is-dismissible">
 					<p>
 						<?php
 						$update_messages = array(
+							'taken-down'      => __( 'Media moved to the trash and its reports resolved.', 'wpmediaverse' ),
+							'takedown-failed' => __( 'That media could not be removed. It may already be deleted.', 'wpmediaverse' ),
 							'approve'   => __( 'Media item approved.', 'wpmediaverse' ),
 							'reject'    => __( 'Media item rejected.', 'wpmediaverse' ),
 							'resolved'  => __( 'Report marked as resolved.', 'wpmediaverse' ),
@@ -335,13 +395,14 @@ class ModerationQueue {
 			<div class="mvs-widget-body mvs-widget-body--flush">
 				<?php if ( empty( $result['items'] ) ) : ?>
 					<?php
-					echo \WPMediaVerse\Core\Plugin::container()->get( 'template_helpers' )->render_admin_empty_state(
+					$mvs_out = \WPMediaVerse\Core\Plugin::container()->get( 'template_helpers' )->render_admin_empty_state(
 						array(
 							'icon'    => 'shield-check',
 							'title'   => __( 'Queue is Clear', 'wpmediaverse' ),
 							'message' => __( 'No items in this queue. All clear!', 'wpmediaverse' ),
 						)
 					); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- pre-escaped HTML. 
+					echo $mvs_out; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped by the helper.
 					?>
 				<?php else : ?>
 					<form method="post" id="mvs-moderation-bulk-form">
@@ -398,18 +459,7 @@ class ModerationQueue {
 
 					<?php
 					if ( $result['pages'] > 1 ) {
-						echo '<div class="tablenav bottom"><div class="tablenav-pages">';
-						echo wp_kses_post(
-							paginate_links(
-								array(
-									'base'    => add_query_arg( 'paged', '%#%' ),
-									'format'  => '',
-									'current' => $paged,
-									'total'   => $result['pages'],
-								)
-							)
-						);
-						echo '</div></div>';
+						echo '<div class="tablenav bottom">' . \WPMediaVerse\Core\TemplateHelpers::render_admin_pager( (int) $result['total'], (int) $result['pages'], $paged ) . '</div>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped in render_admin_pager().
 					}
 					?>
 				<?php endif; ?>

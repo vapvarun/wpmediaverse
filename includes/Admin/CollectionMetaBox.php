@@ -64,11 +64,18 @@ class CollectionMetaBox {
 	public function render( $post ): void {
 		$collection_type = $this->service->get_type( $post->ID );
 
-		// get_type() reads an unset type as 'manual' (existing collections rely on
-		// that, so it stays). But a brand-new collection on a site that cannot fill
-		// a manual one - no Save button - starts as Smart, the only type that works.
+		/**
+		 * Whether Collections are on (Pro turns them on).
+		 *
+		 * On a site without Collections a brand-new collection starts as Smart, because a
+		 * manual one has no Save button there. Existing collections keep their type.
+		 *
+		 * @since 1.8.0
+		 *
+		 * @param bool $enabled Default false.
+		 */
 		$mvs_collections_on = (bool) apply_filters( 'mvs_collections_enabled', false );
-		if ( ! $mvs_collections_on && '' === (string) get_post_meta( $post->ID, '_mvs_collection_type', true ) ) {
+		if ( ! $mvs_collections_on && 'auto-draft' === $post->post_status ) {
 			$collection_type = 'smart';
 		}
 		$rules = $this->service->get_rules( $post->ID );
@@ -125,44 +132,13 @@ class CollectionMetaBox {
 		?>
 
 		<?php
-		// Same switch as the front-end Save button (see dashboard-content.php).
-		// An existing manual collection keeps its option so it can be seen and
-		// saved unchanged.
-		$mvs_can_fill_manual = $mvs_collections_on || 'manual' === $collection_type;
+		if ( ! $this->render_privacy_field( $post->ID ) ) {
+			return; // A Favorites collection has no type or rules to set.
+		}
+		// Same switch as the front-end Save button (see dashboard-content.php). An existing manual collection keeps
+		// its option so it can be seen and saved unchanged.
+		$this->render_type_toggle( $collection_type, $mvs_collections_on || 'manual' === $collection_type );
 		?>
-		<?php
-		// Who may see the collection. The same two levels the front end and the
-		// API offer (CollectionService::PRIVACY_LEVELS); wp-admin needs a control
-		// for a value the other two entry points both write. A member's Favorites are always private, so they get the
-		// fact stated rather than a select that would be ignored.
-		$mvs_privacy = $this->service->get_privacy( $post->ID );
-		$mvs_labels  = \WPMediaVerse\Core\TemplateHelpers::privacy_labels();
-		?>
-		<p class="mvs-metabox-field">
-			<label for="mvs_collection_privacy"><strong><?php esc_html_e( 'Who can see this collection', 'wpmediaverse' ); ?></strong></label><br />
-			<?php if ( 'private' === $mvs_privacy ) : ?>
-				<?php esc_html_e( 'Only the owner. A Favorites collection is always private.', 'wpmediaverse' ); ?>
-			<?php else : ?>
-				<select id="mvs_collection_privacy" name="mvs_collection_privacy">
-					<?php foreach ( \WPMediaVerse\Services\CollectionService::PRIVACY_LEVELS as $mvs_level ) : ?>
-						<option value="<?php echo esc_attr( $mvs_level ); ?>" <?php selected( $mvs_privacy, $mvs_level ); ?>><?php echo esc_html( $mvs_labels[ $mvs_level ] ?? $mvs_level ); ?></option>
-					<?php endforeach; ?>
-				</select>
-			<?php endif; ?>
-		</p>
-
-		<div class="mvs-metabox-type-toggle">
-			<?php if ( $mvs_can_fill_manual ) : ?>
-			<label>
-				<input type="radio" name="mvs_collection_type" value="manual" <?php checked( $collection_type, 'manual' ); ?> />
-				<span><?php esc_html_e( 'Manual', 'wpmediaverse' ); ?></span>
-			</label>
-			<?php endif; ?>
-			<label>
-				<input type="radio" name="mvs_collection_type" value="smart" <?php checked( $collection_type, 'smart' ); ?> />
-				<span><?php esc_html_e( 'Smart', 'wpmediaverse' ); ?></span>
-			</label>
-		</div>
 
 		<p class="mvs-metabox-hint<?php echo 'manual' !== $collection_type ? ' mvs-hidden' : ''; ?>" id="mvs-manual-hint">
 			<?php esc_html_e( 'Add media with the Save button on any media item.', 'wpmediaverse' ); ?>
@@ -223,6 +199,68 @@ class CollectionMetaBox {
 			</tbody>
 		</table>
 		<?php
+	}
+
+	/**
+	 * Print who can see the collection: a select, or for a Favorites collection the fixed fact.
+	 *
+	 * The same two levels the front end and the API offer (CollectionService::PRIVACY_LEVELS); wp-admin needs a
+	 * control for a value the other two entry points both write.
+	 *
+	 * @param int $post_id Collection id.
+	 * @return bool False for a Favorites collection, which is always private and manual: nothing else to set.
+	 */
+	private function render_privacy_field( int $post_id ): bool {
+		$mvs_privacy = $this->service->get_privacy( $post_id );
+		$mvs_labels  = \WPMediaVerse\Core\TemplateHelpers::privacy_labels();
+		?>
+		<p class="mvs-metabox-field">
+			<label for="mvs_collection_privacy"><strong><?php esc_html_e( 'Who can see this collection', 'wpmediaverse' ); ?></strong></label><br />
+			<?php if ( 'private' === $mvs_privacy ) : ?>
+				<?php esc_html_e( 'Only the owner. A Favorites collection is always private.', 'wpmediaverse' ); ?>
+			<?php else : ?>
+				<select id="mvs_collection_privacy" name="mvs_collection_privacy">
+					<?php foreach ( \WPMediaVerse\Services\CollectionService::PRIVACY_LEVELS as $mvs_level ) : ?>
+						<option value="<?php echo esc_attr( $mvs_level ); ?>" <?php selected( $mvs_privacy, $mvs_level ); ?>><?php echo esc_html( $mvs_labels[ $mvs_level ] ?? $mvs_level ); ?></option>
+					<?php endforeach; ?>
+				</select>
+			<?php endif; ?>
+		</p>
+		<?php
+		if ( 'private' !== $mvs_privacy ) {
+			return true;
+		}
+		?>
+		<p class="mvs-metabox-hint"><?php esc_html_e( 'Manual: the member fills it with the Favorite button on any media item.', 'wpmediaverse' ); ?></p>
+		<?php
+		return false;
+	}
+
+	/**
+	 * Print the Manual / Smart choice.
+	 *
+	 * @param string $collection_type Current type.
+	 * @param bool   $can_fill_manual Whether a Manual collection can be filled here (the Save button exists, or the
+	 *                                collection is already manual).
+	 */
+	private function render_type_toggle( string $collection_type, bool $can_fill_manual ): void {
+		?>
+		<div class="mvs-metabox-type-toggle">
+			<?php if ( $can_fill_manual ) : ?>
+			<label>
+				<input type="radio" name="mvs_collection_type" value="manual" <?php checked( $collection_type, 'manual' ); ?> />
+				<span><?php esc_html_e( 'Manual', 'wpmediaverse' ); ?></span>
+			</label>
+			<?php endif; ?>
+			<label>
+				<input type="radio" name="mvs_collection_type" value="smart" <?php checked( $collection_type, 'smart' ); ?> />
+				<span><?php esc_html_e( 'Smart', 'wpmediaverse' ); ?></span>
+			</label>
+		</div>
+		<?php if ( ! $can_fill_manual ) : ?>
+		<p class="mvs-metabox-hint"><?php esc_html_e( 'Smart collections fill themselves from the rules below. Manual collections, filled with a Save button on each media item, come with MediaVerse Pro.', 'wpmediaverse' ); ?></p>
+			<?php
+		endif;
 	}
 
 	/**
@@ -344,7 +382,11 @@ class CollectionMetaBox {
 		}
 
 		// Save collection type.
-		$type = isset( $_POST['mvs_collection_type'] ) ? sanitize_key( $_POST['mvs_collection_type'] ) : 'manual';
+		// No type posted (Favorites shows no choice) keeps the stored one; an unknown value is not stored.
+		$type = isset( $_POST['mvs_collection_type'] ) ? sanitize_key( $_POST['mvs_collection_type'] ) : $this->service->get_type( $post_id );
+		if ( ! in_array( $type, array( 'manual', 'smart' ), true ) ) {
+			return;
+		}
 		update_post_meta( $post_id, '_mvs_collection_type', $type );
 
 		if ( 'smart' !== $type ) {

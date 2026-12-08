@@ -35,7 +35,7 @@ React, comment, follow, and share - MediaVerse turns your media site into a livi
 
 ### Commenting
 
-![The lightbox with the photo on the left and, on the right, reactions, Save, Share and Download, and the comments](../images/lightbox.webp)
+![The lightbox: the photo on the left; on the right the title, reactions, Save, Edit, Share, Download and Open, then the comments, with fullscreen and close at the top](../images/lightbox.webp)
 
 1. Scroll to the comments section below any media item
 2. Type your comment in the text box and press Enter or click **Post**
@@ -68,7 +68,7 @@ Reactions say how you feel about a photo; **Save** keeps it. There is one way to
 5. BuddyPress notifications fire automatically for reactions, comments, and mentions when BuddyPress is active
 6. Following, favouriting or reacting to the same item again notifies its owner only once
 7. Read notifications older than 90 days are removed automatically every day. Unread ones are kept. Developers can change the 90 days with the `mvs_notification_retention_days` filter
-8. Member search (Explore > People) matches display names and public profile names, never login names
+8. Member search (Explore > People) matches display names and public profile names, never login names. It also accepts an @handle (the public profile slug), for example `@priya_sharma`
 
 ## Explore Feed Scope Filters (2.0.0)
 

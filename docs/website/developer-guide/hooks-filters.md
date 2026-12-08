@@ -2,272 +2,475 @@
 
 > **Free + Pro** - Hooks marked **(Pro)** require MediaVerse Pro. All others are in the free plugin.
 
-All MediaVerse hooks use the `mvs_` prefix. Pro-only hooks require MediaVerse Pro to be active and are labeled **(Pro)**. Hooks introduced in version 1.1 are labeled **(New in 1.1)**.
+All MediaVerse hooks use the `mvs_` prefix. Four older `wpmediaverse_` names still run, deprecated since 2.8.0; the table names their replacements. Pro-only hooks require MediaVerse Pro to be active and are labeled **(Pro)**. Hooks introduced in version 1.1 are labeled **(New in 1.1)**.
 
 ---
 
 ## Quick Reference
 
-The most-reached-for hooks. This table is not the full list - [section 23](#23-additional-hooks-reference) carries every remaining hook fired by Free and Pro, including the 2.4.0 Documents, dashboard-section and privacy-vocabulary seams.
+Every hook Free and Pro fire, generated from the code (`php bin/hooks-reference.php --write`; coding Rule 15 fails when it is stale). **Fired by** says which plugin fires the hook; **Since** is the release that first shipped it. The sections below describe each hook's arguments.
 
-| Hook Name | Type | Free/Pro | Since |
-|-----------|------|----------|-------|
-| `mvs_loaded` | action | Free | 1.0 |
-| `mvs_pro_loaded` | action | Pro | 1.0 |
-| `mvs_ai_providers` | action | Free | 1.0 |
-| `mvs_theme_json` | filter | Free | 1.0 |
-| `mvs_before_media_insert` | action | Free | 1.0 |
-| `mvs_media_uploaded` | action | Free | 1.0 (signature extended in 1.2.3) |
-| `mvs_before_upload_form` | action | Free | 1.0 |
-| `mvs_before_thumbnail_generation` | action | Free | 1.1 |
-| `mvs_after_thumbnail_generation` | action | Free | 1.1 |
-| `mvs_upload_args` | filter | Free | 1.0 |
-| `mvs_allowed_file_types` | filter | Free | 1.1 |
-| `mvs_max_upload_size` | filter | Free | 1.1 |
-| `mvs_upload_directory` | filter | Free | 1.1 |
-| `mvs_media_metadata` | filter | Free | 1.0 |
-| `mvs_before_content` | action | Free | 1.0 |
-| `mvs_after_content` | action | Free | 1.0 |
-| `mvs_before_template_render` | action | Free | 1.1 |
-| `mvs_after_template_render` | action | Free | 1.1 |
-| `mvs_dashboard_before_content` | action | Free | 1.0 |
-| `mvs_dashboard_tabs` | action | Free | 1.0 (deprecated 2.4.0 - use `mvs_dashboard_sections`) |
-| `mvs_dashboard_panels` | action | Free | 1.0 |
-| `mvs_dashboard_after_content` | action | Free | 1.0 |
-| `mvs_locate_template` | filter | Free | 1.0 |
-| `mvs_template_variables` | filter | Free | 1.1 |
-| `mvs_body_classes` | filter | Free | 1.1 |
-| `mvs_reserved_media_paths` | filter | Free | 1.0 |
-| `mvs_before_explore_grid` | action | Free | 1.0 |
-| `mvs_after_explore_grid` | action | Free | 1.1 |
-| `mvs_feed_query_args` | filter | Free | 1.1 |
-| `mvs_feed_sort_options` | filter | Free | 1.1 |
-| `mvs_media_response` | filter | Free | 1.0 |
-| `mvs_album_response` | filter | Free | 1.1 |
-| `mvs_collection_response` | filter | Free | 1.1 |
-| `mvs_rest_pagination_max` | filter | Free | 1.1 |
-| `mvs_explore_query_args` | filter | Free | 1.0 |
-| `mvs_parent_route` | filter | Free | 1.0 |
-| `mvs_reaction_added` | action | Free | 1.0 |
-| `mvs_reaction_removed` | action | Free | 1.0 |
-| `mvs_favorite_added` | action | Free | 1.0 |
-| `mvs_share_recorded` | action | Free | 1.0 |
-| `mvs_media_group_assigned` | action | Free | 1.0 |
-| `mvs_album_cover_set` | action | Free | 1.0 |
-| `mvs_album_items_added` | action | Free | 1.0 |
-| `mvs_tag_term_count` | filter | Free | 1.0 |
-| `mvs_user_badge_html` | filter | Free | 1.0 |
-| `mvs_reaction_toggled` | action | Free | 1.0 |
-| `mvs_favorite_toggled` | action | Free | 1.0 |
-| `mvs_comment_created` | action | Free | 1.0 |
-| `mvs_mentions_created` | action | Free | 1.0 |
-| `mvs_user_followed` | action | Free | 1.0 |
-| `mvs_user_unfollowed` | action | Free | 1.0 |
-| `mvs_buddyboss_active` | filter | Free | 2.7.1 |
-| `mvs_can_upload` | filter | Free | 2.7.1 |
-| `mvs_max_image_pixels` | filter | Free | 2.7.1 |
-| `mvs_max_image_side` | filter | Free | 2.7.1 |
-| `mvs_can_create_conversation` | filter | Free | 2.7.1 |
-| `mvs_can_follow` | filter | Free | 2.7.0 |
-| `mvs_follow_is_requested` | filter | Free | 2.7.0 |
-| `mvs_follow_request_withdrawn` | action | Free | 2.7.0 |
-| `mvs_blocked_either_way_ids` | filter | Free | 2.7.0 |
-| `mvs_display_timezone` | filter | Free | 2.7.0 |
-| `mvs_finished_action_retention_days` | filter | Free | 2.7.0 |
-| `mvs_failed_action_retention_days` | filter | Free | 2.7.0 |
-| `mvs_storage_cleanup_max_attempts` | filter | Free | 2.7.0 |
-| `mvs_media_shared` | action | Free | 1.0 |
-| `mvs_report_submitted` | action | Free | 1.0 |
-| `mvs_report_resolved` | action | Free | 2.6.0 |
-| `mvs_email_subject` | filter | Free | 2.6.0 |
-| `mvs_email_body` | filter | Free | 2.6.0 |
-| `mvs_user_blocked` | action | Free | 1.0 |
-| `mvs_tags_merged` | action | Free | 1.0 |
-| `mvs_activity_types` | filter | Free | 1.0 |
-| `mvs_activity_max_media` | filter | Free | 1.0 |
-| `mvs_notification_created` | action | Free | 1.1 |
-| `mvs_should_send_notification` | filter | Free | 1.1 |
-| `mvs_notification_data` | filter | Free | 1.1 |
-| `mvs_notification_types` | filter | Free | 1.0 |
-| `mvs_notification_message` | filter | Free | 1.0 |
-| `mvs_notification_link` | filter | Free | 2.6 |
-| `mvs_community_notification_types` | filter | Free | 2.6.0 |
-| `mvs_community_notification_visible` | filter | Free | 2.6.0 |
-| `mvs_community_notification_removed` | action | Free | 2.6.0 |
-| `mvs_activity_retention_days` | filter | Free | 2.6 |
-| `mvs_push_send` | action | Free | 2.4.0 |
-| `mvs_push_should_send` | filter | Free | 2.4.0 |
-| `mvs_conversation_created` | action | Free | 1.0 |
-| `mvs_message_sent` | action | Free | 1.0 |
-| `mvs_message_request_accepted` | action | Free | 1.0 |
-| `mvs_message_deleted` | action | Free | 1.0 |
-| `mvs_message_reaction_added` | action | Free | 1.0 |
-| `mvs_voice_message_sent` | action | Free | 1.0 |
-| `mvs_conversation_read` | action | Free | 1.0 |
-| `mvs_can_send_message` | filter | Free | 1.0 |
-| `mvs_dm_access_level` | filter | Free | 1.0 |
-| `mvs_dm_message_rate_limit` | filter | Free | 1.0 |
-| `mvs_dm_convo_rate_limit` | filter | Free | 1.0 |
-| `mvs_message_max_length` | filter | Free | 1.0 |
-| `mvs_message_types` | filter | Free | 1.0 |
-| `mvs_dm_allowed_file_types` | filter | Free | 1.0 |
-| `mvs_messaging_poll_intervals` | filter | Free | 1.0 |
-| `mvs_messaging_transport` | filter | Free | 1.0 |
-| `mvs_messaging_enabled` | filter | Free | 2.6.0 |
-| `mvs_folder_trash_retention_days` | filter | Pro | 2.6.0 |
-| `mvs_folder_before_purge` | action | Pro | 2.6.0 |
-| `mvs_document_folder_deleted` | action | Pro | 2.6.0 |
-| `mvs_show_online_status` | filter | Free | 1.0 |
-| `mvs_dm_max_upload_size` | filter | Free | 1.0 |
-| `mvs_settings_sidebar_after` | action | Free | 1.0 |
-| `mvs_settings_before_save` | action | Free | 1.1 |
-| `mvs_settings_render_{renderer}` | action | Free | 1.0 |
-| `mvs_dashboard_widgets` | action | Free | 1.1 |
-| `mvs_settings_sections` | filter | Free | 1.0 |
-| `mvs_settings_group_labels` | filter | Free | 1.0 |
-| `mvs_hide_submenu_slugs` | filter | Free | 1.0 |
-| `mvs_moderation_tabs` | filter | Free | 1.0 |
-| `mvs_stats_tabs` | filter | Free | 1.0 |
-| `mvs_comment_edit_window` | filter | Free | 1.1 |
-| `mvs_should_render_chat_panel` | filter | Free | 1.2 |
-| `mvs_page_id_{slot}` | filter | Free | 1.2 |
-| `mvs_user_data_purged` | action | Free | 1.2 |
-| `mvs_media_flagged` | action | Free | 1.0 |
-| `mvs_moderation_changed` | action | Free | 1.0 |
-| `mvs_moderation_hide_sets_private` | filter | Free | 2.6 |
-| `mvs_should_ai_analyze` | filter | Free | 1.1 |
-| `mvs_ai_provider_fallback` | filter | Free | 2.6 |
-| `mvs_ai_result` | filter | Free | 1.1 |
-| `mvs_ai_moderation_result` | filter | Free | 1.1 |
-| `mvs_openai_api_key` | filter | Free | 1.0 |
-| `mvs_media_deleted` | action | Free | 1.0 |
-| `mvs_media_trashed` | action | Free | 2.4.0 |
-| `mvs_media_restored` | action | Free | 2.4.0 |
-| `mvs_has_custom_avatar` | filter | Free | 2.4.0 |
-| `mvs_media_drive_access` | filter | Free | 2.4.0 |
-| `mvs_storage_driver` | filter | Free | 1.0 |
-| `mvs_watermark_enabled` | filter | Free | 1.0 |
-| `mvs_watermark_stamp_file` | filter | Free | 1.0 |
-| `mvs_watermark_font_path` | filter | Pro | 1.0 |
-| `mvs_cloud_thumbnail_url` | filter | Free | 1.3.0 |
-| `mvs_cloudops_allow_non_public_to_cloud` | filter | Free | 1.3.0 |
-| `mvs_filename_strategy` | filter | Free | 1.3.0 |
-| `mvs_thumbnail_sizes` | filter | Free | 1.3.0 |
-| `mvs_thumbnail_size_resolved` | filter | Free | 1.3.0 |
-| `mvs_can_repair_thumb` | filter | Free | 1.2.3 |
-| `mvs_repair_media_thumb` | filter | Free | 1.2.3 |
-| `mvs_watermark_font_path` | filter | Pro | 1.0 |
-| `mvs_webhook_sslverify` | filter | Free | 1.3.0 |
-| `mvs_profile_updated` | action | Free | 1.0 |
-| `mvs_avatar_uploaded` | action | Free | 1.0 |
-| `mvs_avatar_deleted` | action | Free | 1.0 |
-| `mvs_user_display_name` | filter | Free | 1.0 |
-| `mvs_user_profile_url` | filter | Free | 1.0 |
-| `mvs_profile_data` | filter | Free | 1.0 |
-| `mvs_profile_update_fields` | filter | Free | 1.0 |
-| `mvs_community_profile` | filter | Free | 2.6.0 |
-| `mvs_profile_edit_redirect` | filter | Free | 2.6.0 |
-| `mvs_redirect_legacy_drive_query` | filter | Free | 2.6.0 |
-| `mvs_default_media_title` | filter | Free | 2.6.0 |
-| `mvs_show_favorite_button` | filter | Free | 2.6.0 |
-| `mvs_avatar_allowed_types` | filter | Free | 1.0 |
-| `mvs_avatar_max_size` | filter | Free | 1.0 |
-| `mvs_story_created` | action | Pro | 1.0 (moved from Free in 1.9.0) |
-| `mvs_story_expired` | action | Pro | 1.0 (moved from Free in 1.9.0) |
-| `mvs_privacy_can_view` | filter | Free | 1.0 |
-| `mvs_buddynext_active` | filter | Free | 1.0 |
-| `mvs_pro_captions_generated` | action | Pro | 1.0 |
-| `mvs_pro_analytics_recorded` | action | Pro | 1.1 |
-| `mvs_pro_analytics_event_data` | filter | Pro | 1.1 |
-| `mvs_pro_analytics_summary` | filter | Pro | 1.1 |
-| `mvs_layout_assets` | action | Pro | 1.0 |
-| `mvs_before_layout_render` | action | Pro | 1.1 |
-| `mvs_active_layout` | filter | Pro | 1.0 |
-| `mvs_layout_modes` | filter | Pro | 1.0 |
-| `mvs_layout_template_map` | filter | Pro | 1.0 |
-| `mvs_layout_config` | filter | Pro | 1.1 |
-| `mvs_challenge_created` | action | Pro | 1.0 |
-| `mvs_challenge_entry_submitted` | action | Pro | 1.0 |
-| `mvs_challenge_finalized` | action | Pro | 1.0 |
-| `mvs_battle_created` | action | Pro | 1.0 |
-| `mvs_battle_accepted` | action | Pro | 1.0 |
-| `mvs_battle_resolved` | action | Pro | 1.0 |
+<!-- hooks-reference:start (generated by bin/hooks-reference.php, do not edit by hand) -->
+| Hook | Type | Fired by | Since |
+|------|------|----------|-------|
+| `mvs_account_deletion_cancelled` | action | Free | 2.1.0 |
+| `mvs_account_deletion_executing` | action | Free | 2.1.0 |
+| `mvs_account_deletion_grace_days` | filter | Free | 2.1.0 |
+| `mvs_account_deletion_password_required` | filter | Free | 2.1.0 |
+| `mvs_account_deletion_requested` | action | Free | 2.1.0 |
+| `mvs_active_layout` | filter | Pro | 1.0.0 |
+| `mvs_activity_max_media` | filter | Free | 1.0.0 |
+| `mvs_activity_max_tags` | filter | Free | 1.6.0 |
+| `mvs_activity_media_ids` | filter | Free | 1.2.0 |
+| `mvs_activity_retention_days` | filter | Free | 2.6.0 |
+| `mvs_activity_types` | filter | Free | 1.0.0 |
+| `mvs_after_content` | action | Free + Pro | 1.0.0 |
+| `mvs_after_explore_grid` | action | Free | 1.0.0 |
+| `mvs_after_template_render` | action | Free | 1.0.0 |
+| `mvs_after_thumbnail_generation` | action | Free | 1.0.0 |
+| `mvs_ai_cost_per_call` | filter | Free | 1.0.0 |
+| `mvs_ai_moderation_result` | filter | Free | 1.0.0 |
+| `mvs_ai_moderation_terms` | filter | Pro | 1.8.0 |
+| `mvs_ai_provider_fallback` | filter | Free | 2.6.0 |
+| `mvs_ai_providers` | action | Free | 1.0.0 |
+| `mvs_ai_result` | filter | Free | 1.0.0 |
+| `mvs_album_cover_set` | action | Free | 1.1.3 |
+| `mvs_album_deleted` | action | Free | 1.6.0 |
+| `mvs_album_inherit_privacy` | filter | Free | 2.3.0 |
+| `mvs_album_items_added` | action | Free | 1.0.0 |
+| `mvs_album_items_removed` | action | Free | 2.8.0 |
+| `mvs_album_items_reordered` | action | Free | 2.8.0 |
+| `mvs_album_list_include_items` | filter | Free | 2.6.2 |
+| `mvs_album_response` | filter | Free | 1.0.0 |
+| `mvs_allowed_file_types` | filter | Free | 1.0.0 |
+| `mvs_app_config` | filter | Free | 2.4.0 |
+| `mvs_app_config_branding` | filter | Free | 1.9.0 |
+| `mvs_app_config_features` | filter | Free | 1.9.0 |
+| `mvs_app_config_layout` | filter | Free | 1.9.0 |
+| `mvs_app_config_legal` | filter | Free | 2.1.0 |
+| `mvs_app_connect_bridge` | filter | Free | 2.3.0 |
+| `mvs_app_connect_schemes` | filter | Free | 2.3.0 |
+| `mvs_app_credential_issued` | action | Free | 2.3.0 |
+| `mvs_app_interests_cache_ttl` | filter | Free | 1.9.0 |
+| `mvs_app_page_ids` | filter | Free | 2.0.0 |
+| `mvs_app_password_login_enabled` | filter | Free | 2.3.0 |
+| `mvs_app_scheme` | filter | Free | 2.3.0 |
+| `mvs_app_template` | filter | Free | 2.0.0 |
+| `mvs_apply_exif_orientation` | filter | Free | 2.3.0 |
+| `mvs_are_friends` | filter | Free | 2.6.2 |
+| `mvs_autopilot_challenge_created` | action | Pro | 1.0.0 |
+| `mvs_autopilot_create_failed` | action | Pro | 1.0.0 |
+| `mvs_autopilot_no_theme_available` | action | Pro | 1.0.0 |
+| `mvs_autopilot_pool_reset` | action | Pro | 1.0.0 |
+| `mvs_avatar_allowed_types` | filter | Free | 1.0.0 |
+| `mvs_avatar_deleted` | action | Free | 1.0.0 |
+| `mvs_avatar_max_size` | filter | Free | 1.0.0 |
+| `mvs_avatar_uploaded` | action | Free | 1.0.0 |
+| `mvs_avif_quality` | filter | Free | 1.3.0 |
+| `mvs_battle_accepted` | action | Pro | 1.0.0 |
+| `mvs_battle_cancelled` | action | Pro | 1.1.0 |
+| `mvs_battle_created` | action | Pro | 1.0.0 |
 | `mvs_battle_drawn` | action | Pro | 2.6.1 |
-| `mvs_tournament_created` | action | Pro | 1.0 |
-| `mvs_tournament_started` | action | Pro | 1.0 |
-| `mvs_tournament_match_resolved` | action | Pro | 1.0 |
-| `mvs_tournament_finalized` | action | Pro | 1.0 |
-| `mvs_autopilot_challenge_created` | action | Pro | 1.0 |
-| `mvs_autopilot_create_failed` | action | Pro | 1.0 |
-| `mvs_autopilot_no_theme_available` | action | Pro | 1.0 |
-| `mvs_autopilot_pool_reset` | action | Pro | 1.0 |
-| `mvs_streak_milestone` | action | Pro | 1.0 |
-| `mvs_challenge_winner_named` | action | Pro | 1.2.3 |
-| `mvs_challenge_activated` | action | Pro | 1.5.0 |
-| `mvs_challenge_voting_started` | action | Pro | 1.5.0 |
-| `mvs_battle_cancelled` | action | Pro | 1.5.0 |
 | `mvs_battle_expired` | action | Pro | 2.6.0 |
+| `mvs_battle_resolved` | action | Pro | 1.0.0 |
 | `mvs_battle_submit_hours` | filter | Pro | 2.6.0 |
 | `mvs_battle_vote_hours` | filter | Pro | 2.6.0 |
-| `mvs_tournament_cancelled` | action | Pro | 1.5.0 |
-| `mvs_tournament_updated` | action | Pro | 1.5.0 |
-| `mvs_competition_status_changed` | action | Pro | 1.5.0 |
-| `mvs_competitions_tick_ran` | action | Pro | 1.5.0 |
-| `mvs_activate_scheduled_challenges` | action | Pro | 1.5.0 |
-| `mvs_close_challenge_entries` | action | Pro | 1.5.0 |
-| `mvs_finalize_expired_challenges` | action | Pro | 1.5.0 |
-| `mvs_start_registered_tournaments` | action | Pro | 1.5.0 |
-| `mvs_resolve_expired_matches` | action | Pro | 1.5.0 |
-| `mvs_pro_leaderboard_xp_rows` | filter | Pro | 1.2.0 |
-| `mvs_challenge_email_created_subject` | filter | Pro | 1.5.0 |
-| `mvs_challenge_email_created_body` | filter | Pro | 1.5.0 |
-| `mvs_challenge_email_entry_subject` | filter | Pro | 1.5.0 |
-| `mvs_challenge_email_entry_body` | filter | Pro | 1.5.0 |
-| `mvs_challenge_email_winner_subject` | filter | Pro | 1.5.0 |
-| `mvs_challenge_email_winner_body` | filter | Pro | 1.5.0 |
-| `mvs_challenge_email_participant_subject` | filter | Pro | 1.5.0 |
-| `mvs_challenge_email_participant_body` | filter | Pro | 1.5.0 |
-| `mvs_connectors` | filter | Pro | 1.5.0 |
-| `mvs_media_imported` | action | Pro | 1.5.0 |
-| `mvs_media_exported` | action | Pro | 1.5.0 |
-| `mvs_optimize_image` | filter | Free | 1.3.0 |
-| `mvs_optimize_jpeg_quality` | filter | Free | 1.3.0 |
-| `mvs_webp_quality` | filter | Free | 1.3.0 |
-| `mvs_avif_quality` | filter | Free | 1.3.0 |
-| `mvs_default_video_poster_url` | filter | Free | 1.3.0 |
-| `mvs_media_privacy_changed` | action | Free | 1.3.0 |
-| `mvs_serve_public_cloud_direct` | filter | Free | 1.4.0 |
-| `mvs_public_cloud_thumbnail_url` | filter | Free | 1.4.0 |
-| `mvs_public_cloud_file_url` | filter | Free | 1.4.0 |
+| `mvs_before_content` | action | Free + Pro | 1.0.0 |
+| `mvs_before_explore_grid` | action | Free + Pro | 1.0.0 |
+| `mvs_before_layout_render` | action | Pro | 1.0.0 |
+| `mvs_before_media_insert` | action | Free | 1.0.0 |
+| `mvs_before_template_render` | action | Free | 1.0.0 |
+| `mvs_before_thumbnail_generation` | action | Free | 1.0.0 |
+| `mvs_before_upload_form` | action | Free | 1.0.0 |
+| `mvs_blocked_either_way_ids` | filter | Free | 2.7.0 |
+| `mvs_body_classes` | filter | Free | 1.0.0 |
+| `mvs_boosts_store_enqueued` | action | Pro | 1.1.0 |
 | `mvs_broadcast_thumbnail_ttl` | filter | Free | 1.5.0 |
-| `mvs_stable_public_urls` | filter | Free | 1.7.0 |
-| `mvs_public_media_max_age` | filter | Free | 1.7.0 |
-| `mvs_private_media_max_age` | filter | Free | 2.6.1 |
+| `mvs_buddyboss_active` | filter | Free | 2.7.1 |
+| `mvs_buddynext_active` | filter | Free + Pro | 1.0.0 |
+| `mvs_can_comment` | filter | Free | 2.4.0 |
+| `mvs_can_create_conversation` | filter | Free | 2.7.1 |
+| `mvs_can_create_group` | filter | Free | 2.8.0 |
+| `mvs_can_edit_media` | filter | Free | 2.6.2 |
+| `mvs_can_follow` | filter | Free | 2.7.0 |
+| `mvs_can_move_to_drive` | filter | Free | 2.6.2 |
+| `mvs_can_repair_thumb` | filter | Free | 1.3.0 |
+| `mvs_can_send_message` | filter | Free | 1.0.0 |
+| `mvs_can_upload` | filter | Free | 2.7.1 |
+| `mvs_challenge_activated` | action | Pro | 1.1.3 |
+| `mvs_challenge_created` | action | Pro | 1.0.0 |
+| `mvs_challenge_email_created_body` | filter | Pro | 1.1.2 |
+| `mvs_challenge_email_created_subject` | filter | Pro | 1.1.2 |
+| `mvs_challenge_email_entry_body` | filter | Pro | 1.1.2 |
+| `mvs_challenge_email_entry_subject` | filter | Pro | 1.1.2 |
+| `mvs_challenge_email_participant_body` | filter | Pro | 1.1.2 |
+| `mvs_challenge_email_participant_subject` | filter | Pro | 1.1.2 |
+| `mvs_challenge_email_winner_body` | filter | Pro | 1.1.2 |
+| `mvs_challenge_email_winner_subject` | filter | Pro | 1.1.2 |
+| `mvs_challenge_entry_submitted` | action | Pro | 1.0.0 |
+| `mvs_challenge_finalized` | action | Pro | 1.0.0 |
+| `mvs_challenge_voting_started` | action | Pro | 1.1.3 |
+| `mvs_challenge_winner_named` | action | Pro | 1.3.0 |
+| `mvs_client_nav_deny_paths` | filter | Free | 2.8.0 |
+| `mvs_client_nav_enabled` | filter | Free | 2.8.0 |
+| `mvs_cloud_thumbnail_url` | filter | Free | 1.2.1 |
+| `mvs_cloudops_allow_non_public_to_cloud` | filter | Free | 1.2.1 |
+| `mvs_collection_deleted` | action | Free | 1.6.0 |
+| `mvs_collection_media_ids` | filter | Free | 1.6.0 |
+| `mvs_collection_response` | filter | Free | 1.0.0 |
+| `mvs_collections_enabled` | filter | Free | 1.8.0 |
+| `mvs_comment_created` | action | Free | 1.0.0 |
+| `mvs_comment_delete_replies` | filter | Free | 2.6.2 |
+| `mvs_comment_duplicate_window` | filter | Free | 2.3.0 |
+| `mvs_comment_edit_window` | filter | Free | 1.0.0 |
+| `mvs_comment_response` | filter | Free | 2.8.0 |
+| `mvs_community_gated_page` | filter | Free | 2.3.2 |
+| `mvs_community_login_url` | filter | Free | 2.3.2 |
+| `mvs_community_notification_removed` | action | Free | 2.6.0 |
+| `mvs_community_notification_types` | filter | Free | 2.6.0 |
+| `mvs_community_profile` | filter | Free | 2.6.0 |
+| `mvs_companions` | filter | Free | 2.8.0 |
+| `mvs_competition_status_changed` | action | Pro | 1.1.3 |
+| `mvs_competitions_tick_ran` | action | Pro | 1.1.3 |
+| `mvs_connectors` | filter | Pro | 1.1.2 |
+| `mvs_conversation_created` | action | Free | 1.0.0 |
+| `mvs_conversation_read` | action | Free | 1.0.0 |
+| `mvs_dashboard_after_content` | action | Free | 1.0.0 |
+| `mvs_dashboard_before_content` | action | Free | 1.0.0 |
+| `mvs_dashboard_before_panel_toolbar` | action | Free | 2.4.0 |
+| `mvs_dashboard_panels` | action | Free | 1.0.0 |
+| `mvs_dashboard_sections` | filter | Free | 2.4.0 |
+| `mvs_dashboard_tabs` | action | Free | 1.0.0 (deprecated 2.4.0) |
+| `mvs_dashboard_widgets` | action | Free | 1.0.0 |
+| `mvs_dead_bp_link_patterns` | filter | Free | 1.8.0 |
+| `mvs_default_media_title` | filter | Free | 2.6.0 |
+| `mvs_default_privacy` | filter | Free | 2.4.0 |
+| `mvs_default_thumbnail_style` | filter | Free | 1.9.0 |
+| `mvs_default_video_poster_url` | filter | Free | 1.3.0 |
 | `mvs_direct_media_delivery` | filter | Free | 2.6.1 |
-| `mvs_public_local_thumbnail_url` | filter | Free | 1.7.0 |
-| `mvs_public_local_file_url` | filter | Free | 1.7.0 |
-| `mvs_suppress_bp_comment_notification` | filter | Free | 2.0.0 |
-| `mvs_ai_moderation_terms` | filter | Free | 1.8.0 |
-| `mvs_default_thumbnail_style` | filter | Free | 1.8.0 |
-| `mvs_grid_thumb_size_key` | filter | Free | 1.8.0 |
-| `mvs_storage_repair_enabled` | filter | Free | 1.8.0 |
-| `mvs_local_only_path_prefixes` | filter | Free | 2.5.1 |
-| `mvs_strip_dead_bp_links` | filter | Free | 1.7.1 |
-| `mvs_dead_bp_link_patterns` | filter | Free | 1.7.1 |
+| `mvs_direction_labels` | filter | Free | 2.5.0 |
+| `mvs_dismissible_notices` | filter | Free | 2.4.0 |
+| `mvs_display_timezone` | filter | Free | 2.7.0 |
+| `mvs_dm_access_level` | filter | Free | 1.0.0 |
+| `mvs_dm_allowed_file_types` | filter | Free | 2.8.0 |
+| `mvs_dm_convo_rate_limit` | filter | Free | 1.0.0 |
 | `mvs_dm_denial_message` | filter | Free | 1.8.0 |
 | `mvs_dm_denial_reason` | filter | Free | 1.8.0 |
-| `mvs_collections_enabled` | filter | Free | 1.8.0 |
-| `mvs_app_config_features` | filter | Free | 1.9.0 |
-| `mvs_app_config_branding` | filter | Free | 1.9.0 |
-| `mvs_app_config_layout` | filter | Free | 1.9.0 |
-| `mvs_app_interests_cache_ttl` | filter | Free | 1.9.0 |
-| `mvs_suggestions_cache_ttl` | filter | Free | 1.9.0 |
+| `mvs_dm_max_upload_size` | filter | Free | 1.0.0 |
+| `mvs_dm_message_rate_limit` | filter | Free | 1.0.0 |
+| `mvs_dm_unarchive_on_activity` | filter | Free | 2.3.0 |
+| `mvs_document_admin_main_panels` | filter | Free | 2.4.0 |
+| `mvs_document_admin_panels` | filter | Free | 2.4.0 |
+| `mvs_document_allowed_types` | filter | Pro | 2.4.0 |
+| `mvs_document_anon_links` | filter | Pro | 2.4.0 |
+| `mvs_document_can_grant` | filter | Pro | 2.4.0 |
+| `mvs_document_can_moderate_space` | filter | Pro | 2.5.1 |
+| `mvs_document_default_privacy` | filter | Pro | 2.4.0 |
+| `mvs_document_downloads_allowed` | filter | Free | 2.8.0 |
+| `mvs_document_drive_access` | filter | Free + Pro | 2.4.0 |
+| `mvs_document_drive_label` | filter | Pro | 2.4.0 |
+| `mvs_document_drive_successor` | filter | Free | 2.4.0 |
+| `mvs_document_drive_visible` | filter | Pro | 2.4.0 |
+| `mvs_document_drives_for_user` | filter | Pro | 2.4.0 |
+| `mvs_document_folder_created` | action | Pro | 2.4.0 |
+| `mvs_document_folder_deleted` | action | Pro | 2.6.0 |
+| `mvs_document_folder_privacy_cascaded` | action | Pro | 2.4.0 |
+| `mvs_document_folder_restored` | action | Pro | 2.4.0 |
+| `mvs_document_folder_trashed` | action | Pro | 2.4.0 |
+| `mvs_document_linked_to_space` | action | Pro | 2.5.1 |
+| `mvs_document_location_label` | filter | Free | 2.4.0 |
+| `mvs_document_max_depth` | filter | Pro | 2.4.0 |
+| `mvs_document_max_size` | filter | Pro | 2.4.0 |
+| `mvs_document_owns_drive` | filter | Pro | 2.4.0 (deprecated 2.4.0) |
+| `mvs_document_pdf_height` | filter | Pro | 2.4.0 |
+| `mvs_document_preview_bytes` | filter | Pro | 2.4.0 |
+| `mvs_document_privacy_labels` | filter | Free | 2.4.0 |
+| `mvs_document_readable_via_post` | filter | Pro | 2.6.2 |
+| `mvs_document_reassigned` | action | Free | 2.4.0 |
+| `mvs_document_replaced` | action | Pro | 2.4.0 |
+| `mvs_document_replaced_ttl` | filter | Pro | 2.4.0 |
+| `mvs_document_restored` | action | Free + Pro | 2.4.0 |
+| `mvs_document_row_actions` | filter | Free | 2.4.0 |
+| `mvs_document_scan_file` | filter | Pro | 2.4.0 |
+| `mvs_document_shared` | action | Pro | 2.4.0 |
+| `mvs_document_strip_metadata` | filter | Pro | 2.4.0 |
+| `mvs_document_trashed` | action | Free + Pro | 2.4.0 |
+| `mvs_document_unlinked_from_space` | action | Pro | 2.5.1 |
+| `mvs_document_uploaded` | action | Pro | 2.4.0 |
+| `mvs_document_viewer_html` | filter | Free + Pro | 2.4.0 |
+| `mvs_documents_admin_after_list` | action | Free | 2.6.0 |
+| `mvs_documents_drive_html` | filter | Free | 2.4.0 |
+| `mvs_documents_enabled` | filter | Free | 2.4.0 |
+| `mvs_email_body` | filter | Free | 2.6.0 |
+| `mvs_email_headers` | filter | Free | 2.8.0 |
+| `mvs_email_subject` | filter | Free | 2.6.0 |
+| `mvs_email_types` | filter | Free | 2.6.2 |
+| `mvs_explore_query_args` | filter | Free | 1.4.0 |
+| `mvs_explore_tag_cloud_limit` | filter | Free | 2.3.0 |
+| `mvs_external_privacy_map` | filter | Free | 2.6.2 |
+| `mvs_failed_action_retention_days` | filter | Free | 2.7.0 |
+| `mvs_favorite_added` | action | Free | 1.1.1 |
+| `mvs_favorite_toggled` | action | Free | 1.0.0 |
+| `mvs_feed_media_ids` | filter | Free | 1.1.0 |
+| `mvs_feed_query_args` | filter | Free + Pro | 1.0.0 |
+| `mvs_feed_sort_options` | filter | Free | 1.0.0 |
+| `mvs_filename_strategy` | filter | Free | 1.2.1 |
+| `mvs_filename_strategy_upgrade_default` | filter | Free | 1.6.0 |
+| `mvs_finished_action_retention_days` | filter | Free | 2.7.0 |
+| `mvs_folder_before_purge` | action | Pro | 2.6.0 |
+| `mvs_folder_trash_retention_days` | filter | Pro | 2.6.0 |
+| `mvs_follow_is_requested` | filter | Free | 2.7.0 |
+| `mvs_follow_request_withdrawn` | action | Free | 2.7.0 |
+| `mvs_friend_ids` | filter | Free | 2.6.2 |
+| `mvs_frontend_presence_keep_handles` | filter | Free | 1.8.0 |
+| `mvs_gallery_layout_html` | filter | Free | 2.5.0 |
+| `mvs_grid_columns_scope_note` | filter | Free | 2.5.0 |
+| `mvs_grid_thumb_size_key` | filter | Free | 1.9.0 |
+| `mvs_group_conversation_created` | action | Free | 1.6.0 |
+| `mvs_group_conversation_max_participants` | filter | Free | 2.6.2 |
+| `mvs_has_custom_avatar` | filter | Free | 2.4.0 |
+| `mvs_hide_submenu_slugs` | filter | Free | 1.1.3 |
+| `mvs_hold_uploads_for_moderation` | filter | Free | 1.6.0 |
+| `mvs_layout_assets` | action | Pro | 1.0.0 |
+| `mvs_layout_choices` | filter | Free | 2.6.0 |
+| `mvs_layout_config` | filter | Pro | 1.0.0 |
+| `mvs_layout_modes` | filter | Pro | 1.0.0 |
+| `mvs_layout_saved` | action | Free | 2.6.0 |
+| `mvs_layout_selected` | filter | Free | 2.6.0 |
+| `mvs_layout_template_map` | filter | Pro | 1.0.0 |
+| `mvs_list_held_uploads` | filter | Free | 2.8.0 |
+| `mvs_loaded` | action | Free | 1.0.0 |
+| `mvs_local_only_path_prefixes` | filter | Free | 2.5.1 |
+| `mvs_locate_template` | filter | Free | 1.0.0 |
+| `mvs_log_social_events` | filter | Free | 2.6.0 |
+| `mvs_login_url` | filter | Free | 2.0.0 |
+| `mvs_managed_caps` | filter | Free | 2.4.0 |
+| `mvs_map_external_privacy` | filter | Free | 2.6.2 |
+| `mvs_max_image_pixels` | filter | Free | 2.7.1 |
+| `mvs_max_image_side` | filter | Free | 2.7.1 |
+| `mvs_max_upload_size` | filter | Free | 1.0.0 |
+| `mvs_media_alt_text` | filter | Free | 1.6.0 |
+| `mvs_media_before_delete` | action | Free | 2.6.2 |
+| `mvs_media_bulk_action` | action | Free | 2.8.0 |
+| `mvs_media_bulk_actions` | filter | Free | 2.8.0 |
+| `mvs_media_captions` | filter | Free | 2.6.1 |
+| `mvs_media_deleted` | action | Free | 1.0.0 |
+| `mvs_media_drive` | filter | Free | 2.4.0 |
+| `mvs_media_drive_access` | filter | Free | 2.4.0 |
+| `mvs_media_exported` | action | Pro | 1.1.2 |
+| `mvs_media_feed_allows_documents` | filter | Free | 2.4.0 |
+| `mvs_media_files_orphaned` | action | Free | 1.6.0 |
+| `mvs_media_files_rotated` | action | Free | 2.6.1 |
+| `mvs_media_flagged` | action | Free | 1.0.0 |
+| `mvs_media_group_assigned` | action | Free | 1.0.0 |
+| `mvs_media_id_from_permalink` | filter | Free | 2.6.2 |
+| `mvs_media_imported` | action | Pro | 1.1.2 |
+| `mvs_media_library_types` | filter | Free | 2.4.0 |
+| `mvs_media_list_columns` | filter | Free | 2.8.0 |
+| `mvs_media_list_custom_column` | action | Free | 2.8.0 |
+| `mvs_media_may_join_collection` | filter | Free | 2.5.0 |
+| `mvs_media_metadata` | filter | Free | 1.0.0 |
+| `mvs_media_moved_to_drive` | action | Free | 2.6.2 |
+| `mvs_media_permalink` | filter | Free | 2.6.2 |
+| `mvs_media_privacy_changed` | action | Free | 1.2.1 |
+| `mvs_media_privacy_clamped_by_album` | action | Free | 2.3.0 |
+| `mvs_media_replaced` | action | Free | 1.8.0 |
+| `mvs_media_response` | filter | Free | 1.0.0 |
+| `mvs_media_restored` | action | Free | 2.4.0 |
+| `mvs_media_row_actions` | filter | Free | 2.8.0 |
+| `mvs_media_shared` | action | Free | 1.0.0 |
+| `mvs_media_shared_summary` | filter | Free | 2.4.1 |
+| `mvs_media_single_actions` | action | Free | 2.1.0 |
+| `mvs_media_trashed` | action | Free | 2.4.0 |
+| `mvs_media_type_for_mime` | filter | Free | 2.4.0 |
+| `mvs_media_updated` | action | Free | 2.8.0 |
+| `mvs_media_uploaded` | action | Free + Pro | 1.0.0 |
+| `mvs_member_erase_map` | filter | Free | 2.1.0 |
+| `mvs_member_purged` | action | Free | 2.1.0 |
+| `mvs_member_retain_map` | filter | Free | 2.1.0 |
+| `mvs_member_suspension_changed` | action | Free | 2.1.0 |
+| `mvs_mentions_created` | action | Free | 1.0.0 |
+| `mvs_message_content_check` | filter | Free | 1.9.0 |
+| `mvs_message_deleted` | action | Free | 1.0.0 |
+| `mvs_message_max_length` | filter | Free | 1.0.0 |
+| `mvs_message_reaction_added` | action | Free | 1.0.0 |
+| `mvs_message_request_accepted` | action | Free | 1.0.0 |
+| `mvs_message_sent` | action | Free | 1.0.0 |
+| `mvs_message_types` | filter | Free | 1.0.0 |
+| `mvs_messages_slug` | filter | Free | 2.5.0 |
+| `mvs_messages_url` | filter | Free | 2.5.0 |
+| `mvs_messaging_enabled` | filter | Free | 2.6.0 |
+| `mvs_messaging_poll_intervals` | filter | Free | 1.0.0 |
+| `mvs_messaging_transport` | filter | Free | 1.0.0 |
+| `mvs_moderation_changed` | action | Free | 1.0.0 |
+| `mvs_moderation_hide_sets_private` | filter | Free | 2.6.0 |
+| `mvs_moderation_tabs` | filter | Free | 1.1.0 |
+| `mvs_no_sidebar_templates` | filter | Free | 2.0.0 |
+| `mvs_notification_created` | action | Free | 1.0.0 |
+| `mvs_notification_data` | filter | Free | 1.0.0 |
+| `mvs_notification_link` | filter | Free | 2.6.0 |
+| `mvs_notification_message` | filter | Free | 1.1.2 |
+| `mvs_notification_retention_days` | filter | Free | 2.6.2 |
+| `mvs_notification_types` | filter | Free | 1.1.2 |
+| `mvs_object_media_set` | action | Free | 1.6.0 |
+| `mvs_openai_api_key` | filter | Free | 1.0.0 |
+| `mvs_optimize_image` | filter | Free | 1.3.0 |
+| `mvs_optimize_jpeg_quality` | filter | Free | 1.3.0 |
+| `mvs_page_id_{slot}` | filter | Free | 1.2.0 |
+| `mvs_parent_route` | filter | Free | 1.1.2 |
+| `mvs_participant_added` | action | Free | 1.6.0 |
+| `mvs_participant_removed` | action | Free | 1.6.0 |
+| `mvs_privacy_can_view` | filter | Free | 1.0.0 |
+| `mvs_privacy_choices` | filter | Free | 2.5.0 |
+| `mvs_privacy_labels` | filter | Free | 2.5.0 |
+| `mvs_privacy_level_audience_sql` | filter | Free | 2.6.2 |
+| `mvs_privacy_level_value` | filter | Free | 2.6.2 |
+| `mvs_privacy_levels` | filter | Free | 2.4.0 |
+| `mvs_privacy_prime_grants` | action | Free | 2.8.0 |
+| `mvs_private_media_max_age` | filter | Free | 2.6.1 |
+| `mvs_pro_analytics_event_data` | filter | Pro | 1.0.0 |
+| `mvs_pro_analytics_recorded` | action | Pro | 1.0.0 |
+| `mvs_pro_analytics_summary` | filter | Pro | 1.0.0 |
+| `mvs_pro_caption_media_types` | filter | Pro | 2.6.2 |
+| `mvs_pro_captions_generated` | action | Pro | 1.0.0 |
+| `mvs_pro_captions_reaped` | action | Pro | 2.0.0 |
 | `mvs_pro_collections_manage_url` | filter | Pro | 1.8.0 |
 | `mvs_pro_compete_points_url` | filter | Pro | 1.8.0 |
-| `mvs_users_primed` | action | Free + Pro | 2.6.3 |
+| `mvs_pro_compete_summary_cache_ttl` | filter | Pro | 2.1.0 |
+| `mvs_pro_competition_cover_url` | filter | Pro | 2.6.2 |
+| `mvs_pro_competition_entry_media` | action | Pro | 2.6.2 |
+| `mvs_pro_competitions_enabled` | filter | Pro | 2.5.0 |
+| `mvs_pro_document_extraction_enabled` | filter | Pro | 2.4.0 |
+| `mvs_pro_inject_compete_nav` | filter | Pro | 1.6.0 |
+| `mvs_pro_leaderboard_cache_ttl` | filter | Pro | 1.9.0 |
+| `mvs_pro_leaderboard_xp_rows` | filter | Pro | 1.2.0 |
+| `mvs_pro_loaded` | action | Pro | 1.0.0 |
+| `mvs_pro_zip_reader_available` | filter | Pro | 2.4.0 |
+| `mvs_profile_data` | filter | Free | 1.0.0 |
+| `mvs_profile_documents_count` | filter | Free | 2.5.0 |
+| `mvs_profile_documents_html` | filter | Free | 2.4.0 |
+| `mvs_profile_edit_redirect` | filter | Free | 2.6.0 |
+| `mvs_profile_privacy_levels` | filter | Free | 1.6.0 |
+| `mvs_profile_update_fields` | filter | Free | 1.0.0 |
+| `mvs_profile_updated` | action | Free | 1.0.0 |
+| `mvs_prune_logs` | action | Free | 2.7.0 |
+| `mvs_public_cloud_file_url` | filter | Free | 1.4.0 |
+| `mvs_public_cloud_thumbnail_url` | filter | Free | 1.4.0 |
+| `mvs_public_local_file_url` | filter | Free | 1.7.0 |
+| `mvs_public_local_thumbnail_url` | filter | Free | 1.7.0 |
+| `mvs_public_media_max_age` | filter | Free | 1.7.0 |
+| `mvs_purge_old_views` | action | Free | 2.6.0 |
+| `mvs_push_send` | action | Free | 2.4.0 |
+| `mvs_push_should_send` | filter | Free | 2.4.0 |
+| `mvs_reaction_added` | action | Free | 1.0.0 |
+| `mvs_reaction_removed` | action | Free | 1.2.0 |
+| `mvs_reaction_toggled` | action | Free | 1.0.0 |
+| `mvs_redirect_documents` | filter | Free | 2.4.0 |
+| `mvs_redirect_legacy_drive_query` | filter | Free | 2.6.0 |
+| `mvs_redirect_media_archive_to_explore_page` | filter | Free | 2.6.0 |
+| `mvs_registration_url` | filter | Free | 2.0.0 |
+| `mvs_repair_media_thumb` | filter | Free | 1.3.0 |
+| `mvs_report_resolved` | action | Free | 2.6.0 |
+| `mvs_report_submitted` | action | Free | 1.0.0 |
+| `mvs_reports_enabled` | filter | Free | 1.6.0 |
+| `mvs_requested_privacy` | filter | Free | 2.6.2 |
+| `mvs_reserved_media_paths` | filter | Free | 1.0.0 |
 | `mvs_resolve_user` | filter | Free + Pro | 2.6.3 |
-| `mvs_story_duration_hours` | filter | Free + Pro | 2.6.4 |
+| `mvs_rest_can_access` | filter | Free | 2.2.0 |
+| `mvs_rest_gate_denied` | action | Free | 2.1.0 |
+| `mvs_rest_gate_enabled` | filter | Free | 2.1.0 |
+| `mvs_rest_gate_exempt_route_prefixes` | filter | Free | 2.3.2 |
+| `mvs_rest_gate_map` | filter | Free | 2.1.0 |
+| `mvs_rest_gate_resolve_targets` | filter | Free | 2.1.0 |
+| `mvs_rest_gate_unresolved` | action | Free | 2.1.0 |
+| `mvs_rest_gated_route_prefixes` | filter | Free | 2.2.0 |
+| `mvs_rest_pagination_max` | filter | Free + Pro | 1.0.0 |
+| `mvs_rest_require_auth` | filter | Free + Pro | 2.2.0 |
+| `mvs_rest_timestamp_keys` | filter | Free | 2.1.0 |
+| `mvs_safety_refuses` | filter | Free | 2.6.2 |
+| `mvs_seo_title_separator` | filter | Free | 2.1.0 |
+| `mvs_serve_expired_public_urls` | filter | Free | 1.6.0 |
+| `mvs_serve_offload` | filter | Free | 2.6.1 |
+| `mvs_serve_offload_nginx_prefix` | filter | Free | 2.6.1 |
+| `mvs_serve_public_cloud_direct` | filter | Free | 1.4.0 |
+| `mvs_settings_before_save` | action | Free | 1.0.0 |
+| `mvs_settings_group_labels` | filter | Free | 1.0.0 |
+| `mvs_settings_render_{renderer}` | action | Free | 1.0.0 |
+| `mvs_settings_sections` | filter | Free | 1.0.0 |
+| `mvs_settings_sidebar_after` | action | Free | 1.0.0 |
+| `mvs_share_recorded` | action | Free | 1.2.0 |
+| `mvs_shared_ui_frame` | action | Free | 2.5.0 |
+| `mvs_should_ai_analyze` | filter | Free | 1.0.0 |
+| `mvs_should_render_chat_panel` | filter | Free | 1.2.0 |
+| `mvs_should_send_email` | filter | Free | 2.8.0 |
+| `mvs_should_send_notification` | filter | Free | 1.0.0 |
+| `mvs_show_demo_import` | filter | Free | 2.6.0 |
+| `mvs_show_favorite_button` | filter | Free | 2.6.0 |
+| `mvs_show_online_status` | filter | Free | 1.0.0 |
+| `mvs_single_media_redirect` | filter | Free | 1.9.0 |
+| `mvs_space_documents_move_home` | filter | Pro | 2.8.0 |
+| `mvs_stable_public_urls` | filter | Free | 1.7.0 |
+| `mvs_stats_tabs` | filter | Free | 1.1.0 |
+| `mvs_storage_cleanup_max_attempts` | filter | Free | 2.7.0 |
+| `mvs_storage_driver` | filter | Free | 1.0.0 |
+| `mvs_storage_driver_choices` | filter | Free | 2.6.1 |
+| `mvs_storage_limit_bytes` | filter | Free | 2.6.0 |
+| `mvs_storage_repair_enabled` | filter | Free | 1.9.0 |
+| `mvs_story_created` | action | Pro | 1.9.0 |
+| `mvs_story_duration_hours` | filter | Free | 2.6.4 |
+| `mvs_story_expired` | action | Pro | 1.9.0 |
 | `mvs_story_keep_item` | filter | Pro | 2.6.4 |
+| `mvs_streak_milestone` | action | Pro | 1.0.0 |
+| `mvs_strip_dead_bp_links` | filter | Free | 1.8.0 |
+| `mvs_suggestions_cache_ttl` | filter | Free | 1.9.0 |
+| `mvs_suppress_bp_comment_notification` | filter | Free | 2.0.0 |
+| `mvs_suppress_foreign_admin_notices` | filter | Free | 2.8.0 |
+| `mvs_suppress_frontend_ui` | filter | Free | 1.6.0 |
+| `mvs_tag_term_count` | filter | Free | 1.1.2 |
+| `mvs_tags_merged` | action | Free | 1.0.0 |
+| `mvs_template_roots` | filter | Free | 2.6.0 |
+| `mvs_template_variables` | filter | Free | 1.0.0 |
+| `mvs_theme_json` | filter | Free | 1.0.0 |
+| `mvs_thumbnail_size_resolved` | filter | Free | 1.2.0 |
+| `mvs_thumbnail_sizes` | filter | Free | 1.1.3 |
+| `mvs_tournament_cancelled` | action | Pro | 1.1.0 |
+| `mvs_tournament_created` | action | Pro | 1.0.0 |
+| `mvs_tournament_finalized` | action | Pro | 1.0.0 |
+| `mvs_tournament_match_resolved` | action | Pro | 1.0.0 |
+| `mvs_tournament_started` | action | Pro | 1.0.0 |
+| `mvs_tournament_updated` | action | Pro | 1.1.0 |
+| `mvs_unsent_chat_file_hours` | filter | Free | 2.6.2 |
+| `mvs_upload_args` | filter | Free + Pro | 1.0.0 |
+| `mvs_upload_directory` | filter | Free | 1.0.0 |
+| `mvs_user_avatar_url` | filter | Free | 2.0.0 |
+| `mvs_user_badge_html` | filter | Free | 1.3.0 |
+| `mvs_user_blocked` | action | Free | 1.0.0 |
+| `mvs_user_can_use_documents` | filter | Free | 2.4.0 |
+| `mvs_user_data_purged` | action | Free | 1.1.2 |
+| `mvs_user_display_name` | filter | Free | 1.0.0 |
+| `mvs_user_followed` | action | Free | 1.0.0 |
+| `mvs_user_is_suspended` | filter | Free | 2.1.0 |
+| `mvs_user_profile_url` | filter | Free | 1.0.0 |
+| `mvs_user_unfollowed` | action | Free | 1.0.0 |
+| `mvs_users_primed` | action | Free + Pro | 2.6.3 |
+| `mvs_view_dedup_window` | filter | Free | 2.5.0 |
+| `mvs_viewer_thumbnail_ttl` | filter | Free | 1.9.0 |
+| `mvs_viewer_url_ttl` | filter | Free | 2.0.0 |
+| `mvs_virtual_route_query_vars` | filter | Free | 2.6.2 |
+| `mvs_voice_message_sent` | action | Free | 1.0.0 |
+| `mvs_watermark_enabled` | filter | Free | 1.0.0 |
+| `mvs_watermark_font_path` | filter | Pro | 1.5.0 |
+| `mvs_watermark_stamp_file` | filter | Free | 2.0.0 |
+| `mvs_watermark_text_opacity` | filter | Pro | 2.4.0 |
+| `mvs_watermark_text_position` | filter | Pro | 2.4.0 |
+| `mvs_webhook_sslverify` | filter | Free | 1.1.0 |
+| `mvs_webp_quality` | filter | Free | 1.3.0 |
+| `mvs_wp_cron_disabled` | filter | Free | 2.8.0 |
+| `wpmediaverse_client_nav_deny_paths` | filter | Free | Deprecated 2.8.0, use `mvs_client_nav_deny_paths` |
+| `wpmediaverse_client_nav_enabled` | filter | Free | Deprecated 2.8.0, use `mvs_client_nav_enabled` |
+| `wpmediaverse_companions` | filter | Free | Deprecated 2.8.0, use `mvs_companions` |
+| `wpmediaverse_wp_cron_disabled` | filter | Free | Deprecated 2.8.0, use `mvs_wp_cron_disabled` |
+<!-- hooks-reference:end -->
 
 ---
 
@@ -294,6 +497,7 @@ The most-reached-for hooks. This table is not the full list - [section 23](#23-a
 21. [Connectors (Pro)](#21-connectors-pro)
 22. [Common Recipes](#22-common-recipes)
 23. [Additional Hooks Reference](#23-additional-hooks-reference)
+24. [JavaScript Events](#24-javascript-events)
 
 > There is no section 18 or 20 - retired sections left the gaps (18 was the
 > quota system, removed 2.6.0; storage limits are now Free's one per-member
@@ -479,18 +683,48 @@ add_filter( 'mvs_storage_cleanup_max_attempts', function () {
 
 ### `mvs_display_timezone` **(New in 2.7.0)**
 
-Filters the timezone that dates and times formatted in the browser display in. MediaVerse never uses the visitor's browser zone; the default is the site timezone from Settings > General. Return a member's own zone to show their local time.
+Filters the timezone every MediaVerse date and time is shown in: admin screens, member pages, emails and dates formatted in the browser. MediaVerse never uses the visitor's browser zone; the default is the site timezone from Settings > General. Return a member's own zone to show their local time. Return a `DateTimeZone` or a string (an IANA name such as `Asia/Kolkata`, or a `+05:30` offset); a value PHP cannot read falls back to the site timezone. Since 2.8.0 both forms work everywhere; in 2.7.1 a string return broke admin screens.
 
 ```php
-add_filter( 'mvs_display_timezone', function ( $timezone ) {
-    $mine = get_user_meta( get_current_user_id(), 'timezone_string', true );
+add_filter( 'mvs_display_timezone', function ( $timezone, $user_id ) {
+    $mine = $user_id ? get_user_meta( $user_id, 'timezone_string', true ) : '';
     return $mine ? $mine : $timezone;
-} );
+}, 10, 2 );
 ```
 
 | Parameter | Type | Description |
 |---|---|---|
-| `$timezone` | `string` | IANA name such as `Asia/Kolkata`, or a `+05:30` style offset on sites set to a UTC offset. |
+| `$timezone` | `DateTimeZone` | The site timezone. |
+| `$user_id` | `int` | Member the time is shown to (the signed-in member for browser dates), or 0. |
+
+---
+
+### `mvs_suppress_foreign_admin_notices` **(New in 2.8.0)**
+
+Whether other plugins' admin notices are hidden on MediaVerse's own admin pages. Default `true`. WordPress core's messages and settings errors always show. Before 2.8.0 this needed MediaVerse Pro; it now works on a Free-only site too. `WPMediaVersePro\Admin\NoticeSuppressor` is deprecated; use `WPMediaVerse\Admin\OverviewPage::is_mvs_page()` to test for a MediaVerse page.
+
+```php
+add_filter( 'mvs_suppress_foreign_admin_notices', '__return_false' );
+```
+
+### `mvs_document_downloads_allowed` **(New in 2.8.0)**
+
+Whether documents may be downloaded by the people who can open them. Default `true`; MediaVerse Pro answers it from **Settings > Documents > Allow document downloads**. Documents ignore Media's Allow Downloads and the per-item download flag. A document's owner and site moderators can always download it.
+
+```php
+// Members may preview documents but not download them.
+add_filter( 'mvs_document_downloads_allowed', '__return_false', 20 );
+```
+
+### `mvs_daily_maintenance` **(New in 2.8.0)**
+
+The one daily housekeeping job (Action Scheduler, group `mvs`). It fires `mvs_prune_logs` and `mvs_purge_old_views`, runs due account deletions, and Pro hangs its daily sweeps on it. Hook your own once-a-day cleanup here instead of scheduling another event.
+
+```php
+add_action( 'mvs_daily_maintenance', function () {
+    // Daily cleanup for your add-on.
+} );
+```
 
 ---
 
@@ -852,8 +1086,8 @@ add_filter( 'mvs_media_response', function( array $data, int $media_id ) {
 | `mvs_rest_pagination_max` | Max `per_page` for media feed endpoint | `$maximum` (int) | `100` | 1.1 |
 | `mvs_explore_query_args` | Filter the `WP_Query` args used by the `/media/` explore template | `$query_args` (array), `$profile` (WP_User\|null) | Template query | 1.0 |
 | `mvs_parent_route` | Filter the resolved parent route slug for a template context | `$parent` (string), `$context` (string), `$args` (array) | Resolved slug | 1.0 |
-| `mvs_rest_require_auth` | Community privacy gate: return `true` to require authentication for the gated REST namespaces (BuddyNext turns this on when the host community is private) | `$require` (bool), `$request` (WP_REST_Request) | `false` | 2.2 |
-| `mvs_rest_can_access` | When `mvs_rest_require_auth` is on, decides whether the current request may pass; blocked requests get `401 mvs_community_private` | `$allowed` (bool), `$request` (WP_REST_Request) | `is_user_logged_in()` | 2.2 |
+| `mvs_rest_require_auth` | Community privacy gate: return `true` to require authentication for the gated REST namespaces (BuddyNext turns this on when the host community is private) | `$require` (bool), `$request` (WP_REST_Request\|null: null when asked outside a REST request, such as front-end redirects, the settings screen and Pro's share links) | `false` | 2.2 |
+| `mvs_rest_can_access` | When `mvs_rest_require_auth` is on, decides whether the current request may pass; blocked requests get `401 mvs_community_private` | `$allowed` (bool), `$request` (WP_REST_Request\|null: null for front-end page redirects) | `is_user_logged_in()` | 2.2 |
 | `mvs_rest_gated_route_prefixes` | Route prefixes the community privacy gate covers. Pro appends `/mvs-pro/v1/` so its public reads (e.g. tournament brackets) are gated too; sites can add further prefixes | `$prefixes` (string[]), `$request` (WP_REST_Request) | `array( '/mvs/v1/' )` | 2.2 |
 
 ---
@@ -1117,18 +1351,18 @@ Gates whether the lightbox and single-media page render a separate "Save to coll
 add_filter( 'mvs_collections_enabled', '__return_true' );
 ```
 
-**Frontend companion.** In the shared-ui lightbox (Interactivity API store), the Save button calls the `actions.lightboxOpenCollections` action, which dispatches a `mvs-collections-click` `CustomEvent` (bubbling) carrying `detail: { mediaId }`. A collections backend listens for this event on the document to open its own picker UI - the lightbox itself has no picker.
+**Frontend companion.** In the shared-ui lightbox (Interactivity API store), the Save button calls the `actions.lightboxOpenCollections` action, which fires `mvs:collections-click` (bubbling) carrying `detail: { mediaId }`. See [JavaScript Events](#24-javascript-events). A collections backend listens for this event on the document to open its own picker UI - the lightbox itself has no picker.
 
 ```js
-document.addEventListener( 'mvs-collections-click', ( event ) => {
+document.addEventListener( 'mvs:collections-click', ( event ) => {
 	myCollectionsPicker.open( event.detail.mediaId );
 } );
 ```
 
-**`mvs-collections-changed`** (2.6.1). The Pro collection picker dispatches this `CustomEvent` on `document` after a successful add or remove, with `detail: { mediaId }`. The lightbox listens for it to re-read the item's saved state. A custom picker can dispatch it to keep the Save button in sync.
+**`mvs:collections-changed`** (2.6.1, named `mvs-collections-changed` before 2.8.0). The Pro collection picker fires it on `document` after a successful add or remove, with `detail: { mediaId }`. The lightbox listens for it to re-read the item's saved state. A custom picker can dispatch it to keep the Save button in sync.
 
 ```js
-document.dispatchEvent( new CustomEvent( 'mvs-collections-changed', { detail: { mediaId: 123 } } ) );
+document.dispatchEvent( new CustomEvent( 'mvs:collections-changed', { detail: { mediaId: 123 } } ) );
 ```
 
 ### `mvs_can_create_conversation` **(New in 2.7.1)**
@@ -1241,7 +1475,7 @@ add_filter( 'mvs_blocked_either_way_ids', function ( $ids, $user_id ) {
 | `mvs_user_blocked` | action | User blocked another user | `$blocker_id`, `$blocked_id` | 1.0 |
 | `mvs_tags_merged` | action | Two tags merged | `$source_id`, `$target_id`, `$posts` | 1.0 |
 | `mvs_activity_types` | filter | Register activity feed types | `$types` (array) | 1.0 |
-| `mvs_activity_max_media` | filter | Max media items rendered into one activity post. Applies to both routes into the feed: the BuddyPress composer, and carousel/gallery uploads (2.3.0), which pass the group key as a second argument | `$count` (int), default `6`; `$media_group` (string, carousel path only) | 1.0 |
+| `mvs_activity_max_media` | filter | Max media items rendered into one activity post. Applies to both routes into the feed: the BuddyPress composer, and carousel/gallery uploads (2.3.0), which pass the group key as a second argument | `$count` (int), default `6`; `$media_group` (string: the carousel group key, or `''` on the composer path) | 1.0 |
 
 ---
 
@@ -1497,9 +1731,37 @@ add_filter( 'mvs_can_send_message', function( bool $can, int $sender_id, int $re
 
 ---
 
+### `mvs_can_create_group` **(New in 2.8.0)**
+
+Filters whether a member may start a group conversation (group chats need MediaVerse Pro). When it returns `false`, the chat hides **New group** for that member and `POST /mvs-pro/v1/groups` refuses with `mvs_pro_group_create_forbidden` (403). Use it to limit groups to a role or a membership plan.
+
+**Parameters:**
+
+| Parameter | Type | Description |
+|-----------|------|-------------|
+| `$allowed` | bool | Default `true` for a signed-in member on a site with Pro |
+| `$user_id` | int | The member |
+
+**Returns:** `bool`
+
+```php
+/**
+ * Only members of the "Organisers" role may start group chats.
+ *
+ * @param bool $allowed Current answer.
+ * @param int  $user_id Member.
+ * @return bool
+ */
+add_filter( 'mvs_can_create_group', function( bool $allowed, int $user_id ) {
+    return $allowed && user_can( $user_id, 'organiser' );
+}, 10, 2 );
+```
+
+---
+
 ### `mvs_message_sent`
 
-Fires after a DM is stored in the database.
+Fires after a message is stored, for every row in a conversation. That includes the system lines MediaVerse writes itself, such as "Aisha added Ben and Carol" when someone is added to a group chat.
 
 **Parameters:**
 
@@ -1507,23 +1769,22 @@ Fires after a DM is stored in the database.
 |-----------|------|-------------|
 | `$message_id` | int | New message ID |
 | `$conversation_id` | int | Conversation the message belongs to |
-| `$sender_id` | int | Sending user ID |
+| `$sender_id` | int | Sending user ID (for a system line, the member who made the change) |
 | `$recipient_ids` | int[] | Array of recipient user IDs |
+| `$message_type` | string | `text`, `media_share`, `image`, `video`, `audio`, `voice`, `file` or `system`. Added in 2.8.0. |
+
+A system line is not counted as unread and MediaVerse sends no notification for it. If your listener notifies members, awards points or counts messages, check `$message_type` and skip `system`. A listener registered with 4 arguments keeps working, but it cannot tell a system line from a message. Push it to open chats if you show messages live.
 
 ```php
-/**
- * Push a DM via WebSocket after storage.
- *
- * @since 1.0
- *
- * @param int   $message_id      New message ID.
- * @param int   $conversation_id Conversation ID.
- * @param int   $sender_id       Sender user ID.
- * @param int[] $recipient_ids   Recipient user IDs.
- */
-add_action( 'mvs_message_sent', function( int $message_id, int $conversation_id, int $sender_id, array $recipient_ids ) {
+add_action( 'mvs_message_sent', function( int $message_id, int $conversation_id, int $sender_id, array $recipient_ids, string $message_type = 'text' ) {
+    // Show every row live, including system lines.
     my_websocket_push( $conversation_id, $message_id );
-}, 10, 4 );
+
+    if ( 'system' === $message_type ) {
+        return; // Not a message from a person: no notification.
+    }
+    my_notify( $recipient_ids, $sender_id );
+}, 10, 5 );
 ```
 
 ---
@@ -2444,6 +2705,8 @@ Whether a member has an avatar **they chose**, as opposed to a site default or a
 
 For avatar providers other than MediaVerse. Without it, `has_custom_avatar` answers "is there a row in OUR store", so a member who set their picture in another plugin is reported as having none while their real photograph is being served beside it - and anything gating on the flag (an upload-a-photo nudge, a profile-completion check) asks them for a picture they already have.
 
+**Gravatar (since 2.8.0).** When no uploaded or filtered avatar exists, My Media's profile prompt (`ProfileService::has_avatar()`) asks Gravatar once whether the member has a picture there (`d=404`, the same service the site already loads avatars from) and keeps the answer for a week in the `_mvs_gravatar_found` user meta. No request is made when the site shows no avatars (Settings > Discussion) or when avatars come from a provider other than Gravatar; a failed request counts as "has one", so a member is never nagged on a guess. Returning `true` from this filter skips the check.
+
 **Answer `true` only for a picture the member actually supplied.** Never for a site default or a generated initials placeholder - a seam that returns `true` for everyone is as useless as the bug it replaces, because nothing can then tell the two apart. This cannot be resolved by reading the avatar chain: core's `found_avatar` is set by placeholder generators too.
 
 **Parameters:**
@@ -2978,7 +3241,7 @@ add_action( 'mvs_challenge_winner_named', function( int $challenge_id, int $user
 | `mvs_tournament_match_resolved` | action | Single bracket match resolved | `$match_id`, `$winner_id` | 1.0 |
 | `mvs_tournament_finalized` | action | Tournament ends, champion crowned | `$competition_id`, `$champion_id` | 1.0 |
 | `mvs_tournament_updated` | action | Tournament settings updated | `$tournament_id`, `$args` | 1.5.0 |
-| `mvs_tournament_cancelled` | action | Tournament cancelled | `$tournament_id` | 1.5.0 |
+| `mvs_tournament_cancelled` | action | Tournament cancelled | `$tournament_id` (int), `$reason` (string: `insufficient_participants` when cancelled automatically, `admin` when an admin cancels) | 1.1.0 |
 
 ---
 
@@ -3403,6 +3666,8 @@ Hooks marked **(Pro)** are fired by MediaVerse Pro and never run when only Free 
 | `mvs_apply_exif_orientation` | filter | `true, $file_path, $mime` | Filters whether EXIF orientation is applied on upload. Escape hatch for sites that already normalise orientation upstream (some CDNs and phone-upload apps do) and would otherwise pay for the re-encode twice. Since 2.3.0. |
 | `mvs_filename_strategy_upgrade_default` | filter | `self::DEFAULT_FRESH` | Filter the default filename strategy applied when a site has not explicitly chosen one. Defaults to 'hashed' since 1.6.0. |
 | `mvs_hold_uploads_for_moderation` | filter | `false, $user_id` | Filter: hold ALL new uploads for manual moderation before they go live. Default false - members publish immediately (the engagement-first default for this community platform; the only standing limit on a member is their optional storage allowance). |
+| `mvs_list_held_uploads` | filter | `true, $user_id, $viewer` | Filter: whether a member's Media tab lists their uploads held for review (marked "Under review") to them and to moderators. Return false to list published items only. Since 2.8.0. |
+| `mvs_space_documents_move_home` | filter (Pro) | `true, $media_id` | Filter: when a BuddyNext Space is deleted, move each of its documents to its uploader's own drive as private. Return false to trash them with the Space instead. Since 2.8.0. |
 | `mvs_media_files_orphaned` | action | `$media_id, $orphaned_files` | Fires with every relative file path owned by a media item that is about to be torn down, so a cleanup listener can delete the bytes from disk and cloud asynchronously. |
 | `mvs_media_replaced` | action | `$media_id, $file_data, get_current_user_id(), $media_type` | Fires after a file replacement has been fully processed. Use this hook (not mvs_media_uploaded) for replace-specific reactions such as re-generating captions or a poster. |
 | `mvs_watermark_stamp_file` | filter | `false, $path, $mime, $user_id` | Stamp the admin watermark into bytes a member is publishing right now. THE RULE, stated once: stamp what the member publishes now; never re-process what is already in the library. |
@@ -3455,8 +3720,8 @@ Hooks marked **(Pro)** are fired by MediaVerse Pro and never run when only Free 
 | `mvs_redirect_media_archive_to_explore_page` | filter | `true, $page` | Whether `/media/` redirects to the mapped Explore page. Return false to keep serving Explore at `/media/` too. |
 | `mvs_shared_ui_frame` | action | - | Fires when the shared UI frame (and with it the lightbox) is printed. Enqueue the stylesheet of anything that renders into the lightbox here. |
 | `mvs_template_roots` | filter | `array( MVS_PLUGIN_DIR . 'templates/' => 'WP MediaVerse' )` | Template folders (absolute path with trailing slash => plugin name) whose files a theme can override. Used by the template-version check. |
-| `wpmediaverse_client_nav_enabled` | filter | `true` | Whether client-side navigation between MediaVerse pages is on. |
-| `wpmediaverse_client_nav_deny_paths` | filter | `array()` | URL paths that client-side navigation must load as full page requests. |
+| `mvs_client_nav_enabled` | filter | `true` | Whether client-side navigation between MediaVerse pages is on. Renamed from `wpmediaverse_client_nav_enabled` in 2.8.0; the old name still works and raises a deprecation notice. |
+| `mvs_client_nav_deny_paths` | filter | `array()` | URL paths that client-side navigation must load as full page requests. Renamed from `wpmediaverse_client_nav_deny_paths` in 2.8.0; the old name still works and raises a deprecation notice. |
 
 ### Serving, URLs and caching
 
@@ -3594,7 +3859,8 @@ defaults and the document UI degrades honestly rather than showing empty slots.
 | `mvs_media_files_rotated` | action | `$media_id` | Fires after an item's file links were revoked (privacy tightened or an approved item taken down), so add-ons holding their own files for it can rename them too. |
 | `mvs_media_may_join_collection` | filter | `$allowed, $media_id, $curator_id` | Whether a media item may be added to a collection. Default allows image, video and audio items that are public or the curator's own. |
 | `mvs_show_demo_import` | filter | `0 === count_published()` | Whether the Overview page offers the demo content import. Default true only while the site has no published media. |
-| `wpmediaverse_companions` | filter | `$companions` | The catalog (slug => entry) of companion plugins the installer and admin screen list. |
+| `mvs_companions` | filter | `$companions` | The catalog (slug => entry) of companion plugins the installer and admin screen list. Renamed from `wpmediaverse_companions` in 2.8.0; the old name still works and raises a deprecation notice. |
+| `mvs_wp_cron_disabled` | filter | `$disabled` | Whether WP-Cron cannot be relied on to run the preset licence activation, so it runs inline instead. Defaults to `DISABLE_WP_CRON` or a detected dead cron; a site with a real system cron can return false. Renamed from `wpmediaverse_wp_cron_disabled` in 2.8.0; the old name still works and raises a deprecation notice. |
 | `mvs_default_privacy` | filter | `$privacy` | The privacy value a new item defaults to when the member has not chosen one. |
 
 ### Importing with original dates (2.6.3)
@@ -3690,3 +3956,40 @@ Whether BuddyBoss Platform is treated as active. MediaVerse does not support Bud
 ```php
 add_filter( 'mvs_buddyboss_active', '__return_false' ); // force the integration on (not supported)
 ```
+
+---
+
+## 24. JavaScript Events
+
+MediaVerse fires these browser events so a theme or an analytics script can react without editing plugin code. Each is a bubbling `CustomEvent` with the data in `event.detail`; listen on `document`.
+
+```js
+document.addEventListener( 'mvs:lightbox-open', ( event ) => {
+	myAnalytics.track( 'media_view', { id: event.detail.id } );
+} );
+```
+
+Every event is fired through `window.mvsEmit( name, detail )` (the `mvs-rest` script, Free). Your own script can use it to fire an event the same way.
+
+| Event | When | `detail` | Since |
+|-------|------|----------|-------|
+| `mvs:upload-complete` | A file finished uploading through any MediaVerse uploader (media, documents, message files, replace). | `{ id, item }`: the new item as the REST API returned it | 2.8.0 |
+| `mvs:lightbox-open` | The lightbox shows an item, including after next / previous. | `{ id }` | 2.8.0 |
+| `mvs:lightbox-close` | The lightbox closed. | `{ id }`: the item it showed | 2.8.0 |
+| `mvs:media-updated` | An edit or a file replace was saved. | `{ id, item, replaced }` | 2.7.0 |
+| `mvs:navigated` | Client-side navigation swapped the page content. | `{ href }` | 1.8.0 |
+| `mvs:follow-changed` | A member followed or unfollowed someone. | `{ userId, requested, following }` | 2.7.1 |
+| `mvs:favorite-click` | The favorite heart was pressed. Fired on the button and cancelable: call `preventDefault()` to handle it yourself, and the plain favorite toggle is skipped. | `{ mediaId }` | 1.6.0 |
+| `mvs:collections-click` | The lightbox Save button was pressed. Fired on the button. | `{ mediaId }` | 1.8.0 |
+| `mvs:collections-changed` | The Pro collection picker added or removed an item. | `{ mediaId }` | 2.6.1 |
+| `mvs:open-conversation` | A profile Message button was pressed. | `{ userId }` | 1.1.3 |
+| `mvs:open-import-modal` | Pro: the connectors panel asks the import dialog to open. | `{ connectorId }` | 1.1.3 |
+
+**Renamed in 2.8.0.** Four events had dash-style names. They keep firing beside the new name until 2.9.0, so move your listeners now:
+
+| Old name | New name |
+|----------|----------|
+| `mvs-favorite-click` | `mvs:favorite-click` |
+| `mvs-collections-click` | `mvs:collections-click` |
+| `mvs-collections-changed` | `mvs:collections-changed` |
+| `mvs-open-conversation` | `mvs:open-conversation` |

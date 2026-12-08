@@ -37,8 +37,7 @@ Only one provider is active at a time. Select it under **MediaVerse > Settings >
 ### What Google Vision Returns
 
 - **Labels:** Object and scene descriptions, mapped to `mvs_tag` terms when Auto-Apply Tags is on
-- **Safe Search:** Likelihood scores for adult, violence, racy, medical, and spoof categories
-- **Web Detection:** Public web entities that match the image (used as supplemental tags)
+- **Safe Search:** Likelihood scores for adult, violence, racy, medical, and spoof categories (used by AI Moderation)
 
 ---
 

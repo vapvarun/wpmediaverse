@@ -139,6 +139,16 @@ if [ "$FREE_ONLY" -eq 0 ]; then
 fi
 ok "coding rules pass"
 
+# Plugin Check fails a release on unescaped output, and its line-scoped
+# phpcs:ignore only covers one line. phpcs.xml excludes this sniff for daily
+# work, so run it here on its own against the shipped PHP (Free + Pro).
+mvs_roots=( "$FREE_ROOT" )
+[ "$FREE_ONLY" -eq 0 ] && mvs_roots+=( "$PRO_ROOT" )
+for mvs_root in "${mvs_roots[@]}"; do
+	( cd "$mvs_root" && vendor/bin/phpcs -q --standard=WordPress --sniffs=WordPress.Security.EscapeOutput --extensions=php --report=summary includes templates ./*.php ) || { fail "Unescaped output in $(basename "$mvs_root") (Plugin Check blocks this). Assign the helper result to a variable and echo it on one line with the phpcs:ignore."; exit 13; }
+done
+ok "escaped output (Plugin Check EscapeOutput) clean"
+
 # --- 2. version coherence -------------------------------------------------
 step "2. version coherence (Free + Pro must match)"
 
@@ -277,9 +287,9 @@ else
 fi
 
 # --- 4. asset regen via grunt --------------------------------------------
-# Refresh every *.min.css, *.min.js, RTL CSS, and the .pot translation file
-# from the committed source. Closes the "stale .min" gap that ships zips
-# without minified versions of newly added assets.
+# Rebuild the blocks and the .pot translation file from the committed source.
+# No minified copies are made: nothing enqueues a .min file (step 6c checks
+# that no untracked one ships).
 step "4. grunt build (Free)"
 ( cd "$FREE_ROOT" && {
 	if [ ! -x "node_modules/.bin/grunt" ]; then
@@ -462,6 +472,30 @@ if [ "$FREE_ONLY" -eq 0 ]; then
 	[ -f "$PRO_ZIP" ] || { fail "Pro zip not produced at $PRO_ZIP"; exit 40; }
 	ok "Pro  zip: $PRO_ZIP"
 fi
+
+# --- 6c. no build-output .min in either zip -------------------------------
+# Every handle enqueues the source file, so a generated .min.js/.min.css is
+# dead weight that goes stale. A .min may ship only when it is committed to the
+# repo (a vendored library such as assets/js/vendor/lucide.min.js).
+step "6c. no untracked .min files in the zips"
+untracked_min() {
+	local zip="$1" slug="$2" root="$3" entry rel
+	# No .min file in a zip is a pass, not a grep failure under pipefail.
+	{ unzip -Z1 "$zip" | grep -E '\.min\.(js|css)$' || true; } | while read -r entry; do
+		rel="${entry#"$slug"/}"
+		git -C "$root" ls-files --error-unmatch -- "$rel" > /dev/null 2>&1 || echo "$entry"
+	done
+}
+STRAY_MIN="$(untracked_min "$FREE_ZIP" "$FREE_SLUG" "$FREE_ROOT")"
+if [ "$FREE_ONLY" -eq 0 ]; then
+	STRAY_MIN="$STRAY_MIN$(untracked_min "$PRO_ZIP" "$PRO_SLUG" "$PRO_ROOT")"
+fi
+if [ -n "$STRAY_MIN" ]; then
+	fail "A zip ships .min files nothing loads (not committed, so build output). Check the copy:dist excludes:"
+	fail "$STRAY_MIN"
+	exit 40
+fi
+ok "no untracked .min files in the zips"
 
 # --- 7. extract + boot-smoke each zip back -------------------------------
 # Catches any zip corruption / file dropped by the dist exclude list.

@@ -45,6 +45,13 @@ class RestPollingTransport implements TransportInterface {
 	 * @return array
 	 */
 	public function get_client_config(): array {
+		/**
+		 * Filters the chat polling intervals, in milliseconds.
+		 *
+		 * @since 1.0.0
+		 *
+		 * @param array<string,int> $intervals Keys active (3000), list (10000) and background (30000).
+		 */
 		$intervals = apply_filters(
 			'mvs_messaging_poll_intervals',
 			array(

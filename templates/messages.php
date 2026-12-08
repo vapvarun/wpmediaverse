@@ -3,7 +3,7 @@
  * Full-page messages layout — two-column chat at /messages/.
  *
  * @package WPMediaVerse
- * @version 2.6.2
+ * @version 2.8.0
  * @since   1.1.0
  */
 
@@ -13,7 +13,26 @@ defined( 'ABSPATH' ) || exit;
 
 require MVS_PLUGIN_DIR . 'templates/partials/router-region-open.php';
 
+/** This action is documented in templates/404.php */
 do_action( 'mvs_before_content' );
+
+if ( ! is_user_logged_in() ) {
+	$mvs_out = \WPMediaVerse\Core\Plugin::container()->get( 'template_helpers' )->render_login_gate(
+		'message-circle',
+		__( 'Log in to see your messages', 'wpmediaverse' ),
+		__( 'Your conversations and message requests live here.', 'wpmediaverse' ),
+		\WPMediaVerse\Core\Plugin::messages_url()
+	);
+	echo $mvs_out; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- render_login_gate() returns escaped HTML.
+
+	/** This action is documented in templates/404.php */
+	do_action( 'mvs_after_content' );
+
+	require MVS_PLUGIN_DIR . 'templates/partials/router-region-close.php';
+
+	\WPMediaVerse\Core\TemplateHelpers::site_footer();
+	return;
+}
 ?>
 
 <div
@@ -61,6 +80,7 @@ do_action( 'mvs_before_content' );
 <?php wp_enqueue_script( 'mvs-messages-scroll' ); ?>
 
 <?php
+/** This action is documented in templates/404.php */
 do_action( 'mvs_after_content' );
 
 require MVS_PLUGIN_DIR . 'templates/partials/router-region-close.php';

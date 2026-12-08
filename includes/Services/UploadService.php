@@ -154,9 +154,11 @@ class UploadService {
 		}
 
 		$mime = $this->admit( $file, $user_id, $is_dm );
-		if ( is_wp_error( $mime ) ) {
-			return $mime;
+		$normal = is_wp_error( $mime ) ? $mime : HeicConverter::normalise( $file, $mime );
+		if ( is_wp_error( $normal ) ) {
+			return $normal;
 		}
+		list( $file, $mime ) = $normal;
 
 		// Measured on the server (not client-reported); admit() already refused an oversized file.
 		$actual_size = filesize( $file['tmp_name'] );
@@ -209,39 +211,13 @@ class UploadService {
 		// Determine media type from MIME.
 		$media_type = $this->get_media_type( $mime );
 
-		// Block dangerous file extensions (defense-in-depth).
-		$ext = strtolower( pathinfo( $file['name'], PATHINFO_EXTENSION ) );
-
-		$blocked_extensions = array( 'php', 'phtml', 'php3', 'php4', 'php5', 'php7', 'phps', 'pht', 'phar', 'cgi', 'pl', 'py', 'jsp', 'asp', 'aspx', 'sh', 'bash', 'exe', 'bat', 'cmd', 'com', 'htaccess', 'htpasswd' );
-		if ( in_array( $ext, $blocked_extensions, true ) ) {
-			return new WP_Error(
-				'mvs_blocked_extension',
-				__( 'This file extension is not allowed.', 'wpmediaverse' ),
-				array( 'status' => 400 )
-			);
-		}
-
-		// Also block double extensions (e.g. image.php.jpg).
-		$name_parts = explode( '.', $file['name'] );
-		if ( count( $name_parts ) > 2 ) {
-			foreach ( array_slice( $name_parts, 1, -1 ) as $middle_ext ) {
-				if ( in_array( strtolower( $middle_ext ), $blocked_extensions, true ) ) {
-					return new WP_Error(
-						'mvs_blocked_extension',
-						__( 'This file extension is not allowed.', 'wpmediaverse' ),
-						array( 'status' => 400 )
-					);
-				}
-			}
-		}
-
 		/**
 		 * Filters the upload arguments before processing.
 		 *
 		 * The storage limit (StorageLimitService) refuses here, as can any
 		 * add-on. Return a WP_Error to reject.
 		 *
-		 * @since 1.1.0
+		 * @since 1.0.0
 		 *
 		 * @param array $upload_args {
 		 *     @type string $mime       Detected MIME type.
@@ -275,7 +251,7 @@ class UploadService {
 		/**
 		 * Filters the upload destination subdirectory.
 		 *
-		 * @since 1.1.0
+		 * @since 1.0.0
 		 *
 		 * @param string $subdir    Subdirectory path (default: Y/m date format).
 		 * @param int    $user_id   Uploading user ID.
@@ -477,7 +453,7 @@ class UploadService {
 		/**
 		 * Fires just before the media record is created.
 		 *
-		 * @since 1.1.0
+		 * @since 1.0.0
 		 */
 		do_action( 'mvs_before_media_insert' );
 
@@ -623,6 +599,12 @@ class UploadService {
 		// in gamification/notification adapters without forcing every listener to repeat the query.
 		$is_first_upload = 1 === \WPMediaVerse\Core\Plugin::container()->get( 'media_repository' )->count_by_author( $user_id );
 
+		if ( 'dm' === $privacy ) {
+			// A chat attachment is not an upload: no feed, points, streaks, AI,
+			// captions or export, as in any messenger. Only the storage count moves.
+			\WPMediaVerse\Core\Plugin::container()->get( 'storage_limit' )->forget_usage( $user_id );
+			return $media_id;
+		}
 		/**
 		 * Fires after a media file has been uploaded and processed.
 		 *
@@ -631,7 +613,7 @@ class UploadService {
 		 * and media-type directly instead of looking them up. Existing listeners
 		 * registered with accepted_args=1 or =2 continue to work unchanged.
 		 *
-		 * @since 1.1.0
+		 * @since 1.0.0
 		 * @since 1.2.3 Added $user_id and $media_type positional args, and
 		 *              user_id/is_first/mime keys on $file_data.
 		 *
@@ -642,12 +624,6 @@ class UploadService {
 		 * @param int    $user_id    Uploader user ID.
 		 * @param string $media_type Resolved media type ('photo' | 'video' | 'audio' | 'document').
 		 */
-		if ( 'dm' === $privacy ) {
-			// A chat attachment is not an upload: no feed, points, streaks, AI,
-			// captions or export, as in any messenger. Only the storage count moves.
-			\WPMediaVerse\Core\Plugin::container()->get( 'storage_limit' )->forget_usage( $user_id );
-			return $media_id;
-		}
 		do_action(
 			'mvs_media_uploaded',
 			$media_id,
@@ -906,7 +882,9 @@ class UploadService {
 			return $mvs_refusal;
 		}
 
-		if ( ! in_array( $mime, $allowed, true ) ) {
+		// A sound-only WebM (a browser recording) is the owner's WebM choice, as it was before it was told apart from video.
+		$listed = in_array( $mime, $allowed, true ) || ( 'audio/webm' === $mime && in_array( 'video/webm', $allowed, true ) );
+		if ( ! $listed ) {
 			LoggerService::error(
 				'upload',
 				'Invalid file type rejected',
@@ -926,6 +904,58 @@ class UploadService {
 	}
 
 	/**
+	 * Extensions a server could run or obey. Refused anywhere in a name (image.php.jpg too), whatever the bytes are.
+	 */
+	public const BLOCKED_EXTENSIONS = array( 'php', 'phtml', 'php3', 'php4', 'php5', 'php7', 'php8', 'phps', 'pht', 'phar', 'cgi', 'pl', 'py', 'jsp', 'asp', 'aspx', 'sh', 'bash', 'exe', 'bat', 'cmd', 'com', 'htaccess', 'htpasswd' );
+
+	/**
+	 * The one extension check, for every door that takes a file (upload, replace, Pro documents). Runs before any
+	 * step rewrites the file.
+	 *
+	 * @param string $name File name as the browser sent it.
+	 * @return WP_Error|null Refusal, or null to proceed.
+	 */
+	public static function reject_blocked_extension( string $name ): ?WP_Error {
+		$parts = array_map( 'strtolower', array_slice( explode( '.', $name ), 1 ) );
+		if ( ! array_intersect( $parts, self::BLOCKED_EXTENSIONS ) ) {
+			return null;
+		}
+		return new WP_Error( 'mvs_blocked_extension', __( 'This file extension is not allowed.', 'wpmediaverse' ), array( 'status' => 400 ) );
+	}
+
+	/**
+	 * The one reading of PHP's upload outcome, for every door that takes a file. A body over post_max_size reaches
+	 * PHP with no file at all, so a missing file on such a request is "too big", not "no file".
+	 *
+	 * @param array<string,mixed>|null $file Uploaded file ($_FILES shape), or null when none arrived.
+	 * @return WP_Error|null Refusal, or null when a file arrived whole.
+	 */
+	public static function reject_upload_error( ?array $file ): ?WP_Error {
+		$error   = $file ? (int) ( $file['error'] ?? UPLOAD_ERR_OK ) : UPLOAD_ERR_NO_FILE;
+		$post    = function_exists( 'wp_convert_hr_to_bytes' ) ? wp_convert_hr_to_bytes( (string) ini_get( 'post_max_size' ) ) : 0;
+		$length  = isset( $_SERVER['CONTENT_LENGTH'] ) ? (int) $_SERVER['CONTENT_LENGTH'] : 0;
+		$too_big = in_array( $error, array( UPLOAD_ERR_INI_SIZE, UPLOAD_ERR_FORM_SIZE ), true ) || ( ! $file && $post > 0 && $length > $post );
+		if ( $too_big ) {
+			return new WP_Error(
+				'mvs_upload_error',
+				/* translators: %s: the server's maximum upload size, e.g. 2 MB. */
+				sprintf( __( 'This file is larger than the server allows (%s). Choose a smaller file.', 'wpmediaverse' ), size_format( wp_max_upload_size() ) ),
+				array( 'status' => 413 )
+			);
+		}
+		if ( ! $file || ( UPLOAD_ERR_OK === $error && empty( $file['tmp_name'] ) ) ) {
+			return new WP_Error( 'mvs_no_file', __( 'No file was uploaded.', 'wpmediaverse' ), array( 'status' => 400 ) );
+		}
+		if ( UPLOAD_ERR_PARTIAL === $error || UPLOAD_ERR_NO_FILE === $error ) {
+			return new WP_Error( 'mvs_upload_error', __( 'The upload was interrupted. Please try again.', 'wpmediaverse' ), array( 'status' => 400 ) );
+		}
+		if ( UPLOAD_ERR_OK !== $error ) {
+			return new WP_Error( 'mvs_upload_error', __( 'File upload error.', 'wpmediaverse' ), array( 'status' => 400 ) );
+		}
+		return null;
+	}
+
+	/**
 	 * The ONE admission check for a new file: not empty, a type the owner allows (chat has its own list),
 	 * and not over the size limit. Returns the detected MIME, or the refusal to hand back unchanged.
 	 *
@@ -935,7 +965,7 @@ class UploadService {
 	 * @return string|WP_Error Detected MIME type, or the error.
 	 */
 	private function admit( array $file, int $user_id, bool $is_dm ) {
-		$mvs_refusal = $this->reject_empty_file( $file );
+		$mvs_refusal = self::reject_blocked_extension( (string) ( $file['name'] ?? '' ) ) ?? $this->reject_empty_file( $file );
 		if ( $mvs_refusal ) {
 			return $mvs_refusal;
 		}
@@ -980,12 +1010,25 @@ class UploadService {
 	 * and a warning per upload is noise in a site's log.
 	 *
 	 * @param string $path Image file.
+	 * @param string $mime Sniffed MIME type of the file.
 	 * @return array<int|string, mixed>|false The header information, or false.
 	 */
-	private static function image_size( string $path ) {
+	private static function image_size( string $path, string $mime ) {
 		return self::quiet(
-			static function () use ( $path ) {
-				return function_exists( 'wp_getimagesize' ) ? wp_getimagesize( $path ) : getimagesize( $path );
+			static function () use ( $path, $mime ) {
+				$size = function_exists( 'wp_getimagesize' ) ? wp_getimagesize( $path ) : getimagesize( $path );
+				if ( $size || ! in_array( $mime, HeicConverter::MIMES, true ) || ! class_exists( 'Imagick' ) ) {
+					return $size;
+				}
+				// PHP before 8.5 cannot size a HEIC; reading the header only keeps the pixel limits ahead of any decode.
+				// Any other type PHP cannot size stays away from ImageMagick's parsers.
+				try {
+					$image = new \Imagick();
+					$image->pingImage( $path );
+					return array( $image->getImageWidth(), $image->getImageHeight() );
+				} catch ( \Exception $e ) {
+					return false;
+				}
 			}
 		);
 	}
@@ -1079,7 +1122,14 @@ class UploadService {
 			);
 		}
 
-		$size = self::image_size( $path );
+		$size = self::image_size( $path, $mime );
+		if ( ! $size && in_array( $mime, HeicConverter::MIMES, true ) ) {
+			return new WP_Error(
+				'mvs_invalid_image',
+				__( 'This image is not a normal photo file. Save it again from a photo editor and try again.', 'wpmediaverse' ),
+				array( 'status' => 400 )
+			);
+		}
 
 		if ( is_array( $size ) && ! empty( $size[0] ) && ! empty( $size[1] ) ) {
 			/**
@@ -1335,10 +1385,12 @@ class UploadService {
 			'image/png'  => '.png',
 			'image/gif'  => '.gif',
 			'image/webp' => '.webp',
-			'video/mp4'  => '.mp4',
+			'video/mp4'  => '.mp4,.m4v',
 			'video/webm' => '.webm',
 			'audio/mpeg' => '.mp3',
 			'audio/ogg'  => '.ogg',
+			'audio/mp4'  => '.m4a',
+			'image/heic' => '.heic,.heif',
 		);
 	}
 
@@ -1366,7 +1418,67 @@ class UploadService {
 	 * @return string[]
 	 */
 	public static function client_mimes( array $mimes ): array {
-		return self::allows_quicktime( $mimes ) ? array_values( array_unique( array_merge( $mimes, array( 'video/quicktime' ) ) ) ) : array_values( $mimes );
+		// Browsers report a voice memo and some iPhone photos under these other names.
+		$aliases = array(
+			'audio/mp4'  => 'audio/x-m4a',
+			'image/heic' => 'image/heif',
+		);
+		$also    = array_intersect_key( $aliases, array_flip( $mimes ) );
+		if ( self::allows_quicktime( $mimes ) ) {
+			$also[] = 'video/quicktime';
+		}
+		return array_values( array_unique( array_merge( $mimes, array_values( $also ) ) ) );
+	}
+
+	/**
+	 * Use the browser-captured first frame as the video's poster.
+	 *
+	 * The fallback when the file has no embedded cover. Shared by upload and
+	 * replace-file and chat, so no video is left without a poster.
+	 *
+	 * @param int                 $media_id Media id.
+	 * @param array<string,mixed> $files    Request file params; reads `thumbnail`.
+	 * @return void
+	 */
+	public function apply_client_poster( int $media_id, array $files ): void {
+		if ( empty( $files['thumbnail'] ) || ! empty( $files['thumbnail']['error'] ) ) {
+			return;
+		}
+
+		$existing_thumb = \WPMediaVerse\Core\Plugin::container()->get( 'media_repository' )->get_raw( $media_id, 'thumb_large' );
+
+		// Regenerate when there is no thumb yet OR the stored value is not an image URL
+		// (a prior write could have stored the video file URL itself).
+		if ( is_string( $existing_thumb ) && '' !== $existing_thumb && preg_match( '#\.(jpe?g|png|gif|webp|avif)(?:[?\#].*)?$#i', $existing_thumb ) ) {
+			return;
+		}
+
+		$staged_path = \WPMediaVerse\Core\Plugin::container()->get( 'poster' )->stage_client_frame( $media_id, $files['thumbnail']['tmp_name'] );
+		if ( $staged_path ) {
+			$this->generate_thumbnails( $media_id, $staged_path, 'image/jpeg' );
+		}
+	}
+
+	/**
+	 * What a media picker offers: the owner's types minus those every upload refuses.
+	 *
+	 * @since 2.8.0
+	 *
+	 * @return string[]
+	 */
+	public static function picker_mimes(): array {
+		return array_values( array_diff( \WPMediaVerse\Core\SettingsHelper::get_allowed_file_types(), self::hard_refused_mimes() ) );
+	}
+
+	/**
+	 * The `accept` value for a media picker.
+	 *
+	 * @since 2.8.0
+	 *
+	 * @return string
+	 */
+	public static function picker_accept(): string {
+		return self::accept_attribute( self::picker_mimes() );
 	}
 
 	/**
@@ -2119,7 +2231,7 @@ class UploadService {
 				break;
 
 			case 'image':
-				$size = self::image_size( $file_path );
+				$size = self::image_size( $file_path, $mime );
 				if ( $size ) {
 					$metadata['width']  = (int) $size[0];
 					$metadata['height'] = (int) $size[1];
@@ -2135,7 +2247,7 @@ class UploadService {
 		/**
 		 * Filters the extracted media metadata before storage.
 		 *
-		 * @since 1.1.0
+		 * @since 1.0.0
 		 *
 		 * @param array  $metadata   Extracted metadata.
 		 * @param string $file_path  Absolute file path.
@@ -2253,7 +2365,7 @@ class UploadService {
 		/**
 		 * Fires before thumbnail generation begins.
 		 *
-		 * @since 1.1.0
+		 * @since 1.0.0
 		 *
 		 * @param int    $media_id  Media ID.
 		 * @param string $file_path Absolute path to the source image.
@@ -2307,6 +2419,7 @@ class UploadService {
 		$original_on_cloud = ! ( $this->storage->get_driver_for_location( $media_id ) instanceof LocalDriver );
 
 		if ( 'local' !== $driver_slug && $is_public && $original_on_cloud ) {
+			/** This filter is documented in includes/Services/StorageService.php */
 			$candidate = apply_filters( 'mvs_storage_driver', null, $driver_slug );
 			if ( $candidate instanceof StorageDriverInterface ) {
 				$cloud_driver = $candidate;
@@ -2361,7 +2474,7 @@ class UploadService {
 				 * URL-parameter service (BunnyCDN Optimizer, Cloudflare
 				 * Images, CloudFront with Lambda@Edge resize, Imgix, etc.).
 				 *
-				 * @since 1.2.2
+				 * @since 1.2.1
 				 *
 				 * @param string $url      Empty string by default (= upload size variant).
 				 * @param string $size     Size key: large / medium / thumb.
@@ -2465,7 +2578,7 @@ class UploadService {
 		/**
 		 * Fires after thumbnails have been generated and stored.
 		 *
-		 * @since 1.1.0
+		 * @since 1.0.0
 		 *
 		 * @param int    $media_id  Media ID.
 		 * @param array  $generated Array of generated thumbnail data keyed by size name.
@@ -2715,6 +2828,11 @@ class UploadService {
 		if ( $media_id <= 0 || '' === $source || 'local' === $source ) {
 			return;
 		}
+		// A local-only file (documents) never had a cloud copy. Not is_on_cloud(): on a privacy change the URLs are
+		// localized first (priority 5), so the row already reads "local" while the CDN still holds the bytes.
+		if ( \WPMediaVerse\Core\Plugin::container()->get( 'storage' )->is_local_only( $media_id ) ) {
+			return;
+		}
 
 		// The paths as they are NOW: the local rotation that follows in this request renames the local files and
 		// rewrites the stored paths, so the job could not otherwise tell which objects the CDN actually holds.
@@ -2818,7 +2936,20 @@ class UploadService {
 			return;
 		}
 
+		// Deleted since the job was queued: the delete handed every stored path to the storage cleanup, which removes
+		// it from every driver, cloud included. Nothing is left to bring home, so no retries and no "may still be
+		// reachable" warning.
+		if ( ! \WPMediaVerse\Core\Plugin::container()->get( 'media_repository' )->exists( $media_id ) ) {
+			return;
+		}
+
 		$result = CloudOps::migrate_one( (int) $media_id, $source, 'local', false );
+
+		// A local-only file (documents) never went to the cloud: nothing to bring home. Also ends jobs queued for one
+		// before reconcile_cloud() learned to skip them.
+		if ( 'skipped-local-only' === ( $result['status'] ?? '' ) ) {
+			return;
+		}
 
 		if ( ! empty( $result['ok'] ) ) {
 			$current = \WPMediaVerse\Core\Plugin::container()->get( 'media_repository' )->get_stored_file_paths( $media_id );
@@ -2951,7 +3082,8 @@ class UploadService {
 
 		$result = CloudOps::migrate_one( (int) $media_id, 'local', $target, true );
 
-		if ( empty( $result['ok'] ) ) {
+		// A local-only file stays on this server by design; that is not a failed sync.
+		if ( empty( $result['ok'] ) && 'skipped-local-only' !== ( $result['status'] ?? '' ) ) {
 			LoggerService::warning(
 				'storage',
 				'Deferred cloud sync did not complete; media stays on local disk and continues to serve.',

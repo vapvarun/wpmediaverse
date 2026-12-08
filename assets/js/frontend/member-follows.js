@@ -37,6 +37,17 @@
 		} );
 	}
 
+	/**
+	 * Translated Follow / Following label, carried on the modal by the PHP partial.
+	 *
+	 * @param {HTMLElement} m         The modal.
+	 * @param {boolean}     following The viewer follows the member.
+	 * @return {string} The label.
+	 */
+	function followLabel( m, following ) {
+		return ( m && m.getAttribute( following ? 'data-label-following' : 'data-label-follow' ) ) || '';
+	}
+
 	function renderRows( m, users ) {
 		var ul = m.querySelector( '.mvs-follows-list' );
 		var selfId = parseInt( m.getAttribute( 'data-self-id' ), 10 ) || 0;
@@ -67,8 +78,9 @@
 				btn.className = 'mvs-btn mvs-btn--small mvs-follows-follow ' + ( u.is_following ? 'mvs-btn--secondary' : 'mvs-btn--primary' );
 				btn.setAttribute( 'data-user-id', u.id );
 				btn.setAttribute( 'data-following', u.is_following ? '1' : '0' );
+				btn.setAttribute( 'aria-pressed', u.is_following ? 'true' : 'false' );
 				btn.setAttribute( 'data-rest-url', restUrl );
-				btn.textContent = u.is_following ? 'Following' : 'Follow';
+				btn.textContent = followLabel( m, u.is_following );
 				li.appendChild( btn );
 			}
 			ul.appendChild( li );
@@ -179,7 +191,8 @@
 				btn.disabled = false;
 				var nowFollowing = ! isFollowing;
 				btn.setAttribute( 'data-following', nowFollowing ? '1' : '0' );
-				btn.textContent = nowFollowing ? 'Following' : 'Follow';
+				btn.setAttribute( 'aria-pressed', nowFollowing ? 'true' : 'false' );
+				btn.textContent = followLabel( btn.closest( '.mvs-follows-modal' ), nowFollowing );
 				btn.classList.toggle( 'mvs-btn--secondary', nowFollowing );
 				btn.classList.toggle( 'mvs-btn--primary', ! nowFollowing );
 			} )

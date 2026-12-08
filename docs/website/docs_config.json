@@ -48,6 +48,10 @@
           "title": "Free vs Pro Comparison"
         },
         {
+          "slug": "whats-new-2-8-0",
+          "title": "What's New in 2.8.0"
+        },
+        {
           "slug": "whats-new-2-7-1",
           "title": "What's New in 2.7.1"
         },
@@ -182,6 +186,10 @@
         {
           "slug": "social-features",
           "title": "Social Features"
+        },
+        {
+          "slug": "edit-profile",
+          "title": "Edit Your Profile"
         },
         {
           "slug": "interests-onboarding",

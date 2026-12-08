@@ -51,4 +51,38 @@ class DatesDisplayTest extends WP_UnitTestCase {
 		$this->assertSame( '2026-12-04T23:30', Dates::datetime_local_input( '2026-12-05 04:30:00' ) );
 		$this->assertSame( '', Dates::datetime_local_input( null ) );
 	}
+
+	public function test_what_an_edit_field_holds_is_saved_as_utc_and_round_trips(): void {
+		$this->assertSame( '2026-12-20 04:00:00', Dates::datetime_input_to_utc( '2026-12-20T09:30' ) );
+		$this->assertSame( '2026-12-20T09:30', Dates::datetime_local_input( Dates::datetime_input_to_utc( '2026-12-20T09:30' ) ) );
+		$this->assertSame( '2026-12-20 04:00:15', Dates::datetime_input_to_utc( '2026-12-20 09:30:15' ) );
+		$this->assertNull( Dates::datetime_input_to_utc( '' ) );
+		$this->assertNull( Dates::datetime_input_to_utc( 'not a date' ) );
+
+		add_filter( 'mvs_display_timezone', static fn() => 'Asia/Tokyo' );
+		$this->assertSame( '2026-12-20 00:30:00', Dates::datetime_input_to_utc( '2026-12-20T09:30' ), 'Read in the timezone the field was shown in.' );
+	}
+
+	public function test_a_field_saved_unchanged_keeps_the_stored_seconds(): void {
+		$this->assertSame( '2026-12-20 04:00:42', Dates::datetime_input_to_utc( '2026-12-20T09:30', '2026-12-20 04:00:42' ) );
+		$this->assertSame( '2026-12-20 04:01:00', Dates::datetime_input_to_utc( '2026-12-20T09:31', '2026-12-20 04:00:42' ), 'A changed minute is saved.' );
+	}
+
+	/**
+	 * The filter's string form (documented since 2.7.0) works in the PHP helper too;
+	 * it returned the string from a DateTimeZone method and fataled admin screens.
+	 */
+	public function test_a_string_timezone_from_the_filter_works_in_php_and_js(): void {
+		$cb = static fn() => 'Asia/Kolkata';
+		add_filter( 'mvs_display_timezone', $cb );
+		$this->assertSame( 'Asia/Kolkata', \WPMediaVerse\Core\Dates::display_timezone()->getName() );
+		$this->assertSame( 'Asia/Kolkata', \WPMediaVerse\Core\TemplateHelpers::display_timezone() );
+		$this->assertSame( '2026-01-01 05:30', \WPMediaVerse\Core\Dates::date_label( '2026-01-01 00:00:00', '', 'Y-m-d H:i' ) );
+		remove_filter( 'mvs_display_timezone', $cb );
+
+		$bad = static fn() => 'Not/AZone';
+		add_filter( 'mvs_display_timezone', $bad );
+		$this->assertSame( wp_timezone()->getName(), \WPMediaVerse\Core\Dates::display_timezone()->getName(), 'Unreadable falls back to the site zone.' );
+		remove_filter( 'mvs_display_timezone', $bad );
+	}
 }

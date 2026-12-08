@@ -18,7 +18,7 @@
  * Override: copy to `your-theme/wpmediaverse/404.php`.
  *
  * @package WPMediaVerse
- * @version 2.6.0
+ * @version 2.8.0
  */
 
 defined( 'ABSPATH' ) || exit;
@@ -27,6 +27,11 @@ defined( 'ABSPATH' ) || exit;
 
 require MVS_PLUGIN_DIR . 'templates/partials/router-region-open.php';
 
+/**
+ * Fires before the main content of a full-page MediaVerse template.
+ *
+ * @since 1.0.0
+ */
 do_action( 'mvs_before_content' );
 
 $mvs_context     = isset( $GLOBALS['mvs_404_context'] ) ? (string) $GLOBALS['mvs_404_context'] : '';
@@ -88,6 +93,11 @@ $mvs_popular_tags = \WPMediaVerse\Core\Plugin::container()->get( 'cache' )->tag_
 	</div>
 </div>
 <?php
+/**
+ * Fires after the main content of a full-page MediaVerse template.
+ *
+ * @since 1.0.0
+ */
 do_action( 'mvs_after_content' );
 require MVS_PLUGIN_DIR . 'templates/partials/router-region-close.php';
 

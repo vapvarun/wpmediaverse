@@ -135,17 +135,16 @@ class LogViewerPage {
 
 		$base_url = admin_url( 'tools.php?page=' . self::PAGE_SLUG );
 
+		$mvs_out = \WPMediaVerse\Core\Plugin::container()->get( 'template_helpers' )->render_admin_page_header(
+			array(
+				'title'       => __( 'Log Viewer', 'wpmediaverse' ),
+				'icon'        => 'scroll-text',
+				'description' => __( 'View plugin logs for debugging and monitoring. Logs older than 30 days are automatically removed.', 'wpmediaverse' ),
+			)
+		);
 		?>
 		<div class="wrap wpmediaverse-admin">
-			<div class="mvs-page-header">
-				<div class="mvs-page-header__left">
-					<h1 class="mvs-page-header__title">
-						<i data-lucide="scroll-text"></i>
-						<?php esc_html_e( 'Log Viewer', 'wpmediaverse' ); ?>
-					</h1>
-					<p class="mvs-page-header__desc"><?php esc_html_e( 'View plugin logs for debugging and monitoring. Logs older than 30 days are automatically removed.', 'wpmediaverse' ); ?></p>
-				</div>
-			</div>
+			<?php echo $mvs_out; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped by the helper. ?>
 
 			<?php if ( $cleared ) : ?>
 				<div class="notice notice-success is-dismissible">
@@ -213,13 +212,14 @@ class LogViewerPage {
 				<div class="mvs-widget-body mvs-widget-body--flush">
 					<?php if ( empty( $result['items'] ) ) : ?>
 						<?php
-						echo \WPMediaVerse\Core\Plugin::container()->get( 'template_helpers' )->render_admin_empty_state(
+						$mvs_out = \WPMediaVerse\Core\Plugin::container()->get( 'template_helpers' )->render_admin_empty_state(
 							array(
 								'icon'    => 'file-text',
 								'title'   => __( 'No log entries', 'wpmediaverse' ),
 								'message' => __( 'MediaVerse records events here as they happen. If you filtered the list, clear the filters.', 'wpmediaverse' ),
 							)
-						); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- pre-escaped HTML. 
+						);
+						echo $mvs_out; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped by the helper.
 						?>
 					<?php else : ?>
 						<table class="mvs-log-table striped">
@@ -277,20 +277,7 @@ class LogViewerPage {
 
 						<?php if ( $total_pages > 1 ) : ?>
 							<div class="tablenav bottom">
-								<div class="tablenav-pages">
-									<?php
-									echo wp_kses_post(
-										paginate_links(
-											array(
-												'base'    => add_query_arg( 'paged', '%#%' ),
-												'format'  => '',
-												'current' => $paged,
-												'total'   => $total_pages,
-											)
-										)
-									);
-									?>
-								</div>
+								<?php echo \WPMediaVerse\Core\TemplateHelpers::render_admin_pager( (int) $result['total'], (int) $total_pages, $paged ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped in render_admin_pager(). ?>
 							</div>
 						<?php endif; ?>
 					<?php endif; ?>

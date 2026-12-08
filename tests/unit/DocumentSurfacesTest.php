@@ -88,10 +88,25 @@ class DocumentSurfacesTest extends WP_UnitTestCase {
 	 */
 	public function test_the_public_listing_stops_listing_when_documents_are_off(): void {
 		add_filter( 'mvs_documents_enabled', '__return_false' );
+		$explore = self::factory()->post->create(
+			array(
+				'post_type'   => 'page',
+				'post_status' => 'publish',
+				'post_name'   => 'explore-media',
+			)
+		);
+		update_option( 'mvs_page_explore', $explore );
 
-		wp_set_current_user( self::factory()->user->create( array( 'role' => 'subscriber' ) ) );
+		foreach ( array( 0, self::factory()->user->create( array( 'role' => 'subscriber' ) ) ) as $user_id ) {
+			wp_set_current_user( $user_id );
+			$html = do_shortcode( '[mvs_documents]' );
 
-		$this->assertSame( '', do_shortcode( '[mvs_documents]' ), 'A visitor gets nothing, not an explanation of a setting.' );
+			// The page may still be in the owner's menu: a short line and a way back, never a blank page.
+			$this->assertStringContainsString( 'There are no documents to show here.', $html );
+			$this->assertStringContainsString( 'href="' . esc_url( get_permalink( $explore ) ) . '">Browse media</a>', $html );
+			$this->assertStringNotContainsString( 'switched off', $html, 'Not an explanation of a setting.' );
+		}
+		delete_option( 'mvs_page_explore' );
 	}
 
 	/**

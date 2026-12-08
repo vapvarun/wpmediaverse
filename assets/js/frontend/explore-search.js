@@ -78,7 +78,7 @@
 					info.appendChild( nameEl );
 					if ( u.media_count !== undefined ) {
 						var countEl = document.createElement( 'span' );
-						countEl.textContent = u.media_count + ' ' + ( i18n.media || '' );
+						countEl.textContent = ( ( 1 === Number( u.media_count ) ? i18n.mediaOne : i18n.media ) || '%s' ).replace( '%s', u.media_count );
 						info.appendChild( countEl );
 					}
 					card.appendChild( info );

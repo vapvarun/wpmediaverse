@@ -60,6 +60,26 @@ class OverviewPage {
 	}
 
 	/**
+	 * Whether the current request is one of MediaVerse's own admin PAGES (menu pages, not the album and
+	 * collection post screens). Read from the `page` slug first: submenu screen ids are built from the
+	 * translated parent menu title, so an id test alone misses them on other locales.
+	 *
+	 * @since 2.8.0
+	 *
+	 * @return bool
+	 */
+	public static function is_mvs_page(): bool {
+		$page = isset( $_GET['page'] ) ? sanitize_key( wp_unslash( $_GET['page'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only screen detection.
+		if ( '' !== $page ) {
+			return 'wpmediaverse' === $page || str_starts_with( $page, 'mvs-' );
+		}
+
+		$screen = function_exists( 'get_current_screen' ) ? get_current_screen() : null;
+
+		return $screen instanceof \WP_Screen && '' === (string) $screen->post_type && self::is_mvs_screen( $screen );
+	}
+
+	/**
 	 * Where plugin-housekeeping notices (licence activation, Pro too old) may show: the Plugins and Updates screens
 	 * and MediaVerse's own screens, never the dashboard or another plugin's pages.
 	 *
@@ -203,18 +223,17 @@ class OverviewPage {
 
 		$stats        = $this->get_stats();
 		$recent_media = $this->get_recent_media();
+		$mvs_out = \WPMediaVerse\Core\Plugin::container()->get( 'template_helpers' )->render_admin_page_header(
+			array(
+				'title'       => __( 'MediaVerse', 'wpmediaverse' ),
+				'icon'        => 'images',
+				'badge'       => 'v' . MVS_VERSION,
+				'description' => __( 'Your media sharing platform at a glance.', 'wpmediaverse' ),
+			)
+		);
 		?>
 		<div class="wrap wpmediaverse-admin">
-			<div class="mvs-page-header">
-				<div class="mvs-page-header__left">
-					<h1 class="mvs-page-header__title">
-						<i data-lucide="images"></i>
-						<?php esc_html_e( 'MediaVerse', 'wpmediaverse' ); ?>
-						<span class="mvs-version"><?php echo esc_html( 'v' . MVS_VERSION ); ?></span>
-					</h1>
-					<p class="mvs-page-header__desc"><?php esc_html_e( 'Your media sharing platform at a glance.', 'wpmediaverse' ); ?></p>
-				</div>
-			</div>
+			<?php echo $mvs_out; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped by the helper. ?>
 
 			<?php $this->render_getting_started(); ?>
 
@@ -222,7 +241,7 @@ class OverviewPage {
 			<div class="mvs-admin-stats">
 				<a href="<?php echo esc_url( admin_url( 'admin.php?page=mvs-media' ) ); ?>" class="mvs-stat-card mvs-stat-card--accent">
 					<span class="mvs-stat-number"><?php echo esc_html( number_format_i18n( $stats['total_media'] ) ); ?></span>
-					<span class="mvs-stat-label"><?php esc_html_e( 'Total Media', 'wpmediaverse' ); ?></span>
+					<span class="mvs-stat-label"><?php esc_html_e( 'Published Media', 'wpmediaverse' ); ?></span>
 				</a>
 				<a href="<?php echo esc_url( admin_url( 'admin.php?page=' . \WPMediaVerse\Admin\DocumentListPage::SLUG ) ); ?>" class="mvs-stat-card mvs-stat-card--accent">
 					<span class="mvs-stat-number"><?php echo esc_html( number_format_i18n( $stats['total_documents'] ) ); ?></span>
@@ -348,18 +367,7 @@ class OverviewPage {
 						</div>
 						<div class="mvs-widget-body">
 							<?php
-							$pages = array(
-								'mvs_page_explore'   => array(
-									'label' => __( 'Explore Page', 'wpmediaverse' ),
-									'icon'  => 'images',
-									'code'  => '[mvs_gallery]',
-								),
-								'mvs_page_dashboard' => array(
-									'label' => __( 'My Media Page', 'wpmediaverse' ),
-									'icon'  => 'users',
-									'code'  => '[mvs_dashboard]',
-								),
-							);
+							$pages = $this->frontend_pages();
 
 							$all_ok = true;
 							?>
@@ -392,7 +400,7 @@ class OverviewPage {
 							</ul>
 
 							<?php if ( ! $all_ok ) : ?>
-								<div class="notice notice-warning inline mvs-notice-mt is-dismissible">
+								<div class="notice notice-warning inline mvs-notice-mt">
 									<p>
 										<?php esc_html_e( 'Some pages are missing. Deactivate and reactivate the plugin to create them, or add pages manually with shortcodes:', 'wpmediaverse' ); ?>
 									</p>
@@ -422,13 +430,20 @@ class OverviewPage {
 						</div>
 						<div class="mvs-widget-body mvs-widget-body--flush">
 							<?php if ( empty( $recent_media ) ) : ?>
-								<div class="mvs-empty-state">
-									<i data-lucide="image"></i>
-									<p><?php esc_html_e( 'No media uploaded yet.', 'wpmediaverse' ); ?></p>
-									<a href="<?php echo esc_url( admin_url( 'admin.php?page=mvs-media' ) ); ?>" class="mvs-btn mvs-btn--primary">
-										<?php esc_html_e( 'Upload First Media', 'wpmediaverse' ); ?>
-									</a>
-								</div>
+								<?php
+								$mvs_out = \WPMediaVerse\Core\Plugin::container()->get( 'template_helpers' )->render_admin_empty_state(
+									array(
+										'icon'    => 'image',
+										'message' => __( 'No media uploaded yet.', 'wpmediaverse' ),
+										'actions' => sprintf(
+											'<a href="%1$s" class="mvs-btn mvs-btn--primary">%2$s</a>',
+											esc_url( admin_url( 'admin.php?page=mvs-media' ) ),
+											esc_html__( 'Upload First Media', 'wpmediaverse' )
+										),
+									)
+								);
+								echo $mvs_out; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- the helper escapes; 'actions' is built escaped here.
+								?>
 							<?php else : ?>
 								<table class="mvs-recent-table">
 									<thead>
@@ -508,7 +523,7 @@ class OverviewPage {
 			/**
 			 * Fires after the overview page widgets, for third-party dashboard widgets.
 			 *
-			 * @since 1.1.0
+			 * @since 1.0.0
 			 */
 			do_action( 'mvs_dashboard_widgets' );
 			?>
@@ -527,8 +542,11 @@ class OverviewPage {
 			return;
 		}
 
-		$settings_url    = admin_url( 'admin.php?page=mvs-settings' );
-		$explore_url_wb  = \WPMediaVerse\Core\Plugin::container()->get( 'template_helpers' )->explore_url();
+		$settings_url = admin_url( 'admin.php?page=mvs-settings' );
+		// Step 2 says "Upload", so it goes to the Upload page; Explore only if that page is gone.
+		$upload_page_id  = \WPMediaVerse\Core\SettingsHelper::get_page_id( 'upload' );
+		$upload_url      = $upload_page_id && 'publish' === get_post_status( $upload_page_id ) ? (string) get_permalink( $upload_page_id ) : '';
+		$explore_url_wb  = $upload_url ? $upload_url : \WPMediaVerse\Core\Plugin::container()->get( 'template_helpers' )->explore_url();
 		$permissions_url = admin_url( 'admin.php?page=mvs-settings#general' );
 		?>
 		<div class="mvs-welcome-banner" id="mvs-welcome-banner">
@@ -572,17 +590,12 @@ class OverviewPage {
 	 * Render success notice showing auto-created frontend pages.
 	 */
 	private function render_pages_created_notice(): void {
-		$pages = array(
-			'mvs_page_explore'   => __( 'Explore Media', 'wpmediaverse' ),
-			'mvs_page_dashboard' => __( 'My Media', 'wpmediaverse' ),
-		);
-
 		$active_pages = array();
-		foreach ( $pages as $option_key => $label ) {
+		foreach ( $this->frontend_pages() as $option_key => $page_info ) {
 			$page_id = (int) get_option( $option_key, 0 );
 			if ( $page_id > 0 && 'publish' === get_post_status( $page_id ) ) {
 				$active_pages[] = array(
-					'label' => $label,
+					'label' => $page_info['label'],
 					'url'   => get_permalink( $page_id ),
 				);
 			}
@@ -611,6 +624,40 @@ class OverviewPage {
 	// -------------------------------------------------------------------------
 	// Data helpers
 	// -------------------------------------------------------------------------
+
+	/**
+	 * Every page MediaVerse creates, for the Overview's two page lists.
+	 *
+	 * From Activator::page_definitions(), the list activation creates, so a page
+	 * added there shows here too. The label is the page's current title (what the
+	 * owner sees in Pages and menus), else the title setup gives it.
+	 *
+	 * @since 2.8.0
+	 *
+	 * @return array<string, array{label:string, icon:string, code:string}>
+	 */
+	private function frontend_pages(): array {
+		$icons = array(
+			'mvs_page_explore'           => 'images',
+			'mvs_page_dashboard'         => 'users',
+			'mvs_page_upload'            => 'upload',
+			'mvs_page_explore_documents' => 'file-text',
+		);
+		$pages = array();
+
+		foreach ( \WPMediaVerse\Core\Activator::page_definitions() as $option_key => $definition ) {
+			$page_id = (int) get_option( $option_key, 0 );
+			$title   = $page_id > 0 ? get_the_title( $page_id ) : '';
+
+			$pages[ $option_key ] = array(
+				'label' => '' !== $title ? $title : $definition['title'],
+				'icon'  => $icons[ $option_key ] ?? 'file',
+				'code'  => $definition['shortcode'],
+			);
+		}
+
+		return $pages;
+	}
 
 	/**
 	 * Gather at-a-glance counts.
@@ -648,6 +695,8 @@ class OverviewPage {
 		/**
 		 * Filters whether the demo import is offered. Return true to offer it on
 		 * a site that already has media.
+		 *
+		 * @since 2.6.0
 		 *
 		 * @param bool $offer True when the site has no published media.
 		 */

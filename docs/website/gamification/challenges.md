@@ -148,7 +148,7 @@ The entry form lets members select from their existing uploaded media or upload 
 - **Only public, approved photos can enter.** An entry is visible in the challenge gallery to everyone, including logged-out visitors. So a private photo cannot be picked as an entry. When a member uploads a new photo from the entry form, that new photo is made public, because challenges are a public competition. The entry form tells the member this before they submit. If an entry is later hidden, it shows as missing.
 - **Challenge emails.** On BuddyNext sites, challenge emails are sent to members.
 - **Challenges show when voting opened, not just when it ends.** Each challenge displays both a **Voting opened** and a **Voting ends** timestamp, so visitors can see the full voting window instead of only a deadline with no visible start.
-- **Logged-out visitors get a call to action, not a blank area.** On the Active tab, a visitor who is not logged in sees **Create an account** (linking to registration) followed by "to enter challenges." in place of the entry form. On the Voting tab, each entry shows **Log in to vote** (linking to login) instead of a vote button. Neither area is left empty.
+- **Logged-out visitors get a call to action, not a blank area.** On the Active tab, a visitor who is not logged in sees a **Log in to enter** button in place of the entry form. On the Voting tab, each entry shows **Log in to vote** instead of a vote button. After logging in, the visitor comes back to the same page. Neither area is left empty.
 
 ## Scheduled Actions
 

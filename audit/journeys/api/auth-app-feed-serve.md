@@ -43,7 +43,7 @@ Grounded against `includes/REST/Controller/AuthController.php`,
 - **Action**: `POST /mvs/v1/auth/app-password` with correct credentials.
 - **Assert**: an Application Password is issued (`AppCredentials::exchange()`).
   Throttling runs BEFORE the credential is read: two lockout buckets (`ip:` and
-  `user:`) checked via `AppCredentials::is_locked_out()`, THEN a coarse
+  `user:`) checked via `AppCredentials::lockout_seconds()` (the 429 carries Retry-After), THEN a coarse
   `RateLimiter::check('auth_app_password', 20, 600)` — confirm by exhausting
   the IP bucket and observing `429 mvs_too_many_attempts` before any password
   validation occurs (i.e., a WRONG password count doesn't matter once

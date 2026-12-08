@@ -81,13 +81,11 @@ class CommentController extends WP_REST_Controller {
 							'default'           => 20,
 							'minimum'           => 1,
 							'maximum'           => 100,
-							'sanitize_callback' => 'absint',
 						),
 						'page'     => array(
 							'type'              => 'integer',
 							'default'           => 1,
 							'minimum'           => 1,
-							'sanitize_callback' => 'absint',
 						),
 					),
 				),
@@ -255,17 +253,20 @@ class CommentController extends WP_REST_Controller {
 		$cmt_author_id = (int) $comment->user_id;
 		$comment_ts    = strtotime( $comment->comment_date_gmt );
 		$response      = rest_ensure_response(
-			array(
-				'id'            => (int) $comment->comment_ID,
-				'author'        => $cmt_author_id,
-				'author_name'   => $comment->comment_author,
-				'author_avatar' => $cmt_author_id ? (string) get_avatar_url( $cmt_author_id, array( 'size' => 96 ) ) : '',
-				'author_url'    => $cmt_author_id ? \WPMediaVerse\Core\Plugin::container()->get( 'template_helpers' )->get_user_profile_url( $cmt_author_id ) : '',
-				'content'       => $comment->comment_content,
-				'parent'        => (int) $comment->comment_parent,
-				'date'          => $comment->comment_date_gmt,
-				/* translators: %s: human-readable time difference, e.g. "2 days" */
-				'date_human'    => $comment_ts ? sprintf( __( '%s ago', 'wpmediaverse' ), human_time_diff( $comment_ts, time() ) ) : '',
+			CommentService::filter_response(
+				array(
+					'id'            => (int) $comment->comment_ID,
+					'author'        => $cmt_author_id,
+					'author_name'   => $comment->comment_author,
+					'author_avatar' => $cmt_author_id ? (string) get_avatar_url( $cmt_author_id, array( 'size' => 96 ) ) : '',
+					'author_url'    => $cmt_author_id ? \WPMediaVerse\Core\Plugin::container()->get( 'template_helpers' )->get_user_profile_url( $cmt_author_id ) : '',
+					'content'       => $comment->comment_content,
+					'parent'        => (int) $comment->comment_parent,
+					'date'          => $comment->comment_date_gmt,
+					/* translators: %s: human-readable time difference, e.g. "2 days" */
+					'date_human'    => $comment_ts ? sprintf( __( '%s ago', 'wpmediaverse' ), human_time_diff( $comment_ts, time() ) ) : '',
+				),
+				(int) $comment->comment_ID
 			)
 		);
 		$response->set_status( 201 );
@@ -316,9 +317,15 @@ class CommentController extends WP_REST_Controller {
 			return new WP_Error( 'mvs_forbidden', __( 'You can only edit your own comments.', 'wpmediaverse' ), array( 'status' => 403 ) );
 		}
 
-		// Edit window — option-driven with filter override. Option is declared in
-		// SettingsRegistrar::register_undocumented_settings(); filter kept for
-		// back-compat and programmatic override per-site.
+		/**
+		 * Filters how long, in seconds, a member can still edit a comment.
+		 *
+		 * Wins over the comment edit window setting.
+		 *
+		 * @since 1.0.0
+		 *
+		 * @param int $seconds Default: the setting, 15 minutes.
+		 */
 		$edit_window = (int) apply_filters(
 			'mvs_comment_edit_window',
 			(int) get_option( 'mvs_comment_edit_window', 15 * MINUTE_IN_SECONDS )
@@ -362,14 +369,17 @@ class CommentController extends WP_REST_Controller {
 		$updated = get_comment( $comment_id );
 
 		return rest_ensure_response(
-			array(
-				'id'          => (int) $updated->comment_ID,
-				'author'      => (int) $updated->user_id,
-				'author_name' => $updated->comment_author,
-				'content'     => $updated->comment_content,
-				'parent'      => (int) $updated->comment_parent,
-				'date'        => $updated->comment_date_gmt,
-				'edited'      => 0 !== $result,
+			CommentService::filter_response(
+				array(
+					'id'          => (int) $updated->comment_ID,
+					'author'      => (int) $updated->user_id,
+					'author_name' => $updated->comment_author,
+					'content'     => $updated->comment_content,
+					'parent'      => (int) $updated->comment_parent,
+					'date'        => $updated->comment_date_gmt,
+					'edited'      => 0 !== $result,
+				),
+				(int) $updated->comment_ID
 			)
 		);
 	}

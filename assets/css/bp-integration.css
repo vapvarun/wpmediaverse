@@ -147,7 +147,7 @@
     padding: 10px 12px;
     font-size: 14px;
     color: var(--mvs-text);
-    background: var(--mvs-bg);
+    background-color: var(--mvs-bg);
     border: 1px solid var(--mvs-border);
     border-radius: 6px;
     /* 40px floor from the responsive contract — these are touch targets. */
@@ -226,7 +226,7 @@
 }
 
 #buddypress .mvs-bp-screen .mvs-bp-album-msg.mvs-bp-album-msg-error {
-    color: var(--mvs-danger);
+    color: var(--mvs-danger-text, var(--mvs-danger));
 }
 
 /* Pre-.mvs-bp-screen album form (legacy inline variant emitted before
@@ -238,7 +238,7 @@
 }
 
 #buddypress .mvs-bp-album-msg.mvs-bp-album-msg-error {
-    color: var(--mvs-danger);
+    color: var(--mvs-danger-text, var(--mvs-danger));
 }
 
 /* Back link inside the single-album sub-view on profile/group media tabs. */
@@ -476,6 +476,12 @@
 #buddypress .mvs-bp-screen .mvs-grid-item:focus-within .mvs-grid-item-actions {
     opacity: 1;
     pointer-events: auto;
+}
+
+/* The owner's actions hold the top-end corner (always shown on phones), so a gallery badge on the same tile sits under them.
+   The buttons grow to the touch floor on phones, so the offset reads that token rather than the 30px desktop size. */
+#buddypress .mvs-bp-screen .mvs-grid-item:has(.mvs-grid-item-actions) .mvs-gallery-badge {
+    top: calc(8px + var(--mvs-touch-min, 44px) + 6px);
 }
 
 #buddypress .mvs-bp-screen .mvs-grid-item-action {
@@ -1184,7 +1190,7 @@
      * `select { height: 42px }` in main.min.css and the composer-scoped
      * .buddypress-wrap rule, which otherwise beats min-height. */
     height: auto;
-    min-height: 36px;
+    min-height: 40px; /* the Attach media button's height, so their top edges line up */
     margin: 0;
     padding: 6px 14px;
     border: 1px solid var(--mvs-border-control);
@@ -1524,7 +1530,7 @@
 }
 
 #buddypress .mvs-activity-media-error {
-    color: var(--mvs-danger);
+    color: var(--mvs-danger-text, var(--mvs-danger));
     font-size: 13px;
 }
 /* The mvs-spin @keyframes is defined in frontend.css (shared with other
@@ -1724,5 +1730,19 @@
 
     #buddypress .mvs-profile-documents__meta {
         flex-basis: 100%;
+    }
+}
+
+/* Touch floor: the same query and size as every other MediaVerse control (see --mvs-touch-min). */
+@media (pointer: coarse), (max-width: 1024px) {
+    #buddypress .mvs-bp-screen .mvs-bp-upload-field,
+    #buddypress #whats-new-form #whats-new-options #mvs-activity-media-btn,
+    #buddypress #whats-new-form #whats-new-options #mvs-activity-privacy.mvs-activity-privacy {
+        min-height: var(--mvs-touch-min, 44px);
+    }
+
+    #buddypress .mvs-bp-screen .mvs-grid-item-action {
+        width: var(--mvs-touch-min, 44px);
+        height: var(--mvs-touch-min, 44px);
     }
 }

@@ -5,6 +5,8 @@
  *
  *   Rule 9   no ticket or card id in a comment (the id belongs in the commit).
  *   Rule 10  no method over 150 lines; a baselined long method may not grow.
+ *            Docblock lines inside a method are not counted: the hook contract
+ *            gate (hook-contract-check.php) requires one at every hook call.
  *   Rule 11  no new $wpdb query outside the repository layer and the migrator.
  *   Rule 12  one owner per core rule (docs/architecture/core-contract.md): no new
  *            privacy SQL, privacy write, wp_mail(), thumbnail signing or upload
@@ -105,6 +107,8 @@ function php_facts( string $src ): array {
 	$comments = array();
 	$methods  = array();
 	$wpdb     = 0;
+	$doc_rows = array(); // Line => true for every line a docblock covers.
+	$spans    = array(); // [ name, first line, last line ] per method.
 	$count    = count( $tokens );
 	for ( $i = 0; $i < $count; $i++ ) {
 		$t = $tokens[ $i ];
@@ -113,6 +117,11 @@ function php_facts( string $src ): array {
 		}
 		if ( T_COMMENT === $t[0] || T_DOC_COMMENT === $t[0] ) {
 			$comments[] = $t[1];
+			if ( T_DOC_COMMENT === $t[0] ) {
+				for ( $r = $t[2], $last = $t[2] + substr_count( $t[1], "\n" ); $r <= $last; $r++ ) {
+					$doc_rows[ $r ] = true;
+				}
+			}
 		} elseif ( T_VARIABLE === $t[0] && '$wpdb' === $t[1] ) {
 			$j = $i + 1;
 			if ( isset( $tokens[ $j ], $tokens[ $j + 1 ] ) && is_array( $tokens[ $j ] ) && T_OBJECT_OPERATOR === $tokens[ $j ][0]
@@ -151,8 +160,13 @@ function php_facts( string $src ): array {
 			for ( $b = $k; $b >= 0 && ! $end_line; $b-- ) {
 				$end_line = is_array( $tokens[ $b ] ) ? $tokens[ $b ][2] + substr_count( $tokens[ $b ][1], "\n" ) : 0;
 			}
-			$methods[ $name ] = max( $methods[ $name ] ?? 0, $end_line - $t[2] + 1 );
+			$spans[] = array( $name, $t[2], $end_line );
 		}
+	}
+	// Measured after the loop: a method's docblocks come after its `function` token.
+	foreach ( $spans as list( $name, $start, $end ) ) {
+		$docs             = count( array_filter( array_keys( $doc_rows ), static fn( $r ) => $r > $start && $r <= $end ) );
+		$methods[ $name ] = max( $methods[ $name ] ?? 0, $end - $start + 1 - $docs );
 	}
 	return array( $comments, $methods, $wpdb );
 }

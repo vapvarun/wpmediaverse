@@ -96,6 +96,8 @@ class SettingsHelper {
 		/**
 		 * Filter the resolved page id for a given slot.
 		 *
+		 * @since 1.2.0
+		 *
 		 * @param int    $page_id Stored page id.
 		 * @param string $slot    Page slot ('dashboard'|'explore'|'upload').
 		 */
@@ -145,6 +147,8 @@ class SettingsHelper {
 		 * Themes / Pro layouts may downgrade or upgrade the size based on
 		 * context. Filtered value is re-validated against the registered enum.
 		 *
+		 * @since 1.2.0
+		 *
 		 * @param string $size One of 'medium', 'large', 'full'.
 		 */
 		$size = (string) apply_filters( 'mvs_thumbnail_size_resolved', $size );
@@ -187,7 +191,7 @@ class SettingsHelper {
 		/**
 		 * Filter the thumbnail rung used for grid/masonry tiles.
 		 *
-		 * @since 1.8.0
+		 * @since 1.9.0
 		 *
 		 * @param string $key        Resolved rung ('medium' or 'large').
 		 * @param string $configured The mvs_thumbnail_size setting value.
@@ -234,7 +238,7 @@ class SettingsHelper {
 		/**
 		 * Filter the default grid layout for sites that have not chosen one.
 		 *
-		 * @since 1.8.0
+		 * @since 1.9.0
 		 *
 		 * @param string $default 'original' (masonry), 'square' (uniform crop)
 		 *                        or 'list' (one row per item).
@@ -414,6 +418,8 @@ class SettingsHelper {
 		/**
 		 * Filter the OpenAI API key after it is resolved (constant, then option).
 		 *
+		 * @since 1.0.0
+		 *
 		 * @param string $key API key.
 		 */
 		return (string) apply_filters( 'mvs_openai_api_key', $key );
@@ -446,7 +452,7 @@ class SettingsHelper {
 	/**
 	 * The file types a new install allows. PDF is not in it (owner decision, 1.2.3).
 	 */
-	public const DEFAULT_ALLOWED_FILE_TYPES = 'image/jpeg,image/png,image/gif,image/webp,video/mp4,video/webm,audio/mpeg,audio/ogg';
+	public const DEFAULT_ALLOWED_FILE_TYPES = 'image/jpeg,image/png,image/gif,image/webp,video/mp4,video/webm,audio/mpeg,audio/ogg,audio/mp4,image/heic';
 
 	/**
 	 * The upload ceiling when the owner never saved one: 100 MB, or what the server allows.
@@ -469,11 +475,34 @@ class SettingsHelper {
 		/**
 		 * Filters the allowed file MIME types for upload.
 		 *
-		 * @since 1.1.0
+		 * @since 1.0.0
 		 *
 		 * @param string[] $types Array of allowed MIME type strings.
 		 */
-		return (array) apply_filters( 'mvs_allowed_file_types', array_map( 'trim', explode( ',', $types ) ) );
+		return (array) apply_filters( 'mvs_allowed_file_types', self::wordpress_allows( array_map( 'trim', explode( ',', $types ) ) ) );
+	}
+
+	/**
+	 * Drop the types WordPress itself (or a security plugin, through upload_mimes) no longer takes. Judged by
+	 * extension where one is known, because WordPress files M4A under audio/mpeg while MediaVerse stores audio/mp4.
+	 *
+	 * @since 2.8.0
+	 *
+	 * @param string[] $mimes MIME types.
+	 * @return string[]
+	 */
+	public static function wordpress_allows( array $mimes ): array {
+		$wp   = get_allowed_mime_types();
+		$exts = explode( '|', implode( '|', array_keys( $wp ) ) );
+		$map  = \WPMediaVerse\Services\UploadService::mime_extension_map();
+		$keep = static function ( $mime ) use ( $wp, $exts, $map ) {
+			if ( in_array( $mime, $wp, true ) ) {
+				return true;
+			}
+			$own = isset( $map[ $mime ] ) ? explode( ',', str_replace( '.', '', $map[ $mime ] ) ) : array();
+			return (bool) array_intersect( $own, $exts );
+		};
+		return array_values( array_filter( $mimes, $keep ) );
 	}
 
 	/**
@@ -498,7 +527,7 @@ class SettingsHelper {
 		/**
 		 * Filters the maximum upload file size in bytes.
 		 *
-		 * @since 1.1.0
+		 * @since 1.0.0
 		 *
 		 * @param int $max_size Maximum upload size in bytes.
 		 * @param int $user_id  Uploading user ID.

@@ -67,6 +67,7 @@ class FollowRequestedStateTest extends WP_UnitTestCase {
 		$this->assertStringContainsString( 'data-following="0"', $html, 'A request is not a follow.' );
 		$this->assertStringContainsString( 'mvs-btn--primary', $html, 'It keeps the look the click gives it.' );
 		$this->assertStringNotContainsString( 'mvs-follow-toggle--following', $html );
+		$this->assertStringContainsString( 'aria-pressed="true"', $html, 'A waiting request reads as pressed.' );
 	}
 
 	/**
@@ -77,6 +78,7 @@ class FollowRequestedStateTest extends WP_UnitTestCase {
 
 		$this->assertStringNotContainsString( 'data-requested', $html );
 		$this->assertMatchesRegularExpression( '#mvs-follow-toggle[^>]*>\s*Follow\s*</button>#s', $html );
+		$this->assertStringContainsString( 'aria-pressed="false"', $html, 'Screen readers hear the button is not pressed.' );
 	}
 
 	/**
@@ -90,5 +92,6 @@ class FollowRequestedStateTest extends WP_UnitTestCase {
 		$this->assertStringContainsString( 'data-following="1"', $html );
 		$this->assertStringNotContainsString( 'data-requested', $html );
 		$this->assertMatchesRegularExpression( '#mvs-follow-toggle[^>]*>\s*Following\s*</button>#s', $html );
+		$this->assertStringContainsString( 'aria-pressed="true"', $html, 'Screen readers hear the follow is on.' );
 	}
 }

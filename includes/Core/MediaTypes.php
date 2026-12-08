@@ -220,11 +220,42 @@ final class MediaTypes {
 		if ( function_exists( 'finfo_open' ) ) {
 			$finfo = finfo_open( FILEINFO_MIME_TYPE );
 			$mime  = $finfo ? finfo_file( $finfo, $path ) : false;
-			return is_string( $mime ) ? $mime : '';
+			return is_string( $mime ) ? self::audio_only_container( $mime, $path ) : '';
 		}
 
 		$check = wp_check_filetype_and_ext( $path, '' !== $name ? $name : basename( $path ) );
 		return is_string( $check['type'] ) ? $check['type'] : '';
+	}
+
+	/**
+	 * finfo names the container, not what is in it: a voice note recorded in the browser (WebM with only an Opus
+	 * track, or Safari's MP4 with only an AAC track) comes back as video/webm or video/mp4. WordPress's getID3 reads the real track list;
+	 * every track sound, none picture, is audio, so it is checked and stored as audio. Unreadable stays video.
+	 *
+	 * @since 2.8.0
+	 *
+	 * @param string $mime Type finfo gave.
+	 * @param string $path File on disk.
+	 * @return string
+	 */
+	public static function audio_only_container( string $mime, string $path ): string {
+		if ( 'video/webm' !== $mime && 'video/mp4' !== $mime ) {
+			return $mime;
+		}
+		// WordPress's own media parser (getID3) reads the container's real structure; anything it cannot read stays video.
+		if ( ! class_exists( 'getID3', false ) ) {
+			require_once ABSPATH . 'wp-includes/ID3/getid3.php';
+		}
+		$info = ( new \getID3() )->analyze( $path );
+		if ( ! empty( $info['error'] ) || ! empty( $info['video'] ) || empty( $info['audio'] ) ) {
+			return $mime;
+		}
+		if ( 'video/webm' === $mime ) {
+			$types = array_column( (array) ( $info['matroska']['tracks']['tracks'] ?? array() ), 'TrackType' );
+			// Matroska TrackType 2 is audio; every track must be audio.
+			return $types && array( 2 ) === array_values( array_unique( array_map( 'intval', $types ) ) ) ? 'audio/webm' : $mime;
+		}
+		return 'audio/mp4' === ( $info['mime_type'] ?? '' ) && empty( $info['quicktime']['video']['resolution_x'] ) ? 'audio/mp4' : $mime;
 	}
 
 	/**
@@ -237,7 +268,7 @@ final class MediaTypes {
 	 * allowed when the owner allows MP4, refused when not. QuickTime follows
 	 * WordPress: it counts only while WordPress itself allows video/quicktime
 	 * (it does by default), so a site that removes .mov from upload_mimes keeps
-	 * refusing it.
+	 * refusing it. M4A audio and both HEIF brands have one name each too.
 	 *
 	 * @since 2.6.2
 	 *
@@ -247,6 +278,14 @@ final class MediaTypes {
 	public static function canonical_mime( string $mime ): string {
 		if ( 'video/x-m4v' === $mime ) {
 			return 'video/mp4';
+		}
+		// A voice memo (.m4a) sniffs as audio/x-m4a; an iPhone photo can be either HEIF brand.
+		$aliases = array(
+			'audio/x-m4a' => 'audio/mp4',
+			'image/heif'  => 'image/heic',
+		);
+		if ( isset( $aliases[ $mime ] ) ) {
+			return $aliases[ $mime ];
 		}
 		if ( 'video/quicktime' === $mime && in_array( 'video/quicktime', get_allowed_mime_types(), true ) ) {
 			return 'video/mp4';

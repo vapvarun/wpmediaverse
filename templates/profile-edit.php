@@ -7,7 +7,7 @@
  * Override by copying to your-theme/wpmediaverse/profile-edit.php
  *
  * @package WPMediaVerse
- * @version 2.6.3
+ * @version 2.8.0
  * @since   1.1.0
  */
 
@@ -16,12 +16,12 @@ defined( 'ABSPATH' ) || exit;
 if ( ! is_user_logged_in() ) {
 	\WPMediaVerse\Core\TemplateHelpers::site_header();
 	echo '<div class="mvs-profile-edit">';
-	// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- render_login_gate() returns escaped HTML.
-	echo \WPMediaVerse\Core\Plugin::container()->get( 'template_helpers' )->render_login_gate(
+	$mvs_out = \WPMediaVerse\Core\Plugin::container()->get( 'template_helpers' )->render_login_gate(
 		'user-pen',
 		__( 'Log in to edit your profile', 'wpmediaverse' ),
 		__( 'Your photo, name and bio live here.', 'wpmediaverse' )
 	);
+	echo $mvs_out; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- render_login_gate() returns escaped HTML.
 	echo '</div>';
 	\WPMediaVerse\Core\TemplateHelpers::site_footer();
 	return;
@@ -80,30 +80,14 @@ $mvs_profile_ctx = array(
 
 \WPMediaVerse\Core\TemplateHelpers::site_header();
 
+/** This action is documented in templates/404.php */
 do_action( 'mvs_before_content' );
 
 require MVS_PLUGIN_DIR . 'templates/partials/router-region-open.php';
 
 wp_enqueue_style( 'mvs-frontend' );
 
-$mvs_profile_asset_file = MVS_PLUGIN_DIR . 'build/blocks/profile-edit/view.asset.php';
-$mvs_profile_asset      = file_exists( $mvs_profile_asset_file )
-	? require $mvs_profile_asset_file
-	: array(
-		'dependencies' => array(
-			array(
-				'id'     => '@wordpress/interactivity',
-				'import' => 'static',
-			),
-		),
-		'version'      => MVS_VERSION,
-	);
-wp_enqueue_script_module(
-	'mvs-profile-edit',
-	MVS_PLUGIN_URL . 'assets/js/profile-edit.js',
-	$mvs_profile_asset['dependencies'],
-	$mvs_profile_asset['version']
-);
+\WPMediaVerse\Core\TemplateHelpers::enqueue_profile_edit();
 ?>
 <div class="mvs-profile-edit mvs-page"
 	data-wp-interactive="mvs/profile-edit"
@@ -135,7 +119,7 @@ wp_enqueue_script_module(
 				<span data-wp-bind--hidden="context.uploadingAvatar"><?php esc_html_e( 'Change Avatar', 'wpmediaverse' ); ?></span>
 				<span data-wp-bind--hidden="!context.uploadingAvatar" hidden><?php esc_html_e( 'Uploading...', 'wpmediaverse' ); ?></span>
 				<input type="file"
-					accept="image/jpeg,image/png,image/gif,image/webp"
+					accept="<?php echo esc_attr( \WPMediaVerse\Services\UploadService::accept_attribute( \WPMediaVerse\Services\ProfileService::avatar_types( get_current_user_id() ) ) ); ?>"
 					class="mvs-profile-avatar-input"
 					data-wp-on--change="actions.uploadAvatar" />
 			</label>
@@ -146,7 +130,7 @@ wp_enqueue_script_module(
 				<?php esc_html_e( 'Remove (use Gravatar)', 'wpmediaverse' ); ?>
 			</button>
 			<p class="mvs-profile-avatar-hint">
-				<?php esc_html_e( 'JPEG, PNG, GIF, or WebP. Max 2 MB.', 'wpmediaverse' ); ?>
+				<?php echo esc_html( \WPMediaVerse\Services\ProfileService::avatar_hint( get_current_user_id() ) ); ?>
 			</p>
 		</div>
 	</div>
@@ -242,6 +226,7 @@ wp_enqueue_script_module(
 <?php
 require MVS_PLUGIN_DIR . 'templates/partials/router-region-close.php';
 
+/** This action is documented in templates/404.php */
 do_action( 'mvs_after_content' );
 
 \WPMediaVerse\Core\TemplateHelpers::site_footer();

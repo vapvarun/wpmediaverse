@@ -30,7 +30,7 @@ All Pro features run as soon as the plugin is activated. The license key unlocks
 
 License checks and update checks go to `updates.wbcomdesigns.com` and fall back to `wbcomdesigns.com` on their own if that address cannot be reached. If your firewall limits outgoing requests, allow both addresses. Before an update of MediaVerse or MediaVerse Pro installs, the package is checked for Wbcom's release signature; the result is recorded and the update installs either way.
 
-There is exactly one exception: **Documents writes**. On a site whose licence has lapsed, existing documents stay readable, downloadable and previewable, but uploading, replacing, moving, sharing and folder changes are refused until the licence is active again. Nothing is migrated, converted or lost. See [Documents](documents.md). Every other Pro capability works regardless of license state.
+There are no exceptions: since 2.7.0 Documents works in full on a lapsed licence too, like every other Pro capability.
 
 ## Updating Pro
 
@@ -89,8 +89,9 @@ Pro adds a **Reports** view that surfaces user-submitted abuse reports on media 
 
 - **Where:** **MediaVerse > Moderation**, in the **User Reports** tab.
 - **Who:** any user with the `moderate_mvs_media` capability.
-- **What it lists:** every report row - date, reporter, target type (media or user), the target, the reason code, and a details excerpt. A status filter switches between **Pending**, **Resolved**, and **Dismissed**, each with a live count.
-- **Actions:** on a pending report you can **Resolve** (mark handled) or **Dismiss** (no action needed). Both are nonce-protected and capability-checked.
+- **What it lists:** every report row - date, reporter, target type (media or user), the target, the reason, and the details the member added. A status filter switches between **Pending**, **Resolved**, and **Dismissed**, each with a live count.
+- **Actions:** on a pending report you can **Resolve** (mark handled) or **Dismiss** (no action needed). On a report about media you can also **Remove media and resolve**: the media moves to the trash, where it can still be restored, and every pending report on it is resolved. All actions are nonce-protected and capability-checked.
+- **Opening tab:** the Moderation screen opens on the first tab with work waiting, so the menu badge and the tab you land on agree.
 
 ## License Management
 

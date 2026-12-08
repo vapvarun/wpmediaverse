@@ -142,10 +142,18 @@ class TagManagementPage {
 		$base_url = admin_url( 'admin.php?page=mvs-tags' );
 		?>
 		<div class="wrap wpmediaverse-admin">
-			<h1 class="wp-heading-inline"><?php esc_html_e( 'Tags', 'wpmediaverse' ); ?></h1>
-			<a href="<?php echo esc_url( add_query_arg( 'action', 'new', $base_url ) ); ?>" class="page-title-action"><?php esc_html_e( 'Add New Tag', 'wpmediaverse' ); ?></a>
-			<a href="<?php echo esc_url( $base_url ); ?>" class="page-title-action"><?php esc_html_e( 'Refresh', 'wpmediaverse' ); ?></a>
-			<hr class="wp-header-end">
+			<?php
+			$mvs_out = \WPMediaVerse\Core\Plugin::container()->get( 'template_helpers' )->render_admin_page_header(
+				array(
+					'title'       => __( 'Tags', 'wpmediaverse' ),
+					'icon'        => 'tags',
+					'description' => __( 'Rename, merge and clean up the tags members add to their media.', 'wpmediaverse' ),
+					'actions'     => '<a href="' . esc_url( add_query_arg( 'action', 'new', $base_url ) ) . '" class="page-title-action">' . esc_html__( 'Add New Tag', 'wpmediaverse' ) . '</a>'
+						. '<a href="' . esc_url( $base_url ) . '" class="page-title-action">' . esc_html__( 'Refresh', 'wpmediaverse' ) . '</a>',
+				)
+			);
+			echo $mvs_out; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped by the helper.
+			?>
 
 			<form method="get" action="">
 				<input type="hidden" name="page" value="mvs-tags" />
@@ -200,48 +208,13 @@ class TagManagementPage {
 				</select>
 				<input type="submit" name="doaction" id="doaction" class="button action" value="<?php esc_attr_e( 'Apply', 'wpmediaverse' ); ?>" />
 			</div>
-			<?php $this->render_pagination( $base_url, $total, $paged, $total_pages ); ?>
+			<?php echo \WPMediaVerse\Core\TemplateHelpers::render_admin_pager( $total, $total_pages, $paged, $base_url ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped in render_admin_pager(). ?>
 			<br class="clear" />
 		</div>
 
 		<table class="wp-list-table widefat fixed striped table-view-list">
 			<thead>
-				<?php
-				// ID and Slug columns left in 2.6.0 (the slug is on the edit
-				// screen). $allowed_orderby still accepts both, so a bookmarked
-				// sort keeps working.
-				$sort_columns = array(
-					'name'  => array(
-						'label' => __( 'Name', 'wpmediaverse' ),
-						'class' => 'column-primary',
-					),
-					'count' => array(
-						'label' => __( 'Count', 'wpmediaverse' ),
-						'class' => 'column-count',
-					),
-				);
-				?>
-				<tr>
-					<td class="manage-column column-cb check-column"><input type="checkbox" id="cb-select-all-1" /></td>
-					<?php foreach ( $sort_columns as $col_key => $col ) : ?>
-						<?php
-						$is_current   = ( $orderby === $col_key );
-						$next_order   = ( $is_current && 'ASC' === $order ) ? 'desc' : 'asc';
-						$sort_url     = add_query_arg(
-							array(
-								'orderby' => $col_key,
-								'order'   => $next_order,
-							),
-							$base_url
-						);
-						$sorted_class = $is_current ? ' sorted ' . strtolower( $order ) : ' sortable asc';
-						?>
-						<th class="manage-column <?php echo esc_attr( $col['class'] . $sorted_class ); ?>">
-							<a href="<?php echo esc_url( $sort_url ); ?>"><span><?php echo esc_html( $col['label'] ); ?></span><span class="sorting-indicators"><span class="sorting-indicator asc" aria-hidden="true"></span><span class="sorting-indicator desc" aria-hidden="true"></span></span></a>
-						</th>
-					<?php endforeach; ?>
-					<th class="manage-column column-actions"><?php esc_html_e( 'Actions', 'wpmediaverse' ); ?></th>
-				</tr>
+				<?php $this->render_header_row( $orderby, $order, $base_url, 1 ); ?>
 			</thead>
 			<tbody>
 				<?php if ( empty( $tags ) ) : ?>
@@ -254,8 +227,7 @@ class TagManagementPage {
 					<tr class="no-items">
 						<td class="colspanchange" colspan="4">
 							<?php
-							// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- pre-escaped HTML.
-							echo \WPMediaVerse\Core\Plugin::container()->get( 'template_helpers' )->render_admin_empty_state(
+							$mvs_out = \WPMediaVerse\Core\Plugin::container()->get( 'template_helpers' )->render_admin_empty_state(
 								$mvs_searching
 									? array(
 										'icon'    => 'search',
@@ -268,6 +240,7 @@ class TagManagementPage {
 										'message' => __( 'Tags appear here once members add them to their media. You can also add one with Add New Tag.', 'wpmediaverse' ),
 									)
 							);
+							echo $mvs_out; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- pre-escaped HTML.
 							?>
 						</td>
 					</tr>
@@ -278,12 +251,7 @@ class TagManagementPage {
 				<?php endif; ?>
 			</tbody>
 			<tfoot>
-				<tr>
-					<td class="manage-column column-cb check-column"><input type="checkbox" id="cb-select-all-2" /></td>
-					<th class="manage-column column-primary"><?php esc_html_e( 'Name', 'wpmediaverse' ); ?></th>
-					<th class="manage-column column-count"><?php esc_html_e( 'Count', 'wpmediaverse' ); ?></th>
-					<th class="manage-column column-actions"><?php esc_html_e( 'Actions', 'wpmediaverse' ); ?></th>
-				</tr>
+				<?php $this->render_header_row( $orderby, $order, $base_url, 2 ); ?>
 			</tfoot>
 		</table>
 
@@ -296,7 +264,7 @@ class TagManagementPage {
 				</select>
 				<input type="submit" name="doaction2" id="doaction2" class="button action" value="<?php esc_attr_e( 'Apply', 'wpmediaverse' ); ?>" />
 			</div>
-			<?php $this->render_pagination( $base_url, $total, $paged, $total_pages ); ?>
+			<?php echo \WPMediaVerse\Core\TemplateHelpers::render_admin_pager( $total, $total_pages, $paged, $base_url ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped in render_admin_pager(). ?>
 			<br class="clear" />
 		</div>
 		<?php
@@ -338,7 +306,7 @@ class TagManagementPage {
 				// collapse, and this button (wired by core's common.js) expands the
 				// row so Edit and Delete stay reachable.
 				?>
-				<button type="button" class="toggle-row"><span class="screen-reader-text"><?php esc_html_e( 'Show more details', 'wpmediaverse' ); ?></span></button>
+				<button type="button" class="toggle-row" aria-expanded="false"><span class="screen-reader-text"><?php esc_html_e( 'Show more details', 'wpmediaverse' ); ?></span></button>
 			</td>
 			<td class="column-count" data-colname="<?php esc_attr_e( 'Count', 'wpmediaverse' ); ?>"><?php echo esc_html( (string) $tag->count ); ?></td>
 			<td class="column-actions" data-colname="<?php esc_attr_e( 'Actions', 'wpmediaverse' ); ?>">
@@ -350,59 +318,51 @@ class TagManagementPage {
 	}
 
 	/**
-	 * Render pagination.
+	 * One header row, printed in both thead and tfoot (as core's list tables do), so the footer carries the
+	 * same sort links and styling as the header instead of a plain copy.
 	 *
-	 * @param string $base_url    Base URL.
-	 * @param int    $total       Total number of items.
-	 * @param int    $paged       Current page number.
-	 * @param int    $total_pages Total number of pages.
-	 * @param string $param       Query arg carrying the page number. Defaults
-	 *                            to 'paged' (the tag list); the linked-media
-	 *                            list on the edit screen reuses this with
-	 *                            'media_paged' so the two pagers don't collide.
+	 * @param string $orderby  Current sort column.
+	 * @param string $order    Current order, ASC or DESC.
+	 * @param string $base_url List URL the sort links build on.
+	 * @param int    $index    1 for the header, 2 for the footer (unique select-all id).
 	 */
-	private function render_pagination( string $base_url, int $total, int $paged, int $total_pages, string $param = 'paged' ): void {
-
-		if ( $total_pages <= 1 ) {
-			return;
-		}
-
-		$page_links = array();
-
-		for ( $i = 1; $i <= $total_pages; $i++ ) {
-			if ( $i === $paged ) {
-				$page_links[] = '<span class="page-numbers current">' . esc_html( (string) $i ) . '</span>';
-			} else {
-				$page_links[] = '<a class="page-numbers" href="' . esc_url( add_query_arg( $param, $i, $base_url ) ) . '">' . esc_html( (string) $i ) . '</a>';
-			}
-		}
-
-		echo '<div class="tablenav-pages">';
-		printf(
-			'<span class="displaying-num">%s</span>',
-			esc_html(
-				sprintf(
-					/* translators: %s: number of items, formatted for the current locale. */
-					_n( '%s item', '%s items', $total, 'wpmediaverse' ),
-					number_format_i18n( $total )
-				)
-			)
+	private function render_header_row( string $orderby, string $order, string $base_url, int $index ): void {
+		// ID and Slug columns left in 2.6.0 (the slug is on the edit
+		// screen). $allowed_orderby still accepts both, so a bookmarked
+		// sort keeps working.
+		$sort_columns = array(
+			'name'  => array(
+				'label' => __( 'Name', 'wpmediaverse' ),
+				'class' => 'column-primary',
+			),
+			'count' => array(
+				'label' => __( 'Count', 'wpmediaverse' ),
+				'class' => 'column-count',
+			),
 		);
-		echo '<span class="pagination-links">';
-		echo wp_kses(
-			implode( "\n", $page_links ),
-			array(
-				'a'    => array(
-					'href'  => true,
-					'class' => true,
-				),
-				'span' => array(
-					'class' => true,
-				),
-			)
-		);
-		echo '</span>';
-		echo '</div>';
+		?>
+		<tr>
+			<td class="manage-column column-cb check-column"><input type="checkbox" id="<?php echo esc_attr( 'cb-select-all-' . $index ); ?>" /></td>
+			<?php foreach ( $sort_columns as $col_key => $col ) : ?>
+				<?php
+				$is_current   = ( $orderby === $col_key );
+				$next_order   = ( $is_current && 'ASC' === $order ) ? 'desc' : 'asc';
+				$sort_url     = add_query_arg(
+					array(
+						'orderby' => $col_key,
+						'order'   => $next_order,
+					),
+					$base_url
+				);
+				$sorted_class = $is_current ? ' sorted ' . strtolower( $order ) : ' sortable asc';
+				?>
+				<th class="manage-column <?php echo esc_attr( $col['class'] . $sorted_class ); ?>">
+					<a href="<?php echo esc_url( $sort_url ); ?>"><span><?php echo esc_html( $col['label'] ); ?></span><span class="sorting-indicators"><span class="sorting-indicator asc" aria-hidden="true"></span><span class="sorting-indicator desc" aria-hidden="true"></span></span></a>
+				</th>
+			<?php endforeach; ?>
+			<th class="manage-column column-actions"><?php esc_html_e( 'Actions', 'wpmediaverse' ); ?></th>
+		</tr>
+		<?php
 	}
 
 	/**
@@ -703,7 +663,7 @@ class TagManagementPage {
 		 * hook name REST's `merge_tags` fires, which DOES carry the list for
 		 * its (always-synchronous, so always small) merges.
 		 *
-		 * @since 2.6.0
+		 * @since 1.0.0
 		 *
 		 * @param int   $source_id Source term id (deleted).
 		 * @param int   $target_id Target term id (kept).
@@ -855,17 +815,17 @@ class TagManagementPage {
 		}
 		?>
 		<div class="wrap wpmediaverse-admin">
-			<h1 class="wp-heading-inline">
-				<?php
-				printf(
+			<?php
+			$mvs_out = \WPMediaVerse\Core\Plugin::container()->get( 'template_helpers' )->render_admin_page_header(
+				array(
 					// translators: %s: tag name.
-					esc_html__( 'Edit Tag: %s', 'wpmediaverse' ),
-					esc_html( $tag->name )
-				);
-				?>
-			</h1>
-			<a href="<?php echo esc_url( $cancel_url ); ?>" class="page-title-action"><?php esc_html_e( '← Back to Tags', 'wpmediaverse' ); ?></a>
-			<hr class="wp-header-end">
+					'title'   => sprintf( __( 'Edit Tag: %s', 'wpmediaverse' ), $tag->name ),
+					'icon'    => 'tag',
+					'actions' => '<a href="' . esc_url( $cancel_url ) . '" class="page-title-action">' . esc_html__( '← Back to Tags', 'wpmediaverse' ) . '</a>',
+				)
+			);
+			echo $mvs_out; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped by the helper.
+			?>
 
 			<form method="post" action="<?php echo esc_url( $form_action ); ?>">
 				<?php wp_nonce_field( 'edit-tag_' . $tag_id, '_wpnonce' ); ?>
@@ -936,13 +896,13 @@ class TagManagementPage {
 						<?php endforeach; ?>
 					</tbody>
 				</table>
-				<?php $this->render_pagination( $edit_url, $media_total, $media_paged, $media_total_pages, 'media_paged' ); ?>
+				<?php echo \WPMediaVerse\Core\TemplateHelpers::render_admin_pager( $media_total, $media_total_pages, $media_paged, $edit_url, 'media_paged' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped in render_admin_pager(). ?>
 				<p class="description">
 					<?php
 					printf(
 						// translators: %d: number of media items.
-						esc_html__( 'This tag is linked to %d media item(s).', 'wpmediaverse' ),
-						$media_total
+						esc_html( _n( 'This tag is linked to %d media item.', 'This tag is linked to %d media items.', $media_total, 'wpmediaverse' ) ),
+						(int) $media_total
 					);
 					?>
 				</p>
@@ -987,9 +947,16 @@ class TagManagementPage {
 		$form_action = admin_url( 'admin.php?page=mvs-tags' );
 		?>
 		<div class="wrap wpmediaverse-admin">
-			<h1 class="wp-heading-inline"><?php esc_html_e( 'Add New Tag', 'wpmediaverse' ); ?></h1>
-			<a href="<?php echo esc_url( $cancel_url ); ?>" class="page-title-action"><?php esc_html_e( '&larr; Back to Tags', 'wpmediaverse' ); ?></a>
-			<hr class="wp-header-end">
+			<?php
+			$mvs_out = \WPMediaVerse\Core\Plugin::container()->get( 'template_helpers' )->render_admin_page_header(
+				array(
+					'title'   => __( 'Add New Tag', 'wpmediaverse' ),
+					'icon'    => 'tag',
+					'actions' => '<a href="' . esc_url( $cancel_url ) . '" class="page-title-action">' . esc_html__( '← Back to Tags', 'wpmediaverse' ) . '</a>',
+				)
+			);
+			echo $mvs_out; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped by the helper.
+			?>
 
 			<form method="post" action="<?php echo esc_url( $form_action ); ?>">
 				<?php wp_nonce_field( 'create-tag', '_wpnonce' ); ?>

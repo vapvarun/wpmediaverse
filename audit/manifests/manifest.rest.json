@@ -968,7 +968,7 @@
         "handler": "ReportController::report_media",
         "permission": "logged-in check ($auth)",
         "purpose": "Report a media item",
-        "file": "includes/REST/Controller/ReportController.php:57"
+        "file": "includes/REST/Controller/ReportController.php:81"
       },
       {
         "route": "/mvs/v1/users/(?P<id>[\\d]+)/block",
@@ -998,7 +998,27 @@
         "handler": "ReportController::report_user",
         "permission": "logged-in check ($auth)",
         "purpose": "Report a user",
-        "file": "includes/REST/Controller/ReportController.php:84"
+        "file": "includes/REST/Controller/ReportController.php:81"
+      },
+      {
+        "route": "/mvs/v1/comments/(?P<id>[\\d]+)/report",
+        "methods": [
+          "POST"
+        ],
+        "handler": "ReportController::report_comment",
+        "permission": "logged-in check ($auth)",
+        "purpose": "Report a comment",
+        "file": "includes/REST/Controller/ReportController.php:81"
+      },
+      {
+        "route": "/mvs/v1/messages/(?P<id>[\\d]+)/report",
+        "methods": [
+          "POST"
+        ],
+        "handler": "ReportController::report_message",
+        "permission": "logged-in check ($auth)",
+        "purpose": "Report a chat message",
+        "file": "includes/REST/Controller/ReportController.php:81"
       },
       {
         "route": "/mvs/v1/media/(?P<media_id>[\\d]+)/signed-url",
@@ -1402,6 +1422,14 @@
       "scope": "REST surface re-enumerated from every register_rest_route() call site; file:line stamps refreshed; no endpoint was removed (none were false)",
       "endpoints_added": 7,
       "file_lines_corrected": 38,
+      "unmatched_after_pass": []
+    },
+    "refresh_2026_12_07": {
+      "type": "targeted delta (live route list diffed against the Free and Pro manifests on a combo site; generator NOT run)",
+      "endpoints_added": [
+        "POST /comments/{id}/report",
+        "POST /messages/{id}/report"
+      ],
       "unmatched_after_pass": []
     }
   }

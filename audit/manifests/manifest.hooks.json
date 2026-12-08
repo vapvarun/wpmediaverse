@@ -43,7 +43,7 @@
     {
       "name": "mvs_activity_max_media",
       "type": "filter",
-      "args_count": 1,
+      "args_count": 2,
       "args_signature": [
         "int $max"
       ],
@@ -135,7 +135,7 @@
       "name": "mvs_ai_cost_per_call",
       "type": "filter",
       "args_signature": [],
-      "args_count": 0,
+      "args_count": 2,
       "where": "includes/Services/AIService.php:462",
       "consumed_by": []
     },
@@ -281,7 +281,7 @@
       "name": "mvs_app_config_branding",
       "type": "filter",
       "args_signature": [],
-      "args_count": 0,
+      "args_count": 1,
       "where": "includes/REST/Controller/ConfigController.php:135",
       "consumed_by": []
     },
@@ -289,7 +289,7 @@
       "name": "mvs_app_config_features",
       "type": "filter",
       "args_signature": [],
-      "args_count": 0,
+      "args_count": 1,
       "where": "includes/REST/Controller/ConfigController.php:88",
       "consumed_by": []
     },
@@ -325,7 +325,7 @@
       "name": "mvs_app_connect_schemes",
       "type": "filter",
       "args_signature": [],
-      "args_count": 0,
+      "args_count": 1,
       "where": "includes/Auth/AppConnect.php:88",
       "consumed_by": []
     },
@@ -629,6 +629,17 @@
       "consumed_by": []
     },
     {
+      "name": "mvs_can_create_group",
+      "type": "filter",
+      "args_count": 2,
+      "args_signature": [
+        "bool $allowed",
+        "int $user_id"
+      ],
+      "where": "includes/Messaging/MessagingController.php:73",
+      "consumed_by": []
+    },
+    {
       "name": "mvs_can_create_conversation",
       "type": "filter",
       "args_count": 4,
@@ -768,7 +779,7 @@
       "name": "mvs_comment_edit_window",
       "type": "filter",
       "args_signature": [],
-      "args_count": 0,
+      "args_count": 1,
       "where": "includes/Social/CommentService.php:386",
       "consumed_by": []
     },
@@ -920,7 +931,7 @@
       "name": "mvs_dead_bp_link_patterns",
       "type": "filter",
       "args_signature": [],
-      "args_count": 0,
+      "args_count": 1,
       "where": "includes/Core/Plugin.php:1708",
       "consumed_by": []
     },
@@ -999,11 +1010,12 @@
     {
       "name": "mvs_display_timezone",
       "type": "filter",
-      "args_count": 1,
+      "args_count": 2,
       "args_signature": [
-        "string $timezone"
+        "DateTimeZone $timezone",
+        "int $user_id"
       ],
-      "where": "includes/Core/TemplateHelpers.php:2496",
+      "where": "includes/Core/Dates.php:48",
       "consumed_by": []
     },
     {
@@ -1022,7 +1034,7 @@
       "name": "mvs_dm_allowed_file_types",
       "type": "filter",
       "args_signature": [],
-      "args_count": 0,
+      "args_count": 1,
       "where": "includes/Messaging/MessagingController.php:911",
       "consumed_by": []
     },
@@ -1115,20 +1127,6 @@
       "where": "includes/Admin/DocumentListPage.php"
     },
     {
-      "name": "mvs_document_can_grant",
-      "type": "filter",
-      "args_count": 4,
-      "args_signature": [
-        "bool $can",
-        "string $drive_type",
-        "int $drive_id",
-        "int $user_id"
-      ],
-      "where": "wpmediaverse-pro/includes/Documents/PermissionService.php:can_grant()",
-      "consumed_by": [],
-      "note": "D1 seam for non-personal drives. DEFAULTS FALSE so an unanswered filter denies rather than opening sharing to every member of a space."
-    },
-    {
       "name": "mvs_document_drive_access",
       "type": "filter",
       "args_count": 4,
@@ -1155,42 +1153,6 @@
       "consumed_by": []
     },
     {
-      "name": "mvs_document_folder_created",
-      "type": "action",
-      "args_count": 2,
-      "args_signature": [
-        "int $folder_id",
-        "array $args"
-      ],
-      "where": "wpmediaverse-pro/includes/Documents/FolderService.php:create()",
-      "consumed_by": [],
-      "note": "Fires after a document folder is created."
-    },
-    {
-      "name": "mvs_document_folder_privacy_cascaded",
-      "type": "action",
-      "args_count": 3,
-      "args_signature": [
-        "int $folder_id",
-        "string $privacy",
-        "int $cascaded"
-      ],
-      "where": "wpmediaverse-pro/includes/Documents/FolderService.php:set_privacy()",
-      "consumed_by": [],
-      "note": "T2. Fires after a tightening has swept the subtree. Loosening never cascades, so it does not fire."
-    },
-    {
-      "name": "mvs_document_folder_trashed",
-      "type": "action",
-      "args_count": 1,
-      "args_signature": [
-        "int $folder_id"
-      ],
-      "where": "wpmediaverse-pro/includes/Documents/FolderService.php:trash()",
-      "consumed_by": [],
-      "note": "Fires after a folder and its subtree are trashed."
-    },
-    {
       "name": "mvs_document_location_label",
       "type": "filter",
       "args_count": 2,
@@ -1200,31 +1162,6 @@
       ],
       "where": "templates/media-single.php:232",
       "consumed_by": []
-    },
-    {
-      "name": "mvs_document_max_depth",
-      "type": "filter",
-      "args_count": 1,
-      "args_signature": [
-        "int $depth"
-      ],
-      "where": "wpmediaverse-pro/includes/Documents/FolderService.php:max_depth()",
-      "consumed_by": [],
-      "note": "Folder nesting cap, default 12. Raising past 16 pushes `path` beyond KEY subtree's 150-byte prefix, so deep trees silently stop using the index."
-    },
-    {
-      "name": "mvs_document_owns_drive",
-      "type": "filter",
-      "args_count": 4,
-      "args_signature": [
-        "bool $owns",
-        "string $drive_type",
-        "int $drive_id",
-        "int $user_id"
-      ],
-      "where": "wpmediaverse-pro/includes/Documents/PermissionService.php:owns_drive()",
-      "consumed_by": [],
-      "note": "Space-drive ownership seam, resolved once per drive per request. Defaults false."
     },
     {
       "name": "mvs_document_privacy_labels",
@@ -1261,19 +1198,6 @@
         "bool $trashed"
       ],
       "where": "templates/admin/documents.php"
-    },
-    {
-      "name": "mvs_document_uploaded",
-      "type": "action",
-      "args_count": 3,
-      "args_signature": [
-        "int $media_id",
-        "string $doc_type",
-        "int $folder_id"
-      ],
-      "where": "wpmediaverse-pro/includes/Documents/DocumentIngestService.php:handle()",
-      "consumed_by": [],
-      "note": "Fires after a document is ingested. Quota rides the existing mvs_media_uploaded instead, which is why D2 needs no fourth counter."
     },
     {
       "name": "mvs_document_viewer_html",
@@ -1436,7 +1360,7 @@
       "name": "mvs_feed_query_args",
       "type": "filter",
       "args_signature": [],
-      "args_count": 0,
+      "args_count": 2,
       "where": "includes/REST/Controller/MediaController.php:538",
       "consumed_by": []
     },
@@ -1790,7 +1714,7 @@
     {
       "name": "mvs_media_deleted",
       "type": "action",
-      "args_count": 2,
+      "args_count": 3,
       "args_signature": [
         "int $media_id",
         "int $author_id"
@@ -2093,7 +2017,7 @@
       "name": "mvs_media_uploaded",
       "type": "action",
       "args_signature": [],
-      "args_count": 0,
+      "args_count": 4,
       "where": "includes/Services/UploadService.php:584",
       "consumed_by": []
     },
@@ -2203,14 +2127,15 @@
     {
       "name": "mvs_message_sent",
       "type": "action",
-      "args_count": 4,
+      "args_count": 5,
       "args_signature": [
         "int $message_id",
         "int $conversation_id",
         "int $sender_id",
-        "array $recipient_ids"
+        "array $recipient_ids",
+        "string $message_type"
       ],
-      "where": "includes/Messaging/MessagingService.php:1297",
+      "where": "includes/Messaging/MessagingService.php:2128",
       "consumed_by": [
         {
           "plugin": "wpmediaverse-pro",
@@ -2223,7 +2148,7 @@
       "name": "mvs_message_types",
       "type": "filter",
       "args_signature": [],
-      "args_count": 0,
+      "args_count": 1,
       "where": "includes/Messaging/MessagingService.php:1409",
       "consumed_by": []
     },
@@ -2262,7 +2187,7 @@
       "name": "mvs_messaging_poll_intervals",
       "type": "filter",
       "args_signature": [],
-      "args_count": 0,
+      "args_count": 1,
       "where": "includes/Messaging/RestPollingTransport.php:48",
       "consumed_by": []
     },
@@ -2270,7 +2195,7 @@
       "name": "mvs_messaging_transport",
       "type": "filter",
       "args_signature": [],
-      "args_count": 0,
+      "args_count": 1,
       "where": "includes/Core/Plugin.php:1851",
       "consumed_by": []
     },
@@ -2338,7 +2263,7 @@
       "name": "mvs_notification_data",
       "type": "filter",
       "args_signature": [],
-      "args_count": 0,
+      "args_count": 2,
       "where": "includes/Social/NotificationService.php:128",
       "consumed_by": []
     },
@@ -2484,6 +2409,19 @@
       "consumed_by": []
     },
     {
+      "name": "mvs_privacy_prime_grants",
+      "type": "action",
+      "args_count": 2,
+      "args_signature": [
+        "int[] $media_ids",
+        "int $viewer_id"
+      ],
+      "where": "includes/Services/PrivacyService.php:1063",
+      "consumed_by": [
+        "wpmediaverse-pro includes/Competitions/EntryVisibility.php::prime"
+      ]
+    },
+    {
       "name": "mvs_privacy_choices",
       "type": "filter",
       "args_count": 1,
@@ -2544,16 +2482,6 @@
         "string $privacy"
       ],
       "where": "includes/Services/SignedUrlService.php:825",
-      "consumed_by": []
-    },
-    {
-      "name": "mvs_pro_document_extraction_enabled",
-      "type": "filter",
-      "args_count": 1,
-      "args_signature": [
-        "bool $enabled"
-      ],
-      "where": "wpmediaverse-pro: includes/Documents/ExtractionService.php::is_enabled",
       "consumed_by": []
     },
     {
@@ -2803,14 +2731,14 @@
       "name": "mvs_repair_media_thumb",
       "type": "filter",
       "args_signature": [],
-      "args_count": 0,
+      "args_count": 3,
       "where": "includes/Admin/MediaListPage.php:1059",
       "consumed_by": []
     },
     {
       "name": "mvs_report_resolved",
       "type": "action",
-      "args_count": 3,
+      "args_count": 5,
       "args_signature": [
         "int $report_id",
         "int $reporter_id",
@@ -2860,7 +2788,7 @@
       "name": "mvs_reserved_media_paths",
       "type": "filter",
       "args_signature": [],
-      "args_count": 0,
+      "args_count": 1,
       "where": "includes/Core/TemplateLoader.php:184",
       "consumed_by": []
     },
@@ -2985,7 +2913,7 @@
       "name": "mvs_rest_timestamp_keys",
       "type": "filter",
       "args_signature": [],
-      "args_count": 0,
+      "args_count": 1,
       "where": "includes/Core/Dates.php:97",
       "consumed_by": []
     },
@@ -3192,7 +3120,7 @@
     {
       "name": "mvs_single_media_redirect",
       "type": "filter",
-      "args_count": 3,
+      "args_count": 4,
       "args_signature": [
         "string $redirect",
         "int $media_id",
@@ -3418,7 +3346,7 @@
       "name": "mvs_upload_args",
       "type": "filter",
       "args_signature": [],
-      "args_count": 0,
+      "args_count": 2,
       "where": "includes/Services/UploadService.php:229",
       "consumed_by": []
     },
@@ -3650,7 +3578,9 @@
         "array $paths"
       ],
       "where": "templates/partials/router-region-open.php:17",
-      "consumed_by": []
+      "consumed_by": [],
+      "deprecated": "2.8.0",
+      "replacement": "mvs_client_nav_deny_paths"
     },
     {
       "name": "wpmediaverse_client_nav_enabled",
@@ -3660,15 +3590,19 @@
         "bool $enabled"
       ],
       "where": "templates/partials/router-region-open.php:16",
-      "consumed_by": []
+      "consumed_by": [],
+      "deprecated": "2.8.0",
+      "replacement": "mvs_client_nav_enabled"
     },
     {
       "name": "wpmediaverse_companions",
       "type": "filter",
       "args_signature": [],
-      "args_count": 0,
+      "args_count": 1,
       "where": "includes/Integrations/Companions/CompanionRegistry.php:46",
-      "consumed_by": []
+      "consumed_by": [],
+      "deprecated": "2.8.0",
+      "replacement": "mvs_companions"
     },
     {
       "name": "wpmediaverse_wp_cron_disabled",
@@ -3678,18 +3612,9 @@
         "bool $disabled"
       ],
       "where": "includes/Core/PresetActivation.php:194",
-      "consumed_by": []
-    },
-    {
-      "name": "mvs_display_timezone",
-      "type": "filter",
-      "args_count": 2,
-      "args_signature": [
-        "DateTimeZone $timezone",
-        "int $user_id"
-      ],
-      "where": "includes/Core/Dates.php:48",
-      "consumed_by": []
+      "consumed_by": [],
+      "deprecated": "2.8.0",
+      "replacement": "mvs_wp_cron_disabled"
     },
     {
       "name": "mvs_can_upload",
@@ -3732,6 +3657,242 @@
         "bool $active"
       ],
       "where": "includes/Integrations/BuddyPress/BuddyPressManager.php:40",
+      "consumed_by": []
+    },
+    {
+      "name": "mvs_list_held_uploads",
+      "type": "filter",
+      "args_count": 3,
+      "args_signature": [],
+      "where": "includes/Repository/MediaRepository.php:4062",
+      "consumed_by": []
+    },
+    {
+      "name": "mvs_prune_logs",
+      "type": "action",
+      "args_count": 0,
+      "args_signature": [],
+      "where": "includes/Core/Maintenance.php:47",
+      "consumed_by": []
+    },
+    {
+      "name": "mvs_purge_old_views",
+      "type": "action",
+      "args_count": 0,
+      "args_signature": [],
+      "where": "includes/Core/Maintenance.php:48",
+      "consumed_by": []
+    },
+    {
+      "name": "mvs_suppress_foreign_admin_notices",
+      "type": "filter",
+      "args_count": 1,
+      "args_signature": [],
+      "where": "includes/Admin/NoticeSuppressor.php:45",
+      "consumed_by": []
+    },
+    {
+      "name": "mvs_document_downloads_allowed",
+      "type": "filter",
+      "args_count": 2,
+      "args_signature": [
+        "bool $allowed",
+        "int $media_id"
+      ],
+      "where": "includes/Repository/MediaRepository.php:3459",
+      "consumed_by": [
+        "wpmediaverse-pro/includes/Documents/DocumentSettings.php"
+      ]
+    },
+    {
+      "name": "mvs_document_trashed",
+      "type": "action",
+      "args_count": 1,
+      "where": "includes/Admin/DocumentListPage.php:409",
+      "consumed_by": [],
+      "note": "Added by targeted delta 2026-08-30 — this manifest was generated on the 2.2.0 branch and predates the document library. 2026-09-19: moved into DocumentActionService::trash_document(), shared by the per-item action and SpaceDriveCleanup."
+    },
+    {
+      "name": "mvs_document_restored",
+      "type": "action",
+      "args_count": 1,
+      "where": "includes/Admin/DocumentListPage.php:426",
+      "consumed_by": [],
+      "note": "Added by targeted delta 2026-08-30 — this manifest was generated on the 2.2.0 branch and predates the document library."
+    },
+    {
+      "name": "mvs_wp_cron_disabled",
+      "type": "filter",
+      "args_count": 1,
+      "args_signature": [],
+      "consumed_by": [],
+      "where": "includes/Core/PresetActivation.php:194"
+    },
+    {
+      "name": "mvs_page_id_{slot}",
+      "type": "filter",
+      "args_count": 2,
+      "args_signature": [],
+      "consumed_by": [],
+      "where": "includes/Core/SettingsHelper.php:104"
+    },
+    {
+      "name": "mvs_companions",
+      "type": "filter",
+      "args_count": 1,
+      "args_signature": [],
+      "consumed_by": [],
+      "where": "includes/Integrations/Companions/CompanionRegistry.php:48"
+    },
+    {
+      "name": "mvs_media_drive",
+      "type": "filter",
+      "args_count": 3,
+      "where": "includes/Services/PrivacyService.php:152",
+      "consumed_by": [],
+      "note": "Added by targeted delta 2026-08-30 — this manifest was generated on the 2.2.0 branch and predates the document library."
+    },
+    {
+      "name": "mvs_client_nav_enabled",
+      "type": "filter",
+      "args_count": 1,
+      "args_signature": [],
+      "consumed_by": [],
+      "where": "templates/partials/router-region-open.php:23"
+    },
+    {
+      "name": "mvs_client_nav_deny_paths",
+      "type": "filter",
+      "args_count": 1,
+      "args_signature": [],
+      "consumed_by": [],
+      "where": "templates/partials/router-region-open.php:37"
+    },
+    {
+      "name": "mvs_media_updated",
+      "type": "action",
+      "args_count": 3,
+      "args_signature": [
+        "int $media_id",
+        "array $changed",
+        "int $actor"
+      ],
+      "where": "includes/Repository/MediaRepository.php:3412",
+      "consumed_by": []
+    },
+    {
+      "name": "mvs_album_items_removed",
+      "type": "action",
+      "args_count": 4,
+      "args_signature": [
+        "int $album_id",
+        "int $actor_id",
+        "array $media_ids",
+        "int $removed"
+      ],
+      "where": "includes/Services/AlbumService.php:994",
+      "consumed_by": []
+    },
+    {
+      "name": "mvs_album_items_reordered",
+      "type": "action",
+      "args_count": 3,
+      "args_signature": [
+        "int $album_id",
+        "int $actor_id",
+        "array $media_ids"
+      ],
+      "where": "includes/Services/AlbumService.php:1105",
+      "consumed_by": []
+    },
+    {
+      "name": "mvs_should_send_email",
+      "type": "filter",
+      "args_count": 3,
+      "args_signature": [
+        "bool $send",
+        "int $user_id",
+        "string $type"
+      ],
+      "where": "includes/Services/EmailService.php:368",
+      "consumed_by": []
+    },
+    {
+      "name": "mvs_email_headers",
+      "type": "filter",
+      "args_count": 3,
+      "args_signature": [
+        "array $headers",
+        "string $type",
+        "int $user_id"
+      ],
+      "where": "includes/Services/EmailService.php:421",
+      "consumed_by": []
+    },
+    {
+      "name": "mvs_comment_response",
+      "type": "filter",
+      "args_count": 2,
+      "args_signature": [
+        "array $data",
+        "int $comment_id"
+      ],
+      "where": "includes/Social/CommentService.php:602",
+      "consumed_by": []
+    },
+    {
+      "name": "mvs_media_list_columns",
+      "type": "filter",
+      "args_count": 1,
+      "args_signature": [
+        "array $columns"
+      ],
+      "where": "includes/Admin/MediaListPage.php:355",
+      "consumed_by": []
+    },
+    {
+      "name": "mvs_media_list_custom_column",
+      "type": "action",
+      "args_count": 2,
+      "args_signature": [
+        "string $column",
+        "int $media_id"
+      ],
+      "where": "includes/Admin/MediaListPage.php:400",
+      "consumed_by": []
+    },
+    {
+      "name": "mvs_media_row_actions",
+      "type": "filter",
+      "args_count": 3,
+      "args_signature": [
+        "string $html",
+        "int $media_id",
+        "bool $trashed"
+      ],
+      "where": "includes/Admin/MediaListPage.php:426",
+      "consumed_by": []
+    },
+    {
+      "name": "mvs_media_bulk_actions",
+      "type": "filter",
+      "args_count": 2,
+      "args_signature": [
+        "array $actions",
+        "bool $trash"
+      ],
+      "where": "includes/Admin/MediaListPage.php:456",
+      "consumed_by": []
+    },
+    {
+      "name": "mvs_media_bulk_action",
+      "type": "action",
+      "args_count": 2,
+      "args_signature": [
+        "string $action",
+        "array $media_ids"
+      ],
+      "where": "includes/Admin/MediaListPage.php:1203",
       "consumed_by": []
     }
   ],

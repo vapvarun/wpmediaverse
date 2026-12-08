@@ -23,5 +23,7 @@ class UserSearchNoLoginTest extends WP_UnitTestCase {
 
 		$this->assertNotContains( $id, $search( 'zqlogin77' ) );
 		$this->assertContains( $id, $search( 'Visible' ) );
+		$this->assertContains( $id, $search( '@visible-person' ), 'An @handle finds the member, as the share field advertises.' );
+		$this->assertSame( array(), $search( '@v' ), 'The @ does not count toward the two-character minimum.' );
 	}
 }

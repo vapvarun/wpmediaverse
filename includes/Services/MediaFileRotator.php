@@ -317,9 +317,9 @@ final class MediaFileRotator {
 		if ( ! empty( $state['done'] ) || ! \WPMediaVerse\Core\Jobs::is_scheduling_request() ) {
 			return;
 		}
-		$queued = \WPMediaVerse\Core\Jobs::is_queued( self::LEGACY_HOOK );
-		if ( ! $queued ) {
-			self::schedule_legacy_batch();
+		// The unique insert keeps two admin loads from both starting the chain.
+		if ( ! \WPMediaVerse\Core\Jobs::is_queued( self::LEGACY_HOOK ) ) {
+			\WPMediaVerse\Core\Jobs::async_once( self::LEGACY_HOOK );
 		}
 	}
 

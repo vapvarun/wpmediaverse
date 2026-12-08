@@ -169,9 +169,11 @@ class CommunityPrivacyGate {
 	 */
 	public static function page_needs_login(): bool {
 		// Default false: standalone MediaVerse has no community-wide privacy gate.
+		/** This filter is documented in includes/REST/CommunityPrivacyGate.php */
 		if ( ! apply_filters( 'mvs_rest_require_auth', false, null ) ) {
 			return false;
 		}
+		/** This filter is documented in includes/REST/CommunityPrivacyGate.php */
 		if ( (bool) apply_filters( 'mvs_rest_can_access', is_user_logged_in(), null ) ) {
 			return false;
 		}
@@ -229,7 +231,19 @@ class CommunityPrivacyGate {
 			return $result;
 		}
 
-		// Default false: standalone MediaVerse has no community-wide privacy gate.
+		/**
+		 * Whether the community is private: visitors who are not logged in are refused.
+		 *
+		 * Default false: standalone MediaVerse has no community-wide privacy gate. A
+		 * community plugin (BuddyNext's private mode) or the Members only setting
+		 * returns true. Also asked outside a REST request (front-end redirects, the
+		 * settings screen, Pro's share links), where `$request` is null.
+		 *
+		 * @since 2.2.0
+		 *
+		 * @param bool                  $require Whether a login is required. Default false.
+		 * @param \WP_REST_Request|null $request Current REST request, or null outside one.
+		 */
 		if ( ! apply_filters( 'mvs_rest_require_auth', false, $request ) ) {
 			return $result;
 		}
@@ -350,6 +364,18 @@ class CommunityPrivacyGate {
 		}
 
 		// The community layer decides who counts as authorised (default: logged in).
+		/**
+		 * Whether the current visitor may see a private community.
+		 *
+		 * Asked only when `mvs_rest_require_auth` is true. A community plugin can let
+		 * more than logged-in members through (or fewer). Also asked for front-end
+		 * page redirects, where `$request` is null.
+		 *
+		 * @since 2.2.0
+		 *
+		 * @param bool                  $can_access Default: whether the visitor is logged in.
+		 * @param \WP_REST_Request|null $request    Current REST request, or null outside one.
+		 */
 		if ( (bool) apply_filters( 'mvs_rest_can_access', is_user_logged_in(), $request ) ) {
 			return $result;
 		}

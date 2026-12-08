@@ -9,7 +9,7 @@
  * - Toast notifications
  *
  * @package WPMediaVerse
- * @version 2.7.1
+ * @version 2.8.0
  */
 
 defined( 'ABSPATH' ) || exit;
@@ -50,6 +50,7 @@ wp_interactivity_state(
 		// edit/delete flags must resolve the same regardless of what opened the
 		// lightbox (Basecamp 10148635942).
 		'currentUserId'       => is_user_logged_in() ? get_current_user_id() : 0,
+		/** This filter is documented in includes/REST/Controller/CommentController.php */
 		'commentEditWindow'   => (int) apply_filters(
 			'mvs_comment_edit_window',
 			(int) get_option( 'mvs_comment_edit_window', 15 * MINUTE_IN_SECONDS )
@@ -67,7 +68,9 @@ wp_interactivity_state(
 		'timeZone'            => \WPMediaVerse\Core\TemplateHelpers::display_timezone(),
 		'i18n'                => array(
 			'reportPrompt'         => __( 'Why are you reporting this?', 'wpmediaverse' ),
+			'reportDetails'        => __( 'Add details (optional)', 'wpmediaverse' ),
 			'confirm'              => __( 'Confirm', 'wpmediaverse' ),
+			'deleteAction'         => __( 'Delete', 'wpmediaverse' ),
 			/* translators: %s: number of views (1). */
 			'viewOne'              => _n( '%s view', '%s views', 1, 'wpmediaverse' ),
 			/* translators: %s: number of views (2 or more). */
@@ -104,15 +107,13 @@ wp_interactivity_state(
 			'savedRedirecting'     => __( 'Saved! Redirecting to the new URL…', 'wpmediaverse' ),
 			'settingsSaved'        => __( 'Media settings saved.', 'wpmediaverse' ),
 			'selectFiles'          => __( 'Please select files to upload.', 'wpmediaverse' ),
-			/* translators: %s: comma-separated names of the files that were not added. */
-			'filesSkippedType'     => __( 'Not added: %s. Upload one kind of media at a time: photos, videos or audio.', 'wpmediaverse' ),
 			/* translators: %d: number of files uploaded. */
-			'filesUploaded'        => __( '%d file(s) uploaded!', 'wpmediaverse' ),
+			'filesUploadedOne'     => _n( '%d file uploaded!', '%d files uploaded!', 1, 'wpmediaverse' ),
+			/* translators: %d: number of files uploaded. */
+			'filesUploaded'        => _n( '%d file uploaded!', '%d files uploaded!', 2, 'wpmediaverse' ),
 			/* translators: 1: uploaded count, 2: failed count. */
 			'uploadedFailed'       => __( '%1$d uploaded, %2$d failed.', 'wpmediaverse' ),
 			'uploadFailedRetry'    => __( 'Upload failed. Please try again.', 'wpmediaverse' ),
-			/* translators: 1: number of duplicate files, 2: existing media ID. */
-			'duplicatesDetected'   => __( 'You had already uploaded %1$d of these files.', 'wpmediaverse' ),
 			/* translators: %s: album name. */
 			'albumCreated'         => __( 'Album "%s" created!', 'wpmediaverse' ),
 			'failedLoad'           => __( 'Failed to load media.', 'wpmediaverse' ),
@@ -148,8 +149,7 @@ wp_interactivity_state(
 			\WPMediaVerse\Services\UploadService::hard_refused_mimes()
 		)
 	);
-	// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- wp_interactivity_data_wp_context() handles its own escaping.
-	echo wp_interactivity_data_wp_context(
+	$mvs_out = wp_interactivity_data_wp_context(
 		array(
 			'restUrl'        => $mvs_rest_url,
 			'nonce'          => $mvs_nonce,
@@ -162,6 +162,7 @@ wp_interactivity_state(
 			'acceptAttr'     => \WPMediaVerse\Services\UploadService::accept_attribute( $mvs_allowed_mimes ),
 		)
 	);
+	echo $mvs_out; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- wp_interactivity_data_wp_context() handles its own escaping.
 	?>
 	data-wp-on-document--keydown="actions.handleLightboxKeydown"
 >
@@ -297,7 +298,7 @@ wp_interactivity_state(
 								// by PHP and these options are derived client-side.
 								// Basecamp 10290748981.
 								?>
-								<option data-wp-bind--hidden="!state.uploadModalPrivacyUnlisted" data-wp-bind--selected="state.uploadModalPrivacyUnlisted" data-wp-bind--value="state.uploadModalPrivacy" data-wp-text="state.uploadModalPrivacyLabel"></option>
+								<option data-wp-bind--hidden="!state.uploadModalPrivacyUnlisted" data-wp-bind--selected="state.uploadModalPrivacyUnlisted" data-wp-bind--value="state.uploadModalPrivacyUnlistedValue" data-wp-text="state.uploadModalPrivacyLabel"></option>
 								<?php \WPMediaVerse\Core\TemplateHelpers::privacy_options(); ?>
 							</select>
 						</div>
@@ -556,7 +557,9 @@ wp_interactivity_state(
 					 *
 					 * @param bool $show Default false.
 					 */
-					$mvs_legacy_fav     = (bool) apply_filters( 'mvs_show_favorite_button', false );
+					/** This filter is documented in templates/media-single.php */
+					$mvs_legacy_fav = (bool) apply_filters( 'mvs_show_favorite_button', false );
+					/** This filter is documented in includes/Admin/CollectionMetaBox.php */
 					$mvs_collections_on = (bool) apply_filters( 'mvs_collections_enabled', false );
 					?>
 					<?php if ( $mvs_is_logged_in && $mvs_legacy_fav ) : ?>
@@ -685,7 +688,7 @@ wp_interactivity_state(
 											data-wp-on--input="actions.updateLightboxEditText"></textarea>
 										<p class="mvs-lightbox-comment-edit-error" role="alert" tabindex="-1" hidden data-wp-bind--hidden="state.hideLightboxCommentEditError" data-wp-text="context.item.editError"></p>
 										<div class="mvs-lightbox-comment-edit-actions">
-											<button class="mvs-btn mvs-btn--small" type="button"
+											<button class="mvs-btn mvs-btn--small mvs-btn--primary" type="button"
 												data-wp-on--click="actions.saveEditLightboxComment"><?php esc_html_e( 'Save', 'wpmediaverse' ); ?></button>
 											<button class="mvs-btn mvs-btn--small mvs-btn--secondary" type="button"
 												data-wp-on--click="actions.cancelEditLightboxComment"><?php esc_html_e( 'Cancel', 'wpmediaverse' ); ?></button>

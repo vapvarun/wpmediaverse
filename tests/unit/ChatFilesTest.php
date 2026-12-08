@@ -249,6 +249,27 @@ class ChatFilesTest extends WP_UnitTestCase {
 		$this->assertArrayNotHasKey( 'wpmediaverse_chat_files', ChatFiles::register_health_test( array( 'direct' => array() ) )['direct'] );
 	}
 
+	public function test_retries_stop_after_a_week_and_activation_starts_them_again(): void {
+		update_option(
+			ChatFiles::OPTION,
+			array(
+				'done'       => true,
+				'failed'     => 1,
+				'retried_at' => time() - 2 * DAY_IN_SECONDS,
+				'retries'    => 7,
+			)
+		);
+		set_current_screen( 'dashboard' );
+
+		ChatFiles::maybe_start();
+		$this->assertTrue( get_option( ChatFiles::OPTION )['done'], 'An eighth daily retry was queued.' );
+		$this->assertStringContainsString( 'has stopped', ChatFiles::health_result()['description'] );
+
+		ChatFiles::reset_retries();
+		ChatFiles::maybe_start();
+		$this->assertFalse( get_option( ChatFiles::OPTION )['done'], 'Activation did not give the files another try.' );
+	}
+
 	public function test_unsending_removes_the_chat_file_unless_another_message_shows_it(): void {
 		$upload = Plugin::container()->get( 'upload' );
 		add_filter( 'mvs_upload_skip_move_uploaded_file_check', '__return_true' );

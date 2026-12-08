@@ -22,6 +22,13 @@ class StorageService {
 	private $driver;
 
 	/**
+	 * Deleted files waiting for their CDN purge, by driver slug; queued together at shutdown (flush_purges()).
+	 *
+	 * @var array<string, string[]>
+	 */
+	private $pending_purges = array();
+
+	/**
 	 * Get the configured storage driver.
 	 *
 	 * @return StorageDriverInterface
@@ -32,6 +39,8 @@ class StorageService {
 
 			/**
 			 * Filter the storage driver instance.
+			 *
+			 * @since 1.0.0
 			 *
 			 * @param StorageDriverInterface|null $driver      Current driver.
 			 * @param string                      $driver_name Configured driver name.
@@ -93,8 +102,8 @@ class StorageService {
 		$active = $this->get_driver();
 		if ( ! $active instanceof LocalDriver ) {
 			$deleted = (bool) $active->delete( $rel_path );
-			if ( $deleted && method_exists( $active, 'purge' ) ) {
-				$active->purge( $rel_path ); // A driver that can clear its CDN edge copy does; see CloudOps::remove_object().
+			if ( $deleted ) {
+				$this->queue_purge( (string) get_option( 'mvs_storage_driver', 'local' ), $active, $rel_path );
 			}
 			$ok = $deleted && $ok;
 		}
@@ -159,14 +168,30 @@ class StorageService {
 	 * @return bool
 	 */
 	public function is_cloud_eligible( int $media_id ): bool {
+		if ( $this->is_local_only( $media_id ) ) {
+			return false;
+		}
 		$container = \WPMediaVerse\Core\Plugin::container();
 		if ( $container->get( 'privacy' )->is_open_to_all( $media_id ) ) {
 			return true;
 		}
 		// An owner with a PRIVATE bucket may allow narrower privacy there (documented filter); a held, rejected,
 		// flagged or draft item still never goes up.
-		$repo = $container->get( 'media_repository' );
+		$repo    = $container->get( 'media_repository' );
 		$privacy = (string) $repo->get_raw( $media_id, 'privacy' );
+		/**
+		 * Whether media narrower than public may live on cloud storage.
+		 *
+		 * For an owner whose bucket is private. A held, rejected, flagged or draft item still stays
+		 * on the server.
+		 *
+		 * @since 1.2.1
+		 *
+		 * @param bool   $allow       Default false.
+		 * @param int    $media_id    Media ID.
+		 * @param string $privacy     Privacy level.
+		 * @param string $driver_slug Target cloud driver slug; '' when no move is in progress.
+		 */
 		return 'publish' === (string) $repo->get_raw( $media_id, 'status' )
 			&& 'approved' === (string) $repo->get_raw( $media_id, 'moderation_status' )
 			&& (bool) apply_filters( 'mvs_cloudops_allow_non_public_to_cloud', false, $media_id, $privacy, '' );
@@ -181,7 +206,22 @@ class StorageService {
 	 * @return bool
 	 */
 	public function is_on_cloud( int $media_id ): bool {
-		return ! $this->get_driver_for_location( $media_id ) instanceof LocalDriver;
+		return ! $this->is_local_only( $media_id ) && ! $this->get_driver_for_location( $media_id ) instanceof LocalDriver;
+	}
+
+	/**
+	 * Whether the item's file sits in a local-only tree (`mvs_local_only_path_prefixes`, e.g. documents). Such a
+	 * file never moves to a cloud driver, whatever its privacy or recorded URL, so it is never eligible and never
+	 * "on cloud" for the reconcile jobs.
+	 *
+	 * @since 2.8.0
+	 *
+	 * @param int $media_id Media ID.
+	 * @return bool
+	 */
+	public function is_local_only( int $media_id ): bool {
+		$path = (string) \WPMediaVerse\Core\Plugin::container()->get( 'media_repository' )->get_raw( $media_id, 'file_path' );
+		return '' !== LocalDriver::local_only_prefix( $path );
 	}
 
 	/**
@@ -234,6 +274,7 @@ class StorageService {
 		// map) fall back to the active driver, which knows its own base URL.
 		$name = self::driver_name_for_url( $file_url );
 		if ( '' !== $name ) {
+			/** This filter is documented in includes/Services/StorageService.php */
 			$driver = apply_filters( 'mvs_storage_driver', null, $name );
 			if ( $driver instanceof StorageDriverInterface ) {
 				return $driver;
@@ -332,7 +373,116 @@ class StorageService {
 			return;
 		}
 
+		// An album of thousands made private must not rewrite every row inside the request. Past the first few,
+		// leave the rows to the repatriation job queued at priority 6: CloudOps::migrate_one() re-points file_url
+		// and every variant URL as it brings the files home. Same test queue_cloud_repatriation() uses.
+		if ( self::$relocalized_inline >= self::INLINE_RELOCALIZE
+			&& 'local' !== (string) get_option( 'mvs_storage_driver', 'local' )
+			&& ! $this->is_local_only( $media_id ) ) {
+			return;
+		}
+
+		++self::$relocalized_inline;
 		$this->relocalize_media_urls( $media_id );
+	}
+
+	/**
+	 * Rows one request re-points on a privacy change before leaving the rest to the repatriation job.
+	 *
+	 * @since 2.8.0
+	 */
+	public const INLINE_RELOCALIZE = 25;
+
+	/**
+	 * Job that clears a deleted file's CDN edge copy.
+	 *
+	 * @since 2.8.0
+	 */
+	public const PURGE_HOOK = 'mvs_purge_edge_copy';
+
+	/**
+	 * Note a file a driver deleted, for its CDN edge purge.
+	 *
+	 * The one purge path for every cloud delete (delete_everywhere() and CloudOps). Each purge is an outside call of
+	 * up to 15 s, so it never runs inside the delete: the request's paths are collected and, at shutdown, queued as
+	 * one PURGE_HOOK job per chunk Action Scheduler accepts. A mass delete writes a few jobs, not one per file. A
+	 * driver that cannot purge, or whose purge is not set up, is not asked.
+	 *
+	 * @since 2.8.0
+	 *
+	 * @param string                 $slug   Driver slug, to resolve the driver again in the job.
+	 * @param StorageDriverInterface $driver Driver that deleted the file.
+	 * @param string                 $path   Relative path.
+	 */
+	public function queue_purge( string $slug, StorageDriverInterface $driver, string $path ): void {
+		if ( ! $driver instanceof EdgePurgeInterface || ! $driver->can_purge() ) {
+			return;
+		}
+		if ( ! $this->pending_purges ) {
+			// After StorageCleanupService::flush() (priority 10), which can delete inline on shutdown.
+			add_action( 'shutdown', array( $this, 'flush_purges' ), 20 );
+		}
+		$this->pending_purges[ $slug ][] = ltrim( $path, '/' );
+	}
+
+	/**
+	 * Queue the collected purges, one job per chunk; purge now only when no scheduler takes the job.
+	 *
+	 * @since 2.8.0
+	 */
+	public function flush_purges(): void {
+		$pending              = $this->pending_purges;
+		$this->pending_purges = array();
+		remove_action( 'shutdown', array( $this, 'flush_purges' ), 20 );
+		foreach ( $pending as $slug => $paths ) {
+			foreach ( \WPMediaVerse\Core\Jobs::pack( array_values( array_unique( $paths ) ) ) as $chunk ) {
+				if ( ! \WPMediaVerse\Core\Jobs::async( self::PURGE_HOOK, array( $chunk, (string) $slug ) ) ) {
+					$this->purge_edge( $chunk, (string) $slug );
+				}
+			}
+		}
+	}
+
+	/**
+	 * Clear deleted files' CDN edge copies (the PURGE_HOOK job). A purge the CDN refuses is logged as a warning:
+	 * the old links keep working until the edge cache expires them.
+	 *
+	 * @since 2.8.0
+	 *
+	 * @param string[] $paths Relative paths.
+	 * @param string   $slug  Driver slug that deleted them.
+	 */
+	public function purge_edge( array $paths, string $slug ): void {
+		$driver = CloudOps::resolve_driver( $slug );
+		if ( ! $driver instanceof EdgePurgeInterface || ! $driver->can_purge() || ! $paths ) {
+			return;
+		}
+		if ( ! $driver->purge( array_values( array_map( 'strval', $paths ) ) ) ) {
+			LoggerService::warning(
+				'storage',
+				sprintf( 'The CDN did not clear %d deleted file(s); their old links work until the edge cache expires.', count( $paths ) ),
+				array(
+					'driver' => $slug,
+					'paths'  => array_values( $paths ),
+				)
+			);
+		}
+	}
+
+	/**
+	 * Rows re-pointed inline in this request.
+	 *
+	 * @var int
+	 */
+	private static int $relocalized_inline = 0;
+
+	/**
+	 * Start the inline count again (tests, long-running workers).
+	 *
+	 * @return void
+	 */
+	public static function reset_inline_relocalize(): void {
+		self::$relocalized_inline = 0;
 	}
 
 	/**

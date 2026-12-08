@@ -201,6 +201,7 @@ final class DashboardSections {
 	 * @return string[]
 	 */
 	public static function slugs(): array {
+		/** This filter is documented in includes/Core/DashboardSections.php */
 		$declared = (array) apply_filters( 'mvs_dashboard_sections', self::core_sections() );
 
 		$slugs = array();
@@ -236,6 +237,34 @@ final class DashboardSections {
 		$sections = self::all();
 
 		return $sections ? (string) array_key_first( $sections ) : 'media';
+	}
+
+	/**
+	 * Where an album's editor picks media they already shared: My Media's album window for that album.
+	 * Empty when the dashboard has no albums section or the current user cannot edit the album.
+	 *
+	 * @since 2.8.0
+	 *
+	 * @param int    $album_id  Album post id.
+	 * @param string $return_to Where Save lands; empty for the album's own page. Same-site only (checked again in JS).
+	 * @return string
+	 */
+	public static function album_pick_url( int $album_id, string $return_to = '' ): string {
+		$user = get_current_user_id();
+		$post = get_post( $album_id );
+		if ( ! $user || ! $post || ! self::exists( 'albums' ) ) {
+			return '';
+		}
+		// Same rule as AlbumController's can_edit: the album's owner or a site manager.
+		if ( (int) $post->post_author !== $user && ! current_user_can( 'manage_mvs_settings' ) ) {
+			return '';
+		}
+		$args      = array( 'edit_album' => $album_id );
+		$return_to = '' !== $return_to ? (string) wp_validate_redirect( $return_to, '' ) : '';
+		if ( '' !== $return_to ) {
+			$args['return_to'] = rawurlencode( $return_to );
+		}
+		return add_query_arg( $args, self::url( 'albums' ) );
 	}
 
 	/**
@@ -446,6 +475,7 @@ final class DashboardSections {
 		// On a BuddyNext site BuddyNext owns the profile editor, so MediaVerse's
 		// steps aside instead of being a second place to edit one profile
 		// (owner decision 2026-10-02,
+		/** This filter is documented in includes/Admin/Settings/MessagingSettingsRegistrar.php */
 		if ( apply_filters( 'mvs_buddynext_active', false ) ) {
 			unset( $sections['profile'] );
 		}

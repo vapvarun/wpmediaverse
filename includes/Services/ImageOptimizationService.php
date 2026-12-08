@@ -106,7 +106,7 @@ class ImageOptimizationService {
 		 * or write a replacement file and return its path. Returning a
 		 * WP_Error logs the failure and keeps the original.
 		 *
-		 * @since 1.2.2
+		 * @since 1.3.0
 		 *
 		 * @param string $file_path Absolute path to the file on local disk.
 		 * @param array  $context   { media_id, variant, mime, user_id }.
@@ -220,6 +220,14 @@ class ImageOptimizationService {
 		}
 
 		$dest = self::webp_sibling_path( $file_path );
+		/**
+		 * Filters the quality of WebP copies, 1-100.
+		 *
+		 * @since 1.3.0
+		 *
+		 * @param int   $quality Default 82.
+		 * @param array $context { media_id, variant, mime, user_id }.
+		 */
 		$editor->set_quality( (int) apply_filters( 'mvs_webp_quality', 82, $context ) );
 		$saved = $editor->save( $dest, 'image/webp' );
 		if ( is_wp_error( $saved ) ) {
@@ -662,6 +670,14 @@ class ImageOptimizationService {
 		$bytes_before = (int) filesize( $file_path );
 
 		if ( 'image/jpeg' === $mime ) {
+			/**
+			 * Filters the quality used when re-encoding JPEGs, 1-100.
+			 *
+			 * @since 1.3.0
+			 *
+			 * @param int   $quality Default 92.
+			 * @param array $context { media_id, variant, mime, user_id }.
+			 */
 			$editor->set_quality( (int) apply_filters( 'mvs_optimize_jpeg_quality', 92, $context ) );
 		}
 
@@ -758,6 +774,7 @@ class ImageOptimizationService {
 		if ( 'local' === $driver_slug ) {
 			return '';
 		}
+		/** This filter is documented in includes/Services/StorageService.php */
 		$driver = apply_filters( 'mvs_storage_driver', null, $driver_slug );
 		if ( ! $driver instanceof StorageDriverInterface ) {
 			return '';

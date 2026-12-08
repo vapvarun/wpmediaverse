@@ -251,7 +251,7 @@ class TemplateLoader {
 		add_action( 'wp', array( $this, 'maybe_add_mvs_body_class' ) );
 
 		// Populate the client-nav deny-list with routes that require a full-load.
-		add_filter( 'wpmediaverse_client_nav_deny_paths', array( $this, 'add_deny_paths' ), 10, 1 );
+		add_filter( 'mvs_client_nav_deny_paths', array( $this, 'add_deny_paths' ), 10, 1 );
 	}
 
 	/**
@@ -451,9 +451,17 @@ class TemplateLoader {
 			'top'
 		);
 
-		// Single media by slug (non-numeric) — must be LAST to avoid catching special routes.
-		// Exclude reserved sub-paths (battles, challenges, tournaments, leaderboard, etc.)
-		// so Pro and third-party plugins can register their own /media/{feature}/ pages.
+		// Single media by slug (non-numeric) must be the LAST rule so it does not catch these paths.
+		/**
+		 * Filters the sub-paths under /media/ that are not media slugs.
+		 *
+		 * Pro and other plugins add their own /media/{feature}/ pages here so the single-media
+		 * route does not catch them.
+		 *
+		 * @since 1.0.0
+		 *
+		 * @param string[] $paths Default: the built-in reserved paths.
+		 */
 		$reserved = apply_filters(
 			'mvs_reserved_media_paths',
 			array(
@@ -520,6 +528,7 @@ class TemplateLoader {
 	private function is_mvs_virtual_route(): bool {
 		foreach ( Plugin::virtual_route_vars() as $var ) {
 			// Messages is not ours when BuddyNext draws the inbox.
+			/** This filter is documented in includes/Admin/Settings/MessagingSettingsRegistrar.php */
 			if ( get_query_var( $var ) && ( 'mvs_messages_page' !== $var || ! apply_filters( 'mvs_buddynext_active', false ) ) ) {
 				return true;
 			}
@@ -822,21 +831,7 @@ class TemplateLoader {
 	 * @param string $slug Media slug (or numeric ID).
 	 */
 	private function serve_single_media( string $slug ): void {
-		// Through the repository — Rule 7. Same two lookups, same publish gate.
-		$repo = Plugin::container()->get( 'media_repository' );
-
-		// Look up by slug first, then by numeric ID.
-		if ( Text::is_digits( $slug ) ) {
-			$media = $repo->get_batch( array( (int) $slug ) )[ (int) $slug ] ?? null;
-
-			// `get_batch()` does not filter status, and this route must not serve
-			// a trashed item as a public page.
-			if ( $media && 'publish' !== (string) ( $media['status'] ?? '' ) ) {
-				$media = null;
-			}
-		} else {
-			$media = $repo->get_by_slug( $slug );
-		}
+		$media = self::find_single_media( $slug );
 
 		if ( ! $media ) {
 			self::render_branded_404( 'media', $slug );
@@ -904,7 +899,7 @@ class TemplateLoader {
 		 * rather than as a separate public page. Return '' (the default, and always
 		 * the case for standalone WPMediaVerse) to render the native single page.
 		 *
-		 * @since 2.4.0 The media type is passed so a host can answer differently
+		 * @since 1.9.0 The media type is passed so a host can answer differently
 		 *              for a document than for a photo.
 		 *
 		 * @param string $redirect_url Target URL, or '' to render the native page.
@@ -1006,7 +1001,9 @@ class TemplateLoader {
 					// guard stays for the rare edge case where service
 					// resolution failed (e.g. plugin half-activated).
 					$signed    = \WPMediaVerse\Core\Plugin::container()->get( 'signed_urls' );
-					$thumb_url = $signed ? $signed->generate_thumbnail( (int) $media['media_id'], 0, 'large', 0, true ) : '';
+					// Signed for a visitor WITH the privacy check: a scraper is a visitor, and a
+					// link signed past the check would open a non-public item to whoever copies it.
+					$thumb_url = $signed ? (string) $signed->generate_thumbnail( (int) $media['media_id'], 0, 'large', 0, false ) : '';
 
 					$permalink = \WPMediaVerse\Core\Plugin::container()->get( 'media_repository' )->get_permalink( (int) $media['media_id'] );
 					$site_name = get_bloginfo( 'name' );
@@ -1085,6 +1082,13 @@ class TemplateLoader {
 		$request   = isset( $GLOBALS['wp']->request ) ? (string) $GLOBALS['wp']->request : '';
 		$canonical = home_url( user_trailingslashit( $request ) );
 
+		/**
+		 * Filters the separator between the page title and the site name on MediaVerse routes.
+		 *
+		 * @since 2.1.0
+		 *
+		 * @param string $separator Default '-'.
+		 */
 		$sep        = (string) apply_filters( 'mvs_seo_title_separator', '-' );
 		$full_title = trim( $title ) . ' ' . $sep . ' ' . get_bloginfo( 'name' );
 
@@ -1228,6 +1232,52 @@ class TemplateLoader {
 		if ( $template ) {
 			$this->render_template( $template );
 		}
+	}
+
+	/**
+	 * The media row a single-media URL names: by numeric id or slug, published or held for review.
+	 *
+	 * Through the repository (Rule 7). A trashed item or an ordinary draft is null, so it 404s.
+	 *
+	 * @param string $slug Media slug (or numeric ID).
+	 * @return array<string,mixed>|null
+	 */
+	private static function find_single_media( string $slug ): ?array {
+		$repo = Plugin::container()->get( 'media_repository' );
+
+		// Look up by slug first, then by numeric ID.
+		if ( Text::is_digits( $slug ) ) {
+			$media = $repo->get_batch( array( (int) $slug ) )[ (int) $slug ] ?? null;
+
+			// `get_batch()` does not filter status, and this route must not serve
+			// a trashed item as a public page.
+			if ( $media && 'publish' !== (string) ( $media['status'] ?? '' ) && ! self::is_held( $media ) ) {
+				$media = null;
+			}
+		} else {
+			$media = $repo->get_by_slug( $slug );
+
+			// An upload held for review has a page for those who may see it (its
+			// author and moderators), so its tile is not a dead link. can_view_media()
+			// below decides who; everyone else gets the missing-item 404.
+			if ( ! $media ) {
+				$held  = $repo->get_by_slug( $slug, 'draft' );
+				$media = $held && self::is_held( $held ) ? $held : null;
+			}
+		}
+
+		return $media ? (array) $media : null;
+	}
+
+	/**
+	 * Whether a media row is an upload held for review: a draft awaiting approval,
+	 * never an ordinary composer draft.
+	 *
+	 * @param array<string,mixed> $media Media row.
+	 * @return bool
+	 */
+	private static function is_held( array $media ): bool {
+		return 'draft' === (string) ( $media['status'] ?? '' ) && 'pending' === (string) ( $media['moderation_status'] ?? '' );
 	}
 
 	/**
@@ -1394,7 +1444,7 @@ class TemplateLoader {
 				/**
 				 * Filters the body classes added to WPMediaVerse pages.
 				 *
-				 * @since 1.1.0
+				 * @since 1.0.0
 				 *
 				 * @param string[] $mvs_classes MVS-specific body classes.
 				 */
@@ -1817,6 +1867,8 @@ class TemplateLoader {
 		/**
 		 * Filters the located template path.
 		 *
+		 * @since 1.0.0
+		 *
 		 * @param string $template      Full template path.
 		 * @param string $template_name Template file name.
 		 * @param string $template_path Subdirectory path.
@@ -1840,7 +1892,7 @@ class TemplateLoader {
 		/**
 		 * Filters template variables before rendering.
 		 *
-		 * @since 1.1.0
+		 * @since 1.0.0
 		 *
 		 * @param array  $args          Template variables.
 		 * @param string $template_name Template file name.
@@ -1854,7 +1906,7 @@ class TemplateLoader {
 		/**
 		 * Fires before a template part is rendered.
 		 *
-		 * @since 1.1.0
+		 * @since 1.0.0
 		 *
 		 * @param string $template_name Template file name.
 		 * @param array  $args          Template variables.
@@ -1866,7 +1918,7 @@ class TemplateLoader {
 		/**
 		 * Fires after a template part is rendered.
 		 *
-		 * @since 1.1.0
+		 * @since 1.0.0
 		 *
 		 * @param string $template_name Template file name.
 		 * @param array  $args          Template variables.

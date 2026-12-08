@@ -37,6 +37,8 @@ class Sanitizers {
 		'video/webm',
 		'audio/mpeg',
 		'audio/ogg',
+		'audio/mp4',
+		'image/heic',
 	);
 
 	/**

@@ -383,6 +383,9 @@ wp mvs cloud-thumbs-backfill --limit=100
 
 # Single media row.
 wp mvs cloud-thumbs-backfill --media-id=42
+
+# Heal sizes that the media row lists on the cloud but that are missing there (they 404 on the CDN).
+wp mvs cloud-thumbs-backfill --verify
 ```
 
 **Options:**
@@ -392,6 +395,7 @@ wp mvs cloud-thumbs-backfill --media-id=42
 | `--dry-run` | off | Report what would migrate without downloading or uploading |
 | `--media-id=<id>` | 0 (all) | Process a single media row |
 | `--limit=<n>` | 0 (all) | Stop after this many rows |
+| `--verify` | off | Also check that each size already pointing at the cloud is really there, and regenerate the image when one is missing. One small request per size, so use it to heal a site rather than routinely. Added in 2.8.0. |
 
 **Requirements:** Active driver must not be `local`. Pro plugin required for `s3`/`bunnycdn`.
 

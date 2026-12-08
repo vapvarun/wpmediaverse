@@ -42,14 +42,14 @@ $mvs_query_args = array(
 	'orderby'           => 'created_at',
 	'order'             => 'DESC',
 );
-$media_items = $mvs_repo->query( $mvs_query_args );
-$total_count = $mvs_repo->query_count( $mvs_query_args );
+// One row past the page says whether more follow: no whole-library COUNT.
+$mvs_page    = $mvs_repo->query_page( $mvs_query_args );
+$media_items = $mvs_page['items'];
 // Batch-load index + all meta for the page in 2 queries so each tile renders
 // from the request cache instead of ~14 queries/tile. (1.7.0)
 $mvs_page_ids = array_map( 'intval', array_column( $media_items, 'media_id' ) );
 $mvs_repo->prefetch( $mvs_page_ids );
 
-$max_num_pages = $mvs_per_page > 0 ? (int) ceil( $total_count / $mvs_per_page ) : 1;
 
 $mvs_block_uid = ! empty( $attributes['uniqueId'] ) ? $attributes['uniqueId'] : '';
 \WPMediaVerse\Blocks\MVS_CSS::add( $mvs_block_uid, $attributes );
@@ -96,7 +96,7 @@ wp_interactivity_state(
 			'filter'              => '',
 			'search'              => '',
 			'loading'             => false,
-			'hasMore'             => $max_num_pages > 1,
+			'hasMore'             => $mvs_page['has_more'],
 			'suggestions'         => array(),
 			'suggestionsOpen'     => false,
 			'suggestionHighlight' => -1,

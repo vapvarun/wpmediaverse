@@ -370,13 +370,17 @@ class SignedUrlService {
 		$viewer_user_id = $session_uid > 0 ? $session_uid : $token_uid;
 
 		if ( $expired ) {
-			// An expired-but-correctly-signed URL is only a problem for
-			// non-public media, where expiry bounds the bearer window. Public
-			// media is protected by the privacy gate, not the clock — and
-			// full-page caches (Batcache, CDN page caches) routinely serve
-			// HTML older than the signed-URL TTL, which 403'd every thumbnail
-			// for anonymous visitors on page-cached hosts. Disable via
-			// add_filter( 'mvs_serve_expired_public_urls', '__return_false' ).
+			/**
+			 * Whether /serve still honours an expired but correctly signed URL for public media.
+			 *
+			 * Expiry bounds the bearer window only for non-public media; full-page caches routinely serve
+			 * HTML older than the URL lifetime. Return false to refuse.
+			 *
+			 * @since 1.6.0
+			 *
+			 * @param bool $serve    Default true.
+			 * @param int  $media_id Media ID.
+			 */
 			$serve_expired_public = apply_filters( 'mvs_serve_expired_public_urls', true, $media_id );
 
 			if ( 'public' !== $privacy || ! $serve_expired_public ) {
@@ -403,10 +407,6 @@ class SignedUrlService {
 		$full_path = \WPMediaVerse\Core\Plugin::container()->get( 'media_repository' )->get_filesystem_path( $media_id );
 		$file_type = \WPMediaVerse\Core\Plugin::container()->get( 'media_repository' )->get_raw( $media_id, 'file_type' );
 
-		if ( null === $full_path ) {
-			$this->refuse( 404, 'File not found.' );
-		}
-
 		$is_download = ! empty( $params[ self::PARAM_DOWNLOAD ] );
 		$repo        = \WPMediaVerse\Core\Plugin::container()->get( 'media_repository' );
 
@@ -414,6 +414,10 @@ class SignedUrlService {
 		// site switch or the owner's per-item "no download" applies at serve time.
 		if ( $is_download && ! $repo->downloads_allowed( $media_id ) ) {
 			$this->refuse( 403, __( 'Downloads are turned off for this item.', 'wpmediaverse' ) );
+		}
+
+		if ( null === $full_path ) {
+			$this->serve_from_cloud( $media_id, $is_download, (int) $params[ self::PARAM_USER ] );
 		}
 
 		// Prefer the original (user-provided) filename when present — keeps
@@ -924,20 +928,26 @@ class SignedUrlService {
 			// yet) must not be served from a cloud URL that 404s.
 			$driver = $storage->get_driver_for_location( $media_id );
 			if ( $driver instanceof LocalDriver ) {
-				// File is local. By default /serve streams it, but let operators
-				// route public, ungated local-storage thumbnails to a cacheable
-				// static/CDN URL (e.g. a reverse proxy in front of
-				// wp-content/uploads) WITHOUT a cloud driver — the cloud filters
-				// above can't help on local storage because we'd otherwise return
-				// '' first. Return a non-empty URL to bypass the signed /serve
-				// proxy; default '' keeps current behaviour. (1.7.0)
+				/**
+				 * Filters a direct URL for a public thumbnail on local storage.
+				 *
+				 * Return a non-empty URL (for example a cacheable static or CDN path in front of
+				 * wp-content/uploads) to bypass the signed /serve route. Default '' keeps /serve.
+				 *
+				 * @since 1.7.0
+				 *
+				 * @param string $url      Default ''.
+				 * @param int    $media_id Media ID.
+				 * @param string $size     Size key.
+				 * @param string $rel_path Path relative to the uploads folder.
+				 */
 				return (string) apply_filters( 'mvs_public_local_thumbnail_url', '', $media_id, $size, $rel_path );
 			}
 			$thumb_url = (string) $driver->url( $rel_path );
 			if ( '' === $thumb_url || ! $this->is_cloud_hosted_url( $thumb_url ) ) {
 				return '';
 			}
-			/** This filter is documented below in the legacy branch. */
+			/** This filter is documented in includes/Services/SignedUrlService.php */
 			return (string) apply_filters( 'mvs_public_cloud_thumbnail_url', $thumb_url, $media_id, $size );
 		}
 
@@ -973,11 +983,34 @@ class SignedUrlService {
 		 * Lets operators rewrite the emitted URL (e.g. a custom CDN domain) or
 		 * return '' to force the request back through the gated /serve proxy.
 		 *
+		 * @since 1.4.0
+		 *
 		 * @param string $thumb_url Cloud thumbnail URL.
 		 * @param int    $media_id  Media ID.
 		 * @param string $size      Size key.
 		 */
 		return (string) apply_filters( 'mvs_public_cloud_thumbnail_url', $thumb_url, $media_id, $size );
+	}
+
+	/**
+	 * Send a viewer to the CDN copy of a file that is no longer on this server, or refuse with 404.
+	 *
+	 * @param int  $media_id    Media id.
+	 * @param bool $is_download Whether to record a download.
+	 * @param int  $user_id     Signed-URL user (0 = visitor).
+	 * @return void Ends the request.
+	 */
+	private function serve_from_cloud( int $media_id, bool $is_download, int $user_id ): void {
+		// shortcut: only open-to-all media has a public CDN URL; a private-bucket copy still 404s until drivers can presign one.
+		$cloud_url = $this->maybe_direct_cloud_url( $media_id );
+		if ( '' === $cloud_url ) {
+			$this->refuse( 404, 'File not found.' );
+		}
+		if ( $is_download ) {
+			$this->record_download( $media_id, $user_id );
+		}
+		wp_redirect( $cloud_url, 302, 'WPMediaVerse' ); // phpcs:ignore WordPress.Security.SafeRedirect.wp_redirect_wp_redirect -- the active storage driver's own URL, an external CDN host.
+		exit;
 	}
 
 	/**
@@ -1016,17 +1049,35 @@ class SignedUrlService {
 			// is served locally instead of from a 404-ing cloud URL.
 			$driver = $storage->get_driver_for_location( $media_id );
 			if ( $driver instanceof LocalDriver ) {
-				// See maybe_direct_cloud_thumbnail_url(): same local-storage
-				// public-URL escape hatch for the full file. Default '' keeps the
-				// gated /serve path; a non-empty return routes public local media
-				// to a cacheable static/CDN URL without a cloud driver. (1.7.0)
+				/**
+				 * Filters a direct URL for a public file on local storage.
+				 *
+				 * The full-file twin of mvs_public_local_thumbnail_url. Default '' keeps the signed /serve route.
+				 *
+				 * @since 1.7.0
+				 *
+				 * @param string $url      Default ''.
+				 * @param int    $media_id Media ID.
+				 * @param string $rel_path Path relative to the uploads folder.
+				 */
 				return (string) apply_filters( 'mvs_public_local_file_url', '', $media_id, $rel_path );
 			}
 			$file_url = (string) $driver->url( $rel_path );
 			if ( '' === $file_url || ! $this->is_cloud_hosted_url( $file_url ) ) {
 				return '';
 			}
-			/** This filter is documented in maybe_direct_cloud_thumbnail_url(). */
+			/**
+			 * Filter the direct public URL for a media's cloud-hosted file.
+			 *
+			 * Lets operators rewrite the emitted URL (e.g. a custom CDN domain) or
+			 * return '' to force the request back through the gated /serve proxy.
+			 *
+			 * @since 1.4.0
+			 *
+			 * @param string $file_url Cloud file URL.
+			 * @param int    $media_id Media ID.
+			 * @param string $size     Always '' for the full file (the thumbnail filter passes its size key).
+			 */
 			return (string) apply_filters( 'mvs_public_cloud_file_url', $file_url, $media_id, '' );
 		}
 
@@ -1041,7 +1092,7 @@ class SignedUrlService {
 		if ( ! $this->is_on_driver_host( $file_url, $media_id ) ) {
 			return '';
 		}
-		/** This filter is documented in maybe_direct_cloud_thumbnail_url(). */
+		/** This filter is documented in includes/Services/SignedUrlService.php */
 		return (string) apply_filters( 'mvs_public_cloud_file_url', $file_url, $media_id, '' );
 	}
 
@@ -1092,6 +1143,8 @@ class SignedUrlService {
 		 * /serve can only stream LOCAL files, so forcing it for cloud-only media
 		 * will 404 — intended for sites that keep a local copy and want every
 		 * request proxied (e.g. for access logging).
+		 *
+		 * @since 1.4.0
 		 *
 		 * @param bool $allowed  Whether direct cloud serving is permitted.
 		 * @param int  $media_id Media ID.

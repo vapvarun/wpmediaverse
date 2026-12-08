@@ -115,13 +115,11 @@ class FavoriteController extends WP_REST_Controller {
 						'default'           => 20,
 						'minimum'           => 1,
 						'maximum'           => 100,
-						'sanitize_callback' => 'absint',
 					),
 					'page'          => array(
 						'type'              => 'integer',
 						'default'           => 1,
 						'minimum'           => 1,
-						'sanitize_callback' => 'absint',
 					),
 					's'             => array(
 						'type'              => 'string',
@@ -234,6 +232,8 @@ class FavoriteController extends WP_REST_Controller {
 
 		/**
 		 * Fires after a favorite is toggled.
+		 *
+		 * @since 1.0.0
 		 *
 		 * @param int    $media_id Media post ID.
 		 * @param int    $user_id  User ID.

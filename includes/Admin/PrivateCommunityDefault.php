@@ -54,6 +54,7 @@ class PrivateCommunityDefault {
 	 * @return bool
 	 */
 	public static function community_is_private(): bool {
+		/** This filter is documented in includes/REST/CommunityPrivacyGate.php */
 		return (bool) apply_filters( 'mvs_rest_require_auth', false, null );
 	}
 

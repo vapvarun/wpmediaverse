@@ -140,6 +140,13 @@ class MediaRepository implements MediaRepositoryInterface {
 	private static array $tile_counts = array();
 
 	/**
+	 * Request-scope gallery badge kinds, viewer|filter => cover media_id => distinct media types (gallery_tile_kinds()).
+	 *
+	 * @var array<string,array<int,string[]>>
+	 */
+	private static array $tile_kinds = array();
+
+	/**
 	 * Blocked-author ids per viewer, for this request only.
 	 *
 	 * Both query() and query_count() build through build_query_parts(), so a
@@ -200,6 +207,7 @@ class MediaRepository implements MediaRepositoryInterface {
 		self::$meta_fully_loaded = array();
 		self::$blocked_cache     = array();
 		self::$tile_counts       = array();
+		self::$tile_kinds        = array();
 	}
 
 	/**
@@ -477,6 +485,7 @@ class MediaRepository implements MediaRepositoryInterface {
 	private static function invalidate_row_cache( int $media_id ): void {
 		unset( self::$row_cache[ $media_id ], self::$meta_fully_loaded[ $media_id ] );
 		self::$tile_counts = array(); // Any write can change a gallery's count.
+		self::$tile_kinds  = array();
 	}
 
 	/**
@@ -603,7 +612,7 @@ class MediaRepository implements MediaRepositoryInterface {
 		 * unnecessarily long credential lifetime after a privacy downgrade.
 		 * Filter to widen for high-cache sites.
 		 *
-		 * @since 1.4.0
+		 * @since 1.5.0
 		 *
 		 * @param int $ttl      TTL in seconds.
 		 * @param int $media_id Media ID.
@@ -659,7 +668,7 @@ class MediaRepository implements MediaRepositoryInterface {
 		 * /serve endpoint re-checks privacy per request, so this is only a cache
 		 * horizon, not a credential lifetime.
 		 *
-		 * @since 1.8.1
+		 * @since 1.9.0
 		 *
 		 * @param int    $ttl       TTL in seconds.
 		 * @param int    $media_id  Media ID.
@@ -1305,7 +1314,7 @@ class MediaRepository implements MediaRepositoryInterface {
 		if ( 'media_count' === $metric ) {
 			$score_expr = 'COUNT(*)';
 			$having     = '';
-			// phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.DirectDatabaseQuery.NoCaching
+			// phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.DirectDatabaseQuery.NoCaching -- gate-ok: $index is the prefixed table name; $cond is ranking_condition(), fixed text plus prepare()
 			$total = (int) $wpdb->get_var( "SELECT COUNT(DISTINCT i.post_author) FROM {$index} i WHERE {$cond}" );
 		} else {
 			$score_expr = 'SUM(i.reaction_count)';
@@ -3120,7 +3129,7 @@ class MediaRepository implements MediaRepositoryInterface {
 				$changed[] = $mid;
 				// Same as set(): a row with no stored privacy is written, not announced.
 				if ( null !== $row['privacy'] ) {
-					/** This action is documented in includes/Repository/MediaRepository.php set(). */
+					/** This action is documented in includes/Repository/MediaRepository.php */
 					do_action( 'mvs_media_privacy_changed', $mid, $privacy, (string) $row['privacy'] );
 				}
 			}
@@ -3326,7 +3335,7 @@ class MediaRepository implements MediaRepositoryInterface {
 			self::invalidate_row_cache( $media_id );
 
 			if ( array_key_exists( 'privacy', $index_data ) && null !== $old_privacy && (string) $old_privacy !== (string) $index_data['privacy'] ) {
-				/** This action is documented in MediaRepository::set(). */
+				/** This action is documented in includes/Repository/MediaRepository.php */
 				do_action( 'mvs_media_privacy_changed', $media_id, (string) $index_data['privacy'], (string) $old_privacy );
 			}
 		}
@@ -3335,6 +3344,75 @@ class MediaRepository implements MediaRepositoryInterface {
 		foreach ( $meta_data as $key => $value ) {
 			$this->set( $media_id, $key, $value );
 		}
+	}
+
+	/**
+	 * What a media edit can change, read for announce_edit().
+	 *
+	 * Call before the edit writes anything, then hand the result to announce_edit()
+	 * once it is done. Tags and categories are read from the taxonomies, because
+	 * not every edit path keeps the cached `tags` / `category` fields current.
+	 *
+	 * @since 2.8.0
+	 *
+	 * @param int $media_id Media ID.
+	 * @return array<string, string> Field => value.
+	 */
+	public function edit_snapshot( int $media_id ): array {
+		$snapshot = array();
+		foreach ( array( 'title', 'slug', 'description', 'privacy', 'allow_download', 'folder_id' ) as $field ) {
+			$snapshot[ $field ] = (string) $this->get_raw( $media_id, $field );
+		}
+		$taxonomies = array(
+			'tags'       => 'mvs_tag',
+			'categories' => 'mvs_category',
+		);
+		foreach ( $taxonomies as $field => $taxonomy ) {
+			$ids = wp_get_object_terms( $media_id, $taxonomy, array( 'fields' => 'ids' ) );
+			$ids = is_array( $ids ) ? array_map( 'intval', $ids ) : array();
+			sort( $ids );
+			$snapshot[ $field ] = implode( ',', $ids );
+		}
+
+		return $snapshot;
+	}
+
+	/**
+	 * Announce a finished media edit, when it changed anything.
+	 *
+	 * The one place mvs_media_updated fires, for every edit path (the REST update,
+	 * the admin document screen, bulk edits, AI review, Pro's document update), so
+	 * a save that changed nothing announces nothing.
+	 *
+	 * @since 2.8.0
+	 *
+	 * @param int                   $media_id Media ID.
+	 * @param array<string, string> $before   edit_snapshot() taken before the edit.
+	 * @param int                   $actor    User who made the edit.
+	 * @return string[] Fields that changed.
+	 */
+	public function announce_edit( int $media_id, array $before, int $actor ): array {
+		$changed = array_keys( array_diff_assoc( $this->edit_snapshot( $media_id ), $before ) );
+
+		if ( $changed ) {
+			/**
+			 * Fires after an edit changed a media item.
+			 *
+			 * Media live in MediaVerse's own table, so no core post hook fires for
+			 * them: this is the hook a search index or an activity mirror refreshes
+			 * on. Not fired for a save that changed nothing.
+			 *
+			 * @since 2.8.0
+			 *
+			 * @param int      $media_id Media ID.
+			 * @param string[] $changed  Fields that changed: title, slug, description, privacy,
+			 *                           allow_download, folder_id, tags, categories.
+			 * @param int      $actor    User who made the edit (0 when none is signed in).
+			 */
+			do_action( 'mvs_media_updated', $media_id, $changed, $actor );
+		}
+
+		return $changed;
 	}
 
 	/**
@@ -3424,18 +3502,42 @@ class MediaRepository implements MediaRepositoryInterface {
 	}
 
 	/**
-	 * May this item be downloaded? The site switch AND the owner's per-item
-	 * opt-out; absent per-item meta means allow.
-	 *
-	 * The one answer every Download control asks (single page, player block),
-	 * so a surface cannot ship a working button the setting promised was hidden
+	 * May this item be downloaded? The one answer every Download control asks (single page, player block, REST
+	 * response, the download route), so a surface cannot ship a working button the setting promised was hidden.
 	 *
 	 * @param int $media_id Media ID.
 	 * @return bool
 	 */
 	public function downloads_allowed( int $media_id ): bool {
-		return (bool) get_option( 'mvs_allow_downloads', true )
-			&& '0' !== (string) $this->get( $media_id, 'allow_download' );
+		return self::download_rule( (string) $this->get( $media_id, 'media_type' ), (string) $this->get( $media_id, 'allow_download' ), $media_id );
+	}
+
+	/**
+	 * The download rule from values already read. Photos, video and audio follow the site's Allow Downloads switch
+	 * and the owner's per-item opt-out (absent means allow). Documents are a different flow: they follow their own
+	 * switch, answered by `mvs_document_downloads_allowed` (MediaVerse Pro's Documents settings), and ignore both.
+	 *
+	 * @since 2.8.0
+	 *
+	 * @param string $media_type         Item type.
+	 * @param string $allow_download_raw Stored per-item flag ('' when absent).
+	 * @param int    $media_id           Media ID.
+	 * @return bool
+	 */
+	public static function download_rule( string $media_type, string $allow_download_raw, int $media_id ): bool {
+		if ( in_array( $media_type, \WPMediaVerse\Core\MediaTypes::DOCUMENTS, true ) ) {
+			/**
+			 * Whether documents may be downloaded by the people who can open them.
+			 *
+			 * @since 2.8.0
+			 *
+			 * @param bool $allowed  Default true.
+			 * @param int  $media_id Document id.
+			 */
+			return (bool) apply_filters( 'mvs_document_downloads_allowed', true, $media_id );
+		}
+
+		return (bool) get_option( 'mvs_allow_downloads', true ) && '0' !== $allow_download_raw;
 	}
 
 	/**
@@ -3828,8 +3930,12 @@ class MediaRepository implements MediaRepositoryInterface {
 	 *     @type string   $order    asc|desc (created_at/title/views). Default desc.
 	 *     @type int      $per_page Page size.
 	 *     @type int      $offset   Page offset.
+	 *     @type bool     $with_total Run the exact COUNT (default true). False
+	 *                              fetches one row past the page instead and
+	 *                              reports `has_more` (@since 2.8.0).
 	 * }
-	 * @return array{ids: int[], total: int}
+	 * @return array{ids: int[], total: int, has_more: bool} Without the count,
+	 *         `total` is the items up to this page plus one when more follow.
 	 */
 	public function feed_page( array $args ): array {
 		global $wpdb;
@@ -3846,29 +3952,30 @@ class MediaRepository implements MediaRepositoryInterface {
 		$index     = $wpdb->prefix . 'mvs_media_index';
 		$stats     = $wpdb->prefix . 'mvs_media_stats';
 
-		// The COUNT deliberately does NOT join stats — it does not need them,
-		// and the join would change the row count if a media ever had more than
-		// one stats row.
-		$count_sql = "SELECT COUNT(*) FROM {$index} i{$join} WHERE {$where_sql}";
+		$with_total = ! isset( $args['with_total'] ) || (bool) $args['with_total'];
+		$fetch      = $with_total ? $per_page : $per_page + 1;
+		$total      = 0;
 
-		// phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
-		$total = (int) $wpdb->get_var( $params ? $wpdb->prepare( $count_sql, ...$params ) : $count_sql );
+		if ( $with_total ) {
+			// The COUNT deliberately does NOT join stats — it does not need them,
+			// and the join would change the row count if a media ever had more than
+			// one stats row.
+			$count_sql = "SELECT COUNT(*) FROM {$index} i{$join} WHERE {$where_sql}";
+
+			// phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+			$total = (int) $wpdb->get_var( $params ? $wpdb->prepare( $count_sql, ...$params ) : $count_sql );
+		}
 
 		// trending/popular recompute a score across the WHOLE filtered set on
 		// every call (no index can back "score DESC") — expensive at 50k+ rows
 		// and identical for every viewer hitting the same filter combination
 		// within the cache window. Rank once, cache briefly, paginate by slicing.
 		if ( 'trending' === $orderby || 'popular' === $orderby ) {
-			$ids = $this->ranked_feed_page( $orderby, $where_sql, $join, $params, $per_page, $offset );
-
-			return array(
-				'ids'   => $ids,
-				'total' => $total,
-			);
+			return $this->feed_page_result( $this->ranked_feed_page( $orderby, $where_sql, $join, $params, $fetch, $offset ), $with_total, $total, $per_page, $offset );
 		}
 
 		$page_params   = $params;
-		$page_params[] = $per_page;
+		$page_params[] = $fetch;
 		$page_params[] = $offset;
 
 		if ( 'views' === $orderby ) {
@@ -3888,9 +3995,35 @@ class MediaRepository implements MediaRepositoryInterface {
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
 		$ids = (array) $wpdb->get_col( $wpdb->prepare( $data_sql, ...$page_params ) );
 
+		return $this->feed_page_result( array_map( 'intval', $ids ), $with_total, $total, $per_page, $offset );
+	}
+
+	/**
+	 * Shape feed_page()'s answer: with the count, the exact total; without it,
+	 * the extra look-ahead row dropped and the total those rows prove.
+	 *
+	 * @param int[] $ids        Fetched ids (one past the page when counting is off).
+	 * @param bool  $with_total Whether $total is an exact COUNT.
+	 * @param int   $total      Exact count, or 0.
+	 * @param int   $per_page   Page size.
+	 * @param int   $offset     Page offset.
+	 * @return array{ids: int[], total: int, has_more: bool}
+	 */
+	private function feed_page_result( array $ids, bool $with_total, int $total, int $per_page, int $offset ): array {
+		if ( $with_total ) {
+			return array(
+				'ids'      => $ids,
+				'total'    => $total,
+				'has_more' => $offset + $per_page < $total,
+			);
+		}
+		$has_more = count( $ids ) > $per_page;
+		$ids      = array_slice( $ids, 0, $per_page );
+
 		return array(
-			'ids'   => array_map( 'intval', $ids ),
-			'total' => $total,
+			'ids'      => $ids,
+			'total'    => $offset + count( $ids ) + ( $has_more ? 1 : 0 ),
+			'has_more' => $has_more,
 		);
 	}
 
@@ -4030,9 +4163,9 @@ class MediaRepository implements MediaRepositoryInterface {
 	 * Status and moderation limits for listing one author's media to a viewer.
 	 *
 	 * The ONE place, used by query_by_author(), count_visible_by_author() and the profile grids so a count can never
-	 * exceed the tiles. Only PUBLISHED items are listed (a draft has no page to open and the tile renderer skips it).
-	 * The author and moderators also see published items that are pending, flagged or rejected; everyone else sees
-	 * only the approved ones. A caller that names a moderation status keeps it.
+	 * exceed the tiles. PUBLISHED items are listed; an ordinary draft never is. The author and moderators also see
+	 * published items that are pending, flagged or rejected, and uploads held for review (`with_held`: draft AND
+	 * pending); everyone else sees only the approved ones. A caller that names a moderation status keeps it.
 	 * Public so a template that builds its own query() args (the profile grid) asks this instead of repeating it.
 	 *
 	 * @since 2.7.1
@@ -4041,14 +4174,30 @@ class MediaRepository implements MediaRepositoryInterface {
 	 * @param int    $viewer     Viewer (0 = visitor).
 	 * @param string $status     Requested status (BuddyNext passes publish).
 	 * @param string $moderation Requested moderation status, '' for the default.
-	 * @return array{status:string, moderation_status:string}
+	 * @return array{status:string, moderation_status:string, with_held:bool}
 	 */
 	public function author_listing_scope( int $user_id, int $viewer, string $status, string $moderation ): array {
 		$sees_all = $viewer > 0 && ( $viewer === $user_id || user_can( $viewer, 'moderate_mvs_media' ) );
 
+		/**
+		 * Whether the author and moderators see the author's uploads held for review.
+		 *
+		 * A held upload is a draft awaiting approval; its author must see it, marked
+		 * pending, instead of an empty tab. Return false to list published items only.
+		 *
+		 * @since 2.8.0
+		 *
+		 * @param bool $with_held Default true for the author and moderators.
+		 * @param int  $user_id   Author.
+		 * @param int  $viewer    Viewer.
+		 */
+		$with_held = $sees_all && 'publish' === $status && in_array( $moderation, array( '', 'pending' ), true )
+			&& (bool) apply_filters( 'mvs_list_held_uploads', true, $user_id, $viewer );
+
 		return array(
 			'status'            => $status,
 			'moderation_status' => '' !== $moderation ? $moderation : ( $sees_all ? '' : 'approved' ),
+			'with_held'         => $with_held,
 		);
 	}
 
@@ -4120,6 +4269,7 @@ class MediaRepository implements MediaRepositoryInterface {
 			'author_id'               => $user_id,
 			'status'                  => $scope['status'],
 			'moderation_status'       => $scope['moderation_status'],
+			'with_held'               => $scope['with_held'],
 			'limit'                   => (int) $args['limit'],
 			'offset'                  => (int) $args['offset'],
 			'orderby'                 => (string) $args['orderby'],
@@ -4260,6 +4410,7 @@ class MediaRepository implements MediaRepositoryInterface {
 			'author_id'               => $user_id,
 			'status'                  => $scope['status'],
 			'moderation_status'       => $scope['moderation_status'],
+			'with_held'               => $scope['with_held'],
 			'privacy'                 => $this->resolve_profile_privacy_mode(
 				$user_id,
 				$viewer,
@@ -4278,6 +4429,14 @@ class MediaRepository implements MediaRepositoryInterface {
 
 		return $this->query_count( $count_args );
 	}
+
+	/**
+	 * Highest number a global listing counts to exactly; above it the toolbar
+	 * reads "1,000+ items" ({@see count_up_to()}).
+	 *
+	 * @since 2.8.0
+	 */
+	public const LISTING_COUNT_CAP = 1000;
 
 	/**
 	 * ORDER BY columns query() / query_count() will accept.
@@ -4425,6 +4584,88 @@ class MediaRepository implements MediaRepositoryInterface {
 		return (int) $wpdb->get_var( $sql );
 	}
 
+	/**
+	 * One page of a listing and whether another page follows, without counting
+	 * the whole listing.
+	 *
+	 * Fetches limit + 1 rows and uses the extra row as the "more" signal, so a
+	 * Load More grid costs the same on a 100-item site and a 100,000-item one.
+	 * A whole-library COUNT(*) is linear in the library and was the most
+	 * expensive query on the global grids.
+	 *
+	 * @since 2.8.0
+	 *
+	 * @param array<string, mixed> $args Same args as query().
+	 * @return array{items: array<int, array<string, mixed>>, has_more: bool}
+	 */
+	public function query_page( array $args ): array {
+		$limit = max( 1, (int) ( $args['limit'] ?? 20 ) );
+		$rows  = $this->query( array_merge( $args, array( 'limit' => $limit + 1 ) ) );
+
+		return array(
+			'items'    => array_slice( $rows, 0, $limit ),
+			'has_more' => count( $rows ) > $limit,
+		);
+	}
+
+	/**
+	 * Everything a listing template needs for one page: the rows, whether a
+	 * Load More follows, and the number its toolbar shows.
+	 *
+	 * One member's listing (`author_id` set) keeps its exact count, indexed by
+	 * author. Any wider listing looks one row ahead and counts up to
+	 * LISTING_COUNT_CAP, so its cost does not grow with the library.
+	 *
+	 * @since 2.8.0
+	 *
+	 * @param array<string, mixed> $args Same args as query().
+	 * @return array{items: array<int, array<string, mixed>>, has_more: bool, total: int, capped: bool}
+	 */
+	public function listing_page( array $args ): array {
+		if ( ! empty( $args['author_id'] ) ) {
+			$total = $this->query_count( $args );
+
+			return array(
+				'items'    => $total > 0 ? $this->query( $args ) : array(),
+				'has_more' => (int) ( $args['offset'] ?? 0 ) + max( 1, (int) ( $args['limit'] ?? 20 ) ) < $total,
+				'total'    => $total,
+				'capped'   => false,
+			);
+		}
+
+		return $this->query_page( $args ) + array(
+			'total'  => $this->count_up_to( $args ),
+			'capped' => true,
+		);
+	}
+
+	/**
+	 * The number a global listing's toolbar shows: exact up to $cap, and $cap + 1
+	 * for anything larger ("1,000+ items").
+	 *
+	 * Counts over a LIMITed subquery, so the cost stops at $cap + 1 rows however
+	 * big the library grows. One member's listing keeps its exact query_count().
+	 *
+	 * @since 2.8.0
+	 *
+	 * @param array<string, mixed> $args Same args as query().
+	 * @param int                  $cap  Highest exact number.
+	 * @return int Count, at most $cap + 1.
+	 */
+	public function count_up_to( array $args, int $cap = self::LISTING_COUNT_CAP ): int {
+		global $wpdb;
+
+		$args  = $this->normalize_query_args( $args );
+		$parts = $this->build_query_parts( $args );
+
+		$select = $parts['distinct'] ? 'DISTINCT m.media_id' : 'm.media_id';
+		$sql    = "SELECT COUNT(*) FROM ( SELECT {$select} FROM {$wpdb->prefix}mvs_media_index m {$parts['join']} WHERE {$parts['where']} LIMIT %d ) mvs_capped";
+		$params = array_merge( $parts['params'], array( max( 0, $cap ) + 1 ) );
+
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+		return (int) $wpdb->get_var( $wpdb->prepare( $sql, ...$params ) );
+	}
+
 	private function normalize_query_args( array $args ): array {
 		return wp_parse_args(
 			$args,
@@ -4462,6 +4703,10 @@ class MediaRepository implements MediaRepositoryInterface {
 				'id_after'                 => 0,
 				'media_ids'                => array(),
 				'status_in'                => array(),
+				// With status 'publish': also list uploads held for review
+				// (draft AND pending), never an ordinary composer draft. Set by
+				// author_listing_scope() for the author and moderators.
+				'with_held'                => false,
 				// The NEGATION, and it exists rather than being expressed as a
 				// positive list on purpose. `relocalize-private` wants "every
 				// privacy level except public"; spelled positively that list has
@@ -4540,6 +4785,32 @@ class MediaRepository implements MediaRepositoryInterface {
 	}
 
 	/**
+	 * The status and moderation clauses of build_query_parts().
+	 *
+	 * `with_held` widens a publish listing to uploads held for review (draft AND pending), for their author and
+	 * moderators (see author_listing_scope()).
+	 *
+	 * @param array<string,mixed> $args      Normalised query args.
+	 * @param bool                $status_in Whether `status_in` is set; it replaces `status`.
+	 * @return array{0:string[],1:array<int,mixed>} WHERE fragments and bound params.
+	 */
+	private function lifecycle_where( array $args, bool $status_in ): array {
+		$where  = array();
+		$params = array();
+		if ( ! $status_in && 'publish' === (string) $args['status'] && ! empty( $args['with_held'] ) ) {
+			$where[] = "( m.status = 'publish' OR ( m.status = 'draft' AND m.moderation_status = 'pending' ) )";
+		} elseif ( ! $status_in && '' !== (string) $args['status'] ) {
+			$where[]  = 'm.status = %s';
+			$params[] = (string) $args['status'];
+		}
+		if ( '' !== (string) $args['moderation_status'] ) {
+			$where[]  = 'm.moderation_status = %s';
+			$params[] = (string) $args['moderation_status'];
+		}
+		return array( $where, $params );
+	}
+
+	/**
 	 * Assemble the JOIN + WHERE + bound params for query()/query_count().
 	 *
 	 * Pure: builds strings and a params array, runs no query. Every
@@ -4554,8 +4825,6 @@ class MediaRepository implements MediaRepositoryInterface {
 
 		$join        = '';
 		$join_params = array();
-		$where       = array();
-		$params      = array();
 		$distinct    = false;
 
 		// `status_in` REPLACES `status` rather than joining it. `status` defaults
@@ -4565,15 +4834,7 @@ class MediaRepository implements MediaRepositoryInterface {
 		// table. Asserted by MediaQueryWalkArgsTest.
 		$mvs_status_in = array_values( array_filter( array_map( 'strval', (array) $args['status_in'] ) ) );
 
-		if ( ! $mvs_status_in && '' !== (string) $args['status'] ) {
-			$where[]  = 'm.status = %s';
-			$params[] = (string) $args['status'];
-		}
-
-		if ( '' !== (string) $args['moderation_status'] ) {
-			$where[]  = 'm.moderation_status = %s';
-			$params[] = (string) $args['moderation_status'];
-		}
+		list( $where, $params ) = $this->lifecycle_where( $args, (bool) $mvs_status_in );
 
 		if ( (int) $args['author_id'] > 0 ) {
 			$where[]  = 'm.post_author = %d';
@@ -5944,17 +6205,67 @@ class MediaRepository implements MediaRepositoryInterface {
 					...$missing
 				)
 			);
-			$by = $this->gallery_rows( array_values( array_unique( array_map( static fn( $c ) => (string) $c->grp, (array) $covers ) ) ), $viewer, $filter );
+			$by       = $this->gallery_rows( array_values( array_unique( array_map( static fn( $c ) => (string) $c->grp, (array) $covers ) ) ), $viewer, $filter );
+			$of_cover = array();
 			foreach ( (array) $covers as $cover ) {
 				$members = $by[ (string) $cover->grp ] ?? array();
 				if ( $members && (int) $cover->media_id === $members[0] ) {
-					$cache[ (int) $cover->media_id ] = count( $members );
+					$cache[ (int) $cover->media_id ]    = count( $members );
+					$of_cover[ (int) $cover->media_id ] = $members;
 				}
 			}
 			self::$tile_counts[ $key ] = $cache;
+			self::$tile_kinds[ $key ]  = ( self::$tile_kinds[ $key ] ?? array() ) + $this->member_kinds( $of_cover );
 		}
 
 		return array_intersect_key( $cache, array_flip( $ids ) );
+	}
+
+	/**
+	 * The kinds of media inside each gallery tile on a page, so a badge can say a song and a video are in it.
+	 *
+	 * Filled by the same pass as gallery_tile_counts(), with one more query for the members' types.
+	 *
+	 * @since 2.8.0
+	 *
+	 * @param int[]               $media_ids Listed media IDs (one page).
+	 * @param int|null            $viewer_id Viewer; null for the current user.
+	 * @param array<string,mixed> $filter    gallery_filter_args() of the listing.
+	 * @return array<int,string[]> cover media_id => distinct media types in position order; absent for a non-cover.
+	 */
+	public function gallery_tile_kinds( array $media_ids, ?int $viewer_id = null, array $filter = array() ): array {
+		$this->gallery_tile_counts( $media_ids, $viewer_id, $filter );
+		$viewer = null === $viewer_id ? get_current_user_id() : $viewer_id;
+		$key    = $viewer . '|' . md5( (string) wp_json_encode( $filter ) );
+		return array_intersect_key( self::$tile_kinds[ $key ] ?? array(), array_flip( array_map( 'intval', $media_ids ) ) );
+	}
+
+	/**
+	 * Distinct media types per gallery, one query for every member on the page.
+	 *
+	 * @param array<int,int[]> $of_cover Cover media_id => member ids in position order.
+	 * @return array<int,string[]>
+	 */
+	private function member_kinds( array $of_cover ): array {
+		global $wpdb;
+		$ids = array_values( array_unique( array_merge( array(), ...array_values( $of_cover ) ) ) );
+		if ( ! $ids ) {
+			return array();
+		}
+		$in   = implode( ',', array_fill( 0, count( $ids ), '%d' ) );
+		$type = $wpdb->get_results( // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+			$wpdb->prepare(
+				// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- table name and placeholders are built above.
+				"SELECT media_id, media_type FROM {$wpdb->prefix}mvs_media_index WHERE media_id IN ({$in})",
+				...$ids
+			),
+			OBJECT_K
+		);
+		$out = array();
+		foreach ( $of_cover as $cover => $members ) {
+			$out[ $cover ] = array_values( array_unique( array_filter( array_map( static fn( $id ) => (string) ( $type[ $id ]->media_type ?? '' ), $members ) ) ) );
+		}
+		return $out;
 	}
 
 	/**
@@ -6036,7 +6347,7 @@ class MediaRepository implements MediaRepositoryInterface {
 		// A site with no gallery has nothing to hide. One indexed lookup (meta_key) answers that, and it spares
 		// every global grid and its COUNT(*) the multi-join subquery below, which grows with the table: 63 to
 		// 69 ms of a 63 to 86 ms page at 100,000 media.
-		// phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- gate-ok: $meta is the prefixed table name; the rest is a literal
 		if ( ! $wpdb->get_var( "SELECT 1 FROM {$meta} WHERE meta_key = 'media_group' LIMIT 1" ) ) {
 			return array( '1 = 1', array() );
 		}
@@ -7301,7 +7612,7 @@ class MediaRepository implements MediaRepositoryInterface {
 		 * how the media was deleted. Firing only from the two REST paths would
 		 * leave those rows orphaned after admin/GDPR/user-deletion.
 		 *
-		 * @since 1.1.0
+		 * @since 1.0.0
 		 *
 		 * @param int    $media_id  The deleted media ID.
 		 * @param int    $author_id The author user ID.
@@ -7723,7 +8034,7 @@ class MediaRepository implements MediaRepositoryInterface {
 	 *
 	 * @since 2.7.1
 	 *
-	 * @param int[] $album_ids Album post ids.
+	 * @param int[]                $album_ids Album post ids.
 	 * @param array<string, mixed> $args Same args as album_items(), minus limit.
 	 * @return array<int, array<int, array{media_id:int, position:int}>> album_id => rows; albums with no match are absent.
 	 */

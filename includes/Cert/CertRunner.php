@@ -155,6 +155,21 @@ class CertRunner {
 				continue;
 			}
 
+			// `{media}` is the newest real media row, so an oracle never depends on one site's ids.
+			if ( str_contains( $route, '{media}' ) ) {
+				$media = ( new \WPMediaVerse\Repository\MediaRepository() )->media_ids_before( 0, 1 );
+				if ( ! $media ) {
+					$rows[] = array(
+						'check'  => 'contract',
+						'entity' => $id,
+						'status' => 'hole',
+						'detail' => 'not provable here: the site has no media to dispatch against.',
+					);
+					continue;
+				}
+				$route = str_replace( '{media}', (string) $media[0], $route );
+			}
+
 			// WHO the oracle dispatches AS is part of what it is testing.
 			//
 			// The runner signs in as user 1 — an administrator — because most

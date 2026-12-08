@@ -165,7 +165,7 @@ class FavoriteService {
 		/**
 		 * Fires after a media item is favorited.
 		 *
-		 * @since 1.1.0
+		 * @since 1.1.1
 		 *
 		 * @param int $media_id Media ID that was favorited.
 		 * @param int $user_id  User who favorited it.

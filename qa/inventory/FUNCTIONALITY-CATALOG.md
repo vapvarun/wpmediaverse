@@ -255,7 +255,7 @@ Free frontend, then Free admin, settings, tools and REST, then Pro.
 - **Expected:** Feed filters to items whose title/description matches (MySQL FULLTEXT with LIKE fallback). URL updates to `?q=<term>`. Page 1 and Load More use the same rule (`MediaRepository::search_clause()`), so the count and the pages agree.
 - **UX expectation:** A zero-result search shows "no results for {term}" plus popular tags and a "browse all" link, not a blank grid. Search debounces (see MV-EXP-008) rather than firing on every keystroke.
 - **Settings that change it:** none.
-- **Edge cases:** Search term under 2 characters does nothing (no network call — see MV-EXP-008). Search combined with an active tag/category filter narrows further, does not reset the filter.
+- **Edge cases:** Search term under 2 characters does nothing (no network call — see MV-EXP-008). Search combined with an active tag/category filter narrows further, does not reset the filter. Layout of the last tile (justified grid): it keeps its natural width unless that is half the row or more, then it fills the row. Check at 390 that one landscape result fills the column (360px), and at 1440 that one result stays at its natural width rather than a full-width strip. No tile is ever narrower than 120px, and on a phone none is under 45% of the row: a portrait next to a landscape wraps to its own row instead of a sliver.
 
 #### MV-EXP-003 — Legacy `?s=` search still works on `/media/`
 - **Edition:** Free
@@ -363,7 +363,7 @@ Free frontend, then Free admin, settings, tools and REST, then Pro.
 - **Setup:** A public (or otherwise viewable) media item with a title/description/thumbnail.
 - **Steps:** 1. View page source of a public media permalink. 2. Check for `og:title`, `og:image`, `og:description`, `twitter:card`.
 - **Expected:** Tags present, using the item's title/description (trimmed to 280 chars) and a thumbnail (signed if the item is shareable-but-private). Absent entirely on non-media pages.
-- **UX expectation:** For a viewer who is denied access (private item, or a signed-out visitor who would need to log in), NO Open Graph tags are emitted at all — a shared link must never leak the title, owner or image of gated media.
+- **UX expectation:** For a viewer who is denied access (private item, or a signed-out visitor who would need to log in), NO Open Graph tags are emitted at all — a shared link must never leak the title, owner or image of gated media. A signed-in viewer of a non-public item gets the tags without `og:image`: that image is signed for a visitor and passes the privacy check, so it is only ever a public item's thumbnail (2.8.0).
 - **Settings that change it:** none.
 - **Edge cases:** A document (`document`/`legacy_document` media_type) still gets a page and, per the single-media privacy rule, denial is a plain branded 404 (documents never get the "log in to view" prompt, since a filename can carry a client name).
 
@@ -487,10 +487,10 @@ Free frontend, then Free admin, settings, tools and REST, then Pro.
 - **Where:** Edit control on the single-media page / dashboard card (cog icon, dashboard cards only — never shown on Explore/Album/Collection cards). `PUT /mvs/v1/media/{id}`.
 - **Setup:** An item you own (or, as admin, any item).
 - **Steps:** 1. Open the Edit modal on your own item. 2. Change title, description, privacy, and the "Allow download" toggle. 3. Save. 4. Try leaving Title empty and observe the Save button.
-- **One form on every surface (2.7.0):** the single media page (inline panel), My Media (modal), the lightbox's Edit and the BuddyPress media tab all use ONE form (`templates/partials/media-edit-form.php`) and ONE save routine (the `mvs/shared-ui` store). Fields on all three: title, description, tags (pills with autocomplete; a tag typed but not confirmed with Enter is kept on Save), privacy (locked, with a note, while the photo is in an album), Update URL slug, Allow download (only when site downloads are on), Replace File with progress. A failed save shows the server's message inside the form, which stays open with what was typed. After Save the My Media list and the single page show the new values without a reload; tag links are the canonical /media-tag/<slug>/ addresses. Albums have their own small form (not part of this).
+- **One form on every surface (2.7.0):** the single media page (inline panel), My Media (modal), the lightbox's Edit and the BuddyPress media tab all use ONE form (`templates/partials/media-edit-form.php`) and ONE save routine (the `mvs/shared-ui` store). Fields on all three: title, description, tags (pills with autocomplete; a tag typed but not confirmed with Enter is kept on Save), privacy (locked, with a note, while the photo is in an album), Update URL slug, Allow download (only when site downloads are on), Replace File with progress. Replace takes a file of the same kind only: the picker offers that kind (`audio/*` on an audio item) and the server refuses another with `mvs_replace_kind_mismatch` ("Replace this item with a file of the same kind (Audio). To share this file (Photo), upload it as new media."), leaving the item untouched. A HEIC replacing a photo is saved as JPEG. A failed save shows the server's message inside the form, which stays open with what was typed. After Save the My Media list and the single page show the new values without a reload; tag links are the canonical /media-tag/<slug>/ addresses. Albums have their own small form (not part of this).
 - **Expected:** Fields prefill from the item's current data. Save PUTs `title, description, slug, privacy, allow_download, tags[], categories[]` and the card/page updates live without reload. Empty title disables the Save button (client-side guard) rather than allowing a titleless save.
 - **UX expectation:** ESC closes the modal without saving. A privacy CHANGE (not merely resubmitting the unchanged value) is refused with 403 `mvs_privacy_locked` when the member's privacy choice has been taken away (Settings > General > "Allow Users to Set Privacy" off) — someone with `manage_mvs_settings` is exempt from that lock. Save success updates the visible card/page in place; failure shows a toast, form stays open with entered values intact (no data loss on error).
-- **Settings that change it:** `mvs_allow_user_privacy` gates whether a privacy CHANGE is accepted at all. `mvs_allow_downloads` (global) still overrides the per-item toggle when off.
+- **Settings that change it:** `mvs_allow_user_privacy` gates whether a privacy CHANGE is accepted at all. `mvs_allow_downloads` (global) still overrides the per-item toggle when off. While it is off the edit modal hides the toggle and the API ignores `allow_download` on save, so editing an item then never turns its downloads off for good (2.8.0). Items already saved as '0' that way stay off until their owner ticks the box again.
 - **Edge cases:** A photo currently inside an album cannot have its privacy changed independently — the album's privacy governs it while it's a member (see MV-ALB rules); changing privacy here while in an album should set the member's *own* choice aside for when it later leaves the album, not silently fail.
 
 #### MV-MED-012 — Delete own media
@@ -524,7 +524,7 @@ Free frontend, then Free admin, settings, tools and REST, then Pro.
 - **Expected:** Opens an overlay with the image/video/audio and a sidebar of reactions, favourite, comments, share, download, report, edit/delete (per role) — the same actions as MV-MED-003 through MV-MED-013, in an overlay rather than a full page.
 - **UX expectation:** State resets cleanly between items when navigating next/prev (no leftover comment-box draft or reaction highlight from the previous item). Keyboard: arrow keys navigate, Esc closes. `:focus-visible` outline is present on the lightbox's action/close/nav buttons for keyboard users.
 - **Settings that change it:** the `showLightbox` attribute on the `media-grid` / `explore-feed` blocks (or shortcode default, always true) controls whether clicking opens a lightbox at all vs. navigating to the single page.
-- **Edge cases:** Check byte-for-byte lightbox action parity with the single-media page (per Coding Rule 22's own historical bug: a lightbox clone that strips `data-wp-*` needs its own delegated handler per button — the Favourite button got one, Fullscreen did not for months). Test every lightbox action independently, don't assume single-media-page coverage implies lightbox coverage.
+- **Edge cases:** Check byte-for-byte lightbox action parity with the single-media page (per Coding Rule 22's own historical bug: a lightbox clone that strips `data-wp-*` needs its own delegated handler per button — the Favourite button got one, Fullscreen did not for months). Test every lightbox action independently, don't assume single-media-page coverage implies lightbox coverage. Layout: on phones and portrait tablets the lightbox is full bleed (photo stage on top, panel below, together exactly the screen height, no page showing at any edge); landscape tablets and desktop keep the 380px panel beside a photo contained in its stage. Measure at 390, 768, 820 and 1280. Gallery start (2.8.0): a photo from a multi-file upload batch opens on itself with its own counter (tile 4 of a 4-photo batch in an album opens at "4 / 4", not the batch's first photo); stepping back into a gallery from the next item opens it on its last photo.
 
 #### MV-MED-015 — Replace a file (keep metadata)
 - **Edition:** Free
@@ -627,7 +627,7 @@ Free frontend, then Free admin, settings, tools and REST, then Pro.
 - **Expected:** All files upload as one group (single activity/action group), each becoming its own media item.
 - **UX expectation:** Per-file thumbnail previews for every selected file, with a way to remove one before submitting (`removeUploadFile`). One combined success confirmation, not one toast per file.
 - **Settings that change it:** same as MV-UPL-002.
-- **Edge cases:** Mixing file types keeps the first file's kind; the others are left out with a red note inside the window naming them ("Not added: <names>. Upload one kind of media at a time: photos, videos or audio."). No toast: the note is announced (role="alert") and Cancel/Upload stay uncovered. A batch is one gallery: Explore and the feeds show one tile per gallery, the first item that viewer may see, and hide the rest behind it (`MediaRepository::gallery_hidden_clause()`). If the cover is made private, held for review, deleted or is another type than the filter, the next visible item fronts the gallery instead of the whole gallery vanishing; the owner still sees their private cover. The badge counts every member this viewer may see under the listing's filter (`gallery_tile_counts()` with `gallery_filter_args()`), the same set the lightbox opens through `/media/{id}/group` with that filter: a visitor, a follower and the owner can each see a different count, and under Explore > Videos a photo-plus-two-videos gallery is one tile fronted by its first video, badge 2, lightbox 1 / 2. Each step in the lightbox shows that item's own reactions and comments (owner decision 13 Oct 2026). Check: on a large site the Explore page stays fast after the 2.6.2 update (it relies on the index Migrator v42 adds).
+- **Edge cases:** Photos, videos and audio can be mixed in one pick (owner decision 7 Dec 2026, as on the Upload page and My Media); a mixed pick uploads as one gallery, several videos or several audio files alone upload as separate items. A file that is not media is left out with a red note inside the window naming it ("Not added: <names>. This window takes photos, videos and audio."). No toast: the note is announced (role="alert") and Cancel/Upload stay uncovered. A batch is one gallery: Explore and the feeds show one tile per gallery, the first item that viewer may see, and hide the rest behind it (`MediaRepository::gallery_hidden_clause()`). If the cover is made private, held for review, deleted or is another type than the filter, the next visible item fronts the gallery instead of the whole gallery vanishing; the owner still sees their private cover. The badge counts every member this viewer may see under the listing's filter (`gallery_tile_counts()` with `gallery_filter_args()`), the same set the lightbox opens through `/media/{id}/group` with that filter: a visitor, a follower and the owner can each see a different count, and under Explore > Videos a photo-plus-two-videos gallery is one tile fronted by its first video, badge 2, lightbox 1 / 2. Each step in the lightbox shows that item's own reactions and comments (owner decision 13 Oct 2026). Check: on a large site the Explore page stays fast after the 2.6.2 update (it relies on the index Migrator v42 adds).
 
 #### MV-UPL-004 — Upload video / audio
 - **Edition:** Free
@@ -649,18 +649,29 @@ Free frontend, then Free admin, settings, tools and REST, then Pro.
 - **Expected:** All three refused before any DB row is created: empty file → `mvs_empty_file`; disallowed/hard-refused MIME (documents are always hard-refused into the media library, double-extension smuggling like `image.php.jpg` is caught) → `mvs_invalid_type`; oversize (measured server-side via `filesize()`, never trusting the client) → `mvs_file_too_large` naming the MB ceiling.
 - **UX expectation:** Each refusal shows a specific, readable error message (not a generic "upload failed"); the modal stays open with other valid files (if any, in a gallery upload) unaffected.
 - **Settings that change it:** `mvs_max_upload_size` (Settings > General > "Max Upload Size", default 100MB). `mvs_allowed_file_types`.
-- **Edge cases:** A blocked-extension file (`.php`, `.phtml`, `.exe`, `.sh`, etc. — 24-entry blocklist) is refused regardless of what MIME type it claims to be; this is defense-in-depth on top of the MIME allowlist.
+- **Edge cases:** A blocked-extension file (`.php`, `.phtml`, `.exe`, `.sh`, etc., `UploadService::BLOCKED_EXTENSIONS`) is refused as `mvs_blocked_extension` before any processing, wherever the extension sits in the name (`image.php.jpg`), regardless of the MIME it claims. The same check and the same reading of PHP's upload result run on every door that takes a file: upload, replace (MV-MED-015), chat (MV-MSG-005), avatar (MV-PRF-012) and Pro documents. A file over the server's PHP limit (or a request over `post_max_size`) answers 413 "This file is larger than the server allows (N MB)" on all of them, never "no file". A type WordPress itself no longer takes (removed through `upload_mimes`, for example by a security plugin) is never offered or accepted, even when the owner's list has it. Every media upload surface (upload block, My Media, upload popup, album, BuddyPress tab and activity composer, replace, Pro stories, challenges and battles) refuses a file over the limit or of a type not offered in the browser, before sending it, with the same message the server would give (`mvsRestConfig.upload`, checked in `mvsRest.uploadMedia()`); a file is known by its type or its extension, so `.m4v`, `audio/mp3` and type-less HEIC files pass. A pick with files the site will not take keeps the rest and names every file left out with its reason, grouped (`mvsRest.sortPicked()`), in the + window's alert line, the My Media toast and the album status; refused files are never previewed. Replace offers only the owner's types of the item's own kind (`mvsRestConfig.upload.acceptByKind`). A browser voice note (WebM with only Opus, or MP4 with only AAC) is audio, told apart by its track list (`MediaTypes::audio_only_container()`): chat takes it with video off, and in media it follows the WebM tick. A chat upload is the member's own write: the suspension gate applies, the block gate applies to the send. Settings marks a type WordPress refuses "Blocked by WordPress" with one explanation under the grid. In Settings > General > Allowed File Types, a type WordPress refuses on this site is labelled "(WordPress does not allow this type on this site)".
 
 #### MV-UPL-006 — Duplicate detection
 - **Edition:** Free
 - **Who:** Member
-- **Where:** Upload modal.
+- **Where:** Upload block (`/upload-media/`), the shared upload modal and the My Media upload panel; all three use `mvsRest.duplicateNote()`.
 - **Setup:** Upload the same file twice (SHA-256 hash match).
 - **Steps:** 1. Upload a file. 2. Upload the identical file again with "Duplicate Detection" set to "Warn". 3. Repeat with it set to "Skip" (block upload) and to "Allow".
 - **Expected:** Warn: upload proceeds with a warning surfaced to the member. Skip: second upload is blocked (409-style refusal). Allow: no check at all, both copies exist.
-- **UX expectation:** The warning (Warn mode) must be visibly different from a hard failure — the member should understand the file went through anyway.
+- **UX expectation:** The warning (Warn mode) must be visibly different from a hard failure — the member should understand the file went through anyway. It names each duplicate ("lake.jpg was already in your library. It was added again."); the upload block also links "See the earlier copy" when there is one duplicate (REST `existing_media_link`).
 - **Settings that change it:** `mvs_duplicate_action` (Settings > General > "Duplicate Detection": Warn/Skip/Allow, default Warn).
 - **Edge cases:** none beyond the three modes above.
+
+#### MV-UPL-009 — Pick several files at once
+- **Edition:** Free
+- **Who:** Member
+- **Where:** Upload block (`/upload-media/`) and the My Media upload panel (`/my-media/media/`), one shared list (`TemplateHelpers::upload_picked_list()`, `mvsRest.pickedItems()`); the gallery badge on every grid (`TemplateHelpers::gallery_badge()`, `card-builders.js`).
+- **Setup:** A photo, a video and an audio file.
+- **Steps:** 1. Pick all three together. 2. Remove one with its x. 3. Upload.
+- **Expected:** One row per file: a preview for a photo, "Video" / "Audio" for the others, the name and a remove button. Above the title field: "These details apply to all N files." The button counts what is left. The uploaded files form one gallery; its badge shows one icon per kind and its title reads "2 items: Photo, Video". A gallery of one kind keeps the plain count badge.
+- **UX expectation:** Rows stack at 390 with the remove button a full touch target; long names wrap.
+- **Settings that change it:** Allowed file types and max files per upload.
+- **Edge cases:** Removing the last row cancels the selection. Pro's Flickr, Pinterest and Dribbble layouts (Explore and profile, first page and "Load more") show the same badge; Flickr puts it top-start because its video badge holds top-end. Instagram shows a gallery as a carousel with its own counter instead.
 
 #### MV-UPL-007 — Set privacy and add to album while uploading
 - **Edition:** Free
@@ -708,7 +719,7 @@ Free frontend, then Free admin, settings, tools and REST, then Pro.
 - **Expected:** `AlbumService::apply_album_privacy()` pushes the album's privacy onto every member photo in BOTH directions (tightening AND loosening) — this is new in 2.6.0; before it was a one-way clamp that could leave photos private forever after an album was re-published. Each photo's own chosen privacy is kept aside (`own_privacy` meta) the first time the album overrides it.
 - **UX expectation:** See MV-ALB-003 for the confirm dialog that fires when this change would make photos MORE visible than the member set them to.
 - **Settings that change it:** filter `mvs_album_inherit_privacy` (code-level escape hatch, not a UI setting) turns the whole cascade off, restoring pre-2.3.0 independent album/photo privacy.
-- **Edge cases:** A member locked out of choosing privacy (`mvs_allow_user_privacy` off) cannot trigger this cascade at all — the album-privacy write is refused for them the same as any other privacy change.
+- **Edge cases:** A member locked out of choosing privacy (`mvs_allow_user_privacy` off) cannot trigger this cascade at all — the album-privacy write is refused for them the same as any other privacy change. On a cloud driver (2.8.0), making a big album private re-points the links of the first 25 photos inside the request; the rest are re-pointed by the background job that brings their files home (`mvs_cloud_repatriate_media`), so the save stays fast however big the album is. Until that job runs, those photos can show a broken thumbnail to the people allowed to see them. On local storage every photo is re-pointed at once.
 
 #### MV-ALB-003 — Confirm dialog before widening album privacy
 - **Edition:** Free
@@ -822,6 +833,17 @@ Free frontend, then Free admin, settings, tools and REST, then Pro.
 
 ---
 
+
+#### MV-ALB-013 — Add media you already shared, from the album page
+- **Edition:** Free
+- **Who:** The album's owner (or a site manager with `manage_mvs_settings`)
+- **Where:** The album page `/album/<slug>/` and the BuddyPress profile/group album tab: "Upload new" and "Choose from your media". The second links to My Media `albums/?edit_album=<id>` (`DashboardSections::album_pick_url()`).
+- **Setup:** A member with uploads and an album; the My Media dashboard page set and its Albums section on.
+- **Steps:** 1. Open your album. 2. Click "Choose from your media". 3. Tick photos in the picker. 4. Save.
+- **Expected:** My Media opens with that album's edit window already open and its current items ticked; after Save you land back on the album page with the new items in it and the count updated. "Upload new" still opens the drop zone.
+- **UX expectation:** Both buttons sit side by side, stacked full width under 480px. An empty album tells its owner both ways in; visitors see only "This album is empty."
+- **Settings that change it:** No dashboard page or no Albums section: the "Choose" link is not shown.
+- **Edge cases:** Another member, or a logged-out visitor, sees neither button. A link to an album you cannot edit opens My Media's album list with no window. Check: on a BuddyPress site, the group album tab shows "Choose" only to the album's owner.
 ### Area: Collections (COL)
 
 #### MV-COL-001 — Create a smart (rule-based) collection
@@ -863,7 +885,7 @@ Free frontend, then Free admin, settings, tools and REST, then Pro.
 - **Where:** My Media dashboard > Collections tab > "Favorites" card (not on the main rail since 2.6.0 — reached via this card or the direct URL `/my-media/favorites/`).
 - **Setup:** Favourite a few items (see MV-MED-004).
 - **Steps:** 1. Favourite 2-3 items across different pages. 2. Open the Favorites card from the Collections panel.
-- **Expected:** Every member has exactly one automatic, always-private Favorites collection that cannot be deleted (`DELETE` on it is refused with `mvs_favorites_collection_locked`) and never carries the "Private:" title prefix other private collections might.
+- **Expected:** Every member has exactly one automatic, always-private Favorites collection that cannot be deleted (`DELETE` on it is refused with `mvs_favorites_collection_locked`); its name and visibility are fixed too (an edit changing either is refused with the same code and the message "Your Favorites collection keeps its name and stays private. You can change its description."), the dashboard Edit dialog shows the name read-only with that note and no Visibility or Type fields, and wp-admin shows both as fixed text (2.8.0) and never carries the "Private:" title prefix other private collections might.
 - **UX expectation:** Un-favouriting an item elsewhere removes it from this list live (or on next visit) — no separate "remove from collection" action needed for Favorites specifically.
 - **Settings that change it:** `orderby` supports `favorited` (default), `title`, `date` via the listing's sort control.
 - **Edge cases:** none beyond MV-MED-004.
@@ -1066,11 +1088,11 @@ Free frontend, then Free admin, settings, tools and REST, then Pro.
 - **Edition:** Free
 - **Who:** Member (own avatar)
 - **Where:** Edit profile panel, avatar section. `POST`/`DELETE /mvs/v1/me/avatar`.
-- **Setup:** A JPEG/PNG/GIF/WebP image under 2MB.
-- **Steps:** 1. Click "Change Avatar", pick a file over 2MB or of a disallowed type. 2. Pick a valid file. 3. Click "Remove (use Gravatar)".
-- **Expected:** Valid upload replaces the avatar immediately in the preview. Oversize/invalid type refused. Remove reverts to the Gravatar fallback and hides the Remove button itself (only shown while a custom avatar exists).
+- **Setup:** A JPEG/PNG/GIF/WebP image under 2MB (or under the member's upload limit, if that is lower).
+- **Steps:** 1. Click "Change Avatar", pick a file over 2MB or of a disallowed type. 2. Pick a valid file. 3. Click "Remove (use Gravatar)" (or "Remove" in the My Media profile panel), then Cancel in the dialog. 4. Click it again and confirm.
+- **Expected:** Valid upload replaces the avatar immediately in the preview. Oversize refused with 413 naming the limit; a type not offered refused with the same hint the picker shows. GPS data is stripped and the photo is turned upright, as for every upload, and the member's storage limit applies. Remove first asks "Remove your profile photo? The uploaded file is deleted." with Cancel and Remove; Cancel sends nothing and keeps the photo. Confirming reverts to the Gravatar fallback and hides the Remove button itself (only shown while a custom avatar exists). Every message on this screen is translatable (passed from PHP into `mvs/profile-edit` state).
 - **UX expectation:** "Uploading…" label swap while in flight (button text toggles). No stale preview left showing after a successful remove.
-- **Settings that change it:** none (2MB / allowed-types are hardcoded for the avatar upload path, not admin-configurable).
+- **Settings that change it:** The avatar types are the owner's image types (Allowed File Types) limited to JPEG, PNG, GIF and WebP; the size is 2 MB (filter `mvs_avatar_max_size`) and never above Max Upload Size. The hint under every avatar picker ("JPEG, PNG, GIF, WebP. Max 2 MB.") is built from those values (`ProfileService::avatar_hint()`), so it follows both settings and both filters.
 - **Edge cases:** none.
 
 ---
@@ -1187,7 +1209,7 @@ Free frontend, then Free admin, settings, tools and REST, then Pro.
 - **Setup:** Turn "Report reviewed" on site-wide; file and have a moderator resolve a report as the test member.
 - **Steps:** 1. Enable "Report reviewed" emails. 2. File a report, have it resolved. 3. Check the member's email. 4. Set the member's own "Email me about activity" to No and repeat.
 - **Expected:** With the site toggle on and the member's own preference on: email sent. With the member's own preference off: NO activity email is sent regardless of site-wide toggles (member-level off is absolute).
-- **UX expectation:** Every activity email should carry an unsubscribe link that flips the member's own preference off directly from the email (`EmailService::maybe_unsubscribe()`), without requiring a login.
+- **UX expectation:** Every activity email carries an unsubscribe link that turns the member's own preference off without signing in (`EmailService::maybe_unsubscribe()`). Opening the link only shows a confirm page with an Unsubscribe button; the button (a POST) unsubscribes, so link scanners and previews cannot. The email also carries `List-Unsubscribe` and `List-Unsubscribe-Post: List-Unsubscribe=One-Click`, so mail clients show their own one-click button. Check: over PHP mail() the header is encoded by PHPMailer (over 48 characters) and clients ignore it; over SMTP it is sent as is. A forged signature answers 400.
 - **Settings that change it:** the 3 site-wide checkboxes (all boolean, default false) + the per-member "Email me about activity" field.
 - **Edge cases:** "Photo battle invites" and "Documents shared" toggles exist in Free's Settings UI but have no event that fires them on Free-only (they're Pro-triggered) — a tester enabling them on Free-only correctly sees no email ever, since nothing raises the underlying event. Account-deletion confirmation emails are always sent regardless of any of these toggles.
 
@@ -1254,9 +1276,9 @@ Free frontend, then Free admin, settings, tools and REST, then Pro.
 - **Edition:** Free
 - **Who:** Member
 - **Where:** Attachment picker (and voice recorder) in the composer. `POST /mvs/v1/messages/upload` returns a `media_id`, then `POST /conversations/{id}/messages` with `media_id` (2.6.2; `attachment_id` before).
-- **Setup:** An image/video/audio file under 10MB (PDFs are excluded from DM attachments since 2.2.0 and still excluded).
+- **Setup:** An image/video/audio file under 10MB (PDFs are excluded from DM attachments since 2.2.0 and still excluded). The chat types are the owner's photo, video and audio types (Allowed File Types) plus the voice-note formats (`audio/webm`, `audio/mp4`); the 10 MB cap never goes above Max Upload Size.
 - **Steps:** 1. Click the attachment icon. 2. Pick a valid file. 3. Try a file over 10MB. 4. Try a PDF.
-- **Expected:** Valid media-type attachment uploads and sends as a message. Oversize file refused (10MB cap, filter-only — no wp-admin UI field for changing it). PDF refused (not a valid DM attachment type, verified by file content via `finfo_file()`, not by extension).
+- **Expected:** Valid media-type attachment uploads and sends as a message; a video carries the first frame the browser captured as its poster. With video switched off in Allowed File Types, the picker no longer offers video and the server refuses one. Every refusal has a code and a translated message; uploads are limited to 30 a minute per member. Oversize file refused (10MB cap, filter-only — no wp-admin UI field for changing it). PDF refused (not a valid DM attachment type, verified by file content via `finfo_file()`, not by extension).
 - **UX expectation:** Upload progress shown while the attachment uploads before the message actually sends. A rejected attachment should say clearly why (too large / wrong type), not just fail silently.
 - **Settings that change it:** none in the wp-admin UI (10MB cap is filter-only, `mvs_dm_max_upload_size`).
 - **Edge cases:** Since 2.6.2 the file is stored as conversation-scoped `dm` media (protected folder, random name, URLs signed per participant), never a WordPress attachment: logged out, `/wp-json/wp/v2/media` lists nothing and an outsider cannot open it. It is not an upload: no feed post, points, streak, AI, captions, export or `mvs_media_uploaded`, and it never appears in My Media, Explore or admin grids. Sending the same file twice is allowed whatever the duplicate setting (Basecamp 10392474704). Deleting or unsending the message removes the file for everyone, unless another live message still shows it. A chat file can never change privacy afterwards (400 `mvs_privacy_dm_fixed`). Chat files sent before 2.6.2 (public WordPress attachments) are hidden from every attachment listing at once and moved into `dm` media by a background job started from the first admin page load or cron (option `mvs_chat_attachments_moved`: moved / removed / failed / done); uploads never sent are deleted, and the old public URL then 404s. A file that cannot be moved stays hidden from listings (its old URL still works), is retried once a day, and Site Health shows "N files sent in messages could not be moved to protected storage" only while any remain; reasons are under Tools > MediaVerse Logs (messaging). Check: on an upgraded site, the old file URL 404s after the first admin visit and both people still see the photo in chat.
@@ -1322,10 +1344,10 @@ Free frontend, then Free admin, settings, tools and REST, then Pro.
 - **Where:** "Start new group" in the chat panel (`startNewGroup`, `addNewGroupMember`, `updateNewGroupTitle`).
 - **Setup:** 2+ other eligible members to add.
 - **Steps:** 1. Start a new group, name it, add members. 2. Send a message. 3. Rename the group. 4. Remove a member. 5. Leave the group.
-- **Expected:** Group conversation behaves like a 1:1 one but with a roster (`openRoster`) and a title; rename (`startRenameGroup`/`updateGroupTitleDraft`) and member add/remove work for participants with the right role.
+- **Expected:** Group conversation behaves like a 1:1 one but with a roster (`openRoster`) and a title; rename (`startRenameGroup`/`updateGroupTitleDraft`) and member add/remove work for participants with the right role. Creating a group or adding a member posts one centred system line ("Aisha added Ben and Carol", "Aisha added Dan"); it is not unread for anyone, creates no `new_message` notification (`mvs_notifications`), and `mvs_message_sent` fires for it with `system` as the fifth argument. A space chat or an imported group posts no line.
 - **UX expectation:** Leaving a group should have a distinct confirmation from leaving a 1:1 conversation (there's no "leave" concept in a 1:1) — verify a confirm dialog gates "Leave group" given it's effectively destructive to your own access.
 - **Settings that change it:** none beyond the general messaging switches.
-- **Edge cases:** none beyond the above.
+- **Edge cases:** `POST /mvs/v1/conversations/{id}/messages` with `message_type=system` is stored as text: a member cannot forge a system line.
 
 #### MV-MSG-012 — Typing indicator
 - **Edition:** Free
@@ -1333,7 +1355,7 @@ Free frontend, then Free admin, settings, tools and REST, then Pro.
 - **Where:** Composer. `POST /conversations/{id}/typing`.
 - **Setup:** Two members in the same conversation, both with it open.
 - **Steps:** 1. Start typing as Member A. 2. Watch Member B's view.
-- **Expected:** B sees a "typing…" indicator while A is actively composing; it clears shortly after A stops.
+- **Expected:** B sees a "typing…" indicator while A is actively composing; it clears shortly after A stops. In a two-person chat it reads just "typing..." (one possible author); in a group it names who is typing ("Amara is typing...").
 - **UX expectation:** Indicator should not persist forever if A closes the tab mid-type (a TTL/timeout should clear it).
 - **Settings that change it:** none.
 - **Edge cases:** none.
@@ -1381,6 +1403,17 @@ Free frontend, then Free admin, settings, tools and REST, then Pro.
 - **UX expectation:** A tester deliberately skewing their device clock should NOT be able to make a message appear sent "in the future" or "in the past" relative to the server.
 - **Settings that change it:** none (site timezone setting under wp-admin > General affects display conversion only, not the stored instant).
 - **Edge cases:** none beyond the clock-skew check above.
+
+#### MV-MSG-017 — Messages page for a logged-out visitor
+- **Edition:** Free
+- **Who:** Logged-out visitor
+- **Where:** `/messages/` (the Messages page).
+- **Setup:** Messaging on (MV-MSG-001). Log out.
+- **Steps:** 1. Open `/messages/` logged out at 1440 and 390. 2. Click "Log in". 3. Log in.
+- **Expected:** HTTP 200 and a MediaVerse page (site header and footer) with the shared login gate: icon, "Log in to see your messages", "Your conversations and message requests live here.", a primary Log in button and, when registration is open, a Register button. No redirect straight to wp-login. After login the member lands back on `/messages/`.
+- **UX expectation:** Same gate as Upload and Edit profile (`TemplateHelpers::render_login_gate()`); both buttons at least 44px with a gap between them, no horizontal scroll at 390.
+- **Settings that change it:** `mvs_messaging_enabled`; WordPress "Anyone can register" (Register button shown or not); Members-only community mode turns the visitor away before this page (MV-ACC-001).
+- **Edge cases:** A theme override of `messages.php` is only loaded for logged-in members; visitors always get the plugin's gate.
 
 ---
 
@@ -1634,7 +1667,7 @@ Free frontend, then Free admin, settings, tools and REST, then Pro.
 - **Setup:** BuddyPress active, a member with uploads and at least one album.
 - **Steps:** 1. Visit a BuddyPress member's profile. 2. Click the "Media" nav item. 3. Switch between its "Media"/"Albums" sub-tabs. 4. Check for "Documents" with the documents switch on vs. off.
 - **Expected:** Real thumbnails render (not a raw page URL / broken image), matching the member's viewable uploads. "Documents" sub-tab is present only when the documents feature is enabled site-wide.
-- **UX expectation:** Empty state (no broken `<img>` tags) when the member has nothing to show under a given sub-tab.
+- **UX expectation:** Empty state (no broken `<img>` tags) when the member has nothing to show under a given sub-tab. On Reign 8.1+ with Icon + Label navigation, each sub-tab has its own icon: Media an image, Albums the album icon, Documents a page (mapped through the theme's `reign_bp_nav_icons` filter), never the generic info circle.
 - **Settings that change it:** the documents master switch (for the Documents sub-tab's presence).
 - **Edge cases:** This tab must respect the SAME privacy rules as the standalone `/media/@user/` profile — a stranger should not see more (or less) here than there. Galleries show as one tile with a badge, the same rule as Explore, on page 1 and on Load More. The nav count still counts every item the viewer may see.
 
@@ -1659,6 +1692,17 @@ Free frontend, then Free admin, settings, tools and REST, then Pro.
 - **UX expectation:** The posted activity card shows the uploaded photo itself, at the stream's content width (one image), or a CSS grid with per-count column templates for 2-6 images, collapsing to 2 columns at ≤640px. The fixed 64px square belongs to the composer's attach preview BEFORE posting (`bp-integration.css` "Preview item"), not to the posted card. Measure it, don't eyeball it.
 - **Settings that change it:** none beyond privacy itself gating whether an activity row is written. Direct delivery (Site Health "media delivery" probe, filter `mvs_direct_media_delivery`) changes the stored image URL only; the photo must show with it on and off. Check: upload with it forced on, then view the stream with it on and off (Basecamp 10387034419).
 - **Edge cases:** Deleting the media afterward must clean up its associated activity entry (no dead activity card advertising deleted content).
+
+#### MV-BP-010 - A photo in an activity opens the shared lightbox
+- **Edition:** Free
+- **Who:** Member (commenter and media owner); Visitor for viewing.
+- **Where:** BuddyPress /activity/, a member's activity tab and a group's activity, on a post with 2 or more photos.
+- **Setup:** BuddyPress Activity active; a post with 3 photos from the composer; two comments on the first photo, one by the viewer and one by someone else.
+- **Steps:** 1. Click the first photo. 2. Read the comments. 3. Use Next and the arrow keys. 4. Edit, then delete, your own comment. 5. React, Save, Download, close with Escape.
+- **Expected:** The same lightbox as Explore and the media page opens (`window.mvsOpenLightbox`; `bp-activity-media.js` only picks the click and hands over the activity's photo ids as `mvsGridRegistry`). Each comment shows avatar and name on one row with the time. Your own comment has Edit and Delete; someone else's has Report. Next/Prev step through the activity's photos only. Old activity markup (a /media/{slug}/ link) resolves by slug, and a slug that resolves to nothing opens the media page.
+- **UX expectation:** Same layout as the media page at 1440 and 390; focus returns to the photo on close.
+- **Settings that change it:** none.
+- **Edge cases:** Check: there is no second, cloned overlay (`.mvs-bp-lightbox-clone` must not exist; it was removed in 2.8.0).
 
 #### MV-BP-004 — Comment syncs into BuddyPress activity comments
 - **Edition:** Free
@@ -1759,7 +1803,7 @@ Free frontend, then Free admin, settings, tools and REST, then Pro.
 - **Where:** MediaVerse > Settings > General
 - **Setup:** None.
 - **Steps:** 1. Untick a file type (e.g. video/mp4). 2. Save. 3. Attempt to upload that type.
-- **Expected:** Option `mvs_allowed_file_types` (comma string; default `image/jpeg,image/png,image/gif,image/webp,video/mp4,video/webm,audio/mpeg,audio/ogg`) persists as ticked. A disallowed type is refused at upload with a message naming the allowed types, not a generic error. Documents (PDF/Office) are hard-refused regardless of this setting (`UploadService::hard_refused_mimes()`) — ticking nothing here does not open the door to documents.
+- **Expected:** Option `mvs_allowed_file_types` (comma string; default on a new site `image/jpeg,image/png,image/gif,image/webp,video/mp4,video/webm,audio/mpeg,audio/ogg,audio/mp4,image/heic`; an existing site keeps its saved list and the owner ticks the two new boxes) persists as ticked. M4A (voice memos) uploads as audio. HEIC/HEIF (iPhone photos) is converted to JPEG on upload by the WordPress image editor (`Services\HeicConverter`) and from there is an ordinary JPEG (GPS strip, orientation, WebP siblings); where the server's editor cannot read HEIC (no Imagick with libheif) it is refused with steps: "This photo is in HEIC format, which this site cannot convert. On iPhone, set Settings > Camera > Formats to Most Compatible, or share the photo as JPEG." Check: on a host without HEIC support the refusal shows in the upload window. A disallowed type is refused at upload with a message naming the allowed types, not a generic error. Documents (PDF/Office) are hard-refused regardless of this setting (`UploadService::hard_refused_mimes()`) — ticking nothing here does not open the door to documents.
 - **UX expectation:** Checkboxes show human file-type labels ("JPEG images", "MP4 video") not MIME strings. The upload form's own "accept" hint should match what is actually allowed, so a member isn't invited to pick a file the server will then reject.
 - **Settings that change it:** "Allowed File Types" (`mvs_allowed_file_types`).
 - **Edge cases:** Confirmed: unticking every box and saving does neither "allow everything" nor "block everything" silently. The save is refused outright and the previous selection is kept, with an on-screen notice: "Pick at least one file type. With none ticked, members could not upload anything, so the previous selection was kept."
@@ -2100,7 +2144,7 @@ Free frontend, then Free admin, settings, tools and REST, then Pro.
 - **Where:** MediaVerse > Settings > General (Emails section)
 - **Setup:** A member with a triggering event pending (e.g. someone reports their content).
 - **Steps:** 1. Turn on "Report reviewed". 2. Resolve a report on that member's content. 3. Confirm the member receives an email. 4. Turn it off and repeat — confirm no email.
-- **Expected:** `mvs_email_battle_invite`, `mvs_email_document_shared`, `mvs_email_report_outcome` start ON on a new install and OFF on a site updated to 2.6.0 (so an update never starts mailing members). Test both: a fresh install, and an update from 2.5.x.
+- **Expected:** On a new install (owner decision 7 Dec 2026, `EmailService::NEW_SITE_ON`) Photo battle invites, Documents shared, Report reviewed and Comment on their media start ON; New follower starts OFF (bell only). An updated site keeps what it has: each email starts OFF the first time it appears, so an update never starts mailing members. Written once by Migrator v39 from the version the run started at (`Migrator::$started_from`; before 2.8.0 the step read the already-advanced stored version, so fresh installs got every email off). A repair (rebuild_schema) never counts as a new install. Test both: a fresh install, and an update.
 - **UX expectation:** Each toggle's label should name the actual trigger event plainly ("Report reviewed" = "we tell the reporter/reported member what happened to their report").
 - **Settings that change it:** As listed.
 - **BuddyNext sites:** BuddyNext sends MediaVerse's own member emails, so their toggles are hidden. Emails BuddyNext has no equivalent for (Pro's four challenge emails, `host_owned => false` in `EmailService::types()`) are still sent by MediaVerse and still listed here. With none left, the Emails section does not show.
@@ -2115,7 +2159,7 @@ Free frontend, then Free admin, settings, tools and REST, then Pro.
 - **Expected:** `mvs_page_dashboard`, `mvs_page_explore`, `mvs_page_upload`, `mvs_page_explore_documents` — all integer post IDs, default `0` (unset) until Activator runs.
 - **UX expectation:** A `0`/unset value must show as "Missing" with a clear next action (as Overview does — see MV-ADM-001), never a broken link.
 - **Settings that change it:** As listed.
-- **Edge cases:** `mvs_page_explore_documents` is only created by Activator when documents are Pro-enabled OR legacy `legacy_document` rows exist — a Free-only fresh install correctly has NO value here; that is not a bug.
+- **Edge cases:** `mvs_page_explore_documents` is only created by Activator when documents are Pro-enabled OR legacy `legacy_document` rows exist — a Free-only fresh install correctly has NO value here; that is not a bug. The Explore Documents Page picker follows the same rule (`Activator::documents_page_needed()`): on a Free-only site with no legacy documents the row is not shown at all (2.8.0); the setting stays registered, so a saved page survives switching documents off and on.
 
 #### MV-SET-035 — Webhook Configuration
 - **Edition:** Free
@@ -2136,8 +2180,8 @@ Free frontend, then Free admin, settings, tools and REST, then Pro.
 - **Where:** MediaVerse (top-level menu, first item — `admin.php?page=wpmediaverse`)
 - **Setup:** None (works empty).
 - **Steps:** 1. Open the page as admin. 2. As a role without the cap, attempt the same URL directly.
-- **Expected:** Stat tiles (Total Media, Documents, Albums, Pending Review, Total Views, Storage Used); Quick Links (All Media, Settings, Moderation, Stats); Frontend Pages status block (Active/Missing per page, with a link to fix if missing); Recent Uploads table (or "No media uploaded yet." + "Upload First Media" CTA when empty); a first-run Welcome checklist (Configure settings / Upload first media / Customize permissions). A capability-less role gets `wp_die()` with "You do not have permission to access this page."
-- **UX expectation:** Empty states use the exact copy above, not a blank table. Numbers must be live counts (re-check after uploading one item that the Total Media tile increments) — a stale cached count would fail this. The refusal for a non-privileged role is a full `wp_die()` page, not a silent redirect.
+- **Expected:** Stat tiles (Published Media, Documents, Albums, Pending Review, Total Views, Storage Used); Quick Links (All Media, Settings, Moderation, Stats); Frontend Pages status block listing every page setup creates (Explore Media, My Media, Upload Media, and Explore Documents where documents show), Active/Missing per page; Recent Uploads table of library media only (no documents) (or "No media uploaded yet." + "Upload First Media" CTA when empty); a first-run Welcome checklist (Configure settings / Upload first media, which opens the Upload page / Customize permissions). A capability-less role gets `wp_die()` with "You do not have permission to access this page."
+- **UX expectation:** Empty states use the exact copy above, not a blank table. Numbers must be live counts (re-check after uploading one item that the Published Media tile increments) — a stale cached count would fail this. The refusal for a non-privileged role is a full `wp_die()` page, not a silent redirect.
 - **Settings that change it:** None directly (reads live data + the Pages options from MV-SET-034).
 - **Edge cases:** "Missing" pages must still degrade gracefully — no fatal if `mvs_page_explore` etc. point at a deleted/trashed page ID.
 
@@ -2258,7 +2302,7 @@ Free frontend, then Free admin, settings, tools and REST, then Pro.
 - **Where:** MediaVerse > Moderation
 - **Setup:** Items in each state — some AI-flagged (needs MV-SET-028 on), some pending, some resolved/rejected. 2000+ items to check pagination.
 - **Steps:** 1. Open the page — confirm the first non-empty tab is the default. 2. Switch tabs; confirm live counts on each tab badge. 3. With AI Moderation off and nothing flagged, confirm the "AI Flagged" tab is absent entirely (not shown-but-empty).
-- **Expected:** Tab set is built dynamically: "AI Flagged" only appears if there's a nonzero flagged count OR AI Moderation is on. "Pending Review" and "Resolved / Rejected" always present. Extensible via `mvs_moderation_tabs` filter — Free's Reports tab (MV-ADM-014) attaches here too when Pro's User Reports isn't present.
+- **Expected:** Tab set is built dynamically: "AI Flagged" only appears if there's a nonzero flagged count OR AI Moderation is on. "Pending Review" and "Resolved / Rejected" always present. Extensible via `mvs_moderation_tabs` filter — Free's Reports tab (MV-ADM-014) attaches here too when Pro's User Reports isn't present. The screen opens on the first tab with work waiting (Resolved is never counted as work), so the menu badge and the opening tab agree; with nothing waiting it opens on the first tab.
 - **UX expectation:** Empty queue state: "Queue is Clear" / "No items in this queue. All clear!" — a positive, unambiguous empty state, not a bare blank table.
 - **Settings that change it:** MV-SET-028 (AI Moderation) controls tab visibility as described.
 - **Edge cases:** A non-privileged role must get the full wp_die() page, not a partial/broken render.
@@ -2280,7 +2324,7 @@ Free frontend, then Free admin, settings, tools and REST, then Pro.
 - **Where:** MediaVerse > Moderation > Reports tab (also reachable at its own hidden page slug, kept only so `get_admin_page_title()` resolves and old bookmarks work — removed from the sidebar on every OTHER screen)
 - **Setup:** At least one report in each status (Pending/Resolved/Dismissed).
 - **Steps:** 1. Open Reports. 2. Filter by status tab (Pending/Resolved/Dismissed). 3. On a pending report, click "Resolve" — confirm status changes and message "Report marked as resolved." 4. Click "Dismiss" on another — "Report dismissed." 5. On a resolved item, "Reopen" — "Report reopened."
-- **Expected:** Columns: Reported (item), Reason, Details, Reported by, When, Action. Deleted reporter shows "Deleted member" rather than a broken user reference. Action buttons are status-dependent (Resolve/Dismiss when pending, Reopen when resolved/dismissed).
+- **Expected:** Columns: Reported (item), Reason, Details, Reported by, When, Action. Deleted reporter shows "Deleted member" rather than a broken user reference. Action buttons are status-dependent (Resolve/Dismiss when pending, Reopen when resolved/dismissed). Reasons show as their translated labels ("Copyright infringement", not `copyright`). A pending report on media also shows "Remove media and resolve": the media goes to the trash (restorable) and every pending report on it is resolved; the notice reads "Media moved to the trash and its reports resolved." Pro's User Reports tab has the same button. The member's report dialog (lightbox flag, comment report) has a reason picker plus an optional details box; the details appear in the Details column.
 - **UX expectation:** "Nothing here. No reports with this status." for an empty status tab. A capability-less visit must be a 403 `wp_die()` ("You are not allowed to moderate reports."), not a redirect that silently drops the attempt.
 - **Settings that change it:** MV-SET-026/027 control whether new reports can arrive and the auto-hide threshold.
 - **Edge cases:** The email toggle "Report reviewed" (MV-SET-033) should fire when a report's status genuinely changes here.
@@ -2396,6 +2440,17 @@ Free frontend, then Free admin, settings, tools and REST, then Pro.
 - **Edge cases:** Members still manage their own albums and collections in My Media through `mvs/v1`; this screen is not their entry point.
 - **Other people's items:** An Editor cannot edit or delete a member's album or collection, in wp-admin or by direct URL (`post.php?post=<id>&action=edit` is refused) nor over REST (PUT or DELETE on `mvs/v1/albums/{id}` and `mvs/v1/collections/{id}` answer 403 or 404); only the owner and a site manager can. Check as an Editor against an album a subscriber owns.
 
+#### MV-ADM-025 - One look across every MediaVerse admin screen
+- **Edition:** Free + Pro
+- **Who:** Administrator
+- **Where:** Every MediaVerse admin screen: Overview, All Media (list, details, AI Review), Documents, Tags, Stories, Moderation, Reports, Stats, Settings, Integrations, Import, Competitions, Photo Challenges, Tournaments, Photo Battles, Challenge Themes, Media Analytics, Tools > Log Viewer.
+- **Setup:** Pro active with Competitions and Stories on. Two admin colour schemes to compare (Users > Profile > Admin Color Scheme): Default and Modern.
+- **Steps:** 1. Open each screen at 1440 and at 390. 2. Switch the colour scheme and reopen two of them. 3. Open `admin.php?page=mvs-media&view=details`, `...&view=ai-review` and `admin.php?page=mvs-analytics&media_id=99999999`.
+- **Expected:** Exactly one page header per screen (icon, title, one-line description, actions on the right, `render_admin_page_header()`). Competitions shows Create Challenge once, in the header. Links, active tabs and outlined buttons follow the scheme: Modern `#3858e9`, Default core's `#2271b1`. At 390 headers wrap without overflow, and list tables either use core's phone layout (All Media, Tags, Documents) or keep a one-row header and scroll inside their own box (Challenges, Analytics, Reports, Log Viewer). A missing or unknown media id shows "Media not found" with the shared header, an empty state and a Back button, never a blank screen.
+- **UX expectation:** Toolbar search and selects 40px; small buttons the same height on Stats, Settings and Log Viewer; destructive buttons one red outline style.
+- **Settings that change it:** The member's admin colour scheme only.
+- **Edge cases:** The Setup wizard is a full-screen flow without the page header by design.
+
 #### MV-UI-BACK - Back link on album and collection pages
 - **Edition:** Free
 - **Who:** Anyone who can view the album or collection.
@@ -2438,7 +2493,7 @@ Free frontend, then Free admin, settings, tools and REST, then Pro.
 - **Expected:** Steps 1-2 show "Add at least 2 people to create a group." under the chips and Create is disabled (the button points to the hint through aria-describedby). Step 3 hides the hint and enables Create.
 - **UX expectation:** Hint readable at 390px, muted but passing contrast.
 - **Settings that change it:** `mvs_messaging_enabled`.
-- **Edge cases:** Check: the group name stays optional.
+- **Edge cases:** Check: the group name stays optional. A member the site does not allow to start groups (`mvs_can_create_group` returns false, for example a BuddyNext plan without group messages) does not see **New group** at all, and `POST /mvs-pro/v1/groups` refuses them with `mvs_pro_group_create_forbidden` (403) (2.8.0); never shown then refused.
 
 #### MV-PRO-STORY-VIDEO - Stories add tile accepts photos and videos
 - **Edition:** Pro
@@ -2790,13 +2845,13 @@ Free frontend, then Free admin, settings, tools and REST, then Pro.
 #### MV-CLI-012 — wp mvs cloud-thumbs-backfill
 - **Edition:** Free (command ships in Free; requires Pro's cloud driver active)
 - **Who:** Shell access.
-- **Where:** `wp mvs cloud-thumbs-backfill [--driver=…] [--limit=N] [--dry-run]`
+- **Where:** `wp mvs cloud-thumbs-backfill [--driver=…] [--limit=N] [--dry-run] [--verify]`
 - **Setup:** Active driver already set to a cloud driver (Pro).
 - **Steps:** 1. On `local` driver, confirm error: "Active driver is 'local' — nothing to push to cloud. Set mvs_storage_driver to s3 or bunnycdn first." 2. On Free without Pro's driver classes, confirm "Storage driver '{x}' is not available. Pro plugin required for s3/bunnycdn." 3. With Pro configured, run with `--dry-run`, then for real with the confirm prompt (heavy network+CPU warning, "Recommend running off-peak.").
 - **Expected:** Downloads each original from cloud, regenerates 3 size variants locally, re-uploads each — resource-intensive by design.
 - **UX expectation:** The "off-peak" warning must appear before the confirm — a tester running this at peak traffic should at least be warned.
 - **Settings that change it:** None directly.
-- **Edge cases:** A failed original download for one item logs a warning and continues the batch rather than aborting everything.
+- **Edge cases:** A failed original download for one item logs a warning and continues the batch rather than aborting everything. With `--verify` (2.8.0), a size whose meta already holds a cloud URL but whose object the driver says is missing is named ("Media #N: thumb_large listed on the cloud but missing there; regenerating.") and the image is regenerated and re-uploaded; without it such rows are only swept.
 
 #### MV-CLI-013 — wp mvs backfill-placeholder-color
 - **Edition:** Free
@@ -3033,8 +3088,8 @@ General pattern confirmed across controllers: an unauthenticated caller on a wri
 - **Who:** Public (`__return_true`) for `GET /media` and `GET /media/{id}`; per-item privacy still applies inside the callback.
 - **Where:** `GET /mvs/v1/media`, `GET /mvs/v1/media/{id}`
 - **Setup:** A mix of public/members/private media across several authors.
-- **Steps:** 1. Unauthenticated: `GET /mvs/v1/media` — confirm only PUBLIC items are returned, and paging/`X-WP-Total` reflect only the visible set, not the true total. 2. Unauthenticated: `GET /mvs/v1/media/{id}` for a private item — confirm `404 mvs_not_found`, byte-for-byte the same shape as requesting a nonexistent ID. 3. As the owner or a member with view rights, repeat and confirm the item now returns normally. 4. `GET /mvs/v1/media?slug=<exact-slug>` and `GET /mvs/v1/media?include=<id1,id2,...>` (batch, capped at 100, privacy-gated per ID, order preserved).
-- **Expected:** Rate-limited at 120 requests/min per user/IP (`media_read`) to deter scraping — confirm a burst past that returns a rate-limit error rather than an open firehose.
+- **Steps:** 1. Unauthenticated: `GET /mvs/v1/media` — confirm only PUBLIC items are returned, and paging reflects only the visible set. Without `author`, `X-WP-TotalPages` is page + 1 while more follow and the page itself on the last one (no whole-library count); with `author`, `X-WP-Total` is exact. 2. Unauthenticated: `GET /mvs/v1/media/{id}` for a private item — confirm `404 mvs_not_found`, byte-for-byte the same shape as requesting a nonexistent ID. 3. As the owner or a member with view rights, repeat and confirm the item now returns normally. 4. `GET /mvs/v1/media?slug=<exact-slug>` and `GET /mvs/v1/media?include=<id1,id2,...>` (batch, capped at 100, privacy-gated per ID, order preserved). 5. `?media_type=bogus`, `?media_type=IMAGE`, `?orderby=bogus`, `?order=sideways` (also on `/me/media`): each answers `400 rest_invalid_param`. `?media_type=video,audio` answers 200 with only video and audio items.
+- **Expected:** Rate-limited at 120 requests/min per user/IP (`media_read`) to deter scraping — confirm a burst past that returns a rate-limit error rather than an open firehose. The 429 carries `Retry-After`, `X-RateLimit-Limit` and `X-RateLimit-Remaining: 0` headers, and `retry_after` in the body.
 - **UX expectation:** A denied item must look EXACTLY like a missing one (status 404, same error code `mvs_not_found`, same message) — no field, header or timing difference an app could use to infer "this exists but I can't see it" vs "this never existed."
 - **Settings that change it:** MV-SET-010/011/014 (privacy defaults, member-only lock, Members Only gate).
 - **Edge cases:** `?slug=` with a non-string/array value must not fatal (a previously-shipped bug class this route now guards against explicitly with an `is_string()` check).
@@ -3180,7 +3235,7 @@ General pattern confirmed across controllers: an unauthenticated caller on a wri
 - **Expected:** No admin surface exists in wp-admin for viewing/auditing/undoing a block (CAPABILITIES.md confirms this limit explicitly) — the API is the ONLY way to see or manage blocks.
 - **UX expectation:** Report and unblock/unfollow must always be exempt from the block gate ("a blocked member must always be able to withdraw consent or report their blocker") — this is a specific, code-documented design rule worth testing directly, not assuming.
 - **Settings that change it:** None (block/follow/report have no admin settings).
-- **Edge cases:** Since there's no admin UI for blocks, a site owner cannot currently un-block two members on a customer's behalf except by asking one of them to do it via the API/app — flag as a known gap, not a bug to "fix" in Free.
+- **Edge cases:** Since there's no admin UI for blocks, a site owner cannot currently un-block two members on a customer's behalf except by asking one of them to do it via the API/app — flag as a known gap, not a bug to "fix" in Free. `users/search` drops a leading `@` (2.8.0), so `@handle` finds the member by their public handle; it still never matches login names or email addresses (an exact one typed into a share field is resolved on submit, not suggested).
 
 #### MV-API-015 — Me: profile, media, stats, storage, favorites, blocked, interests, transactions, notifications, avatar, deletion, devices
 - **Edition:** Free
@@ -3224,7 +3279,7 @@ General pattern confirmed across controllers: an unauthenticated caller on a wri
 - **Expected:** `app/config`'s public-by-necessity status is explicitly documented in code (Rule-2 allowlisted, alongside `/serve` and `/auth/app-password`).
 - **UX expectation:** A private community's Members Only gate must NOT accidentally start blocking `/app/config` in some future change — that would break the app's ability to even show a login screen; this is a specific regression to watch for.
 - **Settings that change it:** MV-SET-014 (must stay exempt, not "should").
-- **Edge cases:** `app/config` content should differ meaningfully based on which features/settings are active (e.g. whether messaging is on) so the app doesn't render dead UI for a disabled feature — cross-check against MV-SET-020's hard-off behavior.
+- **Edge cases:** `app/config` carries `uploads.media`, `uploads.chat` and `uploads.avatar`, each `{ max_size, allowed_mimes, accept }` for the signed-in member, read from the same helpers the server checks with (Pro adds `documents`). Check: change Max Upload Size and Allowed File Types and the values follow. `app/config` content should differ meaningfully based on which features/settings are active (e.g. whether messaging is on) so the app doesn't render dead UI for a disabled feature — cross-check against MV-SET-020's hard-off behavior.
 
 #### MV-API-019 — Admin: welcome dismiss
 - **Edition:** Free
@@ -3390,7 +3445,7 @@ General pattern confirmed across controllers: an unauthenticated caller on a wri
 - **Setup:** Each layout active in turn; several items with different creation dates and some view activity.
 - **Steps:** 1. Under each layout, use the "Sort by" dropdown: Newest, Oldest, Most viewed. 2. Submit and confirm order changes. 3. Reload with the resulting URL.
 - **Expected:** Same three options, same labels, same default (Newest = `created_at` DESC) on every layout. "Oldest" is the one-select spelling of `created_at` ASC; a legacy `?sort=title` link still works even though "Title" isn't in the dropdown.
-- **UX expectation:** Toolbar shows an item count ("%s item"/"%s items", pluralized) beside the sort control, and disappears entirely when there are 0 items (nothing to sort) rather than showing an empty/disabled control. Submitting is a normal GET form ("Apply" button) — full page reload, not AJAX; the current search/tag/category selections are carried as hidden fields so sorting never drops an active filter.
+- **UX expectation:** Toolbar shows an item count ("%s item"/"%s items", pluralized) beside the sort control; the site-wide Explore feed (Grid and every Pro layout) counts exactly up to 1,000 and reads "1,000+ items" above that, a profile always counts exactly, and disappears entirely when there are 0 items (nothing to sort) rather than showing an empty/disabled control. Submitting is a normal GET form ("Apply" button) — full page reload, not AJAX; the current search/tag/category selections are carried as hidden fields so sorting never drops an active filter.
 - **Settings that change it:** none.
 - **Edge cases:** Confirm the toolbar's hidden fields correctly preserve an active tag AND an active search term simultaneously when sort is changed — a common place for one filter to get silently dropped.
 
@@ -3453,7 +3508,7 @@ General pattern confirmed across controllers: an unauthenticated caller on a wri
 
 #### MV-CMP-001 — Compete hub landing at /compete/
 - Edition: Pro
-- Who: any visitor may load the page. Logged-in members see "My Activity"/"My Results" and points balance; logged-out see "Create an account" prompts instead of action buttons.
+- Who: any visitor may load the page. Logged-in members see "My Activity"/"My Results" and points balance; logged-out see primary "Log in to enter / battle / compete / register" buttons in place of the action buttons, each returning to the same page after login.
 - Where: `/compete/` (query var `mvs_compete_page=1`), rendered by `templates/compete-hub.php` wrapping `templates/compete-hub-body.php` via `Frontend\CompeteHubRenderer`.
 - Setup: `mvs_competitions_enabled` = 1, and at least one of `mvs_battles_enabled`/`mvs_challenges_enabled`/`mvs_tournaments_enabled` = 1. No license required.
 - Steps: 1) Visit `/compete/` logged out — verify layout and CTAs. 2) Log in, revisit — verify header changes (points chip if the free WB Gamification plugin is active, "Back to My Media" link). 3) With no active competitions anywhere, verify the "Ready to compete?" first-run guided view appears instead of the feed. 4) Create/accept a battle, revisit — verify the first-run view is replaced by the live feed and "My Activity" shows the battle card.
@@ -3614,7 +3669,7 @@ General pattern confirmed across controllers: an unauthenticated caller on a wri
 - Setup: a battle in `voting` status with both entries submitted.
 - Steps: 1) Open a voting battle as a third-party member. 2) Click "Vote for this photo" on either side.
 - Expected: Success toast "Vote recorded!" Vote button hides once voted, replaced by a "Voted" badge.
-- UX expectation: Anon user gets no vote button at all — instead a "Log in to vote" link to the login page, never a clickable control that then 401s. Participants viewing their own battle should see voting UI disabled/hidden, not a control that 403s on click.
+- UX expectation: Anon user gets no vote button at all — instead a "Log in to vote" button (the shared primary button) that returns to the battle after login, never a clickable control that then 401s. Participants viewing their own battle should see voting UI disabled/hidden, not a control that 403s on click.
 - Settings that change it: `DEFAULT_VOTE_HOURS` (48h constant) sets the voting deadline.
 - Edge cases: participant tries to vote in their own battle → 403. Voting for a user id that isn't one of the two participants → 400. Voting after `vote_deadline` → 400. Voting on a battle not in `voting` status → 400.
 
@@ -4485,7 +4540,7 @@ Note: the existing manual runbook's Journey P1 (Compete Hub) describes an older 
 - **Expected:** Drive renders folders then documents; empty drive shows an explanatory empty state (documented copy explicitly mentions files are private until shared). Logged-out gets 401 `mvs_unauthorized` ("You must be signed in."). Role without capability gets 403 `mvs_documents_unavailable` ("Documents are not available on this account.").
 - **UX expectation:** The Documents tab must be hidden from the nav entirely for a role without the capability — never offered-then-refused. Empty state must render its explanatory copy, not a blank panel. A revoked capability must be enforced live, even in an already-open browser tab (server re-checks on every write).
 - **Settings that change it:** `mvs_pro_documents_enabled` (master switch, absent=ON) hides the whole surface when off; Permissions matrix "Use Documents" column / `mvs_pro_documents_use_roles` transport field controls the capability.
-- **Edge cases:** master toggle off (surface fully hidden, nothing deleted); role capability revoked while a drive tab is already open in a browser (writes must still be blocked server-side); 390px stacking.
+- **Edge cases:** master toggle off (surface fully hidden, nothing deleted); role capability revoked while a drive tab is already open in a browser (writes must still be blocked server-side); 390px stacking. Columns: Name, Size (a folder shows "N items"), Modified (the full date fits), Owner. Owner is left out when every row is the viewer's own. A long name wraps to a second line before it is cut. The "With the ticked items" move bar shows only while a row is ticked (without JavaScript it stays on screen). Sorting is one select: Newest, Oldest, Name A-Z, Name Z-A, Largest, Smallest (`?sort=created_at|oldest|title|title_desc|file_size|smallest`); older `?sort=title&order=desc` links open on the matching choice. At 390 the type filter and the sort select sit side by side and show their full text.
 
 #### MV-DOC-002 — Uploading a document, licensed member
 - **Edition:** Pro
@@ -4493,10 +4548,10 @@ Note: the existing manual runbook's Journey P1 (Compete Hub) describes an older 
 - **Where:** `POST /wp-json/mvs-pro/v1/documents/upload` (frontend upload control on the drive).
 - **Setup:** Licence active; site accepts the file's type and size.
 - **Steps:** 1. Open drive. 2. Choose a file within allowed type/size. 3. Submit.
-- **Expected:** 201 with the new document row; permission check runs write-access check then the licence guard (licensed, passes). Document lands at the default privacy level unless `privacy` param sent.
+- **Expected:** 201 with the new document row; permission check runs write-access check then the licence guard (licensed, passes). Document lands at the default privacy level unless `privacy` param sent. An untitled upload is titled from the file's own name without the extension, as media are ("Résumé – Ana Müller (final v3).pdf" becomes "Résumé – Ana Müller (final v3)"); the drive's upload control sends no title.
 - **UX expectation:** Upload progress/success feedback follows the same pattern as media uploads elsewhere in the plugin; a rejected type/size must show the specific reason (below), never a bare "upload failed." The queue dialog says "1 file" for one file and "N files" for more, and the sidebar Documents count updates when the drive refreshes, with no page reload.
 - **Settings that change it:** `mvs_pro_documents_max_size`, `mvs_pro_documents_allowed_types`, `mvs_pro_documents_default_privacy`.
-- **Edge cases:** `doc_type` param mismatch with actual file is refused, never silently corrected; oversized file → 400 `mvs_document_too_large`; disallowed type → 400 `mvs_document_type_not_allowed`; failed content scan → 400 `mvs_document_scan_failed`.
+- **Edge cases:** A file over the drive's size limit is refused in the upload list before it is sent ("larger than N, the limit here"); a file over the server's PHP limit answers 413 `mvs_document_upload_failed`; a blocked extension anywhere in the name (`contract.php.pdf`) answers `mvs_document_type_unsupported`, the same check as a media upload. `doc_type` param mismatch with actual file is refused, never silently corrected; oversized file → 400 `mvs_document_too_large`; disallowed type → 400 `mvs_document_type_not_allowed`; failed content scan → 400 `mvs_document_scan_failed`.
 
 #### MV-DOC-003 — Uploading a document, unlicensed member (refused)
 - **Edition:** Pro
@@ -4551,7 +4606,7 @@ Note: the existing manual runbook's Journey P1 (Compete Hub) describes an older 
 - **Expected:** PDF bytes stream inline (the only mime ever served inline) — opens embedded via pdf.js, no download prompt required to view.
 - **UX expectation:** Back-link on this permalink reads "Documents" pointing at the documents archive, not "Explore" — confirm a photo's single page still says "Explore" (regression risk both ways). Missing underlying file shows "the file for this document is missing", never a blank panel.
 - **Settings that change it:** none.
-- **Edge cases:** missing file on disk; malformed PDF should still show the missing/error state cleanly.
+- **Edge cases:** missing file on disk; malformed PDF should still show the missing/error state cleanly. A PDF of two or more pages shows "Page N of M" pinned at the top of the preview box, following the page in view; the first and last page read exactly at the two ends.
 
 #### MV-DOC-008 — Previewing text/Markdown/CSV (tier 2, server HTML)
 - **Edition:** Pro
@@ -4762,6 +4817,14 @@ Note: the existing manual runbook's Journey P1 (Compete Hub) describes an older 
 - **Settings that change it:** `mvs_pro_documents_anon_links` (absent = OFF).
 - **Edge cases:** attempting to create a link while the setting is off → refused, "Anonymous links are off on this site."
 
+#### MV-DOC-026b — Anonymous share links are deprecated (2.8.0)
+- **Edition:** Pro
+- **Who:** site owner.
+- **Where:** any MediaVerse admin screen; Settings > Documents; a document's share dialog and Who has access list.
+- **Setup:** A: `mvs_pro_documents_anon_links` = 1 with one link minted. B: the option off or absent.
+- **Expected:** A: one warning notice on MediaVerse screens says the links are deprecated, that handed-out links keep working, and to share with people or a role or make the document public; the settings field reads "(deprecated)"; the link keeps opening. B: no notice, no links field in Settings, no "create a link" wording in the share dialog, and an old link grant is not listed under Who has access.
+- **Settings that change it:** `mvs_pro_documents_anon_links`.
+
 #### MV-DOC-027 — Anonymous share links on/off, and closing already-issued links
 - **Edition:** Pro
 - **Who:** anonymous (logged-out) visitor holding a link token.
@@ -4823,10 +4886,10 @@ Note: the existing manual runbook's Journey P1 (Compete Hub) describes an older 
 - **Where:** listens to BuddyNext's space-purge action; continues via an Action Scheduler hook.
 - **Setup:** a Space with 200+ documents and several folders, BuddyNext active.
 - **Steps:** 1. Delete the Space in BuddyNext. 2. Check the space's drive documents/folders immediately, then after Action Scheduler runs.
-- **Expected:** All native documents and folders on that space's drive are TRASHED (not permanently deleted) through the normal trash path, so every trash listener fires. Processed in chunks, remainder continued via Action Scheduler.
-- **UX expectation:** Nothing is member-visible here beyond the eventual disappearance of the space's files from listings — this is background cleanup, not an interactive flow. Files merely linked into the deleted space (not natively hosted there) must be left completely alone.
-- **Settings that change it:** none.
-- **Edge cases:** documents merely LINKED into the deleted space must not be trashed.
+- **Expected:** The space's folders are TRASHED. Each native document moves to its uploader's own drive, at the root, as private, and stays published. A document whose uploader no longer exists is trashed. Processed in chunks, remainder continued via Action Scheduler.
+- **UX expectation:** The uploader finds the file in their own Files, visible only to them. Other members no longer see it. Files merely linked into the deleted space (not natively hosted there) must be left completely alone.
+- **Settings that change it:** filter `mvs_space_documents_move_home` (return false to trash documents, the behaviour before 2.8.0).
+- **Edge cases:** documents merely LINKED into the deleted space must not be touched; a document filed in a space folder must go home, not to the trash with its folder.
 
 #### MV-DOC-033 — Orphan reclaim dry run + delete via settings card
 - **Edition:** Pro
@@ -5278,7 +5341,7 @@ Note: the existing manual runbook's Journey P1 (Compete Hub) describes an older 
 - **Edition:** Pro
 - **Who:** Admin only.
 - **Where:** Settings -> Storage tab, section shown when `mvs_storage_driver=dospaces`.
-- **Setup:** Fields: `mvs_pro_do_bucket` (Space Name), `mvs_pro_do_region` (default `nyc3`), `mvs_pro_do_access_key` (masked), `mvs_pro_do_secret_key` (masked, "Secret Key"), `mvs_pro_do_cdn_domain` (optional; supports the `{name}.{region}.cdn.digitaloceanspaces.com` pattern or a fully custom domain).
+- **Setup:** Fields: `mvs_pro_do_bucket` (Space Name), `mvs_pro_do_region` (default `nyc3`), `mvs_pro_do_access_key` (masked), `mvs_pro_do_secret_key` (masked, "Secret Key"), `mvs_pro_do_cdn_domain` (optional; supports the `{name}.{region}.cdn.digitaloceanspaces.com` pattern or a fully custom domain), `mvs_pro_do_cdn_endpoint_id` + `mvs_pro_do_purge_token` (optional, masked; with both, a take-down purges the file from the Spaces CDN through the DigitalOcean API).
 - **Steps:** 1) Select DigitalOcean Spaces. 2) Enter Space name, region, keys. 3) Save. 4) Test Connection (`mvs_pro_test_dospaces`, round-trip helper).
 - **Expected:** Host built as `{bucket}.{region}.digitaloceanspaces.com` (virtual-hosted, same addressing style as S3, inherited unchanged from the S3 base class). Success message: "Connected to DigitalOcean Space "{bucket}" in {region}."
 - **UX expectation:** No DO-specific error hints exist (unlike BunnyCDN) — a wrong region or wrong key both fall through to the shared round-trip failure text: "Upload of the test file failed — check the credentials, bucket name, and region." Verify this generic message doesn't mislead admins the way BunnyCDN's did before its fix (this is a known gap, not a bug to report unless it demonstrably confuses testers).
@@ -5394,9 +5457,9 @@ Note: the existing manual runbook's Journey P1 (Compete Hub) describes an older 
 - **Where:** Storage tab; `mvs_watermark_type=image`, `mvs_watermark_image_id`.
 - **Setup:** Watermark enabled, type = "Image (logo)", a PNG with transparency selected from the Media Library.
 - **Steps:** 1) Select a logo, upload an image. 2) Set type to "Image (logo)" but leave `mvs_watermark_image_id` at 0 (unset). 3) Set position to "Tiled".
-- **Expected:** Step 1: logo is scaled to 20% of the base image's width (proportional height), alpha-blended at the configured opacity, placed per `mvs_watermark_position`. Step 2: "image watermarking is skipped" per the field's own description — the upload is stored completely un-watermarked, with no error surfaced. Step 3: logo repeats across the entire canvas on a grid, ~40px gaps.
+- **Expected:** Step 1: logo is scaled to `mvs_watermark_logo_size` % of the base image's width (default 20, proportional height), alpha-blended at the configured opacity with its transparent pixels left transparent (no dark box below 100%), placed per `mvs_watermark_position`. Step 2: "image watermarking is skipped" per the field's own description — the upload is stored completely un-watermarked, with no error surfaced. Step 3: logo repeats across the entire canvas on a grid, ~40px gaps.
 - **UX expectation:** Step 2 is the highest-risk edge case in the whole feature: an owner who thinks they've "enabled watermarking" but forgot to pick a logo image gets ordinary, unmarked uploads with zero indication anything is wrong — no admin notice fires for this specific combination (contrast with MV-WMK-006's role-selection notice, which DOES warn). Flag this explicitly in any QA pass.
-- **Settings that change it:** `mvs_watermark_image_id` (media attachment id, required for this mode), `mvs_watermark_position`, `mvs_watermark_opacity`.
+- **Settings that change it:** `mvs_watermark_image_id` (media attachment id, required for this mode), `mvs_watermark_position`, `mvs_watermark_opacity`, `mvs_watermark_logo_size` (5-50, default 20).
 - **Edge cases:** a corrupt/unreadable logo file (fails to load via GD, same silent-skip path); a logo in an unsupported format (only PNG/JPEG/GIF/WebP are loaded via `load_gd_image()` — anything else returns null and skips).
 
 #### MV-WMK-004 — Logo + text ("both") mode
@@ -5666,6 +5729,17 @@ Note: the existing manual runbook's Journey P1 (Compete Hub) describes an older 
 - **UX expectation:** Import must NOT create an activity-stream post per imported photo — the code explicitly passes `array('announce' => false)` to `add_items()` for exactly this reason ("an import must not post an activity update per photo"). If activity posts appear per imported item during a bulk import, that is a regression, not expected behavior.
 - **Settings that change it:** `--skip-albums` (CLI) / the equivalent card option skips album creation/assignment entirely — media imports standalone with no album.
 - **Edge cases:** A source album whose privacy would normally escalate (e.g. rtMedia group-context albums escalate from public to group privacy per `create_rtmedia_album()`) — verify the escalation only happens when the derived privacy is not already stricter ("only when nothing stricter was already derived, matching how individual media are imported").
+
+#### MV-IMP-007 - Imported files are typed by what they are
+- **Edition:** Pro
+- **Who:** Site owner
+- **Where:** Every importer, CLI and admin card: rtMedia, MediaPress, BuddyBoss (`ImportedMediaType::resolve()`).
+- **Setup:** A source site with a real photo, video, audio file and PDF, plus a `.zip` in BuddyBoss's document table, a `.psd` in an rtMedia photo album and an SVG.
+- **Steps:** 1. Run the import (CLI or admin card). 2. Open My Media, Explore and the document drive for the imported author.
+- **Expected:** Photo, video and audio import as those types, read from the file's bytes, not from the source's table, album or label. The PDF imports as a document. The `.zip`, `.psd` and SVG import as `legacy_document`: kept in the media library, never in a drive and never as a photo.
+- **UX expectation:** No imported tile that will not open; no drive entry nobody can preview.
+- **Settings that change it:** none.
+- **Edge cases:** A BuddyBoss row with no attachment and no stored MIME is typed from its URL's extension. Check: run once on the CLI and once from the admin card; both give the same types.
 
 #### MV-IMP-007 — Flickr OAuth connect flow
 - **Edition:** Pro

@@ -128,14 +128,14 @@ class AiSettingsRegistrar {
 			SettingsPage::PAGE_SLUG . '-ai',
 			'mvs_ai',
 			array(
-				'option' => 'mvs_ai_auto_analyze',
-				'label'  => __( 'Run AI on every new upload.', 'wpmediaverse' ),
+				'option'      => 'mvs_ai_auto_analyze',
+				'label'       => __( 'Run AI on every new upload.', 'wpmediaverse' ),
+				'description' => __( 'Each new image is sent to your AI provider, which uses AI calls from the monthly budget. Choose below what it fills in. Off: new uploads are not sent to AI.', 'wpmediaverse' ),
 			)
 		);
 
-		// Per-feature control: when auto-analyze is on, the owner can still
-		// choose which AI outputs to generate. Both default on so existing
-		// installs keep their current behavior.
+		// Per-feature control: with auto-analyze on, the owner still picks which AI
+		// outputs to generate. Both default on so existing installs keep behaving.
 		register_setting(
 			SettingsPage::OPTION_GROUP . '_ai',
 			'mvs_ai_auto_describe',

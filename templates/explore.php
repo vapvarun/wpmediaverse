@@ -7,13 +7,14 @@
  * Override by copying to your-theme/wpmediaverse/explore.php
  *
  * @package WPMediaVerse
- * @version 2.6.2
+ * @version 2.8.0
  */
 
 defined( 'ABSPATH' ) || exit;
 
 \WPMediaVerse\Core\TemplateHelpers::site_header();
 
+/** This action is documented in templates/404.php */
 do_action( 'mvs_before_content' );
 
 require MVS_PLUGIN_DIR . 'templates/partials/router-region-open.php';
@@ -33,7 +34,7 @@ $mvs_archive_url = \WPMediaVerse\Core\Plugin::container()->get( 'template_helper
 				<?php esc_html_e( 'Log In', 'wpmediaverse' ); ?>
 			</a>
 			<?php if ( get_option( 'users_can_register' ) ) : ?>
-				<a href="<?php echo esc_url( wp_registration_url() ); ?>" class="mvs-btn mvs-btn--secondary mvs-btn--small">
+				<a href="<?php echo esc_url( \WPMediaVerse\Core\TemplateHelpers::registration_url( $mvs_archive_url ) ); ?>" class="mvs-btn mvs-btn--secondary mvs-btn--small">
 					<?php esc_html_e( 'Register', 'wpmediaverse' ); ?>
 				</a>
 			<?php endif; ?>
@@ -168,14 +169,14 @@ $mvs_archive_url = \WPMediaVerse\Core\Plugin::container()->get( 'template_helper
 				<?php endif; ?>
 			</div>
 			<div class="mvs-profile-header-stats">
-				<span><strong><?php echo esc_html( number_format_i18n( $mvs_profile_post_count ) ); ?></strong> <?php esc_html_e( 'media', 'wpmediaverse' ); ?></span>
+				<span><strong><?php echo esc_html( number_format_i18n( $mvs_profile_post_count ) ); ?></strong> <span class="mvs-count-word" data-one="<?php echo esc_attr( _n( 'media', 'media', 1, 'wpmediaverse' ) ); ?>" data-many="<?php echo esc_attr( _n( 'media', 'media', 2, 'wpmediaverse' ) ); ?>"><?php echo esc_html( _n( 'media', 'media', $mvs_profile_post_count, 'wpmediaverse' ) ); ?></span></span>
 				<button type="button" class="mvs-profile-header-stats__link mvs-follows-open"
 					data-user-id="<?php echo esc_attr( $mvs_profile->ID ); ?>" data-list="followers">
-					<strong><?php echo esc_html( number_format_i18n( $mvs_follow_counts['followers'] ) ); ?></strong> <?php esc_html_e( 'followers', 'wpmediaverse' ); ?>
+					<strong><?php echo esc_html( number_format_i18n( $mvs_follow_counts['followers'] ) ); ?></strong> <span class="mvs-count-word" data-one="<?php echo esc_attr( _n( 'follower', 'followers', 1, 'wpmediaverse' ) ); ?>" data-many="<?php echo esc_attr( _n( 'follower', 'followers', 2, 'wpmediaverse' ) ); ?>"><?php echo esc_html( _n( 'follower', 'followers', $mvs_follow_counts['followers'], 'wpmediaverse' ) ); ?></span>
 				</button>
 				<button type="button" class="mvs-profile-header-stats__link mvs-follows-open"
 					data-user-id="<?php echo esc_attr( $mvs_profile->ID ); ?>" data-list="following">
-					<strong><?php echo esc_html( number_format_i18n( $mvs_follow_counts['following'] ) ); ?></strong> <?php esc_html_e( 'following', 'wpmediaverse' ); ?>
+					<strong><?php echo esc_html( number_format_i18n( $mvs_follow_counts['following'] ) ); ?></strong> <span class="mvs-count-word" data-one="<?php echo esc_attr( _n( 'following', 'following', 1, 'wpmediaverse' ) ); ?>" data-many="<?php echo esc_attr( _n( 'following', 'following', 2, 'wpmediaverse' ) ); ?>"><?php echo esc_html( _n( 'following', 'following', $mvs_follow_counts['following'], 'wpmediaverse' ) ); ?></span>
 				</button>
 			</div>
 			<?php include \WPMediaVerse\Core\TemplateLoader::locate( 'follows-modal.php', 'partials' ) ?: MVS_PLUGIN_DIR . 'templates/partials/follows-modal.php'; ?>
@@ -273,11 +274,13 @@ $mvs_archive_url = \WPMediaVerse\Core\Plugin::container()->get( 'template_helper
 	if ( $mvs_profile ) {
 		$mvs_query_args['author_id'] = (int) $mvs_profile->ID;
 
-		// Same moderation limit as the header count (count_visible_by_author): the owner and moderators also see
-		// published items that are pending or rejected, everyone else only the approved ones.
-		$mvs_query_args['moderation_status'] = \WPMediaVerse\Core\Plugin::container()
+		// Same scope as the header count (count_visible_by_author): the owner and moderators also see published
+		// items that are pending or rejected and uploads held for review, everyone else only the approved ones.
+		$mvs_scope                           = \WPMediaVerse\Core\Plugin::container()
 			->get( 'media_repository' )
-			->author_listing_scope( (int) $mvs_profile->ID, $mvs_viewer_id, 'publish', '' )['moderation_status'];
+			->author_listing_scope( (int) $mvs_profile->ID, $mvs_viewer_id, 'publish', '' );
+		$mvs_query_args['moderation_status'] = $mvs_scope['moderation_status'];
+		$mvs_query_args['with_held']         = $mvs_scope['with_held'];
 	}
 
 	// Tag filter: resolve slug to term_taxonomy_id. An unknown slug forces the
@@ -337,12 +340,19 @@ $mvs_archive_url = \WPMediaVerse\Core\Plugin::container()->get( 'template_helper
 	if ( '' !== $mvs_invalid_filter_tag || '' !== $mvs_invalid_filter_cat ) {
 		$total_items = 0;
 		$media_items = array();
+		$mvs_listing = array(
+			'has_more' => false,
+			'capped'   => false,
+		);
 	} else {
-		$total_items = $mvs_repo->query_count( $mvs_query_args );
-		$media_items = $per_page > 0 ? $mvs_repo->query( $mvs_query_args ) : array();
+		// A profile is counted exactly; the site-wide grid looks one row ahead
+		// instead of counting the whole library, and its number stops at 1,000+.
+		$mvs_listing = $mvs_repo->listing_page( $mvs_query_args );
+		$total_items = $mvs_listing['total'];
+		$media_items = $mvs_listing['items'];
 	}
 
-	$max_pages = $per_page > 0 ? (int) ceil( $total_items / $per_page ) : 1;
+	$max_pages = $mvs_listing['has_more'] ? $paged + 1 : $paged;
 
 	// Explore feed is media-only, recent-upload-first. Albums are static
 	// containers (people keep uploading new media INTO an existing album
@@ -365,17 +375,26 @@ $mvs_archive_url = \WPMediaVerse\Core\Plugin::container()->get( 'template_helper
 	// Search is not passed: Explore has its own search bar above, with the
 	// people/media mode switch attached to it. Sort, direction and the count are
 	// what was missing.
-	echo \WPMediaVerse\Core\Plugin::container()->get( 'template_helpers' )->render_explore_sort_toolbar( // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- the helper escapes every value.
+	$mvs_out = \WPMediaVerse\Core\Plugin::container()->get( 'template_helpers' )->render_explore_sort_toolbar(
 		(int) $total_items,
 		array(
 			\WPMediaVerse\Core\TemplateHelpers::EXPLORE_SEARCH_PARAM => $mvs_search,
 			'mvs_tag'      => $mvs_filter_tag,
 			'mvs_category' => $mvs_filter_cat,
-		)
+		),
+		$mvs_listing['capped']
 	);
+	echo $mvs_out; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- the helper escapes every value.
 	?>
 
-	<?php do_action( 'mvs_before_explore_grid' ); ?>
+	<?php
+	/**
+	 * Fires before the media grid on Explore (and the Pro layout feeds and profiles).
+	 *
+	 * @since 1.0.0
+	 */
+	do_action( 'mvs_before_explore_grid' );
+	?>
 
 	<?php if ( $has_items ) : ?>
 		<?php $mvs_grid_cols = max( 2, min( 5, (int) get_option( 'mvs_grid_columns', 3 ) ) ); ?>
@@ -396,6 +415,7 @@ $mvs_archive_url = \WPMediaVerse\Core\Plugin::container()->get( 'template_helper
 						/* translators: %d: number of selected items. */
 						'selected'      => __( '%d selected', 'wpmediaverse' ),
 						'deleteConfirm' => __( 'Delete the selected items? This cannot be undone.', 'wpmediaverse' ),
+						'deleteAction'  => __( 'Delete', 'wpmediaverse' ),
 						'deleted'       => __( 'Selected items deleted.', 'wpmediaverse' ),
 						'privacyDone'   => __( 'Privacy updated.', 'wpmediaverse' ),
 						'tagsAdded'     => __( 'Tags added.', 'wpmediaverse' ),
@@ -413,12 +433,13 @@ $mvs_archive_url = \WPMediaVerse\Core\Plugin::container()->get( 'template_helper
 				// albums, exactly as the dashboard picker does. Without it the
 				// picker listed every album on the site and every foreign choice
 				// died with 403 mvs_forbidden. Basecamp 10320911477.
-				echo wp_interactivity_data_wp_context( // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+				$mvs_out = wp_interactivity_data_wp_context(
 					array(
 						'restUrl' => esc_url_raw( rest_url( 'mvs/v1/' ) ),
 						'userId'  => get_current_user_id(),
 					)
 				);
+				echo $mvs_out; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
 				?>
 				data-wp-on-document--keydown="actions.exploreBulkKeydown"
 				data-wp-bind--hidden="!state.hasBulk" hidden
@@ -520,159 +541,110 @@ $mvs_archive_url = \WPMediaVerse\Core\Plugin::container()->get( 'template_helper
 			</p>
 		<?php endif; ?>
 	<?php else : ?>
-		<?php if ( ! empty( $mvs_invalid_filter_tag ) || ! empty( $mvs_invalid_filter_cat ) ) : ?>
-			<?php
-			$mvs_invalid_term = ! empty( $mvs_invalid_filter_tag ) ? $mvs_invalid_filter_tag : $mvs_invalid_filter_cat;
-			$mvs_invalid_kind = ! empty( $mvs_invalid_filter_tag ) ? 'tag' : 'category';
-			?>
-			<div class="mvs-empty-state-frontend">
-				<span class="mvs-empty-state-icon"><i data-lucide="search-x" aria-hidden="true"></i></span>
-				<h3>
-					<?php
-					if ( 'tag' === $mvs_invalid_kind ) {
-						printf(
-							/* translators: %s: tag slug that could not be found. */
-							esc_html__( 'Tag "%s" not found', 'wpmediaverse' ),
-							esc_html( $mvs_invalid_term )
-						);
-					} else {
-						printf(
-							/* translators: %s: category slug that could not be found. */
-							esc_html__( 'Category "%s" not found', 'wpmediaverse' ),
-							esc_html( $mvs_invalid_term )
-						);
-					}
-					?>
-				</h3>
-				<p><?php esc_html_e( 'Browse all media, or pick a popular tag below.', 'wpmediaverse' ); ?></p>
-				<div class="mvs-empty-state-actions">
-					<a href="<?php echo esc_url( $mvs_archive_url ); ?>" class="mvs-btn mvs-btn--primary">
-						<?php esc_html_e( 'Browse all media', 'wpmediaverse' ); ?>
-					</a>
-				</div>
-				<?php
-				// Same source as the cloud at the top of the page: counted against
-				// the media index so a suggested tag always has media behind it.
-				$mvs_popular_tags = \WPMediaVerse\Core\Plugin::container()->get( 'cache' )->tag_cloud( 5 );
-				if ( ! empty( $mvs_popular_tags ) ) :
-					?>
-					<div class="mvs-tag-cloud mvs-empty-state-tags">
-						<?php foreach ( $mvs_popular_tags as $mvs_popular_tag ) : ?>
-							<a href="<?php echo esc_url( add_query_arg( 'mvs_tag', $mvs_popular_tag->slug, $mvs_archive_url ) ); ?>" class="mvs-tag-cloud-item">
-								<?php echo esc_html( $mvs_popular_tag->name ); ?>
-							</a>
-						<?php endforeach; ?>
-					</div>
-					<?php
-				endif;
-				?>
-			</div>
-		<?php elseif ( $mvs_search ) : ?>
-			<div class="mvs-empty-state-frontend">
-				<span class="mvs-empty-state-icon"><i data-lucide="search-x" aria-hidden="true"></i></span>
-				<h3>
-					<?php
-					printf(
-						/* translators: %s: search term entered by the user. */
-						esc_html__( 'No results for "%s"', 'wpmediaverse' ),
-						esc_html( $mvs_search )
-					);
-					?>
-				</h3>
-				<p><?php esc_html_e( 'Try a different keyword or browse by popular tag:', 'wpmediaverse' ); ?></p>
-				<div class="mvs-empty-state-actions">
-					<a href="<?php echo esc_url( $mvs_archive_url ); ?>" class="mvs-btn mvs-btn--primary">
-						<?php esc_html_e( 'Browse all media', 'wpmediaverse' ); ?>
-					</a>
-				</div>
-				<?php
-				// Same source as the cloud at the top of the page: counted against
-				// the media index so a suggested tag always has media behind it.
-				$mvs_popular_tags = \WPMediaVerse\Core\Plugin::container()->get( 'cache' )->tag_cloud( 5 );
-				if ( ! empty( $mvs_popular_tags ) ) :
-					?>
-					<div class="mvs-tag-cloud mvs-empty-state-tags">
-						<?php foreach ( $mvs_popular_tags as $mvs_popular_tag ) : ?>
-							<a href="<?php echo esc_url( add_query_arg( 'mvs_tag', $mvs_popular_tag->slug, $mvs_archive_url ) ); ?>" class="mvs-tag-cloud-item">
-								<?php echo esc_html( $mvs_popular_tag->name ); ?>
-							</a>
-						<?php endforeach; ?>
-					</div>
-					<?php
-				endif;
-				?>
-			</div>
-		<?php elseif ( '' !== $mvs_filter_tag || '' !== $mvs_filter_cat ) : ?>
-			<?php
+		<?php
+		// One empty-state panel (render_block_empty_state) for every reason the grid is empty.
+		$mvs_browse_all   = array(
+			array(
+				'url'   => $mvs_archive_url,
+				'label' => __( 'Browse all media', 'wpmediaverse' ),
+			),
+		);
+		$mvs_suggest_tags = false;
+		if ( ! empty( $mvs_invalid_filter_tag ) || ! empty( $mvs_invalid_filter_cat ) ) {
+			$mvs_empty_state  = array(
+				'icon'    => 'search-x',
+				'title'   => ! empty( $mvs_invalid_filter_tag )
+					/* translators: %s: tag slug that could not be found. */
+					? sprintf( __( 'Tag "%s" not found', 'wpmediaverse' ), $mvs_invalid_filter_tag )
+					/* translators: %s: category slug that could not be found. */
+					: sprintf( __( 'Category "%s" not found', 'wpmediaverse' ), $mvs_invalid_filter_cat ),
+				'message' => __( 'Browse all media, or pick a popular tag below.', 'wpmediaverse' ),
+				'actions' => $mvs_browse_all,
+			);
+			$mvs_suggest_tags = true;
+		} elseif ( $mvs_search ) {
+			$mvs_empty_state  = array(
+				'icon'    => 'search-x',
+				/* translators: %s: search term entered by the user. */
+				'title'   => sprintf( __( 'No results for "%s"', 'wpmediaverse' ), $mvs_search ),
+				'message' => __( 'Try a different keyword or browse by popular tag:', 'wpmediaverse' ),
+				'actions' => $mvs_browse_all,
+			);
+			$mvs_suggest_tags = true;
+		} elseif ( '' !== $mvs_filter_tag || '' !== $mvs_filter_cat ) {
 			/*
 			 * A filter that RESOLVED but matched nothing. Without this branch it
 			 * fell through to "No media has been shared yet / Be the first to
-			 * share something with the community!" — telling a member the site is
+			 * share something with the community!" - telling a member the site is
 			 * empty when they are two clicks into a filtered view of a site with
 			 * thousands of items (Basecamp 10259632183). Say what actually
 			 * happened and offer the way back out.
 			 */
-			$mvs_empty_term = '' !== $mvs_filter_tag ? $mvs_filter_tag : $mvs_filter_cat;
-			$mvs_empty_obj  = '' !== $mvs_filter_tag
+			$mvs_empty_obj   = '' !== $mvs_filter_tag
 				? get_term_by( 'slug', $mvs_filter_tag, 'mvs_tag' )
 				: get_term_by( 'slug', $mvs_filter_cat, 'mvs_category' );
-			?>
-			<div class="mvs-empty-state-frontend">
-				<span class="mvs-empty-state-icon"><i data-lucide="search-x" aria-hidden="true"></i></span>
-				<h3>
-					<?php
-					printf(
-						esc_html(
-							'' !== $mvs_filter_tag
-								/* translators: %s: tag name being filtered on. */
-								? __( 'No media tagged "%s" yet', 'wpmediaverse' )
-								/* translators: %s: category name being filtered on. */
-								: __( 'No media in "%s" yet', 'wpmediaverse' )
+			$mvs_empty_name  = $mvs_empty_obj ? $mvs_empty_obj->name : ( '' !== $mvs_filter_tag ? $mvs_filter_tag : $mvs_filter_cat );
+			$mvs_empty_state = array(
+				'icon'    => 'search-x',
+				'title'   => '' !== $mvs_filter_tag
+					/* translators: %s: tag name being filtered on. */
+					? sprintf( __( 'No media tagged "%s" yet', 'wpmediaverse' ), $mvs_empty_name )
+					/* translators: %s: category name being filtered on. */
+					: sprintf( __( 'No media in "%s" yet', 'wpmediaverse' ), $mvs_empty_name ),
+				'message' => __( 'Nothing matches this filter right now. Browse everything, or pick another filter.', 'wpmediaverse' ),
+				'actions' => $mvs_browse_all,
+			);
+		} elseif ( '' !== \WPMediaVerse\Core\Plugin::container()->get( 'template_helpers' )->explore_type() ) {
+			$mvs_empty_state = array(
+				'icon'    => 'search-x',
+				'title'   => __( 'Nothing of this type yet', 'wpmediaverse' ),
+				'message' => __( 'Choose another type above, or browse everything.', 'wpmediaverse' ),
+				'actions' => array(
+					array(
+						'url'   => remove_query_arg( 'mvs_type' ),
+						'label' => __( 'Browse all media', 'wpmediaverse' ),
+					),
+				),
+			);
+		} else {
+			$mvs_upload_page_id = (int) get_option( 'mvs_page_upload', 0 );
+			$mvs_empty_state    = array(
+				'icon'    => 'image-off',
+				'title'   => __( 'No media has been shared yet', 'wpmediaverse' ),
+				'message' => __( 'Be the first to share something with the community!', 'wpmediaverse' ),
+				'actions' => is_user_logged_in() && $mvs_upload_page_id
+					? array(
+						array(
+							'url'   => (string) get_permalink( $mvs_upload_page_id ),
+							'label' => __( 'Upload Media', 'wpmediaverse' ),
 						),
-						esc_html( $mvs_empty_obj ? $mvs_empty_obj->name : $mvs_empty_term )
-					);
-					?>
-				</h3>
-				<p><?php esc_html_e( 'Nothing matches this filter right now. Browse everything, or pick another filter.', 'wpmediaverse' ); ?></p>
-				<div class="mvs-empty-state-actions">
-					<a href="<?php echo esc_url( $mvs_archive_url ); ?>" class="mvs-btn mvs-btn--primary">
-						<?php esc_html_e( 'Browse all media', 'wpmediaverse' ); ?>
-					</a>
-				</div>
-			</div>
-		<?php elseif ( '' !== \WPMediaVerse\Core\Plugin::container()->get( 'template_helpers' )->explore_type() ) : ?>
-			<div class="mvs-empty-state-frontend">
-				<span class="mvs-empty-state-icon"><i data-lucide="search-x" aria-hidden="true"></i></span>
-				<h3><?php esc_html_e( 'Nothing of this type yet', 'wpmediaverse' ); ?></h3>
-				<p><?php esc_html_e( 'Choose another type above, or browse everything.', 'wpmediaverse' ); ?></p>
-				<div class="mvs-empty-state-actions">
-					<a href="<?php echo esc_url( remove_query_arg( 'mvs_type' ) ); ?>" class="mvs-btn mvs-btn--primary">
-						<?php esc_html_e( 'Browse all media', 'wpmediaverse' ); ?>
-					</a>
-				</div>
-			</div>
-		<?php else : ?>
-			<div class="mvs-empty-state-frontend">
-				<span class="mvs-empty-state-icon"><i data-lucide="image-off" aria-hidden="true"></i></span>
-				<h3><?php esc_html_e( 'No media has been shared yet', 'wpmediaverse' ); ?></h3>
-				<p><?php esc_html_e( 'Be the first to share something with the community!', 'wpmediaverse' ); ?></p>
-				<?php
-				$mvs_upload_page_id = (int) get_option( 'mvs_page_upload', 0 );
-				if ( is_user_logged_in() && $mvs_upload_page_id ) :
-					?>
-					<a href="<?php echo esc_url( get_permalink( $mvs_upload_page_id ) ); ?>" class="mvs-btn mvs-btn--primary">
-						<?php esc_html_e( 'Upload Media', 'wpmediaverse' ); ?>
-					</a>
-				<?php endif; ?>
-			</div>
-		<?php endif; ?>
+					)
+					: array(),
+			);
+		}
+
+		if ( $mvs_suggest_tags ) {
+			// Same source as the cloud at the top of the page: counted against
+			// the media index so a suggested tag always has media behind it.
+			$mvs_popular_tags = \WPMediaVerse\Core\Plugin::container()->get( 'cache' )->tag_cloud( 5 );
+			if ( ! empty( $mvs_popular_tags ) ) {
+				$mvs_empty_state['after'] = '<div class="mvs-tag-cloud mvs-empty-state-tags">';
+				foreach ( $mvs_popular_tags as $mvs_popular_tag ) {
+					$mvs_empty_state['after'] .= '<a href="' . esc_url( add_query_arg( 'mvs_tag', $mvs_popular_tag->slug, $mvs_archive_url ) ) . '" class="mvs-tag-cloud-item">' . esc_html( $mvs_popular_tag->name ) . '</a>';
+				}
+				$mvs_empty_state['after'] .= '</div>';
+			}
+		}
+
+		echo \WPMediaVerse\Core\Plugin::container()->get( 'template_helpers' )->render_block_empty_state( $mvs_empty_state ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- the helper escapes; 'after' is built escaped above.
+		?>
 	<?php endif; ?>
 
 	<?php
 	/**
 	 * Fires after the explore grid, symmetric with mvs_before_explore_grid.
 	 *
-	 * @since 1.1.0
+	 * @since 1.0.0
 	 */
 	do_action( 'mvs_after_explore_grid' );
 	?>
@@ -692,6 +664,7 @@ wp_enqueue_script_module(
 	MVS_VERSION
 );
 
+/** This action is documented in templates/404.php */
 do_action( 'mvs_after_content' );
 
 if ( $mvs_profile ) {

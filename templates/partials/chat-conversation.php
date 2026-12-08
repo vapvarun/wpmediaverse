@@ -3,7 +3,7 @@
  * Chat conversation — active chat header, messages, and composer.
  *
  * @package WPMediaVerse
- * @version 2.6.4
+ * @version 2.8.0
  * @since   1.1.0
  */
 
@@ -166,7 +166,9 @@ defined( 'ABSPATH' ) || exit;
 	<!-- Typing Indicator -->
 	<template data-wp-each="state.typingUsers">
 		<div class="mvs-chat-messages__typing">
-			<span data-wp-text="context.item.name"></span> <?php esc_html_e( 'is typing...', 'wpmediaverse' ); ?>
+			<?php // A two-person chat has one possible author, so only a group names who is typing. ?>
+			<span data-wp-bind--hidden="!state.isGroupConversation"><span data-wp-text="context.item.name"></span> <?php esc_html_e( 'is typing...', 'wpmediaverse' ); ?></span>
+			<span data-wp-bind--hidden="state.isGroupConversation"><?php esc_html_e( 'typing...', 'wpmediaverse' ); ?></span>
 		</div>
 	</template>
 </div>

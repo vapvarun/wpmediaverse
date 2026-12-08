@@ -25,10 +25,9 @@
  * REQUEUE_BATCH = RECOVER_BATCH, STATE_JOB_HOOKS (Free Deactivator, Pro Lifecycle) = KEEP_ON_DEACTIVATE,
  * cancel_pending() = cancel_on_deactivate().
  *
- * Deliberately outside this class, on WP-Cron only: the recurring housekeeping events armed on boot
- * (mvs_prune_logs, mvs_purge_old_views, mvs_process_account_deletions; Pro's boost, story, play-event and
- * replaced-document sweeps) and the preset licence activation retry, which reads DISABLE_WP_CRON to decide whether
- * to retry at all. The job list in docs/standards/background-jobs.md names each one.
+ * Deliberately outside this class, on WP-Cron only: the preset licence activation retry, which reads DISABLE_WP_CRON
+ * to decide whether to retry at all. Daily housekeeping is one recurring row, Maintenance::HOOK. The job list in
+ * docs/standards/background-jobs.md names each one.
  *
  * @package WPMediaVerse
  * @since   2.7.0
@@ -152,6 +151,42 @@ final class Jobs {
 	}
 
 	/**
+	 * Encoded size cap for one job's list argument. Action Scheduler refuses args over 8,000 JSON characters (and the
+	 * refused items would be lost), so a long list is packed into as few jobs as fit under it.
+	 *
+	 * @since 2.8.0
+	 */
+	public const ARGS_BUDGET = 7000;
+
+	/**
+	 * Split a list of strings into chunks that each fit one job's arguments (ARGS_BUDGET).
+	 *
+	 * @since 2.8.0
+	 *
+	 * @param string[] $items Items, for example relative file paths.
+	 * @return array<int, string[]> Chunks, in order.
+	 */
+	public static function pack( array $items ): array {
+		$chunks = array();
+		$chunk  = array();
+		$size   = 0;
+		foreach ( $items as $item ) {
+			$len = strlen( (string) wp_json_encode( $item ) ) + 1;
+			if ( $chunk && $size + $len > self::ARGS_BUDGET ) {
+				$chunks[] = $chunk;
+				$chunk    = array();
+				$size     = 0;
+			}
+			$chunk[] = $item;
+			$size   += $len;
+		}
+		if ( $chunk ) {
+			$chunks[] = $chunk;
+		}
+		return $chunks;
+	}
+
+	/**
 	 * Queue a job to run as soon as possible.
 	 *
 	 * @since 2.7.0
@@ -220,6 +255,28 @@ final class Jobs {
 			return (bool) as_schedule_single_action( $timestamp, $hook, $args, self::GROUP, $unique );
 		}
 		return true === wp_schedule_single_event( $timestamp, $hook, array_values( $args ), true );
+	}
+
+	/**
+	 * Run a job once at a given time, unless a copy with the same arguments is already waiting. The timed twin of
+	 * async_once(), with the same rule: a unique insert first, so two requests cannot both add a copy (a check
+	 * followed by at() can); a copy that is running now does not count, so a job may re-arm itself from its own run.
+	 *
+	 * @since 2.8.0
+	 *
+	 * @param int                      $timestamp Unix time.
+	 * @param string                   $hook      Action hook.
+	 * @param array<int|string, mixed> $args      Hook arguments.
+	 * @return bool Whether a copy is waiting now (queued here or already).
+	 */
+	public static function at_once( int $timestamp, string $hook, array $args = array() ): bool {
+		if ( ! self::has_as() ) {
+			return self::is_pending( $hook, $args ) || self::at( $timestamp, $hook, $args );
+		}
+		if ( as_schedule_single_action( $timestamp, $hook, $args, self::GROUP, true ) ) {
+			return true;
+		}
+		return self::as_pending( $hook, $args ) || (bool) as_schedule_single_action( $timestamp, $hook, $args, self::GROUP );
 	}
 
 	/**

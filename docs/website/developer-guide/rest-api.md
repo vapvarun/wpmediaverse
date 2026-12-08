@@ -20,7 +20,7 @@ All routes below use the `mvs/v1` namespace (the messaging routes share the same
 
 **Timestamps.** Datetime fields such as `created_at`, `updated_at` and `last_read_at` are stored in UTC and sent as `YYYY-MM-DD HH:MM:SS` with no timezone marker, the shape the mobile app and older clients parse. Every one of them also has an ISO-8601 sibling ending in `_gmt` (`created_at_gmt: "2026-09-24T17:56:07Z"`), in every `mvs/v1` response including messaging and the poll endpoint. Read the `_gmt` field: passing the bare value to JavaScript's `new Date()` reads it as the browser's local time and shifts the clock by the viewer's UTC offset. Add your own UTC keys to the list with the `mvs_rest_timestamp_keys` filter.
 
-**Rate limiting.** Many routes are throttled per user/IP (the limit is noted where it is unusually tight). Exceeding a limit returns `429 Too Many Requests`.
+**Rate limiting.** Many routes are throttled per user/IP (the limit is noted where it is unusually tight). Exceeding a limit returns `429 Too Many Requests` with the code `mvs_rate_limited`, a `retry_after` field (seconds) in `data`, and the standard headers `Retry-After` (seconds), `X-RateLimit-Limit` (requests allowed per window) and `X-RateLimit-Remaining` (`0`). Wait `Retry-After` seconds before trying again.
 
 ---
 
@@ -38,7 +38,7 @@ List media items. Returns only rows the caller is allowed to see.
 |-----------|------|---------|-------------|
 | `page` | int | `1` | Page number |
 | `per_page` | int | `20` | Items per page (max: 100, filterable via `mvs_rest_pagination_max`) |
-| `media_type` | string | (all) | Filter by type: `image`, `video`, `audio`, `document` |
+| `media_type` | string | (all) | Filter by type: `image`, `video` or `audio`, or a comma list such as `video,audio`. `document` answers `400 mvs_document_route` (documents have their own routes) |
 | `author` | int | (all) | Filter by user ID |
 | `slug` | string | (none) | Fetch a single item by post slug |
 | `tag` | string | (all) | Filter by `mvs_tag` slug |
@@ -50,6 +50,10 @@ List media items. Returns only rows the caller is allowed to see.
 | `s` | string | (none) | Full-text search term |
 | `group_covers` | bool | `false` | Collapse gallery groups to a single cover item |
 | `group` | int | (none) | Only one BuddyPress group's media (2.6.2). Members of that group also get items shared with the group. In a private or hidden group, everyone else gets an empty list. In a public group they get what they may see anyway |
+
+An unknown `media_type`, `orderby` or `order` value (values are lower case) answers `400 rest_invalid_param`, the same as core routes.
+
+**Paging headers.** With `author` set (one member's listing, and `GET /me/media`), `X-WP-Total` is the exact count. Without it the site-wide feed does not count the whole library: it reads one item past the page, so `X-WP-TotalPages` is the current page + 1 while more items follow and the current page on the last one, and `X-WP-Total` is the items up to this page plus one when more follow. Page on with `page < X-WP-TotalPages`, or until a page comes back short.
 
 Listings show a gallery (items uploaded together) as one tile. The first item the viewer may see carries the gallery count, and the `media_type`, `tag`, `category`, `s` and `group` filters apply to it. See `GET /media/{id}/group` to open the same set.
 
@@ -192,6 +196,27 @@ Pass the same filter as the listing so the lightbox opens the set its badge coun
 | `s` | string | Only members matching this search term |
 | `group` | int | Only members shared with this BuddyPress group |
 
+### GET /media/{id}/spaces
+
+**Auth:** Public (privacy enforced per item). A caller who may not view `{id}`, or an `{id}` that does not exist, gets `404 mvs_not_found`.
+
+Return the spaces a document or media item is linked into, so a host plugin such as BuddyNext can show where it lives. Only spaces the caller may open are listed. A link into a private space is left out, so an outsider cannot learn that the space exists.
+
+| Parameter | Type | Description |
+|-----------|------|-------------|
+| `id` | int | Media ID (in the URL, required) |
+
+**Response:**
+
+```json
+{
+  "media_id": 123,
+  "space_ids": [4, 9]
+}
+```
+
+`space_ids` is an empty array when the item is in no space, or in none the caller may open.
+
 ### GET /media/{id}/signed-url
 
 **Auth:** Authenticated with view access to the media.
@@ -217,6 +242,10 @@ Stream the underlying file (full file or a thumbnail variant) for a validated si
 | `mvs_sig` | yes | HMAC-SHA256 signature |
 | `mvs_size` | no | `large` / `medium` / `thumbnail` / `watermark` to serve a variant |
 | `mvs_dl` | no | When `1`, sets `Content-Disposition: attachment` and increments the download counter |
+
+### GET /offload-probe/{token}
+
+**Internal - do not use.** MediaVerse calls this route on its own site to test whether your web server can serve files directly (the "server file offload" self-test). The `{token}` is a 32-character single-use value that lives for one minute and maps to a temporary probe file. It answers with headers and no useful body, and any other token returns `404 mvs_offload_probe`. The route has no login check by design, because the plugin's own request carries no session. Clients and apps must not call it, and its behavior can change without notice.
 
 ### GET /me/media
 
@@ -1173,10 +1202,10 @@ Since 2.6.2 a chat attachment lives only in its conversation. It is not listed i
 
 ### GET /me/messages/unread-count
 
-Return the total unread message count for the current user.
+Return the current user's unread message count and pending message requests. Requests are not counted in `unread` (they never ring the bell); `requests` is the number shown on the Requests tab.
 
 ```json
-{ "count": 3 }
+{ "unread": 3, "requests": 1 }
 ```
 
 ### GET /messages/poll
@@ -1213,7 +1242,7 @@ Common error codes:
 | `mvs_duplicate` | 409 | Duplicate file (when duplicate_action=skip) |
 | `mvs_not_found` | 404 | Resource not found |
 | `mvs_user_not_found` | 404 | User not found |
-| `mvs_not_logged_in` / `mvs_unauthorized` | 401 | Authentication required |
+| `mvs_unauthorized` | 401 | Authentication required |
 | `mvs_forbidden` / `rest_forbidden` | 403 | Access denied by privacy/capability rules |
 | `mvs_storage_failed` | 500 | Storage driver error |
 | (rate limit) | 429 | Too many requests |

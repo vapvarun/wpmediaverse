@@ -143,10 +143,17 @@ class Plugin {
 				/* translators: %s: number of comments. */
 				'comments'  => array( _n( '%s comment', '%s comments', 1, 'wpmediaverse' ), _n( '%s comment', '%s comments', 2, 'wpmediaverse' ) ),
 			),
-			/* translators: %d: number of items in the gallery (one). */
-			'galleryItem'  => __( '%d item', 'wpmediaverse' ),
-			/* translators: %d: number of items in the gallery (two or more). */
-			'galleryItems' => __( '%d items', 'wpmediaverse' ),
+			/* translators: %d: number of items in the gallery. */
+			'galleryItem'  => _n( '%d item', '%d items', 1, 'wpmediaverse' ),
+			/* translators: %d: number of items in the gallery. */
+			'galleryItems' => _n( '%d item', '%d items', 2, 'wpmediaverse' ),
+			// A mixed gallery's badge title: "3 items: Photo, Video, Audio" (TemplateHelpers::gallery_badge()).
+			/* translators: 1: "3 items", 2: the kinds inside, e.g. "Photo, Video, Audio". */
+			'galleryMix'   => __( '%1$s: %2$s', 'wpmediaverse' ),
+			'kinds'        => TemplateHelpers::media_kind_labels(),
+			// The review marker page 1 prints (TemplateHelpers::review_badge()).
+			'underReview'  => __( 'Under review', 'wpmediaverse' ),
+			'notApproved'  => __( 'Not approved', 'wpmediaverse' ),
 		);
 	}
 
@@ -273,6 +280,7 @@ class Plugin {
 			self::$container->get( 'admin.collection_metabox' );
 			self::$container->get( 'admin.album_metabox' );
 			self::$container->get( 'admin.integrations' );
+			( new \WPMediaVerse\Admin\NoticeSuppressor() )->init();
 
 			// Reorder submenu so Overview is first, then separator, then content, then tools.
 			add_action( 'admin_menu', array( self::class, 'reorder_submenu' ), 999 );
@@ -280,11 +288,15 @@ class Plugin {
 
 		// Register REST API routes.
 		add_action( 'rest_api_init', array( self::class, 'register_rest_routes' ) );
+		\WPMediaVerse\REST\ArgValidation::register();
 
 		// Block/suspension gate for every write route in both namespaces. Runs at
 		// dispatch, not per controller, because Application Passwords bypass the
 		// login gate and only three of ~112 write endpoints check.
 		\WPMediaVerse\REST\RestGate::register();
+
+		// Retry-After and X-RateLimit-* headers on every 429 from RateLimiter.
+		\WPMediaVerse\REST\RateLimiter::register();
 
 		// One seam for app-facing timestamps: at dispatch, add an ISO-8601
 		// `<key>_gmt` sibling to every whitelisted timestamp field in mvs
@@ -358,6 +370,7 @@ class Plugin {
 			5,
 			3
 		);
+		add_action( \WPMediaVerse\Services\StorageService::PURGE_HOOK, array( self::$container->get( 'storage' ), 'purge_edge' ), 10, 2 );
 
 		// …and then actually remove the cloud copy. Localizing the URLs stopped
 		// US serving the CDN; it did not stop anyone holding the old URL. The
@@ -464,11 +477,16 @@ class Plugin {
 		add_action( 'wp_enqueue_scripts', array( self::class, 'auto_enqueue_confirm_style' ), 100 );
 		add_action( 'admin_enqueue_scripts', array( self::class, 'auto_enqueue_confirm_style' ), 100 );
 
-		// Optional cleanup of dead BuddyPress component links when BuddyPress is
-		// inactive. OFF by default: WPMediaVerse must never modify a site owner's
-		// authored navigation (Coding Rule #17) — removing or rewriting menu items
-		// the owner added is their call, not the plugin's. Opt in per site with:
-		// add_filter( 'mvs_strip_dead_bp_links', '__return_true' );
+		/**
+		 * Whether to remove BuddyPress links from menus while BuddyPress is inactive.
+		 *
+		 * Off by default: MediaVerse never edits the site owner's navigation. Opt in per site with
+		 * add_filter( 'mvs_strip_dead_bp_links', '__return_true' ).
+		 *
+		 * @since 1.8.0
+		 *
+		 * @param bool $strip Default false.
+		 */
 		if ( ! function_exists( 'buddypress' ) && apply_filters( 'mvs_strip_dead_bp_links', false ) ) {
 			add_filter( 'wp_nav_menu_objects', array( self::class, 'filter_nav_menu_objects' ), 10 );
 		}
@@ -529,7 +547,7 @@ class Plugin {
 	 * @since 2.7.1
 	 */
 	private static function register_cloud_hooks(): void {
-add_action(
+		add_action(
 			'mvs_cloud_sync_media',
 			static function ( $args ) {
 				$media_id = is_array( $args ) ? (int) ( $args['media_id'] ?? 0 ) : (int) $args;
@@ -587,6 +605,8 @@ add_action(
 		try {
 			/**
 			 * Fires after WPMediaVerse has loaded.
+			 *
+			 * @since 1.0.0
 			 *
 			 * @param ServiceContainer $container The service container.
 			 */
@@ -759,6 +779,8 @@ add_action(
 
 				/**
 				 * Fires after the AI service is created so additional providers can be registered.
+				 *
+				 * @since 1.0.0
 				 *
 				 * @param AIService $service The AI service instance.
 				 */
@@ -968,19 +990,14 @@ add_action(
 			}
 		);
 
-		// Log pruning cron (daily).
-		if ( ! wp_next_scheduled( 'mvs_prune_logs' ) ) {
-			wp_schedule_event( time(), 'daily', 'mvs_prune_logs' );
-		}
+		// Log pruning and view retention run from the one daily maintenance job.
+		Maintenance::register();
 		add_action( 'mvs_prune_logs', array( \WPMediaVerse\Services\LoggerService::class, 'prune' ) );
 
 		// View-retention cron (daily). Bounded growth on mvs_media_views —
 		// every page view inserts a row, so without retention the table
 		// grows linearly with traffic. Default: 90 days. Site owners can
 		// raise (up to 730) or set 0 = retain forever.
-		if ( ! wp_next_scheduled( 'mvs_purge_old_views' ) ) {
-			wp_schedule_event( time(), 'daily', 'mvs_purge_old_views' );
-		}
 		add_action( 'mvs_purge_old_views', array( \WPMediaVerse\Services\ViewRetentionService::class, 'purge' ) );
 		add_action( 'mvs_purge_old_views', array( \WPMediaVerse\Services\ViewRetentionService::class, 'purge_activity' ) );
 		add_action( 'mvs_purge_old_views', array( \WPMediaVerse\Services\ViewRetentionService::class, 'purge_notifications' ) );
@@ -1586,6 +1603,27 @@ add_action(
 			array(
 				'restBase' => esc_url_raw( rest_url( 'mvs/v1' ) ),
 				'nonce'    => wp_create_nonce( 'wp_rest' ),
+				// The media upload rules, checked in the browser before a file is sent, so a file the server would
+				// refuse (too big, a type not offered) never crosses the network first.
+				'upload'   => array(
+					'maxBytes'     => \WPMediaVerse\Core\SettingsHelper::get_max_upload_size( get_current_user_id() ),
+					'mimes'        => \WPMediaVerse\Services\UploadService::client_mimes( \WPMediaVerse\Services\UploadService::picker_mimes() ),
+					'accept'       => \WPMediaVerse\Services\UploadService::picker_accept(),
+					'tooLarge'     => sprintf(
+						/* translators: %s: size limit, e.g. "100 MB". */
+						__( 'This file is larger than %s, the most this site accepts.', 'wpmediaverse' ),
+						size_format( \WPMediaVerse\Core\SettingsHelper::get_max_upload_size( get_current_user_id() ) )
+					),
+					'typeRefused'  => __( 'This file type is not allowed.', 'wpmediaverse' ),
+					/* translators: 1: why the files were left out, 2: comma-separated file names. */
+					'notAdded'     => __( '%1$s Not added: %2$s.', 'wpmediaverse' ),
+					// The replace picker offers only the owner's types of the item's own kind.
+					'acceptByKind' => array(
+						'image' => \WPMediaVerse\Services\UploadService::accept_attribute( array_values( array_filter( \WPMediaVerse\Services\UploadService::picker_mimes(), static fn( $m ) => str_starts_with( $m, 'image/' ) ) ) ),
+						'video' => \WPMediaVerse\Services\UploadService::accept_attribute( array_values( array_filter( \WPMediaVerse\Services\UploadService::picker_mimes(), static fn( $m ) => str_starts_with( $m, 'video/' ) ) ) ),
+						'audio' => \WPMediaVerse\Services\UploadService::accept_attribute( array_values( array_filter( \WPMediaVerse\Services\UploadService::picker_mimes(), static fn( $m ) => str_starts_with( $m, 'audio/' ) ) ) ),
+					),
+				),
 			)
 		);
 		// mvs-rest.js calls window.wp.i18n.__() directly (album-name errors,
@@ -1664,6 +1702,7 @@ add_action(
 			// panel via the mvs_buddynext_active handoffs), so loading MVS's
 			// messaging assets there would collide with BuddyNext.
 			|| ( (bool) get_query_var( 'mvs_messages_page' )
+				/** This filter is documented in includes/Admin/Settings/MessagingSettingsRegistrar.php */
 				&& ! apply_filters( 'mvs_buddynext_active', false ) );
 
 		// Detect mapped MVS pages — globals aren't set yet at enqueue time.
@@ -1883,7 +1922,10 @@ add_action(
 					'searchUsers' => __( 'Search users...', 'wpmediaverse' ),
 					'searchMedia' => __( 'Search media...', 'wpmediaverse' ),
 					'noUsers'     => __( 'No users found.', 'wpmediaverse' ),
-					'media'       => __( 'media', 'wpmediaverse' ),
+					/* translators: %s: number of media items. */
+					'mediaOne'    => _n( '%s media', '%s media', 1, 'wpmediaverse' ),
+					/* translators: %s: number of media items. */
+					'media'       => _n( '%s media', '%s media', 2, 'wpmediaverse' ),
 				),
 			)
 		);
@@ -1907,13 +1949,13 @@ add_action(
 			'mvsProfileActions',
 			array(
 				'i18n' => array(
-					'following'   => __( 'Following', 'wpmediaverse' ),
-					'follow'      => __( 'Follow', 'wpmediaverse' ),
-					'requested'   => __( 'Requested', 'wpmediaverse' ),
-					'block'       => __( 'Block', 'wpmediaverse' ),
-					'unblock'     => __( 'Unblock', 'wpmediaverse' ),
-					'blockAria'   => __( 'Block this member', 'wpmediaverse' ),
-					'unblockAria' => __( 'Unblock this member', 'wpmediaverse' ),
+					'following'    => __( 'Following', 'wpmediaverse' ),
+					'follow'       => __( 'Follow', 'wpmediaverse' ),
+					'requested'    => __( 'Requested', 'wpmediaverse' ),
+					'block'        => __( 'Block', 'wpmediaverse' ),
+					'unblock'      => __( 'Unblock', 'wpmediaverse' ),
+					'blockAria'    => __( 'Block this member', 'wpmediaverse' ),
+					'unblockAria'  => __( 'Unblock this member', 'wpmediaverse' ),
 					'actionFailed' => __( 'That did not go through. Check your connection and try again.', 'wpmediaverse' ),
 				),
 			)
@@ -1962,13 +2004,15 @@ add_action(
 				'nonce'   => wp_create_nonce( 'wp_rest' ),
 				'i18n'    => array(
 					/* translators: 1: current file number, 2: total files */
-					'uploadingN'    => __( 'Uploading %1$d of %2$d...', 'wpmediaverse' ),
-					'addingToAlbum' => __( 'Adding to album...', 'wpmediaverse' ),
+					'uploadingN'      => __( 'Uploading %1$d of %2$d...', 'wpmediaverse' ),
+					'addingToAlbum'   => __( 'Adding to album...', 'wpmediaverse' ),
 					/* translators: %d: number of files added */
-					'addedToAlbum'  => __( '%d file(s) added to album!', 'wpmediaverse' ),
-					'uploadFailed'  => __( 'Upload failed. Please try again.', 'wpmediaverse' ),
+					'addedToAlbumOne' => _n( '%d file added to album!', '%d files added to album!', 1, 'wpmediaverse' ),
+					/* translators: %d: number of files added */
+					'addedToAlbum'    => _n( '%d file added to album!', '%d files added to album!', 2, 'wpmediaverse' ),
+					'uploadFailed'    => __( 'Upload failed. Please try again.', 'wpmediaverse' ),
 					/* translators: 1: files uploaded, 2: files that failed */
-					'someFailed'    => __( '%1$d uploaded, %2$d failed.', 'wpmediaverse' ),
+					'someFailed'      => __( '%1$d uploaded, %2$d failed.', 'wpmediaverse' ),
 				),
 			)
 		);
@@ -2233,6 +2277,7 @@ add_action(
 		// Defensive: even when explicitly opted in, never touch the menu while a
 		// sibling community plugin (e.g. BuddyNext) owns /activity/ + /members/
 		// as live pages — removing those would delete working navigation.
+		/** This filter is documented in includes/Admin/Settings/MessagingSettingsRegistrar.php */
 		if ( apply_filters( 'mvs_buddynext_active', false ) ) {
 			return $items;
 		}
@@ -2240,7 +2285,7 @@ add_action(
 		/**
 		 * URL fragments treated as dead BuddyPress component links when BP is off.
 		 *
-		 * @since 1.7.1
+		 * @since 1.8.0
 		 * @param string[] $patterns Default members/groups/activity archives.
 		 */
 		$bp_patterns = (array) apply_filters(
@@ -2622,6 +2667,8 @@ add_action(
 		 *
 		 * Pro can extend with premium design tokens (extra colors, spacing, etc).
 		 *
+		 * @since 1.0.0
+		 *
 		 * @param array $plugin_data Decoded theme.json array.
 		 */
 		$plugin_data = apply_filters( 'mvs_theme_json', $plugin_data );
@@ -2744,6 +2791,15 @@ add_action(
 			return;
 		}
 
+		/**
+		 * Filters the messaging transport object.
+		 *
+		 * Return another TransportInterface (for example a WebSocket transport) to replace REST polling.
+		 *
+		 * @since 1.0.0
+		 *
+		 * @param \WPMediaVerse\Messaging\TransportInterface $transport Default RestPollingTransport.
+		 */
 		$transport  = apply_filters(
 			'mvs_messaging_transport',
 			new \WPMediaVerse\Messaging\RestPollingTransport()
@@ -2846,6 +2902,7 @@ add_action(
 		}
 
 		// Suppress DM UI when BuddyNext handles it.
+		/** This filter is documented in includes/Admin/Settings/MessagingSettingsRegistrar.php */
 		if ( apply_filters( 'mvs_buddynext_active', false ) ) {
 			return;
 		}
@@ -2900,6 +2957,7 @@ add_action(
 			return;
 		}
 
+		/** This filter is documented in includes/Admin/Settings/MessagingSettingsRegistrar.php */
 		if ( apply_filters( 'mvs_buddynext_active', false ) ) {
 			return;
 		}
@@ -2925,9 +2983,12 @@ add_action(
 			// accordingly. Same empty-string-when-Pro-absent pattern as
 			// templates/media-single.php's analyticsUrl.
 			'groupsRestBase'     => self::is_pro_active() ? esc_url_raw( rest_url( 'mvs-pro/v1/groups' ) ) : '',
+			// Whether THIS member may start a group: "New group" is hidden, never shown then refused.
+			'canCreateGroup'     => \WPMediaVerse\Messaging\MessagingController::can_create_group( get_current_user_id() ),
 			// Checked before upload, so an over-limit video is refused at once
 			// instead of after the member waits for the whole file to send.
 			'attachmentMaxBytes' => \WPMediaVerse\Messaging\MessagingController::max_attachment_size(),
+			'attachmentAccept'   => \WPMediaVerse\Services\UploadService::accept_attribute( \WPMediaVerse\Messaging\MessagingController::allowed_attachment_types() ),
 			'attachmentTooLarge' => \WPMediaVerse\Messaging\MessagingController::attachment_too_large_message(),
 			'nonce'              => wp_create_nonce( 'wp_rest' ),
 			'currentUser'        => array(
@@ -2935,6 +2996,7 @@ add_action(
 				'display_name' => $user->display_name,
 				'avatar_url'   => get_avatar_url( $user->ID, array( 'size' => 64 ) ),
 			),
+			/** This filter is documented in includes/Core/Plugin.php */
 			'transport'          => apply_filters(
 				'mvs_messaging_transport',
 				new \WPMediaVerse\Messaging\RestPollingTransport()
@@ -3288,9 +3350,19 @@ JS;
 	 * @return bool True when MediaVerse front-end assets/markup must stand down.
 	 */
 	public static function frontend_ui_suppressed(): bool {
+		/** This filter is documented in includes/Admin/Settings/MessagingSettingsRegistrar.php */
 		$suppressed = apply_filters( 'mvs_buddynext_active', false )
 			&& ! self::is_mvs_frontend_context();
 
+		/**
+		 * Whether MediaVerse keeps its own front-end UI off this request.
+		 *
+		 * The single source of truth for the front-end presence policy.
+		 *
+		 * @since 1.6.0
+		 *
+		 * @param bool $suppressed Default: BuddyNext is active and this is not a MediaVerse page.
+		 */
 		return (bool) apply_filters( 'mvs_suppress_frontend_ui', $suppressed );
 	}
 
@@ -3311,12 +3383,16 @@ JS;
 			return;
 		}
 
-		// Utility handles that are NOT front-end UI and may be depended on by
-		// Pro frontend modules even when MediaVerse's own UI stands down — e.g.
-		// the shared REST client `mvs-rest`, which the Pro competition stores
-		// (battles/challenges/tournaments/compete) call via window.mvsRest.
-		// Stripping it here would leave those stores unable to load. Filterable
-		// so future shared utilities can opt out of the UI-suppression sweep.
+		/**
+		 * Filters the script and style handles kept when MediaVerse suppresses its front-end UI.
+		 *
+		 * These are utilities, not UI: Pro modules depend on them (the shared `mvs-rest` client) even
+		 * when MediaVerse stands down. Add a handle here when another module needs it.
+		 *
+		 * @since 1.8.0
+		 *
+		 * @param string[] $handles Default array( 'mvs-rest' ).
+		 */
 		$keep_handles = (array) apply_filters( 'mvs_frontend_presence_keep_handles', array( 'mvs-rest' ) );
 
 		// Classic styles + scripts: dequeue and deregister anything `mvs-*`.
@@ -3462,7 +3538,7 @@ JS;
 			 * a no-op, so anything that renders INTO it must have its stylesheet on
 			 * the page already. Pro hangs the document viewer's sheet here.
 			 *
-			 * @since 2.4.2
+			 * @since 2.5.0
 			 */
 			do_action( 'mvs_shared_ui_frame' );
 
@@ -3503,6 +3579,7 @@ JS;
 		}
 
 		// Suppress when BuddyNext handles DM UI.
+		/** This filter is documented in includes/Admin/Settings/MessagingSettingsRegistrar.php */
 		if ( apply_filters( 'mvs_buddynext_active', false ) ) {
 			return;
 		}
@@ -3693,6 +3770,15 @@ JS;
 	 * @return string Slug, no surrounding slashes.
 	 */
 	public static function messages_slug(): string {
+		/**
+		 * Filters the route slug of the standalone messages page.
+		 *
+		 * Without slashes. Flush permalinks after changing it.
+		 *
+		 * @since 2.5.0
+		 *
+		 * @param string $slug Default 'messages'.
+		 */
 		return trim( (string) apply_filters( 'mvs_messages_slug', 'messages' ), '/' );
 	}
 
@@ -3707,6 +3793,15 @@ JS;
 	 * @return string
 	 */
 	public static function messages_url(): string {
+		/**
+		 * Filters the absolute URL of the standalone messages page.
+		 *
+		 * Every link to a member's messages reads this.
+		 *
+		 * @since 2.5.0
+		 *
+		 * @param string $url Default: the home URL plus the messages slug.
+		 */
 		return (string) apply_filters( 'mvs_messages_url', home_url( '/' . self::messages_slug() . '/' ) );
 	}
 
@@ -3780,12 +3875,8 @@ JS;
 					return;
 				}
 
-				if ( ! is_user_logged_in() ) {
-					auth_redirect();
-					return;
-				}
-
 				// Suppress when BuddyNext handles DM UI.
+				/** This filter is documented in includes/Admin/Settings/MessagingSettingsRegistrar.php */
 				if ( apply_filters( 'mvs_buddynext_active', false ) ) {
 					return;
 				}
@@ -3797,7 +3888,10 @@ JS;
 					}
 				);
 
-				$template = \WPMediaVerse\Core\TemplateLoader::locate( 'messages.php' );
+				// A visitor gets the in-page login gate every other member-only page shows,
+				// not a bounce to wp-login.php. That gate lives in our own template, so a
+				// theme's older copy of messages.php is only used for members.
+				$template = is_user_logged_in() ? \WPMediaVerse\Core\TemplateLoader::locate( 'messages.php' ) : '';
 				if ( ! $template ) {
 					$template = MVS_PLUGIN_DIR . 'templates/messages.php';
 				}

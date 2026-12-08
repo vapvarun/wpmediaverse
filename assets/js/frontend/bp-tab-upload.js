@@ -165,7 +165,7 @@
 				if ( failed ) {
 					window.mvsDropzone.showFailure( statusEl, format( i18n.someFailed, { '%1$d': uploaded, '%2$d': failed } ) + ' ' + lastError );
 				} else {
-					statusEl.textContent = format( i18n.uploaded, { '%d': uploaded } );
+					statusEl.textContent = format( 1 === uploaded ? i18n.uploadedOne : i18n.uploaded, { '%d': uploaded } );
 					statusEl.className = 'mvs-bp-upload-status mvs-bp-upload-status--success';
 				}
 				setTimeout( function () {

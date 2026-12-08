@@ -19,6 +19,9 @@ const MIME_LABELS = {
 	'video/webm': 'WebM',
 	'audio/mpeg': 'MP3',
 	'audio/ogg': 'OGG',
+	'audio/mp4': 'M4A',
+	'audio/x-m4a': 'M4A',
+	'image/svg+xml': 'SVG',
 };
 
 /**
@@ -29,9 +32,16 @@ const MIME_LABELS = {
  *
  * @param {File}     file         File to check.
  * @param {string[]} allowedTypes Array of allowed MIME strings from context.
+ * @param {string}   accept       The picker's accept value (MIME types and extensions).
  * @return {boolean} True when file type is allowed.
  */
-function isAllowedFile( file, allowedTypes ) {
+function isAllowedFile( file, allowedTypes, accept ) {
+	// Browsers name the same file differently (video/x-m4v, audio/mp3, or no type at all for HEIC): a known
+	// extension counts as much as a known type.
+	const ext = '.' + String( file.name || '' ).split( '.' ).pop().toLowerCase();
+	if ( String( accept || '' ).split( ',' ).includes( ext ) ) {
+		return true;
+	}
 	if ( ! file.type ) {
 		return false;
 	}
@@ -53,7 +63,8 @@ function formatAllowedLabels( allowedTypes ) {
 		return ( state.i18n?.allowedFallback || 'images, videos, and audio files' );
 	}
 	return allowedTypes
-		.map( ( mime ) => MIME_LABELS[ mime ] || mime.split( '/' ).pop().toUpperCase() )
+		// .mov is accepted with MP4; members know it as an iPhone video, not by its MIME subtype.
+		.map( ( mime ) => ( 'video/quicktime' === mime ? ( state.i18n?.movLabel || 'MOV (iPhone video)' ) : MIME_LABELS[ mime ] ) || mime.split( '/' ).pop().toUpperCase() )
 		.join( ', ' );
 }
 
@@ -68,7 +79,7 @@ function filterFiles( files, ctx ) {
 	const valid = [];
 	const rejected = [];
 	for ( const file of files ) {
-		if ( isAllowedFile( file, ctx.allowedTypes ) ) {
+		if ( isAllowedFile( file, ctx.allowedTypes, ctx.accept ) ) {
 			valid.push( file );
 		} else {
 			rejected.push( file.name );
@@ -94,6 +105,12 @@ function formatBytes( bytes ) {
 	// One decimal, like the server's size_format( $bytes, 1 ), so the line reads
 	// the same before and after an upload.
 	return `${ unit ? value.toFixed( 1 ) : value } ${ units[ unit ] }`;
+}
+
+// Free the photo previews of the picked rows and clear them.
+function releaseThumbs( ctx ) {
+	window.mvsRest?.releasePicked( ctx.pendingItems );
+	ctx.pendingItems = [];
 }
 
 const { state, actions } = store( 'mvs/media-upload', {
@@ -128,16 +145,11 @@ const { state, actions } = store( 'mvs/media-upload', {
 		get hasPending() {
 			return !! getContext().hasPending;
 		},
-		// What the member picked, shown in the drop area.
-		get pickedLabel() {
-			const ctx = getContext();
-			const names = ctx.pendingNames || [];
-			return names.length === 1
-				? names[ 0 ]
-				: ( state.i18n?.filesPicked || '%d files: ' ).replace( '%d', names.length ) + names.join( ', ' );
+		get isMultiple() {
+			return ( getContext().pendingCount || 0 ) > 1;
 		},
-		get pickedThumb() {
-			return getContext().pickedThumb || '';
+		get appliesToAllLabel() {
+			return window.mvsRest?.appliesToAll( getContext().pendingCount || 0 ) || '';
 		},
 		get pendingLabel() {
 			const n = getContext().pendingCount || 0;
@@ -216,10 +228,8 @@ const { state, actions } = store( 'mvs/media-upload', {
 			const ctx = getContext();
 			ctx.pendingFiles = files;
 			ctx.pendingCount = files.length;
-			ctx.pendingNames = files.map( ( f ) => f.name );
-			if ( ctx.pickedThumb ) URL.revokeObjectURL( ctx.pickedThumb );
-			const firstImage = files.find( ( f ) => /^image\//.test( f.type ) );
-			ctx.pickedThumb = firstImage ? URL.createObjectURL( firstImage ) : '';
+			releaseThumbs( ctx );
+			ctx.pendingItems = window.mvsRest?.pickedItems( files ) || [];
 			ctx.hasPending = true;
 			ctx.successMessage = '';
 		},
@@ -231,12 +241,23 @@ const { state, actions } = store( 'mvs/media-upload', {
 			}
 			actions.uploadFiles( files );
 		},
+		removePending() {
+			const ctx = getContext();
+			const left = window.mvsRest?.removePicked( ctx.pendingItems, ctx.pendingFiles, ctx.item.key );
+			if ( ! left ) {
+				return;
+			}
+			ctx.pendingFiles = left.files;
+			ctx.pendingItems = left.items;
+			ctx.pendingCount = ctx.pendingFiles.length;
+			if ( ! ctx.pendingCount ) {
+				actions.cancelPending();
+			}
+		},
 		cancelPending() {
 			const ctx = getContext();
 			ctx.pendingFiles = [];
-			if ( ctx.pickedThumb ) URL.revokeObjectURL( ctx.pickedThumb );
-			ctx.pickedThumb = '';
-			ctx.pendingNames = [];
+			releaseThumbs( ctx );
 			ctx.pendingCount = 0;
 			ctx.hasPending = false;
 			ctx.uploadError = '';
@@ -274,19 +295,18 @@ const { state, actions } = store( 'mvs/media-upload', {
 			// Leave the review step now that the upload is confirmed.
 			ctx.hasPending = false;
 			ctx.pendingFiles = [];
-			if ( ctx.pickedThumb ) URL.revokeObjectURL( ctx.pickedThumb );
-			ctx.pickedThumb = '';
-			ctx.pendingNames = [];
+			releaseThumbs( ctx );
 			ctx.pendingCount = 0;
+			ctx.duplicateLink = '';
 			ctx.uploading = true;
 			ctx.uploadPercent = 0;
 			ctx.successMessage = '';
 			ctx.uploadError = '';
-			ctx.uploadMessage = ( state.i18n?.uploadingNFiles || 'Uploading %d file(s)...' ).replace( '%d', files.length );
+			ctx.uploadMessage = ( 1 === files.length ? ( state.i18n?.uploadingNFilesOne || 'Uploading %d file...' ) : ( state.i18n?.uploadingNFiles || 'Uploading %d files...' ) ).replace( '%d', files.length );
 			let successCount = 0;
 			let heldCount = 0;
-			let duplicateCount = 0;
-			let lastDuplicateId = 0;
+			const duplicateNames = [];
+			let duplicateLink = '';
 
 			// Tie a multi-file selection together so the BuddyPress activity
 			// sync emits ONE carousel item instead of one feed row per file.
@@ -329,8 +349,8 @@ const { state, actions } = store( 'mvs/media-upload', {
 						}
 						ctx.lastLink = held ? '' : ( ( mediaData && mediaData.link ) || '' );
 						if ( mediaData && mediaData.duplicate_warning ) {
-							duplicateCount++;
-							lastDuplicateId = mediaData.existing_media_id || 0;
+							duplicateNames.push( files[ i ].name );
+							duplicateLink = mediaData.existing_media_link || '';
 						}
 						// "Also share as a story" (Pro). Non-fatal, like every surface.
 						if ( ctx.isStory && mediaData && mediaData.id ) {
@@ -352,21 +372,21 @@ const { state, actions } = store( 'mvs/media-upload', {
 				ctx.lastLink = '';
 			}
 			if ( heldCount > 0 && heldCount === successCount && successCount === files.length ) {
-				ctx.successMessage = ( state.i18n?.uploadHeld || '%d file(s) uploaded. They will appear after a moderator approves them.' ).replace( '%d', successCount );
+				ctx.successMessage = ( 1 === successCount ? ( state.i18n?.uploadHeldOne || '%d file uploaded. It will appear after a moderator approves it.' ) : ( state.i18n?.uploadHeld || '%d files uploaded. They will appear after a moderator approves them.' ) ).replace( '%d', successCount );
 			} else if ( successCount === files.length ) {
-				ctx.successMessage = ( state.i18n?.uploadSuccess || '%d file(s) uploaded successfully!' ).replace( '%d', successCount );
+				ctx.successMessage = ( 1 === successCount ? ( state.i18n?.uploadSuccessOne || '%d file uploaded successfully!' ) : ( state.i18n?.uploadSuccess || '%d files uploaded successfully!' ) ).replace( '%d', successCount );
 			} else if ( successCount > 0 ) {
-				ctx.successMessage = ( state.i18n?.uploadPartial || '%1$d of %2$d file(s) uploaded.' )
+				ctx.successMessage = ( 1 === files.length ? ( state.i18n?.uploadPartialOne || '%1$d of %2$d file uploaded.' ) : ( state.i18n?.uploadPartial || '%1$d of %2$d files uploaded.' ) )
 					.replace( '%1$d', successCount )
 					.replace( '%2$d', files.length );
 			} else {
 				ctx.successMessage = '';
 			}
-			if ( duplicateCount > 0 ) {
+			if ( duplicateNames.length ) {
 				// A note beside the success, not a red error next to a green one.
-				ctx.successMessage = ( ctx.successMessage ? ctx.successMessage + ' ' : '' )
-					+ ( state.i18n?.duplicatesDetected || 'You had already uploaded %1$d of these files.' )
-						.replace( '%1$d', duplicateCount );
+				ctx.successMessage = ( ctx.successMessage ? ctx.successMessage + ' ' : '' ) + window.mvsRest.duplicateNote( duplicateNames );
+				// One earlier copy is one link; for several, My Media lists them.
+				ctx.duplicateLink = 1 === duplicateNames.length ? duplicateLink : '';
 			}
 
 			// Bring the notice to the member. The error box sits at the bottom of

@@ -20,6 +20,16 @@ const MODAL_FOCUSABLE =
 	'a[href], button:not([disabled]), input:not([disabled]):not([type="hidden"]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
 const modalOpeners = {};
 
+// A return address from the URL, only when it stays on this site: anything else would be an open redirect.
+function sameSiteUrl( value ) {
+	try {
+		const url = new URL( value, window.location.href );
+		return url.origin === window.location.origin ? url.href : '';
+	} catch {
+		return '';
+	}
+}
+
 function modalFocusables( root ) {
 	return Array.from( root.querySelectorAll( MODAL_FOCUSABLE ) ).filter(
 		( el ) => el.offsetParent !== null || el === document.activeElement
@@ -92,6 +102,24 @@ function countLabel( total, plural, one ) {
 // read them as `state.i18n.<key>` with an English fallback.
 const sharedUI = store( 'mvs/shared-ui' );
 
+/**
+ * Open a My Media or Favourites tile in the one shared lightbox opener, so it
+ * gets the gallery prev/next, the social context, media reload and the error toast.
+ *
+ * @param {Event}  event   The tile click.
+ * @param {number} mediaId Media id to open.
+ * @param {number[]} listIds Ids of the list on screen, so Next and Previous step through it.
+ */
+function openSharedLightbox( event, mediaId, listIds ) {
+	event.preventDefault();
+	if ( ! mediaId ) return;
+	const tile = getElement().ref;
+	window.mvsGridRegistry = listIds;
+	sharedUI.actions.openLightboxById( mediaId );
+	// After the opener, which remembers document.activeElement: focus goes back to this tile on close.
+	sharedUI.actions.rememberLightboxTrigger( tile );
+}
+
 // The shared edit modal's save event is bound once per page load.
 let mediaUpdatedBound = false;
 
@@ -161,6 +189,7 @@ const { state, actions } = store( 'mvs/dashboard', {
 			dragOver: false,
 			uploading: false,
 			status: '',
+			refusedNote: '',
 			percent: 0,
 			title: '',
 			description: '',
@@ -168,6 +197,7 @@ const { state, actions } = store( 'mvs/dashboard', {
 			privacy: '',
 			story: false,
 			pendingFiles: [],
+			pendingItems: [],
 			pendingCount: 0,
 			hasPending: false,
 		},
@@ -199,6 +229,7 @@ const { state, actions } = store( 'mvs/dashboard', {
 			saving: false,
 			originalPrivacy: 'public',
 			loosenConfirmed: false,
+			returnTo: '',
 		},
 		// Notifications
 		notifications: {
@@ -237,6 +268,8 @@ const { state, actions } = store( 'mvs/dashboard', {
 			visible: false,
 			isEdit: false,
 			collectionId: 0,
+			// The built-in Favorites collection keeps its name, stays private and manual.
+			isFavorites: false,
 			title: '',
 			description: '',
 			// Two levels only. The vocabulary lives in PHP
@@ -255,6 +288,13 @@ const { state, actions } = store( 'mvs/dashboard', {
 		// Derived state
 		get uploadPercentText() {
 			return state.upload.uploading ? state.upload.percent + '%' : '';
+		},
+		get uploadAppliesToAll() {
+			return window.mvsRest?.appliesToAll( state.upload.pendingCount ) || '';
+		},
+		get uploadConfirmLabel() {
+			const n = state.upload.pendingCount;
+			return ( 1 === n ? ( state.i18n?.uploadNFilesOne || 'Upload %d file' ) : ( state.i18n?.uploadNFiles || 'Upload %d files' ) ).replace( '%d', n );
 		},
 		// Rail highlight, one getter for every rail item (slug from context):
 		// active when its section is showing, or the showing section belongs to
@@ -492,8 +532,12 @@ const { state, actions } = store( 'mvs/dashboard', {
 		get albumModalPrivacyUnlisted() {
 			return state.privacyUnlisted( state.albumModal.privacy );
 		},
+		// Value and text only for a level the picker does not offer, so it never shadows the real option.
 		get albumModalPrivacyLabel() {
-			return state.privacyLabelFor( state.albumModal.privacy );
+			return state.albumModalPrivacyUnlisted ? state.privacyLabelFor( state.albumModal.privacy ) : '';
+		},
+		get albumModalPrivacyUnlistedValue() {
+			return state.albumModalPrivacyUnlisted ? state.albumModal.privacy : '';
 		},
 		/**
 		 * Is the stored level one the picker does not offer?
@@ -518,6 +562,11 @@ const { state, actions } = store( 'mvs/dashboard', {
 		 * when it is picked here, so the picker says where it is now, and where
 		 * it will move from once selected.
 		 */
+		// A picker tile's name: its title, else its kind. Read out for every tile; shown on tiles with no picture.
+		get pickerItemName() {
+			const item = getContext().item || {};
+			return item.title || state.i18n?.kinds?.[ item.media_type ] || '';
+		},
 		get pickerItemAlbumLabel() {
 			const { item } = getContext();
 			const album = item?.album;
@@ -828,7 +877,19 @@ const { state, actions } = store( 'mvs/dashboard', {
 		// Hold the selected files and reveal the details step instead of
 		// uploading immediately, so the user can fill in title/description/tags/
 		// privacy before the upload starts (matches the media-upload block).
-		stageUploadFiles( files ) {
+		stageUploadFiles( picked ) {
+			// The site's rules (type and size) at pick time: only files it takes reach the review step; the rest are named.
+			const sorted = window.mvsRest?.sortPicked ? window.mvsRest.sortPicked( picked ) : { kept: picked, note: '' };
+			state.upload.refusedNote = sorted.note;
+			if ( sorted.note ) {
+				sharedUI.actions.showToast( sorted.note, 'error' );
+			}
+			const files = sorted.kept;
+			if ( ! files.length ) {
+				return;
+			}
+			window.mvsRest?.releasePicked( state.upload.pendingItems );
+			state.upload.pendingItems = window.mvsRest?.pickedItems( files ) || [];
 			state.upload.pendingFiles = files;
 			state.upload.pendingCount = files.length;
 			state.upload.hasPending = true;
@@ -841,7 +902,19 @@ const { state, actions } = store( 'mvs/dashboard', {
 			actions.uploadFiles( files );
 		},
 
+		removePending() {
+			const left = window.mvsRest?.removePicked( state.upload.pendingItems, state.upload.pendingFiles, getContext().item.key );
+			if ( ! left ) return;
+			state.upload.pendingItems = left.items;
+			state.upload.pendingFiles = left.files;
+			state.upload.pendingCount = left.files.length;
+			if ( ! left.files.length ) actions.cancelUpload();
+		},
+
 		cancelUpload() {
+			state.upload.refusedNote = '';
+			window.mvsRest?.releasePicked( state.upload.pendingItems );
+			state.upload.pendingItems = [];
 			state.upload.pendingFiles = [];
 			state.upload.pendingCount = 0;
 			state.upload.hasPending = false;
@@ -861,33 +934,14 @@ const { state, actions } = store( 'mvs/dashboard', {
 
 			// Leave the review step now that the upload is confirmed.
 			state.upload.hasPending = false;
+			window.mvsRest?.releasePicked( state.upload.pendingItems );
+			state.upload.pendingItems = [];
 			state.upload.pendingFiles = [];
 			state.upload.pendingCount = 0;
 
-			// Client-side file type filter.
-			if ( ctx.allowedExtensions ) {
-				const exts = ctx.allowedExtensions.split( ',' ).map( ( e ) => e.trim().toLowerCase() );
-				const rejected = [];
-				const accepted = [];
-				for ( const f of files ) {
-					const ext = '.' + f.name.split( '.' ).pop().toLowerCase();
-					if ( exts.some( ( allowed ) => allowed.includes( ext ) ) ) {
-						accepted.push( f );
-					} else {
-						rejected.push( f.name );
-					}
-				}
-				if ( rejected.length ) {
-					sharedUI.actions.showToast(
-						( state.i18n?.fileTypeNotAllowed || 'File type not allowed: %1$s. Supported: %2$s' )
-							.replace( '%1$s', rejected.join( ', ' ) )
-							.replace( '%2$s', ctx.allowedExtensions ),
-						'error'
-					);
-				}
-				if ( ! accepted.length ) return;
-				files = accepted;
-			}
+			// Files the site refused were named when picked; the final note repeats them.
+			const refusedNote = state.upload.refusedNote ? ' ' + state.upload.refusedNote : '';
+			state.upload.refusedNote = '';
 
 			state.upload.uploading = true;
 			state.upload.percent = 0;
@@ -899,8 +953,7 @@ const { state, actions } = store( 'mvs/dashboard', {
 			// sync emits ONE carousel item instead of one feed row per file.
 			// Same key shape as the upload modal (shared-ui), which has always
 			// sent this.
-			let duplicates = 0;
-			let lastDuplicateId = 0;
+			const duplicateNames = [];
 			const mediaGroup =
 				total > 1
 					? 'grp_' + Date.now() + '_' + Math.random().toString( 36 ).slice( 2, 8 )
@@ -938,8 +991,7 @@ const { state, actions } = store( 'mvs/dashboard', {
 						// "1 file(s) uploaded!" and nothing else.
 						const mediaData = res.data;
 						if ( mediaData && mediaData.duplicate_warning ) {
-							duplicates++;
-							lastDuplicateId = mediaData.existing_media_id || 0;
+							duplicateNames.push( files[ i ].name );
 						}
 						// "Also share as a story" (Pro). Non-fatal: the media is
 						// uploaded either way.
@@ -957,26 +1009,20 @@ const { state, actions } = store( 'mvs/dashboard', {
 
 			state.upload.uploading = false;
 			state.upload.status = '';
-			const duplicateNote = duplicates > 0
-				? ' ' + (
-					state.i18n?.duplicatesDetected ||
-						'You had already uploaded %1$d of these files.'
-				)
-					.replace( '%1$d', duplicates )
-				: '';
+			const duplicateNote = duplicateNames.length ? ' ' + window.mvsRest.duplicateNote( duplicateNames ) : '';
 			if ( uploaded === 0 ) {
-				sharedUI.actions.showToast( lastError || ( state.i18n?.uploadFailedRetry || 'Upload failed. Please try again.' ), 'error' );
+				sharedUI.actions.showToast( ( lastError || ( state.i18n?.uploadFailedRetry || 'Upload failed. Please try again.' ) ) + refusedNote, 'error' );
 			} else if ( uploaded < total ) {
 				sharedUI.actions.showToast(
-					( state.i18n?.filesUploadedPartial || '%1$d of %2$d file(s) uploaded.' )
+					( 1 === total ? ( state.i18n?.filesUploadedPartialOne || '%1$d of %2$d file uploaded.' ) : ( state.i18n?.filesUploadedPartial || '%1$d of %2$d files uploaded.' ) )
 						.replace( '%1$d', uploaded )
-						.replace( '%2$d', total ) + duplicateNote,
+						.replace( '%2$d', total ) + duplicateNote + ( lastError ? ' ' + lastError : '' ) + refusedNote,
 					'error'
 				);
 			} else {
 				sharedUI.actions.showToast(
-					( state.i18n?.filesUploaded || '%d file(s) uploaded!' ).replace( '%d', total ) + duplicateNote,
-					duplicates > 0 ? 'warning' : 'success'
+					( 1 === total ? ( state.i18n?.filesUploadedOne || '%d file uploaded!' ) : ( state.i18n?.filesUploaded || '%d files uploaded!' ) ).replace( '%d', total ) + duplicateNote + refusedNote,
+					duplicateNames.length || refusedNote ? 'warning' : 'success'
 				);
 			}
 			if ( uploaded > 0 ) {
@@ -1027,55 +1073,10 @@ const { state, actions } = store( 'mvs/dashboard', {
 		},
 
 		openMediaLightbox( event ) {
-			event.preventDefault();
-			// Focus goes back to this tile when the lightbox closes.
-			sharedUI.actions.rememberLightboxTrigger( getElement().ref );
-			const item = getContext().item;
-			if ( ! item?.id ) return;
-			const ctx = getContext();
-			// Delegate to the shared-ui lightbox.
-			const sharedState = sharedUI.state;
-			sharedState.lightboxVisible = true;
-			sharedState.lightboxMediaId = item.id;
-			sharedState.lightboxTileId = item.id;
-			sharedState.lightboxLoading = true;
-			sharedState.lightboxCommentText = '';
-			sharedState.lightboxGroupItems = [];
-			sharedState.lightboxCurrentIndex = 0;
-			document.body.style.overflow = 'hidden';
-			// Fetch media data via shared-ui openLightbox pattern.
-			window.mvsRest.restFetch( ctx.restUrl + 'media/' + item.id ).then( ( r ) => {
-				sharedState.lightboxMediaData = r.data;
-				sharedState.lightboxLoading = false;
-				// Load social data.
-				sharedUI.actions.lightboxLoadSocial( ctx, item.id, {} );
-			} ).catch( () => {
-				sharedState.lightboxLoading = false;
-			} );
+			openSharedLightbox( event, getContext().item?.id, state.media.items.map( ( i ) => i.id ) );
 		},
 		openFavLightbox( event ) {
-			event.preventDefault();
-			// Focus goes back to this tile when the lightbox closes.
-			sharedUI.actions.rememberLightboxTrigger( getElement().ref );
-			const item = getContext().item;
-			if ( ! item?.media_id ) return;
-			const ctx = getContext();
-			const sharedState = sharedUI.state;
-			sharedState.lightboxVisible = true;
-			sharedState.lightboxMediaId = item.media_id;
-			sharedState.lightboxTileId = item.media_id;
-			sharedState.lightboxLoading = true;
-			sharedState.lightboxCommentText = '';
-			sharedState.lightboxGroupItems = [];
-			sharedState.lightboxCurrentIndex = 0;
-			document.body.style.overflow = 'hidden';
-			window.mvsRest.restFetch( ctx.restUrl + 'media/' + item.media_id ).then( ( r ) => {
-				sharedState.lightboxMediaData = r.data;
-				sharedState.lightboxLoading = false;
-				sharedUI.actions.lightboxLoadSocial( ctx, item.media_id, {} );
-			} ).catch( () => {
-				sharedState.lightboxLoading = false;
-			} );
+			openSharedLightbox( event, getContext().item?.media_id, state.favorites.items.map( ( f ) => f.media_id ) );
 		},
 		loadMoreMedia() {
 			const ctx = getContext();
@@ -1160,7 +1161,7 @@ const { state, actions } = store( 'mvs/dashboard', {
 				} catch {
 					sharedUI.actions.showToast( ( state.i18n?.deleteFailed || 'Delete failed.' ), 'error' );
 				}
-			} );
+			}, ( state.i18n?.deleteAction || 'Delete' ) );
 		},
 
 		/* =====================================================================
@@ -1297,7 +1298,8 @@ const { state, actions } = store( 'mvs/dashboard', {
 					} catch {
 						sharedUI.actions.showToast( ( state.i18n?.bulkFailed || 'Bulk action failed.' ), 'error' );
 					}
-				}
+				},
+				state.i18n?.deleteAction || 'Delete'
 			);
 		},
 		/**
@@ -1383,7 +1385,7 @@ const { state, actions } = store( 'mvs/dashboard', {
 					// Photos in an album keep showing with the album's privacy; say
 					// so, or the member believes they changed (2.6.0).
 					if ( res.data?.album_decides ) {
-						msg.text += ' ' + ( state.i18n?.bulkAlbumDecides || '%d item(s) are in an album and keep its privacy until they leave it.' ).replace( '%d', res.data.album_decides );
+						msg.text += ' ' + ( 1 === res.data.album_decides ? ( state.i18n?.bulkAlbumDecidesOne || '%d item is in an album and keeps its privacy until it leaves it.' ) : ( state.i18n?.bulkAlbumDecides || '%d items are in an album and keep its privacy until they leave it.' ) ).replace( '%d', res.data.album_decides );
 					}
 					sharedUI.actions.showToast( msg.text, msg.type );
 					actions.loadMedia( ctx, state.media.page || 1 );
@@ -1525,18 +1527,7 @@ const { state, actions } = store( 'mvs/dashboard', {
 			const id = event?.target?.closest( '[data-album-id]' )?.dataset.albumId;
 			const album = id ? state.albums.items.find( ( a ) => a.id === parseInt( id, 10 ) ) : null;
 
-			state.albumModal.visible = true;
-			state.albumModal.isEdit = !! album;
-			state.albumModal.albumId = album?.id || 0;
-			state.albumModal.title = album?.title || '';
-			state.albumModal.description = album?.description || '';
-			state.albumModal.privacy = album?.privacy || 'public';
-			state.albumModal.selectedIds = album?.items ? [ ...album.items ] : [];
-			state.albumModal.originalItems = album?.items ? [ ...album.items ] : [];
-			state.albumModal.coverId = album?.cover_media_id || 0;
-			state.albumModal.saving = false;
-			state.albumModal.originalPrivacy = album?.privacy || 'public';
-			state.albumModal.loosenConfirmed = false;
+			actions.fillAlbumModal( album );
 
 			// Load user media for picker (before any await: it reads getContext()).
 			actions.loadPickerMedia();
@@ -1554,6 +1545,39 @@ const { state, actions } = store( 'mvs/dashboard', {
 					}
 				} catch { /* the picker still opens; nothing is pre-selected */ }
 			}
+		},
+
+		// The album edit window's state for one album (null: a new album). One place, so the album page's
+		// "Choose from your media" link opens exactly the window My Media's Edit button opens.
+		fillAlbumModal( album ) {
+			state.albumModal.visible = true;
+			state.albumModal.isEdit = !! album;
+			state.albumModal.albumId = album?.id || 0;
+			state.albumModal.title = album?.title || '';
+			state.albumModal.description = album?.description || '';
+			state.albumModal.privacy = album?.privacy || 'public';
+			state.albumModal.selectedIds = album?.items ? [ ...album.items ] : [];
+			state.albumModal.originalItems = album?.items ? [ ...album.items ] : [];
+			state.albumModal.coverId = album?.cover_media_id || 0;
+			state.albumModal.saving = false;
+			state.albumModal.originalPrivacy = album?.privacy || 'public';
+			state.albumModal.loosenConfirmed = false;
+			state.albumModal.returnTo = '';
+		},
+
+		// ?edit_album=<id> from an album page: open that album's window with the picker, whichever page of the
+		// album list it is on. After a save the member goes back to the album (its own link, never a URL argument).
+		async openAlbumFromLink( ctx, id, returnTo = '' ) {
+			try {
+				const res = await apiFetch( ctx, 'albums/' + id );
+				const album = res.data;
+				if ( ! album?.can_edit ) {
+					return;
+				}
+				actions.fillAlbumModal( album );
+				state.albumModal.returnTo = sameSiteUrl( returnTo ) || album.link || '';
+				actions.loadPickerMedia( 1, ctx );
+			} catch { /* the albums list is still there to pick from */ }
 		},
 
 		openCreateAlbum() {
@@ -1579,8 +1603,9 @@ const { state, actions } = store( 'mvs/dashboard', {
 		setAlbumDesc( event ) { state.albumModal.description = event.target.value; },
 		setAlbumPrivacy( event ) { state.albumModal.privacy = event.target.value; },
 
-		async loadPickerMedia( page = 1 ) {
-			const ctx = getContext();
+		async loadPickerMedia( page = 1, passedCtx = null ) {
+			// A caller past an await passes its context: getContext() only works synchronously in a handler.
+			const ctx = passedCtx || getContext();
 			const perPage = 48;
 			page = Number.isInteger( page ) ? page : 1;
 			state.albumModal.pickerLoading = true;
@@ -1639,18 +1664,7 @@ const { state, actions } = store( 'mvs/dashboard', {
 			return { count, names };
 		},
 
-		// Picker items are role="button": Enter/Space toggle like a click.
-		pickerItemKeydown( event ) {
-			if ( event.target !== event.currentTarget ) return;
-			if ( 'Enter' === event.key || ' ' === event.key ) {
-				event.preventDefault();
-				actions.togglePickerItem( event );
-			}
-		},
-
 		togglePickerItem( event ) {
-			// Don't toggle selection when clicking "Set Cover" button.
-			if ( event.target.closest( '.mvs-media-picker-cover-btn' ) ) return;
 			const id = parseInt( event.target.closest( '[data-picker-id]' )?.dataset.pickerId, 10 );
 			if ( ! id ) return;
 			if ( state.albumModal.selectedIds.includes( id ) ) {
@@ -1727,7 +1741,7 @@ const { state, actions } = store( 'mvs/dashboard', {
 						: '';
 					const named = shown ? ' ' + ( state.i18n?.photosAffected || 'Photos: %s.' ).replace( '%s', shown + more ) : '';
 					sharedUI.actions.showConfirm(
-						( state.i18n?.albumWidens || '%1$d item(s) are set to be more private than "%2$s". While they are in this album, they will show as "%2$s".' )
+						( 1 === widened.count ? ( state.i18n?.albumWidensOne || '%1$d item is set to be more private than "%2$s". While it is in this album, it will show as "%2$s".' ) : ( state.i18n?.albumWidens || '%1$d items are set to be more private than "%2$s". While they are in this album, they will show as "%2$s".' ) )
 							.replace( '%1$d', widened.count )
 							.replace( /%2\$s/g, albumLabel ) + named,
 						() => {
@@ -1752,7 +1766,7 @@ const { state, actions } = store( 'mvs/dashboard', {
 			) {
 				state.albumModal.saving = false;
 				sharedUI.actions.showConfirm(
-					( state.i18n?.albumNarrows || 'Changing this album to "%2$s" makes its %1$d item(s) show as "%2$s" while they are in it.' )
+					( 1 === itemCount ? ( state.i18n?.albumNarrowsOne || 'Changing this album to "%2$s" makes its %1$d item show as "%2$s" while it is in it.' ) : ( state.i18n?.albumNarrows || 'Changing this album to "%2$s" makes its %1$d items show as "%2$s" while they are in it.' ) )
 						.replace( '%1$d', itemCount )
 						.replace( /%2\$s/g, albumLabel ),
 					() => {
@@ -1829,12 +1843,16 @@ const { state, actions } = store( 'mvs/dashboard', {
 				// privacy.
 				const notes = [ state.albumModal.isEdit ? ( state.i18n?.albumUpdated || 'Album updated!' ) : ( state.i18n?.albumCreated || 'Album created!' ) ];
 				if ( moving ) {
-					notes.push( ( state.i18n?.photosMoved || '%d item(s) moved from other albums.' ).replace( '%d', moving ) );
+					notes.push( ( 1 === moving ? ( state.i18n?.photosMovedOne || '%d item moved from another album.' ) : ( state.i18n?.photosMoved || '%d items moved from other albums.' ) ).replace( '%d', moving ) );
 				}
 				if ( pendingRemove.length ) {
-					notes.push( ( state.i18n?.photosReleased || '%d item(s) removed; each is back to its own privacy.' ).replace( '%d', pendingRemove.length ) );
+					notes.push( ( 1 === pendingRemove.length ? ( state.i18n?.photosReleasedOne || '%d item removed; it is back to its own privacy.' ) : ( state.i18n?.photosReleased || '%d items removed; each is back to its own privacy.' ) ).replace( '%d', pendingRemove.length ) );
 				}
 				sharedUI.actions.showToast( notes.join( ' ' ), 'success' );
+				if ( state.albumModal.returnTo ) {
+					window.location.assign( state.albumModal.returnTo );
+					return;
+				}
 				await actions.loadAlbums( ctx );
 			} catch ( e ) {
 				state.albumModal.saving = false;
@@ -1862,7 +1880,7 @@ const { state, actions } = store( 'mvs/dashboard', {
 				} catch {
 					sharedUI.actions.showToast( ( state.i18n?.deleteFailed || 'Delete failed.' ), 'error' );
 				}
-			} );
+			}, ( state.i18n?.deleteAction || 'Delete' ) );
 		},
 
 		/* =====================================================================
@@ -2014,6 +2032,7 @@ const { state, actions } = store( 'mvs/dashboard', {
 			state.collectionModal.title = '';
 			state.collectionModal.description = '';
 			state.collectionModal.privacy = 'public';
+			state.collectionModal.isFavorites = false;
 			state.collectionModal.collectionType = 'smart';
 			state.collectionModal.rules = [ { key: '', value: '', index: 0 } ];
 			state.collectionModal.saving = false;
@@ -2029,6 +2048,7 @@ const { state, actions } = store( 'mvs/dashboard', {
 			state.collectionModal.visible = true;
 			state.collectionModal.isEdit = true;
 			state.collectionModal.collectionId = id;
+			state.collectionModal.isFavorites = !! item.is_favorites;
 			state.collectionModal.title = item.title || '';
 			state.collectionModal.description = item.description || '';
 			state.collectionModal.privacy = item.privacy || 'public';
@@ -2148,11 +2168,13 @@ const { state, actions } = store( 'mvs/dashboard', {
 			const ctx = getContext();
 			state.collectionModal.saving = true;
 
-			const payload = {
-				title: state.collectionModal.title,
-				description: state.collectionModal.description,
-				privacy: state.collectionModal.privacy,
-			};
+			const payload = state.collectionModal.isFavorites
+				? { description: state.collectionModal.description }
+				: {
+					title: state.collectionModal.title,
+					description: state.collectionModal.description,
+					privacy: state.collectionModal.privacy,
+				};
 
 			const validRules = state.collectionModal.rules
 				.filter( ( r ) => r.key && r.value )
@@ -2210,7 +2232,7 @@ const { state, actions } = store( 'mvs/dashboard', {
 				} catch {
 					sharedUI.actions.showToast( ( state.i18n?.deleteFailed || 'Delete failed.' ), 'error' );
 				}
-			} );
+			}, ( state.i18n?.deleteAction || 'Delete' ) );
 		},
 
 		/* =====================================================================
@@ -2260,8 +2282,9 @@ const { state, actions } = store( 'mvs/dashboard', {
 				state.notifications.count = 0;
 				state.notifications.items = state.notifications.items.map( ( n ) => ( { ...n, read: true } ) );
 				sharedUI.actions.showToast( ( state.i18n?.allNotificationsRead || 'All notifications marked as read.' ), 'success' );
-			} catch {
-				// Ignore.
+			} catch ( e ) {
+				// The count stays as it was, so say nothing was saved.
+				sharedUI.actions.showToast( e?.serverMessage || ( state.i18n?.saveFailed || 'Save failed.' ), 'error' );
 			}
 		},
 
@@ -2450,7 +2473,11 @@ const { state, actions } = store( 'mvs/dashboard', {
 					state[ active ].s = search;
 				}
 				if ( orderby ) {
-					state[ active ].orderby = orderby;
+					// "oldest" is the select's spelling of the default field ascending, as in toolbarSort.
+					state[ active ].orderby = 'oldest' === orderby ? PANELS[ active ].orderby : orderby;
+					if ( 'oldest' === orderby ) {
+						state[ active ].order = 'asc';
+					}
 				}
 				if ( 'asc' === order || 'desc' === order ) {
 					state[ active ].order = order;
@@ -2460,6 +2487,10 @@ const { state, actions } = store( 'mvs/dashboard', {
 			// Load the active tab's data.
 			if ( state.activeTab === 'albums' ) {
 				actions.loadAlbums( ctx );
+				const linkedAlbum = parseInt( params.get( 'edit_album' ) || '0', 10 );
+				if ( linkedAlbum > 0 ) {
+					actions.openAlbumFromLink( ctx, linkedAlbum, params.get( 'return_to' ) || '' );
+				}
 			} else if ( state.activeTab === 'favorites' ) {
 				actions.loadFavorites( ctx );
 			} else if ( state.activeTab === 'collections' ) {

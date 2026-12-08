@@ -243,12 +243,6 @@ final class RestGate {
 				'mode'     => 'gated',
 				'resolver' => 'conversation_peers',
 			),
-			array(
-				'pattern'  => '#^/mvs/v1/messages/upload$#',
-				'methods'  => array( 'POST' ),
-				'mode'     => 'gated',
-				'resolver' => 'param_conversation_peers',
-			),
 			// Reacting to a message someone sent you. Same shape as reacting to
 			// their media, and it was missed for the same reason: the block gate
 			// was applied per-controller instead of per-route.
@@ -369,12 +363,17 @@ final class RestGate {
 			$targets = array_filter( self::resolve_targets( $rule, $route, $request ) );
 
 			if ( empty( $targets ) ) {
-				// A gated route whose resolver finds nobody is indistinguishable
-				// from a route with no second party — so the gate passes. That is
-				// exactly how a resolver bug hides: it looks like "nothing to
-				// check" rather than "I failed to look". Announce it so a broken
-				// resolver is detectable in logs and CI instead of silently
-				// disabling the gate for that route.
+				/**
+				 * Fires when a gated route's resolver finds no second party, so the gate passes.
+				 *
+				 * A broken resolver looks exactly like "nothing to check"; log this to catch it.
+				 *
+				 * @since 2.1.0
+				 *
+				 * @param string $route  Request route.
+				 * @param string $method HTTP method.
+				 * @param int    $actor  Current user ID.
+				 */
 				do_action( 'mvs_rest_gate_unresolved', $route, $method, $actor );
 
 				return $response;
@@ -477,9 +476,6 @@ final class RestGate {
 
 			case 'conversation_peers':
 				return self::conversation_peers( $captured );
-
-			case 'param_conversation_peers':
-				return self::conversation_peers( (int) $request->get_param( 'conversation_id' ) );
 
 			case 'message_peers':
 				if ( ! Plugin::container()->has( 'messaging' ) ) {

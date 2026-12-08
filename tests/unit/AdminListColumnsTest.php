@@ -84,7 +84,21 @@ class AdminListColumnsTest extends WP_UnitTestCase {
 			)
 		);
 
-		$this->assertStringContainsString( 'colspan="9"', $html );
+		// Spans exactly the columns the header shows (the AI column is hidden when no provider is set).
+		$this->assertSame( 1, preg_match( '#<thead>(.*?)</thead>#s', $html, $head ) );
+		$columns = preg_match_all( '#<t[hd][\s>]#', $head[1] );
+		$this->assertGreaterThan( 0, $columns );
+		$this->assertStringContainsString( 'colspan="' . $columns . '"', $html );
+	}
+
+	public function test_ai_review_row_link_follows_the_ai_column(): void {
+		$this->row( 'image', 'image/jpeg' );
+
+		$html = $this->render_media( array( 'page' => 'mvs-media' ) );
+
+		$this->assertSame( 1, preg_match( '#<thead>(.*?)</thead>#s', $html, $head ) );
+		$has_ai_column = str_contains( $head[1], 'mvs-col-ai' );
+		$this->assertSame( $has_ai_column, str_contains( $html, 'class="ai-review"' ), 'AI Review shows exactly when the AI column does.' );
 	}
 
 	public function test_details_view_still_offers_re_optimize(): void {
@@ -160,5 +174,39 @@ class AdminListColumnsTest extends WP_UnitTestCase {
 		);
 
 		$this->assertStringContainsString( 'Beaches', $html );
+	}
+
+	public function test_tags_footer_repeats_the_sortable_header_row(): void {
+		wp_insert_term( 'Harbours', 'mvs_tag' );
+
+		$html = $this->render_tags( array( 'page' => 'mvs-tags' ) );
+		$foot = substr( $html, (int) strpos( $html, '<tfoot>' ) );
+		$foot = substr( $foot, 0, (int) strpos( $foot, '</tfoot>' ) );
+
+		$this->assertStringContainsString( 'orderby=name', $foot, 'The footer row carries the same sort links as the header.' );
+		$this->assertStringContainsString( 'orderby=count', $foot );
+		$this->assertStringContainsString( 'id="cb-select-all-2"', $foot );
+	}
+
+	public function test_tags_row_toggle_starts_collapsed_for_screen_readers(): void {
+		wp_insert_term( 'Lighthouses', 'mvs_tag' );
+
+		$html = $this->render_tags( array( 'page' => 'mvs-tags' ) );
+
+		$this->assertStringContainsString( 'class="toggle-row" aria-expanded="false"', $html );
+	}
+
+	public function test_tags_pager_stays_short_on_a_large_list(): void {
+		for ( $i = 1; $i <= 201; $i++ ) {
+			wp_insert_term( 'Pager tag ' . $i, 'mvs_tag' );
+		}
+
+		$html = $this->render_tags( array( 'page' => 'mvs-tags' ) );
+
+		// 201 tags = 11 pages: first, a few around page 1, an ellipsis and the last, never all eleven.
+		$this->assertStringContainsString( 'page-numbers dots', $html );
+		$this->assertStringContainsString( 'paged=11', $html );
+		$this->assertStringNotContainsString( 'paged=7"', $html );
+		$this->assertStringContainsString( 'Next page', $html );
 	}
 }

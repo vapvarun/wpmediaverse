@@ -142,18 +142,16 @@ class IntegrationsPage {
 		?>
 		<div class="wrap wpmediaverse-admin mvs-integrations-page">
 
-			<div class="mvs-page-header">
-				<div class="mvs-page-header__left">
-					<h1 class="mvs-page-header__title">
-						<i data-lucide="blocks"></i>
-						<?php esc_html_e( 'Integrations', 'wpmediaverse' ); ?>
-					</h1>
-					<p class="mvs-page-header__desc">
-						<?php esc_html_e( 'Extend MediaVerse with the Wbcom stack. Each plugin works on its own - installing one here does not tie it to MediaVerse.', 'wpmediaverse' ); ?>
-					</p>
-				</div>
-			</div>
-			<hr class="wp-header-end">
+			<?php
+			$mvs_out = \WPMediaVerse\Core\Plugin::container()->get( 'template_helpers' )->render_admin_page_header(
+				array(
+					'title'       => __( 'Integrations', 'wpmediaverse' ),
+					'icon'        => 'blocks',
+					'description' => __( 'Extend MediaVerse with the Wbcom stack. Each plugin works on its own - installing one here does not tie it to MediaVerse.', 'wpmediaverse' ),
+				)
+			);
+			echo $mvs_out; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped by the helper.
+			?>
 
 			<?php if ( 'ok' === $install_state ) : ?>
 				<div class="notice notice-success is-dismissible">

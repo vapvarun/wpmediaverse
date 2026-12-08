@@ -10,14 +10,21 @@
 	   inherits the AA clamp from --mvs-primary-text in frontend.css. This token
 	   is a second name for the same colour, so the accent-as-text sweep that
 	   asked only about --mvs-primary never saw it. Basecamp 10253005724. */
-	--mvs-chat-primary: var(--color-theme-primary, #0095f6);
+	/* Every chat colour comes from the theme-mapped --mvs-* tokens in frontend.css
+	   (Reign, BuddyX, BuddyX Pro, BuddyNext, generic themes), so the bubbles, reactions,
+	   menus and composer match the theme. The second value is only for a page without
+	   frontend.css. Basecamp 10581127036: the chat read --color-theme-primary, which
+	   Reign and BuddyX never set, so its accents stayed #0095f6 beside a themed bubble. */
+	--mvs-chat-primary: var(--mvs-primary, var(--color-theme-primary, #0b6fd0));
 	--mvs-chat-primary-text: var(--mvs-primary-text, var(--mvs-chat-primary));
-	--mvs-chat-primary-hover: var(--color-link-hover, #1877f2);
-	--mvs-chat-bg: var(--color-theme-body, #fff);
-	--mvs-chat-surface: var(--color-theme-white-box, #f8f9fa);
-	--mvs-chat-border: var(--global-border-color, #dbdbdb);
-	--mvs-chat-text: var(--global-title-color, #262626);
-	--mvs-chat-text-secondary: var(--global-font-color, #6e6e6e);
+	--mvs-chat-primary-hover: var(--mvs-primary-hover, var(--color-link-hover, #0a5fb4));
+	--mvs-chat-bg: var(--mvs-bg, var(--color-theme-body, #fff));
+	/* Derived, not a theme surface: Reign gives every surface the body colour, which
+	   would leave hover states and chips invisible against the panel. */
+	--mvs-chat-surface: color-mix(in srgb, var(--mvs-chat-text) 6%, var(--mvs-chat-bg));
+	--mvs-chat-border: var(--mvs-border, var(--global-border-color, #dbdbdb));
+	--mvs-chat-text: var(--mvs-text, var(--global-title-color, #262626));
+	--mvs-chat-text-secondary: var(--mvs-text-muted, var(--global-font-color, #6e6e6e));
 	/* Filled controls and the sent bubble carry text, so they take the button pair from
 	 * frontend.css (fill darkened until its text reaches 4.5:1). Without frontend.css the
 	 * fallback #0b6fd0 keeps white at 5.3:1; #0095f6 was 3.2. */
@@ -27,15 +34,17 @@
 	--mvs-chat-on-fill-hover: var(--mvs-btn-primary-fg-hover, #fff);
 	--mvs-chat-bubble-sent: var(--mvs-chat-fill);
 	--mvs-chat-bubble-sent-text: var(--mvs-chat-on-fill);
-	--mvs-chat-bubble-received: #efefef;
-	--mvs-chat-bubble-received-text: #262626;
+	--mvs-chat-bubble-received: color-mix(in srgb, var(--mvs-chat-text) 9%, var(--mvs-chat-bg));
+	--mvs-chat-bubble-received-text: var(--mvs-chat-text);
 	--mvs-chat-bubble-system: transparent;
-	--mvs-chat-online: #44b700;
-	--mvs-chat-danger: #d63638; /* white text 4.6:1 (#ed4956 was 3.6) */
+	--mvs-chat-online: var(--mvs-success, #44b700);
+	--mvs-chat-danger: var(--mvs-danger, #d63638); /* white text 4.6:1 (#ed4956 was 3.6) */
 	--mvs-chat-shadow: 0 2px 12px rgba(0, 0, 0, 0.15);
 	--mvs-chat-radius: 18px;
 	--mvs-chat-panel-width: 360px;
 	--mvs-chat-sidebar-width: 320px;
+	/* Widest a photo, video, audio player or media card gets inside a message bubble. */
+	--mvs-chat-media-max: 260px;
 }
 
 /* Dark mode: theme-controlled. Honors every Wbcom Community-OS dark signal:
@@ -49,13 +58,10 @@
 [data-bx-mode="dark"],
 html.dark-mode,
 body.dark-mode {
-	--mvs-chat-bg: var(--color-theme-body, #000);
-	--mvs-chat-surface: var(--color-theme-white-box, #1a1a1a);
-	--mvs-chat-border: var(--global-border-color, #363636);
-	--mvs-chat-text: var(--global-title-color, #f5f5f5);
-	--mvs-chat-text-secondary: var(--global-font-color, #a8a8a8);
-	--mvs-chat-bubble-received: #262626;
-	--mvs-chat-bubble-received-text: #f5f5f5;
+	--mvs-chat-bg: var(--mvs-bg, var(--color-theme-body, #000));
+	--mvs-chat-border: var(--mvs-border, var(--global-border-color, #363636));
+	--mvs-chat-text: var(--mvs-text, var(--global-title-color, #f5f5f5));
+	--mvs-chat-text-secondary: var(--mvs-text-muted, var(--global-font-color, #a8a8a8));
 	--mvs-chat-shadow: 0 2px 12px rgba(0, 0, 0, 0.4);
 }
 
@@ -150,7 +156,7 @@ body:has(.mvs-chat-root--left) .mvs-fab-container {
 	inset-inline-end: 0;
 	bottom: 0;
 	width: var(--mvs-chat-panel-width);
-	z-index: var(--mvs-z-chat-panel, 9986);
+	z-index: var(--mvs-z-chat-panel, 99986);
 	background: var(--mvs-chat-bg);
 	border-inline-start: 1px solid var(--mvs-chat-border);
 	box-shadow: var(--mvs-chat-shadow);
@@ -203,7 +209,7 @@ body:has(.mvs-chat-root--left) .mvs-fab-container {
 .mvs-chat-panel__overlay {
 	position: fixed;
 	inset: 0;
-	z-index: var(--mvs-z-chat-overlay, 9985);
+	z-index: var(--mvs-z-chat-overlay, 99985);
 	background: rgba(0, 0, 0, 0.3);
 	opacity: 0;
 	pointer-events: none;
@@ -354,7 +360,8 @@ body:has(.mvs-chat-root--left) .mvs-fab-container {
 
 .mvs-chat-tabs__tab {
 	flex: 1;
-	padding: 10px;
+	/* 4px at the sides: four tabs share a 360px panel, and Requests carries a count. */
+	padding: 10px 4px;
 	text-align: center;
 	font-size: 13px;
 	font-weight: 600;
@@ -403,17 +410,20 @@ body:has(.mvs-chat-root--left) .mvs-fab-container {
 	border-bottom-color: var(--mvs-chat-primary) !important;
 }
 
+/* Count on a tab: pending message requests on Requests. Same pill as a row's unread count. */
 .mvs-chat-tabs__badge {
 	display: inline-block;
 	min-width: 18px;
 	height: 18px;
 	padding: 0 5px;
 	border-radius: 9px;
-	background: var(--mvs-chat-danger);
-	color: #fff;
+	background: var(--mvs-chat-fill);
+	color: var(--mvs-chat-on-fill);
 	font-size: 11px;
+	font-weight: 700;
 	line-height: 18px;
 	margin-inline-start: 4px;
+	vertical-align: middle;
 }
 
 /* ----------------------------------------------------------------
@@ -432,7 +442,6 @@ body:has(.mvs-chat-root--left) .mvs-fab-container {
 	background: var(--mvs-chat-surface);
 	color: var(--mvs-chat-text);
 	font-size: 14px;
-	outline: none;
 	box-sizing: border-box;
 }
 
@@ -490,7 +499,7 @@ body:has(.mvs-chat-root--left) .mvs-fab-container {
 }
 
 .mvs-chat-conv-item[data-pinned="true"] {
-	background: rgba(0, 149, 246, 0.04);
+	background: color-mix(in srgb, var(--mvs-chat-primary) 6%, transparent);
 }
 
 .mvs-chat-conv-item__avatar {
@@ -559,6 +568,23 @@ body:has(.mvs-chat-root--left) .mvs-fab-container {
 .mvs-chat-conv-item__pin {
 	font-size: 10px;
 	color: var(--mvs-chat-text-secondary);
+}
+
+/* A pending message request in the list: a label, so it does not look like an accepted chat. */
+.mvs-chat-conv-item__request {
+	padding: 1px 6px;
+	border: 1px solid var(--mvs-chat-primary-text);
+	border-radius: 9px;
+	color: var(--mvs-chat-primary-text);
+	font-size: 10px;
+	font-weight: 700;
+	line-height: 1.4;
+	white-space: nowrap;
+}
+
+.mvs-chat-tabs__badge[hidden],
+.mvs-chat-conv-item__request[hidden] {
+	display: none;
 }
 
 /* ----------------------------------------------------------------
@@ -695,7 +721,7 @@ body:has(.mvs-chat-root--left) .mvs-fab-container {
 }
 
 .mvs-chat-msg--received .mvs-chat-msg__reply {
-	background: rgba(0, 0, 0, 0.05);
+	background: color-mix(in srgb, currentColor 8%, transparent);
 }
 
 .mvs-chat-msg__reply-sender {
@@ -750,7 +776,7 @@ body:has(.mvs-chat-root--left) .mvs-fab-container {
 	padding: 0;
 	border: 0;
 	background: none;
-	color: var(--mvs-danger);
+	color: var(--mvs-danger-text, var(--mvs-danger));
 	font-size: 11px;
 	font-weight: 600;
 	cursor: pointer;
@@ -831,6 +857,36 @@ body:has(.mvs-chat-root--left) .mvs-fab-container {
 	outline-offset: 2px;
 }
 
+/* Text and other messages: the button sits beside the bubble, on the open side, and shows on hover or focus. */
+.mvs-chat-msg__more--beside {
+	inset-block-start: 50%;
+	inset-inline-end: auto;
+	inset-inline-start: auto;
+	width: 32px;
+	height: 32px;
+	opacity: 0;
+	transform: translateY(-50%);
+}
+
+.mvs-chat-msg--sent .mvs-chat-msg__more--beside {
+	inset-inline-start: calc(-32px - var(--mvs-space-1, 4px));
+}
+
+.mvs-chat-msg--received .mvs-chat-msg__more--beside {
+	inset-inline-end: calc(-32px - var(--mvs-space-1, 4px));
+}
+
+/* The bubble clips its corners for photos; a bubble with the side button lets it show outside. */
+.mvs-chat-msg__bubble:has(> .mvs-chat-msg__more--beside:not([hidden])) {
+	overflow: visible;
+}
+
+.mvs-chat-msg:hover .mvs-chat-msg__more--beside,
+.mvs-chat-msg:focus-within .mvs-chat-msg__more--beside,
+.mvs-chat-msg__more--beside[aria-expanded="true"] {
+	opacity: 1;
+}
+
 /* Context menu (reactions + actions) */
 .mvs-chat-msg__context-menu {
 	position: absolute;
@@ -881,21 +937,28 @@ body:has(.mvs-chat-root--left) .mvs-fab-container {
 	color: var(--mvs-text-muted);
 }
 
-.mvs-chat-msg__context-btn--delete:hover {
-	background: #fee;
-	color: #d32f2f;
+.mvs-chat-msg__context-btn--delete:hover,
+.mvs-chat-msg__context-btn--unsend:hover {
+	background: color-mix(in srgb, var(--mvs-chat-danger) 12%, var(--mvs-chat-bg));
+	color: var(--mvs-danger-text, var(--mvs-chat-danger));
 }
 
-.mvs-chat-msg__context-btn--unsend:hover {
-	background: #fff3e0;
-	color: #e65100;
+.mvs-chat-msg__context-btn--delete:hover svg,
+.mvs-chat-msg__context-btn--unsend:hover svg {
+	color: currentColor;
+}
+
+.mvs-chat-msg__context-btn:focus-visible {
+	outline: 2px solid var(--mvs-focus-ring, var(--mvs-chat-primary));
+	outline-offset: 1px;
 }
 
 /* ----------------------------------------------------------------
    Media in Messages
    ---------------------------------------------------------------- */
 .mvs-chat-msg__image {
-	max-width: 260px;
+	/* Never wider than its bubble: in a narrow chat panel 75% is less than the media cap. */
+	max-width: min(var(--mvs-chat-media-max), 100%);
 	max-height: 300px;
 	object-fit: contain;
 	border-radius: 12px;
@@ -904,12 +967,18 @@ body:has(.mvs-chat-root--left) .mvs-fab-container {
 }
 
 .mvs-chat-msg__video {
-	max-width: 260px;
+	display: block;
+	/* A fixed cap, not a percentage: percentages do not count when the bubble sizes itself, so the
+	   800px source widened the bubble to 75% of the chat and left an empty strip beside the media. */
+	width: 100%;
+	max-width: var(--mvs-chat-media-max);
+	height: auto;
 	border-radius: 12px;
 }
 
 .mvs-chat-msg__image-link {
 	display: block;
+	max-width: var(--mvs-chat-media-max);
 	border-radius: 12px;
 }
 
@@ -920,7 +989,7 @@ body:has(.mvs-chat-root--left) .mvs-fab-container {
 
 .mvs-chat-msg__audio {
 	display: block;
-	width: 260px;
+	width: var(--mvs-chat-media-max);
 	max-width: 100%;
 }
 
@@ -930,7 +999,7 @@ body:has(.mvs-chat-root--left) .mvs-fab-container {
 	gap: 8px;
 	padding: 8px 12px;
 	border-radius: 12px;
-	background: rgba(0, 0, 0, 0.05);
+	background: color-mix(in srgb, currentColor 8%, transparent);
 	text-decoration: none;
 	color: inherit;
 }
@@ -966,7 +1035,7 @@ body:has(.mvs-chat-root--left) .mvs-fab-container {
 	border: 1px solid var(--mvs-chat-border);
 	text-decoration: none;
 	color: inherit;
-	max-width: 260px;
+	max-width: var(--mvs-chat-media-max);
 }
 
 .mvs-chat-msg__media-card-thumb {
@@ -1020,7 +1089,7 @@ body:has(.mvs-chat-root--left) .mvs-fab-container {
 }
 
 .mvs-chat-msg--received .mvs-chat-msg__voice-play {
-	background: rgba(0, 0, 0, 0.08);
+	background: color-mix(in srgb, currentColor 12%, transparent);
 }
 
 .mvs-chat-msg__voice-waveform {
@@ -1051,7 +1120,7 @@ body:has(.mvs-chat-root--left) .mvs-fab-container {
 }
 
 .mvs-chat-msg--received .mvs-chat-msg__voice-speed {
-	background: rgba(0, 0, 0, 0.05);
+	background: color-mix(in srgb, currentColor 8%, transparent);
 }
 
 /* ----------------------------------------------------------------
@@ -1202,7 +1271,6 @@ body:has(.mvs-chat-root--left) .mvs-fab-container {
 	background: var(--mvs-chat-surface);
 	color: var(--mvs-chat-text);
 	font-size: 14px;
-	outline: none;
 	resize: none;
 	min-height: 0; /* a theme's textarea { min-height } (Reign sets 120px) would make the one-row box 120px tall even when empty */
 	max-height: 120px;
@@ -1663,7 +1731,6 @@ body:has(.mvs-chat-root--left) .mvs-fab-container {
 	background: var(--mvs-chat-surface);
 	color: var(--mvs-chat-text);
 	font-size: 14px;
-	outline: none;
 	box-sizing: border-box;
 }
 
@@ -1817,9 +1884,9 @@ body:has(.mvs-chat-root--left) .mvs-fab-container {
 }
 
 /* Touch floor for the chat widget: the twin of the list at the end of frontend.css, kept here because the
-   chat loads on every page. Coarse pointer as well as phone width: under the old phone-only query an 820px
-   tablet still got 32x32 header buttons and 90x38 tabs. */
-@media (pointer: coarse), (max-width: 767px) {
+   chat loads on every page. Same query as every touch floor (see --mvs-touch-min in frontend.css): under the
+   old phone-only query an 820px tablet still got 32x32 header buttons and 90x38 tabs. */
+@media (pointer: coarse), (max-width: 1024px) {
 	/* Every control in the widget clears --mvs-touch-min on touch, not just the
 	   composer. The header buttons sat at 32x32 (24px icon + 4px padding) and
 	   the filter tabs at 37.5px tall, which is under the floor the plugin sets
@@ -2010,7 +2077,10 @@ body:has(.mvs-chat-root--left) .mvs-fab-container {
    invisible; BuddyX draws its own ring, so this only adds one where nothing shows. */
 .mvs-chat-trigger:focus-visible,
 .mvs-chat-tabs .mvs-chat-tabs__tab:focus-visible,
-.mvs-chat-request-banner__btn:focus-visible {
+.mvs-chat-request-banner__btn:focus-visible,
+.mvs-chat-search__input:focus-visible,
+.mvs-chat-composer__input:focus-visible,
+.mvs-chat-roster__title-input:focus-visible {
 	outline: 2px solid var(--mvs-focus-ring, var(--mvs-primary));
 	outline-offset: 2px;
 }

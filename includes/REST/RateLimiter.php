@@ -80,6 +80,7 @@ class RateLimiter {
 				array(
 					'status'      => 429,
 					'retry_after' => max( 1, $retry_after ),
+					'limit'       => $limit,
 				)
 			);
 		}
@@ -91,6 +92,45 @@ class RateLimiter {
 		}
 
 		return true;
+	}
+
+	/**
+	 * Hook the 429 header filter.
+	 *
+	 * @since 2.8.0
+	 */
+	public static function register(): void {
+		add_filter( 'rest_post_dispatch', array( self::class, 'add_limit_headers' ), 10, 1 );
+	}
+
+	/**
+	 * Add Retry-After and X-RateLimit-* headers to a rate-limited response.
+	 *
+	 * One seam at dispatch so every caller of check() (Free and Pro, ~50 sites)
+	 * gets the standard headers a client can back off on. The retry_after body
+	 * field stays: hosts read it from the WP_Error data. The app login lockout (mvs_too_many_attempts) gets the same
+	 * Retry-After.
+	 *
+	 * @since 2.8.0
+	 *
+	 * @param mixed $result Response about to be served.
+	 * @return mixed
+	 */
+	public static function add_limit_headers( $result ) {
+		if ( ! $result instanceof \WP_REST_Response || 429 !== $result->get_status() ) {
+			return $result;
+		}
+		$body = $result->get_data();
+		if ( ! is_array( $body ) || ! in_array( $body['code'] ?? '', array( 'mvs_rate_limited', 'mvs_too_many_attempts' ), true ) ) {
+			return $result;
+		}
+		$data = (array) ( $body['data'] ?? array() );
+		$result->header( 'Retry-After', (string) max( 1, (int) ( $data['retry_after'] ?? self::DEFAULT_WINDOW ) ) );
+		$result->header( 'X-RateLimit-Remaining', '0' );
+		if ( isset( $data['limit'] ) ) {
+			$result->header( 'X-RateLimit-Limit', (string) (int) $data['limit'] );
+		}
+		return $result;
 	}
 
 	/**

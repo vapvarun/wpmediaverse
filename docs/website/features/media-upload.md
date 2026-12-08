@@ -11,7 +11,7 @@ Share photos, videos, and audio with your community - no admin access needed, st
 - Select multiple files at once for bulk upload
 - Set a title, description, and tags for each file before submitting
 - Choose who can see each file: public, members only, friends, or private
-- Upload JPEG, PNG, GIF, WebP images; MP4 and WebM videos; MP3 and OGG audio
+- Upload JPEG, PNG, GIF, WebP and HEIC images; MP4 and WebM videos; MP3, OGG and M4A audio
 
 ## How It Works (for Users)
 
@@ -37,9 +37,9 @@ Share photos, videos, and audio with your community - no admin access needed, st
 
 | Type | Formats |
 |------|---------|
-| Images | JPEG, PNG, GIF, WebP |
+| Images | JPEG, PNG, GIF, WebP, HEIC (saved as JPEG) |
 | Video | MP4, WebM |
-| Audio | MP3 (MPEG), OGG |
+| Audio | MP3 (MPEG), OGG, M4A |
 
 Customize allowed types in **MediaVerse > Settings > General**.
 
@@ -87,6 +87,8 @@ When uploading multiple files at once into an album, MediaVerse now creates **on
 The settings cog on dashboard cards now opens a prefilled edit modal - change title, description, privacy level, and per-media **Allow Downloads** in place. Save updates the row live without a page reload. The matching `PUT /mvs/v1/media/{id}` REST endpoint accepts an `allow_download` boolean.
 
 Editing a media item looks and works the same everywhere: on its own page (a panel under the photo), from My Media, from the lightbox and from a BuddyPress media tab. The form has the title, description, tags (type a tag and press Enter, or pick a suggestion), privacy, the option to update the URL slug, the download switch and **Replace File**. A photo in an album shows that its privacy follows the album. If a save fails the message appears in the form and nothing you typed is lost.
+
+On a site that stores media in cloud storage, **Replace File** removes the old file from your server at once; its cloud copy and CDN cache are cleared by a background job a few moments later, so the old CDN link can keep working until that job runs.
 
 When you change the title, the URL slug stays stable by default. Tick the new **Update URL slug** checkbox if you want the slug regenerated from the new title - the page redirects to the new URL automatically so existing tabs and bookmarks don't 404.
 

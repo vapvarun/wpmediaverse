@@ -30,7 +30,7 @@ class NotificationListener {
 	 * Register hooks.
 	 */
 	public function init(): void {
-		add_action( 'mvs_message_sent', array( $this, 'on_message_sent' ), 10, 4 );
+		add_action( 'mvs_message_sent', array( $this, 'on_message_sent' ), 10, 5 );
 
 		$this->init_privacy();
 	}
@@ -52,12 +52,16 @@ class NotificationListener {
 	/**
 	 * Handle new message notification.
 	 *
-	 * @param int   $message_id      Message ID.
-	 * @param int   $conversation_id Conversation ID.
-	 * @param int   $sender_id       Sender user ID.
-	 * @param int[] $recipient_ids   Recipient user IDs.
+	 * @param int    $message_id      Message ID.
+	 * @param int    $conversation_id Conversation ID.
+	 * @param int    $sender_id       Sender user ID.
+	 * @param int[]  $recipient_ids   Recipient user IDs.
+	 * @param string $message_type    Message type; a 'system' line is never notified.
 	 */
-	public function on_message_sent( int $message_id, int $conversation_id, int $sender_id, array $recipient_ids ): void {
+	public function on_message_sent( int $message_id, int $conversation_id, int $sender_id, array $recipient_ids, string $message_type = 'text' ): void {
+		if ( 'system' === $message_type ) {
+			return;
+		}
 		foreach ( $recipient_ids as $recipient_id ) {
 			// Skip muted conversations — one shared check (expiry/auto-unmute
 			// included) that a host bridge must also honour.
@@ -67,6 +71,7 @@ class NotificationListener {
 
 			// When BuddyNext is active it owns notification routing and its own coalescing.
 			// Still clear the MVS unread cache so the BuddyNext nav badge can read it.
+			/** This filter is documented in includes/Admin/Settings/MessagingSettingsRegistrar.php */
 			if ( apply_filters( 'mvs_buddynext_active', false ) ) {
 				delete_transient( 'mvs_dm_unread_' . $recipient_id );
 				continue;

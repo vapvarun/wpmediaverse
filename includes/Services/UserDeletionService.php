@@ -381,6 +381,8 @@ class UserDeletionService {
 		/**
 		 * Fires after a user's wpmediaverse data has been purged.
 		 *
+		 * @since 1.1.2
+		 *
 		 * @param int $user_id Deleted user ID.
 		 */
 		do_action( 'mvs_user_data_purged', $user_id );

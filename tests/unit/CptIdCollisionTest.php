@@ -249,7 +249,11 @@ class CptIdCollisionTest extends WP_UnitTestCase {
 	 * down, and the correct outcome is simply that the bad write does not happen.
 	 */
 	public function test_repository_refuses_an_album_id(): void {
+		global $wpdb;
 		$album_id = self::factory()->post->create( array( 'post_type' => 'mvs_album' ) );
+		// Suites that TRUNCATE commit their rows, so an earlier test can leave a media row at this id; start clean.
+		$wpdb->delete( $wpdb->prefix . 'mvs_media_index', array( 'media_id' => $album_id ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+		$this->assertFalse( $this->repo->exists( $album_id ), 'Precondition: no media row at the album id.' );
 
 		$this->setExpectedIncorrectUsage( 'WPMediaVerse\\Repository\\MediaRepository::set_many' );
 		$this->repo->set_many( $album_id, array( 'privacy' => 'private', 'slug' => 'nope' ) );

@@ -51,6 +51,16 @@ final class CommunityNotificationContract {
 			static function ( $media_id ): void {
 				$media_id = (int) $media_id;
 				if ( $media_id > 0 ) {
+					/**
+					 * Fires when a notification object is gone for good, so a host can drop its copies.
+					 *
+					 * Fired on mvs_media_deleted (permanent delete only).
+					 *
+					 * @since 2.6.0
+					 *
+					 * @param string $object_type Object type ('media').
+					 * @param int    $object_id   Media ID.
+					 */
 					do_action( 'mvs_community_notification_removed', self::OBJECT_TYPE, $media_id );
 				}
 			},
@@ -89,7 +99,16 @@ final class CommunityNotificationContract {
 		// otherwise reach the bell with no switch and, for competitions, with a
 		// competition id in the media slot. The host-owned types are simply not
 		// declared.
-		$type     = sanitize_key( $type );
+		$type = sanitize_key( $type );
+		/**
+		 * Filters the notification types MediaVerse declares to a community host.
+		 *
+		 * Each entry is slug => { label, description, default_on }, so the host can list one switch per type.
+		 *
+		 * @since 2.6.0
+		 *
+		 * @param array $types Default empty; MediaVerse adds its own.
+		 */
 		$declared = (array) apply_filters( 'mvs_community_notification_types', array() );
 		if ( '' === $type || ! isset( $declared[ $type ] ) ) {
 			return array();

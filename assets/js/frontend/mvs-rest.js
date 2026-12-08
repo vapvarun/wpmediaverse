@@ -671,7 +671,71 @@
 	 * @param {Function} onProgress Optional ( loaded, total ) callback.
 	 * @return {Promise<Object>} restFetch result { ok, status, data }.
 	 */
+	/**
+	 * The server's media rules, asked before a file is sent: an upload or replace on /mvs/v1/media that the server
+	 * would refuse for its size or type is answered here, in the same shape as a refusal from the server.
+	 *
+	 * @param {string} url  Upload URL.
+	 * @param {File}   file File.
+	 * @return {Object|null} A restFetch-shaped refusal, or null to send.
+	 */
+	function mediaRuleRefusal( url, file ) {
+		if ( ! /\/mvs\/v1\/media(\/\d+\/replace)?\/?(\?|$)/.test( String( url ) ) ) {
+			return null;
+		}
+		return mediaFileRefusal( file );
+	}
+
+	/**
+	 * The media rules for one file, whatever surface picked it.
+	 *
+	 * @param {File} file File.
+	 * @return {Object|null} A restFetch-shaped refusal, or null when the file may go.
+	 */
+	function mediaFileRefusal( file ) {
+		const rules = ( window.mvsRestConfig || {} ).upload;
+		if ( ! rules ) {
+			return null;
+		}
+		const refuse = ( status, code, message ) => ( { ok: false, status, data: { code, message, data: { status } } } );
+		if ( rules.maxBytes && file.size > rules.maxBytes ) {
+			return refuse( 413, 'mvs_file_too_large', rules.tooLarge );
+		}
+		const ext = '.' + String( file.name || '' ).split( '.' ).pop().toLowerCase();
+		const known = ( rules.mimes || [] ).includes( file.type ) || String( rules.accept || '' ).split( ',' ).includes( ext );
+		return known ? null : refuse( 400, 'mvs_invalid_type', rules.typeRefused );
+	}
+
+	/**
+	 * Split a pick into the files the site takes and one note naming every file left out, grouped by reason, so a
+	 * mixed pick never drops a file without saying why.
+	 *
+	 * @param {File[]} files Picked files.
+	 * @return {{kept: File[], note: string}} Files to keep, and the note ('' when none were left out).
+	 */
+	function sortPicked( files ) {
+		const rules = ( window.mvsRestConfig || {} ).upload || {};
+		const kept = [];
+		const refused = {};
+		Array.from( files || [] ).forEach( ( file ) => {
+			const r = mediaFileRefusal( file );
+			if ( r ) {
+				( refused[ r.data.message ] = refused[ r.data.message ] || [] ).push( file.name );
+			} else {
+				kept.push( file );
+			}
+		} );
+		const note = Object.keys( refused ).map( ( reason ) =>
+			( rules.notAdded || '%1$s Not added: %2$s.' ).replace( '%1$s', reason ).replace( '%2$s', refused[ reason ].join( ', ' ) )
+		).join( ' ' );
+		return { kept, note };
+	}
+
 	async function uploadMedia( url, file, fields, onProgress ) {
+		const refused = mediaRuleRefusal( url, file );
+		if ( refused ) {
+			return refused;
+		}
 		const f  = fields || {};
 		const fd = new FormData();
 		fd.append( 'file', file );
@@ -696,14 +760,173 @@
 		} else {
 			await appendVideoPoster( fd, file );
 		}
-		return restFetch( url, { method: 'POST', body: fd, onUploadProgress: onProgress, signal: f.signal } );
+		const res = await restFetch( url, { method: 'POST', body: fd, onUploadProgress: onProgress, signal: f.signal } );
+		if ( res.ok && res.data && res.data.id ) {
+			mvsEmit( 'upload-complete', { id: res.data.id, item: res.data } );
+		}
+		return res;
 	}
 
+	/**
+	 * The note every upload surface adds when files were already in the member's library: names them, and says the
+	 * copy was kept (the owner's "warn" duplicate mode saves it).
+	 *
+	 * @param {string[]} names File names the server flagged as duplicates.
+	 * @return {string} The note, or '' for none.
+	 */
+	function i18nFn( name ) {
+		return ( window.wp && window.wp.i18n && window.wp.i18n[ name ] ) ? window.wp.i18n[ name ] : null;
+	}
+
+	/**
+	 * One row per picked file, for every upload surface (the Upload block and My Media):
+	 * a preview for a photo, its kind for anything else, its name and a remove label.
+	 *
+	 * @param {File[]} files Picked files.
+	 * @return {Object[]} Rows: key, name, thumb (object URL or ''), kind, removeLabel.
+	 */
+	function pickedItems( files ) {
+		var tr = i18nFn( '__' ) || function ( s ) { return s; };
+		var kinds = {
+			image: tr( 'Photo', 'wpmediaverse' ),
+			video: tr( 'Video', 'wpmediaverse' ),
+			audio: tr( 'Audio', 'wpmediaverse' ),
+		};
+		/* translators: %s: file name. */
+		var remove = tr( 'Remove %s', 'wpmediaverse' );
+		return Array.prototype.map.call( files, function ( f, i ) {
+			var kind = String( f.type || '' ).split( '/' )[ 0 ];
+			return {
+				key: i + ':' + f.name + ':' + f.size,
+				name: f.name,
+				thumb: 'image' === kind ? URL.createObjectURL( f ) : '',
+				kind: kinds[ kind ] || tr( 'File', 'wpmediaverse' ),
+				removeLabel: remove.replace( '%s', f.name ),
+			};
+		} );
+	}
+
+	/**
+	 * Free the photo previews of picked rows.
+	 *
+	 * @param {Object[]} items Rows from pickedItems().
+	 */
+	function releasePicked( items ) {
+		( items || [] ).forEach( function ( it ) {
+			if ( it.thumb ) {
+				URL.revokeObjectURL( it.thumb );
+			}
+		} );
+	}
+
+	/**
+	 * Drop one picked row and its file.
+	 *
+	 * @param {Object[]} items Rows.
+	 * @param {File[]}   files Files, in the same order.
+	 * @param {string}   key   Row key.
+	 * @return {{items: Object[], files: File[]}|null} The remaining rows and files; null when the key is unknown.
+	 */
+	function removePicked( items, files, key ) {
+		var at = ( items || [] ).findIndex( function ( it ) { return it.key === key; } );
+		if ( at < 0 ) {
+			return null;
+		}
+		releasePicked( [ items[ at ] ] );
+		return {
+			items: items.filter( function ( it, i ) { return i !== at; } ),
+			files: Array.prototype.filter.call( files || [], function ( f, i ) { return i !== at; } ),
+		};
+	}
+
+	/**
+	 * "These details apply to all N files.", or '' for a single file.
+	 *
+	 * @param {number} n Files picked.
+	 * @return {string}
+	 */
+	function appliesToAll( n ) {
+		if ( n < 2 ) {
+			return '';
+		}
+		var nx = i18nFn( '_n' ) || function ( one, many, c ) { return 1 === c ? one : many; };
+		/* translators: %d: number of files picked. */
+		return nx( 'These details apply to all %d files.', 'These details apply to all %d files.', n, 'wpmediaverse' ).replace( '%d', n );
+	}
+
+	function duplicateNote( names ) {
+		if ( ! names || ! names.length ) {
+			return '';
+		}
+		var nx = ( window.wp && window.wp.i18n && window.wp.i18n._n )
+			? window.wp.i18n._n
+			: function ( one, many, n ) { return 1 === n ? one : many; };
+		return nx(
+			'%s was already in your library. It was added again.',
+			'%s were already in your library. They were added again.',
+			names.length,
+			'wpmediaverse'
+		).replace( '%s', names.join( ', ' ) );
+	}
+
+	/**
+	 * Names MediaVerse fired before 2.8.0, still fired beside the mvs: name.
+	 * shortcut: kept for one release, delete in 2.9.0 together with the docs row.
+	 */
+	const LEGACY_EVENT_NAMES = {
+		'favorite-click': 'mvs-favorite-click',
+		'collections-click': 'mvs-collections-click',
+		'collections-changed': 'mvs-collections-changed',
+		'open-conversation': 'mvs-open-conversation',
+	};
+
+	/**
+	 * Fire a MediaVerse browser event, `mvs:<name>`, the one way every script does.
+	 *
+	 * Listed in the developer guide (JavaScript events). Bubbles, so a listener
+	 * on document hears an event fired on an element.
+	 *
+	 * @since 2.8.0
+	 *
+	 * @param {string}  name              Name without the prefix, e.g. 'upload-complete'.
+	 * @param {Object}  detail            Event detail.
+	 * @param {Object}  [opts]            Options.
+	 * @param {Element} [opts.target]     Element to fire on (default document).
+	 * @param {boolean} [opts.cancelable] Whether a listener may cancel it.
+	 * @return {boolean} False when a listener called preventDefault().
+	 */
+	function mvsEmit( name, detail, opts ) {
+		const o = opts || {};
+		const target = o.target || document;
+		let go = true;
+		[ 'mvs:' + name ]
+			.concat( LEGACY_EVENT_NAMES[ name ] || [] )
+			.forEach( function ( type ) {
+				const ev = new CustomEvent( type, {
+					bubbles: true,
+					cancelable: !! o.cancelable,
+					detail,
+				} );
+				if ( ! target.dispatchEvent( ev ) ) {
+					go = false;
+				}
+			} );
+		return go;
+	}
+
+	window.mvsEmit = mvsEmit;
+
 	window.mvsRest = {
+		duplicateNote: duplicateNote,
+		pickedItems: pickedItems,
+		removePicked: removePicked,
+		releasePicked: releasePicked,
+		appliesToAll: appliesToAll,
 		restFetch: restFetch,
 		createAlbum: createAlbum,
 		markAsStory: markAsStory,
 		uploadMedia: uploadMedia,
+		sortPicked: sortPicked,
 		appendVideoPoster: appendVideoPoster,
 		captureVideoFrame: captureVideoFrame,
 		proUrl: proUrl

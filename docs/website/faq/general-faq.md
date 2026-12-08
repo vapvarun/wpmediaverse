@@ -10,7 +10,7 @@ When BuddyNext or BuddyPress is active, MediaVerse connects to it automatically.
 
 ## What can members upload?
 
-By default: JPEG, PNG, GIF and WebP images, MP4 and WebM video, and MP3 and OGG audio. You choose the list in **MediaVerse > Settings > General > Allowed File Types**. See [General Settings](../settings/general.md).
+By default: JPEG, PNG, GIF, WebP and HEIC (iPhone) images, MP4 and WebM video, and MP3, OGG and M4A (voice memo) audio. Sites set up before 2.8.0 keep their saved list; tick HEIC and M4A to add them. You choose the list in **MediaVerse > Settings > General > Allowed File Types**. See [General Settings](../settings/general.md).
 
 Videos that an iPhone saves as MP4 with the M4V brand upload like any other MP4.
 

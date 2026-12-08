@@ -121,7 +121,8 @@ class FieldRenderer {
 		// A stored value above what the server allows (the 100 MB default on a smaller host) can never be uploaded,
 		// and as the field's own value it fails the browser's max check, so the very first Save was blocked. Show
 		// the largest value that works.
-		$bytes    = min( (int) get_option( $args['option'], \WPMediaVerse\Core\SettingsHelper::default_max_upload_size() ), $server_max );
+		$stored   = (int) get_option( $args['option'], \WPMediaVerse\Core\SettingsHelper::default_max_upload_size() );
+		$bytes    = min( $stored, $server_max );
 		$mb_value = round( $bytes / MB_IN_BYTES );
 
 		printf(
@@ -138,6 +139,18 @@ class FieldRenderer {
 				esc_html( $server_mb )
 			)
 		);
+		if ( $stored > $server_max ) {
+			// Say why the field shows less than was saved, and where the real limit lives.
+			printf(
+				'<p class="description mvs-field-note">%s</p>',
+				sprintf(
+					/* translators: 1: saved size in MB, 2: server upload limit in MB */
+					esc_html__( 'The saved value is %1$s MB, but your server accepts at most %2$s MB, so uploads stop at %2$s MB. To allow larger files, ask your host to raise upload_max_filesize and post_max_size.', 'wpmediaverse' ),
+					esc_html( (string) round( $stored / MB_IN_BYTES ) ),
+					esc_html( (string) $server_mb )
+				)
+			);
+		}
 	}
 
 	/**
@@ -161,6 +174,8 @@ class FieldRenderer {
 				'image/png'  => 'PNG',
 				'image/gif'  => 'GIF',
 				'image/webp' => 'WebP',
+				/* translators: HEIC is the iPhone camera's photo format. */
+				'image/heic' => __( 'HEIC (iPhone, saved as JPEG)', 'wpmediaverse' ),
 			),
 			__( 'Video', 'wpmediaverse' )  => array(
 				'video/mp4'  => 'MP4',
@@ -169,6 +184,7 @@ class FieldRenderer {
 			__( 'Audio', 'wpmediaverse' )  => array(
 				'audio/mpeg' => 'MP3',
 				'audio/ogg'  => 'OGG',
+				'audio/mp4'  => __( 'M4A (voice memos)', 'wpmediaverse' ),
 			),
 			// Documents group (PDF) removed from the picker in 1.2.3 — see
 			// SettingsRegistrar::DEFAULT_ALLOWED_FILE_TYPES note. The picker is
@@ -204,22 +220,37 @@ class FieldRenderer {
 			esc_attr( Sanitizers::FILE_TYPES_PRESENT_FIELD )
 		);
 
+		$any_refused = false;
 		echo '<div class="mvs-file-types-grid">';
 		foreach ( $groups as $group_label => $mimes ) {
 			printf( '<div class="mvs-file-types-group"><strong>%s</strong>', esc_html( $group_label ) );
 			foreach ( $mimes as $mime => $label ) {
 				$checked = in_array( $mime, $selected, true ) ? ' checked' : '';
+				// A type WordPress itself refuses here (core, or a security plugin through upload_mimes) is never
+				// offered to members whatever this box says, so the owner is told why.
+				$refused = '';
+				if ( ! \WPMediaVerse\Core\SettingsHelper::wordpress_allows( array( $mime ) ) ) {
+					$any_refused = true;
+					$refused     = sprintf( '<span class="mvs-file-type-refused">%s</span>', esc_html__( 'Blocked by WordPress', 'wpmediaverse' ) );
+				}
 				printf(
-					'<label><input type="checkbox" name="%s[]" value="%s"%s /> %s</label>',
+					'<label><input type="checkbox" name="%s[]" value="%s"%s /> %s%s</label>',
 					esc_attr( $args['option'] ),
 					esc_attr( $mime ),
 					esc_attr( $checked ),
-					esc_html( $label )
+					esc_html( $label ),
+					$refused // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- built from esc_html__() above.
 				);
 			}
 			echo '</div>';
 		}
 		echo '</div>';
+		if ( $any_refused ) {
+			printf(
+				'<p class="description">%s</p>',
+				esc_html__( 'Blocked by WordPress: WordPress, or a security plugin, does not allow this type on this site, so members cannot upload it whatever this box says.', 'wpmediaverse' )
+			);
+		}
 	}
 
 	/**
@@ -339,8 +370,8 @@ class FieldRenderer {
 	 *
 	 * The hidden input stays disabled (so it is not posted) until the owner
 	 * clicks Remove; assets/js/admin/secret-fields.js flips it, and
-	 * SettingsHelper::secret_removal_requested() reads it on save. Pro renders
-	 * the same markup for its own secret fields.
+	 * SettingsHelper::secret_removal_requested() reads it on save. Pro calls this
+	 * for its own secret fields.
 	 *
 	 * @param string $option Option name.
 	 */
@@ -351,6 +382,25 @@ class FieldRenderer {
 			esc_html__( 'Remove', 'wpmediaverse' ),
 			esc_attr__( 'Undo', 'wpmediaverse' ),
 			esc_attr( \WPMediaVerse\Core\SettingsHelper::REMOVE_SECRETS_FIELD )
+		);
+	}
+
+	/**
+	 * The show/hide (eye) button beside a credential field.
+	 *
+	 * Flips that field between type="password" and type="text", so the owner can
+	 * check a pasted key before saving. It only shows what was typed on this
+	 * page: a stored key is never printed into value=. assets/js/admin/secret-fields.js
+	 * handles the click; Pro calls this for its own secret fields.
+	 *
+	 * @param string $field_id Id of the input it reveals.
+	 */
+	public static function render_secret_reveal_toggle( string $field_id ): void {
+		printf(
+			'<button type="button" class="button mvs-secret-reveal" aria-controls="%1$s" aria-pressed="false" aria-label="%2$s" data-show-label="%2$s" data-hide-label="%3$s"><span class="dashicons dashicons-visibility" aria-hidden="true"></span></button>',
+			esc_attr( $field_id ),
+			esc_attr__( 'Show value', 'wpmediaverse' ),
+			esc_attr__( 'Hide value', 'wpmediaverse' )
 		);
 	}
 
@@ -378,12 +428,14 @@ class FieldRenderer {
 		}
 
 		printf(
-			'<input type="password" name="%1$s" id="%1$s" value="%2$s" class="regular-text" autocomplete="off" placeholder="%3$s" />',
+			'<span class="mvs-secret-field"><input type="password" name="%1$s" id="%1$s" value="%2$s" class="regular-text" autocomplete="off" placeholder="%3$s" />',
 			esc_attr( $args['option'] ),
 			'',
 			/* translators: %s: masked form of the stored key. */
 			esc_attr( $display ? sprintf( __( 'Current: %s', 'wpmediaverse' ), $display ) : '' )
 		);
+		self::render_secret_reveal_toggle( $args['option'] );
+		echo '</span>';
 		if ( $value ) {
 			self::render_secret_remove_control( $args['option'] );
 			echo '<p class="description">' . esc_html__( 'Leave empty to keep the current key.', 'wpmediaverse' ) . '</p>';
@@ -663,11 +715,14 @@ class FieldRenderer {
 			</p>
 			<p>
 				<label for="<?php echo esc_attr( $secret_id ); ?>"><?php esc_html_e( 'Secret:', 'wpmediaverse' ); ?></label><br />
+				<span class="mvs-secret-field">
 				<input type="password" name="<?php echo esc_attr( $name ); ?>[secret]" id="<?php echo esc_attr( $secret_id ); ?>" class="regular-text" autocomplete="off"
 					value=""
 					<?php /* translators: %s: masked form of the stored secret. */ ?>
 					placeholder="<?php echo esc_attr( '' !== $wh_display ? sprintf( __( 'Current: %s', 'wpmediaverse' ), $wh_display ) : __( 'Shared secret for signing', 'wpmediaverse' ) ); ?>"
 				/>
+				<?php self::render_secret_reveal_toggle( $secret_id ); ?>
+				</span>
 				<?php if ( '' !== $wh_secret ) : ?>
 					<?php self::render_secret_remove_control( $secret_id ); ?>
 					<span class="description"><?php esc_html_e( 'Leave empty to keep the current secret.', 'wpmediaverse' ); ?></span>

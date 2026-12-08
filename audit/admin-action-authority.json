@@ -25,7 +25,7 @@
     "its strictest rule everywhere and there is no wriggle room to claim otherwise.",
     "A member or public entry MUST carry a reason. A nopriv handler MUST carry a reason.",
     "",
-    "Free registers 6 handlers. One (admin_post_mvs_report_status) is conditional: it",
+    "Free registers 7 handlers. One (admin_post_mvs_report_status) is conditional: it",
     "mounts only when Pro is absent, so it does not appear in a runtime walk on a site",
     "running both. It carries conditional + conditional_on, the same escape hatch Pro's",
     "route-authority.json uses for feature toggles."
@@ -56,6 +56,17 @@
       "conditional": true,
       "conditional_on": "Plugin::init() registers admin.reports only when ! defined( 'MVS_PRO_VERSION' ) - Pro ships its own User Reports screen, and two reports menus would be confusing."
     },
+    "admin_post_mvs_report_takedown": {
+      "surface": "admin_post",
+      "callback": "WPMediaVerse\\Admin\\ModerationQueue::handle_takedown",
+      "audience": "moderator",
+      "capability": "manage_options|moderate_mvs_media",
+      "nonce_action": "mvs_report_takedown_{report_id}",
+      "nonce_field": "_wpnonce",
+      "writes": true,
+      "get_reachable": false,
+      "source": "wpmediaverse/includes/Admin/ModerationQueue.php:36"
+    },
     "admin_post_mvs_save_role_caps": {
       "surface": "admin_post",
       "callback": "WPMediaVerse\\Admin\\Settings\\PermissionsManager::save_role_caps",
@@ -79,6 +90,17 @@
       "get_reachable": false,
       "source": "wpmediaverse/includes/Admin/IntegrationsPage.php:239"
     },
+    "admin_post_wpmediaverse_retry_preset_activation": {
+      "surface": "admin_post",
+      "callback": "WPMediaVerse\\Core\\PresetActivation::handle_retry",
+      "audience": "admin",
+      "capability": "manage_options",
+      "nonce_action": "wpmediaverse_retry_preset_activation",
+      "nonce_field": "_wpnonce",
+      "writes": true,
+      "get_reachable": true,
+      "source": "wpmediaverse/includes/Core/PresetActivation.php:368"
+    },
     "wp_ajax_mvs_cleanup_demo_data": {
       "surface": "wp_ajax",
       "callback": "WPMediaVerse\\Admin\\OverviewPage::handle_cleanup_demo",
@@ -100,17 +122,6 @@
       "writes": true,
       "get_reachable": false,
       "source": "wpmediaverse/includes/Admin/OverviewPage.php:648"
-    },
-    "admin_post_wpmediaverse_retry_preset_activation": {
-      "surface": "admin_post",
-      "callback": "WPMediaVerse\\Core\\PresetActivation::handle_retry",
-      "audience": "admin",
-      "capability": "manage_options",
-      "nonce_action": "wpmediaverse_retry_preset_activation",
-      "nonce_field": "_wpnonce",
-      "writes": true,
-      "get_reachable": true,
-      "source": "wpmediaverse/includes/Core/PresetActivation.php:368"
     }
   }
 }

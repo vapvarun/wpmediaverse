@@ -85,11 +85,45 @@ class RouteAuthorityTest extends WP_UnitTestCase {
 					'methods'   => $methods,
 					'public'    => ( is_string( $cb ) && '__return_true' === $cb ),
 					'object_id' => (bool) preg_match( '/\(\?P<(id|media_id)>/', $route ),
+					'callback'  => self::callback_name( $cb ),
 				);
 			}
 		}
 
 		return $out;
+	}
+
+	/**
+	 * A permission callback as the manifest names it: Class::method, a function name, or Closure.
+	 *
+	 * @param mixed $cb Registered permission_callback.
+	 */
+	private static function callback_name( $cb ): string {
+		if ( $cb instanceof \Closure ) {
+			return 'Closure';
+		}
+		if ( is_string( $cb ) ) {
+			return $cb;
+		}
+		if ( is_array( $cb ) && 2 === count( $cb ) ) {
+			return ( is_object( $cb[0] ) ? get_class( $cb[0] ) : (string) $cb[0] ) . '::' . (string) $cb[1];
+		}
+		return '';
+	}
+
+	/**
+	 * The callback the manifest declares is the one that runs, so a reviewer reads the real guard.
+	 */
+	public function test_each_route_declares_the_callback_that_guards_it(): void {
+		$drift = array();
+		foreach ( $this->live_routes() as $key => $live ) {
+			$declared = (string) ( $this->manifest[ $key ]['permission_callback'] ?? '' );
+			if ( isset( $this->manifest[ $key ] ) && $declared !== $live['callback'] ) {
+				$drift[] = $key . ': declared ' . $declared . ', runs ' . $live['callback'];
+			}
+		}
+
+		$this->assertSame( array(), $drift, 'Update audit/route-authority.json to the callback that really guards each route, and re-check its audience.' );
 	}
 
 	public function test_every_live_route_declares_its_audience(): void {

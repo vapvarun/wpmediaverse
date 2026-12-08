@@ -193,6 +193,17 @@ abstract class BaseBPTabIntegration {
 	abstract protected function get_albums_index_url(): string;
 
 	/**
+	 * One album's view inside this tab, so a member opening it stays in the profile or group.
+	 *
+	 * @param int $album_id Album post id.
+	 * @return string The tab's album URL, or the album's own page when the tab has no index.
+	 */
+	protected function album_url( int $album_id ): string {
+		$index = $this->get_albums_index_url();
+		return '' !== $index ? trailingslashit( $index . get_post_field( 'post_name', $album_id ) ) : (string) get_permalink( $album_id );
+	}
+
+	/**
 	 * Empty-state messages. Owner / non-owner variants because the
 	 * copy says different things to the user themselves vs visitors.
 	 */
@@ -444,7 +455,7 @@ abstract class BaseBPTabIntegration {
 		</div>
 
 		<div class="mvs-bp-upload-wrap" id="mvs-bp-upload-wrap" style="display:none;">
-			<input type="file" multiple accept="image/*,video/*,audio/*" class="mvs-bp-file-input" id="mvs-bp-file-input" style="display:none" />
+			<input type="file" multiple accept="<?php echo esc_attr( \WPMediaVerse\Services\UploadService::picker_accept() ); ?>" class="mvs-bp-file-input" id="mvs-bp-file-input" style="display:none" />
 			<div class="mvs-bp-dropzone" id="mvs-bp-dropzone">
 				<i data-lucide="upload-cloud" aria-hidden="true"></i>
 				<span class="mvs-bp-dropzone-text"><?php esc_html_e( 'Drop files here or click to upload', 'wpmediaverse' ); ?></span>
@@ -524,10 +535,14 @@ abstract class BaseBPTabIntegration {
 					/* translators: 1: current file number, 2: total files. */
 					'uploading'     => __( 'Uploading %1$d of %2$d...', 'wpmediaverse' ),
 					/* translators: %d: number of files. */
-					'uploaded'      => __( '%d file(s) uploaded!', 'wpmediaverse' ),
+					'uploadedOne'   => _n( '%d file uploaded!', '%d files uploaded!', 1, 'wpmediaverse' ),
+					/* translators: %d: number of files. */
+					'uploaded'      => _n( '%d file uploaded!', '%d files uploaded!', 2, 'wpmediaverse' ),
 					'addingToAlbum' => __( 'Adding to album...', 'wpmediaverse' ),
 					/* translators: %d: number of files. */
-					'addedToAlbum'  => __( '%d file(s) added to album!', 'wpmediaverse' ),
+					'addedToAlbumOne' => _n( '%d file added to album!', '%d files added to album!', 1, 'wpmediaverse' ),
+					/* translators: %d: number of files. */
+					'addedToAlbum'  => _n( '%d file added to album!', '%d files added to album!', 2, 'wpmediaverse' ),
 					'uploadFailed'  => __( 'Upload failed. Please try again.', 'wpmediaverse' ),
 					/* translators: 1: files uploaded, 2: files that failed */
 					'someFailed'    => __( '%1$d uploaded, %2$d failed.', 'wpmediaverse' ),
@@ -673,7 +688,7 @@ abstract class BaseBPTabIntegration {
 
 			$cover_url  = $album_svc->get_cover_url( $album_id );
 			$item_count = $album_svc->viewable_item_count( $album_id, $viewer_id );
-			$album_link = get_permalink( $album_id );
+			$album_link = $this->album_url( $album_id );
 
 			echo '<div class="mvs-grid-item mvs-grid-item--album" data-album-id="' . esc_attr( (string) $album_id ) . '">';
 
@@ -791,17 +806,22 @@ abstract class BaseBPTabIntegration {
 	protected function render_album_upload_form( int $album_id ): void {
 		$this->enqueue_upload_assets();
 
-		echo '<div class="mvs-bp-profile-actions">';
-		echo '<button type="button" id="mvs-album-upload-btn" class="mvs-btn">';
-		echo '<i data-lucide="plus" aria-hidden="true"></i> ' . esc_html__( 'Add Media', 'wpmediaverse' );
+		// Save brings the member back to this tab's album view, not the standalone album page.
+		$pick_url = \WPMediaVerse\Core\DashboardSections::album_pick_url( $album_id, $this->album_url( $album_id ) );
+		echo '<div class="mvs-bp-profile-actions mvs-album-add-actions">';
+		echo '<button type="button" id="mvs-album-upload-btn" class="mvs-btn mvs-btn--primary">';
+		echo '<i data-lucide="upload" aria-hidden="true"></i> ' . esc_html__( 'Upload new', 'wpmediaverse' );
 		echo '</button>';
+		if ( '' !== $pick_url ) {
+			echo '<a class="mvs-btn mvs-btn--secondary" href="' . esc_url( $pick_url ) . '"><i data-lucide="images" aria-hidden="true"></i> ' . esc_html__( 'Choose from your media', 'wpmediaverse' ) . '</a>';
+		}
 		echo '</div>';
 
 		// The album uploader (album-upload.js) is the one owner of uploading into
 		// an album; this tab only adds its context fields (a group id) for it.
 		wp_enqueue_script( 'mvs-album-upload' );
 		echo '<div id="mvs-album-upload-wrap" class="mvs-bp-upload-wrap" style="display:none;" data-album-id="' . (int) $album_id . '" data-upload-extra="' . esc_attr( (string) wp_json_encode( (object) $this->extra_upload_fields() ) ) . '">';
-		echo '<input type="file" multiple accept="image/*,video/*,audio/*" id="mvs-album-file-input" style="display:none" />';
+		echo '<input type="file" multiple accept="' . esc_attr( \WPMediaVerse\Services\UploadService::picker_accept() ) . '" id="mvs-album-file-input" style="display:none" />';
 		echo '<div class="mvs-bp-dropzone" id="mvs-album-dropzone">';
 		echo '<i data-lucide="upload-cloud" aria-hidden="true"></i>';
 		echo '<span class="mvs-bp-dropzone-text">' . esc_html__( 'Drop files here or click to upload into this album', 'wpmediaverse' ) . '</span>';

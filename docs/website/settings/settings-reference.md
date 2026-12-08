@@ -50,7 +50,7 @@ Duplicate detection checks only the member's own uploads; a file another member 
 | `mvs_members_only` | Members Only | boolean | `false` |
 | `mvs_allow_user_privacy` | Allow Users to Set Privacy | boolean | `true` |
 | `mvs_upload_roles` | Who can upload media | array | *(empty array)* |
-| `mvs_allow_downloads` | Allow Downloads (Display tab) | boolean | `true` |
+| `mvs_allow_downloads` | Allow Downloads (Display tab). Photos, video and audio only | boolean | `true` |
 
 `mvs_default_privacy` is the level applied when the uploader makes no choice. A fresh install on a private community (one that answers `mvs_rest_require_auth` with `true`, such as BuddyNext's private mode) starts at `members`, because public files can be opened by anyone holding the file address. A site that becomes private later keeps its saved value, and administrators see a one-time notice on MediaVerse screens offering to switch to Members Only. `mvs_members_only` sends visitors who are not logged in to the login page and makes the API refuse them. When a community plugin answers `mvs_rest_require_auth`, its answer wins and the screen shows it instead of a switch. When `mvs_allow_user_privacy` is off, the privacy select is removed from the upload form and every upload takes the default.
 
@@ -142,8 +142,12 @@ Note the pairing: `mvs_ai_auto_tag` decides whether tags are *generated*, and `m
 | `mvs_email_battle_invite` | Photo battle invites | boolean | `false` (a new install turns it on) |
 | `mvs_email_document_shared` | Documents shared with a member | boolean | `false` (a new install turns it on) |
 | `mvs_email_report_outcome` | Report reviewed | boolean | `false` (a new install turns it on) |
-| `mvs_email_new_follower` | New follower | boolean | `false` (a new install turns it on) |
+| `mvs_email_new_follower` | New follower | boolean | `false` |
 | `mvs_email_media_comment` | Comment on their media | boolean | `false` (a new install turns it on) |
+| `mvs_pro_email_challenge_created` | Challenge set up (Pro) | boolean | `true` |
+| `mvs_pro_email_challenge_entry` | Challenge entry received (Pro) | boolean | `true` |
+| `mvs_pro_email_challenge_winner` | Challenge winners (Pro) | boolean | `true` |
+| `mvs_pro_email_challenge_participant` | Challenge results for entrants (Pro) | boolean | `true` |
 
 ### Pages
 
@@ -248,6 +252,7 @@ On the **Mobile App** tab since 2.6.0 (moved from Display).
 | `mvs_watermark_image_id` | Watermark Image | integer | `0` |
 | `mvs_watermark_position` | Position | string | `bottom-right` |
 | `mvs_watermark_opacity` | Opacity (%) | integer | `40` |
+| `mvs_watermark_logo_size` | Logo size (% of image width) | integer | `20` |
 | `mvs_watermark_font_size` | Text Size | integer | `24` |
 | `mvs_watermark_color` | Text Color | string | `#ffffff` |
 

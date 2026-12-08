@@ -37,6 +37,7 @@ Go to **MediaVerse > Settings > Storage**, find the **Image Watermarking** secti
 | Watermark Image | `mvs_watermark_image_id` | `0` | WordPress attachment ID of the logo image (used when type is `image`) |
 | Position | `mvs_watermark_position` | `bottom-right` | Where on the image to place the watermark |
 | Opacity (%) | `mvs_watermark_opacity` | `40` | Watermark opacity, 0 (transparent) to 100 (opaque) |
+| Logo size (% of image width) | `mvs_watermark_logo_size` | `20` | How wide the logo is compared with the photo, 5 to 50 (used when type is `image` or `both`) |
 | Text Size | `mvs_watermark_font_size` | `24` | Base size for text watermarks, calibrated for an image about 1000px wide; scales with the image |
 | Text Color | `mvs_watermark_color` | `#ffffff` | Hex colour for text watermarks |
 
@@ -75,7 +76,7 @@ add_filter( 'mvs_watermark_font_path', function ( $path, $config ) {
 
 ## Logo watermarks
 
-When **Watermark Type** is **Image (logo)**, select an image from your WordPress Media Library using the **Watermark Image** field (its attachment ID is stored in `mvs_watermark_image_id`). MediaVerse Pro scales the logo to roughly 20% of the base image width before compositing. A PNG with a transparent background is recommended.
+When **Watermark Type** is **Image (logo)**, select an image from your WordPress Media Library using the **Watermark Image** field (its attachment ID is stored in `mvs_watermark_image_id`). MediaVerse Pro scales the logo to the **Logo size** share of the base image width (20% by default, 5 to 50) before compositing. A PNG with a transparent background is recommended: its transparent areas stay transparent at every opacity, so a round logo prints as a round logo, not inside a box.
 
 ## Both (logo and text)
 

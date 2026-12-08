@@ -58,10 +58,19 @@
 		if ( ! previewEl ) {
 			return;
 		}
-		files.forEach( function ( file ) {
-			if ( ! file.type.match( /^(image|video|audio)\// ) ) {
-				return;
+		// Only the files the site takes are previewed and sent; the rest are named, with the reason, in the status.
+		var sorted = window.mvsRest.sortPicked( files );
+		var note = sorted.note;
+		files = sorted.kept;
+		if ( ! files.length ) {
+			var statusEl = el( 'mvs-album-upload-status' );
+			if ( statusEl ) {
+				statusEl.style.display = 'block';
+				window.mvsDropzone.showFailure( statusEl, note );
 			}
+			return;
+		}
+		files.forEach( function ( file ) {
 			var thumb = document.createElement( 'div' );
 			thumb.className = 'mvs-bp-upload-thumb';
 			if ( file.type.match( /^image\// ) ) {
@@ -80,7 +89,7 @@
 			}
 			previewEl.appendChild( thumb );
 		} );
-		uploadAndAddToAlbum( files );
+		uploadAndAddToAlbum( files, note );
 	}
 
 	// Context fields a surface adds to every upload (a BuddyPress group id),
@@ -94,7 +103,7 @@
 		}
 	}
 
-	function uploadAndAddToAlbum( files ) {
+	function uploadAndAddToAlbum( files, refusedNote ) {
 		var statusEl = el( 'mvs-album-upload-status' );
 		var album = albumId();
 		if ( ! statusEl || ! album ) {
@@ -104,6 +113,7 @@
 		var total = files.length, done = 0, failed = 0;
 		var uploadedIds = [];
 		var lastError = '';
+		var leftOut = refusedNote ? ' ' + refusedNote : '';
 		var dz = window.mvsDropzone;
 		// Mirror the shared-ui modal flag (src/blocks/shared-ui/view.js:878):
 		// for ≥2-file album batches, tag each per-file POST so the server
@@ -118,7 +128,7 @@
 			if ( done >= total ) {
 				if ( ! uploadedIds.length ) {
 					// Nothing got in: say why and stay, never a silent "Uploading...".
-					dz.showFailure( statusEl, lastError || i18n.uploadFailed || '' );
+					dz.showFailure( statusEl, ( lastError || i18n.uploadFailed || '' ) + leftOut );
 					return;
 				}
 				statusEl.textContent = i18n.addingToAlbum || '';
@@ -126,16 +136,16 @@
 					method: 'POST',
 					body: { media_ids: uploadedIds },
 				} ).then( function () {
-					if ( failed ) {
+					if ( failed || leftOut ) {
 						// Some got in: keep the reason on screen long enough to read.
-						dz.showFailure( statusEl, ( i18n.someFailed || '' ).replace( '%1$d', uploadedIds.length ).replace( '%2$d', failed ) + ' ' + lastError );
+						dz.showFailure( statusEl, ( failed ? ( i18n.someFailed || '' ).replace( '%1$d', uploadedIds.length ).replace( '%2$d', failed ) + ' ' + lastError : '' ) + leftOut );
 					} else {
-						statusEl.textContent = ( i18n.addedToAlbum || '' ).replace( '%d', uploadedIds.length );
+						statusEl.textContent = ( ( 1 === uploadedIds.length ? i18n.addedToAlbumOne : i18n.addedToAlbum ) || '' ).replace( '%d', uploadedIds.length );
 						statusEl.className = 'mvs-bp-upload-status mvs-bp-upload-status--success';
 					}
 					setTimeout( function () {
 						window.location.reload();
-					}, failed ? 2500 : 800 );
+					}, failed || leftOut ? 4000 : 800 );
 				} );
 				return;
 			}

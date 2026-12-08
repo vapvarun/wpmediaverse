@@ -23,11 +23,16 @@ $mvs_privacy  = (string) ( $mvs_row['privacy'] ?? 'private' );
 ?>
 <div class="wrap wpmediaverse-admin mvs-documents-admin">
 
-	<h1 class="wp-heading-inline"><?php esc_html_e( 'Edit Document', 'wpmediaverse' ); ?></h1>
-	<a href="<?php echo esc_url( $mvs_list_url ); ?>" class="page-title-action">
-		<?php esc_html_e( 'Back to Documents', 'wpmediaverse' ); ?>
-	</a>
-	<hr class="wp-header-end">
+	<?php
+	$mvs_out = \WPMediaVerse\Core\Plugin::container()->get( 'template_helpers' )->render_admin_page_header(
+		array(
+			'title'   => __( 'Edit Document', 'wpmediaverse' ),
+			'icon'    => 'file-pen',
+			'actions' => '<a href="' . esc_url( $mvs_list_url ) . '" class="page-title-action">' . esc_html__( 'Back to Documents', 'wpmediaverse' ) . '</a>',
+		)
+	);
+	echo $mvs_out; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped by the helper.
+	?>
 
 	<?php if ( '' !== $mvs_notice ) : ?>
 		<div class="notice <?php echo esc_attr( \WPMediaVerse\Admin\DocumentListPage::notice_class() ); ?> is-dismissible">

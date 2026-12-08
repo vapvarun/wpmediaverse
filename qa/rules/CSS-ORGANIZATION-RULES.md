@@ -201,8 +201,23 @@ RTL correctness comes from two places instead:
    reading direction. Prefer `inset-inline-start/end`, `margin-inline-*` and
    `padding-inline-*` in new rules - they flip for free.
 
-`border-left`/`border-right` are deliberately out of that scope; where they
-matter they keep their existing `[dir="rtl"]` overrides.
+   The same goes for `border-left/right`: a coloured accent edge is
+   `border-inline-start`. In Pro each stylesheet has ONE accent-edge rule that
+   lists its panels; a variant sets only `--mvs-edge-accent` (and rarely
+   `--mvs-edge-accent-width`), never its own border.
+
+Enforced: `bin/coding-rules-check.sh` Rule 13 (Free) and Rule 11 (Pro) run
+`bin/lib/css-logical-check.php` over `assets/` and `templates/` CSS. Allowed:
+`left: 50%` centring, and a declaration whose line carries a
+`/* rtl-physical: <reason> */` comment (none today: the lightbox and Instagram
+carousel prev/next mirror, with their chevrons flipped and, in the lightbox, the
+arrow keys and swipe swapped). Symmetric pairs are
+written as `inset-inline`, `margin-inline` or `border-inline`. `src/` is not
+scanned: wp-scripts builds an `-rtl.css` twin of block CSS that WordPress serves
+on right-to-left sites. Keep `[dir="rtl"]` rules only for what the browser does
+not mirror (an arrow icon's `scaleX(-1)`, a gradient mask's direction); a
+`[dir="rtl"]` rule that sets `flex-direction: row-reverse` or `text-align: right`
+double-flips and must not come back.
 
 ### Precedent (already in tree)
 

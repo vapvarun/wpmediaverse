@@ -164,7 +164,7 @@ class BackgroundJobsTest extends WP_UnitTestCase {
 		as_schedule_single_action( time() + HOUR_IN_SECONDS, ReportRepository::SWEEP_HOOK, array( 42 ), 'wpmediaverse' );
 
 		for ( $run = 0; $run < 2; $run++ ) {
-			update_option( Migrator::VERSION_OPTION, Migrator::CURRENT_VERSION - 1 );
+			update_option( Migrator::VERSION_OPTION, 46 ); // Before the job-group step (v47).
 			( new Migrator() )->run();
 		}
 
@@ -175,7 +175,7 @@ class BackgroundJobsTest extends WP_UnitTestCase {
 		set_current_screen( 'dashboard' ); // The move runs on scheduling requests only.
 		$when = time() + HOUR_IN_SECONDS;
 		as_schedule_single_action( $when, ReportRepository::SWEEP_HOOK, array( 42 ), 'wpmediaverse' );
-		update_option( Migrator::VERSION_OPTION, Migrator::CURRENT_VERSION - 1 );
+		update_option( Migrator::VERSION_OPTION, 46 ); // Before the job-group step (v47).
 
 		( new Migrator() )->run();
 

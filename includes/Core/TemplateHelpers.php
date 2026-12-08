@@ -223,6 +223,8 @@ class TemplateHelpers implements TemplateHelpersInterface {
 		/**
 		 * Filter the user profile URL.
 		 *
+		 * @since 1.0.0
+		 *
 		 * @param string $url     Profile URL (standalone default).
 		 * @param int    $user_id User ID.
 		 */
@@ -245,6 +247,8 @@ class TemplateHelpers implements TemplateHelpersInterface {
 		$name = get_the_author_meta( 'display_name', $user_id );
 		/**
 		 * Filter the user display name for media contexts.
+		 *
+		 * @since 1.0.0
 		 *
 		 * @param string $name    Display name.
 		 * @param int    $user_id User ID.
@@ -648,6 +652,9 @@ class TemplateHelpers implements TemplateHelpersInterface {
 	 * @return string Absolute URL of the bundled SVG asset.
 	 */
 	public static function default_video_poster_url(): string {
+		// Resolve via the plugin URL constant (defined in the entry file),
+		// matching how every other asset URL is built across the plugin.
+		$default = MVS_PLUGIN_URL . 'assets/images/default-video-poster.svg';
 		/**
 		 * Filter the default video poster URL.
 		 *
@@ -661,9 +668,6 @@ class TemplateHelpers implements TemplateHelpersInterface {
 		 *
 		 * @param string $url Default: plugin-bundled SVG asset URL.
 		 */
-		// Resolve via the plugin URL constant (defined in the entry file),
-		// matching how every other asset URL is built across the plugin.
-		$default = MVS_PLUGIN_URL . 'assets/images/default-video-poster.svg';
 		return (string) apply_filters( 'mvs_default_video_poster_url', $default );
 	}
 
@@ -732,7 +736,7 @@ class TemplateHelpers implements TemplateHelpersInterface {
 		/**
 		 * Filter the display label for every privacy level.
 		 *
-		 * @since 2.4.2
+		 * @since 2.5.0
 		 *
 		 * @param array<string,string> $labels Privacy slug => label.
 		 */
@@ -758,6 +762,36 @@ class TemplateHelpers implements TemplateHelpersInterface {
 		}
 
 		return ucfirst( str_replace( '_', ' ', $privacy ) );
+	}
+
+	/**
+	 * Who can see an item right now, for admin lists: its privacy only once it is published.
+	 *
+	 * A draft (held for moderation, or never posted) or a trashed item reaches nobody,
+	 * whatever privacy it stores, so it must not wear a green "Public" badge.
+	 *
+	 * @since 2.8.0
+	 *
+	 * @param string $privacy Stored privacy slug.
+	 * @param string $status  Stored status slug.
+	 * @return array{label:string, short:string, modifier:string} Full label, badge word, and the badge modifier ('hidden' when not visible).
+	 */
+	public static function admin_visibility( string $privacy, string $status ): array {
+		if ( 'publish' === $status ) {
+			return array(
+				'label'    => self::privacy_label( $privacy ),
+				'short'    => self::privacy_short_label( $privacy ),
+				'modifier' => $privacy,
+			);
+		}
+
+		$label = 'trash' === $status ? __( 'Not visible: in trash', 'wpmediaverse' ) : __( 'Not visible: draft', 'wpmediaverse' );
+
+		return array(
+			'label'    => $label,
+			'short'    => $label,
+			'modifier' => 'hidden',
+		);
 	}
 
 	/**
@@ -844,7 +878,7 @@ class TemplateHelpers implements TemplateHelpersInterface {
 		/**
 		 * Filter the privacy levels offered in a picker.
 		 *
-		 * @since 2.4.2
+		 * @since 2.5.0
 		 *
 		 * @param array<string,string> $choices Privacy slug => label.
 		 */
@@ -1044,6 +1078,86 @@ class TemplateHelpers implements TemplateHelpersInterface {
 		 * @param string $redirect Post-registration return URL.
 		 */
 		return (string) apply_filters( 'mvs_registration_url', $url, $redirect );
+	}
+
+	/**
+	 * Enqueue the profile-edit store (mvs/profile-edit) with its messages.
+	 *
+	 * The one place the store is loaded, for the [mvs_profile_edit] shortcode, the
+	 * /profile-edit/ page and the dashboard's Edit profile tab. The module is a
+	 * script module, which cannot call __(), so its messages are translated here
+	 * and read from state with an English fallback.
+	 *
+	 * @since 2.8.0
+	 */
+	public static function enqueue_profile_edit(): void {
+		$asset_file = MVS_PLUGIN_DIR . 'build/blocks/profile-edit/view.asset.php';
+		$asset      = file_exists( $asset_file )
+			? require $asset_file
+			: array(
+				'dependencies' => array(
+					array(
+						'id'     => '@wordpress/interactivity',
+						'import' => 'static',
+					),
+				),
+				'version'      => MVS_VERSION,
+			);
+		wp_enqueue_script_module(
+			'mvs-profile-edit',
+			MVS_PLUGIN_URL . 'assets/js/profile-edit.js',
+			$asset['dependencies'],
+			$asset['version']
+		);
+
+		wp_interactivity_state(
+			'mvs/profile-edit',
+			array(
+				'i18n' => array(
+					'profileSaved'        => __( 'Profile updated successfully.', 'wpmediaverse' ),
+					'profileFailed'       => __( 'Failed to save profile.', 'wpmediaverse' ),
+					'avatarSaved'         => __( 'Avatar updated.', 'wpmediaverse' ),
+					'avatarFailed'        => __( 'Failed to upload avatar.', 'wpmediaverse' ),
+					'uploadFailed'        => __( 'Upload failed. Please try again.', 'wpmediaverse' ),
+					'avatarRemoved'       => __( 'Avatar removed. Using Gravatar.', 'wpmediaverse' ),
+					'avatarRemoveFailed'  => __( 'Failed to remove avatar.', 'wpmediaverse' ),
+					'networkError'        => __( 'Network error. Please try again.', 'wpmediaverse' ),
+					'removeAvatarConfirm' => __( 'Remove your profile photo? The uploaded file is deleted.', 'wpmediaverse' ),
+					'removeAvatar'        => __( 'Remove', 'wpmediaverse' ),
+				),
+			)
+		);
+	}
+
+	/**
+	 * The visitor's version of a member-only action button ("Log in to enter", "Log in to vote").
+	 *
+	 * It sits in the slot where a member sees the action itself, as the same primary `.mvs-btn`, and goes
+	 * through the same login door as render_login_gate(), so a visitor meets one look and one door on every
+	 * MediaVerse screen instead of a text link here and a button there.
+	 *
+	 * @since 2.8.0
+	 *
+	 * @param string               $label    Translated button text, naming what logging in is for.
+	 * @param array<string,string> $attrs    Extra attributes, e.g. a `data-wp-bind--hidden` binding. A `class`
+	 *                                       entry is added to the button's own classes.
+	 * @param string               $redirect Where to come back to; the current page when empty.
+	 * @return string Escaped HTML.
+	 */
+	public static function visitor_login_button( string $label, array $attrs = array(), string $redirect = '' ): string {
+		if ( '' === $redirect ) {
+			$redirect = home_url( add_query_arg( array() ) );
+		}
+		$class = trim( 'mvs-btn mvs-btn--primary ' . ( $attrs['class'] ?? '' ) );
+		unset( $attrs['class'], $attrs['href'] );
+
+		$extra = '';
+		foreach ( $attrs as $name => $value ) {
+			$extra .= ' ' . esc_attr( (string) $name ) . '="' . esc_attr( (string) $value ) . '"';
+		}
+
+		return '<a class="' . esc_attr( $class ) . '" href="' . esc_url( self::login_url( $redirect ) ) . '"' . $extra . '>'
+			. esc_html( $label ) . '</a>';
 	}
 
 	/**
@@ -1337,13 +1451,14 @@ class TemplateHelpers implements TemplateHelpersInterface {
 		}
 		$valid_sizes = array_merge( get_intermediate_image_sizes(), array( 'full' ) );
 		$safe_size   = in_array( $size, $valid_sizes, true ) ? $size : \WPMediaVerse\Core\SettingsHelper::get_grid_thumb_size_key();
-		echo $this->media_thumbnail( // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- helper returns markup with all attribute values already escaped (size whitelisted + esc_attr'd, alt pre-escaped here).
+		$mvs_out = $this->media_thumbnail(
 			$media_id,
 			array(
 				'size' => esc_attr( $safe_size ),
 				'alt'  => esc_attr( $alt ),
 			)
 		);
+		echo $mvs_out; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- helper returns markup with all attribute values already escaped (size whitelisted + esc_attr'd, alt pre-escaped here).
 	}
 
 	/**
@@ -1390,6 +1505,151 @@ class TemplateHelpers implements TemplateHelpersInterface {
 	}
 
 	/**
+	 * Display words for each media type, the one list badges share.
+	 *
+	 * @since 2.8.0
+	 *
+	 * @return array<string,string>
+	 */
+	public static function media_kind_labels(): array {
+		return array(
+			'image'           => __( 'Photo', 'wpmediaverse' ),
+			'video'           => __( 'Video', 'wpmediaverse' ),
+			'audio'           => __( 'Audio', 'wpmediaverse' ),
+			'document'        => __( 'Document', 'wpmediaverse' ),
+			'legacy_document' => __( 'Document', 'wpmediaverse' ),
+		);
+	}
+
+	/**
+	 * The picked-files list of an upload surface: one row per file with its preview or kind, its name and a remove
+	 * button (rows from mvsRest.pickedItems()). Shared by the Upload block and My Media; the enclosing store supplies
+	 * the paths and an actions.removePending.
+	 *
+	 * @since 2.8.0
+	 *
+	 * @param string $items       Interactivity path to the rows, e.g. 'context.pendingItems'.
+	 * @param string $has_pending Interactivity path that is true while files are picked.
+	 */
+	public static function upload_picked_list( string $items, string $has_pending ): void {
+		?>
+		<ul class="mvs-upload-picked-list" hidden data-wp-bind--hidden="!<?php echo esc_attr( $has_pending ); ?>">
+			<template data-wp-each="<?php echo esc_attr( $items ); ?>" data-wp-each-key="context.item.key">
+				<li class="mvs-upload-picked-item">
+					<img class="mvs-upload-picked-thumb" alt="" data-wp-bind--hidden="!context.item.thumb" data-wp-bind--src="context.item.thumb" />
+					<span class="mvs-upload-picked-kind" data-wp-bind--hidden="context.item.thumb" data-wp-text="context.item.kind"></span>
+					<span class="mvs-upload-picked-name" data-wp-text="context.item.name"></span>
+					<button type="button" class="mvs-upload-picked-remove" data-wp-on--click="actions.removePending" data-wp-bind--aria-label="context.item.removeLabel">
+						<svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z" fill="currentColor"/></svg>
+					</button>
+				</li>
+			</template>
+		</ul>
+		<?php
+	}
+
+	/**
+	 * A gallery tile's badge: its count, and for a mix of kinds one icon per kind with the kinds in its title.
+	 * Mirrored by card-builders.js for tiles drawn in the browser.
+	 *
+	 * @since 2.8.0
+	 *
+	 * @param int      $count Items in the gallery.
+	 * @param string[] $kinds Distinct media types inside, in position order.
+	 */
+	public static function gallery_badge( int $count, array $kinds ): void {
+		$labels = self::media_kind_labels();
+		$icons  = array(
+			'image'           => 'image',
+			'video'           => 'video',
+			'audio'           => 'music',
+			'document'        => 'file-text',
+			'legacy_document' => 'file-text',
+		);
+		/* translators: %d: number of items in the gallery. */
+		$title = sprintf( _n( '%d item', '%d items', $count, 'wpmediaverse' ), $count );
+		$mixed = count( $kinds ) > 1;
+		if ( $mixed ) {
+			/* translators: 1: "3 items", 2: the kinds inside, e.g. "Photo, Video, Audio". */
+			$title = sprintf( __( '%1$s: %2$s', 'wpmediaverse' ), $title, implode( ', ', array_map( static fn( $k ) => $labels[ $k ] ?? $k, $kinds ) ) );
+		}
+		echo '<span class="mvs-gallery-badge" title="' . esc_attr( $title ) . '" aria-label="' . esc_attr( $title ) . '">';
+		foreach ( $mixed ? $kinds : array( 'gallery' ) as $kind ) {
+			echo '<span class="mvs-icon"><i data-lucide="' . esc_attr( $icons[ $kind ] ?? 'images' ) . '" aria-hidden="true"></i></span>';
+		}
+		echo ' ' . esc_html( (string) $count ) . '</span>';
+	}
+
+	/**
+	 * Load the gallery badges of one page in two queries, before its tiles render.
+	 *
+	 * @since 2.8.0
+	 *
+	 * @param int[]               $media_ids    The page's media ids.
+	 * @param array<string,mixed> $listing_args The listing's query() args; only its filter keys are used.
+	 */
+	public function prime_gallery_badges( array $media_ids, array $listing_args = array() ): void {
+		\WPMediaVerse\Core\Plugin::container()->get( 'media_repository' )->gallery_tile_kinds( $media_ids, null, self::gallery_filter_of( $listing_args ) );
+	}
+
+	/**
+	 * One tile's gallery badge (gallery_badge()), or '' for a tile that is not a gallery cover. Prime the page first.
+	 *
+	 * @since 2.8.0
+	 *
+	 * @param int                 $media_id     Media id.
+	 * @param array<string,mixed> $listing_args The listing's query() args; only its filter keys are used.
+	 * @return string Escaped markup.
+	 */
+	public function gallery_badge_html( int $media_id, array $listing_args = array() ): string {
+		$repo   = \WPMediaVerse\Core\Plugin::container()->get( 'media_repository' );
+		$filter = self::gallery_filter_of( $listing_args );
+		$count  = (int) ( $repo->gallery_tile_counts( array( $media_id ), null, $filter )[ $media_id ] ?? 0 );
+		if ( $count < 2 ) {
+			return '';
+		}
+		ob_start();
+		self::gallery_badge( $count, $repo->gallery_tile_kinds( array( $media_id ), null, $filter )[ $media_id ] ?? array() );
+		return (string) ob_get_clean();
+	}
+
+	/**
+	 * The filter part of a listing's query() args: the keys gallery_filter_args() produces.
+	 *
+	 * @param array<string,mixed> $listing_args query() args.
+	 * @return array<string,mixed>
+	 */
+	private static function gallery_filter_of( array $listing_args ): array {
+		return array_intersect_key( $listing_args, array_flip( array( 'media_types', 'tag_tt_id', 'category_tt_id', 'search', 'group_id' ) ) );
+	}
+
+	/**
+	 * The review marker for a tile only its author and moderators are listed.
+	 *
+	 * "Under review" for an item held or flagged for review, "Not approved" for one
+	 * a moderator rejected, nothing for an approved item. The same words the member
+	 * dashboard uses; every grid renderer, PHP and JS, shows the same marker.
+	 *
+	 * @since 2.8.0
+	 *
+	 * @param array<string,mixed> $media_row Media index row (needs moderation_status).
+	 * @return string Escaped markup, or ''.
+	 */
+	public function review_badge( array $media_row ): string {
+		$state = (string) ( $media_row['moderation_status'] ?? 'approved' );
+
+		if ( in_array( $state, array( 'pending', 'flagged' ), true ) ) {
+			$label = __( 'Under review', 'wpmediaverse' );
+		} elseif ( 'rejected' === $state ) {
+			$label = __( 'Not approved', 'wpmediaverse' );
+		} else {
+			return '';
+		}
+
+		return '<span class="mvs-review-badge mvs-review-badge--tile">' . esc_html( $label ) . '</span>';
+	}
+
+	/**
 	 * Render a complete grid item (thumbnail + overlay + info row).
 	 *
 	 * Reads media data from mvs_media_index via MediaRepository -- no get_post().
@@ -1418,7 +1678,8 @@ class TemplateHelpers implements TemplateHelpersInterface {
 			return;
 		}
 		$media_status = $media_row['status'] ?? 'publish';
-		if ( 'publish' !== $media_status ) {
+		$is_held      = 'draft' === $media_status && 'pending' === (string) ( $media_row['moderation_status'] ?? '' );
+		if ( 'publish' !== $media_status && ! $is_held ) {
 			return;
 		}
 
@@ -1458,11 +1719,9 @@ class TemplateHelpers implements TemplateHelpersInterface {
 			)
 		);
 
-		echo '<div class="' . esc_attr( $item_class ) . '"' . $data_str // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- $data_str is assembled from esc_attr()-wrapped key/value pairs above; the leading space + pre-escaped attrs are safe.
-			. $this->grid_item_ar_style( $media_row ) // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- helper esc_attr()s the only value it interpolates.
-			. ' data-wp-interactive="mvs/shared-ui" '
-			. $lightbox_ctx // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- wp_interactivity_data_wp_context() output (encoded + escaped JSON for the data-wp-context attribute).
-			. '>';
+		$mvs_out = '<div class="' . esc_attr( $item_class ) . '"' . $data_str . $this->grid_item_ar_style( $media_row ) . ' data-wp-interactive="mvs/shared-ui" ' . $lightbox_ctx . '>';
+		// $data_str is esc_attr()-wrapped pairs, grid_item_ar_style() esc_attr()s its value, $lightbox_ctx is wp_interactivity_data_wp_context() output.
+		echo $mvs_out; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- every part is escaped (see above).
 
 		// Bulk-select control, OPT-IN per surface and OWN ITEMS ONLY.
 		//
@@ -1519,11 +1778,11 @@ class TemplateHelpers implements TemplateHelpersInterface {
 		// title), the same text the lightbox and the JS cards use.
 		$this->render_grid_thumbnail( $media_id, $size );
 
-		// Gallery badge showing item count.
+		echo $this->review_badge( $media_row ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- the helper escapes.
+
 		if ( $is_gallery ) {
-			echo '<span class="mvs-gallery-badge" title="' . esc_attr( sprintf( /* translators: %d: number of items in the gallery. */ _n( '%d item', '%d items', $group_count, 'wpmediaverse' ), $group_count ) ) . '">';
-			echo '<span class="mvs-icon"><i data-lucide="images" aria-hidden="true"></i></span> ' . esc_html( $group_count );
-			echo '</span>';
+			$kinds = \WPMediaVerse\Core\Plugin::container()->get( 'media_repository' )->gallery_tile_kinds( array( $media_id ), null, (array) ( $options['gallery_filter'] ?? array() ) )[ $media_id ] ?? array();
+			self::gallery_badge( $group_count, $kinds );
 		}
 
 		if ( $show_overlay ) {
@@ -1572,15 +1831,16 @@ class TemplateHelpers implements TemplateHelpersInterface {
 	 * @param string            $name      Title shown in the row.
 	 * @param array<string,int> $stats     views, reactions, comments.
 	 * @param int               $author_id Uploader; 0 prints no uploader.
+	 * @param bool              $reactions False leaves the reaction count out (media grid block's Show reactions).
 	 */
-	public function render_grid_meta( int $media_id, string $name, array $stats, int $author_id ): void {
+	public function render_grid_meta( int $media_id, string $name, array $stats, int $author_id, bool $reactions = true ): void {
 		$created = (string) \WPMediaVerse\Core\Plugin::container()->get( 'media_repository' )->get( $media_id, 'created_at' );
 		echo '<div class="mvs-grid-item-details">';
 		echo '<span class="mvs-grid-item-name">' . esc_html( $name ) . '</span>';
 		if ( '' !== $created ) {
 			echo '<time class="mvs-grid-item-date" datetime="' . esc_attr( gmdate( 'c', (int) strtotime( $created . ' UTC' ) ) ) . '">' . esc_html( self::date_label( $created ) ) . '</time>';
 		}
-		$this->render_grid_stats( (int) ( $stats['views'] ?? 0 ), (int) ( $stats['reactions'] ?? 0 ), (int) ( $stats['comments'] ?? 0 ) );
+		$this->render_grid_stats( (int) ( $stats['views'] ?? 0 ), $reactions ? (int) ( $stats['reactions'] ?? 0 ) : null, (int) ( $stats['comments'] ?? 0 ) );
 		echo '</div>';
 
 		if ( ! $author_id ) {
@@ -1603,11 +1863,11 @@ class TemplateHelpers implements TemplateHelpersInterface {
 	 *
 	 * Lucide icons, aria-hidden, each count with a real label for screen readers.
 	 *
-	 * @param int $views     Views.
-	 * @param int $reactions Reactions.
-	 * @param int $comments  Comments.
+	 * @param int      $views     Views.
+	 * @param int|null $reactions Reactions; null prints no reaction count.
+	 * @param int      $comments  Comments.
 	 */
-	private function render_grid_stats( int $views, int $reactions, int $comments ): void {
+	private function render_grid_stats( int $views, ?int $reactions, int $comments ): void {
 		echo '<div class="mvs-grid-item-stats">';
 		if ( $views ) {
 			echo '<span class="mvs-grid-stat">';
@@ -1617,12 +1877,14 @@ class TemplateHelpers implements TemplateHelpersInterface {
 			echo '<span aria-hidden="true">' . esc_html( number_format_i18n( $views ) ) . '</span>';
 			echo '</span>';
 		}
+		if ( null !== $reactions ) {
 			echo '<span class="mvs-grid-stat">';
 			echo '<i data-lucide="heart" aria-hidden="true"></i>';
 			/* translators: %s: number of reactions. */
 			echo '<span class="mvs-sr-only">' . esc_html( sprintf( _n( '%s reaction', '%s reactions', (int) $reactions, 'wpmediaverse' ), number_format_i18n( $reactions ) ) ) . '</span>';
 			echo '<span aria-hidden="true">' . esc_html( number_format_i18n( $reactions ) ) . '</span>';
 			echo '</span>';
+		}
 			echo '<span class="mvs-grid-stat">';
 			echo '<i data-lucide="message-circle" aria-hidden="true"></i>';
 			/* translators: %s: number of comments. */
@@ -1842,7 +2104,14 @@ class TemplateHelpers implements TemplateHelpersInterface {
 			case 'album':
 			case 'collection':
 				$author_id = isset( $args['author_id'] ) ? (int) $args['author_id'] : 0;
-				if ( $author_id ) {
+				// The owner came from their own Albums or Collections list in My Media, so that is where back goes.
+				$own_list = $author_id && get_current_user_id() === $author_id ? \WPMediaVerse\Core\DashboardSections::url( 'album' === $context ? 'albums' : 'collections' ) : '';
+				if ( '' !== $own_list ) {
+					$parent = array(
+						'url'   => $own_list,
+						'label' => 'album' === $context ? __( 'My albums', 'wpmediaverse' ) : __( 'My collections', 'wpmediaverse' ),
+					);
+				} elseif ( $author_id ) {
 					$parent = array(
 						'url'   => $this->get_user_profile_url( $author_id ),
 						'label' => __( 'Profile', 'wpmediaverse' ),
@@ -1892,6 +2161,8 @@ class TemplateHelpers implements TemplateHelpersInterface {
 		 *
 		 * Pro extensions register their own contexts here (e.g. 'leaderboard').
 		 *
+		 * @since 1.1.2
+		 *
 		 * @param array|null $parent  ['url' => ..., 'label' => ...] or null.
 		 * @param string     $context Context string passed by the template.
 		 * @param array      $args    Context args.
@@ -1933,15 +2204,17 @@ class TemplateHelpers implements TemplateHelpersInterface {
 	 * @param string $icon    Lucide icon name.
 	 * @param string $title   Heading, e.g. "Log in to upload".
 	 * @param string $message One plain line.
+	 * @param string $return  Where login sends the visitor back to. Default: the current post's
+	 *                        permalink; a virtual route (no post, e.g. /messages/) passes its own URL.
 	 * @return string Escaped HTML.
 	 */
-	public function render_login_gate( string $icon, string $title, string $message ): string {
+	public function render_login_gate( string $icon, string $title, string $message, string $return = '' ): string {
 		// A shortcode on an ordinary page returns this before loading anything
 		// else, so the gate brings its own look and icon.
 		wp_enqueue_style( 'mvs-frontend' );
 		wp_enqueue_script( 'mvs-lucide' );
 
-		$return  = (string) get_permalink();
+		$return  = '' !== $return ? $return : (string) get_permalink();
 		$actions = array(
 			array(
 				'url'     => self::login_url( $return ),
@@ -1981,6 +2254,7 @@ class TemplateHelpers implements TemplateHelpersInterface {
 	 *     @type string $message Body line (optional).
 	 *     @type array  $actions List of [ 'url' | 'on_click' => , 'label' => , 'variant' => ] links, or buttons bound to an Interactivity action.
 	 *     @type string $class   Extra wrapper class(es).
+	 *     @type string $after   Pre-escaped HTML inside the panel after the actions (Explore's popular tags).
 	 * }
 	 * @return string Escaped HTML.
 	 */
@@ -2023,6 +2297,9 @@ class TemplateHelpers implements TemplateHelpersInterface {
 					);
 			}
 			$html .= '</div>';
+		}
+		if ( ! empty( $args['after'] ) ) {
+			$html .= (string) $args['after'];
 		}
 		$html .= '</div>';
 
@@ -2111,9 +2388,11 @@ class TemplateHelpers implements TemplateHelpersInterface {
 	 * @param int        $total_items Items in the listing.
 	 * @param array|null $hidden      [ name => value ] carried on submit. Null =
 	 *                                the current search, tag and category.
+	 * @param bool       $capped      $total_items came from count_up_to(): above
+	 *                                the cap it reads "1,000+ items". @since 2.8.0
 	 * @return string Escaped HTML.
 	 */
-	public function render_explore_sort_toolbar( int $total_items, ?array $hidden = null ): string {
+	public function render_explore_sort_toolbar( int $total_items, ?array $hidden = null, bool $capped = false ): string {
 		// Nothing to sort. A Type filter that matched nothing keeps the bar, so
 		// the visitor can change it back.
 		if ( $total_items < 1 && '' === $this->explore_type() ) {
@@ -2134,11 +2413,17 @@ class TemplateHelpers implements TemplateHelpersInterface {
 				'form'    => true,
 				'class'   => 'mvs-explore__controls',
 				'hidden'  => array_filter( $hidden ),
-				'count'   => sprintf(
-					/* translators: %s: number of media items. */
-					_n( '%s item', '%s items', $total_items, 'wpmediaverse' ),
-					number_format_i18n( $total_items )
-				),
+				'count'   => $capped && $total_items > \WPMediaVerse\Repository\MediaRepository::LISTING_COUNT_CAP
+					? sprintf(
+						/* translators: %s: a round number of media items, for example 1,000. */
+						__( '%s+ items', 'wpmediaverse' ),
+						number_format_i18n( \WPMediaVerse\Repository\MediaRepository::LISTING_COUNT_CAP )
+					)
+					: sprintf(
+						/* translators: %s: number of media items. */
+						_n( '%s item', '%s items', $total_items, 'wpmediaverse' ),
+						number_format_i18n( $total_items )
+					),
 				'filters' => get_query_var( 'mvs_profile_user' ) ? array() : array(
 					array(
 						'name'    => 'mvs_type',
@@ -2369,7 +2654,7 @@ class TemplateHelpers implements TemplateHelpersInterface {
 		/**
 		 * Filter the direction labels for a sort field.
 		 *
-		 * @since 2.4.2
+		 * @since 2.5.0
 		 *
 		 * @param array<string,string> $labels     desc/asc labels.
 		 * @param string               $sort_field The field being sorted.
@@ -2460,28 +2745,143 @@ class TemplateHelpers implements TemplateHelpersInterface {
 	 * Companion to render_block_empty_state() for wp-admin list tables and
 	 * dashboard panels, using the `.mvs-empty-state-admin` styles.
 	 *
-	 * @param array $args { @type string $icon, @type string $title, @type string $message }
+	 * @param array $args {
+	 *     @type string $icon    Lucide icon name.
+	 *     @type string $title   Heading.
+	 *     @type string $message Sentence under the heading.
+	 *     @type string $tone    '' (muted icon) or 'success' (green icon, for "all clear").
+	 *     @type string $actions Buttons or links under the message. Already-escaped HTML: the caller
+	 *                           builds it with esc_url()/esc_html(); it is printed as given.
+	 * }
 	 * @return string Escaped HTML.
 	 */
 	public function render_admin_empty_state( array $args = array() ): string {
 		$icon    = isset( $args['icon'] ) ? (string) $args['icon'] : 'inbox';
 		$title   = isset( $args['title'] ) ? (string) $args['title'] : '';
 		$message = isset( $args['message'] ) ? (string) $args['message'] : '';
+		$actions = isset( $args['actions'] ) ? (string) $args['actions'] : '';
+		$tone    = isset( $args['tone'] ) && 'success' === $args['tone'] ? ' class="mvs-empty-state-admin__success"' : '';
 
 		// The markup admin.css styles (icon, h3, p). Emitting <p> titles with
 		// classes no stylesheet defines would leave nothing using the helper and
 		// every admin screen hand-rolling its own.
 		$html  = '<div class="mvs-empty-state-admin" role="status">';
-		$html .= '<i data-lucide="' . esc_attr( $icon ) . '" aria-hidden="true"></i>';
+		$html .= '<i data-lucide="' . esc_attr( $icon ) . '"' . $tone . ' aria-hidden="true"></i>';
 		if ( '' !== $title ) {
 			$html .= '<h3>' . esc_html( $title ) . '</h3>';
 		}
 		if ( '' !== $message ) {
 			$html .= '<p>' . esc_html( $message ) . '</p>';
 		}
+		if ( '' !== $actions ) {
+			$html .= '<div class="mvs-empty-state-admin__actions">' . $actions . '</div>';
+		}
 		$html .= '</div>';
 
 		return $html;
+	}
+
+	/**
+	 * The one header every MediaVerse admin page opens with (Free and Pro):
+	 * icon + title, an optional badge, a one-line description and an actions
+	 * slot, followed by `.wp-header-end` so WordPress drops admin notices below
+	 * the header instead of inside it.
+	 *
+	 * @since 2.8.0
+	 *
+	 * @param array<string,string> $args {
+	 *     @type string $title       Page title. Required.
+	 *     @type string $icon        Lucide icon name.
+	 *     @type string $badge       Short label after the title (the version, on Overview only).
+	 *     @type string $description One plain sentence under the title.
+	 *     @type string $actions     Buttons or links on the right. Already-escaped HTML: the caller
+	 *                               builds it with esc_url()/esc_html(); it is printed as given.
+	 * }
+	 * @return string Escaped HTML.
+	 */
+	public function render_admin_page_header( array $args ): string {
+		$title       = isset( $args['title'] ) ? (string) $args['title'] : '';
+		$icon        = isset( $args['icon'] ) ? (string) $args['icon'] : '';
+		$badge       = isset( $args['badge'] ) ? (string) $args['badge'] : '';
+		$description = isset( $args['description'] ) ? (string) $args['description'] : '';
+		$actions     = isset( $args['actions'] ) ? (string) $args['actions'] : '';
+
+		$html = '<div class="mvs-page-header"><div class="mvs-page-header__left"><h1 class="mvs-page-header__title">';
+		if ( '' !== $icon ) {
+			$html .= '<i data-lucide="' . esc_attr( $icon ) . '" aria-hidden="true"></i>';
+		}
+		$html .= '<span>' . esc_html( $title ) . '</span>';
+		if ( '' !== $badge ) {
+			$html .= '<span class="mvs-page-header__badge">' . esc_html( $badge ) . '</span>';
+		}
+		$html .= '</h1>';
+		if ( '' !== $description ) {
+			$html .= '<p class="mvs-page-header__desc">' . esc_html( $description ) . '</p>';
+		}
+		$html .= '</div>';
+		if ( '' !== $actions ) {
+			$html .= '<div class="mvs-page-header__actions">' . $actions . '</div>';
+		}
+		$html .= '</div><hr class="wp-header-end">';
+
+		return $html;
+	}
+
+	/**
+	 * Page links under a MediaVerse admin list: `.tablenav-pages` with the item
+	 * count and `.pagination-links`, the markup admin.css sizes. Every list screen
+	 * (Free and Pro) prints its pager through here, so none prints bare
+	 * paginate_links() links again.
+	 *
+	 * @since 2.8.0
+	 *
+	 * @param int    $total_items Rows matching the list, shown as "N items".
+	 * @param int    $total_pages Number of pages.
+	 * @param int    $current     Current 1-based page.
+	 * @param string $base_url    URL the page arg is added to; '' means the current request.
+	 * @param string $param       Query arg carrying the page number.
+	 * @return string Escaped HTML, or '' when the list fits on one page.
+	 */
+	public static function render_admin_pager( int $total_items, int $total_pages, int $current, string $base_url = '', string $param = 'paged' ): string {
+		if ( $total_pages < 2 ) {
+			return '';
+		}
+
+		// paginate_links() keeps the pager short on a big list: first, last and
+		// two either side of the current page, with ellipses.
+		$links = (array) paginate_links(
+			array(
+				'base'      => '' === $base_url ? add_query_arg( $param, '%#%' ) : add_query_arg( $param, '%#%', $base_url ),
+				'format'    => '',
+				'current'   => min( max( 1, $current ), $total_pages ),
+				'total'     => $total_pages,
+				'type'      => 'array',
+				'prev_text' => '<span aria-hidden="true">&lsaquo;</span><span class="screen-reader-text">' . esc_html__( 'Previous page', 'wpmediaverse' ) . '</span>',
+				'next_text' => '<span aria-hidden="true">&rsaquo;</span><span class="screen-reader-text">' . esc_html__( 'Next page', 'wpmediaverse' ) . '</span>',
+			)
+		);
+
+		$count = sprintf(
+			/* translators: %s: number of items, formatted for the current locale. */
+			_n( '%s item', '%s items', $total_items, 'wpmediaverse' ),
+			number_format_i18n( $total_items )
+		);
+
+		return '<div class="tablenav-pages"><span class="displaying-num">' . esc_html( $count ) . '</span>'
+			. '<span class="pagination-links">' . wp_kses(
+				implode( "\n", $links ),
+				array(
+					'a'    => array(
+						'href'  => true,
+						'class' => true,
+					),
+					'span' => array(
+						'class'        => true,
+						'aria-current' => true,
+						'aria-hidden'  => true,
+					),
+				)
+			) . '</span></div>';
 	}
 
 	/**
@@ -2494,14 +2894,8 @@ class TemplateHelpers implements TemplateHelpersInterface {
 	 * @return string IANA name, or a "+05:30" style offset on sites set to a UTC offset.
 	 */
 	public static function display_timezone(): string {
-		/**
-		 * Filters the timezone JavaScript formats dates and times in.
-		 *
-		 * @since 2.7.0
-		 *
-		 * @param string $timezone IANA name or UTC offset; defaults to the site timezone.
-		 */
-		return (string) apply_filters( 'mvs_display_timezone', wp_timezone_string() );
+		// One filter, one answer for PHP and JS: mvs_display_timezone runs in Dates.
+		return Dates::display_timezone( get_current_user_id() )->getName();
 	}
 
 	/**
@@ -2539,16 +2933,7 @@ class TemplateHelpers implements TemplateHelpersInterface {
 		if ( '' === $when || str_starts_with( $when, '0000-00-00' ) ) {
 			return '';
 		}
-		$ts = is_numeric( $when ) ? (int) $when : strtotime( $when . ' UTC' );
-		if ( ! $ts ) {
-			return '';
-		}
-		try {
-			$zone = new \DateTimeZone( self::display_timezone() );
-		} catch ( \Exception $e ) {
-			$zone = wp_timezone();
-		}
-		return (string) wp_date( '' !== $format ? $format : (string) get_option( 'date_format' ), $ts, $zone );
+		return Dates::date_label( is_numeric( $when ) ? (int) $when : $when, '', '' !== $format ? $format : null, get_current_user_id() );
 	}
 
 	/**

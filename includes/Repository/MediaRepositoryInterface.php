@@ -143,6 +143,28 @@ interface MediaRepositoryInterface {
 	public function set_many( int $media_id, array $data ): void;
 
 	/**
+	 * What a media edit can change, read before the edit for announce_edit().
+	 *
+	 * @since 2.8.0
+	 *
+	 * @param int $media_id Media ID.
+	 * @return array<string, string> Field => value.
+	 */
+	public function edit_snapshot( int $media_id ): array;
+
+	/**
+	 * Fire mvs_media_updated when an edit changed anything since the snapshot.
+	 *
+	 * @since 2.8.0
+	 *
+	 * @param int                   $media_id Media ID.
+	 * @param array<string, string> $before   edit_snapshot() taken before the edit.
+	 * @param int                   $actor    User who made the edit.
+	 * @return string[] Fields that changed.
+	 */
+	public function announce_edit( int $media_id, array $before, int $actor ): array;
+
+	/**
 	 * Delete a single field.
 	 *
 	 * @param int    $media_id Media ID.

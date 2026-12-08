@@ -349,10 +349,15 @@ if ( isset( $spec['paths'] ) && is_array( $spec['paths'] ) ) {
 if ( ! is_dir( $api_dir ) ) {
 	mkdir( $api_dir, 0755, true );
 }
-file_put_contents(
+$written = file_put_contents(
 	$api_dir . '/openapi.json',
 	wp_json_encode( $spec, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE ) . "\n"
 );
+if ( false === $written ) {
+	// A failed write would let the freshness gate compare the old file with itself and pass.
+	fwrite( STDERR, "OpenAPI NOT written: docs/api/openapi.json is not writable on this site.\n" );
+	exit( 1 );
+}
 
 fwrite(
 	STDOUT,

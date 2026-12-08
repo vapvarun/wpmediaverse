@@ -141,6 +141,16 @@ class SettingsScreenTest extends WP_UnitTestCase {
 		$this->assertStringContainsString( 'data-mvs-show-when="mvs_x=y"', (string) ob_get_clean() );
 	}
 
+	public function test_messaging_settings_follow_the_master_switch(): void {
+		ob_start();
+		$this->call_private( 'render_section_fields', SettingsPage::PAGE_SLUG . '-social', array( 'mvs_messaging' ) );
+		$rows = (string) ob_get_clean();
+
+		// Who can message, account age, online status, and (without BuddyNext) the chat panel and its corner.
+		$this->assertSame( 5, substr_count( $rows, 'data-mvs-show-when="mvs_messaging_enabled"' ) );
+		$this->assertStringContainsString( 'name="mvs_messaging_enabled"', $rows, 'The master switch itself stays visible.' );
+	}
+
 	public function test_storage_notice_names_the_place(): void {
 		wp_set_current_user( self::factory()->user->create( array( 'role' => 'administrator' ) ) );
 		set_transient( 'mvs_old_storage_driver_' . get_current_user_id(), 'local', 30 );
@@ -154,6 +164,20 @@ class SettingsScreenTest extends WP_UnitTestCase {
 
 		$this->assertStringContainsString( '<strong>Amazon S3</strong>', $html );
 		delete_option( 'mvs_storage_driver' );
+	}
+
+	public function test_permissions_save_reports_how_many_roles_changed(): void {
+		wp_set_current_user( self::factory()->user->create( array( 'role' => 'administrator' ) ) );
+		unset( $_GET['settings-updated'] );
+		$_GET['permissions-saved'] = '2';
+		set_current_screen( 'mvs-settings' );
+
+		ob_start();
+		$this->page->handle_settings_notices();
+		$html = (string) ob_get_clean();
+		unset( $_GET['permissions-saved'] );
+
+		$this->assertStringContainsString( 'Permissions updated for 2 roles.', $html );
 	}
 
 	/**

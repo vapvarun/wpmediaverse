@@ -221,8 +221,12 @@ class ProfileController extends WP_REST_Controller {
 	public function upload_avatar( $request ) {
 		$files = $request->get_file_params();
 
-		if ( empty( $files['avatar'] ) ) {
+		$mvs_refusal = \WPMediaVerse\Services\UploadService::reject_upload_error( $files['avatar'] ?? null );
+		if ( $mvs_refusal && 'mvs_no_file' === $mvs_refusal->get_error_code() ) {
 			return new WP_Error( 'mvs_no_file', __( 'No avatar file uploaded. Send as "avatar" field.', 'wpmediaverse' ), array( 'status' => 400 ) );
+		}
+		if ( $mvs_refusal ) {
+			return $mvs_refusal;
 		}
 
 		$user_id = get_current_user_id();

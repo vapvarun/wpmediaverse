@@ -360,7 +360,7 @@ BuddyPress notifications: 2 · WooCommerce emails: 0 · mail filters: 5
 - `mvs_profile_documents_html` — includes/Integrations/BuddyPress/ProfileTabIntegration.php
 - `mvs_activity_max_tags` — includes/Integrations/BuddyPress/ActivityFormIntegration.php
 - `mvs_activity_media_ids` — includes/Integrations/BuddyPress/ActivityMediaLinkage.php
-- `wpmediaverse_companions` — includes/Integrations/Companions/CompanionRegistry.php
+- `mvs_companions` — includes/Integrations/Companions/CompanionRegistry.php
 - `mvs_notification_types` — includes/Social/NotificationService.php
 - `mvs_should_send_notification` — includes/Social/NotificationService.php
 - `mvs_notification_data` — includes/Social/NotificationService.php
@@ -529,8 +529,8 @@ BuddyPress notifications: 2 · WooCommerce emails: 0 · mail filters: 5
 - `mvs_explore_query_args` — templates/explore.php
 - `mvs_document_row_actions` — templates/admin/documents.php
 - `mvs_document_admin_main_panels` — templates/admin/document-single.php
-- `wpmediaverse_client_nav_enabled` — templates/partials/router-region-open.php
-- `wpmediaverse_client_nav_deny_paths` — templates/partials/router-region-open.php
+- `mvs_client_nav_enabled` — templates/partials/router-region-open.php
+- `mvs_client_nav_deny_paths` — templates/partials/router-region-open.php
 - `mvs_explore_tag_cloud_limit` — templates/partials/explore-tag-cloud.php
 
 </details>

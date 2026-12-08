@@ -56,7 +56,17 @@ class MessagingService {
 			);
 		}
 
-		// BuddyNext integration hook — allows external block lists.
+		/**
+		 * Whether a member may message another member.
+		 *
+		 * Lets a community plugin apply its own block list. Return false to refuse.
+		 *
+		 * @since 1.0.0
+		 *
+		 * @param bool $allowed      Default true.
+		 * @param int  $sender_id    Sender user ID.
+		 * @param int  $recipient_id Recipient user ID.
+		 */
 		$allowed = apply_filters( 'mvs_can_send_message', true, $sender_id, $recipient_id );
 		if ( ! $allowed ) {
 			/**
@@ -67,6 +77,8 @@ class MessagingService {
 			 * report the specific reason here, letting clients show an accurate notice
 			 * instead of a generic "blocked". Defaults to 'blocked'. The value should be
 			 * one of the codes denial_message() understands.
+			 *
+			 * @since 1.8.0
 			 *
 			 * @param string $reason       Default 'blocked'.
 			 * @param int    $sender_id    Sender user ID.
@@ -111,6 +123,15 @@ class MessagingService {
 			array( 'everyone', 'followers', 'mutual', 'nobody' )
 		);
 
+		/**
+		 * Filters who may message the recipient.
+		 *
+		 * @since 1.0.0
+		 *
+		 * @param string $access       'everyone', 'followers', 'mutual' or 'nobody'.
+		 * @param int    $sender_id    Sender user ID.
+		 * @param int    $recipient_id Recipient user ID.
+		 */
 		$access = apply_filters( 'mvs_dm_access_level', $access, $sender_id, $recipient_id );
 
 		if ( 'nobody' === $access ) {
@@ -201,6 +222,8 @@ class MessagingService {
 		/**
 		 * Filters the human-readable message for a DM denial reason code.
 		 *
+		 * @since 1.8.0
+		 *
 		 * @param string $message Default message.
 		 * @param string $reason  Reason code.
 		 */
@@ -218,6 +241,13 @@ class MessagingService {
 	 * @return bool True if within limit.
 	 */
 	public function check_message_rate( int $user_id ): bool {
+		/**
+		 * Filters how many messages a member may send per minute.
+		 *
+		 * @since 1.0.0
+		 *
+		 * @param int $limit Default 30.
+		 */
 		$limit = (int) apply_filters( 'mvs_dm_message_rate_limit', self::RATE_MESSAGES_PER_MIN );
 		$key   = 'mvs_dm_msg_rate_' . $user_id;
 		$count = (int) get_transient( $key );
@@ -237,6 +267,13 @@ class MessagingService {
 	 * @return bool True if within limit.
 	 */
 	public function check_convo_rate( int $user_id ): bool {
+		/**
+		 * Filters how many conversations a member may start per hour.
+		 *
+		 * @since 1.0.0
+		 *
+		 * @param int $limit Default 10.
+		 */
 		$limit = (int) apply_filters( 'mvs_dm_convo_rate_limit', self::RATE_CONVOS_PER_HOUR );
 		$key   = 'mvs_dm_convo_rate_' . $user_id;
 		$count = (int) get_transient( $key );
@@ -466,6 +503,8 @@ class MessagingService {
 
 		/**
 		 * Fires when a new conversation is created.
+		 *
+		 * @since 1.0.0
 		 *
 		 * @param int   $conv_id         Conversation ID.
 		 * @param int   $user_a          Creator user ID.
@@ -836,11 +875,11 @@ class MessagingService {
 
 			if ( '' === $last_read ) {
 				$selects[] = 'SELECT %d AS conversation_id, COUNT(*) AS cnt FROM ' . $msg_table
-					. ' WHERE conversation_id = %d AND sender_id != %d AND deleted_for_all = 0 AND id > %d';
+					. " WHERE conversation_id = %d AND sender_id != %d AND message_type != 'system' AND deleted_for_all = 0 AND id > %d";
 				$params    = array_merge( $params, array( $conversation_id, $conversation_id, $user_id, $cleared_up_to ) );
 			} else {
 				$selects[] = 'SELECT %d AS conversation_id, COUNT(*) AS cnt FROM ' . $msg_table
-					. ' WHERE conversation_id = %d AND sender_id != %d AND created_at > %s AND deleted_for_all = 0 AND id > %d';
+					. " WHERE conversation_id = %d AND sender_id != %d AND message_type != 'system' AND created_at > %s AND deleted_for_all = 0 AND id > %d";
 				$params    = array_merge( $params, array( $conversation_id, $conversation_id, $user_id, $last_read, $cleared_up_to ) );
 			}
 		}
@@ -1096,41 +1135,60 @@ class MessagingService {
 	 * @return bool
 	 */
 	public function user_received_media( int $user_id, int $media_id ): bool {
-		if ( $user_id <= 0 || $media_id <= 0 ) {
-			return false;
-		}
+		return in_array( $media_id, $this->received_media_ids( $user_id, array( $media_id ) ), true );
+	}
 
-		$owner_id = (int) \WPMediaVerse\Core\Plugin::container()->get( 'media_repository' )->get( $media_id, 'post_author' );
-		if ( $owner_id <= 0 ) {
-			return false;
+	/**
+	 * Which of these media a user received from their owners in a conversation
+	 * they still take part in. The batch form of user_received_media(): one
+	 * query for a whole list instead of one per item.
+	 *
+	 * @since 2.8.0
+	 *
+	 * @param int   $user_id   Viewer user id.
+	 * @param int[] $media_ids Media ids.
+	 * @return int[] The ids the user received.
+	 */
+	public function received_media_ids( int $user_id, array $media_ids ): array {
+		$media_ids = array_values( array_unique( array_filter( array_map( 'intval', $media_ids ) ) ) );
+		if ( $user_id <= 0 || ! $media_ids ) {
+			return array();
 		}
 
 		global $wpdb;
-		$msg_table  = $wpdb->prefix . 'mvs_messages';
-		$part_table = $wpdb->prefix . 'mvs_conversation_participants';
+		$msg_table    = $wpdb->prefix . 'mvs_messages';
+		$part_table   = $wpdb->prefix . 'mvs_conversation_participants';
+		$placeholders = implode( ',', array_fill( 0, count( $media_ids ), '%d' ) );
 
 		// A message the sender deleted for everyone or unsent no longer shares the
-		// item.
+		// item. Driven from the viewer's own conversations (participants user_status).
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
-		$found = $wpdb->get_var(
+		$rows = $wpdb->get_results(
 			$wpdb->prepare(
-				"SELECT 1
-				   FROM {$msg_table} m
-				   INNER JOIN {$part_table} p ON p.conversation_id = m.conversation_id
-				  WHERE m.media_id = %d
-				    AND m.sender_id = %d
-				    AND p.user_id = %d
+				"SELECT DISTINCT m.media_id, m.sender_id
+				   FROM {$part_table} p
+				   INNER JOIN {$msg_table} m ON m.conversation_id = p.conversation_id
+				  WHERE p.user_id = %d
 				    AND p.status = 'active'
+				    AND m.media_id IN ({$placeholders})
 				    AND m.is_deleted = 0
-				    AND m.deleted_for_all = 0
-				  LIMIT 1",
-				$media_id,
-				$owner_id,
-				$user_id
+				    AND m.deleted_for_all = 0", // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+				$user_id,
+				...$media_ids
 			)
 		);
 
-		return null !== $found;
+		// Only the owner's own share counts.
+		$repo     = \WPMediaVerse\Core\Plugin::container()->get( 'media_repository' );
+		$received = array();
+		foreach ( (array) $rows as $row ) {
+			$owner_id = (int) $repo->get( (int) $row->media_id, 'post_author' );
+			if ( $owner_id > 0 && $owner_id === (int) $row->sender_id ) {
+				$received[] = (int) $row->media_id;
+			}
+		}
+
+		return array_values( array_unique( $received ) );
 	}
 
 	/**
@@ -1376,7 +1434,7 @@ class MessagingService {
 
 		$all_ids = array_merge( array( $creator_id ), $members );
 
-		/** This action is documented in includes/Messaging/MessagingService.php (find_or_create_conversation). */
+		/** This action is documented in includes/Messaging/MessagingService.php */
 		do_action( 'mvs_conversation_created', $conv_id, $creator_id, $all_ids );
 
 		/**
@@ -1391,7 +1449,54 @@ class MessagingService {
 		 */
 		do_action( 'mvs_group_conversation_created', $conv_id, $creator_id, $all_ids, $opts );
 
+		// A Space's own chat fills from its membership and an import replays
+		// history: neither is someone adding people, so neither posts the line.
+		if ( empty( $opts['container_type'] ) && empty( $opts['created_at'] ) ) {
+			$this->announce_added( $conv_id, $creator_id, $members );
+		}
+
 		return $conv_id;
+	}
+
+	/**
+	 * Post "Aisha added Ben and Carol" in a group thread.
+	 *
+	 * A system message through send_message(). It shows in the thread but is
+	 * not unread and MediaVerse sends no notification for it; mvs_message_sent
+	 * still fires with message_type 'system' so a host (BuddyNext) decides.
+	 *
+	 * @param int   $conversation_id Group conversation.
+	 * @param int   $actor_id        Who added them.
+	 * @param int[] $user_ids        Members added (the actor is ignored).
+	 */
+	private function announce_added( int $conversation_id, int $actor_id, array $user_ids ): void {
+		$names = array();
+		foreach ( $user_ids as $uid ) {
+			$user = (int) $uid !== $actor_id ? get_userdata( (int) $uid ) : false;
+			if ( $user ) {
+				$names[] = $user->display_name;
+			}
+		}
+		$actor = get_userdata( $actor_id );
+		if ( ! $names || ! $actor ) {
+			return;
+		}
+		if ( count( $names ) > 3 ) {
+			$more  = count( $names ) - 3;
+			$names = array_slice( $names, 0, 3 );
+			/* translators: %d: number of other members added. */
+			$names[] = sprintf( _n( '%d other', '%d others', $more, 'wpmediaverse' ), $more );
+		}
+
+		$this->send_message(
+			$conversation_id,
+			$actor_id,
+			array(
+				/* translators: 1: member who added people, 2: the people added, as a list ("Ben, Carol and Dan"). */
+				'content'      => sprintf( __( '%1$s added %2$s', 'wpmediaverse' ), $actor->display_name, wp_sprintf( '%l', $names ) ),
+				'message_type' => 'system',
+			)
+		);
 	}
 
 	/**
@@ -1481,6 +1586,9 @@ class MessagingService {
 				array( '%s' ),
 				array( '%d', '%d' )
 			);
+			if ( $joining ) {
+				$this->announce_added( $conversation_id, get_current_user_id(), array( $user_id ) );
+			}
 			return true;
 		}
 
@@ -1496,6 +1604,7 @@ class MessagingService {
 			 * @param string $role            Assigned role.
 			 */
 			do_action( 'mvs_participant_added', $conversation_id, $user_id, $role );
+			$this->announce_added( $conversation_id, get_current_user_id(), array( $user_id ) );
 		}
 		return $ok;
 	}
@@ -1641,6 +1750,14 @@ class MessagingService {
 		);
 
 		if ( false !== $result && $result > 0 ) {
+			/**
+			 * Fires after a member accepts a message request.
+			 *
+			 * @since 1.0.0
+			 *
+			 * @param int $conversation_id Conversation ID.
+			 * @param int $user_id         Member who accepted.
+			 */
 			do_action( 'mvs_message_request_accepted', $conversation_id, $user_id );
 			return true;
 		}
@@ -1760,7 +1877,14 @@ class MessagingService {
 
 		$content      = isset( $data['content'] ) ? $this->sanitize_message( $data['content'] ) : '';
 		$message_type = sanitize_text_field( $data['message_type'] ?? 'text' );
-		$max_length   = (int) apply_filters( 'mvs_message_max_length', self::MAX_MESSAGE_LENGTH );
+		/**
+		 * Filters the maximum length of a message, in characters.
+		 *
+		 * @since 1.0.0
+		 *
+		 * @param int $max_length Default 2000.
+		 */
+		$max_length = (int) apply_filters( 'mvs_message_max_length', self::MAX_MESSAGE_LENGTH );
 
 		// Validate content: text-only messages require content, but attachment/media messages allow empty text.
 		$has_attachment = ! empty( $data['attachment_id'] ) || ! empty( $data['media_id'] );
@@ -1806,6 +1930,18 @@ class MessagingService {
 		// Fires for attachment-only sends too (empty text), so a host that refuses
 		// a sender, for example a suspended member, covers every send path.
 		if ( '' !== $content || $has_attachment ) {
+			/**
+			 * Content moderation for a direct message before it is sent.
+			 *
+			 * Return a WP_Error to block the send.
+			 *
+			 * @since 1.9.0
+			 *
+			 * @param true|\WP_Error $result          Default true.
+			 * @param string         $content         Message text.
+			 * @param int            $sender_id       Sender user ID.
+			 * @param int            $conversation_id Conversation ID.
+			 */
 			$moderation = apply_filters( 'mvs_message_content_check', true, $content, $sender_id, $conversation_id );
 			if ( is_wp_error( $moderation ) ) {
 				return array(
@@ -1817,6 +1953,13 @@ class MessagingService {
 			}
 		}
 
+		/**
+		 * Filters the allowed message types. Any other type is stored as text.
+		 *
+		 * @since 1.0.0
+		 *
+		 * @param string[] $types Default text, media_share, image, video, audio, voice, file, system.
+		 */
 		$allowed_types = apply_filters(
 			'mvs_message_types',
 			array( 'text', 'media_share', 'image', 'video', 'audio', 'voice', 'file', 'system' )
@@ -1930,15 +2073,18 @@ class MessagingService {
 			);
 		}
 
-		// A new message also un-archives the thread for participants who had
-		// archived it. Archiving means "done with this for now", not "never
-		// show me this person again" — every mainstream chat app resurfaces an
-		// archived thread when the other person writes. Without this the
-		// message lands in a thread the recipient only sees if they think to
-		// open the archived tab.
-		//
-		// Filter escape hatch (Production Rule #3): return false to keep
-		// archived threads archived on new activity.
+		/**
+		 * Whether a new message moves an archived conversation back to the inbox.
+		 *
+		 * Archiving means "done for now", so a new message resurfaces the thread, as in every
+		 * mainstream chat app. Return false to keep archived threads archived.
+		 *
+		 * @since 2.3.0
+		 *
+		 * @param bool $unarchive       Default true.
+		 * @param int  $conversation_id Conversation ID.
+		 * @param int  $sender_id       Sender user ID.
+		 */
 		if ( apply_filters( 'mvs_dm_unarchive_on_activity', true, $conversation_id, $sender_id ) ) {
 			$wpdb->update(
 				$part_table,
@@ -1967,18 +2113,34 @@ class MessagingService {
 		/**
 		 * Fires after a message is sent.
 		 *
-		 * @param int   $message_id    Message ID.
-		 * @param int   $conversation_id Conversation ID.
-		 * @param int   $sender_id     Sender user ID.
-		 * @param int[] $recipient_ids Recipient user IDs.
+		 * @since 1.0.0
+		 *
+		 * Fires for every row, system lines included ("Aisha added Ben"), so a host
+		 * can render them live; use $message_type to decide whether to notify,
+		 * count or award anything. MediaVerse itself never notifies for 'system'.
+		 *
+		 * @param int    $message_id      Message ID.
+		 * @param int    $conversation_id Conversation ID.
+		 * @param int    $sender_id       Sender user ID.
+		 * @param int[]  $recipient_ids   Recipient user IDs.
+		 * @param string $message_type    text, media_share, image, video, audio, voice, file or system (since 2.8.0).
 		 */
-		do_action( 'mvs_message_sent', $message_id, $conversation_id, $sender_id, $recipient_ids );
+		do_action( 'mvs_message_sent', $message_id, $conversation_id, $sender_id, $recipient_ids, $message_type );
 
 		if ( 'voice' === $message_type ) {
 			$duration = 0;
 			if ( ! empty( $data['metadata']['duration'] ) ) {
 				$duration = (float) $data['metadata']['duration'];
 			}
+			/**
+			 * Fires after a voice message is sent.
+			 *
+			 * @since 1.0.0
+			 *
+			 * @param int   $message_id      Message ID.
+			 * @param int   $conversation_id Conversation ID.
+			 * @param float $duration        Length in seconds, 0 when unknown.
+			 */
 			do_action( 'mvs_voice_message_sent', $message_id, $conversation_id, $duration );
 		}
 
@@ -2074,6 +2236,7 @@ class MessagingService {
 		// least one sender to prime.
 		$mvs_primed_ids = array_unique( $sender_ids );
 		cache_users( $mvs_primed_ids );
+		/** This action is documented in includes/Messaging/MessagingService.php */
 		do_action( 'mvs_users_primed', $mvs_primed_ids );
 
 		foreach ( $rows as &$row ) {
@@ -2245,6 +2408,7 @@ class MessagingService {
 
 		$mvs_primed_ids = array_values( array_unique( array_map( 'intval', wp_list_pluck( $messages, 'sender_id' ) ) ) );
 		cache_users( $mvs_primed_ids );
+		/** This action is documented in includes/Messaging/MessagingService.php */
 		do_action( 'mvs_users_primed', $mvs_primed_ids );
 
 		// Enrich messages.
@@ -2422,6 +2586,15 @@ class MessagingService {
 			// delete - the client only updates its own state optimistically.
 			$this->refresh_conversation_last_message( (int) $row->conversation_id );
 
+			/**
+			 * Fires after a message is deleted or unsent.
+			 *
+			 * @since 1.0.0
+			 *
+			 * @param int  $message_id Message ID.
+			 * @param int  $user_id    Member who removed it.
+			 * @param bool $is_unsend  True when unsent for everyone, false when deleted.
+			 */
 			do_action( 'mvs_message_deleted', $message_id, $user_id, false );
 		}
 
@@ -2617,6 +2790,7 @@ class MessagingService {
 		// delete_message does.
 		$this->refresh_conversation_last_message( (int) $msg->conversation_id );
 
+		/** This action is documented in includes/Messaging/MessagingService.php */
 		do_action( 'mvs_message_deleted', $message_id, $user_id, true );
 
 		return array(
@@ -2651,6 +2825,14 @@ class MessagingService {
 		);
 
 		if ( false !== $result ) {
+			/**
+			 * Fires after a member marks a conversation as read.
+			 *
+			 * @since 1.0.0
+			 *
+			 * @param int $conversation_id Conversation ID.
+			 * @param int $user_id         Member who read it.
+			 */
 			do_action( 'mvs_conversation_read', $conversation_id, $user_id );
 		}
 
@@ -2839,6 +3021,15 @@ class MessagingService {
 
 		if ( $result ) {
 			$this->touch_message( $message_id );
+			/**
+			 * Fires after a member reacts to a message.
+			 *
+			 * @since 1.0.0
+			 *
+			 * @param int    $message_id Message ID.
+			 * @param int    $user_id    Member who reacted.
+			 * @param string $emoji      Emoji character.
+			 */
 			do_action( 'mvs_message_reaction_added', $message_id, $user_id, $emoji );
 		}
 
@@ -3005,6 +3196,15 @@ class MessagingService {
 	 * @return bool
 	 */
 	public function is_user_online( int $user_id ): bool {
+		/**
+		 * Whether the viewer may see a member's online status.
+		 *
+		 * @since 1.0.0
+		 *
+		 * @param bool $show      Default true.
+		 * @param int  $viewer_id Current user ID.
+		 * @param int  $user_id   Member whose status is asked.
+		 */
 		$show = apply_filters( 'mvs_show_online_status', true, get_current_user_id(), $user_id );
 		if ( ! $show ) {
 			return false;
@@ -3021,6 +3221,7 @@ class MessagingService {
 	 * @return string ISO 8601 datetime or empty.
 	 */
 	public function get_last_active( int $user_id ): string {
+		/** This filter is documented in includes/Messaging/MessagingService.php */
 		$show = apply_filters( 'mvs_show_online_status', true, get_current_user_id(), $user_id );
 		if ( ! $show ) {
 			return '';
@@ -3066,7 +3267,7 @@ class MessagingService {
 			return (int) $wpdb->get_var(
 				$wpdb->prepare(
 					"SELECT COUNT(*) FROM {$msg_table}
-					WHERE conversation_id = %d AND sender_id != %d AND deleted_for_all = 0 AND id > %d",
+					WHERE conversation_id = %d AND sender_id != %d AND message_type != 'system' AND deleted_for_all = 0 AND id > %d",
 					$conversation_id,
 					$user_id,
 					$cleared_up_to
@@ -3077,7 +3278,7 @@ class MessagingService {
 		return (int) $wpdb->get_var(
 			$wpdb->prepare(
 				"SELECT COUNT(*) FROM {$msg_table}
-				WHERE conversation_id = %d AND sender_id != %d AND created_at > %s AND deleted_for_all = 0 AND id > %d",
+				WHERE conversation_id = %d AND sender_id != %d AND message_type != 'system' AND created_at > %s AND deleted_for_all = 0 AND id > %d",
 				$conversation_id,
 				$user_id,
 				$last_read,
@@ -3119,6 +3320,7 @@ class MessagingService {
 				WHERE p.status = 'active'
 				AND ( p.is_muted = 0 OR ( p.muted_until IS NOT NULL AND p.muted_until <= UTC_TIMESTAMP() ) )
 				AND m.sender_id != %d
+				AND m.message_type != 'system'
 				AND m.deleted_for_all = 0
 				AND (p.last_read_at IS NULL OR m.created_at > p.last_read_at)
 				AND m.id > p.cleared_up_to",

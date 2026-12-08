@@ -33,32 +33,20 @@
 defined( 'ABSPATH' ) || exit;
 ?>
 <div class="wrap wpmediaverse-admin">
-	<div class="mvs-page-header">
-		<div class="mvs-page-header__left">
-			<h1 class="mvs-page-header__title">
-				<i data-lucide="sparkles"></i>
-				<?php
-				/* translators: %d: media id */
-				echo esc_html( sprintf( __( 'AI Review - Media #%d', 'wpmediaverse' ), $media_id ) );
-				?>
-			</h1>
-			<p class="mvs-page-header__desc">
-				<a href="<?php echo esc_url( $list_url ); ?>">&larr; <?php esc_html_e( 'All media', 'wpmediaverse' ); ?></a>
-			</p>
-		</div>
-	</div>
+	<?php
+	$mvs_out = \WPMediaVerse\Core\Plugin::container()->get( 'template_helpers' )->render_admin_page_header(
+		array(
+			/* translators: %d: media id */
+			'title'   => sprintf( __( 'AI Review - Media #%d', 'wpmediaverse' ), $media_id ),
+			'icon'    => 'sparkles',
+			'actions' => '<a class="button" href="' . esc_url( $list_url ) . '">&larr; ' . esc_html__( 'All media', 'wpmediaverse' ) . '</a>',
+		)
+	);
+	echo $mvs_out; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped by the helper.
+	?>
 
 	<?php
-	$mvs_ai_notice = get_transient( 'mvs_ai_review_notice' );
-	if ( is_array( $mvs_ai_notice ) && ! empty( $mvs_ai_notice['message'] ) ) {
-		delete_transient( 'mvs_ai_review_notice' );
-		$mvs_ai_notice_class = 'success' === ( $mvs_ai_notice['type'] ?? '' ) ? 'notice-success' : 'notice-warning';
-		printf(
-			'<div class="notice %1$s is-dismissible"><p>%2$s</p></div>',
-			esc_attr( $mvs_ai_notice_class ),
-			esc_html( (string) $mvs_ai_notice['message'] )
-		);
-	}
+	\WPMediaVerse\Admin\Notices::print_flash( 'mvs_ai_review_notice' );
 	?>
 
 	<div class="mvs-admin-widget">

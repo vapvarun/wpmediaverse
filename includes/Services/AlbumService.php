@@ -262,6 +262,7 @@ class AlbumService {
 	 */
 	public function keep_own_privacy_if_in_album( int $media_id, string $privacy ): bool {
 		$album_id = $this->album_of( $media_id );
+		/** This filter is documented in includes/Services/AlbumService.php */
 		if ( $album_id <= 0 || ! apply_filters( 'mvs_album_inherit_privacy', true, $album_id, array( $media_id ) ) ) {
 			return false;
 		}
@@ -630,6 +631,8 @@ class AlbumService {
 			$this->primed['first'][ $album_id ] = $first ? (int) $first['media_id'] : null;
 		}
 		$repo->prefetch( $all );
+		// Chat-share and extension grants for every album's items in one go, not per album.
+		\WPMediaVerse\Core\Plugin::container()->get( 'privacy' )->prime_grants( $all, $viewer );
 
 		foreach ( $album_ids as $album_id ) {
 			$key = $album_id . ':' . $viewer;
@@ -648,6 +651,7 @@ class AlbumService {
 	 */
 	private function filter_listable( array $mvs_ids, int $mvs_viewer ): array {
 		$mvs_privacy = \WPMediaVerse\Core\Plugin::container()->get( 'privacy' );
+		$mvs_privacy->prime_grants( $mvs_ids, $mvs_viewer );
 
 		return array_values(
 			array_filter(
@@ -774,6 +778,7 @@ class AlbumService {
 			// prime_list() loaded the items: the same own + others split, from the request cache.
 			$repo    = \WPMediaVerse\Core\Plugin::container()->get( 'media_repository' );
 			$privacy = \WPMediaVerse\Core\Plugin::container()->get( 'privacy' );
+			$privacy->prime_grants( $this->primed['items'][ $album_id ], $mvs_viewer );
 
 			return count(
 				array_filter(
@@ -786,6 +791,8 @@ class AlbumService {
 			$repo    = \WPMediaVerse\Core\Plugin::container()->get( 'media_repository' );
 			$others  = array_map( 'intval', array_column( $repo->album_items( $album_id, array( 'exclude_author' => $owner ) ), 'media_id' ) );
 			$privacy = \WPMediaVerse\Core\Plugin::container()->get( 'privacy' );
+			$repo->prefetch( $others );
+			$privacy->prime_grants( $others, $mvs_viewer );
 
 			return $repo->count_album_items( $album_id, array( 'author' => $owner ) )
 				+ count( array_filter( $others, static fn( $id ) => $privacy->can_list( $id, $mvs_viewer ) ) );
@@ -921,26 +928,26 @@ class AlbumService {
 			// distinct from the author lookup so gamification adapters can award
 			// the right user.
 
-			/**
-			 * Fires after media items are added to an album.
-			 *
-			 * @since 1.1.0
-			 * @since 1.2.3 Added $actor_id as positional arg 2 — was previously
-			 *              ($album_id, $media_ids, $added). The in-tree
-			 *              ActivitySyncIntegration listener was updated in the
-			 *              same change.
-			 * @since 2.5.1 $media_ids holds only the ids the album accepted, not
-			 *              the raw request.
-			 *
-			 * @param int   $album_id  Album post ID.
-			 * @param int   $actor_id  User who added the items (may differ from
-			 *                         album owner on co-collaborated albums).
-			 * @param array $media_ids Media post IDs that were added.
-			 * @param int   $added     Number of items successfully added.
-			 */
 			// An import files thousands of photos; announcing each one would post
 			// thousands of activity updates. Importers pass 'announce' => false.
 			if ( ! isset( $args['announce'] ) || false !== $args['announce'] ) {
+				/**
+				 * Fires after media items are added to an album.
+				 *
+				 * @since 1.0.0
+				 * @since 1.2.3 Added $actor_id as positional arg 2 — was previously
+				 *              ($album_id, $media_ids, $added). The in-tree
+				 *              ActivitySyncIntegration listener was updated in the
+				 *              same change.
+				 * @since 2.5.1 $media_ids holds only the ids the album accepted, not
+				 *              the raw request.
+				 *
+				 * @param int   $album_id  Album post ID.
+				 * @param int   $actor_id  User who added the items (may differ from
+				 *                         album owner on co-collaborated albums).
+				 * @param array $media_ids Media post IDs that were added.
+				 * @param int   $added     Number of items successfully added.
+				 */
 				do_action( 'mvs_album_items_added', $album_id, $actor_id, $accepted, $added );
 			}
 		}
@@ -970,6 +977,21 @@ class AlbumService {
 
 		if ( $deleted > 0 ) {
 			$this->release_items( $album_id, array( $media_id ) );
+
+			/**
+			 * Fires after media items are removed from an album.
+			 *
+			 * The counterpart of mvs_album_items_added, with the same arguments.
+			 * Not fired when the item was not in the album.
+			 *
+			 * @since 2.8.0
+			 *
+			 * @param int   $album_id  Album post ID.
+			 * @param int   $actor_id  User who removed the items.
+			 * @param int[] $media_ids Media IDs that were removed.
+			 * @param int   $removed   Number of items removed.
+			 */
+			do_action( 'mvs_album_items_removed', $album_id, get_current_user_id(), array( $media_id ), (int) $deleted );
 		}
 
 		return $deleted > 0;
@@ -1054,8 +1076,9 @@ class AlbumService {
 		$this->flush_request_cache();
 		global $wpdb;
 
+		$moved = 0;
 		foreach ( $order as $position => $media_id ) {
-			$wpdb->update( // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+			$moved += (int) $wpdb->update( // phpcs:ignore WordPress.DB.DirectDatabaseQuery
 				$wpdb->prefix . 'mvs_album_items',
 				array( 'position' => (int) $position ),
 				array(
@@ -1065,6 +1088,21 @@ class AlbumService {
 				array( '%d' ),
 				array( '%d', '%d' )
 			);
+		}
+
+		if ( $moved > 0 ) {
+			/**
+			 * Fires after an album's items were put in a new order.
+			 *
+			 * Not fired when the order sent matches the stored one.
+			 *
+			 * @since 2.8.0
+			 *
+			 * @param int   $album_id  Album post ID.
+			 * @param int   $actor_id  User who reordered the items.
+			 * @param int[] $media_ids Media IDs in their new order.
+			 */
+			do_action( 'mvs_album_items_reordered', $album_id, get_current_user_id(), array_values( array_map( 'intval', $order ) ) );
 		}
 	}
 
@@ -1139,6 +1177,8 @@ class AlbumService {
 
 		/**
 		 * Fires after an album's cover image is explicitly set.
+		 *
+		 * @since 1.1.3
 		 *
 		 * @param int $album_id Album post ID.
 		 * @param int $media_id Media ID now pinned as cover.

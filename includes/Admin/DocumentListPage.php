@@ -263,10 +263,12 @@ class DocumentListPage {
 			$update['privacy'] = $privacy;
 		}
 
+		$before = $repo->edit_snapshot( $media_id );
 		$repo->set_many( $media_id, $update );
 
 		$tags = array_values( array_filter( array_map( 'trim', explode( ',', $tags_raw ) ) ) );
 		wp_set_object_terms( $media_id, $tags, 'mvs_tag' );
+		$repo->announce_edit( $media_id, $before, get_current_user_id() );
 
 		self::redirect_with_notice( 1, 'saved', $media_id );
 	}
@@ -394,6 +396,18 @@ class DocumentListPage {
 				 * the same defect as for media.
 				 */
 				$repo->trash( $media_id );
+				/**
+				 * A document was moved to the trash (soft delete).
+				 *
+				 * Fires on every trash path: this screen, and in Pro the bulk action,
+				 * the drive UI and space deletion. Integrations that mirror documents
+				 * (BuddyNext feed cards) remove the reference here, not only on the
+				 * hard-delete `mvs_media_deleted`.
+				 *
+				 * @since 2.4.0
+				 *
+				 * @param int $id Media ID of the trashed document.
+				 */
 				do_action( 'mvs_document_trashed', $media_id );
 				self::redirect_with_notice( 1, 'trashed' );
 				break;
@@ -401,6 +415,16 @@ class DocumentListPage {
 			case 'restore':
 				check_admin_referer( 'mvs_restore_document_' . $media_id );
 				$repo->restore( $media_id );
+				/**
+				 * A document was restored from the trash.
+				 *
+				 * Paired with `mvs_document_trashed` so integrations can re-add a
+				 * reference they removed on trash.
+				 *
+				 * @since 2.4.0
+				 *
+				 * @param int $id Media ID of the restored document.
+				 */
 				do_action( 'mvs_document_restored', $media_id );
 				self::redirect_with_notice( 1, 'restored' );
 				break;
@@ -445,12 +469,14 @@ class DocumentListPage {
 				case 'trash':
 					// Same funnel and same pair of events as the row action.
 					$repo->trash( $id );
+					/** This action is documented in includes/Admin/DocumentListPage.php */
 					do_action( 'mvs_document_trashed', $id );
 					++$applied;
 					break;
 
 				case 'restore':
 					$repo->restore( $id );
+					/** This action is documented in includes/Admin/DocumentListPage.php */
 					do_action( 'mvs_document_restored', $id );
 					++$applied;
 					break;

@@ -63,17 +63,18 @@ class SettingsPage {
 	 * Keeps: Overview, All Media, Albums, Collections, Moderation, Stats, Settings.
 	 */
 	public function cleanup_admin_menu(): void {
-		// No-op in 1.1.3.
-		//
-		// Pro-side hiding is not done from here: CSS targeting
-		// Pro slugs by name would be a Free-knows-Pro boundary violation. Pro
-		// registers Reports/Analytics with parent=null (WP-standard for
-		// hidden-but-URL-accessible pages) and orders Competitions children
-		// next to the hub via Core/Plugin::reorder_submenu at admin_menu:999.
-		//
-		// Kept as a hook surface: plugins can still use the
-		// `mvs_hide_submenu_slugs` filter to hide their own Free-side slugs
-		// without re-implementing the prune logic.
+		// Pro hides its own pages by registering them with parent=null, not from here: CSS
+		// naming Pro slugs would make Free know Pro.
+		/**
+		 * Filters the MediaVerse admin submenu slugs to hide.
+		 *
+		 * The pages stay reachable by URL; only the menu links go. Plugins can hide their own
+		 * Free-side slugs here without re-implementing the prune.
+		 *
+		 * @since 1.1.3
+		 *
+		 * @param string[] $slugs Default empty.
+		 */
 		$hide_slugs = (array) apply_filters( 'mvs_hide_submenu_slugs', array() );
 		if ( empty( $hide_slugs ) ) {
 			return;
@@ -115,7 +116,7 @@ class SettingsPage {
 		/**
 		 * Fires before WPMediaVerse settings are saved.
 		 *
-		 * @since 1.1.0
+		 * @since 1.0.0
 		 *
 		 * @param string $option_page The settings page being saved.
 		 */
@@ -142,8 +143,10 @@ class SettingsPage {
 			return;
 		}
 
+		// The Permissions tab saves through admin-post and comes back with `permissions-saved`, not
+		// `settings-updated`; both are a save to report.
 		// phpcs:ignore WordPress.Security.NonceVerification.Recommended
-		if ( ! isset( $_GET['settings-updated'] ) ) {
+		if ( ! isset( $_GET['settings-updated'] ) && ! isset( $_GET['permissions-saved'] ) ) {
 			return;
 		}
 
@@ -400,6 +403,8 @@ class SettingsPage {
 		 *
 		 * Pro plugins add sections here (S3, BunnyCDN, Feed Layout, Captions, etc.).
 		 *
+		 * @since 1.0.0
+		 *
 		 * @param array $sections Section definitions keyed by ID.
 		 */
 		$sections = apply_filters( 'mvs_settings_sections', $sections );
@@ -437,6 +442,8 @@ class SettingsPage {
 
 		/**
 		 * Filter group labels for sidebar navigation.
+		 *
+		 * @since 1.0.0
 		 *
 		 * @param array $group_labels Group labels keyed by group ID.
 		 */
@@ -509,25 +516,18 @@ class SettingsPage {
 			)
 		);
 		?>
-		<div class="wrap wpmediaverse-admin">
-			<!-- Page Header -->
-			<div class="mvs-settings-page-header">
-				<div class="mvs-settings-page-header__left">
-					<h1 class="mvs-settings-page-header__title">
-						<?php esc_html_e( 'MediaVerse', 'wpmediaverse' ); ?>
-						<span class="mvs-settings-page-header__version"><?php echo esc_html( 'v' . MVS_VERSION ); ?></span>
-					</h1>
-					<p class="mvs-settings-page-header__desc">
-						<?php esc_html_e( 'Media platform settings and configuration', 'wpmediaverse' ); ?>
-					</p>
-				</div>
-				<div class="mvs-settings-page-header__actions">
-					<a href="<?php echo esc_url( admin_url( 'admin.php?page=mvs-setup' ) ); ?>" class="mvs-btn">
-						<i data-lucide="wand-2" class="mvs-icon--sm"></i>
-						<?php esc_html_e( 'Run Setup Wizard', 'wpmediaverse' ); ?>
-					</a>
-				</div>
-			</div>
+		<div class="wrap wpmediaverse-admin mvs-settings-page">
+			<?php
+			$mvs_out = \WPMediaVerse\Core\Plugin::container()->get( 'template_helpers' )->render_admin_page_header(
+				array(
+					'title'       => __( 'Settings', 'wpmediaverse' ),
+					'icon'        => 'settings',
+					'description' => __( 'Choose how members upload, share and see media on your site.', 'wpmediaverse' ),
+					'actions'     => '<a href="' . esc_url( admin_url( 'admin.php?page=mvs-setup' ) ) . '" class="mvs-btn"><i data-lucide="wand-2" class="mvs-icon--sm" aria-hidden="true"></i>' . esc_html__( 'Run Setup Wizard', 'wpmediaverse' ) . '</a>',
+				)
+			);
+			echo $mvs_out; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped by the helper.
+			?>
 
 		<div class="mvs-settings-wrap">
 			<!-- Sidebar -->

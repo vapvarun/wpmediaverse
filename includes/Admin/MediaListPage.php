@@ -79,29 +79,9 @@ class MediaListPage {
 			}
 		}
 
-		// Per-row repair-thumb notice.
-		$repair_notice = get_transient( 'mvs_repair_thumb_notice' );
-		if ( is_array( $repair_notice ) && ! empty( $repair_notice['message'] ) ) {
-			delete_transient( 'mvs_repair_thumb_notice' );
-			$class = 'success' === ( $repair_notice['type'] ?? '' ) ? 'notice-success' : 'notice-warning';
-			printf(
-				'<div class="notice %1$s is-dismissible"><p>%2$s</p></div>',
-				esc_attr( $class ),
-				esc_html( (string) $repair_notice['message'] )
-			);
-		}
+		Notices::print_flash( 'mvs_repair_thumb_notice' );
 
-		// Per-row optimize notice.
-		$optimize_notice = get_transient( 'mvs_optimize_notice' );
-		if ( is_array( $optimize_notice ) && ! empty( $optimize_notice['message'] ) ) {
-			delete_transient( 'mvs_optimize_notice' );
-			$class = 'success' === ( $optimize_notice['type'] ?? '' ) ? 'notice-success' : 'notice-warning';
-			printf(
-				'<div class="notice %1$s is-dismissible"><p>%2$s</p></div>',
-				esc_attr( $class ),
-				esc_html( (string) $optimize_notice['message'] )
-			);
-		}
+		Notices::print_flash( 'mvs_optimize_notice' );
 
 		// Filters.
 		$search         = isset( $_GET['s'] ) ? sanitize_text_field( wp_unslash( $_GET['s'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification
@@ -142,18 +122,18 @@ class MediaListPage {
 			\WPMediaVerse\Core\Plugin::container()->get( 'media_repository' )->prefetch( wp_list_pluck( $items, 'media_id' ) );
 		}
 
-		$base_url = admin_url( 'admin.php?page=mvs-media' );
+		$base_url    = admin_url( 'admin.php?page=mvs-media' );
+		$mvs_columns = self::extra_columns();
+		$mvs_out = \WPMediaVerse\Core\Plugin::container()->get( 'template_helpers' )->render_admin_page_header(
+			array(
+				'title'       => __( 'All Media', 'wpmediaverse' ),
+				'icon'        => 'images',
+				'description' => __( 'Manage all uploaded media across your community.', 'wpmediaverse' ),
+			)
+		);
 		?>
 		<div class="wrap wpmediaverse-admin">
-			<div class="mvs-page-header">
-				<div class="mvs-page-header__left">
-					<h1 class="mvs-page-header__title">
-						<i data-lucide="images"></i>
-						<?php esc_html_e( 'All Media', 'wpmediaverse' ); ?>
-					</h1>
-					<p class="mvs-page-header__desc"><?php esc_html_e( 'Manage all uploaded media across your community.', 'wpmediaverse' ); ?></p>
-				</div>
-			</div>
+			<?php echo $mvs_out; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped by the helper. ?>
 
 			<?php self::render_status_tabs( $status_counts, $status_filter, $base_url ); ?>
 
@@ -169,12 +149,9 @@ class MediaListPage {
 							<label for="mvs-bulk-action" class="screen-reader-text"><?php esc_html_e( 'Select bulk action', 'wpmediaverse' ); ?></label>
 							<select name="bulk_action" id="mvs-bulk-action">
 								<option value=""><?php esc_html_e( 'Bulk actions', 'wpmediaverse' ); ?></option>
-								<?php if ( 'trash' === $status_filter ) : ?>
-									<option value="bulk_restore"><?php esc_html_e( 'Restore', 'wpmediaverse' ); ?></option>
-									<option value="bulk_delete"><?php esc_html_e( 'Delete permanently', 'wpmediaverse' ); ?></option>
-								<?php else : ?>
-									<option value="bulk_trash"><?php esc_html_e( 'Move to Trash', 'wpmediaverse' ); ?></option>
-								<?php endif; ?>
+								<?php foreach ( self::bulk_actions( 'trash' === $status_filter ) as $mvs_value => $mvs_label ) : ?>
+									<option value="<?php echo esc_attr( (string) $mvs_value ); ?>"><?php echo esc_html( (string) $mvs_label ); ?></option>
+								<?php endforeach; ?>
 							</select>
 							<?php submit_button( __( 'Apply', 'wpmediaverse' ), 'action', 'do_bulk', false, array( 'id' => 'mvs-do-bulk' ) ); ?>
 							<?php wp_nonce_field( 'mvs_bulk_media', 'mvs_bulk_nonce' ); ?>
@@ -239,7 +216,10 @@ class MediaListPage {
 									<th class="manage-column"><?php esc_html_e( 'Type', 'wpmediaverse' ); ?></th>
 									<th class="manage-column"><?php esc_html_e( 'Privacy', 'wpmediaverse' ); ?></th>
 									<th class="manage-column"><?php esc_html_e( 'Status', 'wpmediaverse' ); ?></th>
+									<?php if ( self::show_ai_column() ) : ?>
 									<th class="manage-column mvs-col-ai"><?php esc_html_e( 'AI', 'wpmediaverse' ); ?></th>
+									<?php endif; ?>
+									<?php self::render_extra_headers( $mvs_columns ); ?>
 									<th class="manage-column"><?php esc_html_e( 'Date', 'wpmediaverse' ); ?></th>
 								</tr>
 							</thead>
@@ -249,30 +229,34 @@ class MediaListPage {
 									$has_active_filters = ! empty( $search ) || ! empty( $type_filter ) || ! empty( $privacy_filter );
 									$base_url           = admin_url( 'admin.php?page=mvs-media' );
 									?>
-									<tr>
-										<td colspan="9">
-											<div class="mvs-empty-state-admin">
-												<i data-lucide="images"></i>
-												<?php if ( $has_active_filters ) : ?>
-													<h3><?php esc_html_e( 'No media matches your filters', 'wpmediaverse' ); ?></h3>
-													<p>
-														<?php esc_html_e( 'Try a different search term or a different type / privacy filter.', 'wpmediaverse' ); ?>
-													</p>
-													<p>
-														<a class="button" href="<?php echo esc_url( $base_url ); ?>">
-															<?php esc_html_e( 'Clear filters', 'wpmediaverse' ); ?>
-														</a>
-													</p>
-												<?php else : ?>
-													<h3><?php esc_html_e( 'No media yet', 'wpmediaverse' ); ?></h3>
-													<p><?php esc_html_e( 'Once users upload media it will appear here.', 'wpmediaverse' ); ?></p>
-												<?php endif; ?>
-											</div>
+									<tr class="no-items">
+										<td class="colspanchange" colspan="<?php echo esc_attr( (string) ( ( self::show_ai_column() ? 9 : 8 ) + count( $mvs_columns ) ) ); ?>">
+											<?php
+											$mvs_out = \WPMediaVerse\Core\Plugin::container()->get( 'template_helpers' )->render_admin_empty_state(
+												$has_active_filters
+													? array(
+														'icon'    => 'images',
+														'title'   => __( 'No media matches your filters', 'wpmediaverse' ),
+														'message' => __( 'Try a different search term or a different type / privacy filter.', 'wpmediaverse' ),
+														'actions' => sprintf(
+															'<a class="button" href="%1$s">%2$s</a>',
+															esc_url( $base_url ),
+															esc_html__( 'Clear filters', 'wpmediaverse' )
+														),
+													)
+													: array(
+														'icon'    => 'images',
+														'title'   => __( 'No media yet', 'wpmediaverse' ),
+														'message' => __( 'Once users upload media it will appear here.', 'wpmediaverse' ),
+													)
+											);
+											echo $mvs_out; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- the helper escapes; 'actions' is built escaped here.
+											?>
 										</td>
 									</tr>
 								<?php else : ?>
 									<?php foreach ( $items as $item ) : ?>
-										<?php self::render_row( $item ); ?>
+										<?php self::render_row( $item, $mvs_columns ); ?>
 									<?php endforeach; ?>
 								<?php endif; ?>
 							</tbody>
@@ -285,7 +269,10 @@ class MediaListPage {
 									<th class="manage-column"><?php esc_html_e( 'Type', 'wpmediaverse' ); ?></th>
 									<th class="manage-column"><?php esc_html_e( 'Privacy', 'wpmediaverse' ); ?></th>
 									<th class="manage-column"><?php esc_html_e( 'Status', 'wpmediaverse' ); ?></th>
+									<?php if ( self::show_ai_column() ) : ?>
 									<th class="manage-column mvs-col-ai"><?php esc_html_e( 'AI', 'wpmediaverse' ); ?></th>
+									<?php endif; ?>
+									<?php self::render_extra_headers( $mvs_columns ); ?>
 									<th class="manage-column"><?php esc_html_e( 'Date', 'wpmediaverse' ); ?></th>
 								</tr>
 							</tfoot>
@@ -340,15 +327,141 @@ class MediaListPage {
 				</a>
 			<?php endforeach; ?>
 		</div>
+		<?php if ( 'draft' === $current ) : ?>
+			<p class="description"><?php esc_html_e( 'Drafts are not shown on the site. They are uploads held for moderation (approve them in the Moderation queue), or files a member added to an activity post they never sent. You can trash drafts you do not need.', 'wpmediaverse' ); ?></p>
+		<?php endif; ?>
 		<?php
+	}
+
+	/**
+	 * Extra columns for the All Media list, added by mvs_media_list_columns.
+	 *
+	 * @since 2.8.0
+	 *
+	 * @return array<string, string> Column key => label.
+	 */
+	private static function extra_columns(): array {
+		/**
+		 * Filters the extra columns on the All Media list.
+		 *
+		 * Add `key => label`; each cell is printed by mvs_media_list_custom_column.
+		 * Shown before the Date column.
+		 *
+		 * @since 2.8.0
+		 *
+		 * @param array<string, string> $columns Column key => label. Empty by default.
+		 */
+		$columns = (array) apply_filters( 'mvs_media_list_columns', array() );
+
+		$clean = array();
+		foreach ( $columns as $key => $label ) {
+			$key = sanitize_key( (string) $key );
+			if ( '' !== $key ) {
+				$clean[ $key ] = (string) $label;
+			}
+		}
+
+		return $clean;
+	}
+
+	/**
+	 * Header cells of the extra columns, for the table head and foot.
+	 *
+	 * @since 2.8.0
+	 *
+	 * @param array<string, string> $columns Extra columns (extra_columns()).
+	 */
+	private static function render_extra_headers( array $columns ): void {
+		foreach ( $columns as $key => $label ) {
+			printf( '<th class="manage-column column-%1$s">%2$s</th>', esc_attr( $key ), esc_html( $label ) );
+		}
+	}
+
+	/**
+	 * One row's cells of the extra columns.
+	 *
+	 * @since 2.8.0
+	 *
+	 * @param array<string, string> $columns  Extra columns (extra_columns()).
+	 * @param int                   $media_id Media ID.
+	 */
+	private static function render_extra_cells( array $columns, int $media_id ): void {
+		foreach ( array_keys( $columns ) as $key ) {
+			printf( '<td class="column-%s">', esc_attr( $key ) );
+			/**
+			 * Prints one cell of a column added by mvs_media_list_columns.
+			 *
+			 * @since 2.8.0
+			 *
+			 * @param string $column   Column key.
+			 * @param int    $media_id Media ID.
+			 */
+			do_action( 'mvs_media_list_custom_column', $key, $media_id );
+			echo '</td>';
+		}
+	}
+
+	/**
+	 * Row actions added by mvs_media_row_actions.
+	 *
+	 * @since 2.8.0
+	 *
+	 * @param int  $media_id Media ID.
+	 * @param bool $trashed  Whether it is in the trash.
+	 */
+	private static function render_extra_row_actions( int $media_id, bool $trashed ): void {
+		/**
+		 * Filters extra row actions on the All Media list.
+		 *
+		 * Same shape as mvs_document_row_actions. Start each action with ` | `
+		 * so it is separated from the one before.
+		 *
+		 * @since 2.8.0
+		 *
+		 * @param string $html     Markup, already escaped.
+		 * @param int    $media_id Media ID.
+		 * @param bool   $trashed  Whether it is in the trash.
+		 */
+		echo apply_filters( 'mvs_media_row_actions', '', $media_id, $trashed ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Filtered markup, escaped by whoever adds it.
+	}
+
+	/**
+	 * The bulk actions the toolbar offers.
+	 *
+	 * @since 2.8.0
+	 *
+	 * @param bool $trash Whether the Trash view is shown.
+	 * @return array<string, string> Bulk action value => label.
+	 */
+	private static function bulk_actions( bool $trash ): array {
+		$actions = $trash
+			? array(
+				'bulk_restore' => __( 'Restore', 'wpmediaverse' ),
+				'bulk_delete'  => __( 'Delete permanently', 'wpmediaverse' ),
+			)
+			: array( 'bulk_trash' => __( 'Move to Trash', 'wpmediaverse' ) );
+
+		/**
+		 * Filters the bulk actions offered on the All Media list.
+		 *
+		 * Add `value => label`; the chosen action reaches mvs_media_bulk_action
+		 * with the selected ids, after the list's own nonce and capability checks.
+		 *
+		 * @since 2.8.0
+		 *
+		 * @param array<string, string> $actions Bulk action value => label.
+		 * @param bool                  $trash   Whether the Trash view is shown.
+		 */
+		return (array) apply_filters( 'mvs_media_bulk_actions', $actions, $trash );
 	}
 
 	/**
 	 * Render a single media row.
 	 *
-	 * @param array $item Media index row.
+	 * @param array                 $item    Media index row.
+	 * @param array<string, string> $columns Extra columns (extra_columns()).
 	 */
-	private static function render_row( array $item ): void {
+	private static function render_row( array $item, array $columns = array() ): void {
 		$media_id = (int) $item['media_id'];
 		$title    = $item['title'] ?: __( '(no title)', 'wpmediaverse' );
 		$type     = $item['media_type'] ?: 'image';
@@ -414,16 +527,19 @@ class MediaListPage {
 					?>
 					<span class="details"><a href="<?php echo esc_url( $details_url ); ?>"><?php esc_html_e( 'Details', 'wpmediaverse' ); ?></a></span>
 					<?php
-					$ai_review_url = add_query_arg(
-						array(
-							'page'     => 'mvs-media',
-							'view'     => 'ai-review',
-							'media_id' => $media_id,
-						),
-						admin_url( 'admin.php' )
-					);
-					?>
+					// Same rule as the AI column: without a provider there is nothing to review or re-run.
+					if ( self::show_ai_column() ) :
+						$ai_review_url = add_query_arg(
+							array(
+								'page'     => 'mvs-media',
+								'view'     => 'ai-review',
+								'media_id' => $media_id,
+							),
+							admin_url( 'admin.php' )
+						);
+						?>
 					| <span class="ai-review"><a href="<?php echo esc_url( $ai_review_url ); ?>"><?php esc_html_e( 'AI Review', 'wpmediaverse' ); ?></a></span>
+					<?php endif; ?>
 					<?php if ( 'trash' !== $status ) : ?>
 						| <span class="trash"><a href="
 						<?php
@@ -475,13 +591,18 @@ class MediaListPage {
 						?>
 														" class="submitdelete" data-mvs-confirm="<?php esc_attr_e( 'Are you sure you want to permanently delete this media? This cannot be undone.', 'wpmediaverse' ); ?>"><?php esc_html_e( 'Delete Permanently', 'wpmediaverse' ); ?></a></span>
 					<?php endif; ?>
+					<?php self::render_extra_row_actions( $media_id, 'trash' === $status ); ?>
 				</div>
 			</td>
 			<td><?php echo $author ? esc_html( $author->display_name ) : '—'; ?></td>
 			<td><span class="mvs-media-badge mvs-media-badge--<?php echo esc_attr( $type ); ?>"><?php echo esc_html( self::type_label( $type ) ); ?></span></td>
-			<td><span class="mvs-media-badge mvs-media-badge--<?php echo esc_attr( $privacy ); ?>"><?php echo esc_html( \WPMediaVerse\Core\TemplateHelpers::privacy_label( $privacy ) ); ?></span></td>
+			<?php $mvs_visibility = \WPMediaVerse\Core\TemplateHelpers::admin_visibility( $privacy, $status ); ?>
+			<td><span class="mvs-media-badge mvs-media-badge--<?php echo esc_attr( $mvs_visibility['modifier'] ); ?>" title="<?php echo esc_attr( $mvs_visibility['label'] ); ?>"><?php echo esc_html( $mvs_visibility['short'] ); ?></span></td>
 			<td><span class="mvs-media-badge mvs-media-badge--<?php echo esc_attr( $status ); ?>"><?php echo esc_html( self::status_label( $status ) ); ?></span></td>
+			<?php if ( self::show_ai_column() ) : ?>
 			<td class="mvs-col-ai"><?php self::render_ai_cell( $media_id ); ?></td>
+			<?php endif; ?>
+			<?php self::render_extra_cells( $columns, $media_id ); ?>
 			<td><?php echo esc_html( \WPMediaVerse\Core\TemplateHelpers::date_label( $item['created_at'] ) ); ?></td>
 		</tr>
 		<?php
@@ -563,6 +684,22 @@ class MediaListPage {
 	}
 
 	/**
+	 * The AI column shows only when an AI provider is set: otherwise every row reads a grey dash.
+	 *
+	 * @return bool
+	 */
+	private static function show_ai_column(): bool {
+		static $show = null;
+
+		if ( null === $show ) {
+			$container = \WPMediaVerse\Core\Plugin::container();
+			$show      = $container->has( 'ai' ) && (bool) $container->get( 'ai' )->get_active_provider();
+		}
+
+		return $show;
+	}
+
+	/**
 	 * Render the AI column cell for one media row.
 	 *
 	 * Shows the ai_status badge and, when a description exists, a truncated
@@ -593,6 +730,35 @@ class MediaListPage {
 	}
 
 	/**
+	 * The screen for a media id that is missing or no longer exists.
+	 *
+	 * Rendered in place: the page has already started printing when a view
+	 * runs, so a redirect from here fails and leaves a blank screen.
+	 */
+	private static function render_media_not_found(): void {
+		$helpers = \WPMediaVerse\Core\Plugin::container()->get( 'template_helpers' );
+		echo '<div class="wrap wpmediaverse-admin">';
+		$mvs_out = $helpers->render_admin_page_header(
+			array(
+				'title'       => __( 'Media not found', 'wpmediaverse' ),
+				'icon'        => 'image-off',
+				'description' => __( 'The media item this link points to is not in the library.', 'wpmediaverse' ),
+			)
+		);
+		echo $mvs_out; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- both helpers escape.
+		$mvs_out = $helpers->render_admin_empty_state(
+			array(
+				'icon'    => 'image-off',
+				'title'   => __( 'This media item does not exist', 'wpmediaverse' ),
+				'message' => __( 'It may have been deleted, or the link is missing its id.', 'wpmediaverse' ),
+				'actions' => '<a class="button button-primary" href="' . esc_url( admin_url( 'admin.php?page=mvs-media' ) ) . '">' . esc_html__( 'Back to all media', 'wpmediaverse' ) . '</a>',
+			)
+		);
+		echo $mvs_out; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- both helpers escape.
+		echo '</div>';
+	}
+
+	/**
 	 * Render the AI Review mini-page for a single media item.
 	 *
 	 * Reachable via ?page=mvs-media&view=ai-review&media_id=X. Prepares and
@@ -606,18 +772,13 @@ class MediaListPage {
 	private static function render_ai_review(): void {
 		$media_id = isset( $_GET['media_id'] ) ? (int) $_GET['media_id'] : 0; // phpcs:ignore WordPress.Security.NonceVerification
 		if ( $media_id <= 0 ) {
-			wp_safe_redirect( admin_url( 'admin.php?page=mvs-media' ) );
-			exit;
+			self::render_media_not_found();
+			return;
 		}
 
 		$repo = \WPMediaVerse\Core\Plugin::container()->get( 'media_repository' );
 		if ( ! $repo || ! $repo->exists( $media_id ) ) {
-			?>
-			<div class="wrap wpmediaverse-admin">
-				<h1><?php esc_html_e( 'Media not found', 'wpmediaverse' ); ?></h1>
-				<p><a href="<?php echo esc_url( admin_url( 'admin.php?page=mvs-media' ) ); ?>"><?php esc_html_e( 'Back to all media', 'wpmediaverse' ); ?></a></p>
-			</div>
-			<?php
+			self::render_media_not_found();
 			return;
 		}
 
@@ -698,55 +859,7 @@ class MediaListPage {
 			return;
 		}
 
-		$page_links = paginate_links(
-			array(
-				'base'      => add_query_arg( 'paged', '%#%' ),
-				'format'    => '',
-				'prev_text' => '&laquo;',
-				'next_text' => '&raquo;',
-				'total'     => $total_pages,
-				'current'   => $paged,
-				'type'      => 'array',
-			)
-		);
-
-		echo '<div class="tablenav ' . esc_attr( $which ) . '"><div class="tablenav-pages">';
-		echo '<span class="displaying-num">' . esc_html(
-			sprintf(
-			/* translators: %s: number of items */
-				_n( '%s item', '%s items', $total, 'wpmediaverse' ),
-				number_format_i18n( $total )
-			)
-		) . '</span>';
-		// Core styles .button and .tablenav-pages-navspan (list-tables.css:716),
-		// never .page-numbers - which is why WP_List_Table::pagination() builds
-		// its links by hand rather than calling paginate_links(). Without this
-		// the wrapper alone left 6px text links where core draws 32x32 controls.
-		$page_links = array_map(
-			static function ( $link ) {
-				$extra = ( false !== strpos( $link, '<a' ) )
-					? 'button '
-					// The current page and the ellipsis are <span>s; core's
-					// non-link equivalent is .tablenav-pages-navspan.
-					: 'tablenav-pages-navspan button disabled ';
-
-				// Insert right after the opening quote rather than before the
-				// literal "page-numbers": prev/next links are class="next
-				// page-numbers", so anchoring on that token missed them and the
-				// arrows stayed 9px while the numbers became 32px. Quote style
-				// is matched either way rather than assumed.
-				return (string) preg_replace(
-					'/\bclass=(["\'])/',
-					'class=$1' . $extra,
-					$link,
-					1
-				);
-			},
-			$page_links
-		);
-
-		echo '<span class="pagination-links">' . implode( "\n", $page_links ) . '</span>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- paginate_links returns safe HTML
-		echo '</div></div>';
+		echo '<div class="tablenav ' . esc_attr( $which ) . '">' . \WPMediaVerse\Core\TemplateHelpers::render_admin_pager( $total, $total_pages, $paged ) . '</div>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped in render_admin_pager().
 	}
 
 	/**
@@ -835,7 +948,7 @@ class MediaListPage {
 				}
 				check_admin_referer( 'mvs_repair_thumb_' . $media_id );
 				$repair_result = self::repair_media_thumb( $media_id );
-				set_transient(
+				Notices::flash(
 					'mvs_repair_thumb_notice',
 					array(
 						'type'     => $repair_result['ok'] ? 'success' : 'warning',
@@ -883,7 +996,7 @@ class MediaListPage {
 					);
 				}
 				$notice['media_id'] = $media_id;
-				set_transient( 'mvs_optimize_notice', $notice, 60 );
+				Notices::flash( 'mvs_optimize_notice', $notice, 60 );
 				break;
 
 			case 'ai_accept':
@@ -994,7 +1107,7 @@ class MediaListPage {
 		 * they have a working replacement, and must not shell out to a binary
 		 * (Coding Rule 21).
 		 *
-		 * @since 1.2.3
+		 * @since 1.3.0
 		 *
 		 * @param int   $regenerated Size-variant count regenerated so far.
 		 * @param int   $media_id    Media being repaired.
@@ -1067,7 +1180,7 @@ class MediaListPage {
 		 * (no ffmpeg - it embeds media, it does not process it), so a cover-less
 		 * video is not repairable by core and keeps its default poster.
 		 *
-		 * @since 1.2.3
+		 * @since 1.3.0
 		 *
 		 * @param bool   $can       Whether a repair path exists.
 		 * @param int    $media_id  Media ID.
@@ -1096,6 +1209,21 @@ class MediaListPage {
 		if ( ! $action || empty( $ids ) ) {
 			wp_safe_redirect( admin_url( 'admin.php?page=mvs-media' ) );
 			exit;
+		}
+
+		if ( ! in_array( $action, array( 'bulk_trash', 'bulk_restore', 'bulk_delete' ), true ) ) {
+			/**
+			 * Fires for a bulk action added by mvs_media_bulk_actions.
+			 *
+			 * Runs after the list's nonce and capability checks. Redirect and exit
+			 * here to show your own notice; otherwise the list reloads.
+			 *
+			 * @since 2.8.0
+			 *
+			 * @param string $action    Bulk action value.
+			 * @param int[]  $media_ids Selected media IDs.
+			 */
+			do_action( 'mvs_media_bulk_action', $action, array_values( $ids ) );
 		}
 
 		global $wpdb;
@@ -1175,6 +1303,8 @@ class MediaListPage {
 			? array_values( array_filter( array_map( 'trim', explode( ',', $tags_raw ) ) ) )
 			: self::decode_ai_tags( $repo->get_raw( $media_id, 'ai_tags' ) );
 
+		$before = $repo->edit_snapshot( $media_id );
+
 		// Persist any edits back to the AI fields so they stay in sync.
 		$repo->set( $media_id, 'ai_description', $description );
 		$repo->set( $media_id, 'ai_tags', $tags );
@@ -1195,11 +1325,13 @@ class MediaListPage {
 			}
 		}
 
+		$repo->announce_edit( $media_id, $before, get_current_user_id() );
+
 		// Mark reviewed so the admin can tell it was accepted.
 		$repo->set( $media_id, 'ai_status', 'accepted' );
 		$repo->set( $media_id, 'ai_reviewed', current_time( 'mysql', true ) );
 
-		set_transient(
+		Notices::flash(
 			'mvs_ai_review_notice',
 			array(
 				'type'    => 'success',
@@ -1233,7 +1365,7 @@ class MediaListPage {
 		$repo->set( $media_id, 'ai_status', 'rejected' );
 		$repo->set( $media_id, 'ai_reviewed', current_time( 'mysql', true ) );
 
-		set_transient(
+		Notices::flash(
 			'mvs_ai_review_notice',
 			array(
 				'type'    => 'success',
@@ -1278,7 +1410,7 @@ class MediaListPage {
 			);
 		}
 
-		set_transient(
+		Notices::flash(
 			'mvs_ai_review_notice',
 			array(
 				'type'    => 'success',
@@ -1315,8 +1447,8 @@ class MediaListPage {
 	private static function render_detail(): void {
 		$media_id = isset( $_GET['media_id'] ) ? (int) $_GET['media_id'] : 0; // phpcs:ignore WordPress.Security.NonceVerification
 		if ( $media_id <= 0 ) {
-			wp_safe_redirect( admin_url( 'admin.php?page=mvs-media' ) );
-			exit;
+			self::render_media_not_found();
+			return;
 		}
 
 		global $wpdb;
@@ -1325,12 +1457,7 @@ class MediaListPage {
 			->get( 'media_repository' )
 			->get_batch( array( $media_id ) )[ $media_id ] ?? null;
 		if ( ! $item ) {
-			?>
-			<div class="wrap wpmediaverse-admin">
-				<h1><?php esc_html_e( 'Media not found', 'wpmediaverse' ); ?></h1>
-				<p><a href="<?php echo esc_url( admin_url( 'admin.php?page=mvs-media' ) ); ?>"><?php esc_html_e( 'Back to all media', 'wpmediaverse' ); ?></a></p>
-			</div>
-			<?php
+			self::render_media_not_found();
 			return;
 		}
 
@@ -1387,42 +1514,21 @@ class MediaListPage {
 		);
 		?>
 		<div class="wrap wpmediaverse-admin">
-			<div class="mvs-page-header">
-				<div class="mvs-page-header__left">
-					<h1 class="mvs-page-header__title">
-						<i data-lucide="image"></i>
-						<?php
-						/* translators: %d: media id */
-						echo esc_html( sprintf( __( 'Media #%d', 'wpmediaverse' ), $media_id ) );
-						?>
-					</h1>
-					<p class="mvs-page-header__desc">
-						<a href="<?php echo esc_url( admin_url( 'admin.php?page=mvs-media' ) ); ?>">&larr; <?php esc_html_e( 'All media', 'wpmediaverse' ); ?></a>
-					</p>
-				</div>
-			</div>
+			<?php
+			$mvs_out = \WPMediaVerse\Core\Plugin::container()->get( 'template_helpers' )->render_admin_page_header(
+				array(
+					/* translators: %d: media id */
+					'title'   => sprintf( __( 'Media #%d', 'wpmediaverse' ), $media_id ),
+					'icon'    => 'image',
+					'actions' => '<a class="button" href="' . esc_url( admin_url( 'admin.php?page=mvs-media' ) ) . '">&larr; ' . esc_html__( 'All media', 'wpmediaverse' ) . '</a>',
+				)
+			);
+			echo $mvs_out; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped by the helper.
+			?>
 
 			<?php
-			$optimize_notice = get_transient( 'mvs_optimize_notice' );
-			if ( is_array( $optimize_notice ) && ! empty( $optimize_notice['message'] ) ) {
-				delete_transient( 'mvs_optimize_notice' );
-				$class = 'success' === ( $optimize_notice['type'] ?? '' ) ? 'notice-success' : 'notice-warning';
-				printf(
-					'<div class="notice %1$s is-dismissible"><p>%2$s</p></div>',
-					esc_attr( $class ),
-					esc_html( (string) $optimize_notice['message'] )
-				);
-			}
-			$repair_notice = get_transient( 'mvs_repair_thumb_notice' );
-			if ( is_array( $repair_notice ) && ! empty( $repair_notice['message'] ) ) {
-				delete_transient( 'mvs_repair_thumb_notice' );
-				$class = 'success' === ( $repair_notice['type'] ?? '' ) ? 'notice-success' : 'notice-warning';
-				printf(
-					'<div class="notice %1$s is-dismissible"><p>%2$s</p></div>',
-					esc_attr( $class ),
-					esc_html( (string) $repair_notice['message'] )
-				);
-			}
+			Notices::print_flash( 'mvs_optimize_notice' );
+			Notices::print_flash( 'mvs_repair_thumb_notice' );
 			?>
 
 			<div class="mvs-admin-widget">
@@ -1435,7 +1541,7 @@ class MediaListPage {
 								<tr><th><?php esc_html_e( 'Image size', 'wpmediaverse' ); ?></th><td><?php echo esc_html( sprintf( '%d × %d', $width, $height ) ) . ' ' . esc_html__( 'pixels', 'wpmediaverse' ); ?></td></tr>
 							<?php endif; ?>
 							<tr><th><?php esc_html_e( 'File size', 'wpmediaverse' ); ?></th><td><?php echo esc_html( size_format( (int) $item['file_size'] ) ); ?></td></tr>
-							<tr><th><?php esc_html_e( 'Who can see it', 'wpmediaverse' ); ?></th><td><?php echo esc_html( \WPMediaVerse\Core\TemplateHelpers::privacy_label( (string) $item['privacy'] ) ); ?></td></tr>
+							<tr><th><?php esc_html_e( 'Who can see it', 'wpmediaverse' ); ?></th><td><?php echo esc_html( \WPMediaVerse\Core\TemplateHelpers::admin_visibility( (string) $item['privacy'], (string) ( $item['status'] ?: 'publish' ) )['label'] ); ?></td></tr>
 							<tr><th><?php esc_html_e( 'Status', 'wpmediaverse' ); ?></th><td><?php echo esc_html( self::status_label( (string) $item['status'] ) ); ?></td></tr>
 							<tr><th><?php esc_html_e( 'Uploaded', 'wpmediaverse' ); ?></th><td><?php echo esc_html( \WPMediaVerse\Core\TemplateHelpers::date_label( (string) $item['created_at'], get_option( 'date_format' ) . ' ' . get_option( 'time_format' ) ) ); ?></td></tr>
 							<tr><th><?php esc_html_e( 'Preview', 'wpmediaverse' ); ?></th><td><a href="<?php echo esc_url( (string) $item['file_url'] ); ?>" target="_blank"><?php esc_html_e( 'Open the original image', 'wpmediaverse' ); ?> &rarr;</a></td></tr>

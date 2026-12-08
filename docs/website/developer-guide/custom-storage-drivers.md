@@ -177,6 +177,68 @@ add_filter( 'mvs_storage_driver_choices', function ( $choices ) {
 
 The select and its save both read that list, so the driver appears under **Where files are stored** and stays selected when the tab is saved. A slug that is not in the list is put back to `local` when the Storage tab is saved, so add it to the list before pointing the option at it.
 
+## Clearing the CDN copy (EdgePurgeInterface)
+
+Deleting a file from your storage does not clear what a CDN has cached. The old link keeps working until the edge cache expires it. If your driver sits behind a CDN, implement `EdgePurgeInterface` as well, so MediaVerse can clear the CDN copy when a file stops being public or is replaced. It is a separate interface, so a driver that cannot purge needs no change. It exists since 2.8.0.
+
+```php
+namespace WPMediaVerse\Services;
+
+interface EdgePurgeInterface {
+
+    /**
+     * Whether the owner set up purging for this driver (the CDN id and its API credential).
+     */
+    public function can_purge(): bool;
+
+    /**
+     * Clear the edge copies of these files, in as few requests as the CDN allows.
+     *
+     * @param string[] $paths Relative paths, as given to delete().
+     * @return bool Whether the CDN accepted every request.
+     */
+    public function purge( array $paths ): bool;
+}
+```
+
+**When MediaVerse calls it:**
+
+1. A cloud delete succeeds. This covers a file that leaves the CDN when it is no longer open to all (`UploadService::run_cloud_repatriation()` deletes the old cloud objects through `CloudOps`), and a delete from the Media list.
+2. MediaVerse asks `can_purge()`. If it returns `false`, nothing more happens.
+3. The paths from that request are gathered and queued as background jobs (the `mvs_purge_edge_copy` hook), so a delete never waits on your CDN.
+4. Each job calls `purge()` with a batch of relative paths.
+
+Return `true` only when the CDN accepted every request. On `false`, MediaVerse logs a warning and does not retry: the old links keep working until the edge cache expires them.
+
+```php
+use WPMediaVerse\Services\EdgePurgeInterface;
+use WPMediaVerse\Services\StorageDriverInterface;
+
+class MyCdnDriver implements StorageDriverInterface, EdgePurgeInterface {
+
+    // ... store(), delete(), url(), exists(), get_full_path(), download() ...
+
+    public function can_purge(): bool {
+        return '' !== (string) get_option( 'my_cdn_zone_id' ) && '' !== (string) get_option( 'my_cdn_api_key' );
+    }
+
+    public function purge( array $paths ): bool {
+        $response = wp_remote_post(
+            'https://api.example-cdn.com/zones/' . rawurlencode( get_option( 'my_cdn_zone_id' ) ) . '/purge',
+            array(
+                'timeout' => 15,
+                'headers' => array( 'Authorization' => 'Bearer ' . get_option( 'my_cdn_api_key' ) ),
+                'body'    => wp_json_encode( array( 'files' => array_map( array( $this, 'url' ), $paths ) ) ),
+            )
+        );
+
+        return ! is_wp_error( $response ) && 200 === wp_remote_retrieve_response_code( $response );
+    }
+}
+```
+
+The endpoint above is a placeholder. Use your CDN's real purge API.
+
 ## Local Driver Reference
 
 The built-in local driver stores files at:

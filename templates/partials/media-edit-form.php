@@ -10,7 +10,7 @@
  *
  * @package WPMediaVerse
  * @since   2.7.0
- * @version 2.7.0
+ * @version 2.8.0
  *
  * @var string $mvs_edit_prefix Prefix that keeps element ids unique when the form is on the page twice.
  */
@@ -35,6 +35,15 @@ $mvs_edit_prefix = isset( $mvs_edit_prefix ) ? sanitize_html_class( (string) $mv
 				data-wp-bind--aria-invalid="state.editTitleMissing" />
 			<p class="mvs-modal-field-hint" id="<?php echo esc_attr( $mvs_edit_prefix ); ?>-title-hint" role="status" hidden
 				data-wp-bind--hidden="!state.editTitleMissing"><?php esc_html_e( 'Title cannot be empty.', 'wpmediaverse' ); ?></p>
+		</div>
+		<?php // Under Title: it rebuilds the URL from the title, so it must not read as a privacy option. ?>
+		<div class="mvs-modal-field mvs-modal-field--checkbox">
+			<label for="<?php echo esc_attr( $mvs_edit_prefix ); ?>-regenerate-slug" title="<?php esc_attr_e( 'Tick to regenerate the URL slug from the new title. Off by default to keep inbound links stable.', 'wpmediaverse' ); ?>">
+				<input type="checkbox" id="<?php echo esc_attr( $mvs_edit_prefix ); ?>-regenerate-slug"
+					data-wp-on--change="actions.updateEditRegenerateSlug"
+					data-wp-bind--checked="state.editModalRegenerateSlug" />
+				<?php esc_html_e( 'Update URL slug', 'wpmediaverse' ); ?>
+			</label>
 		</div>
 		<div class="mvs-modal-field">
 			<label for="<?php echo esc_attr( $mvs_edit_prefix ); ?>-description"><?php esc_html_e( 'Description', 'wpmediaverse' ); ?></label>
@@ -70,32 +79,21 @@ $mvs_edit_prefix = isset( $mvs_edit_prefix ) ? sanitize_html_class( (string) $mv
 				</div>
 			</div>
 		</div>
-		<?php // Privacy + slug-regenerate share a row to save vertical space; no functional pairing. ?>
-		<div class="mvs-modal-row">
-			<?php if ( \WPMediaVerse\Services\PrivacyService::user_may_choose_privacy() ) : // Owner lock. ?>
-			<div class="mvs-modal-field mvs-modal-field--inline">
-				<label for="<?php echo esc_attr( $mvs_edit_prefix ); ?>-privacy"><?php esc_html_e( 'Privacy', 'wpmediaverse' ); ?></label>
-				<select id="<?php echo esc_attr( $mvs_edit_prefix ); ?>-privacy"
-					aria-describedby="<?php echo esc_attr( $mvs_edit_prefix ); ?>-privacy-album"
-					data-wp-bind--disabled="state.editPrivacyFollowsAlbum"
-					data-wp-on--change="actions.updateEditPrivacy"
-					data-wp-bind--value="state.editModalPrivacy">
-					<?php // A level the picker does not offer shows as a readable, disabled option so the owner can see what the item is set to. ?>
-					<option data-wp-bind--hidden="!state.editModalPrivacyUnlisted" data-wp-bind--selected="state.editModalPrivacyUnlisted" data-wp-bind--value="state.editModalPrivacy" data-wp-text="state.editModalPrivacyLabel"></option>
-					<?php \WPMediaVerse\Core\TemplateHelpers::privacy_options(); ?>
-				</select>
-				<p id="<?php echo esc_attr( $mvs_edit_prefix ); ?>-privacy-album" class="mvs-modal-note" hidden data-wp-bind--hidden="!state.editPrivacyFollowsAlbum" data-wp-text="state.editPrivacyFollowsText"></p>
-			</div>
-			<?php endif; ?>
-			<div class="mvs-modal-field mvs-modal-field--inline mvs-modal-field--checkbox">
-				<label for="<?php echo esc_attr( $mvs_edit_prefix ); ?>-regenerate-slug" title="<?php esc_attr_e( 'Tick to regenerate the URL slug from the new title. Off by default to keep inbound links stable.', 'wpmediaverse' ); ?>">
-					<input type="checkbox" id="<?php echo esc_attr( $mvs_edit_prefix ); ?>-regenerate-slug"
-						data-wp-on--change="actions.updateEditRegenerateSlug"
-						data-wp-bind--checked="state.editModalRegenerateSlug" />
-					<?php esc_html_e( 'Update URL slug', 'wpmediaverse' ); ?>
-				</label>
-			</div>
+		<?php if ( \WPMediaVerse\Services\PrivacyService::user_may_choose_privacy() ) : // Owner lock. ?>
+		<div class="mvs-modal-field">
+			<label for="<?php echo esc_attr( $mvs_edit_prefix ); ?>-privacy"><?php esc_html_e( 'Privacy', 'wpmediaverse' ); ?></label>
+			<select id="<?php echo esc_attr( $mvs_edit_prefix ); ?>-privacy"
+				aria-describedby="<?php echo esc_attr( $mvs_edit_prefix ); ?>-privacy-album"
+				data-wp-bind--disabled="state.editPrivacyFollowsAlbum"
+				data-wp-on--change="actions.updateEditPrivacy"
+				data-wp-bind--value="state.editModalPrivacy">
+				<?php // A level the picker does not offer shows as a readable, disabled option so the owner can see what the item is set to. ?>
+				<option data-wp-bind--hidden="!state.editModalPrivacyUnlisted" data-wp-bind--selected="state.editModalPrivacyUnlisted" data-wp-bind--value="state.editModalPrivacyUnlistedValue" data-wp-text="state.editModalPrivacyLabel"></option>
+				<?php \WPMediaVerse\Core\TemplateHelpers::privacy_options(); ?>
+			</select>
+			<p id="<?php echo esc_attr( $mvs_edit_prefix ); ?>-privacy-album" class="mvs-modal-note" hidden data-wp-bind--hidden="!state.editPrivacyFollowsAlbum" data-wp-text="state.editPrivacyFollowsText"></p>
 		</div>
+		<?php endif; ?>
 		<?php if ( (bool) get_option( 'mvs_allow_downloads', true ) ) : ?>
 		<div class="mvs-modal-field mvs-modal-field--checkbox">
 			<label for="<?php echo esc_attr( $mvs_edit_prefix ); ?>-allow-download">
@@ -109,14 +107,14 @@ $mvs_edit_prefix = isset( $mvs_edit_prefix ) ? sanitize_html_class( (string) $mv
 			</p>
 		</div>
 		<?php endif; ?>
-		<div class="mvs-replace-file-row">
+		<div class="mvs-replace-file-row" data-wp-bind--hidden="!state.editModalCanReplace">
 			<label class="mvs-btn mvs-btn--secondary mvs-btn--small mvs-replace-file-label">
 				<span aria-hidden="true">&#8635;</span> <?php esc_html_e( 'Replace File', 'wpmediaverse' ); ?>
 				<?php // Visually hidden, not `hidden`: a hidden input can't take keyboard focus. ?>
-				<input type="file" class="mvs-sr-only" data-wp-on--change="actions.handleEditReplaceFile" />
+				<input type="file" class="mvs-sr-only" data-wp-bind--accept="state.editModalReplaceAccept" data-wp-on--change="actions.handleEditReplaceFile" />
 			</label>
 			<span class="mvs-replace-progress" role="status" aria-live="polite" hidden data-wp-bind--hidden="!state.editModalReplaceProgress" data-wp-text="state.editModalReplaceProgress"></span>
-			<span class="mvs-replace-file-hint"><?php esc_html_e( 'Upload a new file. Metadata is preserved.', 'wpmediaverse' ); ?></span>
+			<span class="mvs-replace-file-hint"><?php esc_html_e( 'Upload a new file of the same kind. Title, comments and reactions are kept.', 'wpmediaverse' ); ?></span>
 		</div>
 		<div class="mvs-modal-error" hidden data-wp-bind--hidden="!state.editModalError">
 			<p role="alert" tabindex="-1">

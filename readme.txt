@@ -3,7 +3,7 @@ Contributors: vapvarun, wbcomdesigns
 Tags: media, gallery, buddypress, social media, albums
 Requires at least: 6.5
 Tested up to: 7.1
-Stable tag: 2.7.1
+Stable tag: 2.8.0
 Requires PHP: 8.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
@@ -32,7 +32,7 @@ Every other WordPress media plugin (rtMedia, MediaPress, BuddyBoss Media) stores
 * **Explore Feed** - Public media grid with filtering by tag, album, user, and media type
 * **Lightbox** - Full-screen with reactions, comments, favorites, share, gallery navigation - no page reload
 * **BuddyPress Integration** - Activity uploads (1-6 per post), profile/group media tabs, lightbox in feed
-* **9 Gutenberg Blocks** - Media grid, upload, player, album viewer, explore feed, member photos, and more
+* **8 Gutenberg Blocks** - Media grid, upload, player, album viewer, stats, explore feed, member photos and PDF viewer
 * **122 REST API Endpoints** - 26 controllers covering every operation for headless/decoupled builds
 * **20 WP-CLI Commands** - Bulk operations, migrations, cache management, moderation
 * **14 Shortcodes** - Drop media features into any page or widget
@@ -124,6 +124,114 @@ The importers ship in MediaVerse Pro. With Pro active, run `wp mvs import-rtmedi
 Reaction emoji are Microsoft Fluent Emoji (https://github.com/microsoft/fluentui-emoji), licensed CC BY 4.0.
 
 == Changelog ==
+
+= 2.8.0 - December 2026 =
+
+iPhone photos and voice memos upload, every upload follows the owner's file settings, the lightbox opens on the photo you clicked, and replacing a file no longer waits on cloud storage. Lockstep with WPMediaVerse Pro 2.8.0 - install and test both together.
+
+* New      - iPhone photos (HEIC) and voice memos (M4A) upload as media, and Replace converts a HEIC photo too.
+* New      - The upload window takes photos, videos and audio together as one gallery, with a row per file, details that can apply to all, and duplicates named.
+* New      - An album page can add media you already shared, not only new uploads.
+* New      - Members see their own uploads held for review on their Media tab, marked Under review.
+* New      - A group chat shows who added whom, as a line in the thread ("Aisha added Ben and Carol").
+* New      - Searching members with an @handle finds that member.
+* New      - Moderation opens on the tab that has work, shows each report's details and reason, and can remove the media and resolve the report in one step.
+* New      - The chat Requests tab shows how many message requests are waiting, and each pending conversation is labelled Request.
+* Improve  - Chat, avatar, Replace and every file picker follow the owner's allowed file types and size limit, and a file that is too big or not offered is refused in the browser, by name, before it uploads.
+* Improve  - The file type settings say when WordPress itself refuses a type.
+* Improve  - Replace stores the new file on the server and copies it to cloud storage in the background, like a new upload, so a member no longer waits on the cloud; old copies leave the server at once and the cloud shortly after.
+* Improve  - The lightbox opens on the photo that was clicked, and on phones the photo and the details panel share the screen so the panel's actions stay in view.
+* Improve  - BuddyPress activity photos open the shared lightbox, several photos posted from the activity composer show as one gallery on the member's Media tab, group albums open inside their group, and the Media and Documents sub-tabs have their own icons.
+* Improve  - In the justified grid a single result or a lone last tile fills its row, and phone tiles wrap instead of shrinking.
+* Improve  - A gallery badge shows on every layout's tiles.
+* Improve  - Chat colours follow the theme, a two-person chat shows "typing...", and a group chat names who is typing.
+* Improve  - New group shows only to members the site allows to start a group.
+* Improve  - The My Media upload panel lists each picked file, and its profile prompt names what is missing and tells a real Gravatar from the placeholder.
+* Improve  - Admin media lists show a draft or trashed item as "Not visible" instead of its privacy, use short privacy badges, show the AI column only when an AI provider is set, and explain the Draft view.
+* Improve  - The Overview sends new owners to the Upload page and lists every MediaVerse page.
+* Improve  - The AI auto-analyze and AI auto-moderate settings say what they do and what they cost.
+* Improve  - In the edit forms Save is the primary button, and "Update URL slug" sits under the title it belongs to.
+* Improve  - New sites start with the member emails a member needs.
+* Improve  - Documents follow their own download switch instead of the Media one.
+* Improve  - One daily maintenance job replaces the polling background events.
+* Improve  - On the Plugins screen the licence activation warning sits in MediaVerse's own row instead of stacking with other notices.
+* Improve  - Unsubscribe pages name the site and link back to it.
+* Improve  - Counts read as words, such as "1 photo" and "3 photos".
+* Improve  - Making a large cloud album private moves the first rows at once and the rest in the background.
+* Improve  - Clearing a removed file from the CDN cache runs in a background job.
+* Improve  - Every secret settings field has a button to show or hide its value.
+* Improve  - The Messages settings hide the options that only apply to messaging while messaging is off.
+* Improve  - The Tags list has sortable headers top and bottom, expandable rows that tell screen readers their state, and pages instead of one long list.
+* Improve  - The Overview and All Media screens explain an empty list and offer the next step, including Clear filters after a search with no match.
+* Improve  - Max Upload Size says when the saved value is above what the server accepts, and how to raise the server limit.
+* Improve  - Explore and the media feeds no longer count the whole library for every page, so big libraries load faster; the toolbar reads "1,000+ items" past 1,000.
+* Improve  - Albums check private photos shared in chat or entered in competitions with one lookup per page instead of one per photo.
+* Improve  - A rate-limited request answers with Retry-After and X-RateLimit headers.
+* Improve  - Deleting or moving many cloud files clears the CDN in a few background batches instead of one call per file, and a CDN that refuses to clear a file is logged in MediaVerse > Logs.
+* Improve  - Every admin list, Documents included, pages with the same page links sized for touch, and an empty Documents list shows the same empty panel as the other lists.
+* Improve  - Every empty Explore view shows the same empty-state panel, which screen readers announce.
+* Improve  - Every MediaVerse admin screen has the same page header, follows the admin colour scheme, and keeps its tables readable on phones.
+* Improve  - Front-end buttons and form fields share one style, and fields use 16px text on phones so the page does not zoom.
+* Improve  - Removing a profile photo asks first, and every message on the profile edit screen can be translated.
+* Improve  - The Messages page shows logged-out visitors a Log in screen that brings them back to their messages.
+* Fix      - Opening an unsubscribe link no longer unsubscribes on its own: the page asks first, and its button or a mail client's one-click unsubscribe does it.
+* Fix      - Editing an item while site downloads are off no longer turns that item's downloads off for good.
+* Fix      - Replace File keeps the item's kind.
+* Fix      - The Favorites collection keeps its fixed name and visibility, and an existing manual collection stays manual on the free plugin.
+* Fix      - Mark all read says when it fails, and the album and collection back link returns the owner to their list.
+* Fix      - Full-screen MediaVerse views sit above theme headers on phones.
+* Fix      - On the single media page a long author name keeps the avatar round and the streak badge visible.
+* Fix      - Selects on Explore and the BuddyPress upload field keep the theme's arrow, and Explore leaves no empty strip below the footer.
+* Fix      - MediaVerse's own warnings show again on its admin screens.
+* Fix      - Settings > Pages offers the Explore Documents page only where documents can show.
+* Fix      - Screen readers hear every Follow button's pressed state, the followers list's Follow labels are translated, one Public option shows in the privacy menus, and the album picker has no nested button.
+* Fix      - Keyboard focus rings show in the lightbox, full screen, dashboard thumbnails, edit dialog checkboxes, chat list and search, profile and edit fields, and the Explore feed search.
+* Fix      - Status colours used as text stay readable in light and dark mode.
+* Fix      - Moving chat files works when run by cron, and cloud sync and repatriation skip local-only files and media deleted before their job ran.
+* Fix      - `wp mvs cloud-thumbs-backfill` counts honestly, calls a dry run a preview, and `--verify` restores a size the CDN does not have.
+* Fix      - The Media Grid block's Lightbox switch opens the lightbox, with next and previous across the grid, and its Reactions switch hides the heart count when off.
+* Fix      - Explore Documents tells visitors when documents are not available and links to Explore, instead of showing an empty page.
+* Fix      - Right-to-left sites get mirrored layouts without double flips, the lightbox arrows and arrow keys follow the reading direction, and a build check keeps one-sided CSS out.
+* Fix      - Chat message actions (React, Reply, Unsend, Report) are reachable by keyboard on every message, and system notes have none.
+* Fix      - A photo or video in chat sits in a bubble that fits it, with even padding.
+* Fix      - The divider above Edit profile in the My Media menu shows in dark mode.
+* Fix      - The All Media AI Review link shows only when an AI provider is set.
+* Fix      - My Media no longer waits on Gravatar at every visit when the site cannot reach it: a failed check is kept for an hour.
+* Fix      - A member locked out of the app login after too many wrong passwords gets a Retry-After header saying when to try again.
+* Fix      - Photos opened from My Media and Favourites step through the rest of their post with next and previous, and a photo that fails to load shows an error instead of an empty lightbox.
+* Fix      - Touch screens and any window up to tablet width give every MediaVerse control the same 44px tap target, instead of some controls switching at 640, 767 or 1024px.
+* Fix      - The tag, upload error and Retry focus rings use the same readable ring colour as every other control.
+* Fix      - The All Media detail and AI Review screens show "Media not found" instead of a blank page when the item is missing.
+* Security - A signed link to a CDN-only file opens the CDN copy, and the Open Graph image is never signed past the privacy check.
+* Security - A photo in the trash is no longer returned by the REST API, except to moderators.
+* Security - An image PHP cannot read is only handed to ImageMagick when it is a HEIC photo, so a broken PNG, JPEG or GIF never reaches ImageMagick's parsers.
+* Security - A member can no longer send a message that poses as a system line; only the server writes those.
+* Dev      - `mvs_message_sent` gets the message type as a fifth argument. System lines fire it too, are never unread and get no MediaVerse notification, so a host plugin decides what to do with them.
+* Dev      - New `mvs_can_create_group` filter and `MessagingController::can_create_group()` decide who may start a group chat.
+* Dev      - `mvs_display_timezone` accepts a string or a DateTimeZone everywhere, and `TemplateHelpers::date_label()` uses `Dates::date_label()`.
+* Dev      - New `Jobs::at_once()` queues a timed job once even when two requests run in the same second.
+* Dev      - The zip no longer ships minified copies of scripts and styles that nothing loads, and the release build fails if one slips in.
+* Dev      - `GET /mvs/v1/media` refuses an unknown media_type, orderby or order with a 400, and media_type takes a comma list.
+* Dev      - Every MediaVerse REST route refuses a per_page, page or listed value outside its allowed range with a 400 instead of quietly ignoring it, and `GET /mvs/v1/tags` takes page and returns X-WP-Total.
+* Dev      - On the global media listing `X-WP-TotalPages` reads one page ahead while more items exist; author listings keep an exact count.
+* Dev      - `GET /mvs/v1/me/messages/unread-count` answers `{ unread, requests }`.
+* Dev      - New `mvs_privacy_prime_grants` action lets an add-on answer a page of privacy grants in one query.
+* Dev      - MediaVerse 2.8.0 asks for MediaVerse Pro 2.8.0 and shows the update notice for an older Pro.
+* Dev      - Templates updated (2.8.0): 404.php, album.php, collection.php, cpt-archive.php, explore.php, media-single.php, messages.php, partials/chat-conversation.php, partials/chat-list.php, partials/chat-message.php, partials/dashboard-content.php, partials/follows-modal.php, partials/media-edit-form.php, partials/profile-actions.php, partials/profile-edit-panel.php, partials/router-region-open.php, partials/shared-ui-frame.php, profile-edit.php.
+* Dev      - Dates::datetime_input_to_utc() turns a datetime-local field value, read in the display timezone, into stored UTC; it is the inverse of datetime_local_input().
+* Dev      - Storage drivers that can clear a CDN implement EdgePurgeInterface (can_purge() and a batched purge( array $paths )).
+* Dev      - mvs_rest_require_auth, mvs_rest_can_access and mvs_activity_max_media now get the same arguments at every call site: the request (or null outside a REST request) and the media group key ('' on the composer path).
+* Dev      - The four wpmediaverse_ hooks are now mvs_companions, mvs_wp_cron_disabled, mvs_client_nav_enabled and mvs_client_nav_deny_paths; the old names still work and raise a deprecation notice.
+* Dev      - Every hook has one full docblock with the release it first shipped in, and coding Rule 14 fails when a hook is fired with different arguments or lacks its docblock.
+* Dev      - The hooks Quick Reference in the developer guide is generated from the code and lists every Free and Pro hook with the release it shipped in.
+* Dev      - New mvs_media_updated action fires once after an edit changed a media item (REST, bulk, admin and AI review edits), with the changed fields and the editor.
+* Dev      - New mvs_album_items_removed and mvs_album_items_reordered actions, with the same arguments as mvs_album_items_added.
+* Dev      - New mvs_should_send_email filter skips one member email, and mvs_email_headers filters its headers.
+* Dev      - New mvs_comment_response filter for every comment the REST API returns, like mvs_media_response.
+* Dev      - The All Media admin list takes extra columns (mvs_media_list_columns, mvs_media_list_custom_column), row actions (mvs_media_row_actions) and bulk actions (mvs_media_bulk_actions, handled on mvs_media_bulk_action).
+* Dev      - New browser events mvs:upload-complete, mvs:lightbox-open and mvs:lightbox-close, listed with every other MediaVerse event in the developer guide (JavaScript Events).
+* Dev      - Browser events fire through one window.mvsEmit() helper; mvs-favorite-click, mvs-collections-click, mvs-collections-changed and mvs-open-conversation are now mvs:favorite-click and so on, and the old names still fire until 2.9.0.
+* Compat   - Aligned with WPMediaVerse Pro 2.8.0. Install both updates together.
 
 = 2.7.1 - November 2026 =
 
@@ -1186,6 +1294,9 @@ Major release. Automatic image optimization, modern WebP and AVIF formats, cloud
 * GDPR data export and erasure
 
 == Upgrade Notice ==
+
+= 2.8.0 =
+iPhone photos and voice memos upload, uploads follow the owner's file settings everywhere, and Replace no longer waits on cloud storage. Update together with WPMediaVerse Pro 2.8.0.
 
 = 2.7.1 =
 Phone-recorded videos (.mov and QuickTime .mp4) upload, and rejecting or trashing a public photo on cloud storage removes its CDN copy. Update together with WPMediaVerse Pro 2.7.1.

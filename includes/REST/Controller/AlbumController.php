@@ -173,14 +173,12 @@ class AlbumController extends WP_REST_Controller {
 							'type'              => 'integer',
 							'default'           => 1,
 							'minimum'           => 1,
-							'sanitize_callback' => 'absint',
 						),
 						'per_page' => array(
 							'type'              => 'integer',
 							'default'           => 20,
 							'minimum'           => 1,
 							'maximum'           => 100,
-							'sanitize_callback' => 'absint',
 						),
 					),
 				),
@@ -781,7 +779,7 @@ class AlbumController extends WP_REST_Controller {
 		/**
 		 * Filters the album REST response data.
 		 *
-		 * @since 1.1.0
+		 * @since 1.0.0
 		 *
 		 * @param array $data     Album response data.
 		 * @param int   $album_id Album post ID.
@@ -806,13 +804,11 @@ class AlbumController extends WP_REST_Controller {
 				'default'           => 20,
 				'minimum'           => 1,
 				'maximum'           => 100,
-				'sanitize_callback' => 'absint',
 			),
 			'page'       => array(
 				'type'              => 'integer',
 				'default'           => 1,
 				'minimum'           => 1,
-				'sanitize_callback' => 'absint',
 			),
 			'author'     => array(
 				'type'              => 'integer',

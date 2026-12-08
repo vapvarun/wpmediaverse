@@ -24,6 +24,15 @@
 	 * Tell the member a request did not go through. The button keeps its old state, and the reason is not
 	 * hidden: offline, a server error and an HTML 502 page all end here.
 	 */
+	// A header count and the word after it: the word carries both forms (data-one / data-many), so 1 reads "1 follower".
+	function setCount( strongEl, n ) {
+		strongEl.textContent = n;
+		var word = strongEl.parentElement ? strongEl.parentElement.querySelector( '.mvs-count-word' ) : null;
+		if ( word ) {
+			word.textContent = 1 === Number( n ) ? word.dataset.one : word.dataset.many;
+		}
+	}
+
 	function showFailure() {
 		var message = i18n.actionFailed || 'That did not go through. Check your connection and try again.';
 		if ( window.mvsSharedUI && typeof window.mvsSharedUI.showToast === 'function' ) {
@@ -52,6 +61,8 @@
 	 * @param {boolean}     following The viewer follows the member.
 	 */
 	function paintFollow( btn, requested, following ) {
+		// A waiting request is "on" too: pressing it again withdraws the request.
+		btn.setAttribute( 'aria-pressed', requested || following ? 'true' : 'false' );
 		if ( requested ) {
 			btn.setAttribute( 'data-following', '0' );
 			btn.setAttribute( 'data-requested', '1' );
@@ -109,9 +120,7 @@
 				fbtn.disabled = false;
 				paintFollow( fbtn, !! data.requested, !! data.following );
 				// Tell every other Follow control for this member (another button, a feed card) the new state.
-				document.dispatchEvent( new CustomEvent( 'mvs:follow-changed', {
-					detail: { userId: Number( userId ), requested: !! data.requested, following: !! data.following },
-				} ) );
+				window.mvsEmit( 'follow-changed', { userId: Number( userId ), requested: !! data.requested, following: !! data.following } );
 				if ( data.counts ) {
 					// Two header markups exist: the free explore profile wraps the
 					// counts in .mvs-follows-open buttons (data-list names each
@@ -126,10 +135,10 @@
 						followingEl = spans[ 2 ] ? spans[ 2 ].querySelector( 'strong' ) : null;
 					}
 					if ( followersEl && typeof data.counts.followers !== 'undefined' ) {
-						followersEl.textContent = data.counts.followers;
+						setCount( followersEl, data.counts.followers );
 					}
 					if ( followingEl && typeof data.counts.following !== 'undefined' ) {
-						followingEl.textContent = data.counts.following;
+						setCount( followingEl, data.counts.following );
 					}
 				}
 			} )
@@ -192,9 +201,7 @@
 			return;
 		}
 		var userId = parseInt( mbtn.getAttribute( 'data-user-id' ), 10 );
-		document.dispatchEvent( new CustomEvent( 'mvs-open-conversation', {
-			detail: { userId: userId },
-		} ) );
+		window.mvsEmit( 'open-conversation', { userId: userId } );
 	} );
 
 	// --- Overflow (⋯) menu: toggle on the trigger, close on outside click. ---

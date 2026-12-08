@@ -456,18 +456,16 @@ class MediaController extends WP_REST_Controller {
 		$where  = array( 'status = %s', 'moderation_status = %s' );
 		$params = array( 'publish', 'approved' );
 
-		// A member listing their OWN media also sees what is held for review
-		// (flagged, pending): "Hide until I review it" hides it from everyone
-		// else, not from its owner, who otherwise saw a count one higher than
-		// the grid and could not find their upload (QA, 2.6.0). A rejected item
-		// that stayed published is listed to its owner too, marked "Not
-		// approved", so the tab count and the grid agree.
-		// Same rule as the profile's server-rendered tiles and count (MediaRepository::author_listing_scope()):
-		// the owner and moderators see held and rejected items too, so Load More cannot start a row late.
+		// The owner and moderators also see held, flagged and rejected items (each marked), by the same rule as the
+		// profile's tiles and count (MediaRepository::author_listing_scope()), so count, grid and Load More agree.
 		$mvs_viewer_id = get_current_user_id();
-		if ( $author && '' === \WPMediaVerse\Core\Plugin::container()->get( 'media_repository' )->author_listing_scope( (int) $author, $mvs_viewer_id, 'publish', '' )['moderation_status'] ) {
+		$mvs_scope     = $author ? \WPMediaVerse\Core\Plugin::container()->get( 'media_repository' )->author_listing_scope( (int) $author, $mvs_viewer_id, 'publish', '' ) : null;
+		if ( $mvs_scope && '' === $mvs_scope['moderation_status'] ) {
 			$where[1] = "moderation_status IN ( 'approved', 'flagged', 'pending', 'rejected' )";
 			array_pop( $params );
+		}
+		if ( $mvs_scope && $mvs_scope['with_held'] ) {
+			$where[0] = "( status = %s OR ( status = 'draft' AND moderation_status = 'pending' ) )";
 		}
 
 		// POSITIVE INCLUSION, never exclusion. This clause must not read
@@ -496,8 +494,8 @@ class MediaController extends WP_REST_Controller {
 		// app, so the leak would ship to every client at once.
 		//
 		// Documents are read through the Pro document routes instead.
-		// media_type takes one type or a comma list ("video,audio", the Media
-		// Player picker). Unknown names are dropped; none left = the media library.
+		// media_type takes one type or a comma list ("video,audio", the Media Player
+		// picker); validate_media_type() refuses an unknown name. None = the media library.
 		$mvs_types           = array_values( array_filter( array_map( 'trim', explode( ',', (string) $media_type ) ), array( MediaTypes::class, 'is_known' ) ) );
 		$mvs_wants_documents = (bool) array_intersect( $mvs_types, MediaTypes::DOCUMENTS );
 		if ( $mvs_wants_documents && ! self::media_feed_allows_documents() ) {
@@ -640,7 +638,7 @@ class MediaController extends WP_REST_Controller {
 		/**
 		 * Filters the media feed query arguments.
 		 *
-		 * @since 1.1.0
+		 * @since 1.0.0
 		 *
 		 * @param array           $query_args {
 		 *     @type string[] $where    WHERE clause fragments.
@@ -670,18 +668,19 @@ class MediaController extends WP_REST_Controller {
 		$per_page = $feed_args['per_page'];
 		$offset   = $feed_args['offset'];
 
-		// The fragments above stay here because they are the published contract
-		// of `mvs_feed_query_args`; the EXECUTION belongs to the repository,
-		// which owns the table (architecture invariant 6, coding Rule 7).
+		// The fragments above are the published contract of `mvs_feed_query_args`; the
+		// EXECUTION belongs to the repository, which owns the table (coding Rule 7).
 		$feed_page = \WPMediaVerse\Core\Plugin::container()->get( 'media_repository' )->feed_page(
 			array(
-				'where'    => $where,
-				'params'   => $params,
-				'join'     => ! empty( $join_clauses ) ? ' ' . implode( ' ', $join_clauses ) : '',
-				'orderby'  => $request->get_param( 'orderby' ),
-				'order'    => $feed_args['order'] ?? $request->get_param( 'order' ),
-				'per_page' => $per_page,
-				'offset'   => $offset,
+				'where'      => $where,
+				'params'     => $params,
+				'join'       => ! empty( $join_clauses ) ? ' ' . implode( ' ', $join_clauses ) : '',
+				'orderby'    => $request->get_param( 'orderby' ),
+				'order'      => $feed_args['order'] ?? $request->get_param( 'order' ),
+				'per_page'   => $per_page,
+				'offset'     => $offset,
+				// Exact count only for one member's listing (Media tab, dashboard); the rest look one row ahead.
+				'with_total' => (bool) $author,
 			)
 		);
 
@@ -736,7 +735,9 @@ class MediaController extends WP_REST_Controller {
 	 */
 	public function get_item( $request ) {
 		$media_id = (int) $request->get_param( 'id' );
-		if ( ! \WPMediaVerse\Core\Plugin::container()->get( 'media_repository' )->exists( $media_id ) ) {
+		// A trashed photo reads as missing to anyone its links would 403 for (its owner included).
+		if ( ! \WPMediaVerse\Core\Plugin::container()->get( 'media_repository' )->exists( $media_id )
+			|| \WPMediaVerse\Core\Plugin::container()->get( 'signed_urls' )->refuses_trashed( $media_id, get_current_user_id() ) ) {
 			return new WP_Error( 'mvs_not_found', __( 'Media item not found.', 'wpmediaverse' ), array( 'status' => 404 ) );
 		}
 
@@ -848,26 +849,12 @@ class MediaController extends WP_REST_Controller {
 			return $rate_check;
 		}
 
-		$files = $request->get_file_params();
-		if ( empty( $files['file'] ) ) {
-			return new WP_Error( 'mvs_no_file', __( 'No file was uploaded.', 'wpmediaverse' ), array( 'status' => 400 ) );
+		$files       = $request->get_file_params();
+		$mvs_refusal = \WPMediaVerse\Services\UploadService::reject_upload_error( $files['file'] ?? null );
+		if ( $mvs_refusal ) {
+			return $mvs_refusal;
 		}
-
 		$file = $files['file'];
-		if ( $file['error'] ) {
-			if ( in_array( (int) $file['error'], array( UPLOAD_ERR_INI_SIZE, UPLOAD_ERR_FORM_SIZE ), true ) ) {
-				return new WP_Error(
-					'mvs_upload_error',
-					/* translators: %s: the server's maximum upload size, e.g. 2 MB. */
-					sprintf( __( 'This file is larger than the server allows (%s). Choose a smaller file.', 'wpmediaverse' ), size_format( wp_max_upload_size() ) ),
-					array( 'status' => 413 )
-				);
-			}
-			if ( UPLOAD_ERR_PARTIAL === (int) $file['error'] || UPLOAD_ERR_NO_FILE === (int) $file['error'] ) {
-				return new WP_Error( 'mvs_upload_error', __( 'The upload was interrupted. Please try again.', 'wpmediaverse' ), array( 'status' => 400 ) );
-			}
-			return new WP_Error( 'mvs_upload_error', __( 'File upload error.', 'wpmediaverse' ), array( 'status' => 400 ) );
-		}
 
 		$upload_service = Plugin::container()->get( 'upload' );
 		$args           = array(
@@ -907,7 +894,7 @@ class MediaController extends WP_REST_Controller {
 			return $media_id;
 		}
 
-		$this->apply_client_poster( $media_id, $files );
+		Plugin::container()->get( 'upload' )->apply_client_poster( $media_id, $files );
 
 		// Apply tags and categories if provided.
 		$tags = $request->get_param( 'tags' );
@@ -946,6 +933,8 @@ class MediaController extends WP_REST_Controller {
 			/**
 			 * Fires after media is assigned to a group.
 			 *
+			 * @since 1.0.0
+			 *
 			 * @param int $media_id Media ID.
 			 * @param int $group_id Group ID.
 			 */
@@ -959,6 +948,8 @@ class MediaController extends WP_REST_Controller {
 		if ( $duplicate_of > 0 ) {
 			$data['duplicate_warning'] = true;
 			$data['existing_media_id'] = $duplicate_of;
+			// The uploader's own earlier copy: a link the note can offer.
+			$data['existing_media_link'] = (string) \WPMediaVerse\Core\Plugin::container()->get( 'media_repository' )->get_permalink( $duplicate_of );
 		}
 
 		$response = rest_ensure_response( $data );
@@ -1119,17 +1110,18 @@ class MediaController extends WP_REST_Controller {
 		$json_params = $request->get_json_params();
 		$json_params = is_array( $json_params ) ? $json_params : array();
 
-		// Per-media download flag — honor regardless of body encoding so
-		// JSON apiFetch, form-encoded clients, and internal REST calls all
-		// land the change. Read via get_param (covers all sources) and
-		// distinguish "absent" (null) from "intentional false" (boolean
-		// false) so a `false` value correctly stores '0'. Only honored
-		// when the global mvs_allow_downloads toggle is also on at read
-		// time. Stored as '1' / '0' string so it round-trips cleanly.
+		// Per-item download flag from any body encoding; null is "absent", false stores '0'. Ignored while the site
+		// switch is off: responses then report false for every item, and a client saving back what it read (the
+		// edit modal does) would otherwise lock the item's downloads once the switch is back on. Never written for a
+		// document: documents follow their own switch, not a per-item flag.
 		$allow_download_param = $request->get_param( 'allow_download' );
-		if ( null !== $allow_download_param ) {
+		$is_document          = in_array( (string) \WPMediaVerse\Core\Plugin::container()->get( 'media_repository' )->get( $media_id, 'media_type' ), MediaTypes::DOCUMENTS, true );
+		if ( null !== $allow_download_param && ! $is_document && (bool) get_option( 'mvs_allow_downloads', true ) ) {
 			$update_data['allow_download'] = rest_sanitize_boolean( $allow_download_param ) ? '1' : '0';
 		}
+
+		// Every refusal above ran before any write; from here on the edit lands.
+		$before = \WPMediaVerse\Core\Plugin::container()->get( 'media_repository' )->edit_snapshot( $media_id );
 
 		// Write all index/meta changes in one call.
 		if ( ! empty( $update_data ) ) {
@@ -1157,46 +1149,64 @@ class MediaController extends WP_REST_Controller {
 			}
 		}
 
-		if ( array_key_exists( 'categories', $json_params ) ) {
-			$categories = $request->get_param( 'categories' );
-			if ( is_array( $categories ) ) {
-				$category_ids = array_values( array_unique( array_filter( array_map( 'absint', $categories ) ) ) );
+		$refused = array_key_exists( 'categories', $json_params ) && is_array( $request->get_param( 'categories' ) )
+			? self::save_categories( $media_id, $request->get_param( 'categories' ) )
+			: null;
 
-				$set_result = wp_set_object_terms( $media_id, $category_ids, 'mvs_category' );
-				if ( is_wp_error( $set_result ) ) {
-					// Surface the failure instead of returning a silent HTTP 200
-					// that didn't persist (the "saved but not applied" contract bug).
-					return new WP_Error(
-						'mvs_categories_not_saved',
-						__( 'Could not save categories for this media item.', 'wpmediaverse' ),
-						array( 'status' => 500 )
-					);
-				}
-
-				// Derive the cached name list straight from the IDs we just
-				// wrote — NOT from a get_the_terms() re-read. On sites with a
-				// persistent object cache the relationship cache can momentarily
-				// miss right after wp_set_object_terms(), which would send
-				// this code down a destructive else-branch that wipes the saved
-				// category list to [] even though the taxonomy assignment
-				// succeeds: categories
-				// vanish on read-back for a subset of items (HTTP 200, not
-				// applied). Resolving names from the submitted IDs keeps the
-				// cached meta in lockstep with the relationship table for every
-				// item, and an empty array still correctly clears the list.
-				$category_names = array();
-				foreach ( $category_ids as $term_id ) {
-					$term = get_term( $term_id, 'mvs_category' );
-					if ( $term instanceof \WP_Term ) {
-						$category_names[] = $term->name;
-					}
-				}
-
-				\WPMediaVerse\Core\Plugin::container()->get( 'media_repository' )->set( $media_id, 'category', wp_json_encode( array_values( $category_names ) ) );
-			}
+		// Announced before a refusal too: the fields written above did change.
+		\WPMediaVerse\Core\Plugin::container()->get( 'media_repository' )->announce_edit( $media_id, $before, get_current_user_id() );
+		if ( $refused ) {
+			return $refused;
 		}
 
 		return rest_ensure_response( self::with_tag_urls( $this->prepare_item_for_response( $media_id, $request ), $media_id, array_key_exists( 'tags', $json_params ) ) );
+	}
+
+	/**
+	 * Save an edit's categories: the taxonomy and the cached name list.
+	 *
+	 * @since 2.8.0
+	 *
+	 * @param int          $media_id   Media ID.
+	 * @param array<mixed> $categories Category term IDs as sent.
+	 * @return WP_Error|null The refusal, or null when saved.
+	 */
+	private static function save_categories( int $media_id, array $categories ): ?WP_Error {
+		$category_ids = array_values( array_unique( array_filter( array_map( 'absint', $categories ) ) ) );
+
+		$set_result = wp_set_object_terms( $media_id, $category_ids, 'mvs_category' );
+		if ( is_wp_error( $set_result ) ) {
+			// Surface the failure instead of returning a silent HTTP 200
+			// that didn't persist (the "saved but not applied" contract bug).
+			return new WP_Error(
+				'mvs_categories_not_saved',
+				__( 'Could not save categories for this media item.', 'wpmediaverse' ),
+				array( 'status' => 500 )
+			);
+		}
+
+		// Derive the cached name list straight from the IDs we just
+		// wrote - NOT from a get_the_terms() re-read. On sites with a
+		// persistent object cache the relationship cache can momentarily
+		// miss right after wp_set_object_terms(), which would send
+		// this code down a destructive else-branch that wipes the saved
+		// category list to [] even though the taxonomy assignment
+		// succeeds: categories
+		// vanish on read-back for a subset of items (HTTP 200, not
+		// applied). Resolving names from the submitted IDs keeps the
+		// cached meta in lockstep with the relationship table for every
+		// item, and an empty array still correctly clears the list.
+		$category_names = array();
+		foreach ( $category_ids as $term_id ) {
+			$term = get_term( $term_id, 'mvs_category' );
+			if ( $term instanceof \WP_Term ) {
+				$category_names[] = $term->name;
+			}
+		}
+
+		\WPMediaVerse\Core\Plugin::container()->get( 'media_repository' )->set( $media_id, 'category', wp_json_encode( array_values( $category_names ) ) );
+
+		return null;
 	}
 
 	/**
@@ -1228,33 +1238,30 @@ class MediaController extends WP_REST_Controller {
 		return $item;
 	}
 
+
 	/**
-	 * Use the browser-captured first frame as the video's poster.
+	 * Replace swaps the file of an item for a new version of the same thing, so the kind cannot change: an audio
+	 * post replaced with a photo would keep its title, link, comments and reactions under different content.
 	 *
-	 * The fallback when the file has no embedded cover. Shared by upload and
-	 * replace-file, so a replaced video is not left without a poster.
-	 *
-	 * @param int                 $media_id Media id.
-	 * @param array<string,mixed> $files    Request file params; reads `thumbnail`.
-	 * @return void
+	 * @param string $current Kind of the item now (image|video|audio).
+	 * @param string $new     Kind of the replacement file.
+	 * @return WP_Error|null The refusal, or null when the kinds match.
 	 */
-	private function apply_client_poster( int $media_id, array $files ): void {
-		if ( empty( $files['thumbnail'] ) || ! empty( $files['thumbnail']['error'] ) ) {
-			return;
+	public static function reject_kind_change( string $current, string $new ): ?WP_Error {
+		if ( '' === $current || $current === $new ) {
+			return null;
 		}
-
-		$existing_thumb = \WPMediaVerse\Core\Plugin::container()->get( 'media_repository' )->get_raw( $media_id, 'thumb_large' );
-
-		// Regenerate when there is no thumb yet OR the stored value is not an image URL
-		// (a prior write could have stored the video file URL itself).
-		if ( is_string( $existing_thumb ) && '' !== $existing_thumb && preg_match( '#\.(jpe?g|png|gif|webp|avif)(?:[?\#].*)?$#i', $existing_thumb ) ) {
-			return;
-		}
-
-		$staged_path = \WPMediaVerse\Core\Plugin::container()->get( 'poster' )->stage_client_frame( $media_id, $files['thumbnail']['tmp_name'] );
-		if ( $staged_path ) {
-			Plugin::container()->get( 'upload' )->generate_thumbnails( $media_id, $staged_path, 'image/jpeg' );
-		}
+		$labels = \WPMediaVerse\Core\TemplateHelpers::media_kind_labels();
+		return new WP_Error(
+			'mvs_replace_kind_mismatch',
+			sprintf(
+				/* translators: 1: kind of the item, e.g. "Audio"; 2: kind of the picked file, e.g. "Photo". */
+				__( 'Replace this item with a file of the same kind (%1$s). To share this file (%2$s), upload it as new media.', 'wpmediaverse' ),
+				$labels[ $current ] ?? $current,
+				$labels[ $new ] ?? $new
+			),
+			array( 'status' => 400 )
+		);
 	}
 
 	/**
@@ -1292,23 +1299,27 @@ class MediaController extends WP_REST_Controller {
 			);
 		}
 
-		$files = $request->get_file_params();
-		if ( empty( $files['file'] ) ) {
-			return new \WP_Error( 'mvs_no_file', __( 'No file provided.', 'wpmediaverse' ), array( 'status' => 400 ) );
+		$files       = $request->get_file_params();
+		$mvs_refusal = \WPMediaVerse\Services\UploadService::reject_upload_error( $files['file'] ?? null );
+		if ( $mvs_refusal ) {
+			return $mvs_refusal;
 		}
-
 		$file = $files['file'];
 
 		// The SAME type check as a new upload (one door: UploadService::reject_disallowed_type()).
 		$upload_service = Plugin::container()->get( 'upload' );
 		$mime           = $upload_service->detect_mime( $file['tmp_name'], (string) ( $file['name'] ?? '' ) );
-		$mvs_refusal    = $upload_service->host_refusal( $file, get_current_user_id(), array( '_replace' => $media_id ) )
+		$mvs_refusal    = $upload_service::reject_blocked_extension( (string) ( $file['name'] ?? '' ) )
+			?? $upload_service->host_refusal( $file, get_current_user_id(), array( '_replace' => $media_id ) )
 			?? $upload_service->reject_empty_file( $file )
 			?? $upload_service->reject_disallowed_type( $mime, get_current_user_id() )
+			?? self::reject_kind_change( (string) Plugin::container()->get( 'media_repository' )->get_raw( $media_id, 'media_type' ), $upload_service->get_media_type_public( $mime ) )
 			?? ( 0 === strpos( $mime, 'image/' ) ? $upload_service->reject_hostile_image( $file['tmp_name'], $mime ) : null );
-		if ( $mvs_refusal ) {
-			return $mvs_refusal;
+		$normal         = $mvs_refusal ?? \WPMediaVerse\Services\HeicConverter::normalise( $file, $mime );
+		if ( is_wp_error( $normal ) ) {
+			return $normal;
 		}
+		list( $file, $mime ) = $normal;
 
 		// The SAME quota gate as a fresh upload, for the same reason as the MIME
 		// guard above: without it a member who is out
@@ -1360,12 +1371,14 @@ class MediaController extends WP_REST_Controller {
 			return $mvs_replace_args;
 		}
 
-		// Store new file, on the driver this item's PRIVACY allows: a members or
-		// private item's replacement must never land on a public cloud bucket
-		// (get_driver_for_privacy() is the single enforcement point for that).
-		$storage  = Plugin::container()->get( 'storage' );
-		$driver   = $storage->get_driver_for_media( $media_id );
-		$dest_sub = gmdate( 'Y/m' );
+		// Store the new file on local disk, like a fresh upload (UploadService::handle()): the cloud copy is
+		// queued below, so the member does not wait on cloud round trips (20 s for one photo on Bunny). The
+		// privacy rule still decides whether it may go to the cloud at all (get_driver_for_media()).
+		$storage      = Plugin::container()->get( 'storage' );
+		$local_driver = $storage->get_local_driver();
+		$defer_cloud  = get_class( $storage->get_driver_for_media( $media_id ) ) !== get_class( $local_driver );
+		$driver       = $local_driver;
+		$dest_sub     = gmdate( 'Y/m' );
 		// Route through FilenameStrategy exactly like the primary upload path
 		// (UploadService::handle) so the configured strategy — hashed by
 		// default since 1.6.0 — applies to replacements too. Calling
@@ -1557,7 +1570,7 @@ class MediaController extends WP_REST_Controller {
 		$upload_service = Plugin::container()->get( 'upload' );
 		$upload_service->process_stored_file( $media_id, $dest_path, $media_type, $mime );
 		if ( 'video' === $media_type ) {
-			$this->apply_client_poster( $media_id, $files );
+			Plugin::container()->get( 'upload' )->apply_client_poster( $media_id, $files );
 		}
 
 		$file_data = array(
@@ -1576,7 +1589,7 @@ class MediaController extends WP_REST_Controller {
 		 * count was already incremented on the original upload and must not be
 		 * incremented again; only a genuinely new upload should do that).
 		 *
-		 * @since 1.7.1
+		 * @since 1.8.0
 		 *
 		 * @param int    $media_id  The media ID whose file was replaced.
 		 * @param array  $file_data File metadata. Keys: file_url, file_path,
@@ -1586,23 +1599,22 @@ class MediaController extends WP_REST_Controller {
 		 */
 		do_action( 'mvs_media_replaced', $media_id, $file_data, get_current_user_id(), $media_type );
 
-		// Reclaim the files the old version owned and the new one does not use.
-		// Replace is how members take an image down, and since 2.6.1 an old size
-		// URL is served straight from disk, so the old sizes must go, not only
-		// the original. Comparing against the paths stored now keeps anything the
-		// new version still uses (a same-named file, a kept video cover). Deleted
-		// here and now from local and cloud (delete_everywhere); a delete that
-		// fails goes to the storage-cleanup cycle, which retries.
-		$mvs_dropped = array_diff( $old_paths, \WPMediaVerse\Core\Plugin::container()->get( 'media_repository' )->get_stored_file_paths( $media_id ) );
-		$mvs_failed  = array();
-		foreach ( $mvs_dropped as $mvs_path ) {
-			if ( ! $storage->delete_everywhere( (string) $mvs_path ) ) {
-				$mvs_failed[] = (string) $mvs_path;
-			}
+		// The cloud copy of the new set, queued like a fresh upload's, once the sizes and siblings exist.
+		if ( $defer_cloud && $storage->is_cloud_eligible( $media_id ) ) {
+			\WPMediaVerse\Services\UploadService::queue_cloud_sync( $media_id );
 		}
-		if ( $mvs_failed ) {
+
+		// Reclaim the files the old version owned and the new one does not use. Replace is how members take an
+		// image down, and an old size URL is served straight from disk, so the local copies go now. The cloud
+		// copies (and their CDN edge) go in the storage-cleanup job, which retries. Comparing against the paths
+		// stored now keeps anything the new version still uses (a same-named file, a kept video cover).
+		$mvs_dropped = array_values( array_diff( (array) $old_paths, (array) \WPMediaVerse\Core\Plugin::container()->get( 'media_repository' )->get_stored_file_paths( $media_id ) ) );
+		foreach ( $mvs_dropped as $mvs_path ) {
+			$local_driver->delete( (string) $mvs_path );
+		}
+		if ( $mvs_dropped ) {
 			/** This action is documented in includes/Repository/MediaRepository.php */
-			do_action( 'mvs_media_files_orphaned', $media_id, $mvs_failed );
+			do_action( 'mvs_media_files_orphaned', $media_id, $mvs_dropped );
 		}
 
 		return rest_ensure_response( $this->prepare_item_for_response( $media_id, $request ) );
@@ -1726,7 +1738,7 @@ class MediaController extends WP_REST_Controller {
 		/**
 		 * How long the same visitor's repeat views of one item are ignored.
 		 *
-		 * @since 2.4.2
+		 * @since 2.5.0
 		 *
 		 * @param int $window Seconds. Default 30 minutes.
 		 */
@@ -1793,14 +1805,6 @@ class MediaController extends WP_REST_Controller {
 	 * @return WP_REST_Response|WP_Error
 	 */
 	public function record_download( $request ) {
-		// Global toggle — when admin disables downloads, reject the event
-		// regardless of media-level privacy. Defense-in-depth: the lightbox
-		// button is also hidden, but a savvy caller could still hit this
-		// endpoint directly.
-		if ( ! (bool) get_option( 'mvs_allow_downloads', true ) ) {
-			return new WP_Error( 'mvs_downloads_disabled', __( 'Downloads are disabled on this site.', 'wpmediaverse' ), array( 'status' => 403 ) );
-		}
-
 		// Rate limit: 30 downloads/min per user/IP — half the view rate
 		// since downloads are higher-cost operations.
 		$rate_check = RateLimiter::check( 'record_download', 30, 60 );
@@ -1821,24 +1825,22 @@ class MediaController extends WP_REST_Controller {
 			return new WP_Error( 'mvs_not_found', __( 'Media item not found.', 'wpmediaverse' ), array( 'status' => 404 ) );
 		}
 
-		// Per-media opt-out: owner can disable downloads on a single item
-		// even when the global toggle is on. Absent meta = default allow.
-		$per_media = (string) \WPMediaVerse\Core\Plugin::container()->get( 'media_repository' )->get( $media_id, 'allow_download' );
-		if ( '0' === $per_media ) {
-			return new WP_Error( 'mvs_download_blocked', __( 'The owner has disabled downloads for this media.', 'wpmediaverse' ), array( 'status' => 403 ) );
+		// The one download rule (site switch and per-item opt-out for media, the documents switch for documents),
+		// checked after privacy so a hidden item still answers 404. A direct caller cannot count a download the
+		// Download button would not offer.
+		$repo = \WPMediaVerse\Core\Plugin::container()->get( 'media_repository' );
+		if ( ! $repo->downloads_allowed( $media_id ) ) {
+			$blocked_by_owner = '0' === (string) $repo->get( $media_id, 'allow_download' ) && (bool) get_option( 'mvs_allow_downloads', true );
+			return $blocked_by_owner && ! in_array( (string) $repo->get( $media_id, 'media_type' ), MediaTypes::DOCUMENTS, true )
+				? new WP_Error( 'mvs_download_blocked', __( 'The owner has disabled downloads for this media.', 'wpmediaverse' ), array( 'status' => 403 ) )
+				: new WP_Error( 'mvs_downloads_disabled', __( 'Downloads are disabled on this site.', 'wpmediaverse' ), array( 'status' => 403 ) );
 		}
 
 		global $wpdb;
 
 		$ip_hash = hash( 'sha256', self::get_client_ip() . wp_salt() );
 
-		/**
-		 * How long the same visitor's repeat views of one item are ignored.
-		 *
-		 * @since 2.4.2
-		 *
-		 * @param int $window Seconds. Default 30 minutes.
-		 */
+		/** This filter is documented in includes/REST/Controller/MediaController.php */
 		$mvs_view_window = (int) apply_filters( 'mvs_view_dedup_window', 30 * MINUTE_IN_SECONDS );
 
 		// Count a visitor once per window, not once per page load. There was no
@@ -1931,6 +1933,7 @@ class MediaController extends WP_REST_Controller {
 		// schema - not something to ship in a patch for a counter. A transient
 		// keyed like the row lookup gives the same one-per-window behaviour at
 		// no upgrade cost. 2.5.1.
+		/** This filter is documented in includes/REST/Controller/MediaController.php */
 		$mvs_share_window = (int) apply_filters( 'mvs_view_dedup_window', 30 * MINUTE_IN_SECONDS );
 
 		if ( $mvs_share_window > 0 ) {
@@ -2227,6 +2230,7 @@ class MediaController extends WP_REST_Controller {
 		if ( $authors ) {
 			$mvs_primed_ids = array_keys( $authors );
 			cache_users( $mvs_primed_ids );
+			/** This action is documented in includes/Messaging/MessagingService.php */
 			do_action( 'mvs_users_primed', $mvs_primed_ids );
 		}
 
@@ -2372,13 +2376,9 @@ class MediaController extends WP_REST_Controller {
 			? user_can( $viewer_id, 'delete_mvs_medias' )
 			: ( $viewer_id > 0 && user_can( $viewer_id, 'delete_others_mvs_medias' ) );
 
-		// allow_download: per-media flag. Absent meta = default true.
-		// '0' string = explicit opt-out by the owner. The lightbox button
-		// honors both this AND the global mvs_allow_downloads setting.
-		// The site-wide switch is folded in here too, so the app never shows a
-		// Download button the /download route will refuse with a 403.
+		// The same rule the /download route enforces, so the app never shows a Download button that gets a 403.
 		$allow_download_raw = isset( $all['allow_download'] ) ? (string) $all['allow_download'] : '';
-		$allow_download     = ( '0' !== $allow_download_raw ) && (bool) get_option( 'mvs_allow_downloads', true );
+		$allow_download     = \WPMediaVerse\Repository\MediaRepository::download_rule( $media_type_value, $allow_download_raw, (int) $media_id );
 
 		// Viewer-relative interaction state (1.9.0, additive). Resolved from the
 		// per-request prefill when a list endpoint primed it (2 queries/page),
@@ -2423,6 +2423,7 @@ class MediaController extends WP_REST_Controller {
 			// step. Pro returns '' for anything it cannot render inside a REST
 			// request, and the lightbox falls back to the doc card - which is the
 			// correct rendering for a binary anyway.
+			/** This filter is documented in templates/media-single.php */
 			$mvs_doc_viewer = (string) apply_filters( 'mvs_document_viewer_html', '', $media_id, $mvs_doc_mime );
 		}
 
@@ -2508,7 +2509,7 @@ class MediaController extends WP_REST_Controller {
 		 * `data-wp-html`, so it must be trusted markup — never echo
 		 * untrusted input through this filter.
 		 *
-		 * @since 1.2.2
+		 * @since 1.3.0
 		 *
 		 * @param string $badges_html Accumulated badge HTML (initially '').
 		 * @param int    $user_id     User the badges are being collected for.
@@ -2534,6 +2535,8 @@ class MediaController extends WP_REST_Controller {
 			// Items this tile stands for: a cover counts the members it hides,
 			// any other item 0, so a split member opens alone in the lightbox.
 			$data['group_count'] = (int) ( \WPMediaVerse\Core\Plugin::container()->get( 'media_repository' )->gallery_tile_counts( array( (int) $media_id ), null, $this->gallery_filter( $request ) )[ (int) $media_id ] ?? 0 );
+			// The kinds inside a cover, so its badge can show a mixed gallery (same pass, already cached).
+			$data['group_kinds'] = $data['group_count'] > 1 ? ( \WPMediaVerse\Core\Plugin::container()->get( 'media_repository' )->gallery_tile_kinds( array( (int) $media_id ), null, $this->gallery_filter( $request ) )[ (int) $media_id ] ?? array() ) : array();
 		}
 
 		// Add media-type-specific metadata.
@@ -2569,6 +2572,8 @@ class MediaController extends WP_REST_Controller {
 
 		/**
 		 * Filter the media item REST response data.
+		 *
+		 * @since 1.0.0
 		 *
 		 * @param array $data     Response data.
 		 * @param int   $media_id Media ID.
@@ -2614,18 +2619,16 @@ class MediaController extends WP_REST_Controller {
 				/**
 				 * Filters the maximum items per page for media feed REST requests.
 				 *
-				 * @since 1.1.0
+				 * @since 1.0.0
 				 *
 				 * @param int $maximum Maximum per_page value.
 				 */
 				'maximum'           => apply_filters( 'mvs_rest_pagination_max', 100 ),
-				'sanitize_callback' => 'absint',
 			),
 			'page'         => array(
 				'type'              => 'integer',
 				'default'           => 1,
 				'minimum'           => 1,
-				'sanitize_callback' => 'absint',
 			),
 			// `document` stays in the enum on purpose. Dropping it would make WP
 			// answer a document request with a generic rest_invalid_param before
@@ -2637,6 +2640,7 @@ class MediaController extends WP_REST_Controller {
 			'media_type'   => array(
 				'type'              => 'string',
 				'enum'              => array( 'image', 'video', 'audio', 'document' ),
+				'validate_callback' => array( self::class, 'validate_media_type' ),
 				'sanitize_callback' => 'sanitize_text_field',
 			),
 			'author'       => array(
@@ -2667,19 +2671,21 @@ class MediaController extends WP_REST_Controller {
 				/**
 				 * Filters the available sort options for the media feed.
 				 *
-				 * @since 1.1.0
+				 * @since 1.0.0
 				 *
 				 * @param string[] $options Sort option slugs.
 				 */
 				// created_at / title / views match the Explore toolbar, so Load More
 				// continues whatever order the visitor chose.
 				'enum'              => apply_filters( 'mvs_feed_sort_options', array( 'date', 'trending', 'popular', 'created_at', 'title', 'views' ) ),
+				'validate_callback' => 'rest_validate_request_arg',
 				'sanitize_callback' => 'sanitize_text_field',
 			),
 			'order'        => array(
 				'type'              => 'string',
 				'enum'              => array( 'asc', 'desc' ),
 				'default'           => 'desc',
+				'validate_callback' => 'rest_validate_request_arg',
 				'sanitize_callback' => 'sanitize_key',
 			),
 			'tag'          => array(
@@ -2714,6 +2720,38 @@ class MediaController extends WP_REST_Controller {
 				'sanitize_callback' => 'rest_sanitize_boolean',
 			),
 		);
+	}
+
+	/**
+	 * Validate media_type: one type or a comma list, each from the route's enum.
+	 *
+	 * The enum alone cannot do it: the Media Player picker asks for
+	 * "video,audio", which a plain enum check refuses. An unknown or
+	 * mis-cased name answers WordPress's standard 400 rest_invalid_param
+	 * instead of silently widening the feed to every type.
+	 *
+	 * @since 2.8.0
+	 *
+	 * @param mixed           $value   Raw value.
+	 * @param WP_REST_Request $request Request.
+	 * @param string          $param   Parameter name.
+	 * @return true|WP_Error
+	 */
+	public static function validate_media_type( $value, $request, $param ) {
+		if ( ! is_string( $value ) ) {
+			return rest_validate_request_arg( $value, $request, $param );
+		}
+		if ( '' === $value ) {
+			return true;
+		}
+		$args = $request->get_attributes()['args'][ $param ] ?? array();
+		foreach ( explode( ',', $value ) as $type ) {
+			$valid = rest_validate_value_from_schema( trim( $type ), $args, $param );
+			if ( is_wp_error( $valid ) ) {
+				return $valid;
+			}
+		}
+		return true;
 	}
 
 	/**

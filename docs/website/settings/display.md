@@ -11,7 +11,7 @@ Access these settings at **MediaVerse > Settings > Display**.
 | Layout | Justified rows - original proportions | How media grids look across the site. A block or shortcode can still pick its own. **Grid - square crops** crops every thumbnail to 1:1. **Justified rows - original proportions** keeps each image's shape and fills each row to the full width (Flickr / Google Photos style). **List - one row per item** puts a small thumbnail beside the title. With MediaVerse Pro the list also offers **Instagram Feed**, **Pinterest Masonry**, **Flickr Justified** and **Dribbble Shots**. |
 | Grid Columns | 3 | Columns in the square grid. Shown only when Layout is "Grid - square crops". Options: 2, 3, 4, 5 columns. |
 | Items Per Page | 12 | How many media items to show before pagination. Options: 12, 24, 48. |
-| Allow Downloads | On | Shows a Download button on media. Members can turn it off for their own items. When off, the button is hidden site-wide and the `/mvs/v1/media/{id}/download` REST endpoint refuses requests. |
+| Allow Downloads | On | Shows a Download button on photos, video and audio. Members can turn it off for their own items. When off, the button is hidden site-wide and the `/mvs/v1/media/{id}/download` REST endpoint refuses requests. Documents are not covered: they have their own **Allow document downloads** switch under Settings > Documents (Pro). |
 
 **How Layout is saved.** Since 2.6.0 one Layout select replaces the old "Default Layout" and Pro's "Explore and Profile Layout". A Free choice (Grid, Justified rows, List) is saved to `mvs_thumbnail_style` and also puts the Pro feed back on grid. A Pro skin is saved to `mvs_pro_feed_layout`. The stored values are unchanged (`square`, `original`, `list`), as is the `masonry` spelling accepted by block and shortcode attributes. Change the site-wide default with the `mvs_default_thumbnail_style` filter.
 
@@ -33,7 +33,7 @@ Lists with a **Load More** button (Explore, the front-page feed, profiles and al
 
 ## Lightbox Toolbar
 
-![The lightbox with its toolbar: fullscreen and close at the top, Save, Share, Download and Open under the title](../images/lightbox.webp)
+![The lightbox: the photo on the left; on the right the title, reactions, Save, Edit, Share, Download and Open, then the comments, with fullscreen and close at the top](../images/lightbox.webp)
 
 The full-screen lightbox includes a toolbar with three quick-action buttons.
 
@@ -44,6 +44,8 @@ The full-screen lightbox includes a toolbar with three quick-action buttons.
 | Share | Uses `navigator.share` where supported, falls back to copying the URL to the clipboard, falls back to a toast error. No `window.prompt()` fallback. |
 
 All three buttons carry `aria-label` text and `:focus-visible` outlines for keyboard users.
+
+The Previous and Next arrows, the left and right arrow keys and a swipe step through the grid the lightbox was opened from. On right-to-left sites they follow the reading direction: Next sits on the left, and the left arrow key moves forward.
 
 The **Save** button shows "Saved" (filled) while the item is in the member's Favorites. The image's alt text is the AI description when there is one, otherwise the title, the same as on grid cards.
 

@@ -104,14 +104,42 @@ class MemberEmailsTest extends WP_UnitTestCase {
 		}
 		$this->assertSame( '', get_user_meta( $this->member, EmailService::MEMBER_META, true ), 'A forged link unsubscribed a member.' );
 
-		$_GET = $query;
+		// Opening the link only asks: mail scanners and link previews fetch it.
+		$_GET    = $query;
+		$confirm = '';
+		try {
+			$this->emails->maybe_unsubscribe();
+		} catch ( \WPDieException $e ) {
+			$confirm = $e->getMessage();
+		}
+		$this->assertSame( '', get_user_meta( $this->member, EmailService::MEMBER_META, true ), 'Opening the link unsubscribed the member.' );
+		$this->assertStringContainsString( 'method="post"', $confirm );
+
+		// The confirm button, or a mail client's one-click POST, does it.
+		$_SERVER['REQUEST_METHOD'] = 'POST';
 		try {
 			$this->emails->maybe_unsubscribe();
 		} catch ( \WPDieException $e ) {
 			unset( $e );
 		}
-		$_GET = array();
+		$_SERVER['REQUEST_METHOD'] = 'GET';
+		$_GET                      = array();
 		$this->assertSame( 'off', get_user_meta( $this->member, EmailService::MEMBER_META, true ) );
+	}
+
+	public function test_activity_email_offers_one_click_unsubscribe_headers(): void {
+		update_option( EmailService::TYPES['battle_invite'], '1' );
+		// An SMTP transport, as real senders use: PHP mail() caps an unencoded
+		// header at 48 characters, so there the header is encoded and ignored.
+		$smtp = static function ( $mailer ) {
+			$mailer->Mailer = 'smtp';
+		};
+		add_action( 'phpmailer_init', $smtp );
+		$this->notify( 'battle_invite' );
+		remove_action( 'phpmailer_init', $smtp );
+		$header = (string) $this->sent()[0]['header'];
+		$this->assertStringContainsString( 'List-Unsubscribe: <' . $this->emails->unsubscribe_url( $this->member ) . '>', $header );
+		$this->assertStringContainsString( 'List-Unsubscribe-Post: List-Unsubscribe=One-Click', $header );
 	}
 
 	public function test_a_reviewed_report_emails_the_reporter(): void {
@@ -137,24 +165,16 @@ class MemberEmailsTest extends WP_UnitTestCase {
 	}
 
 	public function test_upgrades_start_off_and_new_installs_start_on(): void {
-		$migrate = new \ReflectionMethod( \WPMediaVerse\Core\Migrator::class, 'migrate_to_39' );
-		if ( PHP_VERSION_ID < 80100 ) {
-			$migrate->setAccessible( true );
-		}
-
+		// Through run(), as a real update does: the stored version moves on after every step, which a direct call
+		// to migrate_to_39 never showed.
 		foreach ( EmailService::TYPES as $option ) {
 			delete_option( $option );
 		}
 		update_option( \WPMediaVerse\Core\Migrator::VERSION_OPTION, 38 );
-		$migrate->invoke( new \WPMediaVerse\Core\Migrator() );
-		$this->assertSame( '0', get_option( EmailService::TYPES['battle_invite'] ), 'An update switched member emails on.' );
-
-		foreach ( EmailService::TYPES as $option ) {
-			delete_option( $option );
+		( new \WPMediaVerse\Core\Migrator() )->run();
+		foreach ( EmailService::TYPES as $type => $option ) {
+			$this->assertSame( '0', get_option( $option ), "An update switched the $type email on." );
 		}
-		update_option( \WPMediaVerse\Core\Migrator::VERSION_OPTION, 0 );
-		$migrate->invoke( new \WPMediaVerse\Core\Migrator() );
-		$this->assertSame( '1', get_option( EmailService::TYPES['battle_invite'] ), 'A new install did not start with emails on.' );
-		update_option( \WPMediaVerse\Core\Migrator::VERSION_OPTION, \WPMediaVerse\Core\Migrator::CURRENT_VERSION );
+		// The fresh-install half runs through activation: NewSiteEmailDefaultsTest.
 	}
 }

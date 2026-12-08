@@ -201,7 +201,7 @@ This is the index. Every rule below links to its full spec in `qa/` where one ex
 2. **Max method size: 50 lines.** Extract helpers or delegate to services. Spec: `qa/rules/PHP-ORGANIZATION-RULES.md` §1.
 3. **Database queries: always `$wpdb->prepare()`.** No raw interpolation.
 4. **Admin HTML: template files only.** Never inline `echo` of HTML or `<script>` in PHP classes; use `templates/admin/`. Spec: `qa/rules/PHP-ORGANIZATION-RULES.md` §2–§3.
-5. **Hook names: `mvs_` prefix, snake_case.** Example: `mvs_media_uploaded`, `mvs_ai_providers`. Spec: `qa/rules/NAMING-RULES.md` §5.
+5. **Hook names: `mvs_` prefix, snake_case, in Free and Pro alike.** Example: `mvs_media_uploaded`, `mvs_ai_providers`. The docs say whether Free or Pro fires a hook; the name does not, so existing `mvs_pro_` names stay and no new ones are added. A renamed hook fires the new name, then the old one through `apply_filters_deprecated()` / `do_action_deprecated()` only when `has_filter()` finds a listener (no notice for sites that never used it). Every call site of a hook passes the same arguments; one site carries the full docblock (`@since` = first release tag containing it, from git; one `@param` per argument), the others `/** This filter is documented in <file> */`; a hook Free fires is documented in Free. Enforced by coding Rule 14 (`bin/lib/hook-contract-check.php`). After adding, renaming or removing a hook run `php bin/hooks-reference.php --write` (the Quick Reference in `docs/website/developer-guide/hooks-filters.md`, Rule 15) and update `audit/manifests/manifest.hooks.json` or `audit/pro/manifests/manifest.hooks.json` for the plugin that fires it (`php bin/hook-manifest-drift.php`). Spec: `qa/rules/NAMING-RULES.md` §5.
 6. **REST: extend `WP_REST_Controller`.** Every endpoint must define `get_item_schema()` and `get_item_permissions_check()` / `permission_callback`.
 7. **Security: nonce + capability on every write.** Use `wp_verify_nonce()` for admin forms, `permission_callback` for REST.
 8. **Error handling: `WP_Error` or `LoggerService`.** No silent `return false` - log failures. Spec: `qa/rules/PHP-ORGANIZATION-RULES.md` §5.
@@ -289,7 +289,7 @@ These rules protect the live customer sites. They are mechanically enforced via 
 
 | Command | Purpose |
 |---------|---------|
-| `npx grunt build` | RTL CSS, minify CSS/JS, generate .pot |
+| `npx grunt build` | Blocks, minify CSS/JS, generate .pot (no RTL step: CSS uses logical properties) |
 | `npx grunt dist` | Full build + clean dist/ + copy + ZIP |
 | `npx grunt release` | CI check + dist |
 | `bash bin/boot-matrix-smoke.sh` | Boots Free only, Pro only and both on a REAL dev site and fails on a 5xx, fatal, PHP warning or notice, or a new `debug.log` line, requesting the home page, a probe page with every block and shortcode, the REST indexes and each mode's own wp-admin screens. Run by `bin/build-release.sh` (step 3b). Needs `MVS_WP` (or `MVS_WP_PATH`) and `MVS_LOGIN_PARAM`, and `WP_DEBUG` with `WP_DEBUG_LOG` (and `WP_DEBUG_DISPLAY` on for the page-output check). Proved able to fail: removing the `defined( 'MVS_VERSION' )` guard from Pro turns Pro-only red with `Undefined constant "MVS_VERSION"`. |
@@ -333,7 +333,7 @@ All docs (Free + Pro) live in this plugin. Pro carries only its own `docs/standa
 
 | Path | Contents |
 |------|----------|
-| `docs/plans/HANDOFF.md`, `PRODUCT-DIRECTION.md`, `2.7.2-PLAN.md` | **Start here in a new session**: current state and open hand-offs, owner-decided product direction (what we build and do not build), and the next version's cards by theme |
+| `docs/plans/HANDOFF.md`, `PRODUCT-DIRECTION.md`, `2.8.0-PLAN.md` | **Start here in a new session**: current state and open hand-offs, owner-decided product direction (what we build and do not build), and the next version's cards by theme |
 | `docs/architecture/MASTER_PLAN.md` | **Forward-looking** - current state + roadmap (Free + Pro). Trim shipped rows each release; do not add a "completed" section. |
 | `docs/architecture/ARCHITECTURE.md` | Free architecture |
 | `docs/architecture/FUNCTIONALITY-CATALOG.md` | Engineering view of every functional area (the tester-facing catalog is `qa/inventory/FUNCTIONALITY-CATALOG.md`) |
@@ -449,6 +449,6 @@ Ask these places instead of deciding again; plan: `plan/2026-11-29-271-one-door-
 - **Cloud copy removed** when an item stops being eligible: every state change calls `UploadService::reconcile_cloud()`; only `UploadService::run_cloud_repatriation()` deletes CDN objects (and calls a driver's optional `purge()`).
 - **Which URL a viewer gets** (CDN link, file link, signed link): `SignedUrlService::generate()` / `generate_thumbnail()` through `Core\MediaUrl`; callers never choose. File links only for open-to-all media.
 - **Is a file local**: `StorageService::is_local_url()` and `local_url_like()`.
-- **What a member's Media tab lists and counts**: `MediaRepository::author_listing_scope()` (used by `query_by_author()` and `count_visible_by_author()`).
+- **What a member's Media tab lists and counts**: `MediaRepository::author_listing_scope()` (used by `query_by_author()`, `count_visible_by_author()`, the REST author list and the profile templates; its `with_held` adds uploads held for review for the author and moderators). The tile marker for those is `TemplateHelpers::review_badge()` (JS: `window.mvsReviewBadge`).
 - **Which file types and how big**: `SettingsHelper::get_allowed_file_types()` (option plus the `mvs_allowed_file_types` filter; default `DEFAULT_ALLOWED_FILE_TYPES`) and `SettingsHelper::get_max_upload_size()` (never above the server; unsaved default `default_max_upload_size()`). The upload check is `UploadService::admit()`; templates and pickers never read the option themselves.
 - **Chat scope** is set by the server (`_dm_context`), never by the client's privacy field.

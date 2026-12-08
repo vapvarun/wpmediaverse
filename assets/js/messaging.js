@@ -190,7 +190,7 @@ const resetComposerHeight = () => {
 	} );
 };
 
-// openConversationBound: ensures the mvs-open-conversation listener is added at
+// openConversationBound: ensures the mvs:open-conversation listener is added at
 // most once across the page lifetime (the slide-out persists in wp_footer and
 // its store is never re-mounted, but onInit can be called again by the
 // Interactivity API on partial hydration).
@@ -226,6 +226,7 @@ function listRow( conv ) {
 		conv.isGroup     = false;
 	}
 	conv.hasUnread = !! conv.unread_count;
+	conv.isRequest = 'request_pending' === conv.participant_status;
 	return conv;
 }
 
@@ -309,8 +310,11 @@ function enrichMessage( msg ) {
 	msg.notAudio   = msg.message_type !== 'audio';
 	msg.notFile    = msg.message_type !== 'file';
 	msg.notMediaShare = msg.message_type !== 'media_share';
-	// Photos and videos take the tap for themselves, so they get a visible menu button (touch has no right-click).
-	msg.noMoreButton = msg.isDeleted || ( msg.notImage && msg.notVideo );
+	// Every live message has a real menu button, so a keyboard reaches Reply, React, Unsend and Report.
+	// Photos and videos take the tap for themselves, so theirs stays on show; on other messages it sits
+	// beside the bubble and appears on hover or keyboard focus (a tap on the bubble still opens the menu).
+	msg.noMoreButton = msg.isDeleted || msg.isSystem;
+	msg.moreOnHover  = msg.notImage && msg.notVideo;
 
 	// Show text content alongside attachments when both are present.
 	msg.hasTextContent = !! ( msg.content && msg.content.trim() );
@@ -344,6 +348,7 @@ const { state, actions } = store( 'mvs/messaging', {
 		replyingTo: null,
 		sendingMessage: false,
 		totalUnread: 0,
+		requestCount: 0, // pending message requests (GET /me/messages/unread-count 'requests')
 		chatPanelOpen: false,
 		chatView: 'list', // list, conversation, new
 		activeTab: 'all', // all, unread, requests, archived
@@ -395,6 +400,10 @@ const { state, actions } = store( 'mvs/messaging', {
 		// Derived state getters.
 		get hasUnread() {
 			return state.totalUnread > 0;
+		},
+
+		get hasRequests() {
+			return state.requestCount > 0;
 		},
 
 		get activeConversation() {
@@ -640,7 +649,7 @@ const { state, actions } = store( 'mvs/messaging', {
 		},
 
 		get showNewGroupToggle() {
-			return state.hasGroupsRestBase && ! state.newGroupMode;
+			return state.hasGroupsRestBase && !! config.canCreateGroup && ! state.newGroupMode;
 		},
 
 		get newMessageHeaderTitle() {
@@ -1213,7 +1222,11 @@ const { state, actions } = store( 'mvs/messaging', {
 				yield apiFetch( '/conversations/' + convId + '/accept', { method: 'POST' } );
 				// Update local state.
 				const conv = state.activeConversation;
-				if ( conv ) conv.participant_status = 'active';
+				if ( conv ) {
+					conv.participant_status = 'active';
+					conv.isRequest = false;
+				}
+				actions.refreshUnreadCount();
 			} catch ( e ) {
 				actions.showToast( e.message );
 			}
@@ -1226,6 +1239,7 @@ const { state, actions } = store( 'mvs/messaging', {
 			try {
 				yield apiFetch( '/conversations/' + convId + '/decline', { method: 'POST' } );
 				state.conversations = state.conversations.filter( c => String( c.id ) !== String( convId ) );
+				actions.refreshUnreadCount();
 				actions.goBackToList();
 			} catch ( e ) {
 				actions.showToast( e.message );
@@ -1565,9 +1579,8 @@ const { state, actions } = store( 'mvs/messaging', {
 				input.type = 'file';
 				input.id = 'mvs-dm-file-picker';
 				input.hidden = true;
-				// Media only — MediaVerse DMs share image/video/audio, not documents.
-				// The server enforces the same allowlist (mvs_dm_allowed_file_types).
-				input.accept = 'image/*,video/*,audio/*';
+				// The chat types the server takes (MessagingController::allowed_attachment_types()).
+				input.accept = config.attachmentAccept || 'image/*,video/*,audio/*';
 				document.body.appendChild( input );
 			}
 			input.value = '';
@@ -1619,7 +1632,11 @@ const { state, actions } = store( 'mvs/messaging', {
 			state.attachmentPercent = 0;
 
 			try {
-				const res = yield window.mvsRest.uploadMedia( REST + '/messages/upload', file, {}, ( loaded, total ) => {
+				// A video's first frame rides along as its poster, as it does on every other upload.
+				const poster = 0 === String( file.type ).indexOf( 'video/' ) && window.mvsRest.captureVideoFrame
+					? yield window.mvsRest.captureVideoFrame( file )
+					: null;
+				const res = yield window.mvsRest.uploadMedia( REST + '/messages/upload', file, { poster }, ( loaded, total ) => {
 					if ( requestId === attachmentRequestId ) {
 						state.attachmentPercent = total ? Math.min( 100, Math.round( ( loaded / total ) * 100 ) ) : 0;
 					}
@@ -1873,8 +1890,8 @@ const { state, actions } = store( 'mvs/messaging', {
 
 			// Show menu on this message.
 			const msg = state.messages.find( m => String( m.id ) === String( msgId ) );
-			// A deleted message has nothing left to react to, reply to, report or unsend.
-			if ( msg && msg.isDeleted ) {
+			// A deleted message or a system note ("X added Y") has nothing to react to, reply to, report or unsend.
+			if ( msg && ( msg.isDeleted || msg.isSystem ) ) {
 				state.contextMenuMessageId = null;
 				return;
 			}
@@ -2241,6 +2258,7 @@ const { state, actions } = store( 'mvs/messaging', {
 			try {
 				const data = yield apiFetch( '/me/messages/unread-count' );
 				state.totalUnread = data.unread || 0;
+				state.requestCount = data.requests || 0;
 			} catch ( e ) {
 				// Silently fail.
 			}
@@ -2335,7 +2353,7 @@ const { state, actions } = store( 'mvs/messaging', {
 			// must not stack duplicate listeners.
 			if ( ! openConversationBound ) {
 				openConversationBound = true;
-				document.addEventListener( 'mvs-open-conversation', ( e ) => {
+				document.addEventListener( 'mvs:open-conversation', ( e ) => {
 					if ( e.detail?.userId ) {
 						actions.openWithRecipient( e.detail.userId );
 					} else if ( e.detail?.conversationId ) {

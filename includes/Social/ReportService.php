@@ -65,6 +65,47 @@ class ReportService {
 	}
 
 	/**
+	 * The translated label of a stored reason; an unknown value is shown as stored.
+	 *
+	 * @since 2.8.0
+	 *
+	 * @param string $reason Stored reason.
+	 * @return string
+	 */
+	public static function reason_label( string $reason ): string {
+		foreach ( self::reason_labels() as $item ) {
+			if ( $item['value'] === $reason ) {
+				return $item['label'];
+			}
+		}
+		return $reason;
+	}
+
+	/**
+	 * Take reported media down: trash it (the ordinary delete, which withdraws cloud copies and mirrors) and resolve
+	 * every pending report on it. Media only; other targets have their own tools.
+	 *
+	 * @since 2.8.0
+	 *
+	 * @param int $report_id Report id.
+	 * @return bool True when the media was trashed.
+	 */
+	public function take_down( int $report_id ): bool {
+		$report = ( new \WPMediaVerse\Repository\ReportRepository() )->target( $report_id );
+		if ( ! $report || 'media' !== $report['target_type'] ) {
+			return false;
+		}
+
+		$repo = \WPMediaVerse\Core\Plugin::container()->get( 'media_repository' );
+		if ( 'trash' !== (string) $repo->get( $report['target_id'], 'status' ) && ! $repo->trash( $report['target_id'] ) ) {
+			return false;
+		}
+
+		$this->close_pending_for_target( 'media', $report['target_id'], 'resolved' );
+		return true;
+	}
+
+	/**
 	 * What a member can report. The REST routes check each target exists and
 	 * that the reporter can see it before calling report().
 	 *
@@ -98,7 +139,17 @@ class ReportService {
 	public static function reports_enabled(): bool {
 		$enabled = (bool) get_option( 'mvs_enable_reports', true );
 
-		/** This filter is documented in templates/media-single.php */
+		/**
+		 * Whether abuse reporting (Report button and report write path) is available.
+		 *
+		 * Gates the Report buttons on the single media page and in the lightbox,
+		 * the REST write path (ReportController::report_media / report_user) and
+		 * ReportService::report(). Returning a value overrides the Reports setting.
+		 *
+		 * @since 1.6.0
+		 *
+		 * @param bool $enabled Whether reporting is enabled. Default: the Reports setting (on).
+		 */
 		return (bool) apply_filters( 'mvs_reports_enabled', $enabled );
 	}
 
@@ -184,7 +235,7 @@ class ReportService {
 		/**
 		 * Fires after a report is submitted.
 		 *
-		 * @since 1.1.0
+		 * @since 1.0.0
 		 *
 		 * @param int    $report_id   Report ID.
 		 * @param int    $reporter_id Reporter user ID.
@@ -489,7 +540,7 @@ class ReportService {
 			/**
 			 * Fires after a user is blocked.
 			 *
-			 * @since 1.1.0
+			 * @since 1.0.0
 			 *
 			 * @param int $blocker_id User doing the blocking.
 			 * @param int $blocked_id User being blocked.

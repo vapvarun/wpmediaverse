@@ -161,7 +161,14 @@ class ReportsPage {
 		}
 
 		echo '<div class="wrap wpmediaverse-admin">';
-		echo '<h1>' . esc_html__( 'Member Reports', 'wpmediaverse' ) . '</h1>';
+		$mvs_out = \WPMediaVerse\Core\Plugin::container()->get( 'template_helpers' )->render_admin_page_header(
+			array(
+				'title'       => __( 'Member Reports', 'wpmediaverse' ),
+				'icon'        => 'flag',
+				'description' => __( 'Review reports members send about media, comments and other members.', 'wpmediaverse' ),
+			)
+		);
+		echo $mvs_out; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped by the helper.
 		$this->render_content();
 		echo '</div>';
 	}
@@ -221,13 +228,14 @@ class ReportsPage {
 		echo '</h2>';
 
 		if ( empty( $rows ) ) {
-			echo \WPMediaVerse\Core\Plugin::container()->get( 'template_helpers' )->render_admin_empty_state( // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- pre-escaped HTML.
+			$mvs_out = \WPMediaVerse\Core\Plugin::container()->get( 'template_helpers' )->render_admin_empty_state(
 				array(
 					'icon'    => 'flag',
 					'title'   => __( 'No reports with this status', 'wpmediaverse' ),
 					'message' => __( 'When members report media or comments, new reports appear under Pending.', 'wpmediaverse' ),
 				)
 			);
+			echo $mvs_out; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- pre-escaped HTML.
 			return;
 		}
 
@@ -248,24 +256,7 @@ class ReportsPage {
 		echo '</tbody></table>';
 
 		if ( $pages > 1 ) {
-			echo '<div class="tablenav"><div class="tablenav-pages">';
-			echo wp_kses_post(
-				paginate_links(
-					array(
-						'base'    => add_query_arg(
-							array(
-								'report_status' => $status,
-								'paged'         => '%#%',
-							),
-							$base_url
-						),
-						'format'  => '',
-						'current' => $paged,
-						'total'   => $pages,
-					)
-				)
-			);
-			echo '</div></div>';
+			echo '<div class="tablenav">' . \WPMediaVerse\Core\TemplateHelpers::render_admin_pager( (int) $total, $pages, $paged, add_query_arg( 'report_status', $status, $base_url ) ) . '</div>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped in render_admin_pager().
 		}
 	}
 
@@ -294,12 +285,15 @@ class ReportsPage {
 		echo '<span class="description">' . esc_html( $type_label ) . '</span>';
 		echo '</td>';
 
-		echo '<td>' . esc_html( $row->reason ) . '</td>';
+		echo '<td>' . esc_html( \WPMediaVerse\Social\ReportService::reason_label( (string) $row->reason ) ) . '</td>';
 		echo '<td>' . esc_html( '' !== (string) $row->details ? (string) $row->details : '—' ) . '</td>';
 		echo '<td>' . esc_html( $reporter_label ) . '</td>';
 		echo '<td>' . esc_html( (string) $row->created_at ) . '</td>';
 
 		echo '<td>';
+		if ( 'pending' === $status && 'media' === (string) $row->target_type ) {
+			ModerationQueue::the_takedown_button( (int) $row->id );
+		}
 		foreach ( array( 'resolved', 'dismissed', 'pending' ) as $action ) {
 			if ( $action === $status ) {
 				continue;

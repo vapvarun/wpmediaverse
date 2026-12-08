@@ -442,6 +442,76 @@ check_extension_guards() {
     fi
 }
 
+# ------------------------------------------------------------------------------
+# Rule 13: hand-written CSS names sides by reading direction (inset-inline-*,
+# margin-inline-*, padding-inline-*, border-inline-*, text-align: start/end).
+# rtlcss left the build in 2.3.0, so a physical left/right stays on that side
+# of the screen on a right-to-left site. Allowed: left: 50% centring, and a
+# declaration whose line carries an `rtl-physical: <reason>` comment. The gate
+# and its self-test are bin/lib/css-logical-check{,.test}.php; Pro runs the same
+# copy (its Rule 11).
+check_css_logical_properties() {
+    local out
+    need php 13 || return
+    if ! out="$(php "$SCRIPT_DIR/lib/css-logical-check.test.php" 2>&1)"; then
+        violation "Rule 13 — the logical-properties gate's own self-test failed: $out"
+        return
+    fi
+    out="$(php "$SCRIPT_DIR/lib/css-logical-check.php" "$PLUGIN_DIR" 2>&1)"
+    if [ -n "$out" ]; then
+        while IFS= read -r line; do
+            [ -n "$line" ] && violation "Rule 13 — physical side in CSS (use the inline-* logical property): $line"
+        done <<< "$out"
+    else
+        ok "Rule 13 — CSS sides follow the reading direction (logical properties)"
+    fi
+}
+
+# ------------------------------------------------------------------------------
+# Rule 14: the hook contract. Every do_action / apply_filters of an mvs_ or
+# wpmediaverse_ hook passes the same arguments at every call site (Free and Pro
+# together), has one full docblock with @since and one @param per argument, and
+# "This filter|action is documented in <file>" at its other sites; the old
+# wpmediaverse_ prefix is fired only through the _deprecated functions. The gate
+# and its self-test are bin/lib/hook-contract-check{,.test}.php; Pro runs the same
+# copy (its Rule 12). Pro is scanned too when it is checked out beside Free.
+check_hook_contract() {
+    local out dirs=("$PLUGIN_DIR")
+    need php 14 || return
+    if ! out="$(php "$SCRIPT_DIR/lib/hook-contract-check.test.php" 2>&1)"; then
+        violation "Rule 14 - the hook contract gate's own self-test failed: $out"
+        return
+    fi
+    [ -d "$PLUGIN_DIR/../wpmediaverse-pro" ] && dirs+=("$PLUGIN_DIR/../wpmediaverse-pro")
+    out="$(php "$SCRIPT_DIR/lib/hook-contract-check.php" "${dirs[@]}" 2>&1)"
+    if [ -n "$out" ]; then
+        while IFS= read -r line; do
+            [ -n "$line" ] && violation "Rule 14 - hook contract: $line"
+        done <<< "$out"
+    else
+        ok "Rule 14 - every hook is fired one way and documented once"
+    fi
+}
+
+# ------------------------------------------------------------------------------
+# Rule 15: the hooks Quick Reference in docs/website/developer-guide/hooks-filters.md
+# is generated from the code by bin/hooks-reference.php (every hook Free and Pro
+# fire, its type, which plugin fires it, its @since). A hook added, renamed or
+# removed without regenerating the table fails here. Needs Pro beside Free.
+check_hooks_reference() {
+    local out
+    need php 15 || return
+    if [ ! -d "$PLUGIN_DIR/../wpmediaverse-pro" ]; then
+        not_run 15 "Pro not checked out beside Free; the hooks table covers both"
+        return
+    fi
+    if out="$(php "$SCRIPT_DIR/hooks-reference.php" 2>&1)"; then
+        ok "Rule 15 - the hooks Quick Reference matches the code"
+    else
+        violation "Rule 15 - $out"
+    fi
+}
+
 echo "=== WPMediaVerse coding-rules check ==="
 echo "Plugin: $PLUGIN_DIR"
 echo ""
@@ -456,6 +526,9 @@ check_no_direct_media_index_query_outside_repository
 check_no_exec_family_calls
 check_code_standard
 check_extension_guards
+check_css_logical_properties
+check_hook_contract
+check_hooks_reference
 
 echo ""
 COUNT=$(violations_count)

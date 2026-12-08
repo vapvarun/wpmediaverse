@@ -10,8 +10,12 @@
    Design Tokens
    ========================================================================== */
 
-:root {
-	/* Admin design tokens.
+:root,
+body.wp-admin {
+	/* Admin design tokens. Declared on body as well: WordPress sets the admin
+	   colour scheme's --wp-admin-theme-color on body (the block library also
+	   sets a default on :root), and a custom property resolves where it is
+	   declared, so a :root-only block would read the default blue.
 	   Hardcoded concrete values (not var() aliases) because frontend.css is
 	   NOT enqueued on wp-admin, so we cannot inherit its :root tokens.
 	   Previous circular refs like `--mvs-surface: var(--mvs-surface)` resolved
@@ -50,16 +54,17 @@
 	 * button colour, `--mvs-accent` is indigo and `--mvs-danger` is red — three
 	 * distinct roles. The two halves of the product simply disagreed.
 	 *
-	 * 2271b1 / 135e96 are WordPress's own admin primary and its hover, so the
-	 * plugin now reads as part of wp-admin rather than as a permanent warning.
+	 * They follow the member's admin colour scheme (--wp-admin-theme-color and
+	 * its darker-10 hover; WordPress's own 2271b1 / 135e96 when no scheme sets
+	 * one), so the plugin reads as part of wp-admin, not as a permanent warning.
 	 * Verified nothing destructive was styled with `--mvs-accent` before
 	 * changing it — it drives links, focus rings, active tabs and card headers,
 	 * so turning it blue cannot make a dangerous control look safe.
 	 */
-	--mvs-accent:        #2271b1;
-	--mvs-accent-hover:  #135e96;
-	--mvs-primary:       #2271b1;
-	--mvs-primary-hover: #135e96;
+	--mvs-accent:        var(--wp-admin-theme-color, #2271b1);
+	--mvs-accent-hover:  var(--wp-admin-theme-color-darker-10, #135e96);
+	--mvs-primary:       var(--wp-admin-theme-color, #2271b1);
+	--mvs-primary-hover: var(--wp-admin-theme-color-darker-10, #135e96);
 
 	/*
 	 * The accent-fill pair, mirrored from frontend.css so that a control styled
@@ -95,14 +100,23 @@
 	--mvs-a-danger-text: #b32d2e;
 }
 
+
 /* See frontend.css: lightness is not luminance, so let the browser do the real
    comparison where it can. Admin's accent is a fixed WP blue, but this
    stylesheet also backs controls that render on the frontend dashboard, where
    the accent is the site owner's brand and may be saturated. */
 @supports (color: contrast-color(red)) {
-	:root {
+	:root,
+	body.wp-admin {
 		--mvs-btn-primary-fg: contrast-color(var(--mvs-primary));
 	}
+}
+
+/* In wp-admin the fill is always the admin scheme's colour, and WordPress
+   labels its own .button-primary on that colour in white on every scheme. A
+   MediaVerse primary beside it uses the same pair, not its own pick. */
+body.wp-admin {
+	--mvs-btn-primary-fg: #fff;
 }
 
 :root {
@@ -145,29 +159,6 @@
 	--mvs-font:          -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen-Sans, Ubuntu, Cantarell, "Helvetica Neue", sans-serif;
 }
 
-/* ==========================================================================
-   Suppress Third-Party Notices on MVS Pages
-   ========================================================================== */
-
-.toplevel_page_wpmediaverse .notice:not(.mvs-notice):not(.settings-error),
-.toplevel_page_wpmediaverse .update-nag,
-.toplevel_page_wpmediaverse div.error:not(.mvs-notice):not(.settings-error),
-.toplevel_page_wpmediaverse div.updated:not(.mvs-notice):not(.settings-error),
-[class*="wpmediaverse_page"] .notice:not(.mvs-notice):not(.settings-error),
-[class*="wpmediaverse_page"] .update-nag,
-[class*="wpmediaverse_page"] div.error:not(.mvs-notice):not(.settings-error),
-[class*="wpmediaverse_page"] div.updated:not(.mvs-notice):not(.settings-error),
-.post-type-mvs_album .notice:not(.mvs-notice):not(.settings-error),
-.post-type-mvs_album .update-nag,
-.post-type-mvs_album div.error:not(.mvs-notice):not(.settings-error),
-.post-type-mvs_album div.updated:not(.mvs-notice):not(.settings-error),
-.post-type-mvs_collection .notice:not(.mvs-notice):not(.settings-error),
-.post-type-mvs_collection .update-nag,
-.post-type-mvs_collection div.error:not(.mvs-notice):not(.settings-error),
-.post-type-mvs_collection div.updated:not(.mvs-notice):not(.settings-error) {
-	display: none !important;
-}
-
 /* WordPress's password / private visibility does nothing for albums and
    collections; their privacy is the Settings box (Basecamp 10354828394). */
 .post-type-mvs_album .inline-edit-row .inline-edit-group:has(.inline-edit-password-input),
@@ -198,11 +189,24 @@
 	line-height: 1.3;
 }
 
-.mvs-page-header__title [data-lucide] {
+/* Two classes so it beats the 18px `.wpmediaverse-admin [data-lucide]` base. */
+.mvs-page-header .mvs-page-header__title [data-lucide] {
 	width: 22px;
 	height: 22px;
 	stroke-width: 1.75;
 	color: var(--mvs-accent);
+}
+
+.mvs-page-header__badge {
+	display: inline-block;
+	background: var(--mvs-bg);
+	border: 1px solid var(--mvs-border-light);
+	border-radius: var(--mvs-radius-sm);
+	padding: 2px 8px;
+	font-size: 12px;
+	font-weight: 500;
+	line-height: 1.5;
+	color: var(--mvs-text-muted);
 }
 
 .mvs-page-header__desc {
@@ -213,8 +217,29 @@
 
 .mvs-page-header__actions {
 	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
 	gap: 8px;
 	flex-shrink: 0;
+}
+
+/* WordPress's "Add New" link sits beside an h1 with a start margin and a
+   vertical nudge; in the actions slot the gap spaces it instead. */
+.mvs-page-header__actions .page-title-action {
+	margin-inline-start: 0;
+	top: 0;
+}
+
+/* The header carries its own spacing, so the notice anchor adds none. */
+.mvs-page-header + .wp-header-end {
+	margin: 0;
+}
+
+/* On a phone the admin floor is a thumb target: WordPress core's own admin controls grow to 40px below 782px. */
+@media (max-width: 782px) {
+	:root {
+		--mvs-admin-touch-min: 40px;
+	}
 }
 
 @media (max-width: 782px) {
@@ -230,7 +255,8 @@
 
 .mvs-admin-stats {
 	display: grid;
-	grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+	/* auto-fit: a short row of cards stretches to the full width instead of leaving an empty track. */
+	grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
 	gap: 12px;
 	margin: 20px 0;
 }
@@ -286,7 +312,7 @@
 }
 
 .mvs-stat-card--danger .mvs-stat-number {
-	color: var(--mvs-danger);
+	color: var(--mvs-danger-text, var(--mvs-danger));
 }
 
 .mvs-stat-card--success {
@@ -551,7 +577,7 @@ a.mvs-stat-card:focus {
 }
 
 .mvs-status-list .mvs-status-bad {
-	color: var(--mvs-danger);
+	color: var(--mvs-danger-text, var(--mvs-danger));
 }
 
 /* ==========================================================================
@@ -664,7 +690,7 @@ a.mvs-stat-card:focus {
 .mvs-pro-field input,
 .mvs-pro-field select,
 .mvs-pro-field textarea {
-	background: var(--mvs-surface-alt);
+	background-color: var(--mvs-surface-alt);
 }
 
 .mvs-pro-section {
@@ -785,7 +811,7 @@ a.mvs-stat-card:focus {
 
 .mvs-file-types-grid {
 	display: grid;
-	grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+	grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
 	gap: 16px;
 }
 
@@ -805,32 +831,16 @@ a.mvs-stat-card:focus {
 
 .mvs-file-types-group label {
 	font-size: 13px;
-	display: flex;
+	display: grid;
+	grid-template-columns: auto 1fr;
 	align-items: center;
-	gap: 4px;
+	column-gap: 4px;
 }
 
-/* ==========================================================================
-   Page Header
-   ========================================================================== */
-
-.wp-heading-inline .mvs-version {
-	background: var(--mvs-bg);
-	border-radius: 3px;
-	padding: 2px 8px;
+/* A type WordPress refuses: a short tag on its own line under the name, explained once under the grid. */
+.mvs-file-types-group .mvs-file-type-refused {
+	grid-column: 2;
 	font-size: 12px;
-	color: var(--mvs-text-muted);
-	font-weight: 400;
-	vertical-align: middle;
-	margin-inline-start: 8px;
-}
-
-
-
-/* Legacy header (Overview page etc.) */
-.mvs-page-header + .description {
-	margin-top: 0;
-	margin-bottom: 12px;
 	color: var(--mvs-text-muted);
 }
 
@@ -1269,27 +1279,11 @@ a.mvs-stat-card:focus {
 	stroke-width: 1.75;
 }
 
-/* ==========================================================================
-   Settings Page — Top Header Bar
-   ========================================================================== */
-
-.mvs-settings-page-header {
-	display: flex;
-	align-items: center;
-	justify-content: space-between;
-	background: var(--mvs-surface);
-	border: 1px solid var(--mvs-border-light);
-	border-radius: var(--mvs-radius-lg);
-	padding: 16px 24px;
-	margin: 20px 0 0;
-}
-
 /* Hide WP's auto-generated duplicate "Settings saved" notices on our settings page.
    We render a single notice below the Save button instead. MediaVerse's own
    notices (.mvs-notice) stay visible: this also hid the Pro "needs WB
    Gamification" notice, which WordPress moves into the header. */
-.wpmediaverse-admin > .wrap > .notice:not(.mvs-notice):not(.settings-error),
-.wpmediaverse-admin .mvs-settings-page-header .notice:not(.mvs-notice):not(.settings-error) {
+.mvs-settings-page > .notice:not(.mvs-notice):not(.settings-error) {
 	display: none;
 }
 
@@ -1333,46 +1327,6 @@ a.mvs-stat-card:focus {
 .mvs-save-notice__dismiss:hover,
 .mvs-save-notice__dismiss:focus {
 	color: var(--mvs-text, var(--mvs-text));
-}
-
-.mvs-settings-page-header__title {
-	font-size: 20px;
-	font-weight: 600;
-	margin: 0;
-	display: flex;
-	align-items: center;
-	gap: 10px;
-}
-
-.mvs-settings-page-header__version {
-	display: inline-block;
-	background: var(--mvs-bg);
-	border: 1px solid var(--mvs-border-light);
-	border-radius: var(--mvs-radius-sm);
-	padding: 2px 8px;
-	font-size: 12px;
-	font-weight: 500;
-	color: var(--mvs-text-muted);
-}
-
-.mvs-settings-page-header__desc {
-	margin: 4px 0 0;
-	font-size: 13px;
-	color: var(--mvs-text-muted);
-}
-
-.mvs-settings-page-header__actions {
-	display: flex;
-	gap: 8px;
-	flex-shrink: 0;
-}
-
-@media (max-width: 782px) {
-	.mvs-settings-page-header {
-		flex-direction: column;
-		gap: 12px;
-		align-items: flex-start;
-	}
 }
 
 /* ==========================================================================
@@ -1731,7 +1685,8 @@ a.mvs-stat-card:focus {
 .mvs-media-badge--loggedin { background: var(--mvs-a-c-3498db); }
 
 .mvs-media-badge--publish { background: var(--mvs-success-strong); }
-.mvs-media-badge--draft { background: var(--mvs-text-secondary); }
+.mvs-media-badge--draft,
+.mvs-media-badge--hidden { background: var(--mvs-text-secondary); }
 .mvs-media-badge--pending { background: var(--mvs-warn); }
 .mvs-media-badge--trash { background: var(--mvs-danger); }
 
@@ -1799,6 +1754,28 @@ a.mvs-stat-card:focus {
 	margin: 0;
 }
 
+/* A list toolbar is one row of controls at one height: the filter selects
+   render 40px, so the search field, its button and the Apply / Filter buttons
+   beside them match at every width (core shrinks buttons to 32px on desktop
+   and its phone rule leaves the search submit at 34px). */
+.wp-core-ui .wpmediaverse-admin .search-box input[type="search"],
+.wp-core-ui .wpmediaverse-admin .search-box .button,
+.wp-core-ui .wpmediaverse-admin .tablenav .actions select,
+.wp-core-ui .wpmediaverse-admin .tablenav .actions .button,
+.wp-core-ui .wpmediaverse-admin .mvs-widget-header--toolbar select,
+.wp-core-ui .wpmediaverse-admin .mvs-widget-header--toolbar .button {
+	box-sizing: border-box;
+	min-height: 40px;
+	vertical-align: middle;
+}
+
+.wp-core-ui .wpmediaverse-admin .search-box .button,
+.wp-core-ui .wpmediaverse-admin .tablenav .actions .button,
+.wp-core-ui .wpmediaverse-admin .mvs-widget-header--toolbar .button {
+	line-height: 38px;
+	padding-block: 0;
+}
+
 .mvs-admin-widget .mvs-widget-header .tablenav-pages {
 	margin: 0;
 }
@@ -1821,7 +1798,7 @@ a.mvs-stat-card:focus {
 
 /* Empty state success icon */
 .mvs-empty-state-admin__success {
-	color: var(--mvs-success) !important;
+	color: var(--mvs-success-text, var(--mvs-success)) !important;
 }
 
 /* Permissions capability matrix */
@@ -1896,12 +1873,58 @@ a.mvs-stat-card:focus {
 	flex: 1 1 100%;
 }
 
+/* Page links under every MediaVerse list, Free and Pro, all printed by
+   TemplateHelpers::render_admin_pager(). paginate_links() prints bare
+   .page-numbers, which core never styles: they were 8x15px text links. Each one
+   is a box at the admin touch floor, wrapping on a phone. */
+.wpmediaverse-admin .tablenav-pages .pagination-links {
+	display: inline-flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 4px;
+}
+
+.wpmediaverse-admin .tablenav-pages .page-numbers {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	box-sizing: border-box;
+	min-inline-size: var(--mvs-admin-touch-min);
+	min-block-size: var(--mvs-admin-touch-min);
+	padding-inline: 8px;
+	border: 1px solid var(--mvs-border-control);
+	border-radius: var(--mvs-radius-sm);
+	background: var(--mvs-surface);
+	color: var(--mvs-primary);
+	line-height: 1;
+	text-decoration: none;
+}
+
+.wpmediaverse-admin .tablenav-pages .page-numbers.current {
+	border-color: var(--mvs-primary);
+	color: var(--mvs-text);
+	font-weight: 600;
+}
+
+.wpmediaverse-admin .tablenav-pages .page-numbers.dots {
+	border-color: transparent;
+	background: none;
+	color: var(--mvs-text);
+}
+
+.wpmediaverse-admin .tablenav-pages a.page-numbers:hover {
+	border-color: var(--mvs-primary);
+}
+
 .mvs-empty-state-admin {
 	text-align: center;
 	padding: 40px 20px;
 	color: var(--mvs-text-secondary);
 }
 
+/* The scoped selector beats `.wpmediaverse-admin [data-lucide]`; the bare one
+   sizes the panel on a screen outside that scope (Pro Analytics). */
+.mvs-empty-state-admin [data-lucide],
 .wpmediaverse-admin .mvs-empty-state-admin [data-lucide] {
 	width: 48px;
 	height: 48px;
@@ -1920,6 +1943,15 @@ a.mvs-stat-card:focus {
 .mvs-empty-state-admin p {
 	font-size: 14px;
 	margin: 0;
+}
+
+/* Buttons under an admin empty state (render_admin_empty_state() 'actions'). */
+.mvs-empty-state-admin__actions {
+	display: flex;
+	flex-wrap: wrap;
+	justify-content: center;
+	gap: 8px;
+	margin-block-start: 16px;
 }
 
 /* ==========================================================================
@@ -1950,7 +1982,14 @@ a.mvs-stat-card:focus {
    Button System
    ========================================================================== */
 
-.mvs-btn {
+/* Every selector here starts at `.wp-admin` so MediaVerse's admin buttons own
+   their look in wp-admin whatever loads after admin.css: Pro's gamification.css
+   restyles .mvs-btn for the member pages and is enqueued on the admin screens
+   too, which made the same button differ in size and colour between screens.
+   border-box keeps the admin floor (min-height) the full height of an <a> as
+   well as a <button>. */
+.wp-admin .mvs-btn {
+	box-sizing: border-box;
 	display: inline-flex;
 	align-items: center;
 	gap: 6px;
@@ -1971,33 +2010,34 @@ a.mvs-stat-card:focus {
 	line-height: 1;
 }
 
-.mvs-btn:hover {
+.wp-admin .mvs-btn:hover {
 	background: var(--mvs-surface-alt);
 	color: var(--mvs-text);
 	text-decoration: none;
 }
 
-.mvs-btn:active {
+.wp-admin .mvs-btn:active {
 	transform: scale(0.97);
 }
 
-.mvs-btn--primary {
+.wp-admin .mvs-btn--primary {
 	background: var(--mvs-accent);
-	color: var(--mvs-surface);
+	color: var(--mvs-btn-primary-fg);
 	border-color: var(--mvs-accent);
 }
 
-.mvs-btn--primary:hover {
+.wp-admin .mvs-btn--primary:hover {
 	background: var(--mvs-accent-hover);
-	color: var(--mvs-surface);
+	border-color: var(--mvs-accent-hover);
+	color: var(--mvs-btn-primary-fg);
 }
 
-.mvs-btn--danger {
-	color: var(--mvs-danger);
+.wp-admin .mvs-btn--danger {
+	color: var(--mvs-danger-text, var(--mvs-danger));
 	border-color: var(--mvs-danger);
 }
 
-.mvs-btn--danger:hover {
+.wp-admin .mvs-btn--danger:hover {
 	background: var(--mvs-danger);
 	color: var(--mvs-surface);
 }
@@ -2005,35 +2045,34 @@ a.mvs-stat-card:focus {
 /* Core colours a:hover, a:focus and a:active at (0,1,1), above a one-class
    button colour, so a pressed or focused link button lost its label (1.55:1
    on the primary fill). Each link button keeps its own pair in every state. */
-a.mvs-btn:focus,
-a.mvs-btn:active,
-a.mvs-btn:visited {
+.wp-admin a.mvs-btn:focus,
+.wp-admin a.mvs-btn:active,
+.wp-admin a.mvs-btn:visited {
 	color: var(--mvs-text);
 }
 
-a.mvs-btn--primary:focus,
-a.mvs-btn--primary:active,
-a.mvs-btn--primary:visited {
-	color: var(--mvs-surface);
+.wp-admin a.mvs-btn--primary:focus,
+.wp-admin a.mvs-btn--primary:active,
+.wp-admin a.mvs-btn--primary:visited {
+	color: var(--mvs-btn-primary-fg);
 }
 
-a.mvs-btn--danger:focus,
-a.mvs-btn--danger:visited {
-	color: var(--mvs-danger);
+.wp-admin a.mvs-btn--danger:focus,
+.wp-admin a.mvs-btn--danger:visited {
+	color: var(--mvs-danger-text, var(--mvs-danger));
 }
 
-a.mvs-btn--danger:active {
+.wp-admin a.mvs-btn--danger:active {
 	background: var(--mvs-danger);
 	color: var(--mvs-surface);
 }
 
-.mvs-btn--sm {
-	height: 28px;
+.wp-admin .mvs-btn--sm {
 	font-size: 12px;
 	padding: 0 10px;
 }
 
-.mvs-btn--hero {
+.wp-admin .mvs-btn--hero {
 	height: 46px;
 	padding: 0 36px;
 	font-size: 17px;
@@ -2041,7 +2080,7 @@ a.mvs-btn--danger:active {
 	border-radius: 8px;
 }
 
-.mvs-btn--full {
+.wp-admin .mvs-btn--full {
 	width: 100%;
 	justify-content: center;
 }
@@ -2051,58 +2090,18 @@ a.mvs-btn--danger:active {
 	height: 16px;
 }
 
-/* Override WP submit_button() on all MVS admin pages */
-.wpmediaverse-admin .submit .button,
-.wpmediaverse-admin .submit .button-primary,
-.mvs-settings-section__footer .button-primary {
-	display: inline-flex;
-	align-items: center;
-	gap: 6px;
-	height: 32px;
-	padding: 0 14px;
-	font-size: 13px;
-	font-weight: 500;
-	border-radius: var(--mvs-radius-md);
-	border: 1px solid var(--mvs-border-control);
-	background: var(--mvs-surface);
-	color: var(--mvs-text);
-	cursor: pointer;
-	transition: all 0.12s ease;
-	line-height: 1;
-}
-
-.wpmediaverse-admin .submit .button-primary,
-.mvs-settings-section__footer .button-primary {
-	border-color: var(--mvs-accent);
-	background: var(--mvs-accent);
-	color: var(--mvs-surface);
-}
-
-.wpmediaverse-admin .submit .button:hover {
-	background: var(--mvs-surface-alt);
-}
-
-.wpmediaverse-admin .submit .button-primary:hover,
-.mvs-settings-section__footer .button-primary:hover {
-	background: var(--mvs-accent-hover);
-	border-color: var(--mvs-accent-hover);
-}
-
-.wpmediaverse-admin .submit .button:active,
-.wpmediaverse-admin .submit .button-primary:active,
-.mvs-settings-section__footer .button-primary:active {
-	transform: scale(0.97);
-}
+/* WordPress's own .button / .button-primary keep the admin colour scheme and
+   core radius here: MediaVerse styles its own .mvs-btn, never core buttons. */
 
 .mvs-section-divider { margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--mvs-border-light); }
-.mvs-btn-text-danger { color: var(--mvs-danger); }
+.mvs-btn-text-danger { color: var(--mvs-danger-text, var(--mvs-danger)); }
 /* Lucide icon base and size variants */
 .wpmediaverse-admin [data-lucide] { width: 18px; height: 18px; stroke-width: 1.75; }
 .mvs-icon--sm { width: 14px; height: 14px; }
 .mvs-icon--lg { width: 24px; height: 24px; }
 .mvs-icon--xl { width: 32px; height: 32px; }
-.mvs-icon-success { color: var(--mvs-success); }
-.mvs-status-inline { margin-left: 8px; }
+.mvs-icon-success { color: var(--mvs-success-text, var(--mvs-success)); }
+.mvs-status-inline { margin-inline-start: 8px; }
 .mvs-progress-container { margin-top: 8px; }
 .mvs-progress-bar { width: 0; height: 4px; background: var(--mvs-accent); border-radius: 2px; transition: width 0.3s; }
 
@@ -2150,7 +2149,7 @@ a.mvs-btn--danger:active {
 		-webkit-overflow-scrolling: touch;
 	}
 }
-.mvs-log-table th { text-align: left; padding: 8px 12px; border-bottom: 1px solid var(--mvs-border); font-size: 12px; text-transform: uppercase; letter-spacing: 0.5px; color: var(--mvs-text-muted); }
+.mvs-log-table th { text-align: start; padding: 8px 12px; border-bottom: 1px solid var(--mvs-border); font-size: 12px; text-transform: uppercase; letter-spacing: 0.5px; color: var(--mvs-text-muted); }
 .mvs-log-table td { padding: 8px 12px; border-bottom: 1px solid var(--mvs-bg); vertical-align: middle; }
 .mvs-log-table tr:last-child td { border-bottom: none; }
 .mvs-log-table .column-date { width: 160px; }
@@ -2170,12 +2169,34 @@ a.mvs-btn--danger:active {
 .mvs-stat-card--active { box-shadow: 0 0 0 2px var(--mvs-accent); }
 .mvs-moderation-thumb { width: 60px; height: 60px; object-fit: cover; border-radius: 4px; }
 .mvs-moderation-thumb-placeholder { display: inline-flex; align-items: center; justify-content: center; width: 60px; height: 60px; background: var(--mvs-bg); border-radius: var(--mvs-radius-sm); color: var(--mvs-border); }
-.mvs-form-inline-spaced { display: inline; margin-left: 4px; }
+.mvs-form-inline-spaced { display: inline; margin-inline-start: 4px; }
 /* A table wider than its container scrolls inside this wrapper instead of
    pushing the whole admin page sideways (Basecamp 10354828173). */
 .mvs-table-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+/* Core's phone list-table layout (flex rows, hidden cells revealed by a
+   toggle) needs `column-primary` and `data-colname` markup. A MediaVerse
+   table built without it keeps its table layout and scrolls in its own box
+   instead of wrapping its header into broken rows. */
+@media (max-width: 782px) {
+
+	.wrap.wpmediaverse-admin .wp-list-table:not(:has(.column-primary)) {
+		display: block;
+		overflow-x: auto;
+		-webkit-overflow-scrolling: touch;
+		white-space: nowrap;
+	}
+
+	.wrap.wpmediaverse-admin .wp-list-table:not(:has(.column-primary)) tr {
+		display: table-row;
+	}
+
+	.wrap.wpmediaverse-admin .wp-list-table:not(:has(.column-primary)) tr td,
+	.wrap.wpmediaverse-admin .wp-list-table:not(:has(.column-primary)) tr th {
+		display: table-cell;
+	}
+}
 .mvs-moderation-table { width: 100%; border-spacing: 0; }
-.mvs-moderation-table th { text-align: left; padding: 8px 12px; border-bottom: 1px solid var(--mvs-border); font-size: 12px; text-transform: uppercase; letter-spacing: 0.5px; color: var(--mvs-text-muted); }
+.mvs-moderation-table th { text-align: start; padding: 8px 12px; border-bottom: 1px solid var(--mvs-border); font-size: 12px; text-transform: uppercase; letter-spacing: 0.5px; color: var(--mvs-text-muted); }
 .mvs-moderation-table td { padding: 8px 12px; border-bottom: 1px solid var(--mvs-bg); vertical-align: middle; }
 .mvs-moderation-table tr:last-child td { border-bottom: none; }
 .mvs-moderation-table .column-cb { width: 40px; }
@@ -2419,8 +2440,9 @@ a.mvs-btn--danger:active {
  * Documents admin screen.
  *
  * The table itself is a core `wp-list-table` and inherits core's styling and
- * its ≤782px collapse; what is styled here is the filter bar, the empty state,
- * and the trashed badge — the parts core knows nothing about.
+ * its ≤782px collapse; what is styled here is the filter bar
+ * and the trashed badge, the parts core knows nothing about (the empty state
+ * is the shared .mvs-empty-state-admin).
  *
  * Uses the :root tokens directly, NOT the `--mvs-admin-*` aliases: those are
  * declared inside `.mvs-settings-wrap` only, so on this page they resolve to
@@ -2442,23 +2464,6 @@ a.mvs-btn--danger:active {
 .mvs-documents-admin__filters input[type="search"] {
     min-width: 200px;
     flex: 1 1 200px;
-}
-
-.mvs-documents-admin__empty {
-    padding: 32px 24px;
-    border: 1px solid var(--mvs-border-light);
-    border-radius: var(--mvs-radius-lg);
-    background: var(--mvs-surface-muted);
-    text-align: center;
-    color: var(--mvs-text);
-}
-
-.mvs-documents-admin__empty p {
-    margin: 0 0 8px;
-}
-
-.mvs-documents-admin__empty .description {
-    color: var(--mvs-text-secondary);
 }
 
 .mvs-documents-admin__badge {
@@ -2565,6 +2570,35 @@ a.mvs-btn--danger:active {
 	align-items: center;
 	min-height: var(--mvs-admin-touch-min);
 	padding-inline: 4px;
+}
+
+/* Credential field + its show/hide (eye) button (secret-fields.js). The pair
+   stays on one line so the eye never wraps away from its field on a phone. */
+.mvs-secret-field {
+	display: inline-flex;
+	align-items: center;
+	gap: 4px;
+	max-inline-size: 100%;
+	vertical-align: middle;
+}
+
+.mvs-secret-field input {
+	flex: 1 1 auto;
+	min-inline-size: 0;
+}
+
+.wp-core-ui .mvs-secret-field .mvs-secret-reveal { /* beats core .wp-core-ui .button */
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	flex: 0 0 auto;
+	min-inline-size: var(--mvs-admin-touch-min);
+	min-block-size: var(--mvs-admin-touch-min);
+	padding: 0;
+}
+
+.mvs-secret-reveal .dashicons {
+	line-height: 1;
 }
 
 /* Tag deletes and merges still running in the background (Tags screen). */

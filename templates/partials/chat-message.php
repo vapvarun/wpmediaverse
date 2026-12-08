@@ -12,7 +12,7 @@
  * (e.g. notDeleted, notText) set by enrichMessage() in messaging.js.
  *
  * @package WPMediaVerse
- * @version 2.6.2
+ * @version 2.8.0
  * @since   1.1.0
  */
 
@@ -100,7 +100,7 @@ defined( 'ABSPATH' ) || exit;
 	</div>
 
 	<div class="mvs-chat-msg__bubble" data-wp-on--click="actions.showContextMenu">
-		<button type="button" class="mvs-chat-msg__more" data-wp-bind--hidden="context.item.noMoreButton" data-wp-on--click="actions.showContextMenu" data-wp-bind--aria-expanded="context.item.showMenu" aria-label="<?php esc_attr_e( 'Message options', 'wpmediaverse' ); ?>" hidden>
+		<button type="button" class="mvs-chat-msg__more" data-wp-bind--hidden="context.item.noMoreButton" data-wp-class--mvs-chat-msg__more--beside="context.item.moreOnHover" data-wp-on--click="actions.showContextMenu" data-wp-bind--aria-expanded="context.item.showMenu" aria-label="<?php esc_attr_e( 'Message options', 'wpmediaverse' ); ?>" hidden>
 			<svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg>
 		</button>
 		<!-- Reply-to preview -->

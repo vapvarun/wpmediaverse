@@ -20,6 +20,9 @@ defined( 'ABSPATH' ) || exit;
  */
 class ProfileService {
 
+	/** User meta caching whether Gravatar has a picture for the member: array{found:bool, at:int}. */
+	const GRAVATAR_META = '_mvs_gravatar_found';
+
 	/**
 	 * Usermeta key for custom avatar attachment ID.
 	 *
@@ -143,7 +146,7 @@ class ProfileService {
 		/**
 		 * Filters the profile data returned by the profile service.
 		 *
-		 * @since 1.1.0
+		 * @since 1.0.0
 		 *
 		 * @param array $profile Profile data.
 		 * @param int   $user_id User ID.
@@ -164,7 +167,7 @@ class ProfileService {
 		/**
 		 * Filters the profile fields before saving.
 		 *
-		 * @since 1.1.0
+		 * @since 1.0.0
 		 *
 		 * @param array $fields  Fields being updated.
 		 * @param int   $user_id User ID.
@@ -227,7 +230,7 @@ class ProfileService {
 		/**
 		 * Fires after a user profile is updated via MVS.
 		 *
-		 * @since 1.1.0
+		 * @since 1.0.0
 		 *
 		 * @param int   $user_id User ID.
 		 * @param array $fields  Fields that were updated.
@@ -376,6 +379,74 @@ class ProfileService {
 	}
 
 	/**
+	 * The photo types an avatar may be: the owner's image types that every browser shows as is.
+	 *
+	 * @since 2.8.0
+	 *
+	 * @param int $user_id Member.
+	 * @return string[]
+	 */
+	public static function avatar_types( int $user_id = 0 ): array {
+		$types = array_values( array_intersect( array( 'image/jpeg', 'image/png', 'image/gif', 'image/webp' ), \WPMediaVerse\Core\SettingsHelper::get_allowed_file_types() ) );
+
+		/**
+		 * Filters the allowed MIME types for avatar uploads.
+		 *
+		 * @since 1.0.0
+		 *
+		 * @param string[] $types   Allowed MIME types.
+		 * @param int      $user_id User ID.
+		 */
+		return (array) apply_filters( 'mvs_avatar_allowed_types', $types, $user_id );
+	}
+
+	/**
+	 * The largest avatar, in bytes: 2 MB unless filtered, never above the member's upload limit.
+	 *
+	 * @since 2.8.0
+	 *
+	 * @param int $user_id Member.
+	 * @return int
+	 */
+	public static function avatar_max_size( int $user_id = 0 ): int {
+		/**
+		 * Filters the maximum avatar file size, in bytes.
+		 *
+		 * Capped by the member's upload size limit.
+		 *
+		 * @since 1.0.0
+		 *
+		 * @param int $bytes   Default 2 MB.
+		 * @param int $user_id Member uploading.
+		 */
+		return min( (int) apply_filters( 'mvs_avatar_max_size', 2 * MB_IN_BYTES, $user_id ), \WPMediaVerse\Core\SettingsHelper::get_max_upload_size( $user_id ) );
+	}
+
+	/**
+	 * The one hint under every avatar picker, from the same values the upload checks.
+	 *
+	 * @since 2.8.0
+	 *
+	 * @param int $user_id Member.
+	 * @return string
+	 */
+	public static function avatar_hint( int $user_id = 0 ): string {
+		$names = array(
+			'image/jpeg' => 'JPEG',
+			'image/png'  => 'PNG',
+			'image/gif'  => 'GIF',
+			'image/webp' => 'WebP',
+		);
+		$types = array_map( static fn( $mime ) => $names[ $mime ] ?? strtoupper( (string) preg_replace( '#^image/#', '', $mime ) ), self::avatar_types( $user_id ) );
+		return sprintf(
+			/* translators: 1: file types, e.g. "JPEG, PNG", 2: size limit, e.g. "2 MB". */
+			__( '%1$s. Max %2$s.', 'wpmediaverse' ),
+			implode( ', ', $types ),
+			size_format( self::avatar_max_size( $user_id ) )
+		);
+	}
+
+	/**
 	 * Upload and set a custom avatar for a user.
 	 *
 	 * @since 1.1.0
@@ -385,39 +456,33 @@ class ProfileService {
 	 * @return int|\WP_Error Attachment ID or WP_Error.
 	 */
 	public function upload_avatar( int $user_id, array $file ) {
-		// Validate file type.
-		$allowed_types = array( 'image/jpeg', 'image/png', 'image/gif', 'image/webp' );
-
-		/**
-		 * Filters the allowed MIME types for avatar uploads.
-		 *
-		 * @since 1.1.0
-		 *
-		 * @param string[] $allowed_types Allowed MIME types.
-		 * @param int      $user_id      User ID.
-		 */
-		$allowed_types = apply_filters( 'mvs_avatar_allowed_types', $allowed_types, $user_id );
+		$allowed_types = self::avatar_types( $user_id );
 
 		// Judged by the file's CONTENT like every other upload, never by its name.
 		$mime = \WPMediaVerse\Core\MediaTypes::canonical_mime( \WPMediaVerse\Core\MediaTypes::sniff( (string) ( $file['tmp_name'] ?? '' ), (string) ( $file['name'] ?? '' ) ) );
 		if ( '' === $mime || ! in_array( $mime, $allowed_types, true ) ) {
 			return new \WP_Error(
 				'mvs_invalid_avatar_type',
-				__( 'Invalid file type. Please upload a JPEG, PNG, GIF, or WebP image.', 'wpmediaverse' ),
+				/* translators: %s: the accepted types and size, e.g. "JPEG, PNG. Max 2 MB." */
+				sprintf( __( 'This file cannot be an avatar. Use: %s', 'wpmediaverse' ), self::avatar_hint( $user_id ) ),
 				array( 'status' => 400 )
 			);
 		}
 
-		// The same two doors as every other file a member sends: the host's say, and an image that is safe to open.
-		$mvs_uploads  = \WPMediaVerse\Core\Plugin::container()->get( 'upload' );
-		$mvs_refusal  = $mvs_uploads->host_refusal( $file, $user_id, array( '_avatar' => true ) ) ?? $mvs_uploads->reject_hostile_image( (string) ( $file['tmp_name'] ?? '' ), $mime );
+		// The same doors as every other file a member sends: the host's say, an image that is safe to open, and the
+		// member's storage limit.
+		$mvs_uploads = \WPMediaVerse\Core\Plugin::container()->get( 'upload' );
+		$mvs_size    = (int) filesize( (string) ( $file['tmp_name'] ?? '' ) );
+		$mvs_limit   = \WPMediaVerse\Core\Plugin::container()->has( 'storage_limit' ) ? \WPMediaVerse\Core\Plugin::container()->get( 'storage_limit' ) : null;
+		$mvs_refusal = $mvs_uploads->host_refusal( $file, $user_id, array( '_avatar' => true ) )
+			?? $mvs_uploads->reject_hostile_image( (string) ( $file['tmp_name'] ?? '' ), $mime )
+			?? ( $mvs_limit ? $mvs_limit->check( $user_id, $mvs_size ) : null );
 		if ( $mvs_refusal ) {
 			return $mvs_refusal;
 		}
 
-		// Max file size: 2MB default.
-		$max_size = apply_filters( 'mvs_avatar_max_size', 2 * MB_IN_BYTES, $user_id );
-		if ( $file['size'] > $max_size ) {
+		$max_size = self::avatar_max_size( $user_id );
+		if ( $mvs_size > $max_size ) {
 			return new \WP_Error(
 				'mvs_avatar_too_large',
 				sprintf(
@@ -425,8 +490,14 @@ class ProfileService {
 					__( 'Avatar file is too large. Maximum size is %s.', 'wpmediaverse' ),
 					size_format( $max_size )
 				),
-				array( 'status' => 400 )
+				array( 'status' => 413 )
 			);
+		}
+
+		// Same privacy rule as every photo: the upright view kept, the location dropped.
+		$mvs_uploads->apply_exif_orientation( (string) $file['tmp_name'], $mime );
+		if ( get_option( 'mvs_strip_exif', true ) ) {
+			$mvs_uploads->strip_exif( (string) $file['tmp_name'] );
 		}
 
 		require_once ABSPATH . 'wp-admin/includes/image.php';
@@ -486,7 +557,7 @@ class ProfileService {
 		/**
 		 * Fires after a custom avatar is uploaded.
 		 *
-		 * @since 1.1.0
+		 * @since 1.0.0
 		 *
 		 * @param int $user_id       User ID.
 		 * @param int $attachment_id Attachment ID.
@@ -517,7 +588,7 @@ class ProfileService {
 		/**
 		 * Fires after a custom avatar is deleted.
 		 *
-		 * @since 1.1.0
+		 * @since 1.0.0
 		 *
 		 * @param int $user_id User ID.
 		 */
@@ -571,6 +642,49 @@ class ProfileService {
 		 * @param int  $user_id User ID.
 		 */
 		return (bool) apply_filters( 'mvs_has_custom_avatar', $has, $user_id );
+	}
+
+	/**
+	 * Whether this member shows a picture of their own: one uploaded here, or a real Gravatar.
+	 *
+	 * WordPress reports an avatar as found for every member with an email, so it cannot tell a Gravatar from the
+	 * grey placeholder. For a member with no uploaded avatar, on a site that shows Gravatars, Gravatar is asked once
+	 * with d=404 and the answer kept for a week. A site that shows no avatars, an avatar provider other than
+	 * Gravatar, or a failed request all count as "has one": never ask a member for something we cannot see. A failed
+	 * request is kept for an hour, so a host that cannot reach Gravatar does not wait on it every page load.
+	 *
+	 * @since 2.8.0
+	 *
+	 * @param int $user_id User ID.
+	 * @return bool
+	 */
+	public function has_avatar( int $user_id ): bool {
+		if ( $this->has_custom_avatar( $user_id ) || ! get_option( 'show_avatars' ) ) {
+			return true;
+		}
+		$url = (string) get_avatar_url( $user_id, array( 'default' => '404' ) );
+		if ( ! preg_match( '#^https?://([a-z0-9-]+\.)?gravatar\.com/#i', $url ) ) {
+			return true;
+		}
+		$cached = get_user_meta( $user_id, self::GRAVATAR_META, true );
+		if ( is_array( $cached ) && isset( $cached['found'], $cached['at'] ) && (int) $cached['at'] > time() - (int) ( $cached['ttl'] ?? WEEK_IN_SECONDS ) ) {
+			return (bool) $cached['found'];
+		}
+		$response = wp_remote_head( $url, array( 'timeout' => 3 ) );
+		$code     = (int) wp_remote_retrieve_response_code( $response );
+		$known    = 200 === $code || 404 === $code;
+		// Unknown counts as found (do not nag) and is asked again after an hour.
+		$found = 404 !== $code;
+		update_user_meta(
+			$user_id,
+			self::GRAVATAR_META,
+			array(
+				'found' => $found,
+				'at'    => time(),
+				'ttl'   => $known ? WEEK_IN_SECONDS : HOUR_IN_SECONDS,
+			)
+		);
+		return $found;
 	}
 
 	/**
@@ -656,6 +770,8 @@ class ProfileService {
 		 * user everywhere MediaVerse renders it — templates, blocks, and REST
 		 * payloads alike — without touching each call site.
 		 *
+		 * @since 2.0.0
+		 *
 		 * @param string $url     Current avatar URL (custom or core).
 		 * @param int    $user_id Resolved user ID.
 		 * @param int    $size    Requested avatar size in px.
@@ -699,6 +815,7 @@ class ProfileService {
 
 		// Same MV-scoped avatar seam as filter_avatar_data(), applied on the
 		// direct get_avatar_url filter so BuddyNext wins on both code paths.
+		/** This filter is documented in includes/Services/ProfileService.php */
 		return (string) apply_filters( 'mvs_user_avatar_url', $url, $user_id, $size );
 	}
 
@@ -728,6 +845,7 @@ class ProfileService {
 			return false;
 		}
 
+		/** This filter is documented in includes/Services/ProfileService.php */
 		return (string) apply_filters( 'mvs_user_avatar_url', $url, $user_id, $size ?: 96 );
 	}
 

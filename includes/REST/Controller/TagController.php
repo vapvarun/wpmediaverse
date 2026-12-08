@@ -46,24 +46,7 @@ class TagController extends WP_REST_Controller {
 					'methods'             => WP_REST_Server::READABLE,
 					'callback'            => array( $this, 'get_tags' ),
 					'permission_callback' => '__return_true',
-					'args'                => array(
-						'search'   => array(
-							'type'              => 'string',
-							'sanitize_callback' => 'sanitize_text_field',
-						),
-						'per_page' => array(
-							'type'              => 'integer',
-							'default'           => 20,
-							'minimum'           => 1,
-							'maximum'           => 100,
-							'sanitize_callback' => 'absint',
-						),
-						'orderby'  => array(
-							'type'    => 'string',
-							'default' => 'name',
-							'enum'    => array( 'name', 'count' ),
-						),
-					),
+					'args'                => $this->list_args(),
 				),
 				array(
 					'methods'             => WP_REST_Server::CREATABLE,
@@ -184,16 +167,48 @@ class TagController extends WP_REST_Controller {
 	}
 
 	/**
+	 * Arguments of the tag list route.
+	 *
+	 * @return array<string, array<string, mixed>>
+	 */
+	private function list_args(): array {
+		return array(
+			'search'   => array(
+				'type'              => 'string',
+				'sanitize_callback' => 'sanitize_text_field',
+			),
+			'per_page' => array(
+				'type'    => 'integer',
+				'default' => 20,
+				'minimum' => 1,
+				'maximum' => 100,
+			),
+			'page'     => array(
+				'type'    => 'integer',
+				'default' => 1,
+				'minimum' => 1,
+			),
+			'orderby'  => array(
+				'type'    => 'string',
+				'default' => 'name',
+				'enum'    => array( 'name', 'count' ),
+			),
+		);
+	}
+
+	/**
 	 * Get tags with optional search filter.
 	 *
 	 * @param WP_REST_Request $request Request.
 	 * @return WP_REST_Response
 	 */
 	public function get_tags( $request ) {
-		$args = array(
+		$per_page = \WPMediaVerse\REST\Pagination::resolve_per_page( $request );
+		$args     = array(
 			'taxonomy'   => 'mvs_tag',
 			'hide_empty' => false,
-			'number'     => \WPMediaVerse\REST\Pagination::resolve_per_page( $request ),
+			'number'     => $per_page,
+			'offset'     => ( \WPMediaVerse\REST\Pagination::resolve_page( $request ) - 1 ) * $per_page,
 			'orderby'    => $request->get_param( 'orderby' ),
 			'order'      => 'count' === $request->get_param( 'orderby' ) ? 'DESC' : 'ASC',
 		);
@@ -209,7 +224,7 @@ class TagController extends WP_REST_Controller {
 		// ponytail: the 200 most-used public media tags; page the tag cloud
 		// query if visitors ever need to search past them.
 		if ( ! is_user_logged_in() ) {
-			$public = \WPMediaVerse\Core\Plugin::container()->get( 'cache' )->tag_cloud( 200 );
+			$public          = \WPMediaVerse\Core\Plugin::container()->get( 'cache' )->tag_cloud( 200 );
 			$args['include'] = array_map( 'intval', wp_list_pluck( $public, 'term_id' ) ) ?: array( 0 );
 		}
 
@@ -224,7 +239,14 @@ class TagController extends WP_REST_Controller {
 			$data[] = $this->format_term( $term );
 		}
 
-		return rest_ensure_response( $data );
+		$count_args = $args;
+		unset( $count_args['number'], $count_args['offset'], $count_args['orderby'], $count_args['order'] );
+		$total = (int) wp_count_terms( $count_args );
+
+		$response = rest_ensure_response( $data );
+		$response->header( 'X-WP-Total', (string) $total );
+		$response->header( 'X-WP-TotalPages', (string) (int) ceil( $total / max( 1, $per_page ) ) );
+		return $response;
 	}
 
 	/**
@@ -325,13 +347,7 @@ class TagController extends WP_REST_Controller {
 			}
 		}
 
-		/**
-		 * Fires after tags are merged.
-		 *
-		 * @param int   $source_id Source term ID (deleted).
-		 * @param int   $target_id Target term ID (kept).
-		 * @param int[] $posts     Post IDs affected.
-		 */
+		/** This action is documented in includes/Admin/TagManagementPage.php */
 		do_action( 'mvs_tags_merged', $source_id, $target_id, $posts );
 
 		return rest_ensure_response(

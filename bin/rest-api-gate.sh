@@ -44,7 +44,12 @@ fi
 PROBE="docs/api/.gate-e-probe"
 TOKEN="$$-$RANDOM"
 printf '%s' "$TOKEN" > "$ROOT/$PROBE"
-SEEN="$($WP eval "echo (string) @file_get_contents( '$REMOTE/$PROBE' );" 2>/dev/null | tail -1)"
+# A shared folder (Docker on a Mac) can show a new file a moment late, so give it a few tries.
+for _ in 1 2 3 4 5; do
+	SEEN="$($WP eval "echo (string) @file_get_contents( '$REMOTE/$PROBE' );" 2>/dev/null | tail -1)"
+	[ "$SEEN" = "$TOKEN" ] && break
+	sleep 1
+done
 rm -f "$ROOT/$PROBE"
 if [ "$SEEN" != "$TOKEN" ]; then
 	echo "rest-api-gate: the site loads WPMediaVerse from $REMOTE, which is not this checkout ($ROOT)" >&2
@@ -54,7 +59,7 @@ fi
 PRELOAD="--require=$REMOTE/bin/openapi-all-features.php"
 
 if [ "$MODE" = "reach" ]; then
-	$WP $PRELOAD eval-file "$REMOTE/tests/audit/rest-reachability.php"
+	$WP "$PRELOAD" eval-file "$REMOTE/tests/audit/rest-reachability.php"
 	exit $?
 fi
 
@@ -62,13 +67,13 @@ fi
 # untracked or edited spec is judged too, not only the last commit.
 SPEC="$ROOT/docs/api/openapi.json"
 if [ ! -f "$SPEC" ]; then
-	echo "docs/api/openapi.json is missing - generate it: $WP $PRELOAD eval-file $REMOTE/bin/gen-openapi.php" >&2
+	echo "docs/api/openapi.json is missing - generate it: $WP "$PRELOAD" eval-file $REMOTE/bin/gen-openapi.php" >&2
 	exit 1
 fi
 BEFORE="$(mktemp)"
 trap 'rm -f "$BEFORE"' EXIT
 cp "$SPEC" "$BEFORE"
-$WP $PRELOAD eval-file "$REMOTE/bin/gen-openapi.php" || exit 1
+$WP "$PRELOAD" eval-file "$REMOTE/bin/gen-openapi.php" || exit 1
 if ! diff -u "$BEFORE" "$SPEC" > /dev/null; then
 	diff -u "$BEFORE" "$SPEC" | head -40
 	echo "docs/api/openapi.json was stale: a route changed without a catalogue refresh. The regenerated file is in place; review and commit it." >&2

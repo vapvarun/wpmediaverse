@@ -6,7 +6,7 @@
  * Expects $mvs_dash_ctx (array) to be set before inclusion.
  *
  * @package WPMediaVerse
- * @version 2.7.1
+ * @version 2.8.0
  */
 
 defined( 'ABSPATH' ) || exit;
@@ -81,15 +81,9 @@ $mvs_sort_options_favorites = array(
 // Profile data for the header.
 $mvs_current_user = wp_get_current_user();
 $mvs_avatar_url   = get_avatar_url( $mvs_current_user->ID, array( 'size' => 96 ) );
-$mvs_has_custom   = false;
-if ( isset( $mvs_container ) && $mvs_container->has( 'profile' ) ) {
-	$mvs_has_custom = $mvs_container->get( 'profile' )->has_custom_avatar( $mvs_current_user->ID );
-} elseif ( class_exists( '\WPMediaVerse\Core\Plugin' ) ) {
-	$mvs_c = \WPMediaVerse\Core\Plugin::container();
-	if ( $mvs_c->has( 'profile' ) ) {
-		$mvs_has_custom = $mvs_c->get( 'profile' )->has_custom_avatar( $mvs_current_user->ID );
-	}
-}
+$mvs_c            = isset( $mvs_container ) ? $mvs_container : ( class_exists( '\WPMediaVerse\Core\Plugin' ) ? \WPMediaVerse\Core\Plugin::container() : null );
+$mvs_profile_svc  = $mvs_c && $mvs_c->has( 'profile' ) ? $mvs_c->get( 'profile' ) : null;
+$mvs_has_custom   = $mvs_profile_svc ? $mvs_profile_svc->has_custom_avatar( $mvs_current_user->ID ) : false;
 
 // Merge profile context into dashboard context.
 $mvs_dash_ctx['firstName']       = $mvs_current_user->first_name;
@@ -130,24 +124,7 @@ $mvs_dash_ctx['allowedExtensions'] = implode( ',', $mvs_allowed_exts );
 $mvs_dash_ctx['allowedMimeTypes']  = implode( ',', \WPMediaVerse\Services\UploadService::client_mimes( $mvs_allowed_mimes ) );
 
 // Enqueue profile edit store.
-$mvs_pe_asset_file = MVS_PLUGIN_DIR . 'build/blocks/profile-edit/view.asset.php';
-$mvs_pe_asset      = file_exists( $mvs_pe_asset_file )
-	? require $mvs_pe_asset_file
-	: array(
-		'dependencies' => array(
-			array(
-				'id'     => '@wordpress/interactivity',
-				'import' => 'static',
-			),
-		),
-		'version'      => defined( 'MVS_VERSION' ) ? MVS_VERSION : '1.1.0',
-	);
-wp_enqueue_script_module(
-	'mvs-profile-edit',
-	( defined( 'MVS_PLUGIN_URL' ) ? MVS_PLUGIN_URL : '' ) . 'assets/js/profile-edit.js',
-	$mvs_pe_asset['dependencies'],
-	$mvs_pe_asset['version']
-);
+\WPMediaVerse\Core\TemplateHelpers::enqueue_profile_edit();
 
 // Enqueue dashboard store (mvs/dashboard — handles media/albums/favorites/collections tabs).
 wp_enqueue_script_module(
@@ -185,6 +162,9 @@ wp_interactivity_state(
 			? 'documents'
 			: \WPMediaVerse\Core\DashboardSections::resolve( get_query_var( 'mvs_section' ) ? (string) get_query_var( 'mvs_section' ) : 'media' ),
 		'i18n'        => array(
+			'kinds'                   => \WPMediaVerse\Core\TemplateHelpers::media_kind_labels(),
+			// The confirm button names the act on every delete dialog.
+			'deleteAction'            => __( 'Delete', 'wpmediaverse' ),
 			/* translators: %s: the search the member typed. */
 			'noResultsFor'            => __( 'No results for "%s".', 'wpmediaverse' ),
 			// Rule-builder select options + placeholders.
@@ -213,7 +193,9 @@ wp_interactivity_state(
 			/* translators: %s: album name. */
 			'willMove'                => __( 'Moves from %s', 'wpmediaverse' ),
 			/* translators: 1: number of photos, 2: privacy level. */
-			'albumWidens'             => __( '%1$d item(s) are set to be more private than "%2$s". While they are in this album, they will show as "%2$s".', 'wpmediaverse' ),
+			'albumWidensOne'          => _n( '%1$d item is set to be more private than "%2$s". While it is in this album, it will show as "%2$s".', '%1$d items are set to be more private than "%2$s". While they are in this album, they will show as "%2$s".', 1, 'wpmediaverse' ),
+			/* translators: 1: number of photos, 2: privacy level. */
+			'albumWidens'             => _n( '%1$d item is set to be more private than "%2$s". While it is in this album, it will show as "%2$s".', '%1$d items are set to be more private than "%2$s". While they are in this album, they will show as "%2$s".', 2, 'wpmediaverse' ),
 			/* translators: %s: album privacy, e.g. "Public". */
 			'showThemAs'              => __( 'Show them as "%s"', 'wpmediaverse' ),
 			/* translators: %s: quoted photo titles. */
@@ -221,18 +203,26 @@ wp_interactivity_state(
 			/* translators: %d: number of further photos. */
 			'andNMore'                => __( 'and %d more', 'wpmediaverse' ),
 			/* translators: 1: number of photos, 2: album privacy, e.g. "Only me". */
-			'albumNarrows'            => __( 'Changing this album to "%2$s" makes its %1$d item(s) show as "%2$s" while they are in it.', 'wpmediaverse' ),
+			'albumNarrowsOne'         => _n( 'Changing this album to "%2$s" makes its %1$d item show as "%2$s" while it is in it.', 'Changing this album to "%2$s" makes its %1$d items show as "%2$s" while they are in it.', 1, 'wpmediaverse' ),
+			/* translators: 1: number of photos, 2: album privacy, e.g. "Only me". */
+			'albumNarrows'            => _n( 'Changing this album to "%2$s" makes its %1$d item show as "%2$s" while it is in it.', 'Changing this album to "%2$s" makes its %1$d items show as "%2$s" while they are in it.', 2, 'wpmediaverse' ),
 			'changeAlbumPrivacy'      => __( 'Change album privacy', 'wpmediaverse' ),
 			/* translators: %d: number of photos. */
-			'bulkAlbumDecides'        => __( '%d item(s) are in an album and keep its privacy until they leave it.', 'wpmediaverse' ),
+			'bulkAlbumDecidesOne'     => _n( '%d item is in an album and keeps its privacy until it leaves it.', '%d items are in an album and keep its privacy until they leave it.', 1, 'wpmediaverse' ),
+			/* translators: %d: number of photos. */
+			'bulkAlbumDecides'        => _n( '%d item is in an album and keeps its privacy until it leaves it.', '%d items are in an album and keep its privacy until they leave it.', 2, 'wpmediaverse' ),
 			/* translators: %s: privacy level, e.g. Members. */
 			'privacyViaAlbum'         => __( '%s (album)', 'wpmediaverse' ),
 			/* translators: 1: album name, 2: privacy level. */
 			'editFollowsAlbum'        => __( 'This photo follows album "%1$s" (%2$s). Change the album\'s privacy, or take the photo out of the album.', 'wpmediaverse' ),
 			/* translators: %d: number of photos. */
-			'photosMoved'             => __( '%d item(s) moved from other albums.', 'wpmediaverse' ),
+			'photosMovedOne'          => _n( '%d item moved from another album.', '%d items moved from other albums.', 1, 'wpmediaverse' ),
 			/* translators: %d: number of photos. */
-			'photosReleased'          => __( '%d item(s) removed; each is back to its own privacy.', 'wpmediaverse' ),
+			'photosMoved'             => _n( '%d item moved from another album.', '%d items moved from other albums.', 2, 'wpmediaverse' ),
+			/* translators: %d: number of photos. */
+			'photosReleasedOne'       => _n( '%d item removed; it is back to its own privacy.', '%d items removed; each is back to its own privacy.', 1, 'wpmediaverse' ),
+			/* translators: %d: number of photos. */
+			'photosReleased'          => _n( '%d item removed; it is back to its own privacy.', '%d items removed; each is back to its own privacy.', 2, 'wpmediaverse' ),
 			'ruleUserIdPlaceholder'   => __( 'User ID', 'wpmediaverse' ),
 			'ruleDatePlaceholder'     => __( 'YYYY-MM-DD', 'wpmediaverse' ),
 			'ruleValuePlaceholder'    => __( 'Value', 'wpmediaverse' ),
@@ -257,11 +247,17 @@ wp_interactivity_state(
 			'uploadFailed'            => __( 'Upload failed.', 'wpmediaverse' ),
 			'uploadFailedRetry'       => __( 'Upload failed. Please try again.', 'wpmediaverse' ),
 			/* translators: 1: uploaded count, 2: total files. */
-			'filesUploadedPartial'    => __( '%1$d of %2$d file(s) uploaded.', 'wpmediaverse' ),
+			'filesUploadedPartialOne' => _n( '%1$d of %2$d file uploaded.', '%1$d of %2$d files uploaded.', 1, 'wpmediaverse' ),
+			/* translators: 1: uploaded count, 2: total files. */
+			'filesUploadedPartial'    => _n( '%1$d of %2$d file uploaded.', '%1$d of %2$d files uploaded.', 2, 'wpmediaverse' ),
+			/* translators: %d: number of files picked for upload. */
+			'uploadNFilesOne'         => _n( 'Upload %d file', 'Upload %d files', 1, 'wpmediaverse' ),
+			/* translators: %d: number of files picked for upload. */
+			'uploadNFiles'            => _n( 'Upload %d file', 'Upload %d files', 2, 'wpmediaverse' ),
 			/* translators: %d: number of files uploaded. */
-			'filesUploaded'           => __( '%d file(s) uploaded!', 'wpmediaverse' ),
-			/* translators: 1: number of duplicate files, 2: existing media ID. */
-			'duplicatesDetected'      => __( 'You had already uploaded %1$d of these files.', 'wpmediaverse' ),
+			'filesUploadedOne'        => _n( '%d file uploaded!', '%d files uploaded!', 1, 'wpmediaverse' ),
+			/* translators: %d: number of files uploaded. */
+			'filesUploaded'           => _n( '%d file uploaded!', '%d files uploaded!', 2, 'wpmediaverse' ),
 			'fileReplaced'            => __( 'File replaced!', 'wpmediaverse' ),
 			'replaceFailed'           => __( 'Replace failed.', 'wpmediaverse' ),
 			// Edit media.
@@ -326,23 +322,15 @@ wp_interactivity_state(
 	 * shares the content's edges; it used to fire outside it and Pro's streak
 	 * panel sat 20px wider than everything below it.
 	 *
-	 * @since 1.1.0
+	 * @since 1.0.0
 	 */
 	do_action( 'mvs_dashboard_before_content' );
 	?>
 
 
 	<?php
-	// Profile completion prompt (if no avatar or empty bio).
-	//
-	// "Has avatar" means either a plugin-uploaded custom avatar OR a Gravatar
-	// keyed off the user's email. `get_avatar_data()` returns `found_avatar`
-	// true only when Gravatar returned an actual image (not the mystery-man
-	// placeholder), so the banner correctly stays hidden for users whose
-	// Gravatar is set.
-	$mvs_avatar_data        = get_avatar_data( $mvs_current_user->ID );
-	$mvs_has_gravatar       = ! empty( $mvs_avatar_data['found_avatar'] );
-	$mvs_has_any_avatar     = $mvs_has_custom || $mvs_has_gravatar;
+	// Profile completion prompt: no avatar of their own (uploaded, or a real Gravatar) or an empty bio.
+	$mvs_has_any_avatar     = $mvs_profile_svc ? $mvs_profile_svc->has_avatar( $mvs_current_user->ID ) : $mvs_has_custom;
 	$mvs_profile_incomplete = ! $mvs_has_any_avatar || empty( $mvs_current_user->description );
 
 	// DISMISSED IS ASKED SERVER-SIDE. This used to render regardless and let
@@ -353,13 +341,22 @@ wp_interactivity_state(
 	$mvs_prompt_dismissed = (bool) get_user_meta( $mvs_current_user->ID, '_mvs_profile_prompt_dismissed', true );
 
 	// BuddyNext owns the profile and its completion meter on its sites (Basecamp 10364778286).
+	/** This filter is documented in includes/Admin/Settings/MessagingSettingsRegistrar.php */
 	if ( $mvs_profile_incomplete && ! $mvs_prompt_dismissed && ! apply_filters( 'mvs_buddynext_active', false ) ) :
 		?>
 	<div class="mvs-profile-prompt" id="mvs-profile-prompt">
 		<span class="mvs-profile-prompt-icon"><i data-lucide="user-round" aria-hidden="true"></i></span>
 		<span class="mvs-profile-prompt-text">
-			<?php esc_html_e( 'Complete your profile.', 'wpmediaverse' ); ?>
-			<span class="mvs-profile-prompt-more"><?php esc_html_e( 'Add an avatar and bio to help others find you.', 'wpmediaverse' ); ?></span>
+			<?php
+			// The visible sentence names what is missing: phones show only this line.
+			if ( ! $mvs_has_any_avatar && empty( $mvs_current_user->description ) ) {
+				esc_html_e( 'Add a photo and a short bio to complete your profile.', 'wpmediaverse' );
+			} elseif ( ! $mvs_has_any_avatar ) {
+				esc_html_e( 'Add a photo to complete your profile.', 'wpmediaverse' );
+			} else {
+				esc_html_e( 'Add a short bio to complete your profile.', 'wpmediaverse' );
+			}
+			?>
 			<button class="mvs-btn mvs-btn--secondary mvs-btn--small mvs-dashboard-profile-edit-btn"
 				type="button"
 				data-wp-on--click="actions.toggleProfileEdit">
@@ -394,6 +391,7 @@ wp_interactivity_state(
 	// the function_exists check alone let the duplicate through on exactly the
 	// stack that has its own bell. The mvs_buddynext_active filter (already
 	// honoured elsewhere) closes that gap.
+	/** This filter is documented in includes/Admin/Settings/MessagingSettingsRegistrar.php */
 	$mvs_show_dashboard_bell = ! function_exists( 'buddypress' ) && ! apply_filters( 'mvs_buddynext_active', false );
 	?>
 	<?php
@@ -504,6 +502,7 @@ wp_interactivity_state(
 	// a `probe` request with a marker instead of the whole drive, precisely so
 	// this question can be asked without rendering the answer twice. Nothing
 	// asked it, so that branch was unreachable too. This asks.
+	/** This filter is documented in includes/Shortcodes/Shortcodes.php */
 	$mvs_dash_drive = (string) apply_filters(
 		'mvs_documents_drive_html',
 		'',
@@ -679,7 +678,7 @@ wp_interactivity_state(
 		 *                   every other item became a link. Still fired; nothing
 		 *                   is removed in a minor.
 		 *
-		 * @since 1.1.0
+		 * @since 1.0.0
 		 */
 		do_action( 'mvs_dashboard_tabs' );
 		?>
@@ -713,12 +712,12 @@ wp_interactivity_state(
 			<?php
 			// The drive, rendered server-side into the panel: folders, upload,
 			// filters and the per-row controls, on the same screen.
-			// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- the filter contract requires escaped markup.
 			// The path comes from the URL — `/my-media/documents/contracts/2026/`
 			// — not from a folder id in a query string. Pro turns the slug path
 			// into a folder, scoped to this member's own drive, so one member's
 			// `/2026/` can never resolve to another's.
-			echo apply_filters(
+			/** This filter is documented in includes/Shortcodes/Shortcodes.php */
+			$mvs_out = apply_filters(
 				'mvs_documents_drive_html',
 				'',
 				'my-drive',
@@ -729,6 +728,7 @@ wp_interactivity_state(
 					'page' => max( 1, (int) get_query_var( 'mvs_doc_page', 1 ) ),
 				)
 			);
+			echo $mvs_out; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- the filter contract requires escaped markup.
 			?>
 		</div>
 	<?php endif; ?>
@@ -754,10 +754,12 @@ wp_interactivity_state(
 		 * target one panel) without overriding this 1,400-line partial. It
 		 * fires once per panel so the four stay symmetrical.
 		 *
+		 * @since 2.4.0
+		 *
 		 * @param string $panel Panel slug: media|albums|favorites|collections.
 		 */
 		do_action( 'mvs_dashboard_before_panel_toolbar', 'media' );
-		echo $mvs_tpl->render_panel_toolbar(
+		$mvs_out = $mvs_tpl->render_panel_toolbar(
 			array(
 				'id'     => 'mvs-media',
 				// Nothing to search or sort in an empty list; kept while a search is on.
@@ -794,6 +796,7 @@ wp_interactivity_state(
 				),
 			)
 		); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- helper escapes every value.
+		echo $mvs_out; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped by the helper.
 		?>
 
 		<?php // Only for members who may upload (Settings > General > Who can upload media). ?>
@@ -830,8 +833,10 @@ wp_interactivity_state(
 			// (Basecamp 10252222135). The placeholders stay — they are useful
 			// as hints — but they are no longer carrying the label's job.
 			?>
+			<?php \WPMediaVerse\Core\TemplateHelpers::upload_picked_list( 'state.upload.pendingItems', 'state.upload.hasPending' ); ?>
 			<?php // Details appear once a file is picked: nothing to describe before that. ?>
 			<div class="mvs-dashboard-upload-fields" data-wp-bind--hidden="!state.upload.hasPending" hidden>
+				<p class="mvs-upload-fields-hint" hidden data-wp-bind--hidden="!state.uploadAppliesToAll" data-wp-text="state.uploadAppliesToAll"></p>
 				<label class="mvs-sr-only" for="mvs-upload-meta-title"><?php esc_html_e( 'Media title', 'wpmediaverse' ); ?></label>
 				<input type="text" id="mvs-upload-meta-title" placeholder="<?php esc_attr_e( 'Title (optional)', 'wpmediaverse' ); ?>" class="mvs-upload-meta-title"
 					data-wp-on--input="actions.setUploadTitle" />
@@ -860,9 +865,7 @@ wp_interactivity_state(
 				<div class="mvs-dashboard-upload-review-actions">
 					<button class="mvs-btn mvs-btn--small mvs-btn--primary" type="button"
 						data-wp-on--click="actions.confirmUpload">
-						<?php esc_html_e( 'Upload', 'wpmediaverse' ); ?>
-						<span data-wp-text="state.upload.pendingCount"></span>
-						<?php esc_html_e( 'file(s)', 'wpmediaverse' ); ?>
+						<span data-wp-text="state.uploadConfirmLabel"><?php esc_html_e( 'Upload', 'wpmediaverse' ); ?></span>
 					</button>
 					<button class="mvs-btn mvs-btn--small mvs-btn--text" type="button"
 						data-wp-on--click="actions.cancelUpload">
@@ -984,7 +987,7 @@ wp_interactivity_state(
 			// The canonical empty state (Coding Rule 11). Six surfaces used to
 			// hand-roll this markup while the helper sat on the Free/Pro
 			// interface with no dashboard caller.
-			echo $mvs_tpl->render_block_empty_state(
+			$mvs_out = $mvs_tpl->render_block_empty_state(
 				array(
 					'icon'    => 'image',
 					'title'   => __( 'No media yet', 'wpmediaverse' ),
@@ -1001,6 +1004,7 @@ wp_interactivity_state(
 						: array(),
 				)
 			); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- helper escapes.
+			echo $mvs_out; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped by the helper.
 			?>
 		</div>
 		<?php
@@ -1033,7 +1037,7 @@ wp_interactivity_state(
 		<?php
 		/** This action is documented in templates/partials/dashboard-content.php */
 		do_action( 'mvs_dashboard_before_panel_toolbar', 'albums' );
-		echo $mvs_tpl->render_panel_toolbar(
+		$mvs_out = $mvs_tpl->render_panel_toolbar(
 			array(
 				'id'     => 'mvs-albums',
 				// Nothing to search or sort in an empty list; kept while a search is on.
@@ -1070,6 +1074,7 @@ wp_interactivity_state(
 				),
 			)
 		); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- helper escapes every value.
+		echo $mvs_out; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped by the helper.
 		?>
 		<?php
 		// Toolbar first, then the create action - the order Media and Favorites
@@ -1115,13 +1120,14 @@ wp_interactivity_state(
 			// The canonical empty state (Coding Rule 11). Six surfaces used to
 			// hand-roll this markup while the helper sat on the Free/Pro
 			// interface with no dashboard caller.
-			echo $mvs_tpl->render_block_empty_state(
+			$mvs_out = $mvs_tpl->render_block_empty_state(
 				array(
 					'icon'    => 'folder',
 					'title'   => __( 'No albums yet', 'wpmediaverse' ),
 					'message' => __( 'Create an album to group your own uploads.', 'wpmediaverse' ),
 				)
 			); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- helper escapes.
+			echo $mvs_out; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped by the helper.
 			?>
 		</div>
 		<div class="mvs-load-more-wrap" data-wp-bind--hidden="!state.hasMoreAlbums">
@@ -1145,7 +1151,7 @@ wp_interactivity_state(
 		<?php
 		/** This action is documented in templates/partials/dashboard-content.php */
 		do_action( 'mvs_dashboard_before_panel_toolbar', 'favorites' );
-		echo $mvs_tpl->render_panel_toolbar(
+		$mvs_out = $mvs_tpl->render_panel_toolbar(
 			array(
 				'id'     => 'mvs-favorites',
 				// Nothing to search or sort in an empty list; kept while a search is on.
@@ -1182,6 +1188,7 @@ wp_interactivity_state(
 				),
 			)
 		); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- helper escapes every value.
+		echo $mvs_out; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped by the helper.
 		?>
 		<div class="mvs-dashboard-grid mvs-cols-<?php echo (int) $mvs_grid_cols; ?>">
 			<template data-wp-each="state.favorites.items">
@@ -1234,13 +1241,14 @@ wp_interactivity_state(
 			// The canonical empty state (Coding Rule 11). Six surfaces used to
 			// hand-roll this markup while the helper sat on the Free/Pro
 			// interface with no dashboard caller.
-			echo $mvs_tpl->render_block_empty_state(
+			$mvs_out = $mvs_tpl->render_block_empty_state(
 				array(
 					'icon'    => 'star',
 					'title'   => __( 'No favourites yet', 'wpmediaverse' ),
 					'message' => __( 'Media you favourite appears here so you can find it again.', 'wpmediaverse' ),
 				)
 			); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- helper escapes.
+			echo $mvs_out; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped by the helper.
 			?>
 		</div>
 		<div class="mvs-load-more-wrap" data-wp-bind--hidden="!state.hasMoreFavorites">
@@ -1257,6 +1265,7 @@ wp_interactivity_state(
 		$mvs_tb_collections = $mvs_toolbar_state( 'collections', 'date' );
 		// Manual collections are filled by Pro's Save button; without it a
 		// collection is rules only, so the copy must not promise a Save.
+		/** This filter is documented in includes/Admin/CollectionMetaBox.php */
 		$mvs_can_fill_manual = (bool) apply_filters( 'mvs_collections_enabled', false );
 		?>
 		<p class="mvs-panel-lead">
@@ -1271,7 +1280,7 @@ wp_interactivity_state(
 		<?php
 		/** This action is documented in templates/partials/dashboard-content.php */
 		do_action( 'mvs_dashboard_before_panel_toolbar', 'collections' );
-		echo $mvs_tpl->render_panel_toolbar(
+		$mvs_out = $mvs_tpl->render_panel_toolbar(
 			array(
 				'id'     => 'mvs-collections',
 				// Nothing to search or sort in an empty list; kept while a search is on.
@@ -1308,6 +1317,7 @@ wp_interactivity_state(
 				),
 			)
 		); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- helper escapes every value.
+		echo $mvs_out; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped by the helper.
 		?>
 		<?php
 		// Toolbar first, then the create action - the order Media and Favorites
@@ -1369,7 +1379,7 @@ wp_interactivity_state(
 			// The canonical empty state (Coding Rule 11). Six surfaces used to
 			// hand-roll this markup while the helper sat on the Free/Pro
 			// interface with no dashboard caller.
-			echo $mvs_tpl->render_block_empty_state(
+			$mvs_out = $mvs_tpl->render_block_empty_state(
 				array(
 					'icon'    => 'library',
 					'title'   => __( 'No collections yet', 'wpmediaverse' ),
@@ -1378,6 +1388,7 @@ wp_interactivity_state(
 						: __( 'Create a smart collection that fills itself from rules you set.', 'wpmediaverse' ),
 				)
 			); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- helper escapes.
+			echo $mvs_out; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped by the helper.
 			?>
 		</div>
 		<div class="mvs-load-more-wrap" data-wp-bind--hidden="!state.hasMoreCollections">
@@ -1392,7 +1403,7 @@ wp_interactivity_state(
 	 *
 	 * Pro uses this to inject gamification panels (Challenges, Battles, Tournaments).
 	 *
-	 * @since 1.1.0
+	 * @since 1.0.0
 	 */
 	do_action( 'mvs_dashboard_panels' );
 	?>
@@ -1416,14 +1427,18 @@ wp_interactivity_state(
 				<div class="mvs-field">
 					<label for="mvs-dash-collection-title"><?php esc_html_e( 'Title', 'wpmediaverse' ); ?></label>
 					<input id="mvs-dash-collection-title" type="text" data-wp-bind--value="state.collectionModal.title"
+						data-wp-bind--readonly="state.collectionModal.isFavorites"
 						data-wp-on--input="actions.setCollectionTitle" />
 				</div>
+				<p class="mvs-field-hint" data-wp-bind--hidden="!state.collectionModal.isFavorites">
+					<?php esc_html_e( 'Your Favorites collection keeps its name and stays private: only you can see it. You can change its description.', 'wpmediaverse' ); ?>
+				</p>
 				<div class="mvs-field">
 					<label for="mvs-dash-collection-description"><?php esc_html_e( 'Description', 'wpmediaverse' ); ?></label>
 					<textarea id="mvs-dash-collection-description" data-wp-bind--value="state.collectionModal.description"
 						data-wp-on--input="actions.setCollectionDesc" rows="2"></textarea>
 				</div>
-				<div class="mvs-field">
+				<div class="mvs-field" data-wp-bind--hidden="state.collectionModal.isFavorites">
 					<label for="mvs-dash-collection-privacy"><?php esc_html_e( 'Visibility', 'wpmediaverse' ); ?></label>
 					<select id="mvs-dash-collection-privacy" data-wp-bind--value="state.collectionModal.privacy"
 						data-wp-on--change="actions.setCollectionPrivacy">
@@ -1447,7 +1462,7 @@ wp_interactivity_state(
 					</p>
 				</div>
 
-				<div class="mvs-field">
+				<div class="mvs-field" data-wp-bind--hidden="state.collectionModal.isFavorites">
 					<label><?php esc_html_e( 'Type', 'wpmediaverse' ); ?></label>
 					<?php
 					// Manual collections are filled from the "Save" button on a media
@@ -1594,7 +1609,7 @@ wp_interactivity_state(
 						// NOT data-wp-each - that is SSR-expanded by PHP, and these
 						// options are derived client-side, so hydration mismatches.
 						?>
-						<option data-wp-bind--hidden="!state.albumModalPrivacyUnlisted" data-wp-bind--selected="state.albumModalPrivacyUnlisted" data-wp-bind--value="state.albumModal.privacy" data-wp-text="state.albumModalPrivacyLabel"></option>
+						<option data-wp-bind--hidden="!state.albumModalPrivacyUnlisted" data-wp-bind--selected="state.albumModalPrivacyUnlisted" data-wp-bind--value="state.albumModalPrivacyUnlistedValue" data-wp-text="state.albumModalPrivacyLabel"></option>
 						<?php \WPMediaVerse\Core\TemplateHelpers::privacy_options(); ?>
 					</select>
 				</div>
@@ -1613,11 +1628,12 @@ wp_interactivity_state(
 							<div class="mvs-media-picker-item"
 								data-wp-bind--data-picker-id="context.item.id"
 								data-wp-class--selected="state.isPickerSelected"
-								data-wp-class--mvs-media-picker-cover="state.isPickerCover"
-								role="button" tabindex="0"
-								aria-pressed="false" data-wp-bind--aria-pressed="state.isPickerSelected"
-								data-wp-on--click="actions.togglePickerItem"
-								data-wp-on--keydown="actions.pickerItemKeydown">
+								data-wp-class--mvs-media-picker-cover="state.isPickerCover">
+								<?php // The select toggle and Set Cover are sibling buttons: a control inside a role="button" tile is invalid. ?>
+								<button type="button" class="mvs-media-picker-toggle"
+									aria-pressed="false" data-wp-bind--aria-pressed="state.isPickerSelected"
+									data-wp-bind--aria-label="state.pickerItemName"
+									data-wp-on--click="actions.togglePickerItem"></button>
 								<img data-wp-bind--hidden="!state.showPickerImage" data-wp-bind--src="state.pickerThumbUrl" alt="" data-wp-bind--alt="context.item.alt" loading="lazy" />
 								<video class="mvs-grid-video-preview" preload="metadata" muted playsinline disablepictureinpicture aria-hidden="true"
 									data-wp-bind--hidden="!state.showPickerVideoPreview"
@@ -1632,6 +1648,7 @@ wp_interactivity_state(
 									data-wp-bind--hidden="!state.showPickerAudioPlaceholder">
 									<span class="mvs-grid-audio-icon"><?php echo \WPMediaVerse\Core\Plugin::container()->get( 'template_helpers' )->icon_music_svg(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- hardcoded SVG helper returns markup with no user input. ?></span>
 								</div>
+								<span class="mvs-media-picker-name" aria-hidden="true" data-wp-bind--hidden="state.showPickerImage" data-wp-text="state.pickerItemName"></span>
 								<span class="mvs-media-picker-album" hidden data-wp-bind--hidden="!state.pickerItemAlbumLabel" data-wp-text="state.pickerItemAlbumLabel"></span>
 								<span class="mvs-media-picker-check">&#x2713;</span>
 								<button class="mvs-media-picker-cover-btn" type="button"
@@ -1678,7 +1695,7 @@ wp_interactivity_state(
 	 * Fired INSIDE the .mvs-dashboard wrapper so Interactivity API directives
 	 * (e.g. data-wp-bind--hidden) work in the rendered markup.
 	 *
-	 * @since 1.1.0
+	 * @since 1.0.0
 	 */
 	do_action( 'mvs_dashboard_after_content' );
 	?>

@@ -438,21 +438,24 @@
       "type": "filter",
       "where": "includes/Documents/DocumentSettings.php:528",
       "consumed_by": [],
-      "note": "Added by targeted delta 2026-08-30 — this manifest was generated on the 2.2.0 branch and predates the document library."
+      "note": "Added by targeted delta 2026-08-30 — this manifest was generated on the 2.2.0 branch and predates the document library.",
+      "args_count": 1
     },
     {
       "name": "mvs_document_anon_links",
       "type": "filter",
       "where": "includes/Documents/DocumentSettings.php:606",
       "consumed_by": [],
-      "note": "Added by targeted delta 2026-08-30 — this manifest was generated on the 2.2.0 branch and predates the document library."
+      "note": "Added by targeted delta 2026-08-30 — this manifest was generated on the 2.2.0 branch and predates the document library.",
+      "args_count": 2
     },
     {
       "name": "mvs_document_can_grant",
       "type": "filter",
       "where": "includes/Documents/PermissionService.php:1409",
       "consumed_by": [],
-      "note": "Added by targeted delta 2026-08-30 — this manifest was generated on the 2.2.0 branch and predates the document library."
+      "note": "Added by targeted delta 2026-08-30 — this manifest was generated on the 2.2.0 branch and predates the document library.",
+      "args_count": 4
     },
     {
       "name": "mvs_document_can_moderate_space",
@@ -471,14 +474,16 @@
       "type": "filter",
       "where": "includes/Documents/DocumentSettings.php:579",
       "consumed_by": [],
-      "note": "Added by targeted delta 2026-08-30 — this manifest was generated on the 2.2.0 branch and predates the document library."
+      "note": "Added by targeted delta 2026-08-30 — this manifest was generated on the 2.2.0 branch and predates the document library.",
+      "args_count": 2
     },
     {
       "name": "mvs_document_folder_created",
       "type": "action",
       "where": "includes/Documents/FolderService.php:352",
       "consumed_by": [],
-      "note": "Added by targeted delta 2026-08-30 — this manifest was generated on the 2.2.0 branch and predates the document library."
+      "note": "Added by targeted delta 2026-08-30 — this manifest was generated on the 2.2.0 branch and predates the document library.",
+      "args_count": 2
     },
     {
       "name": "mvs_document_folder_deleted",
@@ -496,21 +501,24 @@
       "type": "action",
       "where": "includes/Documents/FolderService.php:1300",
       "consumed_by": [],
-      "note": "Added by targeted delta 2026-08-30 — this manifest was generated on the 2.2.0 branch and predates the document library."
+      "note": "Added by targeted delta 2026-08-30 — this manifest was generated on the 2.2.0 branch and predates the document library.",
+      "args_count": 3
     },
     {
       "name": "mvs_document_folder_restored",
       "type": "action",
       "where": "includes/Documents/FolderService.php:1416",
       "consumed_by": [],
-      "note": "Added by targeted delta 2026-08-30 — this manifest was generated on the 2.2.0 branch and predates the document library."
+      "note": "Added by targeted delta 2026-08-30 — this manifest was generated on the 2.2.0 branch and predates the document library.",
+      "args_count": 1
     },
     {
       "name": "mvs_document_folder_trashed",
       "type": "action",
       "where": "includes/Documents/FolderService.php:1471",
       "consumed_by": [],
-      "note": "Added by targeted delta 2026-08-30 — this manifest was generated on the 2.2.0 branch and predates the document library."
+      "note": "Added by targeted delta 2026-08-30 — this manifest was generated on the 2.2.0 branch and predates the document library.",
+      "args_count": 1
     },
     {
       "name": "mvs_document_linked_to_space",
@@ -529,84 +537,98 @@
       "type": "filter",
       "where": "includes/Documents/FolderService.php:129",
       "consumed_by": [],
-      "note": "Added by targeted delta 2026-08-30 — this manifest was generated on the 2.2.0 branch and predates the document library."
+      "note": "Added by targeted delta 2026-08-30 — this manifest was generated on the 2.2.0 branch and predates the document library.",
+      "args_count": 1
     },
     {
       "name": "mvs_document_max_size",
       "type": "filter",
       "where": "includes/Documents/DocumentSettings.php:487",
       "consumed_by": [],
-      "note": "Added by targeted delta 2026-08-30 — this manifest was generated on the 2.2.0 branch and predates the document library."
+      "note": "Added by targeted delta 2026-08-30 — this manifest was generated on the 2.2.0 branch and predates the document library.",
+      "args_count": 2
     },
     {
       "name": "mvs_document_owns_drive",
       "type": "filter",
       "where": "includes/Documents/PermissionService.php:1666",
       "consumed_by": [],
-      "note": "Added by targeted delta 2026-08-30 — this manifest was generated on the 2.2.0 branch and predates the document library."
+      "note": "Added by targeted delta 2026-08-30 — this manifest was generated on the 2.2.0 branch and predates the document library.",
+      "args_count": 4
     },
     {
       "name": "mvs_document_pdf_height",
       "type": "filter",
       "where": "includes/Documents/DocumentViewer.php:359",
       "consumed_by": [],
-      "note": "Added by targeted delta 2026-08-30 — this manifest was generated on the 2.2.0 branch and predates the document library."
+      "note": "Added by targeted delta 2026-08-30 — this manifest was generated on the 2.2.0 branch and predates the document library.",
+      "args_count": 2
     },
     {
       "name": "mvs_document_preview_bytes",
       "type": "filter",
       "where": "includes/Documents/PreviewRenderer.php:127",
       "consumed_by": [],
-      "note": "Added by targeted delta 2026-08-30 — this manifest was generated on the 2.2.0 branch and predates the document library."
+      "note": "Added by targeted delta 2026-08-30 — this manifest was generated on the 2.2.0 branch and predates the document library.",
+      "args_count": 3
     },
     {
       "name": "mvs_document_replaced",
       "type": "action",
       "where": "includes/Documents/DocumentIngestService.php:512",
-      "consumed_by": ["includes/Documents/ExtractionService.php (queue: re-extract the new file)"],
-      "note": "Added by targeted delta 2026-08-30 — this manifest was generated on the 2.2.0 branch and predates the document library."
+      "consumed_by": [
+        "includes/Documents/ExtractionService.php (queue: re-extract the new file)"
+      ],
+      "note": "Added by targeted delta 2026-08-30 — this manifest was generated on the 2.2.0 branch and predates the document library.",
+      "args_count": 3
     },
     {
       "name": "mvs_document_replaced_ttl",
       "type": "filter",
       "where": "includes/Documents/DocumentIngestService.php:543",
       "consumed_by": [],
-      "note": "Added by targeted delta 2026-08-30 — this manifest was generated on the 2.2.0 branch and predates the document library."
+      "note": "Added by targeted delta 2026-08-30 — this manifest was generated on the 2.2.0 branch and predates the document library.",
+      "args_count": 1
     },
     {
       "name": "mvs_document_restored",
       "type": "action",
       "where": "includes/Documents/DocumentActionService.php:194",
       "consumed_by": [],
-      "note": "Added by targeted delta 2026-08-30 — this manifest was generated on the 2.2.0 branch and predates the document library."
+      "note": "Added by targeted delta 2026-08-30 — this manifest was generated on the 2.2.0 branch and predates the document library.",
+      "args_count": 1
     },
     {
       "name": "mvs_document_scan_file",
       "type": "filter",
       "where": "includes/",
       "consumed_by": [],
-      "note": "Added by targeted delta 2026-08-30 — this manifest was generated on the 2.2.0 branch and predates the document library."
+      "note": "Added by targeted delta 2026-08-30 — this manifest was generated on the 2.2.0 branch and predates the document library.",
+      "args_count": 3
     },
     {
       "name": "mvs_document_shared",
       "type": "action",
       "where": "includes/Documents/PermissionService.php:1054",
       "consumed_by": [],
-      "note": "Added by targeted delta 2026-08-30 — this manifest was generated on the 2.2.0 branch and predates the document library."
+      "note": "Added by targeted delta 2026-08-30 — this manifest was generated on the 2.2.0 branch and predates the document library.",
+      "args_count": 3
     },
     {
       "name": "mvs_document_strip_metadata",
       "type": "filter",
       "where": "includes/Documents/MetadataStripper.php:131",
       "consumed_by": [],
-      "note": "Added by targeted delta 2026-08-30 — this manifest was generated on the 2.2.0 branch and predates the document library."
+      "note": "Added by targeted delta 2026-08-30 — this manifest was generated on the 2.2.0 branch and predates the document library.",
+      "args_count": 2
     },
     {
       "name": "mvs_document_trashed",
       "type": "action",
       "where": "includes/Documents/DocumentActionService.php:230",
       "consumed_by": [],
-      "note": "Added by targeted delta 2026-08-30 — this manifest was generated on the 2.2.0 branch and predates the document library. 2026-09-19: moved into DocumentActionService::trash_document(), shared by the per-item action and SpaceDriveCleanup."
+      "note": "Added by targeted delta 2026-08-30 — this manifest was generated on the 2.2.0 branch and predates the document library. 2026-09-19: moved into DocumentActionService::trash_document(), shared by the per-item action and SpaceDriveCleanup.",
+      "args_count": 1
     },
     {
       "name": "mvs_document_unlinked_from_space",
@@ -625,24 +647,16 @@
       "type": "action",
       "where": "includes/Documents/DocumentIngestService.php:355",
       "consumed_by": [],
-      "note": "Added by targeted delta 2026-08-30 — this manifest was generated on the 2.2.0 branch and predates the document library."
+      "note": "Added by targeted delta 2026-08-30 — this manifest was generated on the 2.2.0 branch and predates the document library.",
+      "args_count": 3
     },
     {
       "name": "mvs_document_viewer_html",
       "type": "filter",
       "where": "includes/Documents/AdminDocumentPanels.php:199",
       "consumed_by": [],
-      "note": "Added by targeted delta 2026-08-30 — this manifest was generated on the 2.2.0 branch and predates the document library."
-    },
-    {
-      "name": "mvs_explore_tag_cloud_limit",
-      "type": "filter",
-      "args_count": 1,
-      "args_signature": [
-        "int $limit"
-      ],
-      "where": "templates/layouts/partials/explore-filters.php:50",
-      "consumed_by": []
+      "note": "Added by targeted delta 2026-08-30 — this manifest was generated on the 2.2.0 branch and predates the document library.",
+      "args_count": 3
     },
     {
       "name": "mvs_feed_query_args",
@@ -730,13 +744,6 @@
       "consumed_by": []
     },
     {
-      "name": "mvs_media_drive",
-      "type": "filter",
-      "where": "includes/Documents/DriveContract.php:258",
-      "consumed_by": [],
-      "note": "Added by targeted delta 2026-08-30 — this manifest was generated on the 2.2.0 branch and predates the document library."
-    },
-    {
       "name": "mvs_media_exported",
       "type": "action",
       "args_count": 3,
@@ -762,33 +769,11 @@
     },
     {
       "name": "mvs_media_uploaded",
-      "type": "filter",
+      "type": "action",
       "where": "includes/",
       "consumed_by": [],
-      "note": "Added by targeted delta 2026-08-30 — this manifest was generated on the 2.2.0 branch and predates the document library."
-    },
-    {
-      "name": "mvs_openai_api_key",
-      "type": "filter",
-      "args_count": 1,
-      "args_signature": [
-        "$key"
-      ],
-      "where": "includes/Integrations/Whisper/CaptionProvider.php:136",
-      "consumed_by": []
-    },
-    {
-      "name": "mvs_privacy_can_view",
-      "type": "filter",
-      "args_count": 4,
-      "args_signature": [
-        "null",
-        "$album_id",
-        "$user_id",
-        "$album_privacy"
-      ],
-      "where": "includes/Privacy/PrivacyUIService.php:155",
-      "consumed_by": []
+      "note": "Added by targeted delta 2026-08-30 — this manifest was generated on the 2.2.0 branch and predates the document library.",
+      "args_count": 4
     },
     {
       "name": "mvs_pro_analytics_event_data",
@@ -882,7 +867,8 @@
       "type": "filter",
       "where": "includes/REST/CompeteSummaryController.php:153",
       "consumed_by": [],
-      "note": "Added by targeted delta 2026-08-30 — this manifest was generated on the 2.2.0 branch and predates the document library."
+      "note": "Added by targeted delta 2026-08-30 — this manifest was generated on the 2.2.0 branch and predates the document library.",
+      "args_count": 1
     },
     {
       "name": "mvs_pro_competitions_enabled",
@@ -899,7 +885,8 @@
       "type": "filter",
       "where": "includes/Documents/ExtractionService.php:200",
       "consumed_by": [],
-      "note": "Added by targeted delta 2026-08-30 — this manifest was generated on the 2.2.0 branch and predates the document library."
+      "note": "Added by targeted delta 2026-08-30 — this manifest was generated on the 2.2.0 branch and predates the document library.",
+      "args_count": 1
     },
     {
       "name": "mvs_pro_inject_compete_nav",
@@ -946,7 +933,8 @@
       "type": "filter",
       "where": "includes/Documents/ZipEntryReader.php:83",
       "consumed_by": [],
-      "note": "Added by targeted delta 2026-08-30 — this manifest was generated on the 2.2.0 branch and predates the document library."
+      "note": "Added by targeted delta 2026-08-30 — this manifest was generated on the 2.2.0 branch and predates the document library.",
+      "args_count": 1
     },
     {
       "name": "mvs_resolve_expired_matches",
@@ -971,7 +959,8 @@
       "type": "filter",
       "where": "includes/Documents/AppConfig.php:258",
       "consumed_by": [],
-      "note": "Added by targeted delta 2026-08-30 — this manifest was generated on the 2.2.0 branch and predates the document library."
+      "note": "Added by targeted delta 2026-08-30 — this manifest was generated on the 2.2.0 branch and predates the document library.",
+      "args_count": 2
     },
     {
       "name": "mvs_start_registered_tournaments",
@@ -1018,7 +1007,7 @@
     {
       "name": "mvs_tournament_cancelled",
       "type": "action",
-      "args_count": 1,
+      "args_count": 2,
       "args_signature": [
         "$id"
       ],
@@ -1085,7 +1074,8 @@
       "type": "filter",
       "where": "includes/",
       "consumed_by": [],
-      "note": "Added by targeted delta 2026-08-30 — this manifest was generated on the 2.2.0 branch and predates the document library."
+      "note": "Added by targeted delta 2026-08-30 — this manifest was generated on the 2.2.0 branch and predates the document library.",
+      "args_count": 2
     },
     {
       "name": "mvs_watermark_font_path",
@@ -1103,14 +1093,16 @@
       "type": "filter",
       "where": "includes/Core/Watermarker.php:97",
       "consumed_by": [],
-      "note": "Added by targeted delta 2026-08-30 — this manifest was generated on the 2.2.0 branch and predates the document library."
+      "note": "Added by targeted delta 2026-08-30 — this manifest was generated on the 2.2.0 branch and predates the document library.",
+      "args_count": 2
     },
     {
       "name": "mvs_watermark_text_position",
       "type": "filter",
       "where": "includes/Core/Watermarker.php:94",
       "consumed_by": [],
-      "note": "Added by targeted delta 2026-08-30 — this manifest was generated on the 2.2.0 branch and predates the document library."
+      "note": "Added by targeted delta 2026-08-30 — this manifest was generated on the 2.2.0 branch and predates the document library.",
+      "args_count": 2
     },
     {
       "name": "mvs_pro_competition_entry_media",
@@ -1149,6 +1141,82 @@
       "consumed_by": [
         "buddynext (post readers may open an attached document)"
       ]
+    },
+    {
+      "name": "mvs_space_documents_move_home",
+      "type": "filter",
+      "args_count": 2,
+      "args_signature": [],
+      "where": "includes/Documents/SpaceDriveCleanup.php:187",
+      "consumed_by": []
+    },
+    {
+      "name": "mvs_users_primed",
+      "type": "action",
+      "args_count": 1,
+      "args_signature": [
+        "int[] $user_ids"
+      ],
+      "where": "includes/Admin/TournamentManager.php:338",
+      "consumed_by": []
+    },
+    {
+      "name": "mvs_buddynext_active",
+      "type": "filter",
+      "args_count": 1,
+      "args_signature": [
+        "bool $active"
+      ],
+      "where": "includes/Documents/DocumentSettings.php:798",
+      "consumed_by": []
+    },
+    {
+      "name": "mvs_resolve_user",
+      "type": "filter",
+      "args_count": 2,
+      "args_signature": [
+        "\\WP_User|null $user",
+        "string $typed"
+      ],
+      "where": "includes/Documents/PermissionService.php:1311",
+      "consumed_by": []
+    },
+    {
+      "name": "mvs_document_drive_access",
+      "type": "filter",
+      "args_count": 4,
+      "args_signature": [
+        "string $level",
+        "string $drive_type",
+        "int $drive_id",
+        "int $user_id"
+      ],
+      "where": "includes/Documents/PermissionService.php:2148",
+      "consumed_by": []
+    },
+    {
+      "name": "mvs_document_drive_visible",
+      "type": "filter",
+      "args_count": 4,
+      "args_signature": [],
+      "consumed_by": [],
+      "where": "includes/REST/AbstractDocumentController.php:291"
+    },
+    {
+      "name": "mvs_document_drives_for_user",
+      "type": "filter",
+      "args_count": 2,
+      "args_signature": [],
+      "consumed_by": [],
+      "where": "includes/REST/DocumentController.php:474"
+    },
+    {
+      "name": "mvs_document_drive_label",
+      "type": "filter",
+      "args_count": 3,
+      "args_signature": [],
+      "consumed_by": [],
+      "where": "includes/REST/DocumentController.php:512"
     }
   ],
   "generated": {
