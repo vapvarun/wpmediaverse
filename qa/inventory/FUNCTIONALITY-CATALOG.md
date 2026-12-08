@@ -1344,10 +1344,10 @@ Free frontend, then Free admin, settings, tools and REST, then Pro.
 - **Where:** "Start new group" in the chat panel (`startNewGroup`, `addNewGroupMember`, `updateNewGroupTitle`).
 - **Setup:** 2+ other eligible members to add.
 - **Steps:** 1. Start a new group, name it, add members. 2. Send a message. 3. Rename the group. 4. Remove a member. 5. Leave the group.
-- **Expected:** Group conversation behaves like a 1:1 one but with a roster (`openRoster`) and a title; rename (`startRenameGroup`/`updateGroupTitleDraft`) and member add/remove work for participants with the right role.
+- **Expected:** Group conversation behaves like a 1:1 one but with a roster (`openRoster`) and a title; rename (`startRenameGroup`/`updateGroupTitleDraft`) and member add/remove work for participants with the right role. Creating a group or adding a member posts one centred system line ("Aisha added Ben and Carol", "Aisha added Dan"); it is not unread for anyone, creates no `new_message` notification (`mvs_notifications`), and `mvs_message_sent` fires for it with `system` as the fifth argument. A space chat or an imported group posts no line.
 - **UX expectation:** Leaving a group should have a distinct confirmation from leaving a 1:1 conversation (there's no "leave" concept in a 1:1) — verify a confirm dialog gates "Leave group" given it's effectively destructive to your own access.
 - **Settings that change it:** none beyond the general messaging switches.
-- **Edge cases:** none beyond the above.
+- **Edge cases:** `POST /mvs/v1/conversations/{id}/messages` with `message_type=system` is stored as text: a member cannot forge a system line.
 
 #### MV-MSG-012 — Typing indicator
 - **Edition:** Free

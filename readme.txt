@@ -133,7 +133,7 @@ iPhone photos and voice memos upload, every upload follows the owner's file sett
 * New      - The upload window takes photos, videos and audio together as one gallery, with a row per file, details that can apply to all, and duplicates named.
 * New      - An album page can add media you already shared, not only new uploads.
 * New      - Members see their own uploads held for review on their Media tab, marked Under review.
-* New      - Members are told when someone adds them to a group chat.
+* New      - A group chat shows who added whom, as a line in the thread ("Aisha added Ben and Carol").
 * New      - Searching members with an @handle finds that member.
 * New      - Moderation opens on the tab that has work, shows each report's details and reason, and can remove the media and resolve the report in one step.
 * New      - The chat Requests tab shows how many message requests are waiting, and each pending conversation is labelled Request.
@@ -205,6 +205,8 @@ iPhone photos and voice memos upload, every upload follows the owner's file sett
 * Security - A signed link to a CDN-only file opens the CDN copy, and the Open Graph image is never signed past the privacy check.
 * Security - A photo in the trash is no longer returned by the REST API, except to moderators.
 * Security - An image PHP cannot read is only handed to ImageMagick when it is a HEIC photo, so a broken PNG, JPEG or GIF never reaches ImageMagick's parsers.
+* Security - A member can no longer send a message that poses as a system line; only the server writes those.
+* Dev      - `mvs_message_sent` gets the message type as a fifth argument. System lines fire it too, are never unread and get no MediaVerse notification, so a host plugin decides what to do with them.
 * Dev      - New `mvs_can_create_group` filter and `MessagingController::can_create_group()` decide who may start a group chat.
 * Dev      - `mvs_display_timezone` accepts a string or a DateTimeZone everywhere, and `TemplateHelpers::date_label()` uses `Dates::date_label()`.
 * Dev      - New `Jobs::at_once()` queues a timed job once even when two requests run in the same second.

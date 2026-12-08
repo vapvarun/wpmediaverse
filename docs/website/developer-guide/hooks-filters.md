@@ -1761,7 +1761,7 @@ add_filter( 'mvs_can_create_group', function( bool $allowed, int $user_id ) {
 
 ### `mvs_message_sent`
 
-Fires after a DM is stored in the database.
+Fires after a message is stored, for every row in a conversation. That includes the system lines MediaVerse writes itself, such as "Aisha added Ben and Carol" when someone is added to a group chat.
 
 **Parameters:**
 
@@ -1769,23 +1769,22 @@ Fires after a DM is stored in the database.
 |-----------|------|-------------|
 | `$message_id` | int | New message ID |
 | `$conversation_id` | int | Conversation the message belongs to |
-| `$sender_id` | int | Sending user ID |
+| `$sender_id` | int | Sending user ID (for a system line, the member who made the change) |
 | `$recipient_ids` | int[] | Array of recipient user IDs |
+| `$message_type` | string | `text`, `media_share`, `image`, `video`, `audio`, `voice`, `file` or `system`. Added in 2.8.0. |
+
+A system line is not counted as unread and MediaVerse sends no notification for it. If your listener notifies members, awards points or counts messages, check `$message_type` and skip `system`. A listener registered with 4 arguments keeps working, but it cannot tell a system line from a message. Push it to open chats if you show messages live.
 
 ```php
-/**
- * Push a DM via WebSocket after storage.
- *
- * @since 1.0
- *
- * @param int   $message_id      New message ID.
- * @param int   $conversation_id Conversation ID.
- * @param int   $sender_id       Sender user ID.
- * @param int[] $recipient_ids   Recipient user IDs.
- */
-add_action( 'mvs_message_sent', function( int $message_id, int $conversation_id, int $sender_id, array $recipient_ids ) {
+add_action( 'mvs_message_sent', function( int $message_id, int $conversation_id, int $sender_id, array $recipient_ids, string $message_type = 'text' ) {
+    // Show every row live, including system lines.
     my_websocket_push( $conversation_id, $message_id );
-}, 10, 4 );
+
+    if ( 'system' === $message_type ) {
+        return; // Not a message from a person: no notification.
+    }
+    my_notify( $recipient_ids, $sender_id );
+}, 10, 5 );
 ```
 
 ---

@@ -875,11 +875,11 @@ class MessagingService {
 
 			if ( '' === $last_read ) {
 				$selects[] = 'SELECT %d AS conversation_id, COUNT(*) AS cnt FROM ' . $msg_table
-					. ' WHERE conversation_id = %d AND sender_id != %d AND deleted_for_all = 0 AND id > %d';
+					. " WHERE conversation_id = %d AND sender_id != %d AND message_type != 'system' AND deleted_for_all = 0 AND id > %d";
 				$params    = array_merge( $params, array( $conversation_id, $conversation_id, $user_id, $cleared_up_to ) );
 			} else {
 				$selects[] = 'SELECT %d AS conversation_id, COUNT(*) AS cnt FROM ' . $msg_table
-					. ' WHERE conversation_id = %d AND sender_id != %d AND created_at > %s AND deleted_for_all = 0 AND id > %d';
+					. " WHERE conversation_id = %d AND sender_id != %d AND message_type != 'system' AND created_at > %s AND deleted_for_all = 0 AND id > %d";
 				$params    = array_merge( $params, array( $conversation_id, $conversation_id, $user_id, $last_read, $cleared_up_to ) );
 			}
 		}
@@ -1461,9 +1461,9 @@ class MessagingService {
 	/**
 	 * Post "Aisha added Ben and Carol" in a group thread.
 	 *
-	 * A system message through send_message(), so the added members are told the
-	 * way every message tells them: the bell, push and email preferences, and
-	 * BuddyNext's notifications through mvs_message_sent. No separate channel.
+	 * A system message through send_message(). It shows in the thread but is
+	 * not unread and MediaVerse sends no notification for it; mvs_message_sent
+	 * still fires with message_type 'system' so a host (BuddyNext) decides.
 	 *
 	 * @param int   $conversation_id Group conversation.
 	 * @param int   $actor_id        Who added them.
@@ -2115,12 +2115,17 @@ class MessagingService {
 		 *
 		 * @since 1.0.0
 		 *
-		 * @param int   $message_id    Message ID.
-		 * @param int   $conversation_id Conversation ID.
-		 * @param int   $sender_id     Sender user ID.
-		 * @param int[] $recipient_ids Recipient user IDs.
+		 * Fires for every row, system lines included ("Aisha added Ben"), so a host
+		 * can render them live; use $message_type to decide whether to notify,
+		 * count or award anything. MediaVerse itself never notifies for 'system'.
+		 *
+		 * @param int    $message_id      Message ID.
+		 * @param int    $conversation_id Conversation ID.
+		 * @param int    $sender_id       Sender user ID.
+		 * @param int[]  $recipient_ids   Recipient user IDs.
+		 * @param string $message_type    text, media_share, image, video, audio, voice, file or system (since 2.8.0).
 		 */
-		do_action( 'mvs_message_sent', $message_id, $conversation_id, $sender_id, $recipient_ids );
+		do_action( 'mvs_message_sent', $message_id, $conversation_id, $sender_id, $recipient_ids, $message_type );
 
 		if ( 'voice' === $message_type ) {
 			$duration = 0;
@@ -3262,7 +3267,7 @@ class MessagingService {
 			return (int) $wpdb->get_var(
 				$wpdb->prepare(
 					"SELECT COUNT(*) FROM {$msg_table}
-					WHERE conversation_id = %d AND sender_id != %d AND deleted_for_all = 0 AND id > %d",
+					WHERE conversation_id = %d AND sender_id != %d AND message_type != 'system' AND deleted_for_all = 0 AND id > %d",
 					$conversation_id,
 					$user_id,
 					$cleared_up_to
@@ -3273,7 +3278,7 @@ class MessagingService {
 		return (int) $wpdb->get_var(
 			$wpdb->prepare(
 				"SELECT COUNT(*) FROM {$msg_table}
-				WHERE conversation_id = %d AND sender_id != %d AND created_at > %s AND deleted_for_all = 0 AND id > %d",
+				WHERE conversation_id = %d AND sender_id != %d AND message_type != 'system' AND created_at > %s AND deleted_for_all = 0 AND id > %d",
 				$conversation_id,
 				$user_id,
 				$last_read,
@@ -3315,6 +3320,7 @@ class MessagingService {
 				WHERE p.status = 'active'
 				AND ( p.is_muted = 0 OR ( p.muted_until IS NOT NULL AND p.muted_until <= UTC_TIMESTAMP() ) )
 				AND m.sender_id != %d
+				AND m.message_type != 'system'
 				AND m.deleted_for_all = 0
 				AND (p.last_read_at IS NULL OR m.created_at > p.last_read_at)
 				AND m.id > p.cleared_up_to",

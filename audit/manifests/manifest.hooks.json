@@ -2127,14 +2127,15 @@
     {
       "name": "mvs_message_sent",
       "type": "action",
-      "args_count": 4,
+      "args_count": 5,
       "args_signature": [
         "int $message_id",
         "int $conversation_id",
         "int $sender_id",
-        "array $recipient_ids"
+        "array $recipient_ids",
+        "string $message_type"
       ],
-      "where": "includes/Messaging/MessagingService.php:1297",
+      "where": "includes/Messaging/MessagingService.php:2128",
       "consumed_by": [
         {
           "plugin": "wpmediaverse-pro",

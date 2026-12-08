@@ -730,7 +730,8 @@ class MessagingController extends WP_REST_Controller {
 			$user_id,
 			array(
 				'content'       => $request->get_param( 'content' ),
-				'message_type'  => $request->get_param( 'message_type' ),
+				// System lines ("Aisha added Ben") are written by the server only.
+				'message_type'  => 'system' === $request->get_param( 'message_type' ) ? 'text' : $request->get_param( 'message_type' ),
 				'attachment_id' => $request->get_param( 'attachment_id' ),
 				'media_id'      => $request->get_param( 'media_id' ),
 				'parent_id'     => $request->get_param( 'parent_id' ),
