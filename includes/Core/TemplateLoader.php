@@ -227,7 +227,7 @@ class TemplateLoader {
 		// - BuddyX / BuddyX-Pro map the page to a no-sidebar page template.
 		// That is a persisted page attribute (visible + editable in the block
 		// editor as "Template: Page No Sidebar"), synced below.
-		// - Reign drives layout from post-meta (force_reign_full_width).
+		// - Reign reads its layout from post-meta, stamped by sync_app_page_templates().
 		// - Any other theme falls through to use_app_template()'s bare shell.
 
 		// Keep the page-template attribute in step with the active theme: stamp it
@@ -242,13 +242,6 @@ class TemplateLoader {
 
 		// Render whatever load_media_templates() resolved at priority 5.
 		add_filter( 'template_include', array( $this, 'use_resolved_template' ), 100 );
-
-		// Reign removes the sidebar via post-meta, not a page template. Force its
-		// full-width layout for our app pages the same way Reign forces it for
-		// FluentCart pages (inc/fluentcart-support.php). No-op off Reign.
-		if ( self::is_reign_theme() ) {
-			add_filter( 'get_post_metadata', array( $this, 'force_reign_full_width' ), 10, 4 );
-		}
 
 		// Body class signal for BuddyX and other themes.
 		add_action( 'wp', array( $this, 'maybe_add_mvs_body_class' ) );
@@ -615,6 +608,7 @@ class TemplateLoader {
 		$page_id = SettingsHelper::get_page_id( 'explore' );
 		$page    = $page_id > 0 ? get_post( $page_id ) : null;
 		if ( ! $page instanceof \WP_Post || 'publish' !== $page->post_status ) {
+			self::refresh_rank_math();
 			return;
 		}
 
@@ -642,35 +636,206 @@ class TemplateLoader {
 			},
 			999
 		);
+
+		self::refresh_rank_math();
 	}
 
 	/**
-	 * Stop Yoast and Rank Math printing Open Graph and Twitter tags on a page that prints its own.
+	 * Whether an SEO plugin owns the head, so MediaVerse prints no social tags of its own.
 	 *
-	 * @since 2.8.0
+	 * @since 2.8.1
+	 *
+	 * @return bool
 	 */
-	private static function drop_seo_plugin_social_tags(): void {
-		add_action(
-			'rank_math/head',
-			static function (): void {
-				remove_all_actions( 'rank_math/opengraph/facebook' );
-				remove_all_actions( 'rank_math/opengraph/twitter' );
-			},
-			1
+	public static function seo_plugin_active(): bool {
+		$active = defined( 'WPSEO_VERSION' )           // Yoast SEO.
+			|| class_exists( 'RankMath' )              // Rank Math.
+			|| defined( 'AIOSEO_VERSION' )             // All in One SEO.
+			|| defined( 'SEOPRESS_VERSION' )           // SEOPress.
+			|| defined( 'THE_SEO_FRAMEWORK_VERSION' ); // The SEO Framework.
+
+		/**
+		 * Filters whether an SEO plugin owns the head on MediaVerse pages.
+		 *
+		 * True: MediaVerse prints no Open Graph or Twitter tags and hands Yoast and Rank Math
+		 * its values through their filters. False: MediaVerse prints its own tags.
+		 *
+		 * @since 2.8.1
+		 *
+		 * @param bool $active Whether a known SEO plugin is active.
+		 */
+		return (bool) apply_filters( 'mvs_seo_plugin_active', $active );
+	}
+
+	/**
+	 * What a share preview of one media item shows.
+	 *
+	 * @since 2.8.1
+	 *
+	 * @param array<string,mixed> $media      Media row.
+	 * @param string $media_type image, video, audio or document.
+	 * @return array{title:string,description:string,image:string,url:string,type:string}
+	 */
+	private static function share_descriptor( array $media, string $media_type ): array {
+		$description = isset( $media['description'] ) ? wp_strip_all_tags( (string) $media['description'] ) : '';
+		if ( strlen( $description ) > 280 ) {
+			$description = substr( $description, 0, 277 ) . '…';
+		}
+
+		// Signed for a visitor WITH the privacy check: a scraper is a visitor, and a
+		// link signed past the check would open a non-public item to whoever copies it.
+		$signed = Plugin::container()->get( 'signed_urls' );
+		$image  = $signed ? (string) $signed->generate_thumbnail( (int) $media['media_id'], 0, 'large', 0, false ) : '';
+
+		$types = array(
+			'video' => 'video.other',
+			'audio' => 'music.song',
 		);
-		add_filter(
-			'wpseo_frontend_presenters',
-			static function ( $presenters ) {
-				return array_values(
-					array_filter(
-						(array) $presenters,
-						static function ( $presenter ): bool {
-							return ! is_object( $presenter ) || ! preg_match( '/\\\\(Open_Graph|Twitter)\\\\/', get_class( $presenter ) );
-						}
-					)
+
+		return array(
+			'title'       => (string) ( $media['title'] ? $media['title'] : __( 'Media', 'wpmediaverse' ) ),
+			'description' => $description,
+			'image'       => $image,
+			'url'         => (string) Plugin::container()->get( 'media_repository' )->get_permalink( (int) $media['media_id'] ),
+			'type'        => $types[ $media_type ] ?? 'article',
+		);
+	}
+
+	/**
+	 * Put an item's share preview in the head: through Yoast and Rank Math when one is active, else ours.
+	 *
+	 * Never removes another plugin's output. With an SEO plugin active it prints the tags and
+	 * MediaVerse only hands over the item's values; with none, MediaVerse prints its own set.
+	 *
+	 * @since 2.8.1
+	 *
+	 * @param array{title:string,description:string,image:string,url:string,type:string} $d Share descriptor.
+	 */
+	public static function apply_share_meta( array $d ): void {
+		if ( ! self::seo_plugin_active() ) {
+			add_action(
+				'wp_head',
+				static function () use ( $d ): void {
+					self::print_share_tags( $d );
+				},
+				5
+			);
+			return;
+		}
+
+		$values = array(
+			'wpseo_opengraph_title'                           => $d['title'],
+			'wpseo_twitter_title'                             => $d['title'],
+			'rank_math/opengraph/facebook/og_title'           => $d['title'],
+			'rank_math/opengraph/twitter/twitter_title'       => $d['title'],
+			'wpseo_metadesc'                                  => $d['description'],
+			'wpseo_opengraph_desc'                            => $d['description'],
+			'wpseo_twitter_description'                       => $d['description'],
+			'rank_math/frontend/description'                  => $d['description'],
+			'rank_math/opengraph/facebook/og_description'     => $d['description'],
+			'rank_math/opengraph/twitter/twitter_description' => $d['description'],
+			'wpseo_opengraph_type'                            => $d['type'],
+			'rank_math/opengraph/type'                        => $d['type'],
+		);
+		foreach ( $values as $hook => $value ) {
+			if ( '' !== $value ) {
+				add_filter(
+					$hook,
+					static function () use ( $value ): string {
+						return $value;
+					},
+					20
 				);
 			}
-		);
+		}
+
+		// Added before the page's own image is collected, so the item's image leads.
+		$image = $d['image'];
+		if ( '' !== $image ) {
+			add_filter(
+				'wpseo_add_opengraph_images',
+				static function ( $images ) use ( $image ) {
+					if ( is_object( $images ) && method_exists( $images, 'add_image_by_url' ) ) {
+						$images->add_image_by_url( $image );
+					}
+					return $images;
+				}
+			);
+			// Rank Math drops a URL with a query string or no image extension (a signed link) unless its
+			// image filter supplied it, so the item's image goes through that filter: one image, the item's.
+			foreach ( array( 'facebook', 'twitter' ) as $network ) {
+				add_filter(
+					"rank_math/opengraph/{$network}/image",
+					static function () use ( $image ): string {
+						return $image;
+					}
+				);
+				add_filter(
+					"rank_math/opengraph/{$network}/image_array",
+					static function ( $attachment ) use ( $d ) {
+						if ( is_array( $attachment ) && empty( $attachment['alt'] ) ) {
+							$attachment['alt'] = $d['title'];
+						}
+						return $attachment;
+					}
+				);
+				add_action(
+					"rank_math/opengraph/{$network}/add_images",
+					static function ( $images ): void {
+						if ( is_object( $images ) && method_exists( $images, 'add_image' ) ) {
+							$images->add_image();
+						}
+					}
+				);
+			}
+		}
+
+		self::refresh_rank_math();
+	}
+
+	/**
+	 * MediaVerse's own Open Graph and Twitter tags, for a site with no SEO plugin.
+	 *
+	 * @since 2.8.1
+	 *
+	 * @param array{title:string,description:string,image:string,url:string,type:string} $d Share descriptor.
+	 */
+	private static function print_share_tags( array $d ): void {
+		echo "\n<!-- MediaVerse Open Graph -->\n";
+		echo '<meta property="og:title" content="' . esc_attr( $d['title'] ) . '" />' . "\n";
+		echo '<meta property="og:type" content="' . esc_attr( $d['type'] ) . '" />' . "\n";
+		echo '<meta property="og:url" content="' . esc_url( $d['url'] ) . '" />' . "\n";
+		echo '<meta property="og:site_name" content="' . esc_attr( get_bloginfo( 'name' ) ) . '" />' . "\n";
+		if ( '' !== $d['description'] ) {
+			echo '<meta property="og:description" content="' . esc_attr( $d['description'] ) . '" />' . "\n";
+		}
+		if ( '' !== $d['image'] ) {
+			echo '<meta property="og:image" content="' . esc_url( $d['image'] ) . '" />' . "\n";
+			echo '<meta property="og:image:alt" content="' . esc_attr( $d['title'] ) . '" />' . "\n";
+		}
+		echo '<meta name="twitter:card" content="' . esc_attr( '' !== $d['image'] ? 'summary_large_image' : 'summary' ) . '" />' . "\n";
+		echo '<meta name="twitter:title" content="' . esc_attr( $d['title'] ) . '" />' . "\n";
+		if ( '' !== $d['description'] ) {
+			echo '<meta name="twitter:description" content="' . esc_attr( $d['description'] ) . '" />' . "\n";
+		}
+		if ( '' !== $d['image'] ) {
+			echo '<meta name="twitter:image" content="' . esc_url( $d['image'] ) . '" />' . "\n";
+		}
+		echo "<!-- /MediaVerse Open Graph -->\n";
+	}
+
+	/**
+	 * Make Rank Math rebuild its title, description and canonical with the filters MediaVerse just added.
+	 *
+	 * Rank Math builds them once at `wp`; without a rebuild a route keeps the Explore page's values.
+	 *
+	 * @since 2.8.1
+	 */
+	private static function refresh_rank_math(): void {
+		$reset = array( 'RankMath\\Paper\\Paper', 'reset' );
+		if ( is_callable( $reset ) ) {
+			$reset();
+		}
 	}
 
 	/**
@@ -1102,60 +1267,9 @@ class TemplateLoader {
 			}
 		);
 
-		// Open Graph + Twitter Card meta for share previews, skipped for denied viewers so a shared link never
-		// leaks gated media. Ours is the only set: SEO plugins print theirs first and scrapers take the first.
+		// Share previews, never for denied viewers so a shared link cannot leak gated media.
 		if ( $can_view ) {
-			self::drop_seo_plugin_social_tags();
-			add_action(
-				'wp_head',
-				function () use ( $media, $mvs_media_type ) {
-					$title       = $media['title'] ? $media['title'] : __( 'Media', 'wpmediaverse' );
-					$description = isset( $media['description'] ) ? wp_strip_all_tags( $media['description'] ) : '';
-					if ( strlen( $description ) > 280 ) {
-						$description = substr( $description, 0, 277 ) . '…';
-					}
-
-					// Use a thumbnail (signed if needed) so private-but-shareable
-					// items still get a preview image. The signed_urls service
-					// is registered unconditionally on plugin init so this
-					// returns a usable instance in any normal request, but the
-					// guard stays for the rare edge case where service
-					// resolution failed (e.g. plugin half-activated).
-					$signed    = \WPMediaVerse\Core\Plugin::container()->get( 'signed_urls' );
-					// Signed for a visitor WITH the privacy check: a scraper is a visitor, and a
-					// link signed past the check would open a non-public item to whoever copies it.
-					$thumb_url = $signed ? (string) $signed->generate_thumbnail( (int) $media['media_id'], 0, 'large', 0, false ) : '';
-
-					$permalink = \WPMediaVerse\Core\Plugin::container()->get( 'media_repository' )->get_permalink( (int) $media['media_id'] );
-					$site_name = get_bloginfo( 'name' );
-					$is_video  = 'video' === $mvs_media_type;
-					$is_audio  = 'audio' === $mvs_media_type;
-
-					echo "\n<!-- MediaVerse Open Graph -->\n";
-					echo '<meta property="og:title" content="' . esc_attr( $title ) . '" />' . "\n";
-					echo '<meta property="og:type" content="' . esc_attr( $is_video ? 'video.other' : ( $is_audio ? 'music.song' : 'article' ) ) . '" />' . "\n";
-					echo '<meta property="og:url" content="' . esc_url( $permalink ) . '" />' . "\n";
-					echo '<meta property="og:site_name" content="' . esc_attr( $site_name ) . '" />' . "\n";
-					if ( $description ) {
-						echo '<meta property="og:description" content="' . esc_attr( $description ) . '" />' . "\n";
-					}
-					if ( $thumb_url ) {
-						echo '<meta property="og:image" content="' . esc_url( $thumb_url ) . '" />' . "\n";
-						echo '<meta property="og:image:alt" content="' . esc_attr( $title ) . '" />' . "\n";
-					}
-
-					echo '<meta name="twitter:card" content="' . esc_attr( $thumb_url ? 'summary_large_image' : 'summary' ) . '" />' . "\n";
-					echo '<meta name="twitter:title" content="' . esc_attr( $title ) . '" />' . "\n";
-					if ( $description ) {
-						echo '<meta name="twitter:description" content="' . esc_attr( $description ) . '" />' . "\n";
-					}
-					if ( $thumb_url ) {
-						echo '<meta name="twitter:image" content="' . esc_url( $thumb_url ) . '" />' . "\n";
-					}
-					echo "<!-- /MediaVerse Open Graph -->\n";
-				},
-				5 // run early so themes / SEO plugins can override below.
-			);
+			self::apply_share_meta( self::share_descriptor( $media, (string) $mvs_media_type ) );
 		}
 
 		$template = self::locate( 'media-single.php' );
@@ -1646,8 +1760,8 @@ class TemplateLoader {
 	 * the theme's container, header hooks and responsive rules — not a bare
 	 * wrapper that throws the theme's shell away:
 	 *
-	 *   - Reign drives layout from post-meta, so its own template stays and
-	 *     force_reign_full_width() does the work. Leave $template untouched.
+	 *   - Reign drives layout from post-meta, so its own template stays and the
+	 *     meta sync_app_page_templates() stamped does the work. Leave $template untouched.
 	 *   - BuddyX / BuddyX-Pro (and any theme shipping a "no sidebar" page
 	 *     template) → render inside the theme's full-width-container template.
 	 *   - Any other theme → the plugin's own templates/app-page.php.
@@ -1679,7 +1793,7 @@ class TemplateLoader {
 			return $template;
 		}
 
-		// Reign: its own page template stays; the meta filter forces full-width.
+		// Reign: its own page template stays; the stamped layout meta makes it full-width.
 		if ( self::is_reign_theme() ) {
 			return $template;
 		}
@@ -1790,14 +1904,20 @@ class TemplateLoader {
 	 * shows "Template: Page No Sidebar" and the theme renders the page natively.
 	 * When the active theme has no such template (e.g. Reign, which uses meta),
 	 * clears any full-width slug WE previously stamped — but never touches a slug
-	 * an admin chose. Idempotent; safe on every theme switch.
+	 * an admin chose. On Reign it stamps Reign's own layout meta instead.
+	 * Idempotent; safe on every theme switch.
 	 *
 	 * @since 2.0.0
 	 */
 	public static function sync_app_page_templates(): void {
-		$slug = self::theme_no_sidebar_template();
+		$slug  = self::theme_no_sidebar_template();
+		$reign = self::is_reign_theme();
 
 		foreach ( self::app_page_ids() as $post_id ) {
+			if ( $reign ) {
+				self::stamp_reign_full_width( $post_id );
+			}
+
 			$current = (string) get_post_meta( $post_id, '_wp_page_template', true );
 
 			if ( '' !== $slug ) {
@@ -1837,11 +1957,12 @@ class TemplateLoader {
 	 * @since 2.0.0
 	 */
 	public static function maybe_backfill_app_page_templates(): void {
-		if ( get_option( 'mvs_app_page_templates_synced' ) ) {
+		// 2 = Reign layout meta stamped too (2.8.1); sites synced at 1 run once more.
+		if ( (int) get_option( 'mvs_app_page_templates_synced' ) >= 2 ) {
 			return;
 		}
 		self::sync_app_page_templates();
-		update_option( 'mvs_app_page_templates_synced', 1, false );
+		update_option( 'mvs_app_page_templates_synced', 2, false );
 	}
 
 	/**
@@ -1856,38 +1977,17 @@ class TemplateLoader {
 	}
 
 	/**
-	 * Force Reign's full-width layout for the plugin's app pages.
+	 * Give an app page Reign's full-width layout, through the meta Reign's own page settings save.
 	 *
-	 * Reign removes the sidebar from a page by reading its layout out of the
-	 * serialized `reign_wbcom_metabox_data` post-meta. Rather than persist that
-	 * meta on our pages (which would be stale if the site later switched away
-	 * from Reign), we short-circuit the read for our app pages only — exactly how
-	 * Reign itself forces full-width for FluentCart pages
-	 * (inc/fluentcart-support.php::reign_fluentcart_force_layout). Only ever sets
-	 * full-width when no explicit layout is configured, so an admin who chose a
-	 * layout keeps it.
+	 * Stored, so the owner sees and can change it in Reign's page settings. Only fills an unset or
+	 * default layout, so a layout the owner chose stays. Reign does the same for FluentCart pages.
 	 *
-	 * @since 2.0.0
+	 * @since 2.8.1
 	 *
-	 * @param mixed  $value     The value get_metadata() is about to return (null = not short-circuited).
-	 * @param int    $object_id Post ID being queried.
-	 * @param string $meta_key  Meta key being queried.
-	 * @param bool   $single    Whether a single value was requested.
-	 * @return mixed Filtered meta, or the untouched $value.
+	 * @param int $post_id App page ID.
 	 */
-	public function force_reign_full_width( $value, $object_id, $meta_key, $single ) {
-		if ( 'reign_wbcom_metabox_data' !== $meta_key || is_admin() ) {
-			return $value;
-		}
-		if ( ! self::is_app_page( (int) $object_id ) ) {
-			return $value;
-		}
-
-		// Read the real meta without re-entering this filter.
-		remove_filter( 'get_post_metadata', array( $this, 'force_reign_full_width' ), 10 );
-		$meta = get_post_meta( (int) $object_id, 'reign_wbcom_metabox_data', true );
-		add_filter( 'get_post_metadata', array( $this, 'force_reign_full_width' ), 10, 4 );
-
+	private static function stamp_reign_full_width( int $post_id ): void {
+		$meta = get_post_meta( $post_id, 'reign_wbcom_metabox_data', true );
 		if ( ! is_array( $meta ) ) {
 			$meta = array();
 		}
@@ -1895,13 +1995,12 @@ class TemplateLoader {
 			$meta['layout'] = array();
 		}
 
-		// Respect an explicit choice; only fill in when unset or the default '0'.
-		$current = $meta['layout']['site_layout'] ?? '0';
-		if ( '' === $current || '0' === $current ) {
-			$meta['layout']['site_layout'] = 'full_width';
+		$current = (string) ( $meta['layout']['site_layout'] ?? '0' );
+		if ( '' !== $current && '0' !== $current ) {
+			return;
 		}
-
-		return $single ? array( $meta ) : array( array( $meta ) );
+		$meta['layout']['site_layout'] = 'full_width';
+		update_post_meta( $post_id, 'reign_wbcom_metabox_data', $meta );
 	}
 
 	/**

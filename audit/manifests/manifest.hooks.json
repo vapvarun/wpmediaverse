@@ -2931,6 +2931,14 @@
       "consumed_by": []
     },
     {
+      "name": "mvs_seo_plugin_active",
+      "type": "filter",
+      "args_count": 1,
+      "args_signature": [],
+      "where": "includes/Core/TemplateLoader.php:667",
+      "consumed_by": []
+    },
+    {
       "name": "mvs_seo_title_separator",
       "type": "filter",
       "args_count": 1,
