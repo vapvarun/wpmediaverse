@@ -120,10 +120,6 @@ wp_interactivity_state(
 			'uploadPartialOne'   => _n( '%1$d of %2$d file uploaded.', '%1$d of %2$d files uploaded.', 1, 'wpmediaverse' ),
 			/* translators: %1$d: number uploaded, %2$d: total number of files. */
 			'uploadPartial'      => _n( '%1$d of %2$d file uploaded.', '%1$d of %2$d files uploaded.', 2, 'wpmediaverse' ),
-			'allowedFallback'    => __( 'images, videos, and audio files', 'wpmediaverse' ),
-			'movLabel'           => __( 'MOV (iPhone video)', 'wpmediaverse' ),
-			/* translators: %1$s: rejected file names, %2$s: supported formats. */
-			'fileTypeNotAllowed' => __( 'File type not allowed: %1$s. Supported formats: %2$s.', 'wpmediaverse' ),
 			/* translators: 1: storage used, 2: storage limit, e.g. "48 MB of 500 MB". */
 			'storageUsed'        => __( 'Used %1$s of %2$s', 'wpmediaverse' ),
 		),
@@ -152,9 +148,6 @@ wp_interactivity_state(
 			'files'          => array(),
 			'privacy'        => $show_privacy ? get_option( 'mvs_default_privacy', 'public' ) : '',
 			'isStory'        => $mvs_prefill_story,
-			'allowedTypes'   => \WPMediaVerse\Services\UploadService::client_mimes( $allowed_types ),
-			// The picker's extensions, for a file the browser reports with no type.
-			'accept'         => \WPMediaVerse\Services\UploadService::accept_attribute( $allowed_types ),
 		)
 	);
 	?>

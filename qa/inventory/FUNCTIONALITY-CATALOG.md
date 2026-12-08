@@ -367,6 +367,17 @@ Free frontend, then Free admin, settings, tools and REST, then Pro.
 - **Settings that change it:** none.
 - **Edge cases:** A document (`document`/`legacy_document` media_type) still gets a page and, per the single-media privacy rule, denial is a plain branded 404 (documents never get the "log in to view" prompt, since a filename can carry a client name).
 
+#### MV-EXP-013 — Theme builder header and footer, and SEO output, on MediaVerse routes
+- **Edition:** Free (Pro's Compete, Challenges and Tournaments pages behave the same)
+- **Who:** Site owner (configures the builder), Visitor and Member (see the result)
+- **Where:** Every MediaVerse route with no page of its own: `/media/<slug>/`, `/media/@<user>/`, `/media/@<user>/edit/`, `/messages/` (when BuddyNext does not own Messages), and Pro's `/compete/`, `/media/challenges/`, `/media/tournaments/`. `TemplateLoader::align_route_identity()` on `wp`.
+- **Setup:** A published Explore page mapped in Settings > Pages. A theme builder with a site-wide header and footer: Divi Theme Builder (Divi 5), or Elementor with Header Footer Elementor. Optionally Yoast SEO or Rank Math.
+- **Steps:** 1. Visit each route above as a visitor and as a member, at 1440 and 390. 2. View source.
+- **Expected:** The builder's header and footer show on every route, around MediaVerse's own content. The body class carries `page-id-<Explore>`. `<title>`, `rel=canonical`, `og:url` and `og:title` describe the route itself (the item, the member, Messages), not the Explore page. Only one `og:url` is printed. The admin bar shows no "Edit Page" link on these routes.
+- **UX expectation:** The route looks like the rest of the site: same header, footer and per-page layout the owner set on the Explore page. No horizontal scroll at 390.
+- **Settings that change it:** `mvs_page_explore`. With no published Explore page the builder layouts do not apply, but the title and canonical are still the route's own.
+- **Edge cases:** Explore set as the site's front page: the routes are not treated as the front page (`is_front_page()` false). A missing item or member returns a 404 with no canonical and no Explore page identity. Filter `mvs_seo_title_separator` changes the separator in the SEO title.
+
 ---
 
 ### Area: Single media + lightbox (MED)

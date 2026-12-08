@@ -1576,7 +1576,7 @@ class MessagingService {
 
 		if ( $existing ) {
 			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
-			$wpdb->update(
+			$ok = false !== $wpdb->update(
 				$part_table,
 				array( 'status' => 'active' ),
 				array(
@@ -1586,18 +1586,16 @@ class MessagingService {
 				array( '%s' ),
 				array( '%d', '%d' )
 			);
-			if ( $joining ) {
-				$this->announce_added( $conversation_id, get_current_user_id(), array( $user_id ) );
-			}
-			return true;
+		} else {
+			$ok = $this->insert_participant( $conversation_id, $user_id, $role, current_time( 'mysql', true ) );
 		}
-
-		$ok = $this->insert_participant( $conversation_id, $user_id, $role, current_time( 'mysql', true ) );
-		if ( $ok ) {
+		// A member who left and comes back joins like a new one; re-adding an active member says nothing.
+		if ( $ok && $joining ) {
 			/**
-			 * Fires when a participant is added to a conversation.
+			 * Fires when a member joins a conversation, new or returning after leaving.
 			 *
 			 * @since 1.6.0
+			 * @since 2.8.0 Also fires when a member who left is added again.
 			 *
 			 * @param int    $conversation_id Conversation id.
 			 * @param int    $user_id         Added user.

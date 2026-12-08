@@ -67,6 +67,30 @@ class GroupAddedNoticeTest extends WP_UnitTestCase {
 		$this->assertSame( 1, $msg->get_total_unread( $ben ) );
 	}
 
+	public function test_a_member_who_left_and_is_added_again_fires_the_join_hook_once(): void {
+		$owner = $this->user( 'Aisha' );
+		$ben   = $this->user( 'Ben' );
+		$carol = $this->user( 'Carol' );
+		$msg   = Plugin::container()->get( 'messaging' );
+		wp_set_current_user( $owner );
+		$conv = $msg->create_group_conversation( $owner, array( $ben, $carol ), 'Trip' );
+
+		$joined = array();
+		$spy    = function ( $conversation_id, $user_id ) use ( &$joined ) {
+			$joined[] = array( $conversation_id, $user_id );
+		};
+		add_action( 'mvs_participant_added', $spy, 99, 2 );
+
+		$this->assertTrue( $msg->leave_conversation( $conv, $ben ) );
+		$this->assertTrue( $msg->add_participant( $conv, $ben ) );
+		$this->assertTrue( $msg->add_participant( $conv, $ben ), 'Re-adding an active member still succeeds.' );
+
+		remove_action( 'mvs_participant_added', $spy, 99 );
+		$this->assertSame( array( array( $conv, $ben ) ), $joined, 'Once for the return, not again for the active re-add.' );
+		$lines = $this->lines( $conv );
+		$this->assertSame( 'Aisha added Ben', end( $lines ) );
+	}
+
 	public function test_a_member_cannot_send_a_system_line_over_rest(): void {
 		$owner = $this->user( 'Aisha' );
 		$ben   = $this->user( 'Ben' );

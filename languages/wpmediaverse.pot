@@ -9,7 +9,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-08T06:31:05+00:00\n"
+"POT-Creation-Date: 2026-12-08T09:38:06+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: wpmediaverse\n"
@@ -134,7 +134,7 @@ msgstr ""
 #: includes/Core/Plugin.php:131
 #: includes/Core/Plugin.php:3024
 #: includes/Core/TemplateHelpers.php:1517
-#: includes/Messaging/MessagingService.php:2634
+#: includes/Messaging/MessagingService.php:2632
 #: includes/REST/Controller/CollectionController.php:714
 #: templates/partials/dashboard-content.php:173
 #: templates/partials/usage-history.php:31
@@ -150,7 +150,7 @@ msgstr ""
 #: includes/Core/Plugin.php:3025
 #: includes/Core/TemplateHelpers.php:1518
 #: includes/Core/TemplateHelpers.php:2436
-#: includes/Messaging/MessagingService.php:2635
+#: includes/Messaging/MessagingService.php:2633
 #: includes/REST/Controller/CollectionController.php:715
 #: templates/partials/dashboard-content.php:174
 #: templates/partials/usage-history.php:32
@@ -405,58 +405,44 @@ msgid_plural "%1$d of %2$d files uploaded."
 msgstr[0] ""
 msgstr[1] ""
 
-#: build/blocks/media-upload/render.php:123
-msgid "images, videos, and audio files"
-msgstr ""
-
-#: build/blocks/media-upload/render.php:124
-msgid "MOV (iPhone video)"
-msgstr ""
-
-#. translators: %1$s: rejected file names, %2$s: supported formats.
-#: build/blocks/media-upload/render.php:126
-#, php-format
-msgid "File type not allowed: %1$s. Supported formats: %2$s."
-msgstr ""
-
 #. translators: 1: storage used, 2: storage limit, e.g. "48 MB of 500 MB".
-#: build/blocks/media-upload/render.php:128
+#: build/blocks/media-upload/render.php:124
 #: includes/Core/TemplateHelpers.php:819
 #, php-format
 msgid "Used %1$s of %2$s"
 msgstr ""
 
-#: build/blocks/media-upload/render.php:166
+#: build/blocks/media-upload/render.php:159
 #: templates/partials/dashboard-content.php:814
 msgid "Upload media files"
 msgstr ""
 
-#: build/blocks/media-upload/render.php:181
+#: build/blocks/media-upload/render.php:174
 #: templates/partials/shared-ui-frame.php:266
 msgid "Drag & drop files here or click to browse"
 msgstr ""
 
-#: build/blocks/media-upload/render.php:184
+#: build/blocks/media-upload/render.php:177
 msgid "Choose files to upload"
 msgstr ""
 
-#: build/blocks/media-upload/render.php:193
+#: build/blocks/media-upload/render.php:186
 #: includes/Integrations/BuddyPress/BaseBPTabIntegration.php:499
 msgid "Who can see this media"
 msgstr ""
 
 #. translators: %s: link to the member's Documents library.
-#: build/blocks/media-upload/render.php:205
+#: build/blocks/media-upload/render.php:198
 #, php-format
 msgid "Looking to upload a document? Use your %s."
 msgstr ""
 
-#: build/blocks/media-upload/render.php:206
+#: build/blocks/media-upload/render.php:199
 msgid "Documents library"
 msgstr ""
 
-#: build/blocks/media-upload/render.php:215
-#: build/blocks/media-upload/render.php:216
+#: build/blocks/media-upload/render.php:208
+#: build/blocks/media-upload/render.php:209
 #: includes/Integrations/BuddyPress/BaseBPTabIntegration.php:483
 #: includes/Integrations/BuddyPress/BaseBPTabIntegration.php:484
 #: templates/partials/dashboard-content.php:841
@@ -464,16 +450,16 @@ msgstr ""
 msgid "Title (optional)"
 msgstr ""
 
-#: build/blocks/media-upload/render.php:219
-#: build/blocks/media-upload/render.php:220
+#: build/blocks/media-upload/render.php:212
+#: build/blocks/media-upload/render.php:213
 #: includes/Integrations/BuddyPress/BaseBPTabIntegration.php:569
 #: templates/partials/dashboard-content.php:844
 #: templates/partials/shared-ui-frame.php:315
 msgid "Description (optional)"
 msgstr ""
 
-#: build/blocks/media-upload/render.php:223
-#: build/blocks/media-upload/render.php:224
+#: build/blocks/media-upload/render.php:216
+#: build/blocks/media-upload/render.php:217
 #: includes/Integrations/BuddyPress/BaseBPTabIntegration.php:489
 #: includes/Integrations/BuddyPress/BaseBPTabIntegration.php:490
 #: templates/partials/dashboard-content.php:848
@@ -481,12 +467,12 @@ msgstr ""
 msgid "Tags (comma separated)"
 msgstr ""
 
-#: build/blocks/media-upload/render.php:231
+#: build/blocks/media-upload/render.php:224
 #: templates/partials/dashboard-content.php:863
 msgid "Add details above (optional), then upload."
 msgstr ""
 
-#: build/blocks/media-upload/render.php:234
+#: build/blocks/media-upload/render.php:227
 #: includes/Admin/MemberModeration.php:294
 #: includes/Core/Plugin.php:1890
 #: includes/Core/Plugin.php:3050
@@ -511,25 +497,25 @@ msgstr ""
 msgid "Cancel"
 msgstr ""
 
-#: build/blocks/media-upload/render.php:239
+#: build/blocks/media-upload/render.php:232
 msgid "Dismiss error"
 msgstr ""
 
-#: build/blocks/media-upload/render.php:243
+#: build/blocks/media-upload/render.php:236
 #: templates/partials/dashboard-content.php:879
 #: templates/partials/shared-ui-frame.php:274
 msgid "Upload progress"
 msgstr ""
 
-#: build/blocks/media-upload/render.php:249
+#: build/blocks/media-upload/render.php:242
 msgid "View it"
 msgstr ""
 
-#: build/blocks/media-upload/render.php:250
+#: build/blocks/media-upload/render.php:243
 msgid "See the earlier copy"
 msgstr ""
 
-#: build/blocks/media-upload/render.php:251
+#: build/blocks/media-upload/render.php:244
 msgid "Go to My Media"
 msgstr ""
 
@@ -2851,8 +2837,8 @@ msgstr ""
 #: includes/Admin/Settings/SettingsPage.php:432
 #: includes/Admin/Settings/SettingsPage.php:437
 #: includes/Core/DashboardSections.php:428
-#: includes/Core/TemplateLoader.php:977
-#: includes/Core/TemplateLoader.php:991
+#: includes/Core/TemplateLoader.php:1100
+#: includes/Core/TemplateLoader.php:1112
 #: includes/Integrations/BuddyPress/GroupTabIntegration.php:60
 #: includes/Integrations/BuddyPress/GroupTabIntegration.php:253
 #: includes/Integrations/BuddyPress/ProfileTabIntegration.php:108
@@ -4101,30 +4087,30 @@ msgid "Reacted"
 msgstr ""
 
 #: includes/Core/Plugin.php:3022
-#: includes/Messaging/MessagingService.php:2632
+#: includes/Messaging/MessagingService.php:2630
 msgid "Voice message"
 msgstr ""
 
 #: includes/Core/Plugin.php:3023
 #: includes/Core/TemplateHelpers.php:1516
-#: includes/Messaging/MessagingService.php:2633
+#: includes/Messaging/MessagingService.php:2631
 msgid "Photo"
 msgstr ""
 
 #: includes/Core/Plugin.php:3026
-#: includes/Messaging/MessagingService.php:2636
+#: includes/Messaging/MessagingService.php:2634
 #: templates/media-single.php:519
 #: templates/media-single.php:522
 msgid "File"
 msgstr ""
 
 #: includes/Core/Plugin.php:3027
-#: includes/Messaging/MessagingService.php:2637
+#: includes/Messaging/MessagingService.php:2635
 msgid "Shared a media"
 msgstr ""
 
 #: includes/Core/Plugin.php:3028
-#: includes/Messaging/MessagingService.php:2651
+#: includes/Messaging/MessagingService.php:2649
 msgid "Attachment"
 msgstr ""
 
@@ -4753,26 +4739,23 @@ msgstr ""
 msgid "Resumed at"
 msgstr ""
 
-#: includes/Core/TemplateLoader.php:977
+#: includes/Core/TemplateLoader.php:1100
 #: templates/media-single.php:329
 msgid "Log in to view"
 msgstr ""
 
-#: includes/Core/TemplateLoader.php:1126
-#: includes/Core/TemplateLoader.php:1129
+#: includes/Core/TemplateLoader.php:1202
 #: includes/Services/HealthCheckService.php:269
 msgid "Explore Media"
 msgstr ""
 
 #. translators: %s: user display name
-#: includes/Core/TemplateLoader.php:1179
-#: includes/Core/TemplateLoader.php:1183
+#: includes/Core/TemplateLoader.php:1254
 #, php-format
 msgid "%s: Media"
 msgstr ""
 
-#: includes/Core/TemplateLoader.php:1226
-#: includes/Core/TemplateLoader.php:1229
+#: includes/Core/TemplateLoader.php:1300
 #: includes/Shortcodes/Shortcodes.php:739
 #: templates/explore.php:161
 #: templates/partials/dashboard-content.php:363
@@ -5453,7 +5436,7 @@ msgstr ""
 msgid "Closed (reported item removed)"
 msgstr ""
 
-#: includes/REST/CommunityPrivacyGate.php:385
+#: includes/REST/CommunityPrivacyGate.php:386
 msgid "This community is private. Please log in to view it."
 msgstr ""
 

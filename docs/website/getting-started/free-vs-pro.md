@@ -184,4 +184,4 @@ MediaVerse Pro is for sites that need professional-grade features:
 3. Enter your license key at **MediaVerse > Settings > License**
 4. Pro features activate immediately - no data migration needed, no settings lost
 
-Pro needs MediaVerse Free installed and active. Install both plugins at the same version. If your licence expires, Pro features keep working; the licence controls updates and support (adding or sharing documents is the one exception).
+Pro needs MediaVerse Free installed and active. Install both plugins at the same version. If your licence expires, Pro features keep working; the licence controls updates and support.

@@ -3688,7 +3688,7 @@ Hooks marked **(Pro)** are fired by MediaVerse Pro and never run when only Free 
 | `mvs_dm_unarchive_on_activity` | filter | `true, $conversation_id, $sender_id` | Whether a new message moves an archived conversation back to the recipient's inbox. Return false to keep archived threads archived. |
 | `mvs_group_conversation_created` | action | `$conv_id, $creator_id, $all_ids, $opts` | Fires when a group conversation is created. |
 | `mvs_message_content_check` | filter | `true, $content, $sender_id, $conversation_id` | Content-moderation seam for direct messages. Return a `WP_Error` to block the send. |
-| `mvs_participant_added` | action | `$conversation_id, $user_id, $role` | Fires when a participant is added to a conversation. |
+| `mvs_participant_added` | action | `$conversation_id, $user_id, $role` | Fires when a member joins a conversation, including a member who left and is added again (2.8.0). Re-adding an active member does not fire it. |
 | `mvs_participant_removed` | action | `$conversation_id, $user_id` | Fires when a participant is removed from a conversation. |
 
 ### Templates and theming

@@ -12,7 +12,7 @@ MediaVerse Pro extends the free plugin with advanced layout modes, cloud storage
 
 ## Requirements
 
-- MediaVerse (free) 2.6.2 or higher installed and activated (Pro halts with an admin notice on older Free). Free and Pro are released together at the same version, so update both at once
+- MediaVerse (free) 2.8.0 or higher installed and activated (Pro halts with an admin notice on older Free). Free and Pro are released together at the same version, so update both at once
 - WordPress 6.5+
 - PHP 8.1+
 - MySQL 5.7+ or MariaDB 10.4+
@@ -36,9 +36,9 @@ There are no exceptions: since 2.7.0 Documents works in full on a lapsed licence
 
 When an update is available, WordPress shows it in the standard **Plugins** screen. The updater requires a valid active license. If your license has expired, your installed Pro features keep working - only automatic updates are paused. Download the latest ZIP from your account at [wbcomdesigns.com](https://wbcomdesigns.com/my-account/) and upload it manually.
 
-## 1.2.0: All Pro features now Gutenberg blocks
+## Pro blocks
 
-Every Pro feature ships as a Gutenberg block, configurable in the editor. The competition, layout and leaderboard blocks have a matching `[mvs_pro_*]` shortcode for the classic editor. The Stories block has no shortcode. Documents have their own `[mvs_document]` shortcode.
+Competitions, layouts, the leaderboard, stories and documents each ship as a Gutenberg block, configurable in the editor. Other Pro features, such as watermarks, cloud storage, advanced privacy and AI providers, are settings rather than blocks. The competition, layout and leaderboard blocks have a matching `[mvs_pro_*]` shortcode for the classic editor. The Stories block has no shortcode. Documents have their own `[mvs_document]` shortcode.
 
 | Block | Handle | Notes |
 |-------|--------|-------|

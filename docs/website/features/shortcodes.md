@@ -2,7 +2,7 @@
 
 > **Included in Free** - This feature is available in the free version of MediaVerse.
 
-MediaVerse provides **13** shortcodes for embedding media features in pages, posts, and classic editor content.
+MediaVerse registers **14** shortcodes: 13 that embed media features in pages, posts, and classic editor content, plus the retired `[mvs_lock_overlay]`, which stays registered so older pages show nothing (see [Retired shortcodes](#retired-shortcodes)).
 
 ## [mvs_gallery]
 

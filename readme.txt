@@ -32,7 +32,7 @@ Every other WordPress media plugin (rtMedia, MediaPress, BuddyBoss Media) stores
 * **Explore Feed** - Public media grid with filtering by tag, album, user, and media type
 * **Lightbox** - Full-screen with reactions, comments, favorites, share, gallery navigation - no page reload
 * **BuddyPress Integration** - Activity uploads (1-6 per post), profile/group media tabs, lightbox in feed
-* **8 Gutenberg Blocks** - Media grid, upload, player, album viewer, stats, explore feed, member photos and PDF viewer
+* **8 Gutenberg Blocks** - Media grid, upload, player, album viewer, stats, explore feed and member photos in the inserter, plus the PDF Viewer, which existing pages keep but the inserter no longer offers
 * **122 REST API Endpoints** - 26 controllers covering every operation for headless/decoupled builds
 * **20 WP-CLI Commands** - Bulk operations, migrations, cache management, moderation
 * **14 Shortcodes** - Drop media features into any page or widget
@@ -129,7 +129,7 @@ Reaction emoji are Microsoft Fluent Emoji (https://github.com/microsoft/fluentui
 
 iPhone photos and voice memos upload, every upload follows the owner's file settings, the lightbox opens on the photo you clicked, and replacing a file no longer waits on cloud storage. Lockstep with WPMediaVerse Pro 2.8.0 - install and test both together.
 
-* New      - iPhone photos (HEIC) and voice memos (M4A) upload as media, and Replace converts a HEIC photo too.
+* New      - iPhone photos (HEIC) and voice memos (M4A) upload as media, and Replace converts a HEIC photo too; an upgraded site still on the default list of upload types gets both turned on, and a list you changed stays as it is.
 * New      - The upload window takes photos, videos and audio together as one gallery, with a row per file, details that can apply to all, and duplicates named.
 * New      - An album page can add media you already shared, not only new uploads.
 * New      - Members see their own uploads held for review on their Media tab, marked Under review.
@@ -142,7 +142,7 @@ iPhone photos and voice memos upload, every upload follows the owner's file sett
 * Improve  - Replace stores the new file on the server and copies it to cloud storage in the background, like a new upload, so a member no longer waits on the cloud; old copies leave the server at once and the cloud shortly after.
 * Improve  - The lightbox opens on the photo that was clicked, and on phones the photo and the details panel share the screen so the panel's actions stay in view.
 * Improve  - BuddyPress activity photos open the shared lightbox, several photos posted from the activity composer show as one gallery on the member's Media tab, group albums open inside their group, and the Media and Documents sub-tabs have their own icons.
-* Improve  - In the justified grid a single result or a lone last tile fills its row, and phone tiles wrap instead of shrinking.
+* Improve  - In the justified grid a lone last tile keeps its natural width instead of stretching, and fills its row once it is half the row or wider, as on a phone; phone tiles wrap instead of shrinking.
 * Improve  - A gallery badge shows on every layout's tiles.
 * Improve  - Chat colours follow the theme, a two-person chat shows "typing...", and a group chat names who is typing.
 * Improve  - New group shows only to members the site allows to start a group.
@@ -179,6 +179,7 @@ iPhone photos and voice memos upload, every upload follows the owner's file sett
 * Fix      - Replace File keeps the item's kind.
 * Fix      - The Favorites collection keeps its fixed name and visibility, and an existing manual collection stays manual on the free plugin.
 * Fix      - Mark all read says when it fails, and the album and collection back link returns the owner to their list.
+* Fix      - Single media, member media pages, Messages and the Compete pages show the site's Divi Theme Builder header and footer, and Yoast and Rank Math give them their own title, canonical and share link.
 * Fix      - Full-screen MediaVerse views sit above theme headers on phones.
 * Fix      - On the single media page a long author name keeps the avatar round and the streak badge visible.
 * Fix      - Selects on Explore and the BuddyPress upload field keep the theme's arrow, and Explore leaves no empty strip below the footer.
@@ -207,6 +208,7 @@ iPhone photos and voice memos upload, every upload follows the owner's file sett
 * Security - An image PHP cannot read is only handed to ImageMagick when it is a HEIC photo, so a broken PNG, JPEG or GIF never reaches ImageMagick's parsers.
 * Security - A member can no longer send a message that poses as a system line; only the server writes those.
 * Dev      - `mvs_message_sent` gets the message type as a fifth argument. System lines fire it too, are never unread and get no MediaVerse notification, so a host plugin decides what to do with them.
+* Dev      - `mvs_participant_added` also fires when a member who left a group chat is added again, so a host plugin can tell them.
 * Dev      - New `mvs_can_create_group` filter and `MessagingController::can_create_group()` decide who may start a group chat.
 * Dev      - `mvs_display_timezone` accepts a string or a DateTimeZone everywhere, and `TemplateHelpers::date_label()` uses `Dates::date_label()`.
 * Dev      - New `Jobs::at_once()` queues a timed job once even when two requests run in the same second.
