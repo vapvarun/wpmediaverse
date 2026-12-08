@@ -210,6 +210,9 @@ class TemplateLoader {
 		// Stop core soft-404ing our virtual routes before we render them.
 		add_filter( 'pre_handle_404', array( $this, 'prevent_virtual_route_404' ), 10, 2 );
 
+		// Give a virtual route the Explore page as its WordPress identity, before any template_redirect gate.
+		add_action( 'wp', array( $this, 'align_route_identity' ) );
+
 		// CPT template filters — albums and collections only.
 		add_filter( 'single_template', array( $this, 'load_single_template' ) );
 		add_filter( 'archive_template', array( $this, 'load_archive_template' ) );
@@ -514,7 +517,7 @@ class TemplateLoader {
 	 * @return string|false The redirect URL, or false to cancel.
 	 */
 	public function prevent_attachment_redirect( $redirect_url, $requested_url ) {
-		if ( $this->is_mvs_virtual_route() ) {
+		if ( self::is_virtual_route() ) {
 			return false;
 		}
 		return $redirect_url;
@@ -525,7 +528,7 @@ class TemplateLoader {
 	 *
 	 * @return bool
 	 */
-	private function is_mvs_virtual_route(): bool {
+	public static function is_virtual_route(): bool {
 		foreach ( Plugin::virtual_route_vars() as $var ) {
 			// Messages is not ours when BuddyNext draws the inbox.
 			/** This filter is documented in includes/Admin/Settings/MessagingSettingsRegistrar.php */
@@ -572,7 +575,127 @@ class TemplateLoader {
 			return $preempt;
 		}
 
-		return $this->is_mvs_virtual_route() ? true : $preempt;
+		return self::is_virtual_route() ? true : $preempt;
+	}
+
+	/**
+	 * Make a virtual route read as the mapped Explore page, and point SEO output at the route.
+	 *
+	 * A virtual route has no post, so every WordPress conditional is false. Divi's Theme Builder resolves its
+	 * header and footer from the main query and gives up on a request it cannot classify, so the site's global
+	 * header and footer vanished on single media, profiles and Messages. With the Explore page as the queried
+	 * object the route is a singular page: builders apply their site-wide layouts, themes read their per-page
+	 * layout from that page, and MediaVerse still renders the content. BuddyNext's hub routes do the same
+	 * (PageRouter::align_hub_page_conditionals()), so both plugins answer builders one way.
+	 *
+	 * Runs on `wp`, before any template_redirect gate reads the conditionals.
+	 *
+	 * @since 2.8.0
+	 */
+	public function align_route_identity(): void {
+		if ( is_admin() || ! self::is_virtual_route() ) {
+			return;
+		}
+
+		// SEO plugins and core describe the route, not the page behind it.
+		$request   = isset( $GLOBALS['wp']->request ) ? (string) $GLOBALS['wp']->request : '';
+		$canonical = home_url( user_trailingslashit( $request ) );
+		$url_cb    = static function () use ( $canonical ) {
+			return $canonical;
+		};
+		add_filter( 'get_canonical_url', $url_cb, 20 );
+		add_filter( 'wpseo_canonical', $url_cb, 20 );
+		add_filter( 'wpseo_opengraph_url', $url_cb, 20 );
+		add_filter( 'rank_math/frontend/canonical', $url_cb, 20 );
+		foreach ( array( 'wpseo_title', 'wpseo_opengraph_title', 'wpseo_twitter_title', 'rank_math/frontend/title', 'rank_math/opengraph/facebook/og_title', 'rank_math/opengraph/twitter/twitter_title' ) as $mvs_title_hook ) {
+			add_filter( $mvs_title_hook, array( self::class, 'route_seo_title' ), 20 );
+		}
+		remove_action( 'wp_head', 'wp_shortlink_wp_head', 10 );
+
+		$page_id = SettingsHelper::get_page_id( 'explore' );
+		$page    = $page_id > 0 ? get_post( $page_id ) : null;
+		if ( ! $page instanceof \WP_Post || 'publish' !== $page->post_status ) {
+			return;
+		}
+
+		global $wp_query;
+		$wp_query->queried_object    = $page;
+		$wp_query->queried_object_id = $page_id;
+		$wp_query->is_page           = true;
+		$wp_query->is_singular       = true;
+		$wp_query->is_home           = false;
+		if ( ! $wp_query->post instanceof \WP_Post ) {
+			$GLOBALS['post'] = $page; // phpcs:ignore WordPress.WP.GlobalVariablesOverride.Prohibited -- singular readers (body_class, builders) need a post.
+			$wp_query->post  = $page;
+		}
+
+		// An Explore page set as the front page would make every route the front page.
+		if ( (int) get_option( 'page_on_front' ) === $page_id ) {
+			add_filter( 'pre_option_page_on_front', '__return_zero' );
+		}
+
+		// The admin bar would offer to edit the Explore page from a media item.
+		add_action(
+			'admin_bar_menu',
+			static function ( \WP_Admin_Bar $bar ): void {
+				$bar->remove_node( 'edit' );
+			},
+			999
+		);
+	}
+
+	/**
+	 * Stop Yoast and Rank Math printing Open Graph and Twitter tags on a page that prints its own.
+	 *
+	 * @since 2.8.0
+	 */
+	private static function drop_seo_plugin_social_tags(): void {
+		add_action(
+			'rank_math/head',
+			static function (): void {
+				remove_all_actions( 'rank_math/opengraph/facebook' );
+				remove_all_actions( 'rank_math/opengraph/twitter' );
+			},
+			1
+		);
+		add_filter(
+			'wpseo_frontend_presenters',
+			static function ( $presenters ) {
+				return array_values(
+					array_filter(
+						(array) $presenters,
+						static function ( $presenter ): bool {
+							return ! is_object( $presenter ) || ! preg_match( '/\\\\(Open_Graph|Twitter)\\\\/', get_class( $presenter ) );
+						}
+					)
+				);
+			}
+		);
+	}
+
+	/**
+	 * A route's SEO title: the title MediaVerse gave the route (document_title_parts), with the site name.
+	 *
+	 * @since 2.8.0
+	 *
+	 * @param string $title Title the SEO plugin built.
+	 * @return string
+	 */
+	public static function route_seo_title( $title ) {
+		$parts = (array) apply_filters( 'document_title_parts', array( 'title' => '' ) ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- core's hook, read for the route's title.
+		if ( '' === trim( (string) ( $parts['title'] ?? '' ) ) ) {
+			return $title;
+		}
+
+		/**
+		 * Filters the separator between the page title and the site name on MediaVerse routes.
+		 *
+		 * @since 2.1.0
+		 *
+		 * @param string $separator Default '-'.
+		 */
+		$sep = (string) apply_filters( 'mvs_seo_title_separator', '-' );
+		return trim( (string) $parts['title'] ) . ' ' . $sep . ' ' . get_bloginfo( 'name' );
 	}
 
 	/**
@@ -733,7 +856,7 @@ class TemplateLoader {
 
 		// Media archive (explore) — via rewrite rule or mapped page.
 		$explore_page_id = (int) get_option( 'mvs_page_explore', 0 );
-		if ( get_query_var( 'mvs_media_archive' ) || ( $explore_page_id && is_page( $explore_page_id ) ) ) {
+		if ( get_query_var( 'mvs_media_archive' ) || ( $explore_page_id && is_page( $explore_page_id ) && ! self::is_virtual_route() ) ) {
 			$this->serve_media_archive();
 			return;
 		}
@@ -979,12 +1102,10 @@ class TemplateLoader {
 			}
 		);
 
-		// Open Graph + Twitter Card meta — when this URL is shared on
-		// Facebook / X / LinkedIn / Slack / etc., the platform scrapes
-		// these tags to render a preview card with image + title +
-		// description. Skipped entirely for denied viewers so a shared link
-		// never leaks the poster or description of gated media.
+		// Open Graph + Twitter Card meta for share previews, skipped for denied viewers so a shared link never
+		// leaks gated media. Ours is the only set: SEO plugins print theirs first and scrapers take the first.
 		if ( $can_view ) {
+			self::drop_seo_plugin_social_tags();
 			add_action(
 				'wp_head',
 				function () use ( $media, $mvs_media_type ) {
@@ -1065,51 +1186,6 @@ class TemplateLoader {
 	}
 
 	/**
-	 * Point active SEO plugins at a virtual route's real title + canonical.
-	 *
-	 * These routes emit a custom query var (mvs_media_archive / mvs_profile_user
-	 * / mvs_edit_profile), so WP mis-reads the main query as the blog home and
-	 * Yoast / Rank Math print the Posts page's title + canonical (e.g. "Sample
-	 * Page") over the whole route. The document_title_parts filter each caller
-	 * sets covers the native (no SEO plugin) path; this covers the case where an
-	 * SEO plugin has taken over <head>. Each filter only fires when its plugin is
-	 * active, so this is a no-op otherwise. Canonical is derived from the actual
-	 * matched request, so pagination (/page/N/) stays correct.
-	 *
-	 * @param string $title Human-readable route title (without the site name).
-	 */
-	private function apply_seo_overrides( string $title ): void {
-		$request   = isset( $GLOBALS['wp']->request ) ? (string) $GLOBALS['wp']->request : '';
-		$canonical = home_url( user_trailingslashit( $request ) );
-
-		/**
-		 * Filters the separator between the page title and the site name on MediaVerse routes.
-		 *
-		 * @since 2.1.0
-		 *
-		 * @param string $separator Default '-'.
-		 */
-		$sep        = (string) apply_filters( 'mvs_seo_title_separator', '-' );
-		$full_title = trim( $title ) . ' ' . $sep . ' ' . get_bloginfo( 'name' );
-
-		$title_cb = static function () use ( $full_title ) {
-			return $full_title;
-		};
-		$url_cb   = static function () use ( $canonical ) {
-			return $canonical;
-		};
-
-		// Yoast SEO.
-		add_filter( 'wpseo_title', $title_cb, 20 );
-		add_filter( 'wpseo_canonical', $url_cb, 20 );
-		add_filter( 'wpseo_opengraph_url', $url_cb, 20 );
-
-		// Rank Math (same failure mode).
-		add_filter( 'rank_math/frontend/title', $title_cb, 20 );
-		add_filter( 'rank_math/frontend/canonical', $url_cb, 20 );
-	}
-
-	/**
 	 * Serve the media archive (explore) page.
 	 */
 	private function serve_media_archive(): void {
@@ -1126,7 +1202,6 @@ class TemplateLoader {
 					return self::title_parts( (array) $title, __( 'Explore Media', 'wpmediaverse' ) );
 				}
 			);
-			$this->apply_seo_overrides( __( 'Explore Media', 'wpmediaverse' ) );
 		}
 
 		// A theme copy of explore.php (or a Pro layout) from before 2.6.0 reads
@@ -1180,7 +1255,6 @@ class TemplateLoader {
 			}
 		);
 		/* translators: %s: user display name */
-		$this->apply_seo_overrides( sprintf( __( '%s: Media', 'wpmediaverse' ), $user->display_name ) );
 
 		// Try user-profile.php first (Pro provides Instagram-style version), fall back to explore.php.
 		$template = self::locate( 'user-profile.php' );
@@ -1226,7 +1300,6 @@ class TemplateLoader {
 				return self::title_parts( (array) $title, __( 'Edit Profile', 'wpmediaverse' ) );
 			}
 		);
-		$this->apply_seo_overrides( __( 'Edit Profile', 'wpmediaverse' ) );
 
 		$template = self::locate( 'profile-edit.php' );
 		if ( $template ) {
@@ -1591,7 +1664,7 @@ class TemplateLoader {
 	 * @return string|mixed The layout template for a plugin page, else $template untouched.
 	 */
 	public function use_app_template( $template ) {
-		if ( ! is_string( $template ) || ! is_page() || ! self::is_app_page( (int) get_queried_object_id() ) ) {
+		if ( ! is_string( $template ) || ! is_page() || self::is_virtual_route() || ! self::is_app_page( (int) get_queried_object_id() ) ) {
 			return $template;
 		}
 

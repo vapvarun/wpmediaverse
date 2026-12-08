@@ -186,7 +186,8 @@ class CommunityPrivacyGate {
 			|| is_singular( array( 'mvs_album', 'mvs_collection' ) )
 		);
 
-		if ( ! $is_gated_page ) {
+		// A virtual route reads as the Explore page (TemplateLoader::align_route_identity()); it is not Explore.
+		if ( ! $is_gated_page && ! \WPMediaVerse\Core\TemplateLoader::is_virtual_route() ) {
 			// Both Explore pages: media, and documents (2.6.0,
 			$explore_page_ids = array_filter(
 				array(

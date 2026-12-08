@@ -179,6 +179,7 @@ iPhone photos and voice memos upload, every upload follows the owner's file sett
 * Fix      - Replace File keeps the item's kind.
 * Fix      - The Favorites collection keeps its fixed name and visibility, and an existing manual collection stays manual on the free plugin.
 * Fix      - Mark all read says when it fails, and the album and collection back link returns the owner to their list.
+* Fix      - Single media, member media pages, Messages and the Compete pages show the site's Divi Theme Builder header and footer, and Yoast and Rank Math give them their own title, canonical and share link.
 * Fix      - Full-screen MediaVerse views sit above theme headers on phones.
 * Fix      - On the single media page a long author name keeps the avatar round and the streak badge visible.
 * Fix      - Selects on Explore and the BuddyPress upload field keep the theme's arrow, and Explore leaves no empty strip below the footer.

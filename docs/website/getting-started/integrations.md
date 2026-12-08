@@ -204,6 +204,16 @@ See [Webhooks](../settings/webhooks.md) for payload formats and authentication.
 
 ## WordPress Core
 
+### Theme builders and SEO plugins
+
+MediaVerse pages that have no page of their own (a single media item, a member's media page, Messages, and Pro's Compete, Challenges and Tournaments pages) use your Explore page as their WordPress page. So:
+
+- Theme builder headers and footers show on them: Divi Theme Builder, and Elementor with Header Footer Elementor.
+- The layout you set on the Explore page (sidebar, title bar, full width) applies to them too.
+- Yoast SEO and Rank Math still give each one its own title, canonical link and share link, so a shared media item or profile never opens as the Explore page.
+
+Map an Explore page in **Settings > Pages** for the builder layouts to apply. Without one, the titles and canonical links stay right but builders have no page to apply their layouts to.
+
 ### Site Health
 
 MediaVerse adds these tests to **Tools > Site Health**:
