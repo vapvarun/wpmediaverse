@@ -393,7 +393,7 @@ Free frontend, then Free admin, settings, tools and REST, then Pro.
 - **Expected:** No blog sidebar beside MediaVerse content. Reign: the page's stored Reign layout is "Full Width" (meta `reign_wbcom_metabox_data`), visible and changeable in Reign's own page settings; a layout the owner chose is kept, never overwritten. BuddyX / BuddyX Pro: the page template is "Page No Sidebar". Other themes: MediaVerse's own sidebar-free shell.
 - **UX expectation:** The owner's choice in the theme's own page settings always wins; MediaVerse fills in only an unset layout and never rewrites a theme setting while the page loads.
 - **Settings that change it:** the theme's page layout / page template; filters `mvs_app_page_ids`, `mvs_app_template`, `mvs_no_sidebar_templates`.
-- **Edge cases:** Existing sites get the Reign layout once on upgrade to 2.8.1 (option `mvs_app_page_templates_synced` = 2) and again on every switch to Reign.
+- **Edge cases:** Existing sites get the Reign layout once on upgrade to 2.8.0 (option `mvs_app_page_templates_synced` = 2) and again on every switch to Reign.
 #### MV-MED-001 — View a single media page
 - **Edition:** Free
 - **Who:** Visitor, Member (subject to the item's privacy), Owner, Admin/Moderator

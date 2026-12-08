@@ -122,13 +122,17 @@ class ThirdPartyOutputTest extends WP_UnitTestCase {
 		$this->assertStringNotContainsString( 'robots', $this->head() );
 	}
 
-	public function test_a_gated_page_prints_its_own_noindex_without_an_seo_plugin(): void {
+	public function test_a_gated_page_is_noindex_in_cores_one_robots_tag_without_an_seo_plugin(): void {
 		remove_all_actions( 'wp_head' );
+		add_action( 'wp_head', 'wp_robots', 1 );
+		add_filter( 'wp_robots', 'wp_robots_max_image_preview_large' );
 		add_filter( 'mvs_seo_plugin_active', '__return_false' );
 
 		$this->gate();
 
-		$this->assertStringContainsString( '<meta name="robots" content="noindex,nofollow" />', $this->head() );
+		$head = $this->head();
+		$this->assertSame( 1, substr_count( $head, 'name=\'robots\'' ) + substr_count( $head, 'name="robots"' ) );
+		$this->assertStringContainsString( "content='noindex, nofollow'", $head );
 		$this->assertSame( '', apply_filters( 'get_canonical_url', 'https://example.org/media/a/' ) );
 	}
 }

@@ -643,7 +643,7 @@ class TemplateLoader {
 	/**
 	 * Whether an SEO plugin owns the head, so MediaVerse prints no social tags of its own.
 	 *
-	 * @since 2.8.1
+	 * @since 2.8.0
 	 *
 	 * @return bool
 	 */
@@ -660,7 +660,7 @@ class TemplateLoader {
 		 * True: MediaVerse prints no Open Graph or Twitter tags and hands Yoast and Rank Math
 		 * its values through their filters. False: MediaVerse prints its own tags.
 		 *
-		 * @since 2.8.1
+		 * @since 2.8.0
 		 *
 		 * @param bool $active Whether a known SEO plugin is active.
 		 */
@@ -670,10 +670,10 @@ class TemplateLoader {
 	/**
 	 * What a share preview of one media item shows.
 	 *
-	 * @since 2.8.1
+	 * @since 2.8.0
 	 *
 	 * @param array<string,mixed> $media      Media row.
-	 * @param string $media_type image, video, audio or document.
+	 * @param string              $media_type image, video, audio or document.
 	 * @return array{title:string,description:string,image:string,url:string,type:string}
 	 */
 	private static function share_descriptor( array $media, string $media_type ): array {
@@ -707,7 +707,7 @@ class TemplateLoader {
 	 * Never removes another plugin's output. With an SEO plugin active it prints the tags and
 	 * MediaVerse only hands over the item's values; with none, MediaVerse prints its own set.
 	 *
-	 * @since 2.8.1
+	 * @since 2.8.0
 	 *
 	 * @param array{title:string,description:string,image:string,url:string,type:string} $d Share descriptor.
 	 */
@@ -724,18 +724,18 @@ class TemplateLoader {
 		}
 
 		$values = array(
-			'wpseo_opengraph_title'                           => $d['title'],
-			'wpseo_twitter_title'                             => $d['title'],
-			'rank_math/opengraph/facebook/og_title'           => $d['title'],
-			'rank_math/opengraph/twitter/twitter_title'       => $d['title'],
-			'wpseo_metadesc'                                  => $d['description'],
-			'wpseo_opengraph_desc'                            => $d['description'],
-			'wpseo_twitter_description'                       => $d['description'],
-			'rank_math/frontend/description'                  => $d['description'],
-			'rank_math/opengraph/facebook/og_description'     => $d['description'],
+			'wpseo_opengraph_title'                       => $d['title'],
+			'wpseo_twitter_title'                         => $d['title'],
+			'rank_math/opengraph/facebook/og_title'       => $d['title'],
+			'rank_math/opengraph/twitter/twitter_title'   => $d['title'],
+			'wpseo_metadesc'                              => $d['description'],
+			'wpseo_opengraph_desc'                        => $d['description'],
+			'wpseo_twitter_description'                   => $d['description'],
+			'rank_math/frontend/description'              => $d['description'],
+			'rank_math/opengraph/facebook/og_description' => $d['description'],
 			'rank_math/opengraph/twitter/twitter_description' => $d['description'],
-			'wpseo_opengraph_type'                            => $d['type'],
-			'rank_math/opengraph/type'                        => $d['type'],
+			'wpseo_opengraph_type'                        => $d['type'],
+			'rank_math/opengraph/type'                    => $d['type'],
 		);
 		foreach ( $values as $hook => $value ) {
 			if ( '' !== $value ) {
@@ -799,18 +799,22 @@ class TemplateLoader {
 	 * With an SEO plugin active it prints the robots tag and MediaVerse hands it the values; with
 	 * none, MediaVerse prints its own. Runs after align_route_identity()'s canonical filters.
 	 *
-	 * @since 2.8.1
+	 * @since 2.8.0
 	 */
 	private static function apply_gated_meta(): void {
 		add_filter( 'get_canonical_url', '__return_empty_string', 30 );
 
 		if ( ! self::seo_plugin_active() ) {
-			add_action(
-				'wp_head',
-				static function (): void {
-					echo '<meta name="robots" content="noindex,nofollow" />' . "\n";
+			// Core's own robots tag, so the page carries one tag, not two.
+			add_filter(
+				'wp_robots',
+				static function (): array {
+					return array(
+						'noindex'  => true,
+						'nofollow' => true,
+					);
 				},
-				1
+				30
 			);
 			return;
 		}
@@ -844,7 +848,7 @@ class TemplateLoader {
 	/**
 	 * MediaVerse's own Open Graph and Twitter tags, for a site with no SEO plugin.
 	 *
-	 * @since 2.8.1
+	 * @since 2.8.0
 	 *
 	 * @param array{title:string,description:string,image:string,url:string,type:string} $d Share descriptor.
 	 */
@@ -877,7 +881,7 @@ class TemplateLoader {
 	 *
 	 * Rank Math builds them once at `wp`; without a rebuild a route keeps the Explore page's values.
 	 *
-	 * @since 2.8.1
+	 * @since 2.8.0
 	 */
 	private static function refresh_rank_math(): void {
 		$reset = array( 'RankMath\\Paper\\Paper', 'reset' );
@@ -1999,7 +2003,7 @@ class TemplateLoader {
 	 * @since 2.0.0
 	 */
 	public static function maybe_backfill_app_page_templates(): void {
-		// 2 = Reign layout meta stamped too (2.8.1); sites synced at 1 run once more.
+		// 2 = Reign layout meta stamped too (2.8.0); sites synced at 1 run once more.
 		if ( (int) get_option( 'mvs_app_page_templates_synced' ) >= 2 ) {
 			return;
 		}
@@ -2024,7 +2028,7 @@ class TemplateLoader {
 	 * Stored, so the owner sees and can change it in Reign's page settings. Only fills an unset or
 	 * default layout, so a layout the owner chose stays. Reign does the same for FluentCart pages.
 	 *
-	 * @since 2.8.1
+	 * @since 2.8.0
 	 *
 	 * @param int $post_id App page ID.
 	 */
