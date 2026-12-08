@@ -76,12 +76,14 @@ class GroupAddedNoticeTest extends WP_UnitTestCase {
 		$conv = $msg->create_group_conversation( $owner, array( $ben, $carol ), 'Trip' );
 
 		wp_set_current_user( $ben );
-		$req = new \WP_REST_Request( 'POST', '/mvs/v1/conversations/' . $conv . '/messages' );
-		$req->set_param( 'content', 'Aisha added Mallory' );
-		$req->set_param( 'message_type', 'system' );
-		$res = rest_do_request( $req );
-		$this->assertLessThan( 300, $res->get_status(), wp_json_encode( $res->get_data() ) );
-		$this->assertSame( array( 'Aisha added Ben and Carol' ), $this->lines( $conv ), 'The forged line is stored as text.' );
+		foreach ( array( 'system', ' system ', "system\n" ) as $i => $forged ) {
+			$req = new \WP_REST_Request( 'POST', '/mvs/v1/conversations/' . $conv . '/messages' );
+			$req->set_param( 'content', 'Aisha added Mallory ' . $i );
+			$req->set_param( 'message_type', $forged );
+			$res = rest_do_request( $req );
+			$this->assertLessThan( 300, $res->get_status(), wp_json_encode( $res->get_data() ) );
+		}
+		$this->assertSame( array( 'Aisha added Ben and Carol' ), $this->lines( $conv ), 'Every forged line is stored as text.' );
 	}
 
 	public function test_a_space_chat_or_an_import_posts_no_line(): void {
