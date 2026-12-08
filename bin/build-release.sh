@@ -142,7 +142,9 @@ ok "coding rules pass"
 # Plugin Check fails a release on unescaped output, and its line-scoped
 # phpcs:ignore only covers one line. phpcs.xml excludes this sniff for daily
 # work, so run it here on its own against the shipped PHP (Free + Pro).
-for mvs_root in "$FREE_ROOT" $( [ "$FREE_ONLY" -eq 0 ] && echo "$PRO_ROOT" ); do
+mvs_roots=( "$FREE_ROOT" )
+[ "$FREE_ONLY" -eq 0 ] && mvs_roots+=( "$PRO_ROOT" )
+for mvs_root in "${mvs_roots[@]}"; do
 	( cd "$mvs_root" && vendor/bin/phpcs -q --standard=WordPress --sniffs=WordPress.Security.EscapeOutput --extensions=php --report=summary includes templates ./*.php ) || { fail "Unescaped output in $(basename "$mvs_root") (Plugin Check blocks this). Assign the helper result to a variable and echo it on one line with the phpcs:ignore."; exit 13; }
 done
 ok "escaped output (Plugin Check EscapeOutput) clean"
