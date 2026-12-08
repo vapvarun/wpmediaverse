@@ -1,7 +1,7 @@
 {
   "release_version": "2.8.0",
   "mode": "combo",
-  "ran_at": "2026-12-08T08:55:43Z",
+  "ran_at": "2026-12-08T09:00:50Z",
   "free_version": "2.8.0",
   "pro_version": "2.8.0",
   "sections": {
@@ -49,8 +49,8 @@
     "base_full_walk": "2026-12-07T22:07:44Z",
     "scope": "2.8.0 uniformity pass (Free 93fe364b..7f891d2a, Pro 8002dc29..8e21ad39): every MediaVerse admin screen at 1440 and 390 on Modern and Default schemes, not-found views, Messages and Compete logged out at 1440/390, avatar remove confirm and cancel, album delete confirm, comment Post, drive toolbar, profile fields, member fills light and dark at 390. debug.log on mediaverse.local: no new lines after the fix. Colour fix 9e4aa998/7efb15e9 re-checked on a real Default and a real Modern admin account (docker-smoke): core Save Changes, MV Overview primary, MV Settings Save and the not-found Back button compute identical background and white label on each scheme.",
     "gates": "Free PHPUnit 1288 OK, Pro 852 OK, PHPStan/PHPCS/coding rules both, Pro architecture 11/11, JS tests",
-    "ran_at": "2026-12-08T08:55:43Z",
+    "ran_at": "2026-12-08T09:00:50Z",
     "scope_2": "Plugin Check escaping sweep (Free+Pro echo statements, build step 1b EscapeOutput gate), system chat line (mvs_message_sent 5th arg, not unread, no MV notification, REST cannot forge), admin stat grid auto-fit, tournaments open spots, docs. Walked on mediaverse.local (Reign 8.1.3, standalone): Overview, Competitions, Challenges, Tournaments, Battles, Challenge Themes, Documents, Moderation reports at 1440 Default scheme; group create + add member as a member via REST (0 new_message rows, unread 0, list badge absent), Messages list at 390. Gates: phpcs, EscapeOutput sniff, phpstan, coding rules, architecture, Free 1289 / Pro 852 unit tests OK, docs lint 0/0.",
-    "scope_3": "QA cards 10585055972, 10585056542, 10585056321, 10584938184 (Free a1b4e57c, Pro 9bd0c309): Migrator v49 (2.7.x default upload list gains audio/mp4 + image/heic, custom list untouched, skipped on repair) proven by MigratorV49FileTypesTest both cases; Upload block picks routed through mvsRest.sortPicked(), walked on buddynext.local /upload-media/ at 1440: a pick of one small JPEG, one 2 MB JPEG (1 MB limit) and one .exe staged only the small file and showed one note naming qa-big.jpg and notes.exe, no console errors; readme and docs wording only for the rest. Free PHPUnit 1291 (3 local-env process-isolation failures, same on unchanged code), PHPStan clean, JS tests 5/5, docs lint 0/0."
+    "scope_3": "QA cards 10585055972, 10585056542, 10585056321, 10584938184 (Free a1b4e57c, Pro 9bd0c309): Migrator v49 (2.7.x default upload list gains audio/mp4 + image/heic, custom list untouched, skipped on repair) proven by MigratorV49FileTypesTest both cases; Upload block picks routed through mvsRest.sortPicked(), walked on buddynext.local /upload-media/ at 1440: a pick of one small JPEG, one 2 MB JPEG (1 MB limit) and one .exe staged only the small file and showed one note naming qa-big.jpg and notes.exe, no console errors; readme and docs wording only for the rest. Free PHPUnit 1291 (3 local-env process-isolation failures, same on unchanged code), PHPStan clean, JS tests 5/5, docs lint 0/0. BuddyNext request (Free 32ce67e8): add_participant() fires mvs_participant_added on a rejoin from 'left', once, not on an active re-add; GroupAddedNoticeTest rejoin case passes and fails on the old code; messaging suite 47/47. Docker mv28up (Reign 8.1.3, PHP 8.5): 2.7.1 -> rebuilt 2.8.0 upgrade moved the default list to the 2.8.0 default at schema 49, a custom list stayed, fresh install clean, debug.log proven writing and empty."
   }
 }
