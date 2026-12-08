@@ -56,13 +56,14 @@ $mvs_sort_link = static function ( string $column, string $label, string $active
 ?>
 <div class="wrap wpmediaverse-admin mvs-documents-admin">
 	<?php
-	echo \WPMediaVerse\Core\Plugin::container()->get( 'template_helpers' )->render_admin_page_header( // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped by the helper.
+	$mvs_out = \WPMediaVerse\Core\Plugin::container()->get( 'template_helpers' )->render_admin_page_header(
 		array(
 			'title'       => __( 'Documents', 'wpmediaverse' ),
 			'icon'        => 'file-text',
 			'description' => __( 'Every document members have uploaded. Open one to fix its title, slug or tags.', 'wpmediaverse' ),
 		)
 	);
+	echo $mvs_out; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped by the helper.
 	?>
 
 	<?php if ( '' !== $mvs_notice ) : ?>
@@ -107,8 +108,7 @@ $mvs_sort_link = static function ( string $column, string $label, string $active
 			<?php // Coding Rule 11: an empty result says WHY it is empty. ?>
 			<?php
 			$mvs_filtered = '' !== $mvs_search || '' !== $mvs_doc_type || '' !== $mvs_privacy;
-			// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- pre-escaped HTML.
-			echo \WPMediaVerse\Core\Plugin::container()->get( 'template_helpers' )->render_admin_empty_state(
+			$mvs_out = \WPMediaVerse\Core\Plugin::container()->get( 'template_helpers' )->render_admin_empty_state(
 				$mvs_filtered
 					? array(
 						'icon'    => 'file-text',
@@ -125,6 +125,7 @@ $mvs_sort_link = static function ( string $column, string $label, string $active
 						'message' => __( 'Documents uploaded by members appear here.', 'wpmediaverse' ),
 					)
 			);
+			echo $mvs_out; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- pre-escaped HTML.
 			?>
 		<?php else : ?>
 

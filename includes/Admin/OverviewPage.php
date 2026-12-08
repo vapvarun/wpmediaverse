@@ -223,18 +223,17 @@ class OverviewPage {
 
 		$stats        = $this->get_stats();
 		$recent_media = $this->get_recent_media();
+		$mvs_out = \WPMediaVerse\Core\Plugin::container()->get( 'template_helpers' )->render_admin_page_header(
+			array(
+				'title'       => __( 'MediaVerse', 'wpmediaverse' ),
+				'icon'        => 'images',
+				'badge'       => 'v' . MVS_VERSION,
+				'description' => __( 'Your media sharing platform at a glance.', 'wpmediaverse' ),
+			)
+		);
 		?>
 		<div class="wrap wpmediaverse-admin">
-			<?php
-			echo \WPMediaVerse\Core\Plugin::container()->get( 'template_helpers' )->render_admin_page_header( // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped by the helper.
-				array(
-					'title'       => __( 'MediaVerse', 'wpmediaverse' ),
-					'icon'        => 'images',
-					'badge'       => 'v' . MVS_VERSION,
-					'description' => __( 'Your media sharing platform at a glance.', 'wpmediaverse' ),
-				)
-			);
-			?>
+			<?php echo $mvs_out; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped by the helper. ?>
 
 			<?php $this->render_getting_started(); ?>
 
@@ -432,8 +431,7 @@ class OverviewPage {
 						<div class="mvs-widget-body mvs-widget-body--flush">
 							<?php if ( empty( $recent_media ) ) : ?>
 								<?php
-								// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- the helper escapes; 'actions' is built escaped here.
-								echo \WPMediaVerse\Core\Plugin::container()->get( 'template_helpers' )->render_admin_empty_state(
+								$mvs_out = \WPMediaVerse\Core\Plugin::container()->get( 'template_helpers' )->render_admin_empty_state(
 									array(
 										'icon'    => 'image',
 										'message' => __( 'No media uploaded yet.', 'wpmediaverse' ),
@@ -444,6 +442,7 @@ class OverviewPage {
 										),
 									)
 								);
+								echo $mvs_out; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- the helper escapes; 'actions' is built escaped here.
 								?>
 							<?php else : ?>
 								<table class="mvs-recent-table">

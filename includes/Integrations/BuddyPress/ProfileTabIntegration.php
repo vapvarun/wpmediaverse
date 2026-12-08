@@ -327,7 +327,7 @@ class ProfileTabIntegration extends BaseBPTabIntegration {
 			? __( "You haven't added any documents yet.", 'wpmediaverse' )
 			: __( 'No documents to show.', 'wpmediaverse' );
 
-		echo \WPMediaVerse\Core\Plugin::container()->get( 'template_helpers' )->render_block_empty_state( // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- helper returns escaped markup.
+		$mvs_out = \WPMediaVerse\Core\Plugin::container()->get( 'template_helpers' )->render_block_empty_state(
 			array(
 				'icon'    => 'file-text',
 				'message' => $message,
@@ -341,6 +341,7 @@ class ProfileTabIntegration extends BaseBPTabIntegration {
 					: array(),
 			)
 		);
+		echo $mvs_out; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- helper returns escaped markup.
 	}
 
 	// ============================================================

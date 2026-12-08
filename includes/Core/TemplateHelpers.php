@@ -1451,13 +1451,14 @@ class TemplateHelpers implements TemplateHelpersInterface {
 		}
 		$valid_sizes = array_merge( get_intermediate_image_sizes(), array( 'full' ) );
 		$safe_size   = in_array( $size, $valid_sizes, true ) ? $size : \WPMediaVerse\Core\SettingsHelper::get_grid_thumb_size_key();
-		echo $this->media_thumbnail( // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- helper returns markup with all attribute values already escaped (size whitelisted + esc_attr'd, alt pre-escaped here).
+		$mvs_out = $this->media_thumbnail(
 			$media_id,
 			array(
 				'size' => esc_attr( $safe_size ),
 				'alt'  => esc_attr( $alt ),
 			)
 		);
+		echo $mvs_out; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- helper returns markup with all attribute values already escaped (size whitelisted + esc_attr'd, alt pre-escaped here).
 	}
 
 	/**
@@ -1718,11 +1719,9 @@ class TemplateHelpers implements TemplateHelpersInterface {
 			)
 		);
 
-		echo '<div class="' . esc_attr( $item_class ) . '"' . $data_str // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- $data_str is assembled from esc_attr()-wrapped key/value pairs above; the leading space + pre-escaped attrs are safe.
-			. $this->grid_item_ar_style( $media_row ) // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- helper esc_attr()s the only value it interpolates.
-			. ' data-wp-interactive="mvs/shared-ui" '
-			. $lightbox_ctx // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- wp_interactivity_data_wp_context() output (encoded + escaped JSON for the data-wp-context attribute).
-			. '>';
+		$mvs_out = '<div class="' . esc_attr( $item_class ) . '"' . $data_str . $this->grid_item_ar_style( $media_row ) . ' data-wp-interactive="mvs/shared-ui" ' . $lightbox_ctx . '>';
+		// $data_str is esc_attr()-wrapped pairs, grid_item_ar_style() esc_attr()s its value, $lightbox_ctx is wp_interactivity_data_wp_context() output.
+		echo $mvs_out; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- every part is escaped (see above).
 
 		// Bulk-select control, OPT-IN per surface and OWN ITEMS ONLY.
 		//

@@ -17,13 +17,13 @@ require MVS_PLUGIN_DIR . 'templates/partials/router-region-open.php';
 do_action( 'mvs_before_content' );
 
 if ( ! is_user_logged_in() ) {
-	// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- render_login_gate() returns escaped HTML.
-	echo \WPMediaVerse\Core\Plugin::container()->get( 'template_helpers' )->render_login_gate(
+	$mvs_out = \WPMediaVerse\Core\Plugin::container()->get( 'template_helpers' )->render_login_gate(
 		'message-circle',
 		__( 'Log in to see your messages', 'wpmediaverse' ),
 		__( 'Your conversations and message requests live here.', 'wpmediaverse' ),
 		\WPMediaVerse\Core\Plugin::messages_url()
 	);
+	echo $mvs_out; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- render_login_gate() returns escaped HTML.
 
 	/** This action is documented in templates/404.php */
 	do_action( 'mvs_after_content' );

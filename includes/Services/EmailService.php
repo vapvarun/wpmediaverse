@@ -452,7 +452,7 @@ class EmailService {
 		// phpcs:enable
 
 		if ( ! $user_id || ! hash_equals( $this->signature( $user_id ), $sig ) ) {
-			wp_die( esc_html__( 'This unsubscribe link is not valid.', 'wpmediaverse' ), '', $this->unsubscribe_page_args( 400 ) );
+			wp_die( esc_html__( 'This unsubscribe link is not valid.', 'wpmediaverse' ), '', $this->unsubscribe_page_args( 400 ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- the args are a status code and a link, escaped in unsubscribe_page_args().
 		}
 
 		// Opening the link only asks. Mail scanners and link previews fetch every
@@ -469,7 +469,7 @@ class EmailService {
 					esc_html__( 'Unsubscribe', 'wpmediaverse' )
 				),
 				esc_html__( 'Unsubscribe', 'wpmediaverse' ),
-				$this->unsubscribe_page_args( 200 )
+				$this->unsubscribe_page_args( 200 ) // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- a status code and a link, escaped in unsubscribe_page_args().
 			);
 		}
 
@@ -477,7 +477,7 @@ class EmailService {
 		wp_die(
 			esc_html__( 'You will not get activity emails from this site any more. You can turn them back on in your profile settings.', 'wpmediaverse' ),
 			esc_html__( 'Unsubscribed', 'wpmediaverse' ),
-			$this->unsubscribe_page_args( 200 )
+			$this->unsubscribe_page_args( 200 ) // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- a status code and a link, escaped in unsubscribe_page_args().
 		);
 	}
 

@@ -712,13 +712,12 @@ wp_interactivity_state(
 			<?php
 			// The drive, rendered server-side into the panel: folders, upload,
 			// filters and the per-row controls, on the same screen.
-			// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- the filter contract requires escaped markup.
 			// The path comes from the URL — `/my-media/documents/contracts/2026/`
 			// — not from a folder id in a query string. Pro turns the slug path
 			// into a folder, scoped to this member's own drive, so one member's
 			// `/2026/` can never resolve to another's.
 			/** This filter is documented in includes/Shortcodes/Shortcodes.php */
-			echo apply_filters(
+			$mvs_out = apply_filters(
 				'mvs_documents_drive_html',
 				'',
 				'my-drive',
@@ -729,6 +728,7 @@ wp_interactivity_state(
 					'page' => max( 1, (int) get_query_var( 'mvs_doc_page', 1 ) ),
 				)
 			);
+			echo $mvs_out; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- the filter contract requires escaped markup.
 			?>
 		</div>
 	<?php endif; ?>
@@ -759,7 +759,7 @@ wp_interactivity_state(
 		 * @param string $panel Panel slug: media|albums|favorites|collections.
 		 */
 		do_action( 'mvs_dashboard_before_panel_toolbar', 'media' );
-		echo $mvs_tpl->render_panel_toolbar(
+		$mvs_out = $mvs_tpl->render_panel_toolbar(
 			array(
 				'id'     => 'mvs-media',
 				// Nothing to search or sort in an empty list; kept while a search is on.
@@ -796,6 +796,7 @@ wp_interactivity_state(
 				),
 			)
 		); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- helper escapes every value.
+		echo $mvs_out; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped by the helper.
 		?>
 
 		<?php // Only for members who may upload (Settings > General > Who can upload media). ?>
@@ -986,7 +987,7 @@ wp_interactivity_state(
 			// The canonical empty state (Coding Rule 11). Six surfaces used to
 			// hand-roll this markup while the helper sat on the Free/Pro
 			// interface with no dashboard caller.
-			echo $mvs_tpl->render_block_empty_state(
+			$mvs_out = $mvs_tpl->render_block_empty_state(
 				array(
 					'icon'    => 'image',
 					'title'   => __( 'No media yet', 'wpmediaverse' ),
@@ -1003,6 +1004,7 @@ wp_interactivity_state(
 						: array(),
 				)
 			); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- helper escapes.
+			echo $mvs_out; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped by the helper.
 			?>
 		</div>
 		<?php
@@ -1035,7 +1037,7 @@ wp_interactivity_state(
 		<?php
 		/** This action is documented in templates/partials/dashboard-content.php */
 		do_action( 'mvs_dashboard_before_panel_toolbar', 'albums' );
-		echo $mvs_tpl->render_panel_toolbar(
+		$mvs_out = $mvs_tpl->render_panel_toolbar(
 			array(
 				'id'     => 'mvs-albums',
 				// Nothing to search or sort in an empty list; kept while a search is on.
@@ -1072,6 +1074,7 @@ wp_interactivity_state(
 				),
 			)
 		); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- helper escapes every value.
+		echo $mvs_out; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped by the helper.
 		?>
 		<?php
 		// Toolbar first, then the create action - the order Media and Favorites
@@ -1117,13 +1120,14 @@ wp_interactivity_state(
 			// The canonical empty state (Coding Rule 11). Six surfaces used to
 			// hand-roll this markup while the helper sat on the Free/Pro
 			// interface with no dashboard caller.
-			echo $mvs_tpl->render_block_empty_state(
+			$mvs_out = $mvs_tpl->render_block_empty_state(
 				array(
 					'icon'    => 'folder',
 					'title'   => __( 'No albums yet', 'wpmediaverse' ),
 					'message' => __( 'Create an album to group your own uploads.', 'wpmediaverse' ),
 				)
 			); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- helper escapes.
+			echo $mvs_out; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped by the helper.
 			?>
 		</div>
 		<div class="mvs-load-more-wrap" data-wp-bind--hidden="!state.hasMoreAlbums">
@@ -1147,7 +1151,7 @@ wp_interactivity_state(
 		<?php
 		/** This action is documented in templates/partials/dashboard-content.php */
 		do_action( 'mvs_dashboard_before_panel_toolbar', 'favorites' );
-		echo $mvs_tpl->render_panel_toolbar(
+		$mvs_out = $mvs_tpl->render_panel_toolbar(
 			array(
 				'id'     => 'mvs-favorites',
 				// Nothing to search or sort in an empty list; kept while a search is on.
@@ -1184,6 +1188,7 @@ wp_interactivity_state(
 				),
 			)
 		); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- helper escapes every value.
+		echo $mvs_out; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped by the helper.
 		?>
 		<div class="mvs-dashboard-grid mvs-cols-<?php echo (int) $mvs_grid_cols; ?>">
 			<template data-wp-each="state.favorites.items">
@@ -1236,13 +1241,14 @@ wp_interactivity_state(
 			// The canonical empty state (Coding Rule 11). Six surfaces used to
 			// hand-roll this markup while the helper sat on the Free/Pro
 			// interface with no dashboard caller.
-			echo $mvs_tpl->render_block_empty_state(
+			$mvs_out = $mvs_tpl->render_block_empty_state(
 				array(
 					'icon'    => 'star',
 					'title'   => __( 'No favourites yet', 'wpmediaverse' ),
 					'message' => __( 'Media you favourite appears here so you can find it again.', 'wpmediaverse' ),
 				)
 			); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- helper escapes.
+			echo $mvs_out; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped by the helper.
 			?>
 		</div>
 		<div class="mvs-load-more-wrap" data-wp-bind--hidden="!state.hasMoreFavorites">
@@ -1274,7 +1280,7 @@ wp_interactivity_state(
 		<?php
 		/** This action is documented in templates/partials/dashboard-content.php */
 		do_action( 'mvs_dashboard_before_panel_toolbar', 'collections' );
-		echo $mvs_tpl->render_panel_toolbar(
+		$mvs_out = $mvs_tpl->render_panel_toolbar(
 			array(
 				'id'     => 'mvs-collections',
 				// Nothing to search or sort in an empty list; kept while a search is on.
@@ -1311,6 +1317,7 @@ wp_interactivity_state(
 				),
 			)
 		); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- helper escapes every value.
+		echo $mvs_out; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped by the helper.
 		?>
 		<?php
 		// Toolbar first, then the create action - the order Media and Favorites
@@ -1372,7 +1379,7 @@ wp_interactivity_state(
 			// The canonical empty state (Coding Rule 11). Six surfaces used to
 			// hand-roll this markup while the helper sat on the Free/Pro
 			// interface with no dashboard caller.
-			echo $mvs_tpl->render_block_empty_state(
+			$mvs_out = $mvs_tpl->render_block_empty_state(
 				array(
 					'icon'    => 'library',
 					'title'   => __( 'No collections yet', 'wpmediaverse' ),
@@ -1381,6 +1388,7 @@ wp_interactivity_state(
 						: __( 'Create a smart collection that fills itself from rules you set.', 'wpmediaverse' ),
 				)
 			); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- helper escapes.
+			echo $mvs_out; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped by the helper.
 			?>
 		</div>
 		<div class="mvs-load-more-wrap" data-wp-bind--hidden="!state.hasMoreCollections">

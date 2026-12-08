@@ -145,7 +145,7 @@ $mvs_doc_repo   = \WPMediaVerse\Core\Plugin::container()->get( 'media_repository
 	// The type chips above are this surface's filter, so only sort, direction
 	// and the count come from the toolbar. Both chips and search are carried as
 	// hidden fields so changing the sort cannot silently drop either.
-	echo \WPMediaVerse\Core\Plugin::container()->get( 'template_helpers' )->render_panel_toolbar( // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- the helper escapes every value.
+	$mvs_out = \WPMediaVerse\Core\Plugin::container()->get( 'template_helpers' )->render_panel_toolbar(
 		array(
 			'id'     => 'mvs-documents',
 			'form'   => true,
@@ -179,6 +179,7 @@ $mvs_doc_repo   = \WPMediaVerse\Core\Plugin::container()->get( 'media_repository
 			'submit' => __( 'Apply', 'wpmediaverse' ),
 		)
 	);
+	echo $mvs_out; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- the helper escapes every value.
 	?>
 
 	<?php if ( ! $mvs_doc_items ) : ?>

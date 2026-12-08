@@ -161,13 +161,14 @@ class ReportsPage {
 		}
 
 		echo '<div class="wrap wpmediaverse-admin">';
-		echo \WPMediaVerse\Core\Plugin::container()->get( 'template_helpers' )->render_admin_page_header( // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped by the helper.
+		$mvs_out = \WPMediaVerse\Core\Plugin::container()->get( 'template_helpers' )->render_admin_page_header(
 			array(
 				'title'       => __( 'Member Reports', 'wpmediaverse' ),
 				'icon'        => 'flag',
 				'description' => __( 'Review reports members send about media, comments and other members.', 'wpmediaverse' ),
 			)
 		);
+		echo $mvs_out; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped by the helper.
 		$this->render_content();
 		echo '</div>';
 	}
@@ -227,13 +228,14 @@ class ReportsPage {
 		echo '</h2>';
 
 		if ( empty( $rows ) ) {
-			echo \WPMediaVerse\Core\Plugin::container()->get( 'template_helpers' )->render_admin_empty_state( // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- pre-escaped HTML.
+			$mvs_out = \WPMediaVerse\Core\Plugin::container()->get( 'template_helpers' )->render_admin_empty_state(
 				array(
 					'icon'    => 'flag',
 					'title'   => __( 'No reports with this status', 'wpmediaverse' ),
 					'message' => __( 'When members report media or comments, new reports appear under Pending.', 'wpmediaverse' ),
 				)
 			);
+			echo $mvs_out; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- pre-escaped HTML.
 			return;
 		}
 

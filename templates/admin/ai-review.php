@@ -34,7 +34,7 @@ defined( 'ABSPATH' ) || exit;
 ?>
 <div class="wrap wpmediaverse-admin">
 	<?php
-	echo \WPMediaVerse\Core\Plugin::container()->get( 'template_helpers' )->render_admin_page_header( // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped by the helper.
+	$mvs_out = \WPMediaVerse\Core\Plugin::container()->get( 'template_helpers' )->render_admin_page_header(
 		array(
 			/* translators: %d: media id */
 			'title'   => sprintf( __( 'AI Review - Media #%d', 'wpmediaverse' ), $media_id ),
@@ -42,6 +42,7 @@ defined( 'ABSPATH' ) || exit;
 			'actions' => '<a class="button" href="' . esc_url( $list_url ) . '">&larr; ' . esc_html__( 'All media', 'wpmediaverse' ) . '</a>',
 		)
 	);
+	echo $mvs_out; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped by the helper.
 	?>
 
 	<?php

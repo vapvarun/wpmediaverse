@@ -149,8 +149,7 @@ wp_interactivity_state(
 			\WPMediaVerse\Services\UploadService::hard_refused_mimes()
 		)
 	);
-	// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- wp_interactivity_data_wp_context() handles its own escaping.
-	echo wp_interactivity_data_wp_context(
+	$mvs_out = wp_interactivity_data_wp_context(
 		array(
 			'restUrl'        => $mvs_rest_url,
 			'nonce'          => $mvs_nonce,
@@ -163,6 +162,7 @@ wp_interactivity_state(
 			'acceptAttr'     => \WPMediaVerse\Services\UploadService::accept_attribute( $mvs_allowed_mimes ),
 		)
 	);
+	echo $mvs_out; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- wp_interactivity_data_wp_context() handles its own escaping.
 	?>
 	data-wp-on-document--keydown="actions.handleLightboxKeydown"
 >

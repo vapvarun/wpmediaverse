@@ -518,7 +518,7 @@ class SettingsPage {
 		?>
 		<div class="wrap wpmediaverse-admin mvs-settings-page">
 			<?php
-			echo \WPMediaVerse\Core\Plugin::container()->get( 'template_helpers' )->render_admin_page_header( // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped by the helper.
+			$mvs_out = \WPMediaVerse\Core\Plugin::container()->get( 'template_helpers' )->render_admin_page_header(
 				array(
 					'title'       => __( 'Settings', 'wpmediaverse' ),
 					'icon'        => 'settings',
@@ -526,6 +526,7 @@ class SettingsPage {
 					'actions'     => '<a href="' . esc_url( admin_url( 'admin.php?page=mvs-setup' ) ) . '" class="mvs-btn"><i data-lucide="wand-2" class="mvs-icon--sm" aria-hidden="true"></i>' . esc_html__( 'Run Setup Wizard', 'wpmediaverse' ) . '</a>',
 				)
 			);
+			echo $mvs_out; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped by the helper.
 			?>
 
 		<div class="mvs-settings-wrap">

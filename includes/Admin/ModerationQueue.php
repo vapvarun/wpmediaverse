@@ -284,13 +284,14 @@ class ModerationQueue {
 		?>
 		<div class="wrap wpmediaverse-admin">
 			<?php
-			echo \WPMediaVerse\Core\Plugin::container()->get( 'template_helpers' )->render_admin_page_header( // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped by the helper.
+			$mvs_out = \WPMediaVerse\Core\Plugin::container()->get( 'template_helpers' )->render_admin_page_header(
 				array(
 					'title'       => __( 'Moderation', 'wpmediaverse' ),
 					'icon'        => 'shield-check',
 					'description' => __( 'Review and manage flagged, pending, and reported media items.', 'wpmediaverse' ),
 				)
 			);
+			echo $mvs_out; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped by the helper.
 			?>
 
 			<?php
@@ -394,13 +395,14 @@ class ModerationQueue {
 			<div class="mvs-widget-body mvs-widget-body--flush">
 				<?php if ( empty( $result['items'] ) ) : ?>
 					<?php
-					echo \WPMediaVerse\Core\Plugin::container()->get( 'template_helpers' )->render_admin_empty_state(
+					$mvs_out = \WPMediaVerse\Core\Plugin::container()->get( 'template_helpers' )->render_admin_empty_state(
 						array(
 							'icon'    => 'shield-check',
 							'title'   => __( 'Queue is Clear', 'wpmediaverse' ),
 							'message' => __( 'No items in this queue. All clear!', 'wpmediaverse' ),
 						)
 					); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- pre-escaped HTML. 
+					echo $mvs_out; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped by the helper.
 					?>
 				<?php else : ?>
 					<form method="post" id="mvs-moderation-bulk-form">

@@ -143,13 +143,14 @@ class IntegrationsPage {
 		<div class="wrap wpmediaverse-admin mvs-integrations-page">
 
 			<?php
-			echo \WPMediaVerse\Core\Plugin::container()->get( 'template_helpers' )->render_admin_page_header( // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped by the helper.
+			$mvs_out = \WPMediaVerse\Core\Plugin::container()->get( 'template_helpers' )->render_admin_page_header(
 				array(
 					'title'       => __( 'Integrations', 'wpmediaverse' ),
 					'icon'        => 'blocks',
 					'description' => __( 'Extend MediaVerse with the Wbcom stack. Each plugin works on its own - installing one here does not tie it to MediaVerse.', 'wpmediaverse' ),
 				)
 			);
+			echo $mvs_out; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped by the helper.
 			?>
 
 			<?php if ( 'ok' === $install_state ) : ?>

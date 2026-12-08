@@ -91,7 +91,7 @@ require MVS_PLUGIN_DIR . 'templates/partials/router-region-open.php';
 						printf(
 							/* translators: %d: number of items */
 							esc_html( _n( '%d item', '%d items', $mvs_coll_total, 'wpmediaverse' ) ),
-							$mvs_coll_total
+							(int) $mvs_coll_total
 						);
 						?>
 					</span>

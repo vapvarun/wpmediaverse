@@ -375,7 +375,7 @@ $mvs_archive_url = \WPMediaVerse\Core\Plugin::container()->get( 'template_helper
 	// Search is not passed: Explore has its own search bar above, with the
 	// people/media mode switch attached to it. Sort, direction and the count are
 	// what was missing.
-	echo \WPMediaVerse\Core\Plugin::container()->get( 'template_helpers' )->render_explore_sort_toolbar( // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- the helper escapes every value.
+	$mvs_out = \WPMediaVerse\Core\Plugin::container()->get( 'template_helpers' )->render_explore_sort_toolbar(
 		(int) $total_items,
 		array(
 			\WPMediaVerse\Core\TemplateHelpers::EXPLORE_SEARCH_PARAM => $mvs_search,
@@ -384,6 +384,7 @@ $mvs_archive_url = \WPMediaVerse\Core\Plugin::container()->get( 'template_helper
 		),
 		$mvs_listing['capped']
 	);
+	echo $mvs_out; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- the helper escapes every value.
 	?>
 
 	<?php
@@ -432,12 +433,13 @@ $mvs_archive_url = \WPMediaVerse\Core\Plugin::container()->get( 'template_helper
 				// albums, exactly as the dashboard picker does. Without it the
 				// picker listed every album on the site and every foreign choice
 				// died with 403 mvs_forbidden. Basecamp 10320911477.
-				echo wp_interactivity_data_wp_context( // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+				$mvs_out = wp_interactivity_data_wp_context(
 					array(
 						'restUrl' => esc_url_raw( rest_url( 'mvs/v1/' ) ),
 						'userId'  => get_current_user_id(),
 					)
 				);
+				echo $mvs_out; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
 				?>
 				data-wp-on-document--keydown="actions.exploreBulkKeydown"
 				data-wp-bind--hidden="!state.hasBulk" hidden

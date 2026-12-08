@@ -182,8 +182,7 @@ $mvs_archive_url = \WPMediaVerse\Core\Plugin::container()->get( 'template_helper
 				<span class="mvs-follow-btn-wrap"
 					data-wp-interactive="mvs/media-social"
 					<?php
-					// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- wp_interactivity_data_wp_context() handles its own escaping.
-					echo wp_interactivity_data_wp_context(
+					$mvs_out = wp_interactivity_data_wp_context(
 						array(
 							'followAuthorId' => $mvs_author_id,
 							'isFollowing'    => false,
@@ -191,6 +190,7 @@ $mvs_archive_url = \WPMediaVerse\Core\Plugin::container()->get( 'template_helper
 							'nonce'          => wp_create_nonce( 'wp_rest' ),
 						)
 					);
+					echo $mvs_out; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- wp_interactivity_data_wp_context() handles its own escaping.
 					?>
 					data-wp-init="callbacks.initFollow">
 					<?php
@@ -360,8 +360,7 @@ $mvs_archive_url = \WPMediaVerse\Core\Plugin::container()->get( 'template_helper
 				<div class="mvs-media-video"
 					data-wp-interactive="mvs/media-player"
 					<?php
-					// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- wp_interactivity_data_wp_context() handles its own escaping.
-					echo wp_interactivity_data_wp_context(
+					$mvs_out = wp_interactivity_data_wp_context(
 						array(
 							'mediaId'      => $mvs_media_id,
 							'restUrl'      => esc_url_raw( rest_url( 'mvs/v1/media/' . $mvs_media_id . '/view' ) ),
@@ -384,6 +383,7 @@ $mvs_archive_url = \WPMediaVerse\Core\Plugin::container()->get( 'template_helper
 							'resumeLabel'  => '',
 						)
 					);
+					echo $mvs_out; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- wp_interactivity_data_wp_context() handles its own escaping.
 					?>
 					<?php
 					// The view is recorded once by the mvs/media-social wrapper's
@@ -426,8 +426,7 @@ $mvs_archive_url = \WPMediaVerse\Core\Plugin::container()->get( 'template_helper
 				<div class="mvs-media-audio"
 					data-wp-interactive="mvs/media-player"
 					<?php
-					// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- wp_interactivity_data_wp_context() handles its own escaping.
-					echo wp_interactivity_data_wp_context(
+					$mvs_out = wp_interactivity_data_wp_context(
 						array(
 							'mediaId'      => $mvs_media_id,
 							'restUrl'      => esc_url_raw( rest_url( 'mvs/v1/media/' . $mvs_media_id . '/view' ) ),
@@ -443,6 +442,7 @@ $mvs_archive_url = \WPMediaVerse\Core\Plugin::container()->get( 'template_helper
 							'sessionId'    => defined( 'MVS_PRO_VERSION' ) ? substr( wp_generate_uuid4(), 0, 32 ) : '',
 						)
 					);
+					echo $mvs_out; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- wp_interactivity_data_wp_context() handles its own escaping.
 					?>
 					<?php
 					// The view is recorded once by the mvs/media-social wrapper's

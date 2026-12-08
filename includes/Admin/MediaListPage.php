@@ -124,17 +124,16 @@ class MediaListPage {
 
 		$base_url    = admin_url( 'admin.php?page=mvs-media' );
 		$mvs_columns = self::extra_columns();
+		$mvs_out = \WPMediaVerse\Core\Plugin::container()->get( 'template_helpers' )->render_admin_page_header(
+			array(
+				'title'       => __( 'All Media', 'wpmediaverse' ),
+				'icon'        => 'images',
+				'description' => __( 'Manage all uploaded media across your community.', 'wpmediaverse' ),
+			)
+		);
 		?>
 		<div class="wrap wpmediaverse-admin">
-			<?php
-			echo \WPMediaVerse\Core\Plugin::container()->get( 'template_helpers' )->render_admin_page_header( // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped by the helper.
-				array(
-					'title'       => __( 'All Media', 'wpmediaverse' ),
-					'icon'        => 'images',
-					'description' => __( 'Manage all uploaded media across your community.', 'wpmediaverse' ),
-				)
-			);
-			?>
+			<?php echo $mvs_out; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped by the helper. ?>
 
 			<?php self::render_status_tabs( $status_counts, $status_filter, $base_url ); ?>
 
@@ -233,8 +232,7 @@ class MediaListPage {
 									<tr class="no-items">
 										<td class="colspanchange" colspan="<?php echo esc_attr( (string) ( ( self::show_ai_column() ? 9 : 8 ) + count( $mvs_columns ) ) ); ?>">
 											<?php
-											// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- the helper escapes; 'actions' is built escaped here.
-											echo \WPMediaVerse\Core\Plugin::container()->get( 'template_helpers' )->render_admin_empty_state(
+											$mvs_out = \WPMediaVerse\Core\Plugin::container()->get( 'template_helpers' )->render_admin_empty_state(
 												$has_active_filters
 													? array(
 														'icon'    => 'images',
@@ -252,6 +250,7 @@ class MediaListPage {
 														'message' => __( 'Once users upload media it will appear here.', 'wpmediaverse' ),
 													)
 											);
+											echo $mvs_out; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- the helper escapes; 'actions' is built escaped here.
 											?>
 										</td>
 									</tr>
@@ -739,16 +738,15 @@ class MediaListPage {
 	private static function render_media_not_found(): void {
 		$helpers = \WPMediaVerse\Core\Plugin::container()->get( 'template_helpers' );
 		echo '<div class="wrap wpmediaverse-admin">';
-		// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- both helpers escape.
-		echo $helpers->render_admin_page_header(
+		$mvs_out = $helpers->render_admin_page_header(
 			array(
 				'title'       => __( 'Media not found', 'wpmediaverse' ),
 				'icon'        => 'image-off',
 				'description' => __( 'The media item this link points to is not in the library.', 'wpmediaverse' ),
 			)
 		);
-		// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- both helpers escape.
-		echo $helpers->render_admin_empty_state(
+		echo $mvs_out; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- both helpers escape.
+		$mvs_out = $helpers->render_admin_empty_state(
 			array(
 				'icon'    => 'image-off',
 				'title'   => __( 'This media item does not exist', 'wpmediaverse' ),
@@ -756,6 +754,7 @@ class MediaListPage {
 				'actions' => '<a class="button button-primary" href="' . esc_url( admin_url( 'admin.php?page=mvs-media' ) ) . '">' . esc_html__( 'Back to all media', 'wpmediaverse' ) . '</a>',
 			)
 		);
+		echo $mvs_out; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- both helpers escape.
 		echo '</div>';
 	}
 
@@ -1516,7 +1515,7 @@ class MediaListPage {
 		?>
 		<div class="wrap wpmediaverse-admin">
 			<?php
-			echo \WPMediaVerse\Core\Plugin::container()->get( 'template_helpers' )->render_admin_page_header( // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped by the helper.
+			$mvs_out = \WPMediaVerse\Core\Plugin::container()->get( 'template_helpers' )->render_admin_page_header(
 				array(
 					/* translators: %d: media id */
 					'title'   => sprintf( __( 'Media #%d', 'wpmediaverse' ), $media_id ),
@@ -1524,6 +1523,7 @@ class MediaListPage {
 					'actions' => '<a class="button" href="' . esc_url( admin_url( 'admin.php?page=mvs-media' ) ) . '">&larr; ' . esc_html__( 'All media', 'wpmediaverse' ) . '</a>',
 				)
 			);
+			echo $mvs_out; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped by the helper.
 			?>
 
 			<?php

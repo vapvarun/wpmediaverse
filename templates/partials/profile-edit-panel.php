@@ -34,8 +34,7 @@ $mvs_deferred  = $mvs_community['fields'];
 	<?php echo ( isset( $mvs_dash_active ) && 'profile' === $mvs_dash_active ) ? '' : 'hidden'; ?>>
 			<div data-wp-interactive="mvs/profile-edit"
 			<?php
-			// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- wp_interactivity_data_wp_context() handles its own escaping.
-			echo wp_interactivity_data_wp_context(
+			$mvs_out = wp_interactivity_data_wp_context(
 				array(
 					'restUrl'         => esc_url_raw( rest_url( 'mvs/v1/' ) ),
 					'nonce'           => wp_create_nonce( 'wp_rest' ),
@@ -58,6 +57,7 @@ $mvs_deferred  = $mvs_community['fields'];
 					'errorMessage'    => '',
 				)
 			);
+			echo $mvs_out; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- wp_interactivity_data_wp_context() handles its own escaping.
 			?>
 			>
 

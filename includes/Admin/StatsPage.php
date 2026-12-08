@@ -156,17 +156,16 @@ class StatsPage {
 			$active_tab = 'overview';
 		}
 
+		$mvs_out = \WPMediaVerse\Core\Plugin::container()->get( 'template_helpers' )->render_admin_page_header(
+			array(
+				'title'       => __( 'Media Stats', 'wpmediaverse' ),
+				'icon'        => 'bar-chart-3',
+				'description' => __( 'Track views, downloads, reactions, and AI usage across your media library.', 'wpmediaverse' ),
+			)
+		);
 		?>
 		<div class="wrap wpmediaverse-admin">
-			<?php
-			echo \WPMediaVerse\Core\Plugin::container()->get( 'template_helpers' )->render_admin_page_header( // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped by the helper.
-				array(
-					'title'       => __( 'Media Stats', 'wpmediaverse' ),
-					'icon'        => 'bar-chart-3',
-					'description' => __( 'Track views, downloads, reactions, and AI usage across your media library.', 'wpmediaverse' ),
-				)
-			);
-			?>
+			<?php echo $mvs_out; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped by the helper. ?>
 
 			<?php // Show tabs only when more than 1 tab exists. ?>
 			<?php if ( count( $tabs ) > 1 ) : ?>
@@ -210,11 +209,9 @@ class StatsPage {
 		$range       = isset( $_GET['range'] ) ? sanitize_text_field( wp_unslash( $_GET['range'] ) ) : 'all';
 		$range_start = $this->get_range_start( $range );
 
-		// Library totals (media, documents, albums, storage) live on the
-		// Overview screen; 2.6.0 dropped the duplicate cards here. This tab
-		// shows what the date range changes: engagement and the leaderboard,
-		// through the aggregates service (Rule 16 puts site-wide aggregates
-		// there, and Rule 7 keeps the index join out of an admin page).
+		// Library totals live on the Overview screen. This tab shows what the date
+		// range changes (engagement, leaderboard) through the aggregates service,
+		// which owns site-wide aggregates and keeps the index join out of admin.
 		$mvs_aggregates = \WPMediaVerse\Core\Plugin::container()->get( 'admin_aggregates' );
 		$mvs_since      = $range_start ? (string) $range_start : '';
 
@@ -308,13 +305,14 @@ class StatsPage {
 						</table>
 					<?php else : ?>
 						<?php
-						echo \WPMediaVerse\Core\Plugin::container()->get( 'template_helpers' )->render_admin_empty_state(
+						$mvs_out = \WPMediaVerse\Core\Plugin::container()->get( 'template_helpers' )->render_admin_empty_state(
 							array(
 								'icon'    => 'bar-chart-3',
 								'title'   => __( 'No Stats Yet', 'wpmediaverse' ),
 								'message' => __( 'Views will appear once users start browsing media.', 'wpmediaverse' ),
 							)
-						); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- pre-escaped HTML. 
+						);
+						echo $mvs_out; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped by the helper.
 						?>
 					<?php endif; ?>
 				</div>

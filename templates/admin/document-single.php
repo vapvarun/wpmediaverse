@@ -24,13 +24,14 @@ $mvs_privacy  = (string) ( $mvs_row['privacy'] ?? 'private' );
 <div class="wrap wpmediaverse-admin mvs-documents-admin">
 
 	<?php
-	echo \WPMediaVerse\Core\Plugin::container()->get( 'template_helpers' )->render_admin_page_header( // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped by the helper.
+	$mvs_out = \WPMediaVerse\Core\Plugin::container()->get( 'template_helpers' )->render_admin_page_header(
 		array(
 			'title'   => __( 'Edit Document', 'wpmediaverse' ),
 			'icon'    => 'file-pen',
 			'actions' => '<a href="' . esc_url( $mvs_list_url ) . '" class="page-title-action">' . esc_html__( 'Back to Documents', 'wpmediaverse' ) . '</a>',
 		)
 	);
+	echo $mvs_out; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped by the helper.
 	?>
 
 	<?php if ( '' !== $mvs_notice ) : ?>

@@ -143,7 +143,7 @@ class TagManagementPage {
 		?>
 		<div class="wrap wpmediaverse-admin">
 			<?php
-			echo \WPMediaVerse\Core\Plugin::container()->get( 'template_helpers' )->render_admin_page_header( // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped by the helper.
+			$mvs_out = \WPMediaVerse\Core\Plugin::container()->get( 'template_helpers' )->render_admin_page_header(
 				array(
 					'title'       => __( 'Tags', 'wpmediaverse' ),
 					'icon'        => 'tags',
@@ -152,6 +152,7 @@ class TagManagementPage {
 						. '<a href="' . esc_url( $base_url ) . '" class="page-title-action">' . esc_html__( 'Refresh', 'wpmediaverse' ) . '</a>',
 				)
 			);
+			echo $mvs_out; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped by the helper.
 			?>
 
 			<form method="get" action="">
@@ -226,8 +227,7 @@ class TagManagementPage {
 					<tr class="no-items">
 						<td class="colspanchange" colspan="4">
 							<?php
-							// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- pre-escaped HTML.
-							echo \WPMediaVerse\Core\Plugin::container()->get( 'template_helpers' )->render_admin_empty_state(
+							$mvs_out = \WPMediaVerse\Core\Plugin::container()->get( 'template_helpers' )->render_admin_empty_state(
 								$mvs_searching
 									? array(
 										'icon'    => 'search',
@@ -240,6 +240,7 @@ class TagManagementPage {
 										'message' => __( 'Tags appear here once members add them to their media. You can also add one with Add New Tag.', 'wpmediaverse' ),
 									)
 							);
+							echo $mvs_out; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- pre-escaped HTML.
 							?>
 						</td>
 					</tr>
@@ -815,7 +816,7 @@ class TagManagementPage {
 		?>
 		<div class="wrap wpmediaverse-admin">
 			<?php
-			echo \WPMediaVerse\Core\Plugin::container()->get( 'template_helpers' )->render_admin_page_header( // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped by the helper.
+			$mvs_out = \WPMediaVerse\Core\Plugin::container()->get( 'template_helpers' )->render_admin_page_header(
 				array(
 					// translators: %s: tag name.
 					'title'   => sprintf( __( 'Edit Tag: %s', 'wpmediaverse' ), $tag->name ),
@@ -823,6 +824,7 @@ class TagManagementPage {
 					'actions' => '<a href="' . esc_url( $cancel_url ) . '" class="page-title-action">' . esc_html__( '← Back to Tags', 'wpmediaverse' ) . '</a>',
 				)
 			);
+			echo $mvs_out; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped by the helper.
 			?>
 
 			<form method="post" action="<?php echo esc_url( $form_action ); ?>">
@@ -946,13 +948,14 @@ class TagManagementPage {
 		?>
 		<div class="wrap wpmediaverse-admin">
 			<?php
-			echo \WPMediaVerse\Core\Plugin::container()->get( 'template_helpers' )->render_admin_page_header( // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped by the helper.
+			$mvs_out = \WPMediaVerse\Core\Plugin::container()->get( 'template_helpers' )->render_admin_page_header(
 				array(
 					'title'   => __( 'Add New Tag', 'wpmediaverse' ),
 					'icon'    => 'tag',
 					'actions' => '<a href="' . esc_url( $cancel_url ) . '" class="page-title-action">' . esc_html__( '← Back to Tags', 'wpmediaverse' ) . '</a>',
 				)
 			);
+			echo $mvs_out; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped by the helper.
 			?>
 
 			<form method="post" action="<?php echo esc_url( $form_action ); ?>">
