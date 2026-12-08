@@ -9,7 +9,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-08T09:38:06+00:00\n"
+"POT-Creation-Date: 2026-12-08T15:50:32+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: wpmediaverse\n"
@@ -2837,8 +2837,8 @@ msgstr ""
 #: includes/Admin/Settings/SettingsPage.php:432
 #: includes/Admin/Settings/SettingsPage.php:437
 #: includes/Core/DashboardSections.php:428
-#: includes/Core/TemplateLoader.php:1100
-#: includes/Core/TemplateLoader.php:1112
+#: includes/Core/TemplateLoader.php:696
+#: includes/Core/TemplateLoader.php:1311
 #: includes/Integrations/BuddyPress/GroupTabIntegration.php:60
 #: includes/Integrations/BuddyPress/GroupTabIntegration.php:253
 #: includes/Integrations/BuddyPress/ProfileTabIntegration.php:108
@@ -4739,23 +4739,23 @@ msgstr ""
 msgid "Resumed at"
 msgstr ""
 
-#: includes/Core/TemplateLoader.php:1100
+#: includes/Core/TemplateLoader.php:1311
 #: templates/media-single.php:329
 msgid "Log in to view"
 msgstr ""
 
-#: includes/Core/TemplateLoader.php:1202
+#: includes/Core/TemplateLoader.php:1362
 #: includes/Services/HealthCheckService.php:269
 msgid "Explore Media"
 msgstr ""
 
 #. translators: %s: user display name
-#: includes/Core/TemplateLoader.php:1254
+#: includes/Core/TemplateLoader.php:1414
 #, php-format
 msgid "%s: Media"
 msgstr ""
 
-#: includes/Core/TemplateLoader.php:1300
+#: includes/Core/TemplateLoader.php:1460
 #: includes/Shortcodes/Shortcodes.php:739
 #: templates/explore.php:161
 #: templates/partials/dashboard-content.php:363
