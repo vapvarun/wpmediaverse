@@ -26,7 +26,7 @@ class ThirdPartyOutputTest extends WP_UnitTestCase {
 	);
 
 	public function tear_down(): void {
-		foreach ( array( 'mvs_seo_plugin_active', 'wpseo_opengraph_title', 'wpseo_metadesc', 'wpseo_opengraph_type', 'rank_math/opengraph/facebook/og_title', 'wpseo_add_opengraph_images', 'template' ) as $hook ) {
+		foreach ( array( 'mvs_seo_plugin_active', 'wpseo_opengraph_title', 'wpseo_metadesc', 'wpseo_opengraph_type', 'rank_math/opengraph/facebook/og_title', 'wpseo_add_opengraph_images', 'template', 'wpseo_canonical', 'wpseo_robots', 'rank_math/frontend/robots', 'get_canonical_url' ) as $hook ) {
 			remove_all_filters( $hook );
 		}
 		remove_all_actions( 'wp_head' );
@@ -101,5 +101,34 @@ class ThirdPartyOutputTest extends WP_UnitTestCase {
 		$this->assertSame( 'full_width', get_post_meta( $fresh, 'reign_wbcom_metabox_data', true )['layout']['site_layout'] );
 		$this->assertSame( 'left_sidebar', get_post_meta( $chosen, 'reign_wbcom_metabox_data', true )['layout']['site_layout'] );
 		$this->assertFalse( method_exists( TemplateLoader::class, 'force_reign_full_width' ), 'Reign meta is stored, never rewritten on read.' );
+	}
+
+	private function gate(): void {
+		$method = new \ReflectionMethod( TemplateLoader::class, 'apply_gated_meta' );
+		$method->setAccessible( true );
+		$method->invoke( null );
+	}
+
+	public function test_a_gated_page_is_noindex_with_no_canonical_through_the_seo_plugin(): void {
+		remove_all_actions( 'wp_head' );
+		add_filter( 'mvs_seo_plugin_active', '__return_true' );
+		add_filter( 'wpseo_canonical', static fn() => 'https://example.org/explore-media/', 20 );
+
+		$this->gate();
+
+		$this->assertSame( '', apply_filters( 'wpseo_canonical', 'https://example.org/explore-media/' ) );
+		$this->assertSame( 'noindex, nofollow', apply_filters( 'wpseo_robots', 'index, follow' ) );
+		$this->assertSame( 'noindex', apply_filters( 'rank_math/frontend/robots', array( 'index' => 'index' ) )['index'] );
+		$this->assertStringNotContainsString( 'robots', $this->head() );
+	}
+
+	public function test_a_gated_page_prints_its_own_noindex_without_an_seo_plugin(): void {
+		remove_all_actions( 'wp_head' );
+		add_filter( 'mvs_seo_plugin_active', '__return_false' );
+
+		$this->gate();
+
+		$this->assertStringContainsString( '<meta name="robots" content="noindex,nofollow" />', $this->head() );
+		$this->assertSame( '', apply_filters( 'get_canonical_url', 'https://example.org/media/a/' ) );
 	}
 }

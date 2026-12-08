@@ -794,6 +794,54 @@ class TemplateLoader {
 	}
 
 	/**
+	 * Keep a gated page (the "log in to view" prompt) out of search: noindex, and no canonical or share link.
+	 *
+	 * With an SEO plugin active it prints the robots tag and MediaVerse hands it the values; with
+	 * none, MediaVerse prints its own. Runs after align_route_identity()'s canonical filters.
+	 *
+	 * @since 2.8.1
+	 */
+	private static function apply_gated_meta(): void {
+		add_filter( 'get_canonical_url', '__return_empty_string', 30 );
+
+		if ( ! self::seo_plugin_active() ) {
+			add_action(
+				'wp_head',
+				static function (): void {
+					echo '<meta name="robots" content="noindex,nofollow" />' . "\n";
+				},
+				1
+			);
+			return;
+		}
+
+		foreach ( array( 'wpseo_canonical', 'wpseo_opengraph_url', 'rank_math/frontend/canonical', 'rank_math/opengraph/url' ) as $hook ) {
+			add_filter( $hook, '__return_empty_string', 30 );
+		}
+		add_filter(
+			'wpseo_robots',
+			static function (): string {
+				return 'noindex, nofollow';
+			},
+			30
+		);
+		add_filter(
+			'rank_math/frontend/robots',
+			static function ( $robots ): array {
+				return array_merge(
+					(array) $robots,
+					array(
+						'index'  => 'noindex',
+						'follow' => 'nofollow',
+					)
+				);
+			},
+			30
+		);
+		self::refresh_rank_math();
+	}
+
+	/**
 	 * MediaVerse's own Open Graph and Twitter tags, for a site with no SEO plugin.
 	 *
 	 * @since 2.8.1
@@ -1248,13 +1296,7 @@ class TemplateLoader {
 		if ( ! $can_view ) {
 			status_header( 403 );
 			nocache_headers();
-			add_action(
-				'wp_head',
-				static function () {
-					echo '<meta name="robots" content="noindex,nofollow" />' . "\n";
-				},
-				1
-			);
+			self::apply_gated_meta();
 		}
 
 		// Set page title.

@@ -588,7 +588,7 @@ Free frontend, then Free admin, settings, tools and REST, then Pro.
 - **Where:** `/media/<slug>/` for an item you cannot view.
 - **Setup:** A `private` item belonging to someone else.
 - **Steps:** 1. View page source of the denied page. 2. Check `<title>`, meta description, and any inline JSON.
-- **Expected:** Page title reads "Log in to view" or the equivalent branded-404 title — never the real item title. No Open Graph tags at all (see MV-EXP-012).
+- **Expected:** Page title reads "Log in to view" or the equivalent branded-404 title — never the real item title. No Open Graph tags at all (see MV-EXP-012). Exactly one robots tag, `noindex, nofollow`, and no canonical link or `og:url`, with or without Yoast SEO or Rank Math active (with one active, that plugin prints them).
 - **UX expectation:** This must hold even for a search engine crawler or a "view source" check — it's a data-leak test, not a rendering nicety.
 - **Settings that change it:** none.
 - **Edge cases:** A document behaves differently — it always gets the plain 404, never the "log in to view" prompt, because a filename can carry a client's identity.
