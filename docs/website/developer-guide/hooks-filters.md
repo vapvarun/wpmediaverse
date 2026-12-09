@@ -388,6 +388,7 @@ Every hook Free and Pro fire, generated from the code (`php bin/hooks-reference.
 | `mvs_rest_require_auth` | filter | Free + Pro | 2.2.0 |
 | `mvs_rest_timestamp_keys` | filter | Free | 2.1.0 |
 | `mvs_safety_refuses` | filter | Free | 2.6.2 |
+| `mvs_seo_plugin_active` | filter | Free | 2.8.0 |
 | `mvs_seo_title_separator` | filter | Free | 2.1.0 |
 | `mvs_serve_expired_public_urls` | filter | Free | 1.6.0 |
 | `mvs_serve_offload` | filter | Free | 2.6.1 |

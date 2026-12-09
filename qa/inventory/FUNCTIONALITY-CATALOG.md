@@ -363,8 +363,9 @@ Free frontend, then Free admin, settings, tools and REST, then Pro.
 - **Setup:** A public (or otherwise viewable) media item with a title/description/thumbnail.
 - **Steps:** 1. View page source of a public media permalink. 2. Check for `og:title`, `og:image`, `og:description`, `twitter:card`.
 - **Expected:** Tags present, using the item's title/description (trimmed to 280 chars) and a thumbnail (signed if the item is shareable-but-private). Absent entirely on non-media pages.
+- **With an SEO plugin:** With Yoast SEO, Rank Math, All in One SEO, SEOPress or The SEO Framework active, MediaVerse prints none of these tags itself and removes nothing that plugin prints. Yoast and Rank Math print one set carrying the item's title, description, type, image (with the item's title as its alt text) and URL, handed over through their own filters. Check: page source has exactly one `og:title`, it is the item's, and there is no `<!-- MediaVerse Open Graph -->` block. The `mvs_seo_plugin_active` filter overrides the detection.
 - **UX expectation:** For a viewer who is denied access (private item, or a signed-out visitor who would need to log in), NO Open Graph tags are emitted at all — a shared link must never leak the title, owner or image of gated media. A signed-in viewer of a non-public item gets the tags without `og:image`: that image is signed for a visitor and passes the privacy check, so it is only ever a public item's thumbnail (2.8.0).
-- **Settings that change it:** none.
+- **Settings that change it:** none (filter `mvs_seo_plugin_active`).
 - **Edge cases:** A document (`document`/`legacy_document` media_type) still gets a page and, per the single-media privacy rule, denial is a plain branded 404 (documents never get the "log in to view" prompt, since a filename can carry a client name).
 
 #### MV-EXP-013 — Theme builder header and footer, and SEO output, on MediaVerse routes
@@ -382,6 +383,17 @@ Free frontend, then Free admin, settings, tools and REST, then Pro.
 
 ### Area: Single media + lightbox (MED)
 
+
+#### MV-EXP-014 — MediaVerse pages render without the theme's sidebar
+- **Edition:** Free
+- **Who:** Site owner, Visitor, Member
+- **Where:** The pages MediaVerse creates (Explore, My Media, Upload, Explore Documents and any mapped in Settings > Pages), and every MediaVerse route that uses the Explore page (single media, member media, Messages).
+- **Setup:** Activate MediaVerse, or switch theme, on Reign, BuddyX / BuddyX Pro, or any other theme.
+- **Steps:** 1. Open Explore Media at 1440 and 390. 2. On Reign, open the Explore page in the editor and look at Reign's page layout setting. 3. Set a different layout there and reload the front end.
+- **Expected:** No blog sidebar beside MediaVerse content. Reign: the page's stored Reign layout is "Full Width" (meta `reign_wbcom_metabox_data`), visible and changeable in Reign's own page settings; a layout the owner chose is kept, never overwritten. BuddyX / BuddyX Pro: the page template is "Page No Sidebar". Other themes: MediaVerse's own sidebar-free shell.
+- **UX expectation:** The owner's choice in the theme's own page settings always wins; MediaVerse fills in only an unset layout and never rewrites a theme setting while the page loads.
+- **Settings that change it:** the theme's page layout / page template; filters `mvs_app_page_ids`, `mvs_app_template`, `mvs_no_sidebar_templates`.
+- **Edge cases:** Existing sites get the Reign layout once on upgrade to 2.8.0 (option `mvs_app_page_templates_synced` = 2) and again on every switch to Reign.
 #### MV-MED-001 — View a single media page
 - **Edition:** Free
 - **Who:** Visitor, Member (subject to the item's privacy), Owner, Admin/Moderator
@@ -576,7 +588,7 @@ Free frontend, then Free admin, settings, tools and REST, then Pro.
 - **Where:** `/media/<slug>/` for an item you cannot view.
 - **Setup:** A `private` item belonging to someone else.
 - **Steps:** 1. View page source of the denied page. 2. Check `<title>`, meta description, and any inline JSON.
-- **Expected:** Page title reads "Log in to view" or the equivalent branded-404 title — never the real item title. No Open Graph tags at all (see MV-EXP-012).
+- **Expected:** Page title reads "Log in to view" or the equivalent branded-404 title — never the real item title. No Open Graph tags at all (see MV-EXP-012). Exactly one robots tag, `noindex, nofollow`, and no canonical link or `og:url`, with or without Yoast SEO or Rank Math active (with one active, that plugin prints them).
 - **UX expectation:** This must hold even for a search engine crawler or a "view source" check — it's a data-leak test, not a rendering nicety.
 - **Settings that change it:** none.
 - **Edge cases:** A document behaves differently — it always gets the plain 404, never the "log in to view" prompt, because a filename can carry a client's identity.
