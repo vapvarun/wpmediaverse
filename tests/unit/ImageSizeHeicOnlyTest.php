@@ -18,6 +18,14 @@ use WPMediaVerse\Services\UploadService;
  */
 class ImageSizeHeicOnlyTest extends WP_UnitTestCase {
 
+	public function set_up(): void {
+		parent::set_up();
+		// The stand-in cannot replace a loaded extension, and the real one cannot count its calls.
+		if ( extension_loaded( 'imagick' ) ) {
+			$this->markTestSkipped( 'Needs a PHP without the imagick extension, as on the CI image.' );
+		}
+	}
+
 	private function size_of( string $mime ) {
 		if ( ! class_exists( 'Imagick', false ) ) {
 			// phpcs:ignore Squiz.PHP.Eval.Discouraged -- a recording stand-in for the extension, this process only.

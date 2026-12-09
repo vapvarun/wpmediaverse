@@ -92,12 +92,17 @@ $mvs_report_reasons = array(
 	?>
 </button>
 <?php if ( $mvs_messaging_on ) : ?>
-	<button type="button" class="mvs-btn mvs-btn--secondary mvs-btn--small mvs-message-btn"
+	<?php
+	// A link to the inbox, opened on this member: it works wherever no chat panel or host takes the click (profile-actions.js).
+	/** This filter is documented in includes/Core/Plugin.php */
+	$mvs_host_opens = (bool) apply_filters( 'mvs_buddynext_active', false );
+	?>
+	<a class="mvs-btn mvs-btn--secondary mvs-btn--small mvs-message-btn"
+		href="<?php echo esc_url( \WPMediaVerse\Core\Plugin::messages_url() . '#mvs-chat/user/' . (int) $mvs_profile_id ); ?>"
 		data-user-id="<?php echo esc_attr( $mvs_profile_id ); ?>"
-		data-rest-url="<?php echo esc_url( rest_url( 'mvs/v1/' ) ); ?>"
-		data-nonce="<?php echo esc_attr( wp_create_nonce( 'wp_rest' ) ); ?>">
+		data-host-opens="<?php echo $mvs_host_opens ? '1' : '0'; ?>">
 		<?php esc_html_e( 'Message', 'wpmediaverse' ); ?>
-	</button>
+	</a>
 <?php endif; ?>
 <span class="mvs-actions-overflow">
 	<button type="button" class="mvs-btn mvs-btn--text mvs-btn--small mvs-actions-more"

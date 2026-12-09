@@ -2,7 +2,7 @@
 Contributors: vapvarun, wbcomdesigns
 Tags: media, gallery, buddypress, social media, albums
 Requires at least: 6.5
-Tested up to: 7.1
+Tested up to: 7.2
 Stable tag: 2.8.0
 Requires PHP: 8.1
 License: GPLv2 or later
@@ -137,6 +137,8 @@ iPhone photos and voice memos upload, every upload follows the owner's file sett
 * New      - Searching members with an @handle finds that member.
 * New      - Moderation opens on the tab that has work, shows each report's details and reason, and can remove the media and resolve the report in one step.
 * New      - The chat Requests tab shows how many message requests are waiting, and each pending conversation is labelled Request.
+* New      - With BuddyNext active, the floating chat now shows on every page for signed-in members, with the same conversations as BuddyNext Messages; turn it off or move it to the left corner under MediaVerse > Settings > Messages.
+* New      - The floating chat links to the full inbox.
 * Improve  - Chat, avatar, Replace and every file picker follow the owner's allowed file types and size limit, and a file that is too big or not offered is refused in the browser, by name, before it uploads.
 * Improve  - The file type settings say when WordPress itself refuses a type.
 * Improve  - Replace stores the new file on the server and copies it to cloud storage in the background, like a new upload, so a member no longer waits on the cloud; old copies leave the server at once and the cloud shortly after.
@@ -176,6 +178,14 @@ iPhone photos and voice memos upload, every upload follows the owner's file sett
 * Improve  - The Messages page shows logged-out visitors a Log in screen that brings them back to their messages.
 * Improve  - With Yoast SEO, Rank Math, All in One SEO, SEOPress or The SEO Framework active, a media page's share title, description and image go through the SEO plugin, so the page prints one set of share tags.
 * Improve  - On the Reign theme, MediaVerse pages are set to Full Width once, and a layout the owner picks afterwards is kept.
+* Fix      - With location removal on, PNG and WebP uploads no longer keep their GPS position, including damaged files, which are repaired or refused.
+* Fix      - The profile Message button opens the Messages page when the floating chat is turned off or hidden on that page.
+* Fix      - The Messages page keeps working after permalinks are saved while messaging is turned off.
+* Fix      - An image whose picture data is damaged is refused with a clear message instead of being stored as a broken tile.
+* Fix      - A member who declined a message request no longer receives hidden follow-ups: the sender is told the member is not accepting messages from them.
+* Fix      - In My Media, the lightbox steps through a gallery's photos in the same order as the tiles, and Esc returns focus to the photo last shown.
+* Fix      - Default Privacy Level and the BuddyPress post privacy offer Followers, like every upload picker.
+* Fix      - The chat's All, Unread, Requests and Archived filters tell screen readers which one is on.
 * Fix      - MediaVerse no longer removes the share tags another plugin prints.
 * Fix      - The log-in-to-view page of a members-only item tells search engines not to index it and has no canonical link, with or without an SEO plugin.
 * Fix      - With The SEO Framework active, media and member pages are no longer marked noindex.
@@ -212,6 +222,7 @@ iPhone photos and voice memos upload, every upload follows the owner's file sett
 * Security - A photo in the trash is no longer returned by the REST API, except to moderators.
 * Security - An image PHP cannot read is only handed to ImageMagick when it is a HEIC photo, so a broken PNG, JPEG or GIF never reaches ImageMagick's parsers.
 * Security - A member can no longer send a message that poses as a system line; only the server writes those.
+* Dev      - New events `mvs:unread-changed` and `mvs:unread-refresh` keep a host page's unread count in step with the chat, and the `--mvs-chat-offset-bottom` CSS variable lifts the chat above a host page's bottom bar.
 * Dev      - `mvs_message_sent` gets the message type as a fifth argument. System lines fire it too, are never unread and get no MediaVerse notification, so a host plugin decides what to do with them.
 * Dev      - `mvs_participant_added` also fires when a member who left a group chat is added again, so a host plugin can tell them.
 * Dev      - New `mvs_can_create_group` filter and `MessagingController::can_create_group()` decide who may start a group chat.
@@ -238,6 +249,7 @@ iPhone photos and voice memos upload, every upload follows the owner's file sett
 * Dev      - The All Media admin list takes extra columns (mvs_media_list_columns, mvs_media_list_custom_column), row actions (mvs_media_row_actions) and bulk actions (mvs_media_bulk_actions, handled on mvs_media_bulk_action).
 * Dev      - New browser events mvs:upload-complete, mvs:lightbox-open and mvs:lightbox-close, listed with every other MediaVerse event in the developer guide (JavaScript Events).
 * Dev      - Browser events fire through one window.mvsEmit() helper; mvs-favorite-click, mvs-collections-click, mvs-collections-changed and mvs-open-conversation are now mvs:favorite-click and so on, and the old names still fire until 2.9.0.
+* Compat   - Tested with WordPress 7.2: a My Media tile click and the Tab key inside the lightbox and dialogs keep working once WordPress hands store actions their events later.
 * Compat   - Aligned with WPMediaVerse Pro 2.8.0. Install both updates together.
 
 = 2.7.1 - November 2026 =

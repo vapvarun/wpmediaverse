@@ -37,7 +37,7 @@ The Edit profile section and the "Complete your profile" banner are not shown in
 
 The bridge is wired whenever both plugins are active. Each surface is gated by the per-aspect **Integrations** toggle in BuddyNext, which is the single source of truth - there is no separate master switch.
 
-When BuddyNext is running, MediaVerse hides its own versions of the screens BuddyNext already owns, such as the chat panel and the Messages page, so members do not see two of anything.
+When BuddyNext is running, MediaVerse hides its own versions of the screens BuddyNext already owns, such as the Messages page, so members do not see two of anything. The floating chat stays: it shows on every page for signed-in members, reads and sends the same conversations as BuddyNext Messages, links to the BuddyNext inbox, and is left off BuddyNext's Messages page. Turn it off or move it to the left corner under **MediaVerse > Settings > Messages**.
 
 ## Single-media URLs
 

@@ -50,9 +50,9 @@ class ChatPositionTest extends WP_UnitTestCase {
 	}
 
 	/**
-	 * The floating chat rows are offered only when MediaVerse owns the chat, not while BuddyNext does.
+	 * The floating chat rows are offered with and without BuddyNext: the chat shows on BuddyNext sites too.
 	 */
-	public function test_chat_rows_are_hidden_while_buddynext_owns_messaging(): void {
+	public function test_chat_rows_are_offered_with_and_without_buddynext(): void {
 		global $wp_settings_fields;
 		$page = \WPMediaVerse\Admin\Settings\SettingsPage::PAGE_SLUG . '-social';
 		$has  = static function () use ( $page ): array {
@@ -75,7 +75,7 @@ class ChatPositionTest extends WP_UnitTestCase {
 		$without_bn = $has();
 		remove_filter( 'mvs_buddynext_active', '__return_false', 99 );
 
-		$this->assertSame( array( 'position' => false, 'visibility' => false ), $with_bn );
+		$this->assertSame( array( 'position' => true, 'visibility' => true ), $with_bn );
 		$this->assertSame( array( 'position' => true, 'visibility' => true ), $without_bn );
 	}
 }

@@ -548,6 +548,7 @@ Free frontend, then Free admin, settings, tools and REST, then Pro.
 - **UX expectation:** State resets cleanly between items when navigating next/prev (no leftover comment-box draft or reaction highlight from the previous item). Keyboard: arrow keys navigate, Esc closes. `:focus-visible` outline is present on the lightbox's action/close/nav buttons for keyboard users.
 - **Settings that change it:** the `showLightbox` attribute on the `media-grid` / `explore-feed` blocks (or shortcode default, always true) controls whether clicking opens a lightbox at all vs. navigating to the single page.
 - **Edge cases:** Check byte-for-byte lightbox action parity with the single-media page (per Coding Rule 22's own historical bug: a lightbox clone that strips `data-wp-*` needs its own delegated handler per button — the Favourite button got one, Fullscreen did not for months). Test every lightbox action independently, don't assume single-media-page coverage implies lightbox coverage. Layout: on phones and portrait tablets the lightbox is full bleed (photo stage on top, panel below, together exactly the screen height, no page showing at any edge); landscape tablets and desktop keep the 380px panel beside a photo contained in its stage. Measure at 390, 768, 820 and 1280. Gallery start (2.8.0): a photo from a multi-file upload batch opens on itself with its own counter (tile 4 of a 4-photo batch in an album opens at "4 / 4", not the batch's first photo); stepping back into a gallery from the next item opens it on its last photo.
+- **Gallery order and focus:** When a list shows each gallery photo as its own tile (My Media, newest first), the lightbox steps through that gallery in the tiles' order: the first tile opens at 1 / n and Next walks the tiles beside it (`orderLikeGrid()` in `src/blocks/shared-ui/lightbox-steps.js`). A list with one tile per gallery (Explore) keeps the gallery's own order. After Next or Previous, Esc returns focus to the tile of the item now shown, not the one first clicked.
 
 #### MV-MED-015 — Replace a file (keep metadata)
 - **Edition:** Free
@@ -638,7 +639,7 @@ Free frontend, then Free admin, settings, tools and REST, then Pro.
 - **Steps:** 1. Open upload modal, choose Photo. 2. Select a file (dropzone or browse). 3. Expand "Add details". 4. Fill Title, Description, Tags (comma-separated) — try clicking a "Popular tags" pill too. 5. Submit.
 - **Expected:** File uploads; item appears in Explore/dashboard with the entered title, description and tags attached; a popular-tag click appends that tag to the input without creating a duplicate.
 - **UX expectation:** Upload shows progress/loading state while in flight; success closes the modal and shows a success toast/redirect, per-file thumbnail preview appears immediately on selection (before upload completes). A failed upload (bad type/too large) keeps the modal open with an error toast naming the reason, not a silent close.
-- **Settings that change it:** `mvs_allowed_file_types` (Settings > General > "Allowed File Types"). `mvs_strip_exif` (Settings > General > "Remove location from photos", default on) strips GPS EXIF from the uploaded photo.
+- **Settings that change it:** `mvs_allowed_file_types` (Settings > General > "Allowed File Types"). `mvs_strip_exif` (Settings > General > "Remove location from photos", default on) strips GPS EXIF from the uploaded photo: JPEG through EXIF, PNG through its eXIf chunk and XMP text, WebP through its EXIF and XMP chunks (`ImageMetadataStripper`). It fails closed: bytes after PNG's IEND are dropped, a PNG or WebP broken after its image data keeps its picture and loses the rest, a file broken before it is re-encoded (GD, then Imagick), and one no decoder reads is refused with "This image could not be read. Save it again from a photo app and upload the copy." on upload, replace and avatar. That refusal holds for every image, with location removal on or off: a file whose pixels WordPress's image editor reports as `invalid_image` (for example a PNG with corrupt image data) is refused, never stored as a broken tile. A site with no image editor, or a type none handles, uploads as before. Check: upload a PNG and a WebP with GPS, download the stored file and confirm no location remains.
 - **Edge cases:** "Popular tags" pill row is hidden entirely when no tags exist anywhere on the site yet.
 
 #### MV-UPL-003 — Upload gallery (multiple images)
@@ -1282,7 +1283,7 @@ Free frontend, then Free admin, settings, tools and REST, then Pro.
 - **Expected:** Conversation is created (or reused, if one already exists with that recipient) and the message appears in it.
 - **UX expectation:** Sending to yourself is refused ("You can't send a message to yourself."). An empty message is refused ("Your message is empty."). An over-length message is refused ("That message is too long to send.") before hitting the network if possible.
 - **Settings that change it:** all of MV-MSG-002's access rules apply here.
-- **Edge cases:** A recipient who has since blocked you refuses the send with "You can no longer message this member."
+- **Edge cases:** A recipient who has since blocked you refuses the send with "You can no longer message this member." The profile Message button is a link to `mvs_messages_url` + `#mvs-chat/user/<id>`: with a chat panel on the page, or a host that handles `mvs:open-conversation` / `mvs-open-conversation` (BuddyNext, `data-host-opens="1"` from `mvs_buddynext_active`), the click fires both events and stays on the page; with the panel off (Visibility Disabled, outside its pages, or `mvs_should_render_chat_panel` false) it opens the Messages page on a conversation with that member.
 
 #### MV-MSG-004 — Send a text message
 - **Edition:** Free
@@ -1359,7 +1360,7 @@ Free frontend, then Free admin, settings, tools and REST, then Pro.
 - **Expected:** Accept moves it into the normal inbox and allows replying normally. Decline removes/archives it without a reply option. Accepting a request from someone who has since blocked you is explicitly denied.
 - **UX expectation:** Decline (a "safety valve" retraction) should always succeed even in edge-case block scenarios.
 - **Settings that change it:** none beyond MV-MSG-002's access-level setting that creates Requests in the first place.
-- **Edge cases:** none beyond the above.
+- **Edge cases:** A declined request stays declined (owner decision 2026-12-09): the sender's next message, from the open thread or by starting again from the profile (the same conversation is reused), is refused with 403 `request_declined` and "This member isn't accepting messages from you.", and nothing is stored.
 
 #### MV-MSG-011 — Group conversations
 - **Edition:** Free
@@ -1400,10 +1401,11 @@ Free frontend, then Free admin, settings, tools and REST, then Pro.
 - **Where:** Settings > Messages > "Chat Panel Visibility" (option `mvs_chat_panel_visibility`: Everywhere (default) / MediaVerse pages only (Explore, Dashboard, Albums, Member Profiles) / BuddyPress pages only (member + group) / Never show the slide-out (use only the dedicated `/messages/` page)).
 - **Setup:** Set each of the 4 options in turn.
 - **Steps:** 1. Set "Everywhere", check the floating chat icon on a totally unrelated page (e.g. the site's blog). 2. Set "MediaVerse pages only", recheck on both a MediaVerse page and a random page. 3. Set "Never show the slide-out", check `/messages/` still works directly.
-- **Expected:** Icon appears/disappears exactly per the scope chosen; the dedicated `/messages/` page always works regardless of this setting (it only controls the floating slide-out icon).
+- **Expected:** Icon appears/disappears exactly per the scope chosen; the dedicated `/messages/` page always works regardless of this setting (it only controls the floating slide-out icon). The `/messages/` rewrite rule is registered with Messages on or off (`Plugin::register_messages_rule()`), so a flush made while off cannot lose it; while off the page answers 404.
 - **UX expectation:** "Disabled" mode must emit NO `.mvs-chat-panel` markup at all anywhere (not just hidden via CSS) — verify via page source, not just visual absence.
 - **Settings that change it:** `mvs_chat_panel_visibility` itself.
-- **Edge cases:** none beyond the 4 modes.
+- **Edge cases:** With BuddyNext active the chat shows the same way (owner decision 2026-12-09), the settings rows are offered, the BuddyNext asset sweep keeps the chat's files and the shared dialogs, the header's Open inbox link goes to `mvs_messages_url` (BuddyNext's /messages/), and BuddyNext hides it on its own inbox through `mvs_should_render_chat_panel`. The same filter decides whether the chat's files load, so a page that returns false loads none. `mvs:unread-changed` fires when the count changes; `mvs:unread-refresh` makes the chat fetch it again. A host bottom bar sets `--mvs-chat-offset-bottom` (default 0): the button sits 20px above it and the panel ends on it. The Open inbox link is not printed on MediaVerse's own /messages/ page.
+- **Filter tabs:** All, Unread, Requests and Archived are a labelled group ("Filter conversations") of toggle buttons; the current one has `aria-pressed="true"`.
 
 #### MV-MSG-015 — Online status visibility
 - **Edition:** Free
@@ -1638,7 +1640,7 @@ Free frontend, then Free admin, settings, tools and REST, then Pro.
 #### MV-ACC-002 — Default privacy for new uploads
 - **Edition:** Free
 - **Who:** Admin (setting); affects every Member's uploads
-- **Where:** Settings > General > "Default Privacy Level" (option `mvs_default_privacy`: Public / Members Only / Private).
+- **Where:** Settings > General > "Default Privacy Level" (option `mvs_default_privacy`: the levels the upload pickers offer, `TemplateHelpers::privacy_choices()`: Public / Members Only / Followers / Friends with the BuddyPress friends component / Private, plus Connections with BuddyNext).
 - **Setup:** Set each of the 3 choices in turn.
 - **Steps:** 1. Set to "Private". 2. Upload a new item without touching the privacy field (if it's even shown — see MV-ACC-003). 3. Check the resulting item's privacy.
 - **Expected:** New upload inherits whichever default is set, unless the member explicitly overrides it (and is allowed to — MV-ACC-003).
@@ -1914,7 +1916,7 @@ Free frontend, then Free admin, settings, tools and REST, then Pro.
 - **Where:** MediaVerse > Settings > General
 - **Setup:** None.
 - **Steps:** 1. Set to "Members Only". 2. Save. 3. Upload as a member without touching the privacy control (or with "Allow Users to Set Privacy" off). 4. Check the stored item's privacy.
-- **Expected:** `mvs_default_privacy` (string) accepts `public`/`members`/`private`. Default is `public` on a normal site, but `members` on a fresh install of a private community (BuddyNext private mode) — `PrivateCommunityDefault::default_privacy()` decides this at install time, not afterward.
+- **Expected:** `mvs_default_privacy` (string) accepts every level the upload pickers offer (`public`/`members`/`followers`/`private`, `friends` with the BuddyPress friends component, `connections` with BuddyNext); anything else saves as `public`. Default is `public` on a normal site, but `members` on a fresh install of a private community (BuddyNext private mode) — `PrivateCommunityDefault::default_privacy()` decides this at install time, not afterward.
 - **UX expectation:** If the site later becomes private while this is still `public`, the admin must see the one-time dismissible notice from MV-ADM-021 offering to switch — the setting itself must NOT silently change under them.
 - **Settings that change it:** "Default Privacy Level" (`mvs_default_privacy`), default `public` (or `members` on private-community install).
 - **Edge cases:** Changing this later never touches already-uploaded media, only future uploads.

@@ -745,6 +745,7 @@ class MessagingController extends WP_REST_Controller {
 			// conversation creation — see MessagingService::send_message().
 			$status_map = array(
 				'not_participant'        => 403,
+				'request_declined'       => 403,
 				'rate_limited'           => 429,
 				'dms_disabled'           => 403,
 				'blocked'                => 403,

@@ -499,6 +499,10 @@ class ProfileService {
 		if ( get_option( 'mvs_strip_exif', true ) ) {
 			$mvs_uploads->strip_exif( (string) $file['tmp_name'] );
 		}
+		$refused = ImageMetadataStripper::refusal( (string) $file['tmp_name'] );
+		if ( $refused ) {
+			return $refused;
+		}
 
 		require_once ABSPATH . 'wp-admin/includes/image.php';
 		require_once ABSPATH . 'wp-admin/includes/file.php';

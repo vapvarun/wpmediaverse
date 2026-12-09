@@ -36,7 +36,7 @@ When you upload a file, MediaVerse:
 1. **Validates** the MIME type against your allowed file types list.
 2. **Checks the file size** against your configured maximum (**Max Upload Size**, default: 100 MB).
 3. **Checks for duplicates** using a SHA-256 hash of the file. Only the member's own earlier uploads count. By default the upload goes ahead with a warning; **Duplicate Detection** can block it or turn the check off.
-4. **Removes the GPS location** from photos (the **Remove location from photos** setting, on by default). Camera details stay.
+4. **Removes the GPS location** from photos (the **Remove location from photos** setting, on by default). In JPEG photos camera details stay.
 5. **Stores the file** where **MediaVerse > Settings > Storage** says (this server by default; cloud storage needs Pro). New files get a random file name.
 6. **Creates a record in the `mvs_media_index` table** with the title, privacy level, and file metadata (media is not stored as a WordPress post).
 7. **Runs AI analysis** if **Auto-Analyze Uploads** is on (needs an AI provider key).

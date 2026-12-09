@@ -475,7 +475,7 @@ final class DashboardSections {
 		// On a BuddyNext site BuddyNext owns the profile editor, so MediaVerse's
 		// steps aside instead of being a second place to edit one profile
 		// (owner decision 2026-10-02,
-		/** This filter is documented in includes/Admin/Settings/MessagingSettingsRegistrar.php */
+		/** This filter is documented in includes/Core/Plugin.php */
 		if ( apply_filters( 'mvs_buddynext_active', false ) ) {
 			unset( $sections['profile'] );
 		}

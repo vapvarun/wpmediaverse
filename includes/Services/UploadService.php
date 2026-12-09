@@ -195,17 +195,17 @@ class UploadService {
 		// the rotation in differently.
 		$this->apply_exif_orientation( $file['tmp_name'], $mime );
 
-		// Strip EXIF GPS data from images. Nothing is kept: the extracted block
-		// would never be read by any template, REST field, admin screen or Pro
-		// surface - dead weight plus a
-		// privacy surface with no payoff.
+		// Strip GPS (nothing is kept). A file no decoder can clean comes back empty: refuse it, never store it with its location.
 		if ( get_option( 'mvs_strip_exif', true ) && $this->is_image( $mime ) ) {
 			$this->strip_exif( $file['tmp_name'] );
 		}
+		$refused = $this->is_image( $mime ) ? ImageMetadataStripper::refusal( $file['tmp_name'] ) : null;
+		if ( $refused ) {
+			return $refused;
+		}
 
-		// MP4/MOV with its index at the end: move it to the front so playback
-		// starts before the whole file arrives, even where a host cache keeps
-		// Range requests from PHP. Pure PHP, no ffmpeg; same size, same samples.
+		// MP4/MOV with its index at the end: move it to the front so playback starts before the whole
+		// file arrives, even where a host cache keeps Range requests from PHP. Pure PHP, no ffmpeg.
 		Mp4Faststart::apply( $file['tmp_name'], $mime );
 
 		// Determine media type from MIME.
@@ -1794,6 +1794,12 @@ class UploadService {
 	 * @return bool True when the file carried GPS and was rewritten.
 	 */
 	public function strip_exif( string $file_path ): bool {
+		// exif_read_data() reads JPEG and TIFF only: PNG and WebP keep their GPS in their own chunks.
+		$container = ImageMetadataStripper::strip_location( $file_path );
+		if ( null !== $container ) {
+			return $container;
+		}
+
 		if ( ! function_exists( 'exif_read_data' ) ) {
 			return false;
 		}
@@ -1841,12 +1847,6 @@ class UploadService {
 					if ( $img ) {
 						imagejpeg( $img, $file_path, 95 );
 					}
-				}
-			} elseif ( 'image/png' === $type && extension_loaded( 'gd' ) ) {
-				// PNG re-encode is lossless and PNG rarely carries GPS; left as-is.
-				$img = imagecreatefrompng( $file_path );
-				if ( $img ) {
-					imagepng( $img, $file_path );
 				}
 			}
 		}

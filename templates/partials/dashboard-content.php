@@ -341,7 +341,7 @@ wp_interactivity_state(
 	$mvs_prompt_dismissed = (bool) get_user_meta( $mvs_current_user->ID, '_mvs_profile_prompt_dismissed', true );
 
 	// BuddyNext owns the profile and its completion meter on its sites (Basecamp 10364778286).
-	/** This filter is documented in includes/Admin/Settings/MessagingSettingsRegistrar.php */
+	/** This filter is documented in includes/Core/Plugin.php */
 	if ( $mvs_profile_incomplete && ! $mvs_prompt_dismissed && ! apply_filters( 'mvs_buddynext_active', false ) ) :
 		?>
 	<div class="mvs-profile-prompt" id="mvs-profile-prompt">
@@ -391,7 +391,7 @@ wp_interactivity_state(
 	// the function_exists check alone let the duplicate through on exactly the
 	// stack that has its own bell. The mvs_buddynext_active filter (already
 	// honoured elsewhere) closes that gap.
-	/** This filter is documented in includes/Admin/Settings/MessagingSettingsRegistrar.php */
+	/** This filter is documented in includes/Core/Plugin.php */
 	$mvs_show_dashboard_bell = ! function_exists( 'buddypress' ) && ! apply_filters( 'mvs_buddynext_active', false );
 	?>
 	<?php
@@ -1193,7 +1193,7 @@ wp_interactivity_state(
 		<div class="mvs-dashboard-grid mvs-cols-<?php echo (int) $mvs_grid_cols; ?>">
 			<template data-wp-each="state.favorites.items">
 				<div class="mvs-dashboard-card" data-wp-bind--data-fav-id="context.item.media_id">
-					<a class="mvs-dashboard-card-thumb" data-wp-bind--href="context.item.link"
+					<a class="mvs-dashboard-card-thumb" data-wp-bind--href="context.item.link" data-wp-bind--data-media-id="context.item.media_id"
 						data-wp-on--click="actions.openFavLightbox">
 						<img data-wp-bind--hidden="!state.showFavImage" data-wp-bind--src="state.favThumbUrl" alt="" data-wp-bind--alt="context.item.alt" loading="lazy" />
 						<video class="mvs-grid-video-preview" preload="metadata" muted playsinline disablepictureinpicture aria-hidden="true"

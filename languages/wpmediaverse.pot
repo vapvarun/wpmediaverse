@@ -9,7 +9,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-09T02:59:20+00:00\n"
+"POT-Creation-Date: 2026-12-09T05:13:49+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: wpmediaverse\n"
@@ -106,7 +106,7 @@ msgstr ""
 #: build/blocks/explore-feed/render.php:150
 #: includes/Admin/MediaListPage.php:307
 #: templates/documents.php:95
-#: templates/partials/chat-list.php:34
+#: templates/partials/chat-list.php:39
 #: templates/partials/explore-tag-cloud.php:78
 #: build/blocks/album-viewer/index.js:1
 #: build/blocks/explore-feed/index.js:1
@@ -132,9 +132,9 @@ msgstr ""
 #: includes/Admin/MediaListPage.php:1738
 #: includes/Admin/Settings/FieldRenderer.php:180
 #: includes/Core/Plugin.php:131
-#: includes/Core/Plugin.php:3024
+#: includes/Core/Plugin.php:3039
 #: includes/Core/TemplateHelpers.php:1517
-#: includes/Messaging/MessagingService.php:2632
+#: includes/Messaging/MessagingService.php:2647
 #: includes/REST/Controller/CollectionController.php:714
 #: templates/partials/dashboard-content.php:173
 #: templates/partials/usage-history.php:31
@@ -147,10 +147,10 @@ msgstr ""
 #: includes/Admin/CollectionMetaBox.php:298
 #: includes/Admin/MediaListPage.php:1739
 #: includes/Admin/Settings/FieldRenderer.php:184
-#: includes/Core/Plugin.php:3025
+#: includes/Core/Plugin.php:3040
 #: includes/Core/TemplateHelpers.php:1518
 #: includes/Core/TemplateHelpers.php:2436
-#: includes/Messaging/MessagingService.php:2633
+#: includes/Messaging/MessagingService.php:2648
 #: includes/REST/Controller/CollectionController.php:715
 #: templates/partials/dashboard-content.php:174
 #: templates/partials/usage-history.php:32
@@ -475,7 +475,7 @@ msgstr ""
 #: build/blocks/media-upload/render.php:227
 #: includes/Admin/MemberModeration.php:294
 #: includes/Core/Plugin.php:1890
-#: includes/Core/Plugin.php:3050
+#: includes/Core/Plugin.php:3065
 #: includes/Integrations/BuddyPress/BaseBPTabIntegration.php:508
 #: includes/Integrations/BuddyPress/BaseBPTabIntegration.php:574
 #: includes/Integrations/BuddyPress/BaseBPTabIntegration.php:832
@@ -488,7 +488,7 @@ msgstr ""
 #: templates/partials/dashboard-content.php:872
 #: templates/partials/dashboard-content.php:1544
 #: templates/partials/dashboard-content.php:1672
-#: templates/partials/profile-actions.php:148
+#: templates/partials/profile-actions.php:153
 #: templates/partials/profile-edit-panel.php:172
 #: templates/partials/shared-ui-frame.php:355
 #: templates/partials/shared-ui-frame.php:390
@@ -816,14 +816,13 @@ msgid "Privacy value"
 msgstr ""
 
 #: includes/Admin/CollectionMetaBox.php:307
-#: includes/Admin/Settings/GeneralSettingsRegistrar.php:171
 #: includes/REST/Controller/CollectionController.php:721
 #: templates/partials/dashboard-content.php:176
 msgid "Public"
 msgstr ""
 
 #: includes/Admin/CollectionMetaBox.php:308
-#: includes/Core/Plugin.php:3054
+#: includes/Core/Plugin.php:3069
 #: includes/REST/Controller/CollectionController.php:722
 #: templates/partials/chat-conversation.php:88
 #: templates/partials/follows-modal.php:30
@@ -831,7 +830,6 @@ msgid "Members"
 msgstr ""
 
 #: includes/Admin/CollectionMetaBox.php:309
-#: includes/Admin/Settings/GeneralSettingsRegistrar.php:173
 #: includes/REST/Controller/CollectionController.php:723
 #: templates/partials/dashboard-content.php:178
 msgid "Private"
@@ -1088,7 +1086,7 @@ msgstr ""
 #: includes/Admin/LogViewerPage.php:231
 #: includes/Social/ReportService.php:307
 #: includes/Social/ReportService.php:313
-#: templates/partials/profile-actions.php:99
+#: templates/partials/profile-actions.php:104
 msgid "Message"
 msgstr ""
 
@@ -2097,7 +2095,7 @@ msgid "Reported"
 msgstr ""
 
 #: includes/Admin/ReportsPage.php:245
-#: templates/partials/profile-actions.php:134
+#: templates/partials/profile-actions.php:139
 msgid "Reason"
 msgstr ""
 
@@ -2356,7 +2354,7 @@ msgid "Blocked by WordPress: WordPress, or a security plugin, does not allow thi
 msgstr ""
 
 #: includes/Admin/Settings/FieldRenderer.php:382
-#: includes/Core/Plugin.php:3060
+#: includes/Core/Plugin.php:3075
 #: includes/Core/TemplateHelpers.php:1126
 #: templates/partials/chat-new.php:52
 #: templates/partials/dashboard-content.php:1229
@@ -2493,7 +2491,6 @@ msgid "Select which file formats users can upload."
 msgstr ""
 
 #: includes/Admin/Settings/GeneralSettingsRegistrar.php:145
-#: includes/Admin/Settings/GeneralSettingsRegistrar.php:172
 msgid "Members Only"
 msgstr ""
 
@@ -2501,104 +2498,104 @@ msgstr ""
 msgid "Default Privacy Level"
 msgstr ""
 
-#: includes/Admin/Settings/GeneralSettingsRegistrar.php:178
+#: includes/Admin/Settings/GeneralSettingsRegistrar.php:175
 msgid "New uploads start at this level; members can change it per upload."
 msgstr ""
 
-#: includes/Admin/Settings/GeneralSettingsRegistrar.php:179
+#: includes/Admin/Settings/GeneralSettingsRegistrar.php:176
 msgid "Every new upload gets this level; members cannot change it while \"Let members choose\" is off."
 msgstr ""
 
-#: includes/Admin/Settings/GeneralSettingsRegistrar.php:194
+#: includes/Admin/Settings/GeneralSettingsRegistrar.php:191
 msgid "Allow Users to Set Privacy"
 msgstr ""
 
-#: includes/Admin/Settings/GeneralSettingsRegistrar.php:200
+#: includes/Admin/Settings/GeneralSettingsRegistrar.php:197
 msgid "Let members choose"
 msgstr ""
 
-#: includes/Admin/Settings/GeneralSettingsRegistrar.php:201
+#: includes/Admin/Settings/GeneralSettingsRegistrar.php:198
 msgid "Members choose who sees each upload. Off: every upload uses the default above."
 msgstr ""
 
-#: includes/Admin/Settings/GeneralSettingsRegistrar.php:216
+#: includes/Admin/Settings/GeneralSettingsRegistrar.php:213
 msgid "Duplicate Detection"
 msgstr ""
 
-#: includes/Admin/Settings/GeneralSettingsRegistrar.php:223
+#: includes/Admin/Settings/GeneralSettingsRegistrar.php:220
 msgid "Warn (allow upload)"
 msgstr ""
 
-#: includes/Admin/Settings/GeneralSettingsRegistrar.php:224
+#: includes/Admin/Settings/GeneralSettingsRegistrar.php:221
 msgid "Block the upload"
 msgstr ""
 
-#: includes/Admin/Settings/GeneralSettingsRegistrar.php:225
+#: includes/Admin/Settings/GeneralSettingsRegistrar.php:222
 msgid "Allow (no check)"
 msgstr ""
 
-#: includes/Admin/Settings/GeneralSettingsRegistrar.php:227
+#: includes/Admin/Settings/GeneralSettingsRegistrar.php:224
 msgid "Controls what happens when a user uploads a file that already exists."
 msgstr ""
 
-#: includes/Admin/Settings/GeneralSettingsRegistrar.php:242
+#: includes/Admin/Settings/GeneralSettingsRegistrar.php:239
 msgid "Remove location from photos"
 msgstr ""
 
-#: includes/Admin/Settings/GeneralSettingsRegistrar.php:248
+#: includes/Admin/Settings/GeneralSettingsRegistrar.php:245
 msgid "Remove GPS location from uploaded photos."
 msgstr ""
 
-#: includes/Admin/Settings/GeneralSettingsRegistrar.php:249
-msgid "Only the GPS position is removed. Camera details and photo credits stay. Applies to new uploads."
+#: includes/Admin/Settings/GeneralSettingsRegistrar.php:246
+msgid "In JPEG photos only the GPS position is removed, so camera details and photo credits stay. In PNG and WebP images the whole EXIF or XMP block that holds the location is removed. Applies to new uploads."
 msgstr ""
 
-#: includes/Admin/Settings/GeneralSettingsRegistrar.php:280
+#: includes/Admin/Settings/GeneralSettingsRegistrar.php:277
 msgid "Who can upload media"
 msgstr ""
 
-#: includes/Admin/Settings/GeneralSettingsRegistrar.php:286
+#: includes/Admin/Settings/GeneralSettingsRegistrar.php:283
 msgid "Members of the ticked roles can upload. Administrators can always upload. Unticking a role deletes nothing."
 msgstr ""
 
-#: includes/Admin/Settings/GeneralSettingsRegistrar.php:299
+#: includes/Admin/Settings/GeneralSettingsRegistrar.php:296
 msgid "Emails"
 msgstr ""
 
-#: includes/Admin/Settings/GeneralSettingsRegistrar.php:301
+#: includes/Admin/Settings/GeneralSettingsRegistrar.php:298
 msgid "Email members about things they would otherwise miss while away. Members can turn these off with one switch in their profile or the link in any email. Account deletion confirmations are always sent."
 msgstr ""
 
-#: includes/Admin/Settings/GeneralSettingsRegistrar.php:332
+#: includes/Admin/Settings/GeneralSettingsRegistrar.php:329
 msgid "Send this email"
 msgstr ""
 
-#: includes/Admin/Settings/GeneralSettingsRegistrar.php:349
+#: includes/Admin/Settings/GeneralSettingsRegistrar.php:346
 msgid "Only logged-in members can see MediaVerse"
 msgstr ""
 
-#: includes/Admin/Settings/GeneralSettingsRegistrar.php:350
+#: includes/Admin/Settings/GeneralSettingsRegistrar.php:347
 msgid "Visitors who are not logged in are sent to the login page from Explore, media pages, profiles and Compete, and the API refuses them. Members see everything as before."
 msgstr ""
 
-#: includes/Admin/Settings/GeneralSettingsRegistrar.php:359
+#: includes/Admin/Settings/GeneralSettingsRegistrar.php:356
 msgid "On: your community plugin keeps this site private, so visitors are already sent to the login page. Change it in that plugin's settings."
 msgstr ""
 
-#: includes/Admin/Settings/GeneralSettingsRegistrar.php:360
+#: includes/Admin/Settings/GeneralSettingsRegistrar.php:357
 msgid "Off: your community plugin decides who can see this site. Turn on its private or members-only mode to hide MediaVerse from visitors."
 msgstr ""
 
-#: includes/Admin/Settings/GeneralSettingsRegistrar.php:386
+#: includes/Admin/Settings/GeneralSettingsRegistrar.php:383
 msgid "Remove Data on Delete"
 msgstr ""
 
-#: includes/Admin/Settings/GeneralSettingsRegistrar.php:392
+#: includes/Admin/Settings/GeneralSettingsRegistrar.php:389
 msgid "Delete all MediaVerse data when the plugin is deleted."
 msgstr ""
 
 #. translators: 1: uploads folder for media, e.g. wp-content/uploads/wpmediaverse, 2: uploads folder for Pro documents.
-#: includes/Admin/Settings/GeneralSettingsRegistrar.php:412
+#: includes/Admin/Settings/GeneralSettingsRegistrar.php:409
 #, php-format
 msgid "<strong>This cannot be undone.</strong> When you delete MediaVerse it removes media records, albums and collections, comments, reactions and favorites, messages, settings, member preferences and permissions. Uploaded files are never deleted: they stay in %1$s, MediaVerse Pro private documents (PDFs and other files) stay in %2$s, files on a cloud bucket stay there, and the pages MediaVerse created stay. While MediaVerse Pro is installed, WordPress does not let you delete MediaVerse from the Plugins screen (only with WP-CLI or FTP); if it is removed that way, this choice stays saved so deleting Pro later removes its data too. Leave this off if you might reinstall."
 msgstr ""
@@ -2606,7 +2603,7 @@ msgstr ""
 #: includes/Admin/Settings/MessagingSettingsRegistrar.php:38
 #: includes/Admin/Settings/MessagingSettingsRegistrar.php:59
 #: includes/Admin/Settings/SettingsPage.php:332
-#: includes/Core/Plugin.php:3887
+#: includes/Core/Plugin.php:3870
 #: includes/Privacy/MemberDataMap.php:146
 #: templates/messages.php:45
 #: templates/partials/chat-list.php:14
@@ -2673,27 +2670,27 @@ msgstr ""
 msgid "Who can see that a member is online right now."
 msgstr ""
 
-#: includes/Admin/Settings/MessagingSettingsRegistrar.php:189
+#: includes/Admin/Settings/MessagingSettingsRegistrar.php:175
 msgid "Chat Panel Visibility"
 msgstr ""
 
-#: includes/Admin/Settings/MessagingSettingsRegistrar.php:197
-msgid "Where the floating chat icon appears for logged-in members."
+#: includes/Admin/Settings/MessagingSettingsRegistrar.php:183
+msgid "Where the floating chat icon appears for logged-in members. With BuddyNext it shows the same conversations as BuddyNext Messages, and is not shown on the BuddyNext Messages page itself."
 msgstr ""
 
-#: includes/Admin/Settings/MessagingSettingsRegistrar.php:216
+#: includes/Admin/Settings/MessagingSettingsRegistrar.php:202
 msgid "Chat Button Position"
 msgstr ""
 
-#: includes/Admin/Settings/MessagingSettingsRegistrar.php:224
+#: includes/Admin/Settings/MessagingSettingsRegistrar.php:210
 msgid "Bottom right (default)"
 msgstr ""
 
-#: includes/Admin/Settings/MessagingSettingsRegistrar.php:225
+#: includes/Admin/Settings/MessagingSettingsRegistrar.php:211
 msgid "Bottom left"
 msgstr ""
 
-#: includes/Admin/Settings/MessagingSettingsRegistrar.php:227
+#: includes/Admin/Settings/MessagingSettingsRegistrar.php:213
 msgid "Which corner the floating chat button sits in, and the side its panel slides in from. Choose the left if another floating button, such as a course notification bell, already uses the bottom right."
 msgstr ""
 
@@ -2760,7 +2757,7 @@ msgstr ""
 msgid "You do not have permission to edit these settings."
 msgstr ""
 
-#: includes/Admin/Settings/Sanitizers.php:224
+#: includes/Admin/Settings/Sanitizers.php:227
 msgid "Pick at least one file type. With none ticked, members could not upload anything, so the previous selection was kept."
 msgstr ""
 
@@ -3227,7 +3224,7 @@ msgid "Track views, downloads, reactions, and AI usage across your media library
 msgstr ""
 
 #: includes/Admin/StatsPage.php:230
-#: includes/Core/Plugin.php:3030
+#: includes/Core/Plugin.php:3045
 #: assets/js/messaging.js:129
 msgid "Today"
 msgstr ""
@@ -3325,7 +3322,7 @@ msgstr ""
 #: includes/Admin/TagManagementPage.php:263
 #: includes/Admin/TagManagementPage.php:314
 #: includes/Core/Plugin.php:1891
-#: includes/Core/Plugin.php:3066
+#: includes/Core/Plugin.php:3081
 #: includes/Core/TemplateHelpers.php:3022
 #: templates/explore.php:418
 #: templates/explore.php:477
@@ -3936,23 +3933,23 @@ msgstr[0] ""
 msgstr[1] ""
 
 #: includes/Core/Plugin.php:1955
-#: templates/partials/profile-actions.php:118
+#: templates/partials/profile-actions.php:123
 msgid "Block"
 msgstr ""
 
 #: includes/Core/Plugin.php:1956
 #: templates/partials/blocked-members.php:67
-#: templates/partials/profile-actions.php:118
+#: templates/partials/profile-actions.php:123
 msgid "Unblock"
 msgstr ""
 
 #: includes/Core/Plugin.php:1957
-#: templates/partials/profile-actions.php:117
+#: templates/partials/profile-actions.php:122
 msgid "Block this member"
 msgstr ""
 
 #: includes/Core/Plugin.php:1958
-#: templates/partials/profile-actions.php:117
+#: templates/partials/profile-actions.php:122
 msgid "Unblock this member"
 msgstr ""
 
@@ -4036,140 +4033,140 @@ msgstr ""
 msgid "Anyone"
 msgstr ""
 
-#: includes/Core/Plugin.php:3009
+#: includes/Core/Plugin.php:3024
 #: assets/js/messaging.js:76
 msgid "Request failed"
 msgstr ""
 
-#: includes/Core/Plugin.php:3010
+#: includes/Core/Plugin.php:3025
 msgid "File too large."
 msgstr ""
 
-#: includes/Core/Plugin.php:3011
+#: includes/Core/Plugin.php:3026
 #: assets/js/messaging.js:812
 msgid "Could not open conversation."
 msgstr ""
 
-#: includes/Core/Plugin.php:3012
+#: includes/Core/Plugin.php:3027
 #: assets/js/messaging.js:915
 msgid "Could not share media."
 msgstr ""
 
-#: includes/Core/Plugin.php:3013
+#: includes/Core/Plugin.php:3028
 #: assets/js/messaging.js:1646
 #: assets/js/messaging.js:1765
 msgid "Upload failed"
 msgstr ""
 
 #. translators: %s: file name
-#: includes/Core/Plugin.php:3015
+#: includes/Core/Plugin.php:3030
 #, php-format
 msgid "Uploading %s…"
 msgstr ""
 
-#: includes/Core/Plugin.php:3016
+#: includes/Core/Plugin.php:3031
 msgid "Only image, video, and audio files can be shared in messages."
 msgstr ""
 
-#: includes/Core/Plugin.php:3017
+#: includes/Core/Plugin.php:3032
 #: assets/js/messaging.js:1718
 msgid "Microphone access denied"
 msgstr ""
 
-#: includes/Core/Plugin.php:3018
+#: includes/Core/Plugin.php:3033
 #: assets/js/messaging.js:296
 msgid "You reacted. Tap to remove."
 msgstr ""
 
-#: includes/Core/Plugin.php:3019
+#: includes/Core/Plugin.php:3034
 #: assets/js/messaging.js:297
 msgid "Reacted"
 msgstr ""
 
-#: includes/Core/Plugin.php:3022
-#: includes/Messaging/MessagingService.php:2630
+#: includes/Core/Plugin.php:3037
+#: includes/Messaging/MessagingService.php:2645
 msgid "Voice message"
 msgstr ""
 
-#: includes/Core/Plugin.php:3023
+#: includes/Core/Plugin.php:3038
 #: includes/Core/TemplateHelpers.php:1516
-#: includes/Messaging/MessagingService.php:2631
+#: includes/Messaging/MessagingService.php:2646
 msgid "Photo"
 msgstr ""
 
-#: includes/Core/Plugin.php:3026
-#: includes/Messaging/MessagingService.php:2634
+#: includes/Core/Plugin.php:3041
+#: includes/Messaging/MessagingService.php:2649
 #: templates/media-single.php:519
 #: templates/media-single.php:522
 msgid "File"
 msgstr ""
 
-#: includes/Core/Plugin.php:3027
-#: includes/Messaging/MessagingService.php:2635
+#: includes/Core/Plugin.php:3042
+#: includes/Messaging/MessagingService.php:2650
 msgid "Shared a media"
 msgstr ""
 
-#: includes/Core/Plugin.php:3028
-#: includes/Messaging/MessagingService.php:2649
+#: includes/Core/Plugin.php:3043
+#: includes/Messaging/MessagingService.php:2664
 msgid "Attachment"
 msgstr ""
 
-#: includes/Core/Plugin.php:3031
+#: includes/Core/Plugin.php:3046
 #: assets/js/messaging.js:131
 msgid "Yesterday"
 msgstr ""
 
-#: includes/Core/Plugin.php:3033
+#: includes/Core/Plugin.php:3048
 #: assets/js/messaging.js:529
 msgid "Mute notifications"
 msgstr ""
 
-#: includes/Core/Plugin.php:3034
+#: includes/Core/Plugin.php:3049
 #: assets/js/messaging.js:528
 msgid "Unmute notifications"
 msgstr ""
 
-#: includes/Core/Plugin.php:3035
+#: includes/Core/Plugin.php:3050
 #: assets/js/messaging.js:1686
 msgid "Voice messages need a secure (https) connection."
 msgstr ""
 
-#: includes/Core/Plugin.php:3039
+#: includes/Core/Plugin.php:3054
 msgid "Online"
 msgstr ""
 
 #. translators: %s: a relative time in the page language, such as "5 minutes ago".
-#: includes/Core/Plugin.php:3041
+#: includes/Core/Plugin.php:3056
 #, php-format
 msgid "Active %s"
 msgstr ""
 
 #. translators: %s: a date, formatted for the viewer's locale.
-#: includes/Core/Plugin.php:3043
+#: includes/Core/Plugin.php:3058
 #, php-format
 msgid "Active on %s"
 msgstr ""
 
-#: includes/Core/Plugin.php:3045
+#: includes/Core/Plugin.php:3060
 #: templates/partials/chat-new.php:17
 msgid "New Message"
 msgstr ""
 
-#: includes/Core/Plugin.php:3046
+#: includes/Core/Plugin.php:3061
 msgid "New Group"
 msgstr ""
 
-#: includes/Core/Plugin.php:3047
+#: includes/Core/Plugin.php:3062
 #: templates/partials/chat-new.php:32
 msgid "New group"
 msgstr ""
 
-#: includes/Core/Plugin.php:3048
+#: includes/Core/Plugin.php:3063
 #: templates/partials/chat-new.php:40
 msgid "Group name (optional)"
 msgstr ""
 
-#: includes/Core/Plugin.php:3049
+#: includes/Core/Plugin.php:3064
 #: includes/Integrations/BuddyPress/BaseBPTabIntegration.php:573
 #: templates/partials/chat-new.php:67
 #: templates/partials/dashboard-content.php:1549
@@ -4178,19 +4175,19 @@ msgstr ""
 msgid "Create"
 msgstr ""
 
-#: includes/Core/Plugin.php:3051
+#: includes/Core/Plugin.php:3066
 #: templates/partials/chat-conversation.php:31
 #: templates/partials/chat-conversation.php:32
 #: templates/partials/chat-conversation.php:58
 msgid "Group info"
 msgstr ""
 
-#: includes/Core/Plugin.php:3052
+#: includes/Core/Plugin.php:3067
 #: templates/partials/chat-conversation.php:73
 msgid "Rename"
 msgstr ""
 
-#: includes/Core/Plugin.php:3053
+#: includes/Core/Plugin.php:3068
 #: templates/album.php:224
 #: templates/media-single.php:707
 #: templates/media-single.php:751
@@ -4207,75 +4204,75 @@ msgstr ""
 msgid "Save"
 msgstr ""
 
-#: includes/Core/Plugin.php:3055
+#: includes/Core/Plugin.php:3070
 #: templates/partials/chat-conversation.php:120
 msgid "Admin"
 msgstr ""
 
-#: includes/Core/Plugin.php:3056
+#: includes/Core/Plugin.php:3071
 #: templates/partials/chat-conversation.php:94
 msgid "Add people"
 msgstr ""
 
-#: includes/Core/Plugin.php:3057
+#: includes/Core/Plugin.php:3072
 #: templates/partials/chat-conversation.php:103
 msgid "Search users…"
 msgstr ""
 
-#: includes/Core/Plugin.php:3058
+#: includes/Core/Plugin.php:3073
 #: templates/partials/chat-conversation.php:126
 #: templates/partials/chat-conversation.php:127
 msgid "Remove member"
 msgstr ""
 
-#: includes/Core/Plugin.php:3059
+#: includes/Core/Plugin.php:3074
 msgid "Remove this member from the group?"
 msgstr ""
 
-#: includes/Core/Plugin.php:3061
+#: includes/Core/Plugin.php:3076
 #: templates/partials/chat-conversation.php:141
 msgid "Leave group"
 msgstr ""
 
-#: includes/Core/Plugin.php:3062
+#: includes/Core/Plugin.php:3077
 msgid "Leave this group? You will no longer receive its messages."
 msgstr ""
 
-#: includes/Core/Plugin.php:3063
+#: includes/Core/Plugin.php:3078
 msgid "Leave"
 msgstr ""
 
-#: includes/Core/Plugin.php:3064
+#: includes/Core/Plugin.php:3079
 msgid "Delete this message for everyone? This cannot be undone."
 msgstr ""
 
-#: includes/Core/Plugin.php:3065
+#: includes/Core/Plugin.php:3080
 msgid "Unsend this message for everyone? Any attached file is deleted too."
 msgstr ""
 
-#: includes/Core/Plugin.php:3067
+#: includes/Core/Plugin.php:3082
 msgid "Unsend"
 msgstr ""
 
 #. translators: %d: number of active group members.
-#: includes/Core/Plugin.php:3069
+#: includes/Core/Plugin.php:3084
 #, php-format
 msgid "%d members"
 msgstr ""
 
-#: includes/Core/Plugin.php:3070
+#: includes/Core/Plugin.php:3085
 msgid "A group can have at most 50 members."
 msgstr ""
 
-#: includes/Core/Plugin.php:3071
+#: includes/Core/Plugin.php:3086
 msgid "Could not create the group."
 msgstr ""
 
-#: includes/Core/Plugin.php:3746
+#: includes/Core/Plugin.php:3716
 msgid "Messages is turned off"
 msgstr ""
 
-#: includes/Core/Plugin.php:3748
+#: includes/Core/Plugin.php:3718
 msgid "Turn it on in Settings > Messages"
 msgstr ""
 
@@ -4335,19 +4332,20 @@ msgid "Captions"
 msgstr ""
 
 #: includes/Core/TemplateHelpers.php:724
-#: includes/Integrations/BuddyPress/ActivityFormIntegration.php:79
+#: includes/Integrations/BuddyPress/ActivityFormIntegration.php:72
 msgid "Public: anyone can see"
 msgstr ""
 
 #: includes/Core/TemplateHelpers.php:725
 #: includes/Core/TemplateHelpers.php:728
-#: includes/Integrations/BuddyPress/ActivityFormIntegration.php:80
+#: includes/Integrations/BuddyPress/ActivityFormIntegration.php:73
 #: templates/partials/dashboard-content.php:177
 #: templates/partials/dashboard-content.php:1458
 msgid "Members: logged-in users only"
 msgstr ""
 
 #: includes/Core/TemplateHelpers.php:729
+#: includes/Integrations/BuddyPress/ActivityFormIntegration.php:74
 msgid "Followers: people who follow you"
 msgstr ""
 
@@ -4364,7 +4362,7 @@ msgid "Group: members of this group"
 msgstr ""
 
 #: includes/Core/TemplateHelpers.php:733
-#: includes/Integrations/BuddyPress/ActivityFormIntegration.php:84
+#: includes/Integrations/BuddyPress/ActivityFormIntegration.php:76
 msgid "Only me: hidden from everyone else"
 msgstr ""
 
@@ -4776,25 +4774,25 @@ msgstr ""
 msgid "Attach photos, videos or audio"
 msgstr ""
 
-#: includes/Integrations/BuddyPress/ActivityFormIntegration.php:78
-msgid "Who can see this post"
-msgstr ""
-
-#: includes/Integrations/BuddyPress/ActivityFormIntegration.php:82
+#: includes/Integrations/BuddyPress/ActivityFormIntegration.php:75
 msgid "Friends: BuddyPress friends only"
 msgstr ""
 
-#: includes/Integrations/BuddyPress/ActivityFormIntegration.php:87
+#: includes/Integrations/BuddyPress/ActivityFormIntegration.php:79
+msgid "Who can see this post"
+msgstr ""
+
+#: includes/Integrations/BuddyPress/ActivityFormIntegration.php:85
 msgid "Visible to members of this group"
 msgstr ""
 
-#: includes/Integrations/BuddyPress/ActivityFormIntegration.php:104
+#: includes/Integrations/BuddyPress/ActivityFormIntegration.php:102
 #: templates/explore.php:472
 #: templates/partials/dashboard-content.php:922
 msgid "Add tags (comma separated)"
 msgstr ""
 
-#: includes/Integrations/BuddyPress/ActivityFormIntegration.php:105
+#: includes/Integrations/BuddyPress/ActivityFormIntegration.php:103
 msgid "Tags for the attached media"
 msgstr ""
 
@@ -5269,27 +5267,31 @@ msgid "You can no longer post to this conversation."
 msgstr ""
 
 #: includes/Messaging/MessagingService.php:214
-msgid "That message is too long to send."
+msgid "This member isn’t accepting messages from you."
 msgstr ""
 
 #: includes/Messaging/MessagingService.php:215
-msgid "Your message is empty."
+msgid "That message is too long to send."
 msgstr ""
 
 #: includes/Messaging/MessagingService.php:216
-msgid "That member could not be found."
+msgid "Your message is empty."
 msgstr ""
 
 #: includes/Messaging/MessagingService.php:217
+msgid "That member could not be found."
+msgstr ""
+
+#: includes/Messaging/MessagingService.php:218
 msgid "That file can’t be sent. It may have been removed or made private."
 msgstr ""
 
-#: includes/Messaging/MessagingService.php:220
+#: includes/Messaging/MessagingService.php:221
 msgid "This message could not be delivered."
 msgstr ""
 
 #. translators: %d: number of other members added.
-#: includes/Messaging/MessagingService.php:1488
+#: includes/Messaging/MessagingService.php:1489
 #, php-format
 msgid "%d other"
 msgid_plural "%d others"
@@ -5297,7 +5299,7 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: 1: member who added people, 2: the people added, as a list ("Ben, Carol and Dan").
-#: includes/Messaging/MessagingService.php:1496
+#: includes/Messaging/MessagingService.php:1497
 #, php-format
 msgid "%1$s added %2$s"
 msgstr ""
@@ -5621,18 +5623,18 @@ msgstr ""
 #: includes/REST/Controller/MediaController.php:818
 #: includes/REST/Controller/MediaController.php:976
 #: includes/REST/Controller/MediaController.php:1285
-#: includes/REST/Controller/MediaController.php:1638
-#: includes/REST/Controller/MediaController.php:1724
-#: includes/REST/Controller/MediaController.php:1731
-#: includes/REST/Controller/MediaController.php:1818
-#: includes/REST/Controller/MediaController.php:1825
-#: includes/REST/Controller/MediaController.php:1918
-#: includes/REST/Controller/MediaController.php:1924
-#: includes/REST/Controller/MediaController.php:1987
-#: includes/REST/Controller/MediaController.php:2009
-#: includes/REST/Controller/MediaController.php:2075
-#: includes/REST/Controller/MediaController.php:2082
-#: includes/REST/Controller/MediaController.php:2124
+#: includes/REST/Controller/MediaController.php:1637
+#: includes/REST/Controller/MediaController.php:1723
+#: includes/REST/Controller/MediaController.php:1730
+#: includes/REST/Controller/MediaController.php:1817
+#: includes/REST/Controller/MediaController.php:1824
+#: includes/REST/Controller/MediaController.php:1917
+#: includes/REST/Controller/MediaController.php:1923
+#: includes/REST/Controller/MediaController.php:1986
+#: includes/REST/Controller/MediaController.php:2008
+#: includes/REST/Controller/MediaController.php:2074
+#: includes/REST/Controller/MediaController.php:2081
+#: includes/REST/Controller/MediaController.php:2123
 #: includes/REST/Controller/ReactionController.php:125
 #: includes/REST/Controller/ReactionController.php:132
 #: includes/REST/Controller/ReactionController.php:173
@@ -5768,35 +5770,35 @@ msgstr ""
 msgid "Documents are replaced through the document routes, not the media routes."
 msgstr ""
 
-#: includes/REST/Controller/MediaController.php:1434
+#: includes/REST/Controller/MediaController.php:1433
 msgid "Failed to store the file."
 msgstr ""
 
-#: includes/REST/Controller/MediaController.php:1835
+#: includes/REST/Controller/MediaController.php:1834
 msgid "The owner has disabled downloads for this media."
 msgstr ""
 
-#: includes/REST/Controller/MediaController.php:1836
+#: includes/REST/Controller/MediaController.php:1835
 msgid "Downloads are disabled on this site."
 msgstr ""
 
-#: includes/REST/Controller/MediaController.php:2031
+#: includes/REST/Controller/MediaController.php:2030
 msgid "You do not have permission to upload media."
 msgstr ""
 
-#: includes/REST/Controller/MediaController.php:2094
+#: includes/REST/Controller/MediaController.php:2093
 msgid "You do not have permission to edit this media item."
 msgstr ""
 
-#: includes/REST/Controller/MediaController.php:2104
+#: includes/REST/Controller/MediaController.php:2103
 msgid "You do not have permission to delete this media item."
 msgstr ""
 
-#: includes/REST/Controller/MediaController.php:2613
+#: includes/REST/Controller/MediaController.php:2612
 msgid "Resolve specific media IDs to full objects in one call (e.g. album items). Max 100, privacy-gated, order preserved."
 msgstr ""
 
-#: includes/REST/Controller/MediaController.php:2712
+#: includes/REST/Controller/MediaController.php:2711
 msgid "Limit to one BuddyPress group's media. Group members also get items shared with the group."
 msgstr ""
 
@@ -6428,6 +6430,10 @@ msgstr ""
 
 #: includes/Services/HeicConverter.php:63
 msgid "This HEIC photo could not be converted. Share it as JPEG and try again."
+msgstr ""
+
+#: includes/Services/ImageMetadataStripper.php:257
+msgid "This image could not be read. Save it again from a photo app and upload the copy."
 msgstr ""
 
 #: includes/Services/ProfileService.php:221
@@ -7588,8 +7594,8 @@ msgstr ""
 #: templates/media-single.php:804
 #: templates/media-single.php:893
 #: templates/partials/chat-message.php:94
-#: templates/partials/profile-actions.php:109
-#: templates/partials/profile-actions.php:149
+#: templates/partials/profile-actions.php:114
+#: templates/partials/profile-actions.php:154
 #: templates/partials/shared-ui-frame.php:94
 #: templates/partials/shared-ui-frame.php:625
 #: templates/partials/shared-ui-frame.php:717
@@ -7671,12 +7677,12 @@ msgid "Send voice message"
 msgstr ""
 
 #: templates/partials/chat-conversation.php:59
-#: templates/partials/chat-list.php:18
+#: templates/partials/chat-list.php:21
 #: templates/partials/chat-new.php:18
 #: templates/partials/dashboard-content.php:1424
 #: templates/partials/dashboard-content.php:1571
 #: templates/partials/follows-modal.php:42
-#: templates/partials/profile-actions.php:129
+#: templates/partials/profile-actions.php:134
 #: templates/partials/shared-ui-frame.php:194
 #: templates/partials/shared-ui-frame.php:374
 #: templates/partials/shared-ui-frame.php:433
@@ -7720,55 +7726,63 @@ msgstr ""
 msgid "Decline"
 msgstr ""
 
-#: templates/partials/chat-list.php:15
+#: templates/partials/chat-list.php:16
+msgid "Open inbox"
+msgstr ""
+
+#: templates/partials/chat-list.php:18
 msgid "New message"
 msgstr ""
 
-#: templates/partials/chat-list.php:44
+#: templates/partials/chat-list.php:27
+msgid "Filter conversations"
+msgstr ""
+
+#: templates/partials/chat-list.php:51
 msgid "Unread"
 msgstr ""
 
-#: templates/partials/chat-list.php:54
+#: templates/partials/chat-list.php:63
 msgid "Requests"
 msgstr ""
 
-#: templates/partials/chat-list.php:66
+#: templates/partials/chat-list.php:77
 msgid "Archived"
 msgstr ""
 
-#: templates/partials/chat-list.php:74
+#: templates/partials/chat-list.php:85
 msgid "Search conversations"
 msgstr ""
 
-#: templates/partials/chat-list.php:75
+#: templates/partials/chat-list.php:86
 msgid "Search conversations..."
 msgstr ""
 
-#: templates/partials/chat-list.php:99
+#: templates/partials/chat-list.php:110
 msgid "Request"
 msgstr ""
 
-#: templates/partials/chat-list.php:100
+#: templates/partials/chat-list.php:111
 msgid "Pinned"
 msgstr ""
 
-#: templates/partials/chat-list.php:111
+#: templates/partials/chat-list.php:122
 msgid "Loading conversations…"
 msgstr ""
 
-#: templates/partials/chat-list.php:115
+#: templates/partials/chat-list.php:126
 msgid "No conversations yet"
 msgstr ""
 
-#: templates/partials/chat-list.php:116
+#: templates/partials/chat-list.php:127
 msgid "Start a new conversation to begin messaging."
 msgstr ""
 
-#: templates/partials/chat-list.php:120
+#: templates/partials/chat-list.php:131
 msgid "No conversations match your search"
 msgstr ""
 
-#: templates/partials/chat-list.php:121
+#: templates/partials/chat-list.php:132
 msgid "Try a different name."
 msgstr ""
 
@@ -8322,21 +8336,21 @@ msgstr ""
 msgid "Violence"
 msgstr ""
 
-#: templates/partials/profile-actions.php:105
+#: templates/partials/profile-actions.php:110
 msgid "More actions"
 msgstr ""
 
-#: templates/partials/profile-actions.php:123
 #: templates/partials/profile-actions.php:128
+#: templates/partials/profile-actions.php:133
 msgid "Report this member"
 msgstr ""
 
-#: templates/partials/profile-actions.php:142
+#: templates/partials/profile-actions.php:147
 #: templates/partials/shared-ui-frame.php:71
 msgid "Add details (optional)"
 msgstr ""
 
-#: templates/partials/profile-actions.php:145
+#: templates/partials/profile-actions.php:150
 msgid "Thanks. This member has been reported to the moderators."
 msgstr ""
 

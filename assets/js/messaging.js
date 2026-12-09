@@ -2257,8 +2257,15 @@ const { state, actions } = store( 'mvs/messaging', {
 		*refreshUnreadCount() {
 			try {
 				const data = yield apiFetch( '/me/messages/unread-count' );
-				state.totalUnread = data.unread || 0;
-				state.requestCount = data.requests || 0;
+				const unread = data.unread || 0;
+				const requests = data.requests || 0;
+				const changed = unread !== state.totalUnread || requests !== state.requestCount;
+				state.totalUnread = unread;
+				state.requestCount = requests;
+				// A host page (BuddyNext's nav badge) keeps its own count in step with the chat's.
+				if ( changed && window.mvsEmit ) {
+					window.mvsEmit( 'unread-changed', { unread, requests } );
+				}
 			} catch ( e ) {
 				// Silently fail.
 			}
@@ -2353,6 +2360,8 @@ const { state, actions } = store( 'mvs/messaging', {
 			// must not stack duplicate listeners.
 			if ( ! openConversationBound ) {
 				openConversationBound = true;
+				// A host page that read or sent messages elsewhere (BuddyNext's /messages/) asks for a fresh count.
+				document.addEventListener( 'mvs:unread-refresh', () => actions.refreshUnreadCount() );
 				document.addEventListener( 'mvs:open-conversation', ( e ) => {
 					if ( e.detail?.userId ) {
 						actions.openWithRecipient( e.detail.userId );

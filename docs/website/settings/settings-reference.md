@@ -38,7 +38,7 @@ Rows marked "no screen control since 2.6.0 (set in code/WP-CLI)" are still regis
 | `mvs_generate_avif` | Create AVIF copies - no screen control since 2.6.0 (set in code/WP-CLI) | boolean | `false` |
 | `mvs_cloud_direct_public_urls` | *(no settings field; inert since 1.4.0 - public cloud media is served directly automatically, this value is ignored)* | boolean | `false` |
 
-Duplicate detection checks only the member's own uploads; a file another member uploaded is not a duplicate. `mvs_duplicate_action` accepts `warn` (allow the upload and warn), `skip` (shown as "Block the upload") or `allow` (skip the hash check entirely). `mvs_strip_exif` removes only the GPS location from new uploads; camera details and photo credits stay, and files already stored are not rewritten.
+Duplicate detection checks only the member's own uploads; a file another member uploaded is not a duplicate. `mvs_duplicate_action` accepts `warn` (allow the upload and warn), `skip` (shown as "Block the upload") or `allow` (skip the hash check entirely). `mvs_strip_exif` removes the GPS location from new uploads: in JPEG only the GPS block, so camera details and photo credits stay; in PNG and WebP the whole EXIF or XMP block that holds the location. Files already stored are not rewritten.
 
 `mvs_storage_driver` accepts `local`, `s3`, `bunnycdn`, `r2` or `dospaces`. Cloud drivers need MediaVerse Pro.
 

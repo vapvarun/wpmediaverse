@@ -200,6 +200,11 @@
 		if ( ! mbtn ) {
 			return;
 		}
+		// The chat panel on this page, or a host (BuddyNext), opens it in place; otherwise the link opens the inbox.
+		if ( ! document.querySelector( '.mvs-chat-panel' ) && '1' !== mbtn.getAttribute( 'data-host-opens' ) ) {
+			return;
+		}
+		e.preventDefault();
 		var userId = parseInt( mbtn.getAttribute( 'data-user-id' ), 10 );
 		window.mvsEmit( 'open-conversation', { userId: userId } );
 	} );

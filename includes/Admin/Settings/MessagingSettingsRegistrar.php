@@ -152,26 +152,12 @@ class MessagingSettingsRegistrar {
 	/**
 	 * Register the floating chat settings: where it shows and which corner it sits in.
 	 *
-	 * Not offered while BuddyNext is active: BuddyNext owns messaging then, MediaVerse's floating
-	 * chat never renders on any page, and a control with no effect is worse than none.
+	 * The same with or without BuddyNext: the floating chat shows on BuddyNext sites too,
+	 * reading and sending the same conversations as BuddyNext Messages.
 	 *
 	 * @return void
 	 */
 	private function register_chat_panel_settings(): void {
-		/**
-		 * Whether BuddyNext is the active community layer.
-		 *
-		 * BuddyNext's MediaVerse bridge returns true. MediaVerse then hands it the screens it owns
-		 * (messaging settings, community notifications, front-end UI outside MediaVerse pages).
-		 *
-		 * @since 1.0.0
-		 *
-		 * @param bool $active Default false.
-		 */
-		if ( apply_filters( 'mvs_buddynext_active', false ) ) {
-			return;
-		}
-
 		// Chat-panel visibility — controls where the slide-out chat icon
 		// appears for logged-in users. Defaults to 'everywhere' to preserve
 		// 1.1.x behavior; sites that want a quieter chrome can scope it.
@@ -194,7 +180,7 @@ class MessagingSettingsRegistrar {
 				'option'      => 'mvs_chat_panel_visibility',
 				'show_when'   => self::ENABLED_OPTION,
 				'choices'     => \WPMediaVerse\Core\SettingsHelper::chat_panel_choices(),
-				'description' => __( 'Where the floating chat icon appears for logged-in members.', 'wpmediaverse' ),
+				'description' => __( 'Where the floating chat icon appears for logged-in members. With BuddyNext it shows the same conversations as BuddyNext Messages, and is not shown on the BuddyNext Messages page itself.', 'wpmediaverse' ),
 			)
 		);
 

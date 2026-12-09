@@ -58,8 +58,10 @@ class UploadServiceTest extends WP_UnitTestCase {
 	 * @return array Files array (single-entry).
 	 */
 	private function fixture_png( string $name = 'sample.png' ): array {
-		// 1x1 transparent PNG, base64-encoded.
-		$png = base64_decode( 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkAAIAAAoAAv/lxKUAAAAASUVORK5CYII=' );
+		// A real 1x1 PNG: uploads now refuse an image no decoder can read.
+		ob_start();
+		imagepng( imagecreatetruecolor( 1, 1 ) );
+		$png = (string) ob_get_clean();
 		$path = $this->tmp_dir . '/' . $name;
 		file_put_contents( $path, $png );
 
@@ -162,11 +164,7 @@ class UploadServiceTest extends WP_UnitTestCase {
 			)
 		);
 
-		$png_path = $this->tmp_dir . '/thumb-' . wp_generate_password( 6, false ) . '.png';
-		file_put_contents(
-			$png_path,
-			base64_decode( 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkAAIAAAoAAv/lxKUAAAAASUVORK5CYII=' )
-		);
+		$png_path = $this->fixture_png( 'thumb-' . wp_generate_password( 6, false ) . '.png' )['tmp_name'];
 
 		$ok = $this->service->generate_thumbnails( $media_id, $png_path, 'image/png' );
 

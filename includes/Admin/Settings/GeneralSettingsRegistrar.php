@@ -167,11 +167,8 @@ class GeneralSettingsRegistrar {
 			'mvs_general',
 			array(
 				'option'      => 'mvs_default_privacy',
-				'choices'     => array(
-					'public'  => __( 'Public', 'wpmediaverse' ),
-					'members' => __( 'Members Only', 'wpmediaverse' ),
-					'private' => __( 'Private', 'wpmediaverse' ),
-				),
+				// The levels every upload picker offers, so the default is always one a member can pick.
+				'choices'     => \WPMediaVerse\Core\TemplateHelpers::privacy_choices(),
 				// Says what actually happens with the setting below,
 				// read with its registered default: no row yet means "members choose".
 				'description' => get_option( 'mvs_allow_user_privacy', true )
@@ -246,7 +243,7 @@ class GeneralSettingsRegistrar {
 			array(
 				'option'      => 'mvs_strip_exif',
 				'label'       => __( 'Remove GPS location from uploaded photos.', 'wpmediaverse' ),
-				'description' => __( 'Only the GPS position is removed. Camera details and photo credits stay. Applies to new uploads.', 'wpmediaverse' ),
+				'description' => __( 'In JPEG photos only the GPS position is removed, so camera details and photo credits stay. In PNG and WebP images the whole EXIF or XMP block that holds the location is removed. Applies to new uploads.', 'wpmediaverse' ),
 			)
 		);
 
