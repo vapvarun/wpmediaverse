@@ -53,10 +53,10 @@ These are on **MediaVerse > Settings > General**.
 | Fair-use storage limit per member (MB) | Total storage one member can use, across all file types. You can give one member a different limit on their user profile. Administrators are never limited. | 0 (no limit) |
 | Allowed File Types | The image, video and audio formats members can upload. | JPEG, PNG, GIF, WebP, MP4, WebM, MP3, OGG |
 | Who can upload media | Roles that can upload. Administrators can always upload. Unticking a role deletes nothing. | - |
-| Default Privacy Level | Privacy given to new uploads: Public, Members Only or Private. | Public (Members Only on a private community) |
+| Default Privacy Level | Privacy given to new uploads: Public, Members Only, Followers, Friends (with BuddyPress friends) or Private. | Public (Members Only on a private community) |
 | Allow Users to Set Privacy | Lets members pick the privacy of each upload. When off, every upload uses the default. | On |
 | Duplicate Detection | What happens when a member uploads a file that already exists: Warn (allow upload), Block the upload, or Allow (no check). | Warn |
-| Remove location from photos | Removes GPS position from new photo uploads. | On |
+| Remove location from photos | Removes GPS position from new JPEG, PNG and WebP uploads. | On |
 
 ## Upload Modal (1.9.0, 2.0.0)
 

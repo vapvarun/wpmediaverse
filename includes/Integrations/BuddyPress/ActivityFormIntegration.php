@@ -65,23 +65,21 @@ class ActivityFormIntegration {
 			<input type="hidden" id="mvs-activity-media-ids" name="mvs_activity_media_ids" value="" />
 			<?php
 			if ( $allow_user_privacy ) :
-				// 4 honest privacy levels — each delivered end-to-end via
-				// `_mvs_activity_privacy_level` activity meta + the
-				// `ActivityPrivacyFilter` viewer-side WHERE clause on every
-				// BP activity query. Same numeric scheme rtMedia ships
-				// (0/20/40/80) so an rtMedia → WPMV import preserves intent
-				// without translation. Friends-Only only shows when the BP
-				// friends component is active — without it the level has no
-				// distinct meaning vs Members.
-				$show_friends = function_exists( 'bp_is_active' ) && bp_is_active( 'friends' );
+				// The levels every other picker offers (TemplateHelpers::privacy_choices(), Friends only with
+				// the BP friends component), each enforced through `_mvs_activity_privacy_level` and
+				// ActivityPrivacyFilter. Labels here say who sees the post.
+				$mvs_descriptions = array(
+					'public'    => __( 'Public: anyone can see', 'wpmediaverse' ),
+					'members'   => __( 'Members: logged-in users only', 'wpmediaverse' ),
+					'followers' => __( 'Followers: people who follow you', 'wpmediaverse' ),
+					'friends'   => __( 'Friends: BuddyPress friends only', 'wpmediaverse' ),
+					'private'   => __( 'Only me: hidden from everyone else', 'wpmediaverse' ),
+				);
 				?>
 				<select id="mvs-activity-privacy" class="mvs-activity-privacy" name="mvs_activity_privacy" style="display:none" aria-label="<?php esc_attr_e( 'Who can see this post', 'wpmediaverse' ); ?>">
-					<option value="public" <?php selected( $default_privacy, 'public' ); ?>><?php esc_html_e( 'Public: anyone can see', 'wpmediaverse' ); ?></option>
-					<option value="members" <?php selected( $default_privacy, 'members' ); ?>><?php esc_html_e( 'Members: logged-in users only', 'wpmediaverse' ); ?></option>
-					<?php if ( $show_friends ) : ?>
-						<option value="friends" <?php selected( $default_privacy, 'friends' ); ?>><?php esc_html_e( 'Friends: BuddyPress friends only', 'wpmediaverse' ); ?></option>
-					<?php endif; ?>
-					<option value="private" <?php selected( $default_privacy, 'private' ); ?>><?php esc_html_e( 'Only me: hidden from everyone else', 'wpmediaverse' ); ?></option>
+					<?php foreach ( self::privacy_levels() as $mvs_level => $mvs_label ) : ?>
+						<option value="<?php echo esc_attr( $mvs_level ); ?>" <?php selected( $default_privacy, $mvs_level ); ?>><?php echo esc_html( $mvs_descriptions[ $mvs_level ] ?? $mvs_label ); ?></option>
+					<?php endforeach; ?>
 				</select>
 				<?php // A post in a group is a group post: the dropdown is swapped for this line while a group is the target. ?>
 				<p id="mvs-activity-group-note" class="mvs-activity-privacy-note" style="display:none"><?php esc_html_e( 'Visible to members of this group', 'wpmediaverse' ); ?></p>
@@ -359,12 +357,7 @@ class ActivityFormIntegration {
 		// phpcs:ignore WordPress.Security.NonceVerification.Missing -- same context as the isset check above; sanitize_key() applied to the value before use.
 		$chosen = sanitize_key( wp_unslash( $_POST['mvs_activity_privacy'] ) );
 
-		$allowed = array( 'public', 'members', 'private' );
-		if ( function_exists( 'bp_is_active' ) && bp_is_active( 'friends' ) ) {
-			$allowed[] = 'friends';
-		}
-
-		return in_array( $chosen, $allowed, true ) ? $chosen : '';
+		return isset( self::privacy_levels()[ $chosen ] ) ? $chosen : '';
 	}
 
 	/**
@@ -400,5 +393,17 @@ class ActivityFormIntegration {
 		$max_tags = (int) apply_filters( 'mvs_activity_max_tags', 15 );
 
 		return array_slice( $tags, 0, max( 1, $max_tags ) );
+	}
+
+	/**
+	 * The privacy levels an activity post can carry: the site's picker levels that ActivityPrivacyFilter enforces.
+	 *
+	 * @return array<string,string> Slug => label, in picker order.
+	 */
+	private static function privacy_levels(): array {
+		return array_intersect_key(
+			\WPMediaVerse\Core\TemplateHelpers::privacy_choices(),
+			array_flip( array( 'public', 'members', 'followers', 'friends', 'private' ) )
+		);
 	}
 }

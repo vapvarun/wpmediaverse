@@ -178,6 +178,11 @@ iPhone photos and voice memos upload, every upload follows the owner's file sett
 * Improve  - The Messages page shows logged-out visitors a Log in screen that brings them back to their messages.
 * Improve  - With Yoast SEO, Rank Math, All in One SEO, SEOPress or The SEO Framework active, a media page's share title, description and image go through the SEO plugin, so the page prints one set of share tags.
 * Improve  - On the Reign theme, MediaVerse pages are set to Full Width once, and a layout the owner picks afterwards is kept.
+* Fix      - With location removal on, PNG and WebP uploads no longer keep their GPS position.
+* Fix      - A member who declined a message request no longer receives hidden follow-ups: the sender is told the member is not accepting messages from them.
+* Fix      - In My Media, the lightbox steps through a gallery's photos in the same order as the tiles, and Esc returns focus to the photo last shown.
+* Fix      - Default Privacy Level and the BuddyPress post privacy offer Followers, like every upload picker.
+* Fix      - The chat's All, Unread, Requests and Archived filters tell screen readers which one is on.
 * Fix      - MediaVerse no longer removes the share tags another plugin prints.
 * Fix      - The log-in-to-view page of a members-only item tells search engines not to index it and has no canonical link, with or without an SEO plugin.
 * Fix      - With The SEO Framework active, media and member pages are no longer marked noindex.

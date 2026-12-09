@@ -46,3 +46,25 @@ export function groupStart( items, mediaId, enterAt = '' ) {
 	const at = items.findIndex( ( item ) => Number( item.id ) === Number( mediaId ) );
 	return at > 0 ? at : 0;
 }
+
+/**
+ * A gallery's items in the order the grid shows them.
+ *
+ * A list that shows each gallery photo as its own tile (My Media, newest first)
+ * must step through them in screen order, or the first tile opens at the last
+ * photo and Next jumps past the tiles beside it. A list with one tile per
+ * gallery keeps the gallery's own order.
+ *
+ * @param {Object[]} items   The gallery's items.
+ * @param {number[]} gridIds Tile ids in screen order.
+ * @return {Object[]} The items, reordered only when two or more are tiles.
+ */
+export function orderLikeGrid( items, gridIds ) {
+	const grid = gridIds.map( Number );
+	const at = ( item ) => grid.indexOf( Number( item.id ) );
+	if ( items.filter( ( item ) => at( item ) >= 0 ).length < 2 ) {
+		return items;
+	}
+	const shown = items.filter( ( item ) => at( item ) >= 0 ).sort( ( a, b ) => at( a ) - at( b ) );
+	return shown.concat( items.filter( ( item ) => at( item ) < 0 ) );
+}

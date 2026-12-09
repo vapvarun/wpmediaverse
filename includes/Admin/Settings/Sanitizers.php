@@ -70,7 +70,6 @@ class Sanitizers {
 	 * @var array<string, array<int, mixed>>
 	 */
 	private const WHITELISTS = array(
-		'mvs_default_privacy'        => array( 'public', 'members', 'private' ),
 		'mvs_chat_position'          => array( 'right', 'left' ),
 		'mvs_duplicate_action'       => array( 'warn', 'skip', 'allow' ),
 		'mvs_thumbnail_style'        => array( 'square', 'original', 'list' ),
@@ -106,6 +105,10 @@ class Sanitizers {
 		// driver must survive a save of the Storage tab.
 		if ( 'mvs_storage_driver' === $option ) {
 			return array_keys( SettingsRegistrar::storage_driver_choices() );
+		}
+		// The upload pickers' levels: Followers always, Friends with the BP friends component.
+		if ( 'mvs_default_privacy' === $option ) {
+			return array_keys( \WPMediaVerse\Core\TemplateHelpers::privacy_choices() );
 		}
 		// The BuddyPress-only choice exists only with BuddyPress (or when saved).
 		if ( 'mvs_chat_panel_visibility' === $option ) {
@@ -439,7 +442,7 @@ class Sanitizers {
 	 */
 	public static function sanitize_default_privacy( $value ): string {
 		$value = is_string( $value ) ? $value : '';
-		return in_array( $value, self::WHITELISTS['mvs_default_privacy'], true ) ? $value : 'public';
+		return in_array( $value, (array) self::get_whitelist( 'mvs_default_privacy' ), true ) ? $value : 'public';
 	}
 
 	/**

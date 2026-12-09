@@ -1794,6 +1794,12 @@ class UploadService {
 	 * @return bool True when the file carried GPS and was rewritten.
 	 */
 	public function strip_exif( string $file_path ): bool {
+		// exif_read_data() reads JPEG and TIFF only: PNG and WebP keep their GPS in their own chunks.
+		$container = ImageMetadataStripper::strip_location( $file_path );
+		if ( null !== $container ) {
+			return $container;
+		}
+
 		if ( ! function_exists( 'exif_read_data' ) ) {
 			return false;
 		}
@@ -1841,12 +1847,6 @@ class UploadService {
 					if ( $img ) {
 						imagejpeg( $img, $file_path, 95 );
 					}
-				}
-			} elseif ( 'image/png' === $type && extension_loaded( 'gd' ) ) {
-				// PNG re-encode is lossless and PNG rarely carries GPS; left as-is.
-				$img = imagecreatefrompng( $file_path );
-				if ( $img ) {
-					imagepng( $img, $file_path );
 				}
 			}
 		}

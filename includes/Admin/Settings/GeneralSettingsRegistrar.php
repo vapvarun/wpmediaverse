@@ -167,11 +167,8 @@ class GeneralSettingsRegistrar {
 			'mvs_general',
 			array(
 				'option'      => 'mvs_default_privacy',
-				'choices'     => array(
-					'public'  => __( 'Public', 'wpmediaverse' ),
-					'members' => __( 'Members Only', 'wpmediaverse' ),
-					'private' => __( 'Private', 'wpmediaverse' ),
-				),
+				// The levels every upload picker offers, so the default is always one a member can pick.
+				'choices'     => \WPMediaVerse\Core\TemplateHelpers::privacy_choices(),
 				// Says what actually happens with the setting below,
 				// read with its registered default: no row yet means "members choose".
 				'description' => get_option( 'mvs_allow_user_privacy', true )

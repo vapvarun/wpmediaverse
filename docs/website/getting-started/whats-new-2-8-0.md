@@ -17,6 +17,9 @@ MediaVerse 2.8.0 accepts iPhone photos and voice memos, makes every upload follo
 - The chat **Requests** tab shows how many message requests are waiting, and each pending conversation is labelled **Request**.
 - With BuddyNext active, the floating chat now shows on every page for signed-in members, with the same conversations as BuddyNext Messages, and links to the BuddyNext inbox. Turn it off or move it to the left corner under **MediaVerse > Settings > Messages**.
 - The floating chat links to the full inbox.
+- After you decline a message request, that member's later messages are refused and they are told you are not accepting messages from them. Nothing is delivered to you out of sight.
+- With **Remove location from photos** on, PNG and WebP uploads lose their GPS position too, not only JPEG.
+- In My Media the lightbox steps through a gallery in the same order as the tiles, and **Followers** can be the default privacy and the privacy of a BuddyPress post.
 - Every message's actions (React, Reply, Unsend, Report) can be reached with the keyboard, and a photo in chat sits in a bubble that fits it.
 - Opening the unsubscribe link in an email no longer unsubscribes you by itself: the page asks first.
 - Removing your profile photo asks first. Buttons and form fields look the same on every MediaVerse page, and on a phone a field no longer zooms the page when you tap it.

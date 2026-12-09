@@ -24,7 +24,7 @@ defined( 'ABSPATH' ) || exit;
 </div>
 
 <!-- Tabs -->
-<div class="mvs-chat-tabs">
+<div class="mvs-chat-tabs" role="group" aria-label="<?php esc_attr_e( 'Filter conversations', 'wpmediaverse' ); ?>">
 	<button
 		class="mvs-chat-tabs__tab"
 		data-wp-on--click="actions.setTab"
@@ -33,6 +33,8 @@ defined( 'ABSPATH' ) || exit;
 		echo wp_interactivity_data_wp_context( array( 'tab' => 'all' ) );
 		?>
 		data-wp-bind--data-active="state.isTabAll"
+		data-wp-bind--aria-pressed="state.isTabAll"
+		aria-pressed="true"
 		type="button"
 	><?php esc_html_e( 'All', 'wpmediaverse' ); ?></button>
 	<button
@@ -43,6 +45,8 @@ defined( 'ABSPATH' ) || exit;
 		echo wp_interactivity_data_wp_context( array( 'tab' => 'unread' ) );
 		?>
 		data-wp-bind--data-active="state.isTabUnread"
+		data-wp-bind--aria-pressed="state.isTabUnread"
+		aria-pressed="false"
 		type="button"
 	><?php esc_html_e( 'Unread', 'wpmediaverse' ); ?></button>
 	<button
@@ -53,6 +57,8 @@ defined( 'ABSPATH' ) || exit;
 		echo wp_interactivity_data_wp_context( array( 'tab' => 'requests' ) );
 		?>
 		data-wp-bind--data-active="state.isTabRequests"
+		data-wp-bind--aria-pressed="state.isTabRequests"
+		aria-pressed="false"
 		type="button"
 	><?php esc_html_e( 'Requests', 'wpmediaverse' ); ?>
 		<span class="mvs-chat-tabs__badge" data-wp-text="state.requestCount" data-wp-bind--hidden="!state.hasRequests" hidden></span>
@@ -65,6 +71,8 @@ defined( 'ABSPATH' ) || exit;
 		echo wp_interactivity_data_wp_context( array( 'tab' => 'archived' ) );
 		?>
 		data-wp-bind--data-active="state.isTabArchived"
+		data-wp-bind--aria-pressed="state.isTabArchived"
+		aria-pressed="false"
 		type="button"
 	><?php esc_html_e( 'Archived', 'wpmediaverse' ); ?></button>
 </div>

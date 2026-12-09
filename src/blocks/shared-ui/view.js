@@ -15,7 +15,7 @@
 
 import { store, getContext, getElement } from '@wordpress/interactivity';
 import { syncEvents } from '../../../assets/js/frontend/sync-events.js';
-import { neighbourTile, groupStart } from './lightbox-steps.js';
+import { neighbourTile, groupStart, orderLikeGrid } from './lightbox-steps.js';
 
 // i18n: this is a script MODULE, so window.wp.i18n.__() is English-locked here
 // (no getLocaleData for the domain). Strings are PHP-translated and injected into
@@ -169,6 +169,10 @@ function dialogFocusables( selector ) {
  * correct.
  */
 function lightboxRememberTrigger() {
+	// Stepping to a neighbouring tile starts from inside the lightbox: keep the tile it was opened from.
+	if ( document.activeElement?.closest?.( '.mvs-lightbox' ) ) {
+		return;
+	}
 	lightboxReturnFocus = document.activeElement;
 }
 
@@ -1840,7 +1844,7 @@ const { state, actions } = store( 'mvs/shared-ui', {
 					const groupRes = await window.mvsRest.restFetch(
 						ctx.restUrl + 'media/' + mediaId + '/group' + galleryQuery( mediaId )
 					);
-					const groupData = groupRes.data;
+					const groupData = Array.isArray( groupRes.data ) ? orderLikeGrid( groupRes.data, window.mvsGridRegistry || [] ) : groupRes.data;
 					if ( Array.isArray( groupData ) && groupData.length > 1 ) {
 						const start = groupStart( groupData, mediaId );
 						state.lightboxGroupItems = groupData;
@@ -1926,7 +1930,7 @@ const { state, actions } = store( 'mvs/shared-ui', {
 
 				if ( data.media_group ) {
 					const groupRes = await window.mvsRest.restFetch( restUrl + 'media/' + mediaId + '/group' + galleryQuery( mediaId ) );
-					const groupData = groupRes.data;
+					const groupData = Array.isArray( groupRes.data ) ? orderLikeGrid( groupRes.data, window.mvsGridRegistry || [] ) : groupRes.data;
 					if ( Array.isArray( groupData ) && groupData.length > 1 ) {
 						const start = groupStart( groupData, mediaId, enterGroupAt );
 						state.lightboxGroupItems = groupData;
@@ -2575,7 +2579,16 @@ const { state, actions } = store( 'mvs/shared-ui', {
 			// Measured. Both directions therefore live here, after the render
 			// that actually changed what is on screen.
 			if ( ! state.lightboxVisible ) {
-				const back = lightboxReturnFocus;
+				// After Next or Previous, return to the visible tile of the item now shown (in the opener's list when known).
+				const opener = lightboxReturnFocus;
+				const scope = opener?.closest?.( '[data-wp-interactive]' ) || document;
+				const shown = state.lightboxTileId
+					? [ ...scope.querySelectorAll( '[data-media-id="' + Number( state.lightboxTileId ) + '"]' ) ]
+						.map( ( tile ) => ( tile.matches( 'a, button' ) ? tile : tile.querySelector( 'a' ) || tile.querySelector( 'button' ) ) )
+						.find( ( el ) => el && ! el.closest( '.mvs-lightbox' ) && el.getClientRects().length )
+					: null;
+				const stayed = opener && Number( opener.closest?.( '[data-media-id]' )?.dataset.mediaId ) === Number( state.lightboxTileId );
+				const back = stayed ? opener : shown || opener;
 
 				lightboxReturnFocus = null;
 

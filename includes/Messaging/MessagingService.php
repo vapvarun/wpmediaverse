@@ -211,6 +211,7 @@ class MessagingService {
 			'cannot_message_self'    => __( 'You can’t send a message to yourself.', 'wpmediaverse' ),
 			'rate_limited'           => __( 'You’re sending messages too quickly. Please wait a moment and try again.', 'wpmediaverse' ),
 			'not_participant'        => __( 'You can no longer post to this conversation.', 'wpmediaverse' ),
+			'request_declined'       => __( 'This member isn’t accepting messages from you.', 'wpmediaverse' ),
 			'content_too_long'       => __( 'That message is too long to send.', 'wpmediaverse' ),
 			'empty_content'          => __( 'Your message is empty.', 'wpmediaverse' ),
 			'invalid_recipient'      => __( 'That member could not be found.', 'wpmediaverse' ),
@@ -1796,6 +1797,32 @@ class MessagingService {
 	// -------------------------------------------------------------------------
 
 	/**
+	 * Why a send into a 1:1 conversation is refused now, or '' when it may go.
+	 *
+	 * Checked on every send, not only when the conversation was created: the recipient may
+	 * have declined the request (it stays declined, owner decision 2026-12-09), blocked the
+	 * sender, or narrowed who may message them since.
+	 *
+	 * @param int $conversation_id Conversation ID.
+	 * @param int $sender_id       Sender.
+	 * @return string Reason code, or ''.
+	 */
+	private function direct_send_refusal( int $conversation_id, int $sender_id ): string {
+		foreach ( $this->get_participants( $conversation_id ) as $p ) {
+			if ( (int) $p['id'] === $sender_id ) {
+				continue;
+			}
+			// A follow-up after a decline would be stored where the recipient never sees it.
+			if ( 'request_declined' === $p['status'] ) {
+				return 'request_declined';
+			}
+			$access = $this->can_message( $sender_id, (int) $p['id'] );
+			return $access['allowed'] ? '' : (string) $access['reason'];
+		}
+		return '';
+	}
+
+	/**
 	 * Send a message in a conversation.
 	 *
 	 * @param int   $conversation_id Conversation ID.
@@ -1843,25 +1870,13 @@ class MessagingService {
 		// already-open conversation silently bypassed can_message() forever
 		// Only applies to 1:1 `direct` conversations;
 		// group DM access isn't governed by per-recipient DM privacy rules.
-		if ( 'direct' === $participant->type ) {
-			$other_id = 0;
-			foreach ( $this->get_participants( $conversation_id ) as $p ) {
-				if ( (int) $p['id'] !== $sender_id ) {
-					$other_id = (int) $p['id'];
-					break;
-				}
-			}
-
-			if ( $other_id ) {
-				$access = $this->can_message( $sender_id, $other_id );
-				if ( ! $access['allowed'] ) {
-					return array(
-						'success'    => false,
-						'message_id' => 0,
-						'error'      => $access['reason'],
-					);
-				}
-			}
+		$refusal = 'direct' === $participant->type ? $this->direct_send_refusal( $conversation_id, $sender_id ) : '';
+		if ( '' !== $refusal ) {
+			return array(
+				'success'    => false,
+				'message_id' => 0,
+				'error'      => $refusal,
+			);
 		}
 
 		// Rate limit.
