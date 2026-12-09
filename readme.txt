@@ -180,6 +180,8 @@ iPhone photos and voice memos upload, every upload follows the owner's file sett
 * Improve  - On the Reign theme, MediaVerse pages are set to Full Width once, and a layout the owner picks afterwards is kept.
 * Fix      - With location removal on, PNG and WebP uploads no longer keep their GPS position, including damaged files, which are repaired or refused.
 * Fix      - The profile Message button opens the Messages page when the floating chat is turned off or hidden on that page.
+* Fix      - The Messages page keeps working after permalinks are saved while messaging is turned off.
+* Fix      - An image whose picture data is damaged is refused with a clear message instead of being stored as a broken tile.
 * Fix      - A member who declined a message request no longer receives hidden follow-ups: the sender is told the member is not accepting messages from them.
 * Fix      - In My Media, the lightbox steps through a gallery's photos in the same order as the tiles, and Esc returns focus to the photo last shown.
 * Fix      - Default Privacy Level and the BuddyPress post privacy offer Followers, like every upload picker.

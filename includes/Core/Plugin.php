@@ -2788,6 +2788,17 @@ class Plugin {
 			// Members' stored messages stay exportable and erasable.
 			$listener->init_privacy();
 			add_action( 'admin_bar_menu', array( self::class, 'messages_off_admin_note' ), 100 );
+			// The rule stays registered while off, so a flush now cannot lose it for later; the page is a 404.
+			add_action( 'init', array( self::class, 'register_messages_rule' ) );
+			add_action(
+				'wp',
+				static function () {
+					if ( get_query_var( 'mvs_messages_page' ) ) {
+						$GLOBALS['wp_query']->set_404();
+						status_header( 404 );
+					}
+				}
+			);
 			return;
 		}
 
@@ -3786,9 +3797,15 @@ JS;
 	}
 
 	/**
-	 * Register the /messages/ page rewrite rule.
+	 * The /messages/ rewrite rule and its query var, registered whether Messages is on or off.
+	 *
+	 * Registered only while on, a rewrite flush made while off (a permalinks save, another
+	 * plugin) dropped the rule, and turning Messages back on through `mvs_messaging_enabled`
+	 * never flushed it back: the inbox link then landed on a 404 or another page.
+	 *
+	 * @since 2.8.0
 	 */
-	public static function register_messages_page(): void {
+	public static function register_messages_rule(): void {
 		add_rewrite_rule(
 			'^' . preg_quote( self::messages_slug() ) . '/?$',
 			'index.php?mvs_messages_page=1',
@@ -3802,6 +3819,13 @@ JS;
 				return $vars;
 			}
 		);
+	}
+
+	/**
+	 * Register the /messages/ page rewrite rule.
+	 */
+	public static function register_messages_page(): void {
+		self::register_messages_rule();
 
 		// A main query carrying only our route vars reads to WordPress as the blog
 		// home: is_home() went true, body_class printed "home blog", and themes

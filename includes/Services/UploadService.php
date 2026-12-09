@@ -198,10 +198,10 @@ class UploadService {
 		// Strip GPS (nothing is kept). A file no decoder can clean comes back empty: refuse it, never store it with its location.
 		if ( get_option( 'mvs_strip_exif', true ) && $this->is_image( $mime ) ) {
 			$this->strip_exif( $file['tmp_name'] );
-			$refused = ImageMetadataStripper::refusal( $file['tmp_name'] );
-			if ( $refused ) {
-				return $refused;
-			}
+		}
+		$refused = $this->is_image( $mime ) ? ImageMetadataStripper::refusal( $file['tmp_name'] ) : null;
+		if ( $refused ) {
+			return $refused;
 		}
 
 		// MP4/MOV with its index at the end: move it to the front so playback starts before the whole

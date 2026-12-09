@@ -1414,10 +1414,10 @@ class MediaController extends WP_REST_Controller {
 		// Then strip, on the same owner switch as a fresh upload, so a replacement keeps no GPS either.
 		if ( get_option( 'mvs_strip_exif', true ) && 0 === strpos( (string) $mime, 'image/' ) ) {
 			$upload_service->strip_exif( $file['tmp_name'] );
-			$refused = \WPMediaVerse\Services\ImageMetadataStripper::refusal( $file['tmp_name'] );
-			if ( $refused ) {
-				return $refused;
-			}
+		}
+		$refused = 0 === strpos( (string) $mime, 'image/' ) ? \WPMediaVerse\Services\ImageMetadataStripper::refusal( $file['tmp_name'] ) : null;
+		if ( $refused ) {
+			return $refused;
 		}
 
 		// A replacement is new member bytes, so it stamps like a fresh upload. This MUST run before store():

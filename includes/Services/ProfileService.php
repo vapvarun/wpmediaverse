@@ -498,10 +498,10 @@ class ProfileService {
 		$mvs_uploads->apply_exif_orientation( (string) $file['tmp_name'], $mime );
 		if ( get_option( 'mvs_strip_exif', true ) ) {
 			$mvs_uploads->strip_exif( (string) $file['tmp_name'] );
-			$refused = ImageMetadataStripper::refusal( (string) $file['tmp_name'] );
-			if ( $refused ) {
-				return $refused;
-			}
+		}
+		$refused = ImageMetadataStripper::refusal( (string) $file['tmp_name'] );
+		if ( $refused ) {
+			return $refused;
 		}
 
 		require_once ABSPATH . 'wp-admin/includes/image.php';

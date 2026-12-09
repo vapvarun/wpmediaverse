@@ -238,16 +238,20 @@ final class ImageMetadataStripper {
 	}
 
 	/**
-	 * The refusal for a file the strip had to empty because no decoder could clean it, or null.
+	 * The refusal for an image no decoder can read, or null.
 	 *
-	 * Every caller of UploadService::strip_exif() asks this next, so such a file is never stored.
+	 * Asked for every image upload, replace and avatar before anything is stored: a file the
+	 * strip had to empty, and one whose pixels WordPress's image editor cannot decode, would
+	 * otherwise be stored as a broken tile with no sizes. A site with no image editor at all,
+	 * or a type none handles, is not refused here.
 	 *
 	 * @param string $file_path Absolute path.
 	 * @return \WP_Error|null
 	 */
 	public static function refusal( string $file_path ): ?\WP_Error {
 		clearstatcache( true, $file_path );
-		if ( 0 !== (int) @filesize( $file_path ) ) { // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged
+		$editor = 0 === (int) @filesize( $file_path ) ? null : wp_get_image_editor( $file_path ); // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged
+		if ( null !== $editor && ( ! is_wp_error( $editor ) || 'invalid_image' !== $editor->get_error_code() ) ) {
 			return null;
 		}
 		return new \WP_Error( 'mvs_unreadable_image', __( 'This image could not be read. Save it again from a photo app and upload the copy.', 'wpmediaverse' ), array( 'status' => 400 ) );
