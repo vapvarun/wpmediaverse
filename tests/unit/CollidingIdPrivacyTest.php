@@ -64,6 +64,7 @@ class CollidingIdPrivacyTest extends WP_UnitTestCase {
 		// AUTO_INCREMENT never rolls back, so this id may already be taken and a
 		// silent false would leave another test's row here.
 		$wpdb->delete( $wpdb->prefix . 'mvs_media_index', array( 'media_id' => $album_id ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+		\WPMediaVerse\Repository\MediaRepository::reset_test_cache(); // An earlier test's cached row at this id would still answer reads.
 
 		$inserted = $wpdb->insert( // phpcs:ignore WordPress.DB.DirectDatabaseQuery
 			$wpdb->prefix . 'mvs_media_index',

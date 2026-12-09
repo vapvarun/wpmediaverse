@@ -253,6 +253,7 @@ class CptIdCollisionTest extends WP_UnitTestCase {
 		$album_id = self::factory()->post->create( array( 'post_type' => 'mvs_album' ) );
 		// Suites that TRUNCATE commit their rows, so an earlier test can leave a media row at this id; start clean.
 		$wpdb->delete( $wpdb->prefix . 'mvs_media_index', array( 'media_id' => $album_id ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+		\WPMediaVerse\Repository\MediaRepository::reset_test_cache(); // An earlier test's cached row at this id would still answer exists().
 		$this->assertFalse( $this->repo->exists( $album_id ), 'Precondition: no media row at the album id.' );
 
 		$this->setExpectedIncorrectUsage( 'WPMediaVerse\\Repository\\MediaRepository::set_many' );
