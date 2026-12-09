@@ -174,10 +174,11 @@ iPhone photos and voice memos upload, every upload follows the owner's file sett
 * Improve  - Front-end buttons and form fields share one style, and fields use 16px text on phones so the page does not zoom.
 * Improve  - Removing a profile photo asks first, and every message on the profile edit screen can be translated.
 * Improve  - The Messages page shows logged-out visitors a Log in screen that brings them back to their messages.
-* Improve  - With Yoast SEO or Rank Math active, a media page's share title, description and image go through the SEO plugin, so the page prints one set of share tags.
+* Improve  - With Yoast SEO, Rank Math, All in One SEO, SEOPress or The SEO Framework active, a media page's share title, description and image go through the SEO plugin, so the page prints one set of share tags.
 * Improve  - On the Reign theme, MediaVerse pages are set to Full Width once, and a layout the owner picks afterwards is kept.
 * Fix      - MediaVerse no longer removes the share tags another plugin prints.
 * Fix      - The log-in-to-view page of a members-only item tells search engines not to index it and has no canonical link, with or without an SEO plugin.
+* Fix      - With The SEO Framework active, media and member pages are no longer marked noindex.
 * Fix      - Opening an unsubscribe link no longer unsubscribes on its own: the page asks first, and its button or a mail client's one-click unsubscribe does it.
 * Fix      - Editing an item while site downloads are off no longer turns that item's downloads off for good.
 * Fix      - Replace File keeps the item's kind.

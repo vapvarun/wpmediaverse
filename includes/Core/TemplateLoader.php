@@ -603,6 +603,19 @@ class TemplateLoader {
 		foreach ( array( 'wpseo_title', 'wpseo_opengraph_title', 'wpseo_twitter_title', 'rank_math/frontend/title', 'rank_math/opengraph/facebook/og_title', 'rank_math/opengraph/twitter/twitter_title' ) as $mvs_title_hook ) {
 			add_filter( $mvs_title_hook, array( self::class, 'route_seo_title' ), 20 );
 		}
+		$route_title = static function ( $title ) {
+			return self::route_seo_title( $title );
+		};
+		self::feed_other_seo_plugins(
+			array(
+				'title'    => $route_title,
+				'og_title' => $route_title,
+				'url'      => $canonical,
+			),
+			20
+		);
+		// A route has no posts in the main query; The SEO Framework reads that as an empty archive and noindexes it.
+		add_filter( 'the_seo_framework_enable_noindex_no_posts', '__return_false' );
 		remove_action( 'wp_head', 'wp_shortlink_wp_head', 10 );
 
 		$page_id = SettingsHelper::get_page_id( 'explore' );
@@ -657,8 +670,8 @@ class TemplateLoader {
 		/**
 		 * Filters whether an SEO plugin owns the head on MediaVerse pages.
 		 *
-		 * True: MediaVerse prints no Open Graph or Twitter tags and hands Yoast and Rank Math
-		 * its values through their filters. False: MediaVerse prints its own tags.
+		 * True: MediaVerse prints no Open Graph or Twitter tags and hands the SEO plugin its
+		 * values through that plugin's filters. False: MediaVerse prints its own tags.
 		 *
 		 * @since 2.8.0
 		 *
@@ -790,6 +803,15 @@ class TemplateLoader {
 			}
 		}
 
+		self::feed_other_seo_plugins(
+			array(
+				'og_title'    => $d['title'],
+				'description' => $d['description'],
+				'image'       => $d['image'],
+				'type'        => $d['type'],
+			),
+			20
+		);
 		self::refresh_rank_math();
 	}
 
@@ -842,7 +864,319 @@ class TemplateLoader {
 			},
 			30
 		);
+		self::feed_other_seo_plugins(
+			array(
+				'url'     => '',
+				'noindex' => true,
+			),
+			30
+		);
 		self::refresh_rank_math();
+	}
+
+	/**
+	 * Hand All in One SEO, SEOPress and The SEO Framework a MediaVerse page's values.
+	 *
+	 * Each plugin keeps printing its own tags; MediaVerse only replaces the values, in the
+	 * shape that plugin's filter takes. Keys, each optional: title (the title tag), og_title,
+	 * description, image, type, url (canonical and og:url; '' removes both) and noindex.
+	 * A title may be a Closure that receives the plugin's own value.
+	 *
+	 * @since 2.8.0
+	 *
+	 * @param array<string,mixed> $v        Values.
+	 * @param int                 $priority Filter priority.
+	 */
+	private static function feed_other_seo_plugins( array $v, int $priority ): void {
+		// og:* and twitter:* values: null removes the tag.
+		$tags = array();
+		foreach ( array( 'og', 'twitter' ) as $net ) {
+			if ( self::seo_has( $v, 'og_title' ) ) {
+				$tags[ "{$net}:title" ] = static function ( $own ) use ( $v ) {
+					return self::seo_value( $v, 'og_title', $own );
+				};
+			}
+			if ( self::seo_has( $v, 'description' ) ) {
+				$tags[ "{$net}:description" ] = (string) $v['description'];
+			}
+			if ( self::seo_has( $v, 'image' ) ) {
+				$tags[ "{$net}:image" ] = (string) $v['image'];
+			}
+		}
+		if ( self::seo_has( $v, 'type' ) ) {
+			$tags['og:type'] = (string) $v['type'];
+		}
+		if ( self::seo_has( $v, 'url' ) ) {
+			$tags['og:url'] = '' === $v['url'] ? null : (string) $v['url'];
+		}
+
+		self::feed_aioseo( $v, $tags, $priority );
+		self::feed_seopress( $v, $tags, $priority );
+		self::feed_the_seo_framework( $v, $tags, $priority );
+	}
+
+	/**
+	 * A value for an SEO plugin: the string, or what a Closure makes of the plugin's own value.
+	 *
+	 * @since 2.8.0
+	 *
+	 * @param array<string,mixed> $v   Values.
+	 * @param string              $key Key.
+	 * @param mixed               $own The plugin's own value.
+	 */
+	private static function seo_value( array $v, string $key, $own = '' ): string {
+		return $v[ $key ] instanceof \Closure ? (string) $v[ $key ]( $own ) : (string) $v[ $key ];
+	}
+
+	/**
+	 * Whether a value was given; an empty url means "remove", so it counts.
+	 *
+	 * @since 2.8.0
+	 *
+	 * @param array<string,mixed> $v   Values.
+	 * @param string              $key Key.
+	 */
+	private static function seo_has( array $v, string $key ): bool {
+		return isset( $v[ $key ] ) && ( '' !== $v[ $key ] || 'url' === $key );
+	}
+
+	/**
+	 * A social tag's value: the string, null to remove it, or what a Closure makes of the plugin's own.
+	 *
+	 * @since 2.8.0
+	 *
+	 * @param mixed $tag Tag value.
+	 * @param mixed $own The plugin's own value.
+	 * @return string|null
+	 */
+	private static function seo_tag_value( $tag, $own ) {
+		return $tag instanceof \Closure ? (string) $tag( (string) $own ) : $tag;
+	}
+
+	/**
+	 * All in One SEO: plain strings, and key => content arrays for the social tags.
+	 *
+	 * @since 2.8.0
+	 *
+	 * @param array<string,mixed> $v        Values, as feed_other_seo_plugins() takes them.
+	 * @param array<string,mixed> $tags     og:* and twitter:* values; null removes the tag.
+	 * @param int                 $priority Filter priority.
+	 */
+	private static function feed_aioseo( array $v, array $tags, int $priority ): void {
+		if ( self::seo_has( $v, 'title' ) ) {
+			add_filter(
+				'aioseo_title',
+				static function ( $own ) use ( $v ) {
+					return self::seo_value( $v, 'title', $own );
+				},
+				$priority
+			);
+		}
+		if ( self::seo_has( $v, 'description' ) ) {
+			add_filter(
+				'aioseo_description',
+				static function () use ( $v ) {
+					return (string) $v['description'];
+				},
+				$priority
+			);
+		}
+		if ( self::seo_has( $v, 'url' ) ) {
+			add_filter(
+				'aioseo_canonical_url',
+				static function () use ( $v ) {
+					return (string) $v['url'];
+				},
+				$priority
+			);
+		}
+		foreach ( array(
+			'aioseo_facebook_tags' => 'og:',
+			'aioseo_twitter_tags'  => 'twitter:',
+		) as $hook => $prefix ) {
+			add_filter(
+				$hook,
+				static function ( $meta ) use ( $tags, $prefix ) {
+					$meta = (array) $meta;
+					foreach ( $tags as $key => $tag ) {
+						if ( 0 !== strpos( $key, $prefix ) ) {
+							continue;
+						}
+						if ( "{$prefix}image" === $key ) {
+							unset( $meta['og:image:secure_url'], $meta['og:image:width'], $meta['og:image:height'] );
+						}
+						$tag = self::seo_tag_value( $tag, $meta[ $key ] ?? '' );
+						if ( null === $tag ) {
+							unset( $meta[ $key ] );
+						} else {
+							$meta[ $key ] = $tag;
+						}
+					}
+					return $meta;
+				},
+				$priority
+			);
+		}
+		if ( ! empty( $v['noindex'] ) ) {
+			add_filter(
+				'aioseo_robots_meta',
+				static function ( $attributes ) {
+					return array_merge(
+						(array) $attributes,
+						array(
+							'noindex'  => 'noindex',
+							'nofollow' => 'nofollow',
+						)
+					);
+				},
+				$priority
+			);
+		}
+	}
+
+	/**
+	 * SEOPress: the title and description as text, every other value as its whole tag.
+	 *
+	 * @since 2.8.0
+	 *
+	 * @param array<string,mixed> $v        Values, as feed_other_seo_plugins() takes them.
+	 * @param array<string,mixed> $tags     og:* and twitter:* values; null removes the tag.
+	 * @param int                 $priority Filter priority.
+	 */
+	private static function feed_seopress( array $v, array $tags, int $priority ): void {
+		if ( self::seo_has( $v, 'title' ) ) {
+			add_filter(
+				'seopress_titles_title',
+				static function ( $own ) use ( $v ) {
+					return esc_html( self::seo_value( $v, 'title', $own ) ); // SEOPress prints this one as it is.
+				},
+				$priority
+			);
+		}
+		if ( self::seo_has( $v, 'description' ) ) {
+			add_filter(
+				'seopress_titles_desc',
+				static function () use ( $v ) {
+					return (string) $v['description'];
+				},
+				$priority
+			);
+		}
+		if ( self::seo_has( $v, 'url' ) ) {
+			add_filter(
+				'seopress_titles_canonical',
+				static function () use ( $v ) {
+					return '' === $v['url'] ? '' : '<link rel="canonical" href="' . esc_url( (string) $v['url'] ) . '" />' . "\n";
+				},
+				$priority
+			);
+		}
+		$seopress = array(
+			'og:title'            => 'seopress_social_og_title',
+			'og:description'      => 'seopress_social_og_desc',
+			'og:image'            => 'seopress_social_og_thumb',
+			'og:url'              => 'seopress_social_og_url',
+			'og:type'             => 'seopress_social_og_type',
+			'twitter:title'       => 'seopress_social_twitter_card_title',
+			'twitter:description' => 'seopress_social_twitter_card_desc',
+			'twitter:image'       => 'seopress_social_twitter_card_thumb',
+		);
+		foreach ( $tags as $key => $tag ) {
+			add_filter(
+				$seopress[ $key ],
+				static function ( $own ) use ( $key, $tag ) {
+					$tag = self::seo_tag_value( $tag, '' );
+					if ( null === $tag ) {
+						return '';
+					}
+					$attr    = 0 === strpos( $key, 'og:' ) ? 'property' : 'name';
+					$content = false !== strpos( $key, 'image' ) || 'og:url' === $key ? esc_url( $tag ) : esc_attr( $tag );
+					return '<meta ' . $attr . '="' . $key . '" content="' . $content . '" />' . "\n";
+				},
+				$priority
+			);
+		}
+		if ( ! empty( $v['noindex'] ) ) {
+			add_filter(
+				'seopress_titles_robots',
+				static function () {
+					return '<meta name="robots" content="noindex, nofollow" />' . "\n";
+				},
+				$priority
+			);
+		}
+	}
+
+	/**
+	 * The SEO Framework: the title through its document title, every tag through its render data.
+	 *
+	 * @since 2.8.0
+	 *
+	 * @param array<string,mixed> $v        Values, as feed_other_seo_plugins() takes them.
+	 * @param array<string,mixed> $tags     og:* and twitter:* values; null removes the tag.
+	 * @param int                 $priority Filter priority.
+	 */
+	private static function feed_the_seo_framework( array $v, array $tags, int $priority ): void {
+		if ( self::seo_has( $v, 'title' ) ) {
+			add_filter(
+				'the_seo_framework_pre_get_document_title',
+				static function ( $own ) use ( $v ) {
+					return self::seo_value( $v, 'title', $own );
+				},
+				$priority
+			);
+		}
+		add_filter(
+			'the_seo_framework_meta_render_data',
+			static function ( $data ) use ( $v, $tags ) {
+				$data = (array) $data;
+				if ( self::seo_has( $v, 'image' ) ) {
+					foreach ( array_keys( $data ) as $key ) {
+						if ( 0 === strpos( (string) $key, 'og:image' ) || 0 === strpos( (string) $key, 'twitter:image' ) ) {
+							unset( $data[ $key ] );
+						}
+					}
+				}
+				foreach ( $tags as $key => $tag ) {
+					$tag = self::seo_tag_value( $tag, $data[ $key ]['attributes']['content'] ?? '' );
+					if ( null === $tag ) {
+						unset( $data[ $key ] );
+						continue;
+					}
+					$data[ $key ] = array(
+						'attributes' => array(
+							( 0 === strpos( $key, 'og:' ) ? 'property' : 'name' ) => $key,
+							'content' => $tag,
+						),
+					);
+				}
+				if ( self::seo_has( $v, 'description' ) ) {
+					$data['description'] = array(
+						'attributes' => array(
+							'name'    => 'description',
+							'content' => (string) $v['description'],
+						),
+					);
+				}
+				if ( self::seo_has( $v, 'url' ) ) {
+					if ( '' === $v['url'] ) {
+						unset( $data['canonical'] );
+					} elseif ( isset( $data['canonical'] ) ) {
+						$data['canonical']['attributes']['href'] = (string) $v['url'];
+					}
+				}
+				if ( ! empty( $v['noindex'] ) ) {
+					$data['robots'] = array(
+						'attributes' => array(
+							'name'    => 'robots',
+							'content' => 'noindex,nofollow',
+						),
+					);
+				}
+				return $data;
+			},
+			$priority
+		);
 	}
 
 	/**

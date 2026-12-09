@@ -40,8 +40,9 @@ MediaVerse 2.8.0 accepts iPhone photos and voice memos, makes every upload follo
 - The Tags list has pages, and empty lists on the Overview and All Media explain what to do next. Every admin list, Documents included, uses the same page links, sized for a thumb on phones.
 - Explore and the feeds no longer count the whole library for every page, so big libraries load faster; past 1,000 items the toolbar reads "1,000+ items".
 - Right-to-left sites get mirrored layouts without double flips.
-- With Yoast SEO or Rank Math active, a media page's share title, description and image go through the SEO plugin, so the page has one set of share tags, and MediaVerse never removes the tags another plugin prints. Without an SEO plugin MediaVerse prints its own. See [Integrations](integrations.md).
+- With Yoast SEO, Rank Math, All in One SEO, SEOPress or The SEO Framework active, a media page's share title, description and image go through the SEO plugin, so the page has one set of share tags, and MediaVerse never removes the tags another plugin prints. Without an SEO plugin MediaVerse prints its own. See [Integrations](integrations.md).
 - The log-in-to-view page of a members-only item tells search engines not to index it and has no canonical link, with or without an SEO plugin.
+- With The SEO Framework active, media and member pages are no longer marked noindex.
 - On the Reign theme, MediaVerse pages are set to **Full Width** once. A layout you pick for a page afterwards is kept.
 - A photo in the trash is no longer returned by the REST API, except to moderators.
 - Every MediaVerse admin screen has the same page header and follows your admin colour scheme (**Users > Profile > Admin Color Scheme**). On a phone, list tables keep a one-row header and scroll sideways inside their own box. A missing media item shows **Media not found** instead of a blank screen.

@@ -35,6 +35,9 @@ class RouteIdentityTest extends WP_UnitTestCase {
 		remove_all_filters( 'pre_option_page_on_front' );
 		remove_all_filters( 'get_canonical_url' );
 		remove_all_filters( 'wpseo_title' );
+		foreach ( array( 'aioseo_title', 'aioseo_canonical_url', 'seopress_titles_title', 'the_seo_framework_pre_get_document_title', 'the_seo_framework_enable_noindex_no_posts' ) as $hook ) {
+			remove_all_filters( $hook );
+		}
 		parent::tear_down();
 	}
 
@@ -69,6 +72,11 @@ class RouteIdentityTest extends WP_UnitTestCase {
 
 		$this->assertSame( home_url( user_trailingslashit( 'media/a-photo' ) ), apply_filters( 'get_canonical_url', 'x' ) );
 		$this->assertStringStartsWith( 'A Photo - ', apply_filters( 'wpseo_title', 'Explore Media' ) );
+		$this->assertStringStartsWith( 'A Photo - ', apply_filters( 'aioseo_title', 'Explore Media' ) );
+		$this->assertStringStartsWith( 'A Photo - ', apply_filters( 'seopress_titles_title', 'Explore Media' ) );
+		$this->assertStringStartsWith( 'A Photo - ', apply_filters( 'the_seo_framework_pre_get_document_title', 'Explore Media' ) );
+		$this->assertSame( home_url( user_trailingslashit( 'media/a-photo' ) ), apply_filters( 'aioseo_canonical_url', 'x' ) );
+		$this->assertFalse( apply_filters( 'the_seo_framework_enable_noindex_no_posts', true ), 'A route has no posts in the main query; it is not an empty archive.' );
 	}
 
 	public function test_an_explore_front_page_does_not_make_every_route_the_front_page(): void {

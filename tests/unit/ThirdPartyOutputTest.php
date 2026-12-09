@@ -3,8 +3,8 @@
 /**
  * MediaVerse never removes another plugin's output.
  *
- * With an SEO plugin active, a media item's share preview goes through Yoast's and Rank Math's own
- * filters and MediaVerse prints no tags; with none, MediaVerse prints its own. On Reign, app pages get
+ * With an SEO plugin active, a media item's share preview goes through that plugin's own filters
+ * (Yoast, Rank Math, All in One SEO, SEOPress, The SEO Framework) and MediaVerse prints no tags; with none, MediaVerse prints its own. On Reign, app pages get
  * Reign's stored layout meta instead of a filter rewriting it on every read.
  *
  * @package WPMediaVerse
@@ -26,7 +26,7 @@ class ThirdPartyOutputTest extends WP_UnitTestCase {
 	);
 
 	public function tear_down(): void {
-		foreach ( array( 'mvs_seo_plugin_active', 'wpseo_opengraph_title', 'wpseo_metadesc', 'wpseo_opengraph_type', 'rank_math/opengraph/facebook/og_title', 'wpseo_add_opengraph_images', 'template', 'wpseo_canonical', 'wpseo_robots', 'rank_math/frontend/robots', 'get_canonical_url' ) as $hook ) {
+		foreach ( array( 'mvs_seo_plugin_active', 'wpseo_opengraph_title', 'wpseo_metadesc', 'wpseo_opengraph_type', 'rank_math/opengraph/facebook/og_title', 'wpseo_add_opengraph_images', 'template', 'wpseo_canonical', 'wpseo_robots', 'rank_math/frontend/robots', 'get_canonical_url', 'aioseo_facebook_tags', 'aioseo_twitter_tags', 'aioseo_description', 'aioseo_robots_meta', 'aioseo_canonical_url', 'seopress_social_og_title', 'seopress_social_og_thumb', 'seopress_titles_robots', 'seopress_titles_canonical', 'the_seo_framework_meta_render_data' ) as $hook ) {
 			remove_all_filters( $hook );
 		}
 		remove_all_actions( 'wp_head' );
@@ -134,5 +134,92 @@ class ThirdPartyOutputTest extends WP_UnitTestCase {
 		$this->assertSame( 1, substr_count( $head, 'name=\'robots\'' ) + substr_count( $head, 'name="robots"' ) );
 		$this->assertStringContainsString( "content='noindex, nofollow'", $head );
 		$this->assertSame( '', apply_filters( 'get_canonical_url', 'https://example.org/media/a/' ) );
+	}
+
+	public function test_all_in_one_seo_seopress_and_the_seo_framework_get_the_items_values(): void {
+		remove_all_actions( 'wp_head' );
+		add_filter( 'mvs_seo_plugin_active', '__return_true' );
+
+		TemplateLoader::apply_share_meta( self::SHARE );
+
+		$og = apply_filters(
+			'aioseo_facebook_tags',
+			array(
+				'og:title'        => 'Explore Media',
+				'og:image'        => 'https://example.org/logo.png',
+				'og:image:width'  => 512,
+				'og:image:height' => 512,
+			)
+		);
+		$this->assertSame( 'Sunset over the bay', $og['og:title'] );
+		$this->assertSame( self::SHARE['image'], $og['og:image'] );
+		$this->assertArrayNotHasKey( 'og:image:width', $og, 'The site logo\'s size must not describe the item\'s image.' );
+		$this->assertSame( 'Golden hour.', apply_filters( 'aioseo_description', 'Explore Media' ) );
+
+		$this->assertSame( '<meta property="og:title" content="Sunset over the bay" />' . "\n", apply_filters( 'seopress_social_og_title', '<meta property="og:title" content="Explore Media">' ) );
+		$this->assertStringContainsString( 'content="https://example.org/sunset.jpg"', apply_filters( 'seopress_social_og_thumb', '' ) );
+
+		$tsf = apply_filters(
+			'the_seo_framework_meta_render_data',
+			array(
+				'og:title'   => array(
+					'attributes' => array(
+						'property' => 'og:title',
+						'content'  => 'Explore Media',
+					),
+				),
+				'og:image:1' => array(
+					'attributes' => array(
+						'property' => 'og:image',
+						'content'  => 'https://example.org/logo.png',
+					),
+				),
+			)
+		);
+		$this->assertSame( 'Sunset over the bay', $tsf['og:title']['attributes']['content'] );
+		$this->assertArrayNotHasKey( 'og:image:1', $tsf );
+		$this->assertSame( self::SHARE['image'], $tsf['og:image']['attributes']['content'] );
+		$this->assertSame( '', $this->head() );
+	}
+
+	public function test_a_gated_page_is_noindex_with_no_canonical_under_every_seo_plugin(): void {
+		remove_all_actions( 'wp_head' );
+		add_filter( 'mvs_seo_plugin_active', '__return_true' );
+
+		$this->gate();
+
+		$this->assertSame( 'noindex', apply_filters( 'aioseo_robots_meta', array( 'noindex' => '' ) )['noindex'] );
+		$this->assertSame( '', apply_filters( 'aioseo_canonical_url', 'https://example.org/explore-media/' ) );
+		$this->assertArrayNotHasKey( 'og:url', apply_filters( 'aioseo_facebook_tags', array( 'og:url' => 'https://example.org/explore-media/' ) ) );
+		$this->assertStringContainsString( 'noindex, nofollow', apply_filters( 'seopress_titles_robots', '<meta name="robots" content="index, follow">' ) );
+		$this->assertSame( '', apply_filters( 'seopress_titles_canonical', '<link rel="canonical" href="https://example.org/explore-media/">' ) );
+
+		$tsf = apply_filters(
+			'the_seo_framework_meta_render_data',
+			array(
+				'robots'    => array(
+					'attributes' => array(
+						'name'    => 'robots',
+						'content' => 'max-snippet:-1',
+					),
+				),
+				'canonical' => array(
+					'tag'        => 'link',
+					'attributes' => array(
+						'rel'  => 'canonical',
+						'href' => 'https://example.org/explore-media/',
+					),
+				),
+				'og:url'    => array(
+					'attributes' => array(
+						'property' => 'og:url',
+						'content'  => 'https://example.org/explore-media/',
+					),
+				),
+			)
+		);
+		$this->assertSame( 'noindex,nofollow', $tsf['robots']['attributes']['content'] );
+		$this->assertArrayNotHasKey( 'canonical', $tsf );
+		$this->assertArrayNotHasKey( 'og:url', $tsf );
 	}
 }
