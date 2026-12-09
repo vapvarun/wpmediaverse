@@ -38,6 +38,11 @@ files=$(
 )
 
 base=$(git describe --tags --abbrev=0 2>/dev/null || true)
+# A same-version retag moves the tag of the version being built: compare against the release before it.
+ver=$(grep -m1 -E '^[[:space:]]*\*?[[:space:]]*Version:' wpmediaverse.php | sed -E 's/.*Version:[[:space:]]*//' | tr -d '[:space:]')
+if [ -n "$base" ] && [ "$base" = "v$ver" ]; then
+	base=$(git describe --tags --abbrev=0 "$base^" 2>/dev/null || true)
+fi
 fail=0
 
 for f in $files; do

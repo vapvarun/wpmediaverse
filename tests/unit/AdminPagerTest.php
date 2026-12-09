@@ -63,7 +63,9 @@ class AdminPagerTest extends WP_UnitTestCase {
 		$html = TemplateHelpers::render_admin_pager( 45, 3, 2, 'http://example.org/wp-admin/admin.php?page=mvs-logs' );
 
 		$this->assertStringStartsWith( '<div class="tablenav-pages"><span class="displaying-num">45 items</span><span class="pagination-links">', $html );
-		$this->assertStringContainsString( 'page=mvs-logs&amp;paged=3', $html );
+		// WordPress 7.2 escapes the ampersand as &#38;, earlier versions as &amp;: compare the decoded link.
+		$this->assertStringContainsString( 'page=mvs-logs&paged=3', html_entity_decode( $html, ENT_QUOTES ) );
+		$this->assertStringNotContainsString( 'mvs-logs&paged', $html, 'The link is escaped in the markup.' );
 		$this->assertStringContainsString( 'aria-current="page"', $html );
 		$this->assertStringContainsString( 'Previous page', $html );
 		$this->assertStringContainsString( 'Next page', $html );
