@@ -210,9 +210,9 @@ MediaVerse pages that have no page of their own (a single media item, a member's
 
 - Theme builder headers and footers show on them: Divi Theme Builder, and Elementor with Header Footer Elementor.
 - The layout you set on the Explore page (sidebar, title bar, full width) applies to them too.
-- Yoast SEO and Rank Math still give each one its own title, canonical link and share link, so a shared media item or profile never opens as the Explore page.
+- Yoast SEO, Rank Math, All in One SEO, SEOPress and The SEO Framework still give each one its own title, canonical link and share link, so a shared media item or profile never opens as the Explore page.
 
-MediaVerse never removes what an SEO plugin prints. With Yoast SEO, Rank Math, All in One SEO, SEOPress or The SEO Framework active, MediaVerse prints no Open Graph or Twitter tags of its own. Yoast and Rank Math print one set for a media item, with the item's title, description, image and link, which MediaVerse hands them through their own filters. With no SEO plugin, MediaVerse prints the tags itself. A developer can change the detection with the `mvs_seo_plugin_active` filter.
+MediaVerse never removes what an SEO plugin prints. With Yoast SEO, Rank Math, All in One SEO, SEOPress or The SEO Framework active, MediaVerse prints no Open Graph or Twitter tags of its own. The SEO plugin prints one set for a media item, with the item's title, description, image and link, which MediaVerse hands it through that plugin's own filters. A members-only item shown to a visitor who is not logged in is marked noindex, with no canonical link, whichever of these plugins is active. With no SEO plugin, MediaVerse prints the tags itself. A developer can change the detection with the `mvs_seo_plugin_active` filter.
 
 On Reign, MediaVerse sets its pages to Reign's Full Width layout once, in Reign's own page settings, where you can change it. A layout you have already chosen is kept.
 
