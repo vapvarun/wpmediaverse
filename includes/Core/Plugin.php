@@ -1702,7 +1702,7 @@ class Plugin {
 			// panel via the mvs_buddynext_active handoffs), so loading MVS's
 			// messaging assets there would collide with BuddyNext.
 			|| ( (bool) get_query_var( 'mvs_messages_page' )
-				/** This filter is documented in includes/Admin/Settings/MessagingSettingsRegistrar.php */
+				/** This filter is documented in includes/Core/Plugin.php */
 				&& ! apply_filters( 'mvs_buddynext_active', false ) );
 
 		// Detect mapped MVS pages — globals aren't set yet at enqueue time.
@@ -2277,7 +2277,7 @@ class Plugin {
 		// Defensive: even when explicitly opted in, never touch the menu while a
 		// sibling community plugin (e.g. BuddyNext) owns /activity/ + /members/
 		// as live pages — removing those would delete working navigation.
-		/** This filter is documented in includes/Admin/Settings/MessagingSettingsRegistrar.php */
+		/** This filter is documented in includes/Core/Plugin.php */
 		if ( apply_filters( 'mvs_buddynext_active', false ) ) {
 			return $items;
 		}
@@ -2866,50 +2866,65 @@ class Plugin {
 	}
 
 	/**
-	 * Whether the floating chat panel bundle (CSS + JS module + inline config)
-	 * should load on this request.
+	 * Whether this request loads the messaging bundle (CSS, JS module, inline config).
 	 *
-	 * Single home for the `mvs_chat_panel_visibility === 'disabled'` check, so
-	 * render_chat_panel() (markup) and the two asset loaders
-	 * (enqueue_messaging_assets(), print_messaging_config()) all honour it;
-	 * without a gate the loaders would ship the full messaging bundle on every
-	 * logged-in pageview even when the admin disabled the panel.
-	 *
-	 * The dedicated `/messages/` full-page template (templates/messages.php)
-	 * renders its OWN chat UI using this same JS module + config — it is not
-	 * "the panel", so it always needs the bundle regardless of the panel
-	 * visibility setting. Callers that need the markup-placement rules
-	 * (`mvs_pages` / `bp_pages` scoping, the `mvs_should_render_chat_panel`
-	 * filter) still apply those themselves; this helper only answers "is the
-	 * panel switched off site-wide".
+	 * One decision for the bundle, its config, the panel markup and the BuddyNext
+	 * asset sweep, so they never disagree. The floating chat is the same with or
+	 * without BuddyNext: it follows the Chat Panel Visibility setting and the
+	 * `mvs_should_render_chat_panel` filter, which BuddyNext answers false on its
+	 * own /messages/ page. MediaVerse's full /messages/ page also runs on this
+	 * bundle, standalone only: with BuddyNext, /messages/ is BuddyNext's inbox.
+	 * The mvs_pages / bp_pages scoping is applied where the markup prints.
 	 *
 	 * @return bool
 	 */
-	private static function chat_panel_enabled(): bool {
-		if ( (int) get_query_var( 'mvs_messages_page' ) ) {
-			return true;
+	private static function chat_panel_wanted(): bool {
+		if ( ! is_user_logged_in() ) {
+			return false;
 		}
 
-		return 'disabled' !== (string) get_option( 'mvs_chat_panel_visibility', 'everywhere' );
+		if ( (int) get_query_var( 'mvs_messages_page' ) ) {
+			/**
+			 * Whether BuddyNext is the active community layer.
+			 *
+			 * BuddyNext's MediaVerse bridge returns true. MediaVerse then hands it the screens it owns
+			 * (the /messages/ inbox, community notifications, front-end UI outside MediaVerse pages).
+			 *
+			 * @since 1.0.0
+			 *
+			 * @param bool $active Default false.
+			 */
+			return ! apply_filters( 'mvs_buddynext_active', false );
+		}
+
+		$visibility = (string) get_option( 'mvs_chat_panel_visibility', 'everywhere' );
+		if ( 'disabled' === $visibility ) {
+			return false;
+		}
+
+		/**
+		 * Filter whether the floating chat panel shows on this request.
+		 *
+		 * Read when the assets load and again when the markup prints, so return the
+		 * same answer at both. Use it for what the visibility setting can't express:
+		 * hide on WooCommerce checkout, on given post IDs, by role, or on another
+		 * plugin's own inbox page (BuddyNext returns false on its /messages/).
+		 *
+		 * @since 1.2.0
+		 * @since 2.8.0 Also decides whether the chat's assets load.
+		 *
+		 * @param bool   $should_render Default true.
+		 * @param string $visibility    The Chat Panel Visibility setting: `everywhere`,
+		 *                              `mvs_pages` or `bp_pages`.
+		 */
+		return (bool) apply_filters( 'mvs_should_render_chat_panel', true, $visibility );
 	}
 
 	/**
 	 * Enqueue messaging CSS + JS for logged-in users.
 	 */
 	public static function enqueue_messaging_assets(): void {
-		if ( ! is_user_logged_in() ) {
-			return;
-		}
-
-		// Suppress DM UI when BuddyNext handles it.
-		/** This filter is documented in includes/Admin/Settings/MessagingSettingsRegistrar.php */
-		if ( apply_filters( 'mvs_buddynext_active', false ) ) {
-			return;
-		}
-
-		// Don't ship the messaging bundle when the admin has switched the
-		// chat panel off site-wide.
-		if ( ! self::chat_panel_enabled() ) {
+		if ( ! self::chat_panel_wanted() ) {
 			return;
 		}
 
@@ -2953,18 +2968,7 @@ class Plugin {
 	 * Print messaging config as inline script in wp_head.
 	 */
 	public static function print_messaging_config(): void {
-		if ( ! is_user_logged_in() ) {
-			return;
-		}
-
-		/** This filter is documented in includes/Admin/Settings/MessagingSettingsRegistrar.php */
-		if ( apply_filters( 'mvs_buddynext_active', false ) ) {
-			return;
-		}
-
-		// Same gate as enqueue_messaging_assets() — no point printing the
-		// config the disabled bundle would have consumed.
-		if ( ! self::chat_panel_enabled() ) {
+		if ( ! self::chat_panel_wanted() ) {
 			return;
 		}
 
@@ -3350,7 +3354,7 @@ JS;
 	 * @return bool True when MediaVerse front-end assets/markup must stand down.
 	 */
 	public static function frontend_ui_suppressed(): bool {
-		/** This filter is documented in includes/Admin/Settings/MessagingSettingsRegistrar.php */
+		/** This filter is documented in includes/Core/Plugin.php */
 		$suppressed = apply_filters( 'mvs_buddynext_active', false )
 			&& ! self::is_mvs_frontend_context();
 
@@ -3383,6 +3387,14 @@ JS;
 			return;
 		}
 
+		$keep_handles = array( 'mvs-rest' );
+		$keep_modules = array();
+		// The floating chat shows on every page under BuddyNext too: keep it and the shared UI it opens dialogs in.
+		if ( self::chat_panel_wanted() ) {
+			$keep_handles = array_merge( $keep_handles, array( 'mvs-messaging', 'mvs-shared-ui-frame', 'mvs-lucide' ) );
+			$keep_modules = array( '@mvs/shared-ui', 'mvs-messaging' );
+		}
+
 		/**
 		 * Filters the script and style handles kept when MediaVerse suppresses its front-end UI.
 		 *
@@ -3390,10 +3402,11 @@ JS;
 		 * when MediaVerse stands down. Add a handle here when another module needs it.
 		 *
 		 * @since 1.8.0
+		 * @since 2.8.0 The floating chat's handles are kept while it shows.
 		 *
-		 * @param string[] $handles Default array( 'mvs-rest' ).
+		 * @param string[] $handles Default array( 'mvs-rest' ), plus the chat's handles where it shows.
 		 */
-		$keep_handles = (array) apply_filters( 'mvs_frontend_presence_keep_handles', array( 'mvs-rest' ) );
+		$keep_handles = (array) apply_filters( 'mvs_frontend_presence_keep_handles', $keep_handles );
 
 		// Classic styles + scripts: dequeue and deregister anything `mvs-*`.
 		foreach ( array( wp_styles(), wp_scripts() ) as $registry ) {
@@ -3418,7 +3431,7 @@ JS;
 		// ids; registration is idempotent and dequeue of an unqueued id is a
 		// no-op, so listing the engine's modules here is safe and complete.
 		if ( function_exists( 'wp_dequeue_script_module' ) ) {
-			foreach ( array( '@mvs/shared-ui', '@mvs/media-social', '@mvs/media-player', 'mvs-messaging' ) as $module_id ) {
+			foreach ( array_diff( array( '@mvs/shared-ui', '@mvs/media-social', '@mvs/media-player', 'mvs-messaging' ), $keep_modules ) as $module_id ) {
 				wp_dequeue_script_module( $module_id );
 			}
 		}
@@ -3433,9 +3446,10 @@ JS;
 		}
 
 		// Single policy: stand down on non-MediaVerse surfaces when BuddyNext
-		// owns the UX. The PHP_INT_MAX enforcer is the catch-all; bailing here
-		// too avoids registering assets we would only dequeue moments later.
-		if ( self::frontend_ui_suppressed() ) {
+		// owns the UX, unless the floating chat shows here: its confirm, report
+		// and toast dialogs live in the shared UI. The PHP_INT_MAX enforcer is the
+		// catch-all; bailing here too avoids registering assets dequeued later.
+		if ( self::frontend_ui_suppressed() && ! self::chat_panel_wanted() ) {
 			return;
 		}
 
@@ -3487,8 +3501,9 @@ JS;
 		}
 
 		// Single policy (same predicate as the asset enforcer): do not print
-		// the MediaVerse app shell on non-MVS surfaces when BuddyNext owns UX.
-		if ( self::frontend_ui_suppressed() ) {
+		// the MediaVerse app shell on non-MVS surfaces when BuddyNext owns UX,
+		// unless the floating chat shows here and needs its dialogs.
+		if ( self::frontend_ui_suppressed() && ! self::chat_panel_wanted() ) {
 			return;
 		}
 
@@ -3547,81 +3562,25 @@ JS;
 	}
 
 	/**
-	 * Render the slide-out chat panel in wp_footer for logged-in users.
+	 * Render the slide-out chat panel in wp_footer for logged-in members.
 	 *
-	 * The slide-out chat panel is the compact DM UI (the floating chat
-	 * icon + the docked panel that opens from it). It does not appear on
-	 * every page for logged-in users, which would produce visual clutter on
-	 * landing pages, blog posts, and other non-MVS surfaces. Visibility
-	 * is controlled by the `mvs_chat_panel_visibility` admin setting
-	 * — see SettingsRegistrar::register_messaging_settings().
-	 *
-	 * Suppression order (any condition skips the render):
-	 *   1. Anonymous viewer (panel needs auth state).
-	 *   2. BuddyNext active (delegated DM UI).
-	 *   3. The dedicated /messages/ full-page template — already renders
-	 *      its own chat UI; a second mount would dual-init the
-	 *      mvs/messaging Interactivity API store.
-	 *   4. Setting = 'disabled'.
-	 *   5. Setting = 'mvs_pages' AND the current request is NOT one of
-	 *      the plugin-owned URLs (Explore archive, Dashboard, Album,
-	 *      Collection, Profile, single-media, BP profile/group when MVS
-	 *      tab is active).
-	 *   6. Setting = 'bp_pages' AND we're not on a BuddyPress profile
-	 *      or group page.
-	 *   7. The `mvs_should_render_chat_panel` filter returns false.
-	 *      Lets themes / plugins force a per-page override (e.g. hide on
-	 *      checkout pages, on a WooCommerce single-product, etc.).
+	 * The compact DM UI: the floating chat button and the panel it opens. The
+	 * same with or without BuddyNext. Skipped when chat_panel_wanted() says no
+	 * (visitor, Chat Panel Visibility = disabled, the `mvs_should_render_chat_panel`
+	 * filter), on any /messages/ page (MediaVerse's full page draws its own chat;
+	 * a second mount would double-init the mvs/messaging store), and outside the
+	 * pages the `mvs_pages` / `bp_pages` setting scopes it to.
 	 */
 	public static function render_chat_panel(): void {
-		if ( ! is_user_logged_in() ) {
-			return;
-		}
-
-		// Suppress when BuddyNext handles DM UI.
-		/** This filter is documented in includes/Admin/Settings/MessagingSettingsRegistrar.php */
-		if ( apply_filters( 'mvs_buddynext_active', false ) ) {
-			return;
-		}
-
-		// Suppress on the dedicated `/messages/` full-page template.
-		if ( (int) get_query_var( 'mvs_messages_page' ) ) {
+		if ( (int) get_query_var( 'mvs_messages_page' ) || ! self::chat_panel_wanted() ) {
 			return;
 		}
 
 		$visibility = (string) get_option( 'mvs_chat_panel_visibility', 'everywhere' );
-
-		if ( ! self::chat_panel_enabled() ) {
-			return;
-		}
-
 		if ( 'mvs_pages' === $visibility && ! self::is_mvs_page() ) {
 			return;
 		}
-
 		if ( 'bp_pages' === $visibility && ! self::is_bp_page() ) {
-			return;
-		}
-
-		/**
-		 * Filter the chat panel render decision.
-		 *
-		 * Use this to force a per-page override that the visibility
-		 * setting can't express — e.g. hide on WooCommerce checkout, on
-		 * specific post IDs, or based on user role.
-		 *
-		 * @since 1.2.0
-		 *
-		 * @param bool   $should_render Default decision (true at this point).
-		 * @param string $visibility    Resolved visibility setting that got us
-		 *                              here — one of `everywhere`, `mvs_pages`,
-		 *                              `bp_pages`. Lets callbacks scope their
-		 *                              override by the admin's intent (e.g.
-		 *                              suppress only when the admin chose
-		 *                              `everywhere`, leave page-specific
-		 *                              modes alone).
-		 */
-		if ( ! apply_filters( 'mvs_should_render_chat_panel', true, $visibility ) ) {
 			return;
 		}
 
@@ -3876,7 +3835,7 @@ JS;
 				}
 
 				// Suppress when BuddyNext handles DM UI.
-				/** This filter is documented in includes/Admin/Settings/MessagingSettingsRegistrar.php */
+				/** This filter is documented in includes/Core/Plugin.php */
 				if ( apply_filters( 'mvs_buddynext_active', false ) ) {
 					return;
 				}

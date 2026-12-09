@@ -171,7 +171,7 @@ class EmailService {
 	 * @return bool
 	 */
 	public static function host_sends(): bool {
-		/** This filter is documented in includes/Admin/Settings/MessagingSettingsRegistrar.php */
+		/** This filter is documented in includes/Core/Plugin.php */
 		return (bool) apply_filters( 'mvs_buddynext_active', false );
 	}
 

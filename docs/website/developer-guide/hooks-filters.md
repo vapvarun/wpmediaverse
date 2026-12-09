@@ -3984,6 +3984,8 @@ Every event is fired through `window.mvsEmit( name, detail )` (the `mvs-rest` sc
 | `mvs:collections-click` | The lightbox Save button was pressed. Fired on the button. | `{ mediaId }` | 1.8.0 |
 | `mvs:collections-changed` | The Pro collection picker added or removed an item. | `{ mediaId }` | 2.6.1 |
 | `mvs:open-conversation` | A profile Message button was pressed. | `{ userId }` | 1.1.3 |
+| `mvs:unread-changed` | The floating chat's unread or request count changed. A host page (BuddyNext's nav badge) keeps its own count in step. | `{ unread, requests }`, the shape of `GET /mvs/v1/me/messages/unread-count` | 2.8.0 |
+| `mvs:unread-refresh` | Fire it (no detail) after messages were read or sent outside the chat, such as on BuddyNext's inbox: the chat fetches its count again. | none | 2.8.0 |
 | `mvs:open-import-modal` | Pro: the connectors panel asks the import dialog to open. | `{ connectorId }` | 1.1.3 |
 
 **Renamed in 2.8.0.** Four events had dash-style names. They keep firing beside the new name until 2.9.0, so move your listeners now:

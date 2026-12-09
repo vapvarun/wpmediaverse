@@ -15,6 +15,8 @@ MediaVerse 2.8.0 accepts iPhone photos and voice memos, makes every upload follo
 - You are told when someone adds you to a group chat. **New group** shows only if the site lets you start one. A two-person chat shows "typing...", and a group chat names who is typing.
 - Searching members with an @handle finds that member.
 - The chat **Requests** tab shows how many message requests are waiting, and each pending conversation is labelled **Request**.
+- With BuddyNext active, the floating chat now shows on every page for signed-in members, with the same conversations as BuddyNext Messages, and links to the BuddyNext inbox. Turn it off or move it to the left corner under **MediaVerse > Settings > Messages**.
+- The floating chat links to the full inbox.
 - Every message's actions (React, Reply, Unsend, Report) can be reached with the keyboard, and a photo in chat sits in a bubble that fits it.
 - Opening the unsubscribe link in an email no longer unsubscribes you by itself: the page asks first.
 - Removing your profile photo asks first. Buttons and form fields look the same on every MediaVerse page, and on a phone a field no longer zooms the page when you tap it.
@@ -49,6 +51,8 @@ MediaVerse 2.8.0 accepts iPhone photos and voice memos, makes every upload follo
 
 ## Developers
 
+- Tested with WordPress 7.2. Actions that hand their event to a helper are now marked to get it synchronously too, so a My Media tile click and the Tab key inside the lightbox keep working once WordPress hands store actions their events later.
+- New events `mvs:unread-changed` (`{ unread, requests }`) and `mvs:unread-refresh` keep a host page's unread count in step with the floating chat, and the `--mvs-chat-offset-bottom` CSS variable lifts the chat above a host page's bottom bar. `mvs_should_render_chat_panel` now also decides whether the chat's files load. See [Hooks and filters](../developer-guide/hooks-filters.md).
 - New filter `mvs_can_create_group( $allowed, $user_id )` and `MessagingController::can_create_group()` decide who may start a group chat. See [Hooks and filters](../developer-guide/hooks-filters.md).
 - `mvs_display_timezone` accepts a timezone string or a DateTimeZone everywhere.
 - `Jobs::at_once()` queues a timed job once, even when two requests run in the same second.

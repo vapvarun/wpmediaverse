@@ -12,6 +12,9 @@ defined( 'ABSPATH' ) || exit;
 <!-- Header -->
 <div class="mvs-chat-header">
 	<h3 class="mvs-chat-header__title"><?php esc_html_e( 'Messages', 'wpmediaverse' ); ?></h3>
+	<?php if ( ! get_query_var( 'mvs_messages_page' ) ) : // The full page is the inbox. ?>
+		<a class="mvs-chat-header__inbox" href="<?php echo esc_url( \WPMediaVerse\Core\Plugin::messages_url() ); ?>"><?php esc_html_e( 'Open inbox', 'wpmediaverse' ); ?></a>
+	<?php endif; ?>
 	<button class="mvs-chat-header__new" data-wp-on--click="actions.openNewConversation" type="button" aria-label="<?php esc_attr_e( 'New message', 'wpmediaverse' ); ?>">
 		<svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z" fill="currentColor"/></svg>
 	</button>

@@ -58,7 +58,7 @@ BuddyNext is a separate community plugin, not a theme. When it is active, MediaV
 - A public upload publishes a card into the BuddyNext feed.
 - Members get a Media tab on their BuddyNext profile, and space owners can switch on Media and Files tabs for a space.
 - BuddyNext sends the notifications and emails for media activity, and MediaVerse sends none of its own activity emails, so a member gets one email per event.
-- MediaVerse hides its own chat panel and Messages page, which BuddyNext already provides, and My Media drops its Edit profile section.
+- MediaVerse hides its own Messages page, which BuddyNext already provides, and My Media drops its Edit profile section. The floating chat stays on every page, with the same conversations as BuddyNext Messages.
 
 BuddyNext and BuddyPress are alternatives. Run one or the other. See [BuddyNext Integration](../buddynext/overview.md) and [Activity Stream Media](../buddypress/activity-media.md#buddynext-is-a-separate-path).
 

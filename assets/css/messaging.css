@@ -68,9 +68,11 @@ body.dark-mode {
 /* ----------------------------------------------------------------
    Chat Trigger Button (floating)
    ---------------------------------------------------------------- */
+/* --mvs-chat-offset-bottom: the height a host page keeps for its own bottom bar (BuddyNext's phone tab
+   bar). The button sits 20px above it and the panel ends on it. Default 0: nothing is reserved. */
 .mvs-chat-trigger {
 	position: fixed;
-	bottom: 20px;
+	bottom: calc(20px + var(--mvs-chat-offset-bottom, 0px));
 	inset-inline-end: 20px;
 	z-index: var(--mvs-z-fab, 9980);
 	width: 56px;
@@ -154,7 +156,7 @@ body:has(.mvs-chat-root--left) .mvs-fab-container {
 	position: fixed;
 	top: 0;
 	inset-inline-end: 0;
-	bottom: 0;
+	bottom: var(--mvs-chat-offset-bottom, 0px);
 	width: var(--mvs-chat-panel-width);
 	z-index: var(--mvs-z-chat-panel, 99986);
 	background: var(--mvs-chat-bg);
@@ -232,6 +234,22 @@ body:has(.mvs-chat-root--left) .mvs-fab-container {
 	border-bottom: 1px solid var(--mvs-chat-border);
 	min-height: 56px;
 	flex-shrink: 0;
+}
+
+.mvs-chat-header__inbox {
+	display: inline-flex;
+	align-items: center;
+	flex-shrink: 0;
+	font-size: 13px;
+	font-weight: 600;
+	color: var(--mvs-chat-fill);
+	text-decoration: none;
+	white-space: nowrap;
+}
+
+.mvs-chat-header__inbox:hover,
+.mvs-chat-header__inbox:focus-visible {
+	text-decoration: underline;
 }
 
 .mvs-chat-header__back {
@@ -1916,7 +1934,8 @@ body:has(.mvs-chat-root--left) .mvs-fab-container {
 	.mvs-chat-roster__add-toggle,
 	.mvs-chat-roster__leave,
 	.mvs-chat-new__group-create,
-	.mvs-chat-new__group-cancel {
+	.mvs-chat-new__group-cancel,
+	.mvs-chat-header__inbox {
 		min-height: var(--mvs-touch-min, 44px);
 	}
 

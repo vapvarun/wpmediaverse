@@ -524,7 +524,7 @@ class TemplateLoader {
 	public static function is_virtual_route(): bool {
 		foreach ( Plugin::virtual_route_vars() as $var ) {
 			// Messages is not ours when BuddyNext draws the inbox.
-			/** This filter is documented in includes/Admin/Settings/MessagingSettingsRegistrar.php */
+			/** This filter is documented in includes/Core/Plugin.php */
 			if ( get_query_var( $var ) && ( 'mvs_messages_page' !== $var || ! apply_filters( 'mvs_buddynext_active', false ) ) ) {
 				return true;
 			}

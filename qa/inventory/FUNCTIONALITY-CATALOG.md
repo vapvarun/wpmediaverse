@@ -1403,7 +1403,7 @@ Free frontend, then Free admin, settings, tools and REST, then Pro.
 - **Expected:** Icon appears/disappears exactly per the scope chosen; the dedicated `/messages/` page always works regardless of this setting (it only controls the floating slide-out icon).
 - **UX expectation:** "Disabled" mode must emit NO `.mvs-chat-panel` markup at all anywhere (not just hidden via CSS) — verify via page source, not just visual absence.
 - **Settings that change it:** `mvs_chat_panel_visibility` itself.
-- **Edge cases:** none beyond the 4 modes.
+- **Edge cases:** With BuddyNext active the chat shows the same way (owner decision 2026-12-09), the settings rows are offered, the BuddyNext asset sweep keeps the chat's files and the shared dialogs, the header's Open inbox link goes to `mvs_messages_url` (BuddyNext's /messages/), and BuddyNext hides it on its own inbox through `mvs_should_render_chat_panel`. The same filter decides whether the chat's files load, so a page that returns false loads none. `mvs:unread-changed` fires when the count changes; `mvs:unread-refresh` makes the chat fetch it again. A host bottom bar sets `--mvs-chat-offset-bottom` (default 0): the button sits 20px above it and the panel ends on it. The Open inbox link is not printed on MediaVerse's own /messages/ page.
 
 #### MV-MSG-015 — Online status visibility
 - **Edition:** Free
