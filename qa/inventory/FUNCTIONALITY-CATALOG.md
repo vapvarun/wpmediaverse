@@ -639,7 +639,7 @@ Free frontend, then Free admin, settings, tools and REST, then Pro.
 - **Steps:** 1. Open upload modal, choose Photo. 2. Select a file (dropzone or browse). 3. Expand "Add details". 4. Fill Title, Description, Tags (comma-separated) — try clicking a "Popular tags" pill too. 5. Submit.
 - **Expected:** File uploads; item appears in Explore/dashboard with the entered title, description and tags attached; a popular-tag click appends that tag to the input without creating a duplicate.
 - **UX expectation:** Upload shows progress/loading state while in flight; success closes the modal and shows a success toast/redirect, per-file thumbnail preview appears immediately on selection (before upload completes). A failed upload (bad type/too large) keeps the modal open with an error toast naming the reason, not a silent close.
-- **Settings that change it:** `mvs_allowed_file_types` (Settings > General > "Allowed File Types"). `mvs_strip_exif` (Settings > General > "Remove location from photos", default on) strips GPS EXIF from the uploaded photo: JPEG through EXIF, PNG through its eXIf chunk and XMP text, WebP through its EXIF and XMP chunks (`ImageMetadataStripper`). Check: upload a PNG and a WebP with GPS, download the stored file and confirm no location remains.
+- **Settings that change it:** `mvs_allowed_file_types` (Settings > General > "Allowed File Types"). `mvs_strip_exif` (Settings > General > "Remove location from photos", default on) strips GPS EXIF from the uploaded photo: JPEG through EXIF, PNG through its eXIf chunk and XMP text, WebP through its EXIF and XMP chunks (`ImageMetadataStripper`). It fails closed: bytes after PNG's IEND are dropped, a PNG or WebP broken after its image data keeps its picture and loses the rest, a file broken before it is re-encoded (GD, then Imagick), and one no decoder reads is refused with "This image could not be read. Save it again from a photo app and upload the copy." on upload, replace and avatar. Check: upload a PNG and a WebP with GPS, download the stored file and confirm no location remains.
 - **Edge cases:** "Popular tags" pill row is hidden entirely when no tags exist anywhere on the site yet.
 
 #### MV-UPL-003 — Upload gallery (multiple images)
@@ -1283,7 +1283,7 @@ Free frontend, then Free admin, settings, tools and REST, then Pro.
 - **Expected:** Conversation is created (or reused, if one already exists with that recipient) and the message appears in it.
 - **UX expectation:** Sending to yourself is refused ("You can't send a message to yourself."). An empty message is refused ("Your message is empty."). An over-length message is refused ("That message is too long to send.") before hitting the network if possible.
 - **Settings that change it:** all of MV-MSG-002's access rules apply here.
-- **Edge cases:** A recipient who has since blocked you refuses the send with "You can no longer message this member."
+- **Edge cases:** A recipient who has since blocked you refuses the send with "You can no longer message this member." The profile Message button is a link to `mvs_messages_url` + `#mvs-chat/user/<id>`: with a chat panel on the page, or a host that handles `mvs:open-conversation` / `mvs-open-conversation` (BuddyNext, `data-host-opens="1"` from `mvs_buddynext_active`), the click fires both events and stays on the page; with the panel off (Visibility Disabled, outside its pages, or `mvs_should_render_chat_panel` false) it opens the Messages page on a conversation with that member.
 
 #### MV-MSG-004 — Send a text message
 - **Edition:** Free

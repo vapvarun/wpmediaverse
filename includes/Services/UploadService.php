@@ -195,17 +195,17 @@ class UploadService {
 		// the rotation in differently.
 		$this->apply_exif_orientation( $file['tmp_name'], $mime );
 
-		// Strip EXIF GPS data from images. Nothing is kept: the extracted block
-		// would never be read by any template, REST field, admin screen or Pro
-		// surface - dead weight plus a
-		// privacy surface with no payoff.
+		// Strip GPS (nothing is kept). A file no decoder can clean comes back empty: refuse it, never store it with its location.
 		if ( get_option( 'mvs_strip_exif', true ) && $this->is_image( $mime ) ) {
 			$this->strip_exif( $file['tmp_name'] );
+			$refused = ImageMetadataStripper::refusal( $file['tmp_name'] );
+			if ( $refused ) {
+				return $refused;
+			}
 		}
 
-		// MP4/MOV with its index at the end: move it to the front so playback
-		// starts before the whole file arrives, even where a host cache keeps
-		// Range requests from PHP. Pure PHP, no ffmpeg; same size, same samples.
+		// MP4/MOV with its index at the end: move it to the front so playback starts before the whole
+		// file arrives, even where a host cache keeps Range requests from PHP. Pure PHP, no ffmpeg.
 		Mp4Faststart::apply( $file['tmp_name'], $mime );
 
 		// Determine media type from MIME.

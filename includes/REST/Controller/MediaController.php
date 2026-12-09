@@ -1411,18 +1411,17 @@ class MediaController extends WP_REST_Controller {
 		// two copies of a rotation is how the paths drift apart again.
 		$upload_service->apply_exif_orientation( $file['tmp_name'], $mime );
 
-		// Then strip, on the same owner switch as a fresh upload. Replace ran
-		// orientation, filename strategy, watermark, optimize and the WebP/AVIF
-		// siblings - everything except this - so replacing a photo kept the GPS
-		// coordinates a normal upload would have removed.
+		// Then strip, on the same owner switch as a fresh upload, so a replacement keeps no GPS either.
 		if ( get_option( 'mvs_strip_exif', true ) && 0 === strpos( (string) $mime, 'image/' ) ) {
 			$upload_service->strip_exif( $file['tmp_name'] );
+			$refused = \WPMediaVerse\Services\ImageMetadataStripper::refusal( $file['tmp_name'] );
+			if ( $refused ) {
+				return $refused;
+			}
 		}
 
-		// A replacement is new member bytes entering the library, so it stamps —
-		// the same rule as a fresh upload. This MUST run before store() below:
-		// store() persists the temp file, and the WebP/AVIF siblings are cut from
-		// that same temp file further down. Stamping afterwards would ship a
+		// A replacement is new member bytes, so it stamps like a fresh upload. This MUST run before store():
+		// the WebP/AVIF siblings are cut from the same temp file later, and stamping afterwards would ship a
 		// clean original alongside watermarked siblings.
 		Plugin::container()->get( 'watermark' )->stamp_new_upload(
 			$file['tmp_name'],

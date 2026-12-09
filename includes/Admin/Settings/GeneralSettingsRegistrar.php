@@ -243,7 +243,7 @@ class GeneralSettingsRegistrar {
 			array(
 				'option'      => 'mvs_strip_exif',
 				'label'       => __( 'Remove GPS location from uploaded photos.', 'wpmediaverse' ),
-				'description' => __( 'Only the GPS position is removed. Camera details and photo credits stay. Applies to new uploads.', 'wpmediaverse' ),
+				'description' => __( 'In JPEG photos only the GPS position is removed, so camera details and photo credits stay. In PNG and WebP images the whole EXIF or XMP block that holds the location is removed. Applies to new uploads.', 'wpmediaverse' ),
 			)
 		);
 

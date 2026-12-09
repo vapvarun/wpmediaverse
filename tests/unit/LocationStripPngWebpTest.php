@@ -104,4 +104,53 @@ class LocationStripPngWebpTest extends WP_UnitTestCase {
 		$this->assertSame( $png, file_get_contents( $path ) ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents
 		$this->assertNull( ImageMetadataStripper::strip_location( $this->file( "\xFF\xD8\xFF\xE0", 'jpg' ) ), 'A JPEG stays with the JPEG path.' );
 	}
+
+	public function test_a_png_whose_chunks_do_not_add_up_keeps_its_picture_and_loses_its_location(): void {
+		$png = $this->png_with_gps();
+		// A chunk length that runs past the end of the file, after the image data.
+		$iend = strrpos( $png, 'IEND' ) - 4;
+		$bad  = substr( $png, 0, $iend ) . pack( 'N', 99999 ) . 'tEXt' . 'Comment' . "\x00" . 'x' . substr( $png, $iend );
+		$path = $this->file( $bad, 'png' );
+
+		\WPMediaVerse\Core\Plugin::container()->get( 'upload' )->strip_exif( $path );
+
+		$bytes = (string) file_get_contents( $path ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents
+		$this->assertStringNotContainsString( 'GPSLatitude', $bytes, 'Fails closed: no location survives a file that will not parse.' );
+		$this->assertStringNotContainsString( 'eXIf', $bytes );
+		$this->assertSame( array( 4, 3 ), array_slice( (array) getimagesize( $path ), 0, 2 ) );
+		$this->assertNotFalse( imagecreatefrompng( $path ), 'Broken after the image data: the picture is kept.' );
+	}
+
+	public function test_bytes_after_iend_are_dropped(): void {
+		$img = imagecreatetruecolor( 4, 3 );
+		ob_start();
+		imagepng( $img );
+		$path = $this->file( (string) ob_get_clean() . '<x:xmpmeta><exif:GPSLatitude>51,30N</exif:GPSLatitude></x:xmpmeta>', 'png' );
+
+		\WPMediaVerse\Core\Plugin::container()->get( 'upload' )->strip_exif( $path );
+
+		$this->assertStringNotContainsString( 'GPSLatitude', (string) file_get_contents( $path ) ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents
+		$this->assertSame( array( 4, 3 ), array_slice( (array) getimagesize( $path ), 0, 2 ) );
+	}
+
+	public function test_a_png_broken_before_its_image_data_is_never_stored_with_its_location(): void {
+		$png  = $this->png_with_gps();
+		$bad  = substr( $png, 0, 33 ) . pack( 'N', 99999 ) . 'tEXt' . substr( $png, 33 );
+		$path = $this->file( $bad, 'png' );
+
+		$admin = self::factory()->user->create( array( 'role' => 'administrator' ) );
+		add_filter( 'mvs_upload_skip_move_uploaded_file_check', '__return_true' );
+		$result = \WPMediaVerse\Core\Plugin::container()->get( 'upload' )->handle(
+			array( 'name' => 'broken.png', 'type' => 'image/png', 'tmp_name' => $path, 'error' => 0, 'size' => filesize( $path ) ),
+			$admin
+		);
+		remove_filter( 'mvs_upload_skip_move_uploaded_file_check', '__return_true' );
+
+		$this->assertStringNotContainsString( 'GPSLatitude', (string) file_get_contents( $path ) ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents
+		if ( is_wp_error( $result ) ) {
+			$this->assertSame( 'mvs_unreadable_image', $result->get_error_code(), 'Refused, never stored with its location.' );
+		} else {
+			$this->assertGreaterThan( 0, filesize( $path ), 'Stored only when a decoder cleaned it.' );
+		}
+	}
 }
