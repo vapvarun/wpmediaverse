@@ -51,6 +51,25 @@ $mvs_show_pagination = ! isset( $attributes['showPagination'] ) || ! empty( $att
 $gap            = isset( $attributes['gap'] ) ? absint( $attributes['gap'] ) : 8;
 $mvs_user_id    = isset( $attributes['userId'] ) ? absint( $attributes['userId'] ) : 0; // 0 = no filter; > 0 scopes to post_author.
 
+// A layout this grid cannot draw (a Pro platform layout, or the site's feed
+// layout when none is set) is drawn by whoever can.
+$mvs_layout_html = \WPMediaVerse\Shortcodes\Shortcodes::gallery_layout_html(
+	$mvs_layout_override,
+	array(
+		'perPage'   => $mvs_per_page,
+		'mediaType' => $media_type,
+		'category'  => $category,
+		'tag'       => $mvs_tag,
+		'orderBy'   => $order_by,
+		'order'     => strtolower( $order_dir ),
+		'userId'    => $mvs_user_id,
+	)
+);
+if ( '' !== $mvs_layout_html ) {
+	echo $mvs_layout_html; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped field by field by the renderer.
+	return;
+}
+
 // Pagination support -- static front pages use 'page', archive pages use 'paged'.
 $mvs_paged = 1;
 if ( ! empty( $mvs_shortcode_context ) ) {
@@ -102,7 +121,7 @@ $params = $mvs_type_params;
 // own; moderator: all). Without this the grid rendered every private/members
 // item to everyone (audit 2026-06-04). Same rule as the REST /media feed.
 $mvs_grid_repo = \WPMediaVerse\Core\Plugin::container()->get( 'media_repository' );
-list( $mvs_priv_sql, $mvs_priv_params ) = $mvs_grid_repo->explore_privacy_clause( 'm', get_current_user_id() );
+list( $mvs_priv_sql, $mvs_priv_params ) = $mvs_grid_repo->explore_privacy_clause( 'm', get_current_user_id(), (int) $mvs_user_id );
 $where  .= ' AND ' . $mvs_priv_sql;
 $params  = array_merge( $params, $mvs_priv_params );
 

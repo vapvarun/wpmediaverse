@@ -136,19 +136,19 @@ class Plugin {
 			'comments'     => __( 'Comments', 'wpmediaverse' ),
 			// Count labels, the same strings page 1 prints (TemplateHelpers::render_grid_stats()).
 			'statLabels'   => array(
-				/* translators: %s: number of views. */
+				/* translators: %s: number of views, formatted for the current locale. */
 				'views'     => array( _n( '%s view', '%s views', 1, 'wpmediaverse' ), _n( '%s view', '%s views', 2, 'wpmediaverse' ) ),
 				/* translators: %s: number of reactions. */
 				'reactions' => array( _n( '%s reaction', '%s reactions', 1, 'wpmediaverse' ), _n( '%s reaction', '%s reactions', 2, 'wpmediaverse' ) ),
 				/* translators: %s: number of comments. */
 				'comments'  => array( _n( '%s comment', '%s comments', 1, 'wpmediaverse' ), _n( '%s comment', '%s comments', 2, 'wpmediaverse' ) ),
 			),
-			/* translators: %d: number of items in the gallery. */
+			/* translators: %d: number of items. */
 			'galleryItem'  => _n( '%d item', '%d items', 1, 'wpmediaverse' ),
-			/* translators: %d: number of items in the gallery. */
+			/* translators: %d: number of items. */
 			'galleryItems' => _n( '%d item', '%d items', 2, 'wpmediaverse' ),
 			// A mixed gallery's badge title: "3 items: Photo, Video, Audio" (TemplateHelpers::gallery_badge()).
-			/* translators: 1: "3 items", 2: the kinds inside, e.g. "Photo, Video, Audio". */
+			/* translators: 1: a label, 2: its detail (a file name and why it was refused, or an item count and the kinds inside). */
 			'galleryMix'   => __( '%1$s: %2$s', 'wpmediaverse' ),
 			'kinds'        => TemplateHelpers::media_kind_labels(),
 			// The review marker page 1 prints (TemplateHelpers::review_badge()).
@@ -385,7 +385,7 @@ class Plugin {
 					return;
 				}
 
-				\WPMediaVerse\Services\UploadService::queue_cloud_repatriation( (int) $media_id );
+				\WPMediaVerse\Services\UploadService::queue_cloud_repatriation( (int) $media_id, true ); // Rotate on arrival, as take_down() does, so the old site URL stops serving it.
 			},
 			6,
 			3
@@ -2003,7 +2003,7 @@ class Plugin {
 				'restUrl' => esc_url_raw( rest_url( 'mvs/v1/' ) ),
 				'nonce'   => wp_create_nonce( 'wp_rest' ),
 				'i18n'    => array(
-					/* translators: 1: current file number, 2: total files */
+					/* translators: %1$d: current file number, %2$d: total number of files. */
 					'uploadingN'      => __( 'Uploading %1$d of %2$d...', 'wpmediaverse' ),
 					'addingToAlbum'   => __( 'Adding to album...', 'wpmediaverse' ),
 					/* translators: %d: number of files added */

@@ -140,7 +140,7 @@ class EmailService {
 	 * @param string $type Email type.
 	 * @return bool
 	 */
-	private static function is_type_on( string $type ): bool {
+	public static function is_type_on( string $type ): bool {
 		$types = self::types();
 		if ( empty( $types[ $type ]['option'] ) ) {
 			return false;

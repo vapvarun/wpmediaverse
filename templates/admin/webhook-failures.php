@@ -37,7 +37,7 @@ defined( 'ABSPATH' ) || exit;
 							<?php
 							echo esc_html(
 								$mvs_when
-									/* translators: %s: human time difference, e.g. "5 mins" */
+									/* translators: %s: human-readable time difference, e.g. "2 days" */
 									? sprintf( __( '%s ago', 'wpmediaverse' ), human_time_diff( $mvs_when ) )
 									: '-'
 							);

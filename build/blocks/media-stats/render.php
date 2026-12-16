@@ -37,7 +37,7 @@ $index_table = \WPMediaVerse\Core\Plugin::container()->get( 'media_repository' )
 // own; anon → public only. Summing the author's PRIVATE media too would
 // expose private view/reaction volume publicly.
 $mvs_stats_repo = \WPMediaVerse\Core\Plugin::container()->get( 'media_repository' );
-list( $mvs_stats_priv_sql, $mvs_stats_priv_params ) = $mvs_stats_repo->explore_privacy_clause( 'idx', get_current_user_id() );
+list( $mvs_stats_priv_sql, $mvs_stats_priv_params ) = $mvs_stats_repo->explore_privacy_clause( 'idx', get_current_user_id(), (int) $user_id );
 
 // phpcs:disable WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
 $mvs_totals = $wpdb->get_row(

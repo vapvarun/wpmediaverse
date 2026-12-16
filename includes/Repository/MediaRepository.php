@@ -3360,7 +3360,7 @@ class MediaRepository implements MediaRepositoryInterface {
 	 */
 	public function edit_snapshot( int $media_id ): array {
 		$snapshot = array();
-		foreach ( array( 'title', 'slug', 'description', 'privacy', 'allow_download', 'folder_id' ) as $field ) {
+		foreach ( array( 'title', 'slug', 'description', 'privacy', 'allow_download', 'allow_comments', 'folder_id' ) as $field ) {
 			$snapshot[ $field ] = (string) $this->get_raw( $media_id, $field );
 		}
 		$taxonomies = array(
@@ -3406,7 +3406,7 @@ class MediaRepository implements MediaRepositoryInterface {
 			 *
 			 * @param int      $media_id Media ID.
 			 * @param string[] $changed  Fields that changed: title, slug, description, privacy,
-			 *                           allow_download, folder_id, tags, categories.
+			 *                           allow_download, allow_comments, folder_id, tags, categories.
 			 * @param int      $actor    User who made the edit (0 when none is signed in).
 			 */
 			do_action( 'mvs_media_updated', $media_id, $changed, $actor );
@@ -3510,6 +3510,19 @@ class MediaRepository implements MediaRepositoryInterface {
 	 */
 	public function downloads_allowed( int $media_id ): bool {
 		return self::download_rule( (string) $this->get( $media_id, 'media_type' ), (string) $this->get( $media_id, 'allow_download' ), $media_id );
+	}
+
+	/**
+	 * Has the owner left comments on for this item? Absent means on; '0' is the
+	 * owner's per-item switch. Existing comments stay visible either way.
+	 *
+	 * @since 2.8.1
+	 *
+	 * @param int $media_id Media ID.
+	 * @return bool
+	 */
+	public function comments_allowed( int $media_id ): bool {
+		return '0' !== (string) $this->get( $media_id, 'allow_comments' );
 	}
 
 	/**
@@ -4673,6 +4686,8 @@ class MediaRepository implements MediaRepositoryInterface {
 				'status'                   => 'publish',
 				'moderation_status'        => '',
 				'author_id'                => 0,
+				// 'explore' only: keep the viewer's own non-public items (a gallery's own members), as an author scope does.
+				'explore_own'              => false,
 				'search'                   => '',
 				'tag_tt_id'                => 0,
 				'category_tt_id'           => 0,
@@ -4976,7 +4991,7 @@ class MediaRepository implements MediaRepositoryInterface {
 			$params[] = (string) $args['until'];
 		}
 
-		list( $privacy_where, $privacy_params ) = $this->build_privacy_where( (string) $args['privacy'], (int) $args['viewer_id'], (int) $args['author_id'] );
+		list( $privacy_where, $privacy_params ) = $this->build_privacy_where( (string) $args['privacy'], (int) $args['viewer_id'], ! empty( $args['explore_own'] ) ? (int) $args['viewer_id'] : (int) $args['author_id'] );
 		list( $privacy_where, $privacy_params ) = $this->group_scope_clause( 'm', (int) $args['group_id'], (int) $args['viewer_id'], $privacy_where, $privacy_params );
 		if ( '' !== $privacy_where ) {
 			$where[] = $privacy_where;
@@ -5103,7 +5118,7 @@ class MediaRepository implements MediaRepositoryInterface {
 				// it grants moderators everything except chat files, so the Pro
 				// layouts get this mode rather than being quietly remapped onto
 				// 'visible' and narrowing what a moderator sees.
-				return $this->explore_privacy_clause( 'm', $viewer_id );
+				return $this->explore_privacy_clause( 'm', $viewer_id, $author_id );
 			case 'visible':
 				// A signed-in member's list: the one member rule (public, members,
 				// own, followers, friends; never chat files). A visitor gets public.
@@ -5953,11 +5968,16 @@ class MediaRepository implements MediaRepositoryInterface {
 	 *
 	 * @since 1.6.0
 	 *
+	 * A member's own non-public items (Only me, followers, connections) are not
+	 * listed in the shared feed; they find them in My Media. A listing scoped to
+	 * the viewer's own media ($author_id = viewer) keeps them (owner, 2026-12-16).
+	 *
 	 * @param string $alias     Table alias holding the privacy + post_author columns (e.g. 'idx').
 	 * @param int    $viewer_id Current viewer (0 = anonymous).
+	 * @param int    $author_id Author the listing is scoped to, 0 for none.
 	 * @return array{0:string,1:array} [ SQL fragment (no leading AND), bound params ].
 	 */
-	public function explore_privacy_clause( string $alias, int $viewer_id ): array {
+	public function explore_privacy_clause( string $alias, int $viewer_id, int $author_id = 0 ): array {
 		// Alias is caller-supplied code, never user input; still constrain it.
 		// Empty alias → bare column names (callers that query a single table
 		// without an alias, e.g. the Pro feed layouts).
@@ -5971,7 +5991,7 @@ class MediaRepository implements MediaRepositoryInterface {
 			// Everything but chat files, which live only in their conversation.
 			return array( self::not_dm_sql( $prefix ), array() );
 		}
-		return $this->member_privacy_clause( $alias, $viewer_id );
+		return $this->member_privacy_clause( $alias, $viewer_id, $author_id === $viewer_id );
 	}
 
 	/**
@@ -5985,11 +6005,12 @@ class MediaRepository implements MediaRepositoryInterface {
 	 *
 	 * @since 2.6.1
 	 *
-	 * @param string $alias     Table alias ('' for bare columns).
-	 * @param int    $viewer_id Logged-in viewer (> 0).
+	 * @param string $alias       Table alias ('' for bare columns).
+	 * @param int    $viewer_id   Logged-in viewer (> 0).
+	 * @param bool   $include_own Whether the viewer's own non-public items are listed.
 	 * @return array{0:string,1:array} SQL fragment and its params.
 	 */
-	public function member_privacy_clause( string $alias, int $viewer_id ): array {
+	public function member_privacy_clause( string $alias, int $viewer_id, bool $include_own = true ): array {
 		$alias  = preg_replace( '/[^a-zA-Z0-9_]/', '', $alias );
 		$prefix = '' !== $alias ? $alias . '.' : '';
 		// Followers-only items are listed for the author's followers, the same
@@ -6005,12 +6026,14 @@ class MediaRepository implements MediaRepositoryInterface {
 		$friends_sql = $friends
 			? " OR ( {$prefix}privacy = 'friends' AND {$prefix}post_author IN ( " . implode( ',', array_fill( 0, count( $friends ), '%d' ) ) . ' ) )'
 			: '';
+		$own_sql    = $include_own ? " OR {$prefix}post_author = %d" : '';
+		$own_params = $include_own ? array( $viewer_id ) : array();
 		return array(
-			"({$prefix}privacy IN ( 'public', 'members', 'loggedin' ) OR {$prefix}post_author = %d"
+			"({$prefix}privacy IN ( 'public', 'members', 'loggedin' )" . $own_sql
 				. " OR ( {$prefix}privacy = 'followers' AND {$prefix}post_author IN ( SELECT following_id FROM {$wpdb->prefix}mvs_follows WHERE follower_id = %d AND status = 'active' ) )"
 				. $friends_sql . ')'
 				. ' AND ' . self::not_dm_sql( $prefix ),
-			array_merge( array( $viewer_id, $viewer_id ), $friends ),
+			array_merge( $own_params, array( $viewer_id ), $friends ),
 		);
 	}
 
@@ -6044,6 +6067,37 @@ class MediaRepository implements MediaRepositoryInterface {
 			),
 			array( '%d', '%d' )
 		);
+	}
+
+	/**
+	 * Delete a member's notifications of one type about one item and object, and
+	 * refresh their unread count. Used when the thing a notification announced is
+	 * undone (a withdrawn challenge entry).
+	 *
+	 * @since 2.8.1
+	 *
+	 * @param int    $user_id   Recipient.
+	 * @param string $type      Notification type.
+	 * @param int    $media_id  Media the notification is about.
+	 * @param int    $object_id Object stored in the notification's comment_id column.
+	 * @return int Rows deleted.
+	 */
+	public function delete_notifications_for( int $user_id, string $type, int $media_id, int $object_id ): int {
+		global $wpdb;
+		$deleted = (int) $wpdb->delete( // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+			$wpdb->prefix . 'mvs_notifications',
+			array(
+				'user_id'    => $user_id,
+				'type'       => $type,
+				'media_id'   => $media_id,
+				'comment_id' => $object_id,
+			),
+			array( '%d', '%s', '%d', '%d' )
+		);
+		if ( $deleted ) {
+			wp_cache_delete( 'mvs_notif_count_' . $user_id, 'mvs' );
+		}
+		return $deleted;
 	}
 
 	/**
@@ -6135,6 +6189,8 @@ class MediaRepository implements MediaRepositoryInterface {
 					array(
 						'privacy'           => 'explore',
 						'viewer_id'         => $viewer,
+						// A gallery's own members always count for its owner, in Explore too.
+						'explore_own'       => true,
 						'status'            => 'publish',
 						'moderation_status' => 'approved',
 					)

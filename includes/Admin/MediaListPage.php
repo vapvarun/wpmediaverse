@@ -851,7 +851,7 @@ class MediaListPage {
 			// rendered raw unstyled links.
 			echo '<div class="tablenav ' . esc_attr( $which ) . '"><div class="tablenav-pages one-page"><span class="displaying-num">' . esc_html(
 				sprintf(
-				/* translators: %s: number of items */
+				/* translators: %s: number of items, formatted for the current locale. */
 					_n( '%s item', '%s items', $total, 'wpmediaverse' ),
 					number_format_i18n( $total )
 				)
@@ -1517,7 +1517,7 @@ class MediaListPage {
 			<?php
 			$mvs_out = \WPMediaVerse\Core\Plugin::container()->get( 'template_helpers' )->render_admin_page_header(
 				array(
-					/* translators: %d: media id */
+					/* translators: %d: media ID. */
 					'title'   => sprintf( __( 'Media #%d', 'wpmediaverse' ), $media_id ),
 					'icon'    => 'image',
 					'actions' => '<a class="button" href="' . esc_url( admin_url( 'admin.php?page=mvs-media' ) ) . '">&larr; ' . esc_html__( 'All media', 'wpmediaverse' ) . '</a>',

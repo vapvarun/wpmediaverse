@@ -2,14 +2,14 @@
 # This file is distributed under the GPL-2.0-or-later.
 msgid ""
 msgstr ""
-"Project-Id-Version: MediaVerse 2.8.0\n"
+"Project-Id-Version: MediaVerse 2.8.1\n"
 "Report-Msgid-Bugs-To: https://wbcomdesigns.com/support/\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-09T05:13:49+00:00\n"
+"POT-Creation-Date: 2026-12-16T18:31:12+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: wpmediaverse\n"
@@ -77,7 +77,7 @@ msgstr ""
 #: build/blocks/album-viewer/render.php:148
 #: includes/Integrations/BuddyPress/GroupTabIntegration.php:207
 #: includes/Integrations/BuddyPress/ProfileTabIntegration.php:427
-#: templates/album.php:423
+#: templates/album.php:424
 msgid "This album is empty."
 msgstr ""
 
@@ -133,7 +133,7 @@ msgstr ""
 #: includes/Admin/Settings/FieldRenderer.php:180
 #: includes/Core/Plugin.php:131
 #: includes/Core/Plugin.php:3039
-#: includes/Core/TemplateHelpers.php:1517
+#: includes/Core/TemplateHelpers.php:1528
 #: includes/Messaging/MessagingService.php:2647
 #: includes/REST/Controller/CollectionController.php:714
 #: templates/partials/dashboard-content.php:173
@@ -148,8 +148,8 @@ msgstr ""
 #: includes/Admin/MediaListPage.php:1739
 #: includes/Admin/Settings/FieldRenderer.php:184
 #: includes/Core/Plugin.php:3040
-#: includes/Core/TemplateHelpers.php:1518
-#: includes/Core/TemplateHelpers.php:2436
+#: includes/Core/TemplateHelpers.php:1529
+#: includes/Core/TemplateHelpers.php:2447
 #: includes/Messaging/MessagingService.php:2648
 #: includes/REST/Controller/CollectionController.php:715
 #: templates/partials/dashboard-content.php:174
@@ -162,13 +162,13 @@ msgstr ""
 
 #: build/blocks/explore-feed/render.php:200
 #: includes/Integrations/BuddyPress/BaseBPTabIntegration.php:652
-#: templates/album.php:409
+#: templates/album.php:410
 #: templates/collection.php:155
 #: templates/explore.php:535
-#: templates/partials/dashboard-content.php:1025
-#: templates/partials/dashboard-content.php:1135
-#: templates/partials/dashboard-content.php:1256
-#: templates/partials/dashboard-content.php:1396
+#: templates/partials/dashboard-content.php:1027
+#: templates/partials/dashboard-content.php:1137
+#: templates/partials/dashboard-content.php:1258
+#: templates/partials/dashboard-content.php:1398
 msgid "Load More"
 msgstr ""
 
@@ -178,36 +178,36 @@ msgid "Loading..."
 msgstr ""
 
 #: build/blocks/explore-feed/render.php:210
-#: build/blocks/media-grid/render.php:357
+#: build/blocks/media-grid/render.php:376
 #: includes/Admin/MediaListPage.php:249
-#: templates/partials/dashboard-content.php:993
+#: templates/partials/dashboard-content.php:995
 msgid "No media yet"
 msgstr ""
 
 #: build/blocks/explore-feed/render.php:211
-#: build/blocks/media-grid/render.php:358
+#: build/blocks/media-grid/render.php:377
 msgid "No media items found."
 msgstr ""
 
-#: build/blocks/media-grid/render.php:318
+#: build/blocks/media-grid/render.php:337
 #: includes/Core/Plugin.php:132
-#: includes/Core/TemplateHelpers.php:1774
+#: includes/Core/TemplateHelpers.php:1785
 msgid "View media"
 msgstr ""
 
 #. translators: 1: current page, 2: total pages
-#: build/blocks/media-grid/render.php:331
+#: build/blocks/media-grid/render.php:350
 #, php-format
 msgid "Page %1$d of %2$d (%3$d items)"
 msgstr ""
 
-#: build/blocks/media-grid/render.php:341
+#: build/blocks/media-grid/render.php:360
 #: templates/documents.php:265
 #: templates/partials/shared-ui-frame.php:450
 msgid "Previous"
 msgstr ""
 
-#: build/blocks/media-grid/render.php:342
+#: build/blocks/media-grid/render.php:361
 #: templates/documents.php:282
 #: templates/partials/shared-ui-frame.php:488
 msgid "Next"
@@ -301,10 +301,10 @@ msgstr ""
 #: templates/admin/document-single.php:70
 #: templates/admin/documents.php:166
 #: templates/admin/documents.php:195
-#: templates/album.php:198
+#: templates/album.php:199
 #: templates/documents.php:170
-#: templates/partials/dashboard-content.php:1428
-#: templates/partials/dashboard-content.php:1575
+#: templates/partials/dashboard-content.php:1430
+#: templates/partials/dashboard-content.php:1577
 #: templates/partials/media-edit-form.php:30
 #: build/blocks/media-grid/index.js:1
 msgid "Title"
@@ -327,7 +327,7 @@ msgid "Ask the site owner if you should be able to share media here."
 msgstr ""
 
 #: build/blocks/media-upload/render.php:97
-#: includes/Shortcodes/Shortcodes.php:759
+#: includes/Shortcodes/Shortcodes.php:777
 #: templates/partials/profile-edit-panel.php:81
 #: templates/profile-edit.php:120
 msgid "Uploading..."
@@ -353,12 +353,10 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %1$d: current file number, %2$d: total number of files.
-#. translators: 1: current file number, 2: total files
-#. translators: 1: current file number, 2: total files.
 #: build/blocks/media-upload/render.php:106
 #: includes/Core/Plugin.php:2007
 #: includes/Integrations/BuddyPress/BaseBPTabIntegration.php:536
-#: templates/partials/dashboard-content.php:246
+#: templates/partials/dashboard-content.php:243
 #, php-format
 msgid "Uploading %1$d of %2$d..."
 msgstr ""
@@ -394,11 +392,10 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %1$d: number uploaded, %2$d: total number of files.
-#. translators: 1: uploaded count, 2: total files.
 #: build/blocks/media-upload/render.php:120
 #: build/blocks/media-upload/render.php:122
-#: templates/partials/dashboard-content.php:250
-#: templates/partials/dashboard-content.php:252
+#: templates/partials/dashboard-content.php:247
+#: templates/partials/dashboard-content.php:249
 #, php-format
 msgid "%1$d of %2$d file uploaded."
 msgid_plural "%1$d of %2$d files uploaded."
@@ -413,7 +410,7 @@ msgid "Used %1$s of %2$s"
 msgstr ""
 
 #: build/blocks/media-upload/render.php:159
-#: templates/partials/dashboard-content.php:814
+#: templates/partials/dashboard-content.php:816
 msgid "Upload media files"
 msgstr ""
 
@@ -445,7 +442,7 @@ msgstr ""
 #: build/blocks/media-upload/render.php:209
 #: includes/Integrations/BuddyPress/BaseBPTabIntegration.php:483
 #: includes/Integrations/BuddyPress/BaseBPTabIntegration.php:484
-#: templates/partials/dashboard-content.php:841
+#: templates/partials/dashboard-content.php:843
 #: templates/partials/shared-ui-frame.php:312
 msgid "Title (optional)"
 msgstr ""
@@ -453,7 +450,7 @@ msgstr ""
 #: build/blocks/media-upload/render.php:212
 #: build/blocks/media-upload/render.php:213
 #: includes/Integrations/BuddyPress/BaseBPTabIntegration.php:569
-#: templates/partials/dashboard-content.php:844
+#: templates/partials/dashboard-content.php:846
 #: templates/partials/shared-ui-frame.php:315
 msgid "Description (optional)"
 msgstr ""
@@ -462,13 +459,13 @@ msgstr ""
 #: build/blocks/media-upload/render.php:217
 #: includes/Integrations/BuddyPress/BaseBPTabIntegration.php:489
 #: includes/Integrations/BuddyPress/BaseBPTabIntegration.php:490
-#: templates/partials/dashboard-content.php:848
+#: templates/partials/dashboard-content.php:850
 #: templates/partials/shared-ui-frame.php:318
 msgid "Tags (comma separated)"
 msgstr ""
 
 #: build/blocks/media-upload/render.php:224
-#: templates/partials/dashboard-content.php:863
+#: templates/partials/dashboard-content.php:865
 msgid "Add details above (optional), then upload."
 msgstr ""
 
@@ -479,21 +476,21 @@ msgstr ""
 #: includes/Integrations/BuddyPress/BaseBPTabIntegration.php:508
 #: includes/Integrations/BuddyPress/BaseBPTabIntegration.php:574
 #: includes/Integrations/BuddyPress/BaseBPTabIntegration.php:832
-#: templates/album.php:229
-#: templates/album.php:267
+#: templates/album.php:230
+#: templates/album.php:268
 #: templates/media-single.php:828
-#: templates/media-single.php:880
+#: templates/media-single.php:882
 #: templates/partials/chat-composer.php:74
 #: templates/partials/chat-new.php:72
-#: templates/partials/dashboard-content.php:872
-#: templates/partials/dashboard-content.php:1544
-#: templates/partials/dashboard-content.php:1672
+#: templates/partials/dashboard-content.php:874
+#: templates/partials/dashboard-content.php:1546
+#: templates/partials/dashboard-content.php:1674
 #: templates/partials/profile-actions.php:153
 #: templates/partials/profile-edit-panel.php:172
 #: templates/partials/shared-ui-frame.php:355
 #: templates/partials/shared-ui-frame.php:390
-#: templates/partials/shared-ui-frame.php:694
-#: templates/partials/shared-ui-frame.php:767
+#: templates/partials/shared-ui-frame.php:697
+#: templates/partials/shared-ui-frame.php:770
 msgid "Cancel"
 msgstr ""
 
@@ -502,7 +499,7 @@ msgid "Dismiss error"
 msgstr ""
 
 #: build/blocks/media-upload/render.php:236
-#: templates/partials/dashboard-content.php:879
+#: templates/partials/dashboard-content.php:881
 #: templates/partials/shared-ui-frame.php:274
 msgid "Upload progress"
 msgstr ""
@@ -525,7 +522,7 @@ msgstr ""
 
 #. translators: %s: member display name.
 #: build/blocks/member-photos/render.php:185
-#: templates/partials/dashboard-content.php:556
+#: templates/partials/dashboard-content.php:553
 #, php-format
 msgid "View %s's profile"
 msgstr ""
@@ -535,7 +532,7 @@ msgid "Member statistics"
 msgstr ""
 
 #: build/blocks/member-photos/render.php:216
-#: includes/Core/TemplateHelpers.php:2434
+#: includes/Core/TemplateHelpers.php:2445
 msgid "Photos"
 msgstr ""
 
@@ -564,7 +561,7 @@ msgid "Following"
 msgstr ""
 
 #: build/blocks/member-photos/render.php:239
-#: templates/partials/dashboard-content.php:569
+#: templates/partials/dashboard-content.php:566
 msgid "View profile"
 msgstr ""
 
@@ -638,8 +635,8 @@ msgid "Playlist (audio only)"
 msgstr ""
 
 #: includes/Admin/AlbumMetaBox.php:134
-#: templates/album.php:375
-#: templates/partials/dashboard-content.php:1659
+#: templates/album.php:376
+#: templates/partials/dashboard-content.php:1661
 msgid "Cover"
 msgstr ""
 
@@ -666,7 +663,7 @@ msgid "Collection Settings"
 msgstr ""
 
 #: includes/Admin/CollectionMetaBox.php:144
-#: templates/partials/dashboard-content.php:1491
+#: templates/partials/dashboard-content.php:1493
 msgid "Add media with the Save button on any media item."
 msgstr ""
 
@@ -675,7 +672,7 @@ msgid "Rules (different fields must all match; values of one field match any):"
 msgstr ""
 
 #: includes/Admin/CollectionMetaBox.php:165
-#: templates/partials/dashboard-content.php:1535
+#: templates/partials/dashboard-content.php:1537
 msgid "Add Rule"
 msgstr ""
 
@@ -700,13 +697,13 @@ msgid "Manual: the member fills it with the Favorite button on any media item."
 msgstr ""
 
 #: includes/Admin/CollectionMetaBox.php:252
-#: templates/partials/dashboard-content.php:1480
+#: templates/partials/dashboard-content.php:1482
 msgid "Manual"
 msgstr ""
 
 #: includes/Admin/CollectionMetaBox.php:257
-#: templates/partials/dashboard-content.php:1345
-#: templates/partials/dashboard-content.php:1487
+#: templates/partials/dashboard-content.php:1347
+#: templates/partials/dashboard-content.php:1489
 msgid "Smart"
 msgstr ""
 
@@ -715,7 +712,7 @@ msgid "Smart collections fill themselves from the rules below. Manual collection
 msgstr ""
 
 #: includes/Admin/CollectionMetaBox.php:280
-#: templates/partials/dashboard-content.php:1504
+#: templates/partials/dashboard-content.php:1506
 msgid "Rule field"
 msgstr ""
 
@@ -725,27 +722,27 @@ msgstr ""
 #: includes/Admin/CollectionMetaBox.php:316
 #: includes/Admin/CollectionMetaBox.php:328
 #: templates/partials/dashboard-content.php:171
-#: templates/partials/dashboard-content.php:1505
+#: templates/partials/dashboard-content.php:1507
 msgid "-- Select --"
 msgstr ""
 
 #: includes/Admin/CollectionMetaBox.php:282
 #: includes/REST/Controller/CollectionController.php:682
-#: templates/partials/dashboard-content.php:1506
+#: templates/partials/dashboard-content.php:1508
 #: build/blocks/media-grid/index.js:1
 msgid "Media Type"
 msgstr ""
 
 #: includes/Admin/CollectionMetaBox.php:283
 #: includes/REST/Controller/CollectionController.php:683
-#: templates/partials/dashboard-content.php:1507
+#: templates/partials/dashboard-content.php:1509
 #: build/blocks/media-grid/index.js:1
 msgid "Tag"
 msgstr ""
 
 #: includes/Admin/CollectionMetaBox.php:284
 #: includes/REST/Controller/CollectionController.php:684
-#: templates/partials/dashboard-content.php:1508
+#: templates/partials/dashboard-content.php:1510
 #: build/blocks/media-grid/index.js:1
 msgid "Category"
 msgstr ""
@@ -758,7 +755,7 @@ msgstr ""
 #: includes/REST/Controller/CollectionController.php:685
 #: templates/admin/documents.php:169
 #: templates/admin/documents.php:329
-#: templates/partials/dashboard-content.php:1509
+#: templates/partials/dashboard-content.php:1511
 msgid "Author"
 msgstr ""
 
@@ -770,21 +767,21 @@ msgstr ""
 #: includes/Services/GDPRService.php:181
 #: templates/admin/documents.php:170
 #: templates/admin/documents.php:330
-#: templates/album.php:210
-#: templates/partials/dashboard-content.php:1510
-#: templates/partials/dashboard-content.php:1592
+#: templates/album.php:211
+#: templates/partials/dashboard-content.php:1512
+#: templates/partials/dashboard-content.php:1594
 #: templates/partials/media-edit-form.php:84
 #: templates/partials/shared-ui-frame.php:292
 msgid "Privacy"
 msgstr ""
 
 #: includes/Admin/CollectionMetaBox.php:287
-#: templates/partials/dashboard-content.php:1511
+#: templates/partials/dashboard-content.php:1513
 msgid "Date After"
 msgstr ""
 
 #: includes/Admin/CollectionMetaBox.php:288
-#: templates/partials/dashboard-content.php:1512
+#: templates/partials/dashboard-content.php:1514
 msgid "Date Before"
 msgstr ""
 
@@ -803,8 +800,8 @@ msgstr ""
 
 #: includes/Admin/CollectionMetaBox.php:299
 #: includes/Admin/MediaListPage.php:1740
-#: includes/Core/TemplateHelpers.php:1519
-#: includes/Core/TemplateHelpers.php:1520
+#: includes/Core/TemplateHelpers.php:1530
+#: includes/Core/TemplateHelpers.php:1531
 #: includes/REST/Controller/CollectionController.php:716
 #: templates/partials/dashboard-content.php:175
 #: templates/partials/usage-history.php:33
@@ -848,7 +845,7 @@ msgid "Date value"
 msgstr ""
 
 #: includes/Admin/CollectionMetaBox.php:345
-#: templates/partials/dashboard-content.php:226
+#: templates/partials/dashboard-content.php:223
 #: build/blocks/media-grid/index.js:1
 #: build/blocks/member-photos/index.js:1
 msgid "User ID"
@@ -859,7 +856,7 @@ msgid "Author user ID"
 msgstr ""
 
 #: includes/Admin/CollectionMetaBox.php:351
-#: templates/partials/dashboard-content.php:1530
+#: templates/partials/dashboard-content.php:1532
 msgid "Remove rule"
 msgstr ""
 
@@ -1157,7 +1154,7 @@ msgstr ""
 #: includes/Admin/MediaListPage.php:151
 #: templates/admin/documents.php:139
 #: templates/explore.php:446
-#: templates/partials/dashboard-content.php:887
+#: templates/partials/dashboard-content.php:889
 msgid "Bulk actions"
 msgstr ""
 
@@ -1165,7 +1162,7 @@ msgstr ""
 #: includes/Admin/ModerationQueue.php:417
 #: includes/Admin/TagManagementPage.php:209
 #: includes/Admin/TagManagementPage.php:265
-#: includes/Core/TemplateHelpers.php:2452
+#: includes/Core/TemplateHelpers.php:2463
 #: templates/admin/documents.php:144
 #: templates/documents.php:179
 msgid "Apply"
@@ -1180,7 +1177,7 @@ msgid "All Privacy"
 msgstr ""
 
 #: includes/Admin/MediaListPage.php:202
-#: includes/Core/TemplateHelpers.php:2591
+#: includes/Core/TemplateHelpers.php:2602
 #: templates/collection.php:111
 #: build/blocks/album-viewer/index.js:1
 #: build/blocks/media-player/index.js:1
@@ -1202,13 +1199,13 @@ msgstr ""
 #: includes/Admin/MediaListPage.php:269
 #: includes/Admin/ModerationQueue.php:445
 #: includes/Admin/TagManagementPage.php:872
-#: includes/Core/TemplateHelpers.php:2430
+#: includes/Core/TemplateHelpers.php:2441
 #: includes/Services/GDPRService.php:177
 #: includes/Services/GDPRService.php:256
 #: templates/admin/document-single.php:165
 #: templates/admin/documents.php:167
 #: templates/admin/documents.php:317
-#: templates/partials/dashboard-content.php:1466
+#: templates/partials/dashboard-content.php:1468
 #: templates/partials/usage-history.php:51
 msgid "Type"
 msgstr ""
@@ -1341,13 +1338,10 @@ msgstr ""
 msgid "Back to all media"
 msgstr ""
 
-#. translators: %s: number of items
-#. translators: %s: number of media items.
 #. translators: %s: number of items, formatted for the current locale.
-#. translators: %s: number of items in the album.
 #: includes/Admin/MediaListPage.php:855
-#: includes/Core/TemplateHelpers.php:2424
-#: includes/Core/TemplateHelpers.php:2866
+#: includes/Core/TemplateHelpers.php:2435
+#: includes/Core/TemplateHelpers.php:2877
 #: includes/Integrations/BuddyPress/BaseBPTabIntegration.php:716
 #, php-format
 msgid "%s item"
@@ -1419,7 +1413,6 @@ msgstr ""
 msgid "AI re-run completed for media #%d."
 msgstr ""
 
-#. translators: %d: media id
 #. translators: %d: media ID.
 #: includes/Admin/MediaListPage.php:1521
 #: includes/Social/ReportService.php:275
@@ -1878,7 +1871,7 @@ msgstr ""
 #: includes/Core/Plugin.php:1403
 #: includes/Core/Plugin.php:1404
 #: includes/Core/Plugin.php:2590
-#: includes/Core/TemplateHelpers.php:2092
+#: includes/Core/TemplateHelpers.php:2103
 #: includes/Integrations/BuddyPress/ProfileTabIntegration.php:148
 #: includes/Integrations/BuddyPress/ProfileTabIntegration.php:226
 #: templates/admin/documents.php:61
@@ -2122,8 +2115,8 @@ msgstr ""
 
 #: includes/Admin/ReportsPage.php:303
 #: templates/explore.php:43
-#: templates/partials/dashboard-content.php:367
-#: templates/partials/shared-ui-frame.php:747
+#: templates/partials/dashboard-content.php:364
+#: templates/partials/shared-ui-frame.php:750
 msgid "Dismiss"
 msgstr ""
 
@@ -2355,9 +2348,9 @@ msgstr ""
 
 #: includes/Admin/Settings/FieldRenderer.php:382
 #: includes/Core/Plugin.php:3075
-#: includes/Core/TemplateHelpers.php:1126
+#: includes/Core/TemplateHelpers.php:1137
 #: templates/partials/chat-new.php:52
-#: templates/partials/dashboard-content.php:1229
+#: templates/partials/dashboard-content.php:1231
 #: templates/partials/profile-edit-panel.php:90
 msgid "Remove"
 msgstr ""
@@ -2380,7 +2373,6 @@ msgstr ""
 msgid "Set in wp-config.php (%s)."
 msgstr ""
 
-#. translators: %s: masked form of the stored key.
 #. translators: %s: masked form of the stored secret.
 #: includes/Admin/Settings/FieldRenderer.php:435
 #: includes/Admin/Settings/FieldRenderer.php:722
@@ -2626,7 +2618,7 @@ msgstr ""
 #: includes/Admin/Settings/MessagingSettingsRegistrar.php:90
 #: includes/Admin/Settings/MessagingSettingsRegistrar.php:143
 #: includes/Services/ProfileService.php:305
-#: includes/Shortcodes/Shortcodes.php:820
+#: includes/Shortcodes/Shortcodes.php:838
 msgid "Everyone"
 msgstr ""
 
@@ -2695,7 +2687,7 @@ msgid "Which corner the floating chat button sits in, and the side its panel sli
 msgstr ""
 
 #: includes/Admin/Settings/PermissionsManager.php:75
-#: templates/partials/dashboard-content.php:868
+#: templates/partials/dashboard-content.php:870
 #: templates/partials/shared-ui-frame.php:106
 #: templates/partials/shared-ui-frame.php:358
 msgid "Upload"
@@ -2884,7 +2876,7 @@ msgid "Dismiss this notice"
 msgstr ""
 
 #: includes/Admin/Settings/SettingsPage.php:634
-#: includes/Shortcodes/Shortcodes.php:849
+#: includes/Shortcodes/Shortcodes.php:867
 #: templates/profile-edit.php:215
 msgid "Save Changes"
 msgstr ""
@@ -3286,7 +3278,7 @@ msgstr ""
 #: includes/Core/Plugin.php:1419
 #: includes/Taxonomies/MediaTag.php:119
 #: templates/admin/document-single.php:94
-#: templates/partials/dashboard-content.php:847
+#: templates/partials/dashboard-content.php:849
 #: templates/partials/media-edit-form.php:55
 msgid "Tags"
 msgstr ""
@@ -3314,7 +3306,7 @@ msgstr ""
 
 #: includes/Admin/TagManagementPage.php:183
 #: templates/explore.php:479
-#: templates/partials/dashboard-content.php:929
+#: templates/partials/dashboard-content.php:931
 msgid "Clear"
 msgstr ""
 
@@ -3323,20 +3315,20 @@ msgstr ""
 #: includes/Admin/TagManagementPage.php:314
 #: includes/Core/Plugin.php:1891
 #: includes/Core/Plugin.php:3081
-#: includes/Core/TemplateHelpers.php:3022
+#: includes/Core/TemplateHelpers.php:3047
 #: templates/explore.php:418
 #: templates/explore.php:477
 #: templates/media-single.php:792
 #: templates/media-single.php:795
-#: templates/media-single.php:889
+#: templates/media-single.php:891
 #: templates/partials/dashboard-content.php:167
-#: templates/partials/dashboard-content.php:927
-#: templates/partials/dashboard-content.php:974
-#: templates/partials/dashboard-content.php:1107
-#: templates/partials/dashboard-content.php:1366
+#: templates/partials/dashboard-content.php:929
+#: templates/partials/dashboard-content.php:976
+#: templates/partials/dashboard-content.php:1109
+#: templates/partials/dashboard-content.php:1368
 #: templates/partials/shared-ui-frame.php:73
-#: templates/partials/shared-ui-frame.php:709
-#: templates/partials/shared-ui-frame.php:710
+#: templates/partials/shared-ui-frame.php:712
+#: templates/partials/shared-ui-frame.php:713
 msgid "Delete"
 msgstr ""
 
@@ -3371,13 +3363,13 @@ msgstr ""
 #: templates/admin/documents.php:217
 #: templates/media-single.php:785
 #: templates/media-single.php:788
-#: templates/media-single.php:886
-#: templates/partials/dashboard-content.php:970
-#: templates/partials/dashboard-content.php:1104
-#: templates/partials/dashboard-content.php:1362
+#: templates/media-single.php:888
+#: templates/partials/dashboard-content.php:972
+#: templates/partials/dashboard-content.php:1106
+#: templates/partials/dashboard-content.php:1364
 #: templates/partials/shared-ui-frame.php:602
-#: templates/partials/shared-ui-frame.php:702
-#: templates/partials/shared-ui-frame.php:703
+#: templates/partials/shared-ui-frame.php:705
+#: templates/partials/shared-ui-frame.php:706
 msgid "Edit"
 msgstr ""
 
@@ -3699,8 +3691,8 @@ msgstr ""
 
 #: includes/Core/Abilities.php:248
 #: includes/Privacy/MemberDataMap.php:125
-#: templates/partials/dashboard-content.php:416
-#: templates/partials/dashboard-content.php:424
+#: templates/partials/dashboard-content.php:413
+#: templates/partials/dashboard-content.php:421
 msgid "Notifications"
 msgstr ""
 
@@ -3721,7 +3713,7 @@ msgstr ""
 #: includes/PostTypes/Collection.php:32
 #: includes/PostTypes/Collection.php:33
 #: templates/cpt-archive.php:74
-#: templates/partials/dashboard-content.php:1148
+#: templates/partials/dashboard-content.php:1150
 msgid "Collections"
 msgstr ""
 
@@ -3782,7 +3774,7 @@ msgid "RTF"
 msgstr ""
 
 #: includes/Core/Plugin.php:130
-#: includes/Core/TemplateHelpers.php:1765
+#: includes/Core/TemplateHelpers.php:1776
 msgid "Delete media"
 msgstr ""
 
@@ -3796,14 +3788,12 @@ msgstr ""
 msgid "Comments"
 msgstr ""
 
-#. translators: %s: number of views.
-#. translators: %s: number of views (1).
-#. translators: %s: number of views (2 or more).
+#. translators: %s: number of views, formatted for the current locale.
 #: includes/Core/Plugin.php:140
-#: includes/Core/TemplateHelpers.php:1876
-#: includes/Core/TemplateHelpers.php:2915
-#: includes/Core/TemplateHelpers.php:2980
-#: includes/Core/TemplateHelpers.php:2982
+#: includes/Core/TemplateHelpers.php:1887
+#: includes/Core/TemplateHelpers.php:2926
+#: includes/Core/TemplateHelpers.php:3005
+#: includes/Core/TemplateHelpers.php:3007
 #: templates/partials/shared-ui-frame.php:75
 #: templates/partials/shared-ui-frame.php:77
 #, php-format
@@ -3814,7 +3804,7 @@ msgstr[1] ""
 
 #. translators: %s: number of reactions.
 #: includes/Core/Plugin.php:142
-#: includes/Core/TemplateHelpers.php:1884
+#: includes/Core/TemplateHelpers.php:1895
 #, php-format
 msgid "%s reaction"
 msgid_plural "%s reactions"
@@ -3823,27 +3813,23 @@ msgstr[1] ""
 
 #. translators: %s: number of comments.
 #: includes/Core/Plugin.php:144
-#: includes/Core/TemplateHelpers.php:1891
+#: includes/Core/TemplateHelpers.php:1902
 #, php-format
 msgid "%s comment"
 msgid_plural "%s comments"
 msgstr[0] ""
 msgstr[1] ""
 
-#. translators: %d: number of items in the gallery.
-#. translators: %d: number of items
-#. translators: %d: item count
-#. translators: %d: number of media items.
-#. translators: %d: number of items in the album.
+#. translators: %d: number of items.
 #: includes/Core/Plugin.php:147
 #: includes/Core/Plugin.php:149
-#: includes/Core/TemplateHelpers.php:1570
+#: includes/Core/TemplateHelpers.php:1581
 #: includes/Integrations/BuddyPress/BaseBPTabIntegration.php:790
 #: templates/album.php:115
 #: templates/collection.php:93
 #: templates/cpt-archive.php:158
 #: templates/cpt-archive.php:167
-#: templates/partials/dashboard-content.php:241
+#: templates/partials/dashboard-content.php:238
 #: build/blocks/album-viewer/index.js:1
 #, php-format,js-format
 msgid "%d item"
@@ -3851,24 +3837,23 @@ msgid_plural "%d items"
 msgstr[0] ""
 msgstr[1] ""
 
-#. translators: 1: "3 items", 2: the kinds inside, e.g. "Photo, Video, Audio".
-#. translators: 1: file name, 2: why the upload was refused.
+#. translators: 1: a label, 2: its detail (a file name and why it was refused, or an item count and the kinds inside).
 #: includes/Core/Plugin.php:152
-#: includes/Core/TemplateHelpers.php:1574
+#: includes/Core/TemplateHelpers.php:1585
 #: assets/js/bp-activity-media.js:398
 #, php-format,js-format
 msgid "%1$s: %2$s"
 msgstr ""
 
 #: includes/Core/Plugin.php:155
-#: includes/Core/TemplateHelpers.php:1642
-#: templates/partials/dashboard-content.php:963
+#: includes/Core/TemplateHelpers.php:1653
+#: templates/partials/dashboard-content.php:965
 msgid "Under review"
 msgstr ""
 
 #: includes/Core/Plugin.php:156
-#: includes/Core/TemplateHelpers.php:1644
-#: templates/partials/dashboard-content.php:964
+#: includes/Core/TemplateHelpers.php:1655
+#: templates/partials/dashboard-content.php:966
 msgid "Not approved"
 msgstr ""
 
@@ -3963,7 +3948,6 @@ msgid "Adding to album..."
 msgstr ""
 
 #. translators: %d: number of files added
-#. translators: %d: number of files.
 #: includes/Core/Plugin.php:2010
 #: includes/Core/Plugin.php:2012
 #: includes/Integrations/BuddyPress/BaseBPTabIntegration.php:543
@@ -3975,9 +3959,9 @@ msgstr[0] ""
 msgstr[1] ""
 
 #: includes/Core/Plugin.php:2013
-#: includes/Core/TemplateHelpers.php:1121
+#: includes/Core/TemplateHelpers.php:1132
 #: includes/Integrations/BuddyPress/BaseBPTabIntegration.php:546
-#: templates/partials/dashboard-content.php:248
+#: templates/partials/dashboard-content.php:245
 #: templates/partials/shared-ui-frame.php:116
 #: assets/js/bp-activity-media.js:244
 #: assets/js/bp-activity-media.js:400
@@ -3985,7 +3969,6 @@ msgid "Upload failed. Please try again."
 msgstr ""
 
 #. translators: 1: files uploaded, 2: files that failed
-#. translators: 1: uploaded count, 2: failed count.
 #: includes/Core/Plugin.php:2015
 #: includes/Integrations/BuddyPress/BaseBPTabIntegration.php:548
 #: templates/partials/shared-ui-frame.php:115
@@ -3999,8 +3982,8 @@ msgid "Saving…"
 msgstr ""
 
 #: includes/Core/Plugin.php:2122
-#: templates/album.php:381
-#: templates/album.php:407
+#: templates/album.php:382
+#: templates/album.php:408
 msgid "Set as cover"
 msgstr ""
 
@@ -4089,7 +4072,7 @@ msgid "Voice message"
 msgstr ""
 
 #: includes/Core/Plugin.php:3038
-#: includes/Core/TemplateHelpers.php:1516
+#: includes/Core/TemplateHelpers.php:1527
 #: includes/Messaging/MessagingService.php:2646
 msgid "Photo"
 msgstr ""
@@ -4169,8 +4152,8 @@ msgstr ""
 #: includes/Core/Plugin.php:3064
 #: includes/Integrations/BuddyPress/BaseBPTabIntegration.php:573
 #: templates/partials/chat-new.php:67
-#: templates/partials/dashboard-content.php:1549
-#: templates/partials/dashboard-content.php:1677
+#: templates/partials/dashboard-content.php:1551
+#: templates/partials/dashboard-content.php:1679
 #: assets/js/bp-activity-media.js:638
 msgid "Create"
 msgstr ""
@@ -4188,19 +4171,19 @@ msgid "Rename"
 msgstr ""
 
 #: includes/Core/Plugin.php:3068
-#: templates/album.php:224
+#: templates/album.php:225
 #: templates/media-single.php:707
 #: templates/media-single.php:751
 #: templates/media-single.php:823
-#: templates/media-single.php:878
+#: templates/media-single.php:880
 #: templates/partials/chat-conversation.php:82
-#: templates/partials/dashboard-content.php:1550
-#: templates/partials/dashboard-content.php:1678
+#: templates/partials/dashboard-content.php:1552
+#: templates/partials/dashboard-content.php:1680
 #: templates/partials/profile-edit-panel.php:167
 #: templates/partials/shared-ui-frame.php:95
 #: templates/partials/shared-ui-frame.php:575
 #: templates/partials/shared-ui-frame.php:578
-#: templates/partials/shared-ui-frame.php:692
+#: templates/partials/shared-ui-frame.php:695
 msgid "Save"
 msgstr ""
 
@@ -4340,7 +4323,7 @@ msgstr ""
 #: includes/Core/TemplateHelpers.php:728
 #: includes/Integrations/BuddyPress/ActivityFormIntegration.php:73
 #: templates/partials/dashboard-content.php:177
-#: templates/partials/dashboard-content.php:1458
+#: templates/partials/dashboard-content.php:1460
 msgid "Members: logged-in users only"
 msgstr ""
 
@@ -4375,215 +4358,213 @@ msgid "Not visible: draft"
 msgstr ""
 
 #. translators: %s: how long a story stays up, e.g. "24 hours" or "2 days".
-#: includes/Core/TemplateHelpers.php:916
+#: includes/Core/TemplateHelpers.php:927
 #, php-format
 msgid "Also share as a story (visible for %s)"
 msgstr ""
 
 #. translators: %d: number of hours a story stays up.
-#: includes/Core/TemplateHelpers.php:942
+#: includes/Core/TemplateHelpers.php:953
 #, php-format
 msgid "%d hour"
 msgid_plural "%d hours"
 msgstr[0] ""
 msgstr[1] ""
 
-#: includes/Core/TemplateHelpers.php:1117
+#: includes/Core/TemplateHelpers.php:1128
 msgid "Profile updated successfully."
 msgstr ""
 
-#: includes/Core/TemplateHelpers.php:1118
+#: includes/Core/TemplateHelpers.php:1129
 msgid "Failed to save profile."
 msgstr ""
 
-#: includes/Core/TemplateHelpers.php:1119
+#: includes/Core/TemplateHelpers.php:1130
 msgid "Avatar updated."
 msgstr ""
 
-#: includes/Core/TemplateHelpers.php:1120
+#: includes/Core/TemplateHelpers.php:1131
 msgid "Failed to upload avatar."
 msgstr ""
 
-#: includes/Core/TemplateHelpers.php:1122
+#: includes/Core/TemplateHelpers.php:1133
 msgid "Avatar removed. Using Gravatar."
 msgstr ""
 
-#: includes/Core/TemplateHelpers.php:1123
+#: includes/Core/TemplateHelpers.php:1134
 msgid "Failed to remove avatar."
 msgstr ""
 
-#: includes/Core/TemplateHelpers.php:1124
+#: includes/Core/TemplateHelpers.php:1135
 #: assets/js/frontend/mvs-rest.js:524
 msgid "Network error. Please try again."
 msgstr ""
 
-#: includes/Core/TemplateHelpers.php:1125
+#: includes/Core/TemplateHelpers.php:1136
 msgid "Remove your profile photo? The uploaded file is deleted."
 msgstr ""
 
-#: includes/Core/TemplateHelpers.php:1746
-#: templates/partials/dashboard-content.php:938
+#: includes/Core/TemplateHelpers.php:1757
+#: templates/partials/dashboard-content.php:940
 msgid "Select for bulk actions"
 msgstr ""
 
-#: includes/Core/TemplateHelpers.php:1762
+#: includes/Core/TemplateHelpers.php:1773
 #: templates/partials/shared-ui-frame.php:372
 msgid "Edit media settings"
 msgstr ""
 
-#: includes/Core/TemplateHelpers.php:1762
+#: includes/Core/TemplateHelpers.php:1773
 msgid "Edit settings"
 msgstr ""
 
-#: includes/Core/TemplateHelpers.php:2081
+#: includes/Core/TemplateHelpers.php:2092
 msgid "My documents"
 msgstr ""
 
-#: includes/Core/TemplateHelpers.php:2100
-#: includes/Core/TemplateHelpers.php:2122
+#: includes/Core/TemplateHelpers.php:2111
+#: includes/Core/TemplateHelpers.php:2133
 #: templates/explore.php:94
 msgid "Explore"
 msgstr ""
 
-#: includes/Core/TemplateHelpers.php:2112
+#: includes/Core/TemplateHelpers.php:2123
 msgid "My albums"
 msgstr ""
 
-#: includes/Core/TemplateHelpers.php:2112
+#: includes/Core/TemplateHelpers.php:2123
 msgid "My collections"
 msgstr ""
 
-#: includes/Core/TemplateHelpers.php:2117
+#: includes/Core/TemplateHelpers.php:2128
 msgid "Profile"
 msgstr ""
 
-#: includes/Core/TemplateHelpers.php:2132
+#: includes/Core/TemplateHelpers.php:2143
 msgid "My profile"
 msgstr ""
 
-#: includes/Core/TemplateHelpers.php:2140
+#: includes/Core/TemplateHelpers.php:2151
 msgid "Challenges"
 msgstr ""
 
-#: includes/Core/TemplateHelpers.php:2147
+#: includes/Core/TemplateHelpers.php:2158
 msgid "Battles"
 msgstr ""
 
-#: includes/Core/TemplateHelpers.php:2154
+#: includes/Core/TemplateHelpers.php:2165
 msgid "Tournaments"
 msgstr ""
 
-#: includes/Core/TemplateHelpers.php:2187
+#: includes/Core/TemplateHelpers.php:2198
 #: templates/partials/chat-conversation.php:14
 #: templates/partials/chat-new.php:14
 msgid "Back"
 msgstr ""
 
 #. translators: %s: parent page label
-#: includes/Core/TemplateHelpers.php:2191
+#: includes/Core/TemplateHelpers.php:2202
 #, php-format
 msgid "Back to %s"
 msgstr ""
 
-#: includes/Core/TemplateHelpers.php:2221
+#: includes/Core/TemplateHelpers.php:2232
 #: templates/partials/shared-ui-frame.php:91
 msgid "Log in"
 msgstr ""
 
-#: includes/Core/TemplateHelpers.php:2228
+#: includes/Core/TemplateHelpers.php:2239
 msgid "Create an account"
 msgstr ""
 
 #. translators: %s: privacy label, e.g. "Members: logged-in users only".
-#: includes/Core/TemplateHelpers.php:2358
+#: includes/Core/TemplateHelpers.php:2369
 #, php-format
 msgid "%s. The site owner sets this for every upload."
 msgstr ""
 
 #. translators: %s: a round number of media items, for example 1,000.
-#: includes/Core/TemplateHelpers.php:2419
+#: includes/Core/TemplateHelpers.php:2430
 #, php-format
 msgid "%s+ items"
 msgstr ""
 
-#: includes/Core/TemplateHelpers.php:2433
+#: includes/Core/TemplateHelpers.php:2444
 #: templates/admin/documents.php:86
 msgid "All types"
 msgstr ""
 
-#: includes/Core/TemplateHelpers.php:2435
+#: includes/Core/TemplateHelpers.php:2446
 #: build/blocks/member-photos/index.js:1
 msgid "Videos"
 msgstr ""
 
-#: includes/Core/TemplateHelpers.php:2443
+#: includes/Core/TemplateHelpers.php:2454
 #: templates/documents.php:166
-#: templates/partials/dashboard-content.php:789
-#: templates/partials/dashboard-content.php:1067
-#: templates/partials/dashboard-content.php:1181
-#: templates/partials/dashboard-content.php:1310
+#: templates/partials/dashboard-content.php:791
+#: templates/partials/dashboard-content.php:1069
+#: templates/partials/dashboard-content.php:1183
+#: templates/partials/dashboard-content.php:1312
 msgid "Sort by"
 msgstr ""
 
-#: includes/Core/TemplateHelpers.php:2446
+#: includes/Core/TemplateHelpers.php:2457
 #: templates/partials/dashboard-content.php:61
 #: templates/partials/dashboard-content.php:67
 msgid "Newest"
 msgstr ""
 
-#: includes/Core/TemplateHelpers.php:2447
+#: includes/Core/TemplateHelpers.php:2458
 msgid "Trending"
 msgstr ""
 
-#: includes/Core/TemplateHelpers.php:2448
+#: includes/Core/TemplateHelpers.php:2459
 #: templates/partials/dashboard-content.php:62
 #: templates/partials/dashboard-content.php:68
 #: templates/partials/dashboard-content.php:77
 msgid "Oldest"
 msgstr ""
 
-#: includes/Core/TemplateHelpers.php:2449
+#: includes/Core/TemplateHelpers.php:2460
 #: templates/partials/dashboard-content.php:63
 #: build/blocks/media-grid/index.js:1
 msgid "Most viewed"
 msgstr ""
 
-#: includes/Core/TemplateHelpers.php:2637
+#: includes/Core/TemplateHelpers.php:2648
 msgid "Newest first"
 msgstr ""
 
-#: includes/Core/TemplateHelpers.php:2638
+#: includes/Core/TemplateHelpers.php:2649
 msgid "Oldest first"
 msgstr ""
 
-#: includes/Core/TemplateHelpers.php:2642
+#: includes/Core/TemplateHelpers.php:2653
 msgid "Z to A"
 msgstr ""
 
-#: includes/Core/TemplateHelpers.php:2643
+#: includes/Core/TemplateHelpers.php:2654
 msgid "A to Z"
 msgstr ""
 
-#: includes/Core/TemplateHelpers.php:2649
+#: includes/Core/TemplateHelpers.php:2660
 msgid "Most first"
 msgstr ""
 
-#: includes/Core/TemplateHelpers.php:2650
+#: includes/Core/TemplateHelpers.php:2661
 msgid "Fewest first"
 msgstr ""
 
-#: includes/Core/TemplateHelpers.php:2859
+#: includes/Core/TemplateHelpers.php:2870
 msgid "Previous page"
 msgstr ""
 
-#: includes/Core/TemplateHelpers.php:2860
+#: includes/Core/TemplateHelpers.php:2871
 msgid "Next page"
 msgstr ""
 
-#. translators: %s: number of downloads.
-#. translators: %s: number of downloads (1).
-#. translators: %s: number of downloads (2 or more).
-#: includes/Core/TemplateHelpers.php:2913
+#. translators: %s: number of downloads, formatted for the current locale.
+#: includes/Core/TemplateHelpers.php:2924
 #: templates/partials/shared-ui-frame.php:79
 #: templates/partials/shared-ui-frame.php:81
 #, php-format
@@ -4592,90 +4573,124 @@ msgid_plural "%s downloads"
 msgstr[0] ""
 msgstr[1] ""
 
-#: includes/Core/TemplateHelpers.php:2950
+#: includes/Core/TemplateHelpers.php:2961
 msgid "Like"
 msgstr ""
 
-#: includes/Core/TemplateHelpers.php:2951
+#: includes/Core/TemplateHelpers.php:2962
 msgid "Love"
 msgstr ""
 
-#: includes/Core/TemplateHelpers.php:2952
+#: includes/Core/TemplateHelpers.php:2963
 msgid "Haha"
 msgstr ""
 
-#: includes/Core/TemplateHelpers.php:2953
+#: includes/Core/TemplateHelpers.php:2964
 msgid "Wow"
 msgstr ""
 
-#: includes/Core/TemplateHelpers.php:2954
+#: includes/Core/TemplateHelpers.php:2965
 msgid "Sad"
 msgstr ""
 
-#: includes/Core/TemplateHelpers.php:2955
+#: includes/Core/TemplateHelpers.php:2966
 msgid "Angry"
 msgstr ""
 
-#: includes/Core/TemplateHelpers.php:2984
+#. translators: 1: number of photos, 2: album privacy, e.g. "Only me".
+#: includes/Core/TemplateHelpers.php:2994
+#: includes/Core/TemplateHelpers.php:2996
+#: templates/partials/dashboard-content.php:203
+#: templates/partials/dashboard-content.php:205
+#, php-format
+msgid "Changing this album to \"%2$s\" makes its %1$d item show as \"%2$s\" while it is in it."
+msgid_plural "Changing this album to \"%2$s\" makes its %1$d items show as \"%2$s\" while they are in it."
+msgstr[0] ""
+msgstr[1] ""
+
+#: includes/Core/TemplateHelpers.php:2997
+#: templates/partials/dashboard-content.php:206
+msgid "Change album privacy"
+msgstr ""
+
+#. translators: 1: number of photos, 2: privacy level.
+#: includes/Core/TemplateHelpers.php:2999
+#: includes/Core/TemplateHelpers.php:3001
+#: templates/partials/dashboard-content.php:193
+#: templates/partials/dashboard-content.php:195
+#, php-format
+msgid "%1$d item is set to be more private than \"%2$s\". While it is in this album, it will show as \"%2$s\"."
+msgid_plural "%1$d items are set to be more private than \"%2$s\". While they are in this album, they will show as \"%2$s\"."
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: %s: album privacy, e.g. "Public".
+#: includes/Core/TemplateHelpers.php:3003
+#: templates/partials/dashboard-content.php:197
+#, php-format
+msgid "Show them as \"%s\""
+msgstr ""
+
+#: includes/Core/TemplateHelpers.php:3009
 #: templates/partials/shared-ui-frame.php:90
 msgid "Please log in to react."
 msgstr ""
 
-#: includes/Core/TemplateHelpers.php:2985
+#: includes/Core/TemplateHelpers.php:3010
 msgid "Could not save reaction."
 msgstr ""
 
-#: includes/Core/TemplateHelpers.php:2986
+#: includes/Core/TemplateHelpers.php:3011
 msgid "Network error."
 msgstr ""
 
-#: includes/Core/TemplateHelpers.php:2988
+#: includes/Core/TemplateHelpers.php:3013
 msgid "Please log in to favorite."
 msgstr ""
 
-#: includes/Core/TemplateHelpers.php:2989
+#: includes/Core/TemplateHelpers.php:3014
 msgid "Could not update favorite."
 msgstr ""
 
-#: includes/Core/TemplateHelpers.php:2994
+#: includes/Core/TemplateHelpers.php:3019
 #: templates/media-single.php:727
 msgid "Add to favorites"
 msgstr ""
 
-#: includes/Core/TemplateHelpers.php:2995
+#: includes/Core/TemplateHelpers.php:3020
 msgid "Remove from favorites"
 msgstr ""
 
-#: includes/Core/TemplateHelpers.php:2997
+#: includes/Core/TemplateHelpers.php:3022
 msgid "Please log in to comment."
 msgstr ""
 
-#: includes/Core/TemplateHelpers.php:2998
+#: includes/Core/TemplateHelpers.php:3023
 msgid "Could not post comment."
 msgstr ""
 
-#: includes/Core/TemplateHelpers.php:2999
+#: includes/Core/TemplateHelpers.php:3024
 msgid "Comment updated."
 msgstr ""
 
-#: includes/Core/TemplateHelpers.php:3000
+#: includes/Core/TemplateHelpers.php:3025
 msgid "Edit failed."
 msgstr ""
 
-#: includes/Core/TemplateHelpers.php:3001
+#: includes/Core/TemplateHelpers.php:3026
 msgid "Comment deleted."
 msgstr ""
 
-#: includes/Core/TemplateHelpers.php:3003
+#: includes/Core/TemplateHelpers.php:3028
 msgid "✓ Copied!"
 msgstr ""
 
-#: includes/Core/TemplateHelpers.php:3004
+#: includes/Core/TemplateHelpers.php:3029
 msgid "Link copied to clipboard!"
 msgstr ""
 
-#: includes/Core/TemplateHelpers.php:3008
-#: templates/album.php:169
+#: includes/Core/TemplateHelpers.php:3033
+#: templates/album.php:170
 #: templates/media-single.php:657
 #: templates/media-single.php:773
 #: templates/media-single.php:776
@@ -4683,57 +4698,57 @@ msgstr ""
 msgid "Share"
 msgstr ""
 
-#: includes/Core/TemplateHelpers.php:3009
+#: includes/Core/TemplateHelpers.php:3034
 msgid "Could not copy link. Please copy the URL manually."
 msgstr ""
 
-#: includes/Core/TemplateHelpers.php:3011
+#: includes/Core/TemplateHelpers.php:3036
 msgid "Follow action failed."
 msgstr ""
 
-#: includes/Core/TemplateHelpers.php:3013
+#: includes/Core/TemplateHelpers.php:3038
 #: templates/partials/shared-ui-frame.php:107
 msgid "Saved! Redirecting to the new URL…"
 msgstr ""
 
-#: includes/Core/TemplateHelpers.php:3014
+#: includes/Core/TemplateHelpers.php:3039
 msgid "Album saved!"
 msgstr ""
 
-#: includes/Core/TemplateHelpers.php:3015
+#: includes/Core/TemplateHelpers.php:3040
 msgid "Saved!"
 msgstr ""
 
-#: includes/Core/TemplateHelpers.php:3016
-#: templates/partials/dashboard-content.php:269
+#: includes/Core/TemplateHelpers.php:3041
+#: templates/partials/dashboard-content.php:266
 msgid "Save failed."
 msgstr ""
 
-#: includes/Core/TemplateHelpers.php:3017
-#: templates/partials/dashboard-content.php:261
+#: includes/Core/TemplateHelpers.php:3042
+#: templates/partials/dashboard-content.php:258
 msgid "File replaced!"
 msgstr ""
 
-#: includes/Core/TemplateHelpers.php:3018
-#: templates/partials/dashboard-content.php:262
+#: includes/Core/TemplateHelpers.php:3043
+#: templates/partials/dashboard-content.php:259
 msgid "Replace failed."
 msgstr ""
 
-#: includes/Core/TemplateHelpers.php:3020
-#: templates/partials/dashboard-content.php:274
+#: includes/Core/TemplateHelpers.php:3045
+#: templates/partials/dashboard-content.php:271
 msgid "Delete this album? Media items will not be deleted."
 msgstr ""
 
-#: includes/Core/TemplateHelpers.php:3021
-#: templates/partials/dashboard-content.php:266
+#: includes/Core/TemplateHelpers.php:3046
+#: templates/partials/dashboard-content.php:263
 msgid "Delete this media item? This cannot be undone."
 msgstr ""
 
-#: includes/Core/TemplateHelpers.php:3024
+#: includes/Core/TemplateHelpers.php:3049
 msgid "Please log in to report content."
 msgstr ""
 
-#: includes/Core/TemplateHelpers.php:3049
+#: includes/Core/TemplateHelpers.php:3074
 msgid "Resumed at"
 msgstr ""
 
@@ -4754,9 +4769,9 @@ msgid "%s: Media"
 msgstr ""
 
 #: includes/Core/TemplateLoader.php:1794
-#: includes/Shortcodes/Shortcodes.php:739
+#: includes/Shortcodes/Shortcodes.php:757
 #: templates/explore.php:161
-#: templates/partials/dashboard-content.php:363
+#: templates/partials/dashboard-content.php:360
 #: templates/profile-edit.php:98
 msgid "Edit Profile"
 msgstr ""
@@ -4788,7 +4803,7 @@ msgstr ""
 
 #: includes/Integrations/BuddyPress/ActivityFormIntegration.php:102
 #: templates/explore.php:472
-#: templates/partials/dashboard-content.php:922
+#: templates/partials/dashboard-content.php:924
 msgid "Add tags (comma separated)"
 msgstr ""
 
@@ -4808,7 +4823,7 @@ msgstr ""
 
 #: includes/Integrations/BuddyPress/ActivitySyncIntegration.php:261
 #: includes/Integrations/BuddyPress/ActivitySyncIntegration.php:263
-#: includes/Integrations/BuddyPress/NotificationIntegration.php:243
+#: includes/Integrations/BuddyPress/NotificationIntegration.php:244
 msgid "Media Comments"
 msgstr ""
 
@@ -4834,8 +4849,7 @@ msgstr ""
 msgid "%1$s uploaded a new %2$s to album %3$s"
 msgstr ""
 
-#. translators: 1: user link, 2: media type (photo, video, audio file)
-#. translators: 1: user link, 2: media type
+#. translators: 1: the member who uploaded, 2: media type (photo, video, audio file).
 #: includes/Integrations/BuddyPress/ActivitySyncIntegration.php:329
 #: includes/Integrations/BuddyPress/ActivitySyncIntegration.php:470
 #, php-format
@@ -4859,10 +4873,9 @@ msgstr ""
 msgid "Untitled"
 msgstr ""
 
-#. translators: 1: user link, 2: media link
-#. translators: 1: user name, 2: media title
+#. translators: 1: the member who commented, 2: the media item.
 #: includes/Integrations/BuddyPress/ActivitySyncIntegration.php:354
-#: includes/Social/NotificationService.php:715
+#: includes/Social/NotificationService.php:725
 #, php-format
 msgid "%1$s commented on %2$s"
 msgstr ""
@@ -4894,8 +4907,8 @@ msgstr[1] ""
 #: includes/REST/Controller/AlbumController.php:718
 #: includes/REST/Controller/BulkController.php:323
 #: includes/REST/Controller/BulkController.php:331
-#: includes/Services/AlbumService.php:479
-#: includes/Services/AlbumService.php:1124
+#: includes/Services/AlbumService.php:493
+#: includes/Services/AlbumService.php:1138
 #: templates/album.php:40
 msgid "Album not found."
 msgstr ""
@@ -4909,22 +4922,22 @@ msgid "Delete this album? Media items inside it will remain in your library."
 msgstr ""
 
 #: includes/Integrations/BuddyPress/BaseBPTabIntegration.php:433
-#: templates/partials/dashboard-content.php:267
+#: templates/partials/dashboard-content.php:264
 msgid "Media deleted."
 msgstr ""
 
 #: includes/Integrations/BuddyPress/BaseBPTabIntegration.php:434
-#: templates/partials/dashboard-content.php:275
+#: templates/partials/dashboard-content.php:272
 msgid "Album deleted."
 msgstr ""
 
 #: includes/Integrations/BuddyPress/BaseBPTabIntegration.php:435
-#: templates/partials/dashboard-content.php:268
+#: templates/partials/dashboard-content.php:265
 msgid "Delete failed."
 msgstr ""
 
 #: includes/Integrations/BuddyPress/BaseBPTabIntegration.php:461
-#: templates/partials/dashboard-content.php:825
+#: templates/partials/dashboard-content.php:827
 msgid "Drop files here or click to upload"
 msgstr ""
 
@@ -4933,12 +4946,11 @@ msgstr ""
 msgid "Caption (optional)"
 msgstr ""
 
-#. translators: %d: number of files.
 #. translators: %d: number of files uploaded.
 #: includes/Integrations/BuddyPress/BaseBPTabIntegration.php:538
 #: includes/Integrations/BuddyPress/BaseBPTabIntegration.php:540
-#: templates/partials/dashboard-content.php:258
-#: templates/partials/dashboard-content.php:260
+#: templates/partials/dashboard-content.php:255
+#: templates/partials/dashboard-content.php:257
 #: templates/partials/shared-ui-frame.php:111
 #: templates/partials/shared-ui-frame.php:113
 #, php-format
@@ -4948,8 +4960,8 @@ msgstr[0] ""
 msgstr[1] ""
 
 #: includes/Integrations/BuddyPress/BaseBPTabIntegration.php:561
-#: templates/partials/dashboard-content.php:1087
-#: templates/partials/dashboard-content.php:1568
+#: templates/partials/dashboard-content.php:1089
+#: templates/partials/dashboard-content.php:1570
 #: templates/partials/shared-ui-frame.php:102
 msgid "Create Album"
 msgstr ""
@@ -4967,21 +4979,21 @@ msgid "Album description..."
 msgstr ""
 
 #: includes/Integrations/BuddyPress/BaseBPTabIntegration.php:656
-#: templates/album.php:414
+#: templates/album.php:415
 #: templates/collection.php:160
 #: templates/explore.php:540
 msgid "You're all caught up!"
 msgstr ""
 
 #: includes/Integrations/BuddyPress/BaseBPTabIntegration.php:697
-#: templates/album.php:181
 #: templates/album.php:182
+#: templates/album.php:183
 msgid "Edit album"
 msgstr ""
 
 #: includes/Integrations/BuddyPress/BaseBPTabIntegration.php:700
-#: templates/album.php:189
 #: templates/album.php:190
+#: templates/album.php:191
 msgid "Delete album"
 msgstr ""
 
@@ -4990,17 +5002,17 @@ msgid "Back to Albums"
 msgstr ""
 
 #: includes/Integrations/BuddyPress/BaseBPTabIntegration.php:813
-#: templates/album.php:246
+#: templates/album.php:247
 msgid "Upload new"
 msgstr ""
 
 #: includes/Integrations/BuddyPress/BaseBPTabIntegration.php:816
-#: templates/album.php:250
+#: templates/album.php:251
 msgid "Choose from your media"
 msgstr ""
 
 #: includes/Integrations/BuddyPress/BaseBPTabIntegration.php:827
-#: templates/album.php:262
+#: templates/album.php:263
 msgid "Drop files here or click to upload into this album"
 msgstr ""
 
@@ -5016,7 +5028,7 @@ msgstr ""
 
 #: includes/Integrations/BuddyPress/GroupTabIntegration.php:203
 #: includes/Integrations/BuddyPress/ProfileTabIntegration.php:423
-#: templates/album.php:421
+#: templates/album.php:422
 msgid "This album is empty. Upload new media, or choose from media you have already shared."
 msgstr ""
 
@@ -5045,11 +5057,11 @@ msgstr ""
 msgid "file"
 msgstr ""
 
-#: includes/Integrations/BuddyPress/NotificationIntegration.php:235
+#: includes/Integrations/BuddyPress/NotificationIntegration.php:236
 msgid "Media Reactions"
 msgstr ""
 
-#: includes/Integrations/BuddyPress/NotificationIntegration.php:251
+#: includes/Integrations/BuddyPress/NotificationIntegration.php:252
 msgid "Media Mentions"
 msgstr ""
 
@@ -5230,7 +5242,7 @@ msgstr ""
 #: includes/REST/Controller/FavoriteController.php:358
 #: includes/REST/Controller/InterestsController.php:232
 #: includes/REST/Controller/ProfileController.php:155
-#: includes/REST/Controller/UserController.php:562
+#: includes/REST/Controller/UserController.php:584
 msgid "You must be logged in."
 msgstr ""
 
@@ -5319,8 +5331,8 @@ msgid "Add New Album"
 msgstr ""
 
 #: includes/PostTypes/Album.php:26
-#: templates/album.php:184
-#: templates/partials/dashboard-content.php:1569
+#: templates/album.php:185
+#: templates/partials/dashboard-content.php:1571
 msgid "Edit Album"
 msgstr ""
 
@@ -5353,7 +5365,7 @@ msgid "Add New Collection"
 msgstr ""
 
 #: includes/PostTypes/Collection.php:26
-#: templates/partials/dashboard-content.php:1422
+#: templates/partials/dashboard-content.php:1424
 msgid "Edit Collection"
 msgstr ""
 
@@ -5390,7 +5402,7 @@ msgid "Access grants"
 msgstr ""
 
 #: includes/Privacy/MemberDataMap.php:104
-#: includes/Social/CommunityNotificationContract.php:163
+#: includes/Social/CommunityNotificationContract.php:178
 msgid "Mentions"
 msgstr ""
 
@@ -5462,7 +5474,7 @@ msgstr ""
 
 #: includes/REST/Controller/AlbumController.php:489
 #: includes/REST/Controller/BulkController.php:151
-#: includes/REST/Controller/MediaController.php:1049
+#: includes/REST/Controller/MediaController.php:1063
 msgid "Privacy is set by the site owner, so it cannot be edited here."
 msgstr ""
 
@@ -5494,7 +5506,7 @@ msgstr ""
 msgid "You do not have permission to delete this album."
 msgstr ""
 
-#: includes/REST/Controller/AlbumController.php:798
+#: includes/REST/Controller/AlbumController.php:800
 msgid "Include each album's viewable media ids (costly on large albums; the list carries media_count either way)."
 msgstr ""
 
@@ -5543,7 +5555,7 @@ msgid "privacy is required for change_privacy."
 msgstr ""
 
 #: includes/REST/Controller/BulkController.php:147
-#: includes/REST/Controller/MediaController.php:1068
+#: includes/REST/Controller/MediaController.php:1082
 #: includes/Services/UploadService.php:128
 msgid "That privacy level is not available on this site."
 msgstr ""
@@ -5572,8 +5584,8 @@ msgstr ""
 #: includes/REST/Controller/CollectionController.php:512
 #: includes/REST/Controller/CollectionController.php:547
 #: includes/REST/Controller/CollectionController.php:556
-#: includes/Shortcodes/Shortcodes.php:612
-#: includes/Shortcodes/Shortcodes.php:619
+#: includes/Shortcodes/Shortcodes.php:630
+#: includes/Shortcodes/Shortcodes.php:637
 #: templates/collection.php:37
 msgid "Collection not found."
 msgstr ""
@@ -5617,24 +5629,24 @@ msgstr ""
 #: includes/REST/Controller/CommentController.php:223
 #: includes/REST/Controller/FavoriteController.php:184
 #: includes/REST/Controller/FavoriteController.php:192
-#: includes/REST/Controller/MediaController.php:741
-#: includes/REST/Controller/MediaController.php:749
-#: includes/REST/Controller/MediaController.php:805
-#: includes/REST/Controller/MediaController.php:818
-#: includes/REST/Controller/MediaController.php:976
-#: includes/REST/Controller/MediaController.php:1285
-#: includes/REST/Controller/MediaController.php:1637
-#: includes/REST/Controller/MediaController.php:1723
-#: includes/REST/Controller/MediaController.php:1730
-#: includes/REST/Controller/MediaController.php:1817
-#: includes/REST/Controller/MediaController.php:1824
-#: includes/REST/Controller/MediaController.php:1917
-#: includes/REST/Controller/MediaController.php:1923
-#: includes/REST/Controller/MediaController.php:1986
-#: includes/REST/Controller/MediaController.php:2008
-#: includes/REST/Controller/MediaController.php:2074
-#: includes/REST/Controller/MediaController.php:2081
-#: includes/REST/Controller/MediaController.php:2123
+#: includes/REST/Controller/MediaController.php:755
+#: includes/REST/Controller/MediaController.php:763
+#: includes/REST/Controller/MediaController.php:819
+#: includes/REST/Controller/MediaController.php:832
+#: includes/REST/Controller/MediaController.php:990
+#: includes/REST/Controller/MediaController.php:1304
+#: includes/REST/Controller/MediaController.php:1656
+#: includes/REST/Controller/MediaController.php:1742
+#: includes/REST/Controller/MediaController.php:1749
+#: includes/REST/Controller/MediaController.php:1836
+#: includes/REST/Controller/MediaController.php:1843
+#: includes/REST/Controller/MediaController.php:1936
+#: includes/REST/Controller/MediaController.php:1942
+#: includes/REST/Controller/MediaController.php:2005
+#: includes/REST/Controller/MediaController.php:2027
+#: includes/REST/Controller/MediaController.php:2093
+#: includes/REST/Controller/MediaController.php:2100
+#: includes/REST/Controller/MediaController.php:2142
 #: includes/REST/Controller/ReactionController.php:125
 #: includes/REST/Controller/ReactionController.php:132
 #: includes/REST/Controller/ReactionController.php:173
@@ -5646,7 +5658,7 @@ msgstr ""
 #: includes/REST/Controller/SignedUrlController.php:236
 #: includes/REST/Controller/StatsController.php:108
 #: includes/REST/Controller/StatsController.php:114
-#: includes/Services/AlbumService.php:1137
+#: includes/Services/AlbumService.php:1151
 msgid "Media item not found."
 msgstr ""
 
@@ -5656,12 +5668,10 @@ msgid "Comment content is required."
 msgstr ""
 
 #. translators: %s: human-readable time difference, e.g. "2 days"
-#. translators: %s: time span, e.g. "5 mins"
-#. translators: %s: human time difference, e.g. "5 mins"
 #: includes/REST/Controller/CommentController.php:267
-#: includes/Social/CommentService.php:553
-#: includes/Social/CommentService.php:626
-#: includes/Social/NotificationService.php:592
+#: includes/Social/CommentService.php:582
+#: includes/Social/CommentService.php:655
+#: includes/Social/NotificationService.php:602
 #: templates/admin/webhook-failures.php:41
 #, php-format
 msgid "%s ago"
@@ -5685,7 +5695,7 @@ msgstr ""
 
 #: includes/REST/Controller/CommentController.php:440
 #: includes/REST/Controller/ReportController.php:215
-#: includes/Social/CommentService.php:485
+#: includes/Social/CommentService.php:514
 msgid "Comment not found."
 msgstr ""
 
@@ -5694,7 +5704,7 @@ msgstr ""
 msgid "You must be logged in to comment."
 msgstr ""
 
-#: includes/REST/Controller/ConfigController.php:372
+#: includes/REST/Controller/ConfigController.php:386
 msgid "Upload limits per door (media, chat, avatar): max_size in bytes, allowed_mimes, accept."
 msgstr ""
 
@@ -5706,99 +5716,103 @@ msgstr ""
 msgid "Unable to follow this user."
 msgstr ""
 
-#: includes/REST/Controller/MediaController.php:139
+#: includes/REST/Controller/MediaController.php:83
 msgid "Media title. Cannot be empty when supplied; omit the field to leave the title unchanged."
 msgstr ""
 
-#: includes/REST/Controller/MediaController.php:143
+#: includes/REST/Controller/MediaController.php:87
 msgid "Media description (post HTML allowed)."
 msgstr ""
 
-#: includes/REST/Controller/MediaController.php:147
+#: includes/REST/Controller/MediaController.php:91
 msgid "Explicit URL slug. Omit to keep the current slug."
 msgstr ""
 
-#: includes/REST/Controller/MediaController.php:151
+#: includes/REST/Controller/MediaController.php:95
 msgid "Privacy level (public, members, loggedin, friends, group, space, private, custom, or an extension-added level). \"space\" is honoured only when the media is on a Space drive (see the mvs_media_drive filter); on a personal drive it resolves to private."
 msgstr ""
 
-#: includes/REST/Controller/MediaController.php:155
+#: includes/REST/Controller/MediaController.php:99
 msgid "Whether viewers may download the original file."
 msgstr ""
 
-#: includes/REST/Controller/MediaController.php:160
+#: includes/REST/Controller/MediaController.php:103
+msgid "Whether members may add new comments. Existing comments stay visible."
+msgstr ""
+
+#: includes/REST/Controller/MediaController.php:108
 msgid "Tag names. Send [] to clear."
 msgstr ""
 
-#: includes/REST/Controller/MediaController.php:165
+#: includes/REST/Controller/MediaController.php:113
 msgid "Category term IDs. Send [] to clear."
 msgstr ""
 
-#: includes/REST/Controller/MediaController.php:504
+#: includes/REST/Controller/MediaController.php:518
 msgid "Documents are not served by the media feed. Use the document routes instead."
 msgstr ""
 
-#: includes/REST/Controller/MediaController.php:873
+#: includes/REST/Controller/MediaController.php:887
 #: includes/Services/UploadService.php:97
 msgid "Chat attachments are uploaded through the messages route."
 msgstr ""
 
-#: includes/REST/Controller/MediaController.php:999
+#: includes/REST/Controller/MediaController.php:1013
 msgid "Media title cannot be empty."
 msgstr ""
 
-#: includes/REST/Controller/MediaController.php:1060
+#: includes/REST/Controller/MediaController.php:1074
 msgid "A file sent in a message keeps the privacy of its conversation."
 msgstr ""
 
-#: includes/REST/Controller/MediaController.php:1085
+#: includes/REST/Controller/MediaController.php:1099
 #: includes/Services/UploadService.php:332
 msgid "This media is not in a Space, so it cannot be limited to a Space's members."
 msgstr ""
 
-#: includes/REST/Controller/MediaController.php:1183
+#: includes/REST/Controller/MediaController.php:1202
 msgid "Could not save categories for this media item."
 msgstr ""
 
 #. translators: 1: kind of the item, e.g. "Audio"; 2: kind of the picked file, e.g. "Photo".
-#: includes/REST/Controller/MediaController.php:1259
+#: includes/REST/Controller/MediaController.php:1278
 #, php-format
 msgid "Replace this item with a file of the same kind (%1$s). To share this file (%2$s), upload it as new media."
 msgstr ""
 
-#: includes/REST/Controller/MediaController.php:1297
+#: includes/REST/Controller/MediaController.php:1316
 msgid "Documents are replaced through the document routes, not the media routes."
 msgstr ""
 
-#: includes/REST/Controller/MediaController.php:1433
+#: includes/REST/Controller/MediaController.php:1452
 msgid "Failed to store the file."
 msgstr ""
 
-#: includes/REST/Controller/MediaController.php:1834
+#: includes/REST/Controller/MediaController.php:1853
 msgid "The owner has disabled downloads for this media."
 msgstr ""
 
-#: includes/REST/Controller/MediaController.php:1835
+#: includes/REST/Controller/MediaController.php:1854
 msgid "Downloads are disabled on this site."
 msgstr ""
 
-#: includes/REST/Controller/MediaController.php:2030
+#: includes/REST/Controller/MediaController.php:2049
 msgid "You do not have permission to upload media."
 msgstr ""
 
-#: includes/REST/Controller/MediaController.php:2093
+#: includes/REST/Controller/MediaController.php:2112
 msgid "You do not have permission to edit this media item."
 msgstr ""
 
-#: includes/REST/Controller/MediaController.php:2103
+#: includes/REST/Controller/MediaController.php:2122
 msgid "You do not have permission to delete this media item."
 msgstr ""
 
-#: includes/REST/Controller/MediaController.php:2612
+#: includes/REST/Controller/MediaController.php:2631
 msgid "Resolve specific media IDs to full objects in one call (e.g. album items). Max 100, privacy-gated, order preserved."
 msgstr ""
 
-#: includes/REST/Controller/MediaController.php:2711
+#: includes/REST/Controller/MediaController.php:2730
 msgid "Limit to one BuddyPress group's media. Group members also get items shared with the group."
 msgstr ""
 
@@ -5845,8 +5859,8 @@ msgstr ""
 
 #: includes/REST/Controller/ReportController.php:191
 #: includes/REST/Controller/UserController.php:235
-#: includes/REST/Controller/UserController.php:626
-#: includes/REST/Controller/UserController.php:647
+#: includes/REST/Controller/UserController.php:648
+#: includes/REST/Controller/UserController.php:669
 msgid "User not found."
 msgstr ""
 
@@ -5914,11 +5928,11 @@ msgstr ""
 msgid "Limit in MB, 0 for no limit, or null to use the site limit."
 msgstr ""
 
-#: includes/REST/Controller/UserController.php:586
+#: includes/REST/Controller/UserController.php:608
 msgid "That is not a banner this site knows about."
 msgstr ""
 
-#: includes/REST/Controller/UserController.php:603
+#: includes/REST/Controller/UserController.php:625
 msgid "You do not have permission to manage members."
 msgstr ""
 
@@ -5994,20 +6008,20 @@ msgstr ""
 msgid "AI moderation returned an invalid response."
 msgstr ""
 
-#: includes/Services/AlbumService.php:394
+#: includes/Services/AlbumService.php:408
 msgid "Album title is required."
 msgstr ""
 
-#: includes/Services/AlbumService.php:1147
-#: templates/partials/dashboard-content.php:272
+#: includes/Services/AlbumService.php:1161
+#: templates/partials/dashboard-content.php:269
 msgid "Cover image must be an image (not video or audio)."
 msgstr ""
 
-#: includes/Services/AlbumService.php:1162
+#: includes/Services/AlbumService.php:1176
 msgid "That photo is not public. Add it to the album first, or make it public, then choose it as the cover."
 msgstr ""
 
-#: includes/Services/AlbumService.php:1170
+#: includes/Services/AlbumService.php:1184
 msgid "Could not add the selected media to this album (the album type may not accept it)."
 msgstr ""
 
@@ -6152,9 +6166,9 @@ msgstr ""
 
 #: includes/Services/GDPRService.php:173
 #: templates/admin/document-single.php:88
-#: templates/album.php:203
-#: templates/partials/dashboard-content.php:1437
-#: templates/partials/dashboard-content.php:1580
+#: templates/album.php:204
+#: templates/partials/dashboard-content.php:1439
+#: templates/partials/dashboard-content.php:1582
 #: templates/partials/media-edit-form.php:49
 msgid "Description"
 msgstr ""
@@ -6424,11 +6438,11 @@ msgstr ""
 msgid "Replace the .htaccess file in uploads/wpmediaverse with this one:"
 msgstr ""
 
-#: includes/Services/HeicConverter.php:54
+#: includes/Services/HeicConverter.php:52
 msgid "This photo is in HEIC format, which this site cannot convert. On iPhone, set Settings > Camera > Formats to Most Compatible, or share the photo as JPEG."
 msgstr ""
 
-#: includes/Services/HeicConverter.php:63
+#: includes/Services/HeicConverter.php:74
 msgid "This HEIC photo could not be converted. Share it as JPEG and try again."
 msgstr ""
 
@@ -6445,7 +6459,7 @@ msgid "Any member can message you."
 msgstr ""
 
 #: includes/Services/ProfileService.php:306
-#: includes/Shortcodes/Shortcodes.php:821
+#: includes/Shortcodes/Shortcodes.php:839
 msgid "People who follow you"
 msgstr ""
 
@@ -6454,7 +6468,7 @@ msgid "People who follow you can message you. Anyone else can send a message req
 msgstr ""
 
 #: includes/Services/ProfileService.php:307
-#: includes/Shortcodes/Shortcodes.php:822
+#: includes/Shortcodes/Shortcodes.php:840
 msgid "People you follow back"
 msgstr ""
 
@@ -6463,7 +6477,7 @@ msgid "People you follow back can message you. Your other followers can send a m
 msgstr ""
 
 #: includes/Services/ProfileService.php:308
-#: includes/Shortcodes/Shortcodes.php:823
+#: includes/Shortcodes/Shortcodes.php:841
 msgid "No one"
 msgstr ""
 
@@ -6547,36 +6561,36 @@ msgid "You cannot upload right now."
 msgstr ""
 
 #: includes/Services/UploadService.php:1120
-#: includes/Services/UploadService.php:1129
+#: includes/Services/UploadService.php:1132
 msgid "This image is not a normal photo file. Save it again from a photo editor and try again."
 msgstr ""
 
 #. translators: 1: width, 2: height, 3: megapixels allowed
-#: includes/Services/UploadService.php:1157
+#: includes/Services/UploadService.php:1160
 #, php-format
 msgid "This image is %1$d x %2$d pixels, which is too large to process. Resize it to under %3$d megapixels and try again."
 msgstr ""
 
 #. translators: 1: width, 2: height, 3: longest side allowed in pixels
-#: includes/Services/UploadService.php:1164
+#: includes/Services/UploadService.php:1167
 #, php-format
 msgid "This image is %1$d x %2$d pixels, and its longest side is too long to process. Resize it to under %3$s pixels on a side and try again."
 msgstr ""
 
-#: includes/Services/UploadService.php:1176
+#: includes/Services/UploadService.php:1179
 msgid "This image contains data that is not allowed. Save it again from a photo editor and try again."
 msgstr ""
 
-#: includes/Services/UploadService.php:1284
+#: includes/Services/UploadService.php:1287
 msgid "PDFs are uploaded to your Documents library rather than to media."
 msgstr ""
 
-#: includes/Services/UploadService.php:1292
+#: includes/Services/UploadService.php:1295
 msgid "This file type is not supported."
 msgstr ""
 
 #. translators: %s: max size in MB
-#: includes/Services/UploadService.php:1333
+#: includes/Services/UploadService.php:1336
 #, php-format
 msgid "File exceeds the maximum upload size of %s MB."
 msgstr ""
@@ -6585,91 +6599,91 @@ msgstr ""
 msgid "This block needs MediaVerse Pro."
 msgstr ""
 
-#: includes/Shortcodes/Shortcodes.php:477
+#: includes/Shortcodes/Shortcodes.php:495
 msgid "Log in to see your media"
 msgstr ""
 
-#: includes/Shortcodes/Shortcodes.php:478
+#: includes/Shortcodes/Shortcodes.php:496
 msgid "Your uploads, albums and saved items live here."
 msgstr ""
 
-#: includes/Shortcodes/Shortcodes.php:607
+#: includes/Shortcodes/Shortcodes.php:625
 msgid "Please provide a collection ID: [mvs_collection id=\"123\"]"
 msgstr ""
 
-#: includes/Shortcodes/Shortcodes.php:639
+#: includes/Shortcodes/Shortcodes.php:657
 msgid "No media in this collection."
 msgstr ""
 
-#: includes/Shortcodes/Shortcodes.php:669
-#: templates/partials/dashboard-content.php:230
+#: includes/Shortcodes/Shortcodes.php:687
+#: templates/partials/dashboard-content.php:227
 msgid "(Untitled)"
 msgstr ""
 
-#: includes/Shortcodes/Shortcodes.php:690
+#: includes/Shortcodes/Shortcodes.php:708
 #: templates/profile-edit.php:21
 msgid "Log in to edit your profile"
 msgstr ""
 
-#: includes/Shortcodes/Shortcodes.php:691
+#: includes/Shortcodes/Shortcodes.php:709
 #: templates/profile-edit.php:22
 msgid "Your photo, name and bio live here."
 msgstr ""
 
-#: includes/Shortcodes/Shortcodes.php:753
+#: includes/Shortcodes/Shortcodes.php:771
 #: templates/profile-edit.php:114
 msgid "Your avatar"
 msgstr ""
 
-#: includes/Shortcodes/Shortcodes.php:758
+#: includes/Shortcodes/Shortcodes.php:776
 #: templates/partials/profile-edit-panel.php:80
 #: templates/profile-edit.php:119
 msgid "Change Avatar"
 msgstr ""
 
-#: includes/Shortcodes/Shortcodes.php:769
+#: includes/Shortcodes/Shortcodes.php:787
 #: templates/profile-edit.php:130
 msgid "Remove (use Gravatar)"
 msgstr ""
 
-#: includes/Shortcodes/Shortcodes.php:780
+#: includes/Shortcodes/Shortcodes.php:798
 #: templates/partials/profile-edit-panel.php:101
 #: templates/profile-edit.php:142
 msgid "First Name"
 msgstr ""
 
-#: includes/Shortcodes/Shortcodes.php:790
+#: includes/Shortcodes/Shortcodes.php:808
 #: templates/partials/profile-edit-panel.php:108
 #: templates/profile-edit.php:152
 msgid "Last Name"
 msgstr ""
 
-#: includes/Shortcodes/Shortcodes.php:800
+#: includes/Shortcodes/Shortcodes.php:818
 #: templates/partials/profile-edit-panel.php:117
 #: templates/profile-edit.php:162
 msgid "Display Name"
 msgstr ""
 
-#: includes/Shortcodes/Shortcodes.php:809
+#: includes/Shortcodes/Shortcodes.php:827
 #: templates/partials/profile-edit-panel.php:123
 #: templates/profile-edit.php:171
 msgid "Bio"
 msgstr ""
 
-#: includes/Shortcodes/Shortcodes.php:816
+#: includes/Shortcodes/Shortcodes.php:834
 #: templates/partials/profile-edit-panel.php:131
 #: templates/profile-edit.php:179
 msgid "Who can message you"
 msgstr ""
 
-#: includes/Shortcodes/Shortcodes.php:828
+#: includes/Shortcodes/Shortcodes.php:846
 #: templates/partials/profile-edit-panel.php:142
 #: templates/profile-edit.php:191
 msgid "Show your online status"
 msgstr ""
 
-#: includes/Shortcodes/Shortcodes.php:832
-#: includes/Shortcodes/Shortcodes.php:841
+#: includes/Shortcodes/Shortcodes.php:850
+#: includes/Shortcodes/Shortcodes.php:859
 #: templates/partials/profile-edit-panel.php:146
 #: templates/partials/profile-edit-panel.php:157
 #: templates/profile-edit.php:195
@@ -6677,8 +6691,8 @@ msgstr ""
 msgid "Yes"
 msgstr ""
 
-#: includes/Shortcodes/Shortcodes.php:833
-#: includes/Shortcodes/Shortcodes.php:842
+#: includes/Shortcodes/Shortcodes.php:851
+#: includes/Shortcodes/Shortcodes.php:860
 #: templates/partials/profile-edit-panel.php:147
 #: templates/partials/profile-edit-panel.php:158
 #: templates/profile-edit.php:196
@@ -6686,143 +6700,169 @@ msgstr ""
 msgid "No"
 msgstr ""
 
-#: includes/Shortcodes/Shortcodes.php:837
+#: includes/Shortcodes/Shortcodes.php:855
 #: templates/partials/profile-edit-panel.php:153
 #: templates/profile-edit.php:202
 msgid "Email me about activity"
 msgstr ""
 
-#: includes/Shortcodes/Shortcodes.php:850
-#: templates/album.php:225
+#: includes/Shortcodes/Shortcodes.php:868
+#: templates/album.php:226
 #: templates/media-single.php:824
-#: templates/partials/dashboard-content.php:1552
-#: templates/partials/dashboard-content.php:1680
+#: templates/partials/dashboard-content.php:1554
+#: templates/partials/dashboard-content.php:1682
 #: templates/partials/profile-edit-panel.php:168
 #: templates/profile-edit.php:216
 msgid "Saving..."
 msgstr ""
 
-#: includes/Shortcodes/Shortcodes.php:927
+#: includes/Shortcodes/Shortcodes.php:945
 msgid "Documents are switched off in MediaVerse settings, so this page has nothing to list."
 msgstr ""
 
-#: includes/Shortcodes/Shortcodes.php:928
+#: includes/Shortcodes/Shortcodes.php:946
 msgid "There are no documents to show here."
 msgstr ""
 
-#: includes/Shortcodes/Shortcodes.php:930
+#: includes/Shortcodes/Shortcodes.php:948
 msgid "Browse media"
 msgstr ""
 
-#: includes/Shortcodes/Shortcodes.php:976
+#: includes/Shortcodes/Shortcodes.php:994
 msgid "Folder listings need MediaVerse Pro."
 msgstr ""
 
-#: includes/Shortcodes/Shortcodes.php:1031
+#: includes/Shortcodes/Shortcodes.php:1049
 msgid "This drive view needs MediaVerse Pro."
 msgstr ""
 
-#: includes/Social/CommentService.php:239
+#: includes/Social/CommentService.php:272
 msgid "Invalid user."
 msgstr ""
 
-#: includes/Social/CommentService.php:257
-#: templates/media-single.php:853
+#: includes/Social/CommentService.php:278
+#: templates/media-single.php:838
+#: templates/partials/shared-ui-frame.php:648
+msgid "Comments are turned off for this item."
+msgstr ""
+
+#: includes/Social/CommentService.php:286
+#: templates/media-single.php:855
 msgid "You do not have permission to comment on this item."
 msgstr ""
 
-#: includes/Social/CommentService.php:266
+#: includes/Social/CommentService.php:295
 msgid "Invalid parent comment."
 msgstr ""
 
-#: includes/Social/CommentService.php:295
+#: includes/Social/CommentService.php:324
 msgid "You have already posted that comment."
 msgstr ""
 
-#: includes/Social/CommentService.php:319
+#: includes/Social/CommentService.php:348
 msgid "Failed to create comment."
 msgstr ""
 
-#: includes/Social/CommentService.php:490
+#: includes/Social/CommentService.php:519
 msgid "You cannot delete this comment."
 msgstr ""
 
-#: includes/Social/CommunityNotificationContract.php:158
+#: includes/Social/CommunityNotificationContract.php:168
 msgid "Reactions to your media"
 msgstr ""
 
-#: includes/Social/CommunityNotificationContract.php:159
+#: includes/Social/CommunityNotificationContract.php:169
 msgid "Someone reacted to a photo, video or audio clip you shared."
 msgstr ""
 
-#: includes/Social/CommunityNotificationContract.php:164
+#: includes/Social/CommunityNotificationContract.php:173
+msgid "Replies to your comments"
+msgstr ""
+
+#: includes/Social/CommunityNotificationContract.php:174
+msgid "Someone replied to a comment you left on a media item."
+msgstr ""
+
+#: includes/Social/CommunityNotificationContract.php:179
 msgid "Someone mentioned you in a comment on a media item."
 msgstr ""
 
-#: includes/Social/NotificationService.php:570
-#: includes/Social/NotificationService.php:619
+#: includes/Social/NotificationService.php:580
+#: includes/Social/NotificationService.php:629
 msgid "Someone"
 msgstr ""
 
 #. translators: {actor} and {others} are placeholders the community bell fills in. Keep them as-is.
-#: includes/Social/NotificationService.php:667
+#: includes/Social/NotificationService.php:677
 msgid "{actor} and {others}"
 msgstr ""
 
 #. translators: %s: user name
-#: includes/Social/NotificationService.php:702
+#: includes/Social/NotificationService.php:712
 #, php-format
 msgid "%s started following you"
 msgstr ""
 
 #. translators: 1: user name, 2: media title
-#: includes/Social/NotificationService.php:707
+#: includes/Social/NotificationService.php:717
 #, php-format
 msgid "%1$s reacted to %2$s"
 msgstr ""
 
 #. translators: %s: user name
-#: includes/Social/NotificationService.php:710
+#: includes/Social/NotificationService.php:720
 #, php-format
 msgid "%s reacted to your media"
 msgstr ""
 
 #. translators: %s: user name
-#: includes/Social/NotificationService.php:718
+#: includes/Social/NotificationService.php:728
 #, php-format
 msgid "%s commented on your media"
 msgstr ""
 
+#. translators: 1: the member who replied, 2: the media item.
+#: includes/Social/NotificationService.php:733
+#, php-format
+msgid "%1$s replied to your comment on %2$s"
+msgstr ""
+
 #. translators: %s: user name
-#: includes/Social/NotificationService.php:722
+#: includes/Social/NotificationService.php:736
+#, php-format
+msgid "%s replied to your comment"
+msgstr ""
+
+#. translators: %s: user name
+#: includes/Social/NotificationService.php:740
 #, php-format
 msgid "%s mentioned you"
 msgstr ""
 
 #. translators: 1: user name, 2: media title
-#: includes/Social/NotificationService.php:727
+#: includes/Social/NotificationService.php:745
 #, php-format
 msgid "%1$s favorited %2$s"
 msgstr ""
 
 #. translators: %s: user name
-#: includes/Social/NotificationService.php:730
+#: includes/Social/NotificationService.php:748
 #, php-format
 msgid "%s favorited your media"
 msgstr ""
 
 #. translators: %s: user name
-#: includes/Social/NotificationService.php:734
+#: includes/Social/NotificationService.php:752
 #, php-format
 msgid "%s sent you a message"
 msgstr ""
 
-#: includes/Social/NotificationService.php:737
+#: includes/Social/NotificationService.php:755
 msgid "A moderator reviewed your report. Thank you for helping keep the community safe."
 msgstr ""
 
 #. translators: %s: user name
-#: includes/Social/NotificationService.php:741
+#: includes/Social/NotificationService.php:759
 #, php-format
 msgid "%s interacted with your content"
 msgstr ""
@@ -7214,7 +7254,7 @@ msgstr[1] ""
 
 #: templates/admin/documents.php:163
 #: templates/explore.php:478
-#: templates/partials/dashboard-content.php:928
+#: templates/partials/dashboard-content.php:930
 msgid "Select all"
 msgstr ""
 
@@ -7256,11 +7296,11 @@ msgstr ""
 msgid "Playlist"
 msgstr ""
 
-#: templates/album.php:192
+#: templates/album.php:193
 msgid "Delete Album"
 msgstr ""
 
-#: templates/album.php:325
+#: templates/album.php:326
 msgid "View details"
 msgstr ""
 
@@ -7393,81 +7433,81 @@ msgstr ""
 
 #. translators: %d: number of selected items.
 #: templates/explore.php:416
-#: templates/partials/dashboard-content.php:287
-#: templates/partials/dashboard-content.php:289
+#: templates/partials/dashboard-content.php:284
+#: templates/partials/dashboard-content.php:286
 #, php-format
 msgid "%d selected"
 msgstr ""
 
 #: templates/explore.php:417
-#: templates/partials/dashboard-content.php:290
+#: templates/partials/dashboard-content.php:287
 msgid "Delete the selected items? This cannot be undone."
 msgstr ""
 
 #: templates/explore.php:419
-#: templates/partials/dashboard-content.php:291
+#: templates/partials/dashboard-content.php:288
 msgid "Selected items deleted."
 msgstr ""
 
 #: templates/explore.php:420
-#: templates/partials/dashboard-content.php:292
+#: templates/partials/dashboard-content.php:289
 msgid "Privacy updated."
 msgstr ""
 
 #: templates/explore.php:421
-#: templates/partials/dashboard-content.php:296
+#: templates/partials/dashboard-content.php:293
 msgid "Tags added."
 msgstr ""
 
 #: templates/explore.php:422
-#: templates/partials/dashboard-content.php:294
+#: templates/partials/dashboard-content.php:291
 msgid "Added to album."
 msgstr ""
 
 #: templates/explore.php:423
-#: templates/partials/dashboard-content.php:293
+#: templates/partials/dashboard-content.php:290
 msgid "Bulk action failed."
 msgstr ""
 
 #. translators: 1: number changed. 2: number selected. 3: number skipped.
 #: templates/explore.php:425
-#: templates/partials/dashboard-content.php:299
+#: templates/partials/dashboard-content.php:296
 #, php-format
 msgid "%1$d of %2$d updated. %3$d were not yours to change."
 msgstr ""
 
 #: templates/explore.php:451
-#: templates/partials/dashboard-content.php:891
+#: templates/partials/dashboard-content.php:893
 msgid "Set privacy for selected"
 msgstr ""
 
 #: templates/explore.php:456
-#: templates/partials/dashboard-content.php:896
+#: templates/partials/dashboard-content.php:898
 msgid "Set privacy"
 msgstr ""
 
 #: templates/explore.php:460
-#: templates/partials/dashboard-content.php:906
+#: templates/partials/dashboard-content.php:908
 msgid "Add selected to album"
 msgstr ""
 
 #: templates/explore.php:462
-#: templates/partials/dashboard-content.php:908
+#: templates/partials/dashboard-content.php:910
 msgid "Add to album…"
 msgstr ""
 
 #: templates/explore.php:468
-#: templates/partials/dashboard-content.php:914
+#: templates/partials/dashboard-content.php:916
 msgid "Add"
 msgstr ""
 
 #: templates/explore.php:471
-#: templates/partials/dashboard-content.php:921
+#: templates/partials/dashboard-content.php:923
 msgid "Tags to add to selected"
 msgstr ""
 
 #: templates/explore.php:475
-#: templates/partials/dashboard-content.php:925
+#: templates/partials/dashboard-content.php:927
 msgid "Add tags"
 msgstr ""
 
@@ -7586,19 +7626,19 @@ msgid "Edit this media"
 msgstr ""
 
 #: templates/media-single.php:793
-#: templates/partials/dashboard-content.php:974
+#: templates/partials/dashboard-content.php:976
 msgid "Delete this media"
 msgstr ""
 
 #: templates/media-single.php:801
 #: templates/media-single.php:804
-#: templates/media-single.php:893
+#: templates/media-single.php:895
 #: templates/partials/chat-message.php:94
 #: templates/partials/profile-actions.php:114
 #: templates/partials/profile-actions.php:154
 #: templates/partials/shared-ui-frame.php:94
 #: templates/partials/shared-ui-frame.php:625
-#: templates/partials/shared-ui-frame.php:717
+#: templates/partials/shared-ui-frame.php:720
 msgid "Report"
 msgstr ""
 
@@ -7606,25 +7646,25 @@ msgstr ""
 msgid "Report this media"
 msgstr ""
 
-#: templates/media-single.php:839
+#: templates/media-single.php:841
 msgid "Write a comment..."
 msgstr ""
 
-#: templates/media-single.php:842
+#: templates/media-single.php:844
 msgid "Post comment"
 msgstr ""
 
-#: templates/media-single.php:842
-#: templates/partials/shared-ui-frame.php:659
+#: templates/media-single.php:844
+#: templates/partials/shared-ui-frame.php:662
 msgid "Post"
 msgstr ""
 
-#: templates/media-single.php:847
+#: templates/media-single.php:849
 msgid "Log in to leave a comment"
 msgstr ""
 
-#: templates/media-single.php:893
-#: templates/partials/shared-ui-frame.php:716
+#: templates/media-single.php:895
+#: templates/partials/shared-ui-frame.php:719
 msgid "Report comment"
 msgstr ""
 
@@ -7679,8 +7719,8 @@ msgstr ""
 #: templates/partials/chat-conversation.php:59
 #: templates/partials/chat-list.php:21
 #: templates/partials/chat-new.php:18
-#: templates/partials/dashboard-content.php:1424
-#: templates/partials/dashboard-content.php:1571
+#: templates/partials/dashboard-content.php:1426
+#: templates/partials/dashboard-content.php:1573
 #: templates/partials/follows-modal.php:42
 #: templates/partials/profile-actions.php:134
 #: templates/partials/shared-ui-frame.php:194
@@ -7889,60 +7929,32 @@ msgid "No results for \"%s\"."
 msgstr ""
 
 #. translators: %s: album name.
-#: templates/partials/dashboard-content.php:192
+#: templates/partials/dashboard-content.php:189
 #, php-format
 msgid "In: %s"
 msgstr ""
 
 #. translators: %s: album name.
-#: templates/partials/dashboard-content.php:194
+#: templates/partials/dashboard-content.php:191
 #, php-format
 msgid "Moves from %s"
 msgstr ""
 
-#. translators: 1: number of photos, 2: privacy level.
-#: templates/partials/dashboard-content.php:196
-#: templates/partials/dashboard-content.php:198
-#, php-format
-msgid "%1$d item is set to be more private than \"%2$s\". While it is in this album, it will show as \"%2$s\"."
-msgid_plural "%1$d items are set to be more private than \"%2$s\". While they are in this album, they will show as \"%2$s\"."
-msgstr[0] ""
-msgstr[1] ""
-
-#. translators: %s: album privacy, e.g. "Public".
-#: templates/partials/dashboard-content.php:200
-#, php-format
-msgid "Show them as \"%s\""
-msgstr ""
-
 #. translators: %s: quoted photo titles.
-#: templates/partials/dashboard-content.php:202
+#: templates/partials/dashboard-content.php:199
 #, php-format
 msgid "Photos: %s."
 msgstr ""
 
 #. translators: %d: number of further photos.
-#: templates/partials/dashboard-content.php:204
+#: templates/partials/dashboard-content.php:201
 #, php-format
 msgid "and %d more"
 msgstr ""
 
-#. translators: 1: number of photos, 2: album privacy, e.g. "Only me".
-#: templates/partials/dashboard-content.php:206
-#: templates/partials/dashboard-content.php:208
-#, php-format
-msgid "Changing this album to \"%2$s\" makes its %1$d item show as \"%2$s\" while it is in it."
-msgid_plural "Changing this album to \"%2$s\" makes its %1$d items show as \"%2$s\" while they are in it."
-msgstr[0] ""
-msgstr[1] ""
-
-#: templates/partials/dashboard-content.php:209
-msgid "Change album privacy"
-msgstr ""
-
 #. translators: %d: number of photos.
-#: templates/partials/dashboard-content.php:211
-#: templates/partials/dashboard-content.php:213
+#: templates/partials/dashboard-content.php:208
+#: templates/partials/dashboard-content.php:210
 #, php-format
 msgid "%d item is in an album and keeps its privacy until it leaves it."
 msgid_plural "%d items are in an album and keep its privacy until they leave it."
@@ -7950,21 +7962,21 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %s: privacy level, e.g. Members.
-#: templates/partials/dashboard-content.php:215
+#: templates/partials/dashboard-content.php:212
 #, php-format
 msgid "%s (album)"
 msgstr ""
 
 #. translators: 1: album name, 2: privacy level.
-#: templates/partials/dashboard-content.php:217
+#: templates/partials/dashboard-content.php:214
 #: templates/partials/shared-ui-frame.php:134
 #, php-format
 msgid "This photo follows album \"%1$s\" (%2$s). Change the album's privacy, or take the photo out of the album."
 msgstr ""
 
 #. translators: %d: number of photos.
-#: templates/partials/dashboard-content.php:219
-#: templates/partials/dashboard-content.php:221
+#: templates/partials/dashboard-content.php:216
+#: templates/partials/dashboard-content.php:218
 #, php-format
 msgid "%d item moved from another album."
 msgid_plural "%d items moved from other albums."
@@ -7972,243 +7984,243 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %d: number of photos.
-#: templates/partials/dashboard-content.php:223
-#: templates/partials/dashboard-content.php:225
+#: templates/partials/dashboard-content.php:220
+#: templates/partials/dashboard-content.php:222
 #, php-format
 msgid "%d item removed; it is back to its own privacy."
 msgid_plural "%d items removed; each is back to its own privacy."
 msgstr[0] ""
 msgstr[1] ""
 
-#: templates/partials/dashboard-content.php:227
+#: templates/partials/dashboard-content.php:224
 msgid "YYYY-MM-DD"
 msgstr ""
 
-#: templates/partials/dashboard-content.php:228
+#: templates/partials/dashboard-content.php:225
 msgid "Value"
 msgstr ""
 
 #. translators: %d: number of items.
-#: templates/partials/dashboard-content.php:232
+#: templates/partials/dashboard-content.php:229
 #, php-format
 msgid "%d items"
 msgstr ""
 
 #. translators: 1: rejected file names, 2: supported extensions.
-#: templates/partials/dashboard-content.php:244
+#: templates/partials/dashboard-content.php:241
 #, php-format
 msgid "File type not allowed: %1$s. Supported: %2$s"
 msgstr ""
 
-#: templates/partials/dashboard-content.php:247
+#: templates/partials/dashboard-content.php:244
 #: templates/partials/shared-ui-frame.php:84
 msgid "Upload failed."
 msgstr ""
 
 #. translators: %d: number of files picked for upload.
-#: templates/partials/dashboard-content.php:254
-#: templates/partials/dashboard-content.php:256
+#: templates/partials/dashboard-content.php:251
+#: templates/partials/dashboard-content.php:253
 #, php-format
 msgid "Upload %d file"
 msgid_plural "Upload %d files"
 msgstr[0] ""
 msgstr[1] ""
 
-#: templates/partials/dashboard-content.php:264
+#: templates/partials/dashboard-content.php:261
 msgid "Media updated!"
 msgstr ""
 
-#: templates/partials/dashboard-content.php:265
+#: templates/partials/dashboard-content.php:262
 msgid "Update failed."
 msgstr ""
 
-#: templates/partials/dashboard-content.php:271
+#: templates/partials/dashboard-content.php:268
 msgid "Album updated!"
 msgstr ""
 
-#: templates/partials/dashboard-content.php:273
+#: templates/partials/dashboard-content.php:270
 msgid "Album created!"
 msgstr ""
 
-#: templates/partials/dashboard-content.php:277
+#: templates/partials/dashboard-content.php:274
 msgid "Removed from favorites."
 msgstr ""
 
-#: templates/partials/dashboard-content.php:279
+#: templates/partials/dashboard-content.php:276
 msgid "Collection updated!"
 msgstr ""
 
-#: templates/partials/dashboard-content.php:280
+#: templates/partials/dashboard-content.php:277
 msgid "Collection created!"
 msgstr ""
 
-#: templates/partials/dashboard-content.php:281
+#: templates/partials/dashboard-content.php:278
 msgid "Delete this collection? Media items will not be deleted."
 msgstr ""
 
-#: templates/partials/dashboard-content.php:282
+#: templates/partials/dashboard-content.php:279
 msgid "Collection deleted."
 msgstr ""
 
-#: templates/partials/dashboard-content.php:284
+#: templates/partials/dashboard-content.php:281
 msgid "All notifications marked as read."
 msgstr ""
 
-#: templates/partials/dashboard-content.php:295
+#: templates/partials/dashboard-content.php:292
 msgid "Choose an album first."
 msgstr ""
 
-#: templates/partials/dashboard-content.php:297
+#: templates/partials/dashboard-content.php:294
 msgid "Type at least one tag."
 msgstr ""
 
-#: templates/partials/dashboard-content.php:353
+#: templates/partials/dashboard-content.php:350
 msgid "Add a photo and a short bio to complete your profile."
 msgstr ""
 
-#: templates/partials/dashboard-content.php:355
+#: templates/partials/dashboard-content.php:352
 msgid "Add a photo to complete your profile."
 msgstr ""
 
-#: templates/partials/dashboard-content.php:357
+#: templates/partials/dashboard-content.php:354
 msgid "Add a short bio to complete your profile."
 msgstr ""
 
-#: templates/partials/dashboard-content.php:427
+#: templates/partials/dashboard-content.php:424
 msgid "Mark all read"
 msgstr ""
 
-#: templates/partials/dashboard-content.php:441
+#: templates/partials/dashboard-content.php:438
 msgid "No notifications yet."
 msgstr ""
 
-#: templates/partials/dashboard-content.php:576
+#: templates/partials/dashboard-content.php:573
 msgid "Your library"
 msgstr ""
 
-#: templates/partials/dashboard-content.php:584
+#: templates/partials/dashboard-content.php:581
 msgid "Library"
 msgstr ""
 
-#: templates/partials/dashboard-content.php:585
+#: templates/partials/dashboard-content.php:582
 msgid "Compete"
 msgstr ""
 
-#: templates/partials/dashboard-content.php:586
+#: templates/partials/dashboard-content.php:583
 msgid "Account"
 msgstr ""
 
-#: templates/partials/dashboard-content.php:780
+#: templates/partials/dashboard-content.php:782
 msgid "Search your media"
 msgstr ""
 
-#: templates/partials/dashboard-content.php:840
+#: templates/partials/dashboard-content.php:842
 #: templates/partials/shared-ui-frame.php:312
 msgid "Media title"
 msgstr ""
 
-#: templates/partials/dashboard-content.php:843
+#: templates/partials/dashboard-content.php:845
 #: templates/partials/shared-ui-frame.php:315
 msgid "Media description"
 msgstr ""
 
-#: templates/partials/dashboard-content.php:852
+#: templates/partials/dashboard-content.php:854
 msgid "Who can see this"
 msgstr ""
 
-#: templates/partials/dashboard-content.php:983
-#: templates/partials/dashboard-content.php:1116
-#: templates/partials/dashboard-content.php:1237
-#: templates/partials/dashboard-content.php:1375
+#: templates/partials/dashboard-content.php:985
+#: templates/partials/dashboard-content.php:1118
+#: templates/partials/dashboard-content.php:1239
+#: templates/partials/dashboard-content.php:1377
 #: templates/partials/follows-modal.php:45
 #: templates/partials/media-edit-form.php:25
 msgid "Loading…"
 msgstr ""
 
-#: templates/partials/dashboard-content.php:994
+#: templates/partials/dashboard-content.php:996
 msgid "Upload your first photo, video or audio file to get started."
 msgstr ""
 
-#: templates/partials/dashboard-content.php:1000
+#: templates/partials/dashboard-content.php:1002
 #: templates/partials/shared-ui-frame.php:100
 #: templates/partials/shared-ui-frame.php:179
 msgid "Upload media"
 msgstr ""
 
-#: templates/partials/dashboard-content.php:1036
+#: templates/partials/dashboard-content.php:1038
 msgid "Your own uploads, grouped by you: a trip, a project, a series."
 msgstr ""
 
-#: templates/partials/dashboard-content.php:1058
+#: templates/partials/dashboard-content.php:1060
 msgid "Search your albums"
 msgstr ""
 
-#: templates/partials/dashboard-content.php:1107
+#: templates/partials/dashboard-content.php:1109
 msgid "Delete this album"
 msgstr ""
 
-#: templates/partials/dashboard-content.php:1126
+#: templates/partials/dashboard-content.php:1128
 msgid "No albums yet"
 msgstr ""
 
-#: templates/partials/dashboard-content.php:1127
+#: templates/partials/dashboard-content.php:1129
 msgid "Create an album to group your own uploads."
 msgstr ""
 
-#: templates/partials/dashboard-content.php:1149
+#: templates/partials/dashboard-content.php:1151
 msgid "Favorites: everything you saved."
 msgstr ""
 
-#: templates/partials/dashboard-content.php:1172
+#: templates/partials/dashboard-content.php:1174
 msgid "Search your favorites"
 msgstr ""
 
-#: templates/partials/dashboard-content.php:1247
+#: templates/partials/dashboard-content.php:1249
 msgid "No favourites yet"
 msgstr ""
 
-#: templates/partials/dashboard-content.php:1248
+#: templates/partials/dashboard-content.php:1250
 msgid "Media you favourite appears here so you can find it again."
 msgstr ""
 
-#: templates/partials/dashboard-content.php:1275
+#: templates/partials/dashboard-content.php:1277
 msgid "Media from anyone on the site: what you saved, or what your rules gather."
 msgstr ""
 
-#: templates/partials/dashboard-content.php:1276
+#: templates/partials/dashboard-content.php:1278
 msgid "Media from anyone on the site, gathered by rules you set."
 msgstr ""
 
-#: templates/partials/dashboard-content.php:1301
+#: templates/partials/dashboard-content.php:1303
 msgid "Search your collections"
 msgstr ""
 
-#: templates/partials/dashboard-content.php:1330
-#: templates/partials/dashboard-content.php:1421
+#: templates/partials/dashboard-content.php:1332
+#: templates/partials/dashboard-content.php:1423
 msgid "Create Collection"
 msgstr ""
 
-#: templates/partials/dashboard-content.php:1366
+#: templates/partials/dashboard-content.php:1368
 msgid "Delete this collection"
 msgstr ""
 
-#: templates/partials/dashboard-content.php:1385
+#: templates/partials/dashboard-content.php:1387
 msgid "No collections yet"
 msgstr ""
 
-#: templates/partials/dashboard-content.php:1387
+#: templates/partials/dashboard-content.php:1389
 msgid "Save media you like with the Save button, or create a smart collection that fills itself."
 msgstr ""
 
-#: templates/partials/dashboard-content.php:1388
+#: templates/partials/dashboard-content.php:1390
 msgid "Create a smart collection that fills itself from rules you set."
 msgstr ""
 
-#: templates/partials/dashboard-content.php:1434
+#: templates/partials/dashboard-content.php:1436
 msgid "Your Favorites collection keeps its name and stays private: only you can see it. You can change its description."
 msgstr ""
 
-#: templates/partials/dashboard-content.php:1442
+#: templates/partials/dashboard-content.php:1444
 #: build/blocks/album-viewer/index.js:1
 #: build/blocks/explore-feed/index.js:1
 #: build/blocks/media-grid/index.js:1
@@ -8220,52 +8232,52 @@ msgstr ""
 msgid "Visibility"
 msgstr ""
 
-#: templates/partials/dashboard-content.php:1457
+#: templates/partials/dashboard-content.php:1459
 msgid "Public: anyone can see it"
 msgstr ""
 
-#: templates/partials/dashboard-content.php:1461
+#: templates/partials/dashboard-content.php:1463
 msgid "Controls who can open the collection itself. Each item inside keeps its own privacy."
 msgstr ""
 
-#: templates/partials/dashboard-content.php:1494
+#: templates/partials/dashboard-content.php:1496
 msgid "Media that matches your rules appears automatically. Different fields must all match; several values of the same field match any of them."
 msgstr ""
 
-#: templates/partials/dashboard-content.php:1500
+#: templates/partials/dashboard-content.php:1502
 msgid "Rules"
 msgstr ""
 
-#: templates/partials/dashboard-content.php:1516
-#: templates/partials/dashboard-content.php:1524
+#: templates/partials/dashboard-content.php:1518
+#: templates/partials/dashboard-content.php:1526
 msgid "Rule value"
 msgstr ""
 
-#: templates/partials/dashboard-content.php:1538
+#: templates/partials/dashboard-content.php:1540
 msgid "media items match"
 msgstr ""
 
-#: templates/partials/dashboard-content.php:1619
+#: templates/partials/dashboard-content.php:1621
 msgid "Select Media"
 msgstr ""
 
-#: templates/partials/dashboard-content.php:1620
+#: templates/partials/dashboard-content.php:1622
 msgid "Album Media & Cover"
 msgstr ""
 
-#: templates/partials/dashboard-content.php:1623
+#: templates/partials/dashboard-content.php:1625
 msgid "Click a thumbnail to toggle selection. Click \"Set Cover\" to choose the album cover."
 msgstr ""
 
-#: templates/partials/dashboard-content.php:1626
+#: templates/partials/dashboard-content.php:1628
 msgid "Loading media..."
 msgstr ""
 
-#: templates/partials/dashboard-content.php:1656
+#: templates/partials/dashboard-content.php:1658
 msgid "Set Cover"
 msgstr ""
 
-#: templates/partials/dashboard-content.php:1667
+#: templates/partials/dashboard-content.php:1669
 msgid "Load more media"
 msgstr ""
 
@@ -8316,15 +8328,23 @@ msgstr ""
 msgid "Uncheck to remove the Download button and the player's download option for this item. It cannot stop someone who can play or view it from saving or recording it. The site-wide download setting still applies."
 msgstr ""
 
-#: templates/partials/media-edit-form.php:112
+#: templates/partials/media-edit-form.php:115
+msgid "Allow comments on this media"
+msgstr ""
+
+#: templates/partials/media-edit-form.php:118
+msgid "Uncheck to stop new comments. Comments already posted stay visible."
+msgstr ""
+
+#: templates/partials/media-edit-form.php:123
 msgid "Replace File"
 msgstr ""
 
-#: templates/partials/media-edit-form.php:117
+#: templates/partials/media-edit-form.php:128
 msgid "Upload a new file of the same kind. Title, comments and reactions are kept."
 msgstr ""
 
-#: templates/partials/media-edit-form.php:122
+#: templates/partials/media-edit-form.php:133
 msgid "Retry"
 msgstr ""
 
@@ -8531,6 +8551,7 @@ msgstr ""
 msgid "Open this media in a new tab"
 msgstr ""
 
+#. translators: Button verb: open this media item in a new tab (not "public").
 #: templates/partials/shared-ui-frame.php:617
 msgid "Open"
 msgstr ""
@@ -8539,27 +8560,27 @@ msgstr ""
 msgid "Report this media for review"
 msgstr ""
 
-#: templates/partials/shared-ui-frame.php:651
+#: templates/partials/shared-ui-frame.php:654
 msgid "Add a comment"
 msgstr ""
 
-#: templates/partials/shared-ui-frame.php:652
+#: templates/partials/shared-ui-frame.php:655
 msgid "Add a comment…"
 msgstr ""
 
-#: templates/partials/shared-ui-frame.php:665
+#: templates/partials/shared-ui-frame.php:668
 msgid "Log in to comment"
 msgstr ""
 
-#: templates/partials/shared-ui-frame.php:686
+#: templates/partials/shared-ui-frame.php:689
 msgid "Edit comment"
 msgstr ""
 
-#: templates/partials/shared-ui-frame.php:726
+#: templates/partials/shared-ui-frame.php:729
 msgid "No comments yet. Be the first to say something!"
 msgstr ""
 
-#: templates/partials/shared-ui-frame.php:729
+#: templates/partials/shared-ui-frame.php:732
 msgid "View all comments"
 msgstr ""
 

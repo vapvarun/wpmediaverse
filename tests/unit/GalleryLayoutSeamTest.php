@@ -104,12 +104,40 @@ class GalleryLayoutSeamTest extends WP_UnitTestCase {
 	}
 
 	/**
-	 * No layout at all behaves exactly as before this change.
+	 * No layout asks for the site's layout (owner, 2026-12-16): the gallery is
+	 * offered with '' so Pro can draw its feed layout, and unanswered it is
+	 * still Free's grid (Basecamp 10594411844).
 	 */
-	public function test_no_layout_attribute_is_unchanged(): void {
+	public function test_no_layout_attribute_asks_for_the_site_layout(): void {
 		$out = do_shortcode( '[mvs_gallery]' );
 
-		$this->assertSame( array(), $this->calls, 'The seam fired without a layout being asked for.' );
-		$this->assertStringContainsString( 'mvs-media-grid', $out );
+		$this->assertCount( 1, $this->calls, 'An unscoped gallery must be offered for the site layout.' );
+		$this->assertSame( '', $this->calls[0]['layout'] );
+		$this->assertStringContainsString( 'mvs-media-grid', $out, 'Unanswered, the gallery is the grid.' );
+	}
+
+	/**
+	 * A gallery scoped to an author or a type is never handed to a layout that
+	 * would draw the whole library instead.
+	 */
+	public function test_a_scoped_gallery_is_not_offered_for_the_site_layout(): void {
+		$user = self::factory()->user->create();
+
+		do_shortcode( '[mvs_gallery user_id="' . $user . '"]' );
+		do_shortcode( '[mvs_gallery type="video"]' );
+
+		$this->assertSame( array(), $this->calls, 'A profile or type gallery would have listed everything.' );
+	}
+
+	/**
+	 * The block answers like the shortcode: one renderer, one rule.
+	 */
+	public function test_the_block_is_offered_like_the_shortcode(): void {
+		$this->answer = '<div id="rendered-by-an-extension"></div>';
+
+		$out = do_blocks( '<!-- wp:mvs/media-grid /-->' );
+
+		$this->assertCount( 1, $this->calls );
+		$this->assertStringContainsString( 'rendered-by-an-extension', $out );
 	}
 }

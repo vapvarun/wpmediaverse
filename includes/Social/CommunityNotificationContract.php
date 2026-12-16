@@ -45,6 +45,7 @@ final class CommunityNotificationContract {
 	 */
 	public static function register(): void {
 		add_filter( 'mvs_community_notification_types', array( __CLASS__, 'declare_types' ) );
+		add_filter( 'mvs_community_notification_types', array( __CLASS__, 'email_flags' ), 99 );
 		add_filter( 'mvs_community_notification_visible', array( __CLASS__, 'filter_visible' ), 10, 3 );
 		add_action(
 			'mvs_media_deleted',
@@ -87,9 +88,10 @@ final class CommunityNotificationContract {
 	 * @param string $message         Rendered message (NotificationService::build_message_and_link()).
 	 * @param string $link            Rendered deep link (same builder).
 	 * @param string $message_grouped The same message with the actor as "{actor} and {others}".
+	 * @param int    $comment_id      The comment this event is (a reply, a mention), 0 for none.
 	 * @return array<string,mixed>
 	 */
-	public static function payload( int $notification_id, int $user_id, string $type, int $actor_id, int $media_id, string $message, string $link, string $message_grouped = '' ): array {
+	public static function payload( int $notification_id, int $user_id, string $type, int $actor_id, int $media_id, string $message, string $link, string $message_grouped = '', int $comment_id = 0 ): array {
 		if ( $user_id <= 0 || $actor_id <= 0 || $actor_id === $user_id ) {
 			return array();
 		}
@@ -135,6 +137,14 @@ final class CommunityNotificationContract {
 			'notification_id' => $notification_id,
 		);
 
+		// The event is a comment inside the media row: the host asks about it per
+		// event (filter_visible), so a deleted reply leaves the bell. Since 2.8.1.
+		$comment = $comment_id > 0 ? get_comment( $comment_id ) : null;
+		if ( $comment && CommentService::COMMENT_TYPE === $comment->comment_type ) {
+			$payload['item_type'] = 'comment';
+			$payload['item_id']   = $comment_id;
+		}
+
 		// Fifty reactions on one photo are one row ("Aisha and 49 others reacted
 		// to Sunset"), not fifty: one group per media item and type.
 		if ( $media_id > 0 && '' !== trim( $message_grouped ) ) {
@@ -159,11 +169,40 @@ final class CommunityNotificationContract {
 			'description' => __( 'Someone reacted to a photo, video or audio clip you shared.', 'wpmediaverse' ),
 			'default_on'  => true,
 		);
+		$types['comment_reply']  = array(
+			'label'       => __( 'Replies to your comments', 'wpmediaverse' ),
+			'description' => __( 'Someone replied to a comment you left on a media item.', 'wpmediaverse' ),
+			'default_on'  => true,
+		);
 		$types['media_mention']  = array(
 			'label'       => __( 'Mentions', 'wpmediaverse' ),
 			'description' => __( 'Someone mentioned you in a comment on a media item.', 'wpmediaverse' ),
 			'default_on'  => true,
 		);
+		return $types;
+	}
+
+	/**
+	 * Tell the host which declared types to email. A type the owner can email
+	 * about (Settings > Emails) and that the host owns is never emailed by this
+	 * plugin on a host's site, so the host has to send it, and only while the
+	 * owner's switch is on. A type this plugin emails itself (`host_owned`
+	 * false) stays off here, or the member would get two. A declaration that
+	 * already says `email` keeps its own answer.
+	 *
+	 * @since 2.8.1
+	 *
+	 * @param array<string,array<string,mixed>> $types Declared types.
+	 * @return array<string,array<string,mixed>>
+	 */
+	public static function email_flags( array $types ): array {
+		$emails = \WPMediaVerse\Services\EmailService::types();
+		foreach ( $types as $slug => $type ) {
+			if ( is_array( $type ) && ! isset( $type['email'] ) && isset( $emails[ $slug ] ) ) {
+				$types[ $slug ]['email'] = \WPMediaVerse\Services\EmailService::host_owns( (string) $slug )
+					&& \WPMediaVerse\Services\EmailService::is_type_on( (string) $slug );
+			}
+		}
 		return $types;
 	}
 
@@ -186,11 +225,18 @@ final class CommunityNotificationContract {
 		}
 
 		foreach ( $targets as $key => $target ) {
-			if ( self::OBJECT_TYPE !== (string) ( $target['object_type'] ?? '' ) ) {
-				continue;
+			$type = (string) ( $target['object_type'] ?? '' );
+			$id   = (int) ( $target['object_id'] ?? 0 );
+			if ( 'comment' === $type ) {
+				// One event in a row: gone once the comment is deleted, unapproved or its media hidden.
+				$comment         = $id > 0 ? get_comment( $id ) : null;
+				$media_id        = $comment && CommentService::COMMENT_TYPE === $comment->comment_type && '1' === (string) $comment->comment_approved
+					? CommentService::comment_media_id( $id )
+					: 0;
+				$visible[ $key ] = $media_id > 0 && $privacy->can_view( $media_id, $viewer_id );
+			} elseif ( self::OBJECT_TYPE === $type ) {
+				$visible[ $key ] = $id > 0 && $privacy->can_view( $id, $viewer_id );
 			}
-			$media_id        = (int) ( $target['object_id'] ?? 0 );
-			$visible[ $key ] = $media_id > 0 && $privacy->can_view( $media_id, $viewer_id );
 		}
 
 		return $visible;

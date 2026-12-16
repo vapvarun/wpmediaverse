@@ -325,7 +325,7 @@ class ActivitySyncIntegration {
 
 		// Clean action: "varundubey uploaded a new photo" — no filename/hash.
 		return sprintf(
-			/* translators: 1: user link, 2: media type (photo, video, audio file) */
+			/* translators: 1: the member who uploaded, 2: media type (photo, video, audio file). */
 			__( '%1$s uploaded a new %2$s', 'wpmediaverse' ),
 			$user_link,
 			esc_html( $type_label )
@@ -350,7 +350,7 @@ class ActivitySyncIntegration {
 		}
 		$media_title = \WPMediaVerse\Core\Plugin::container()->get( 'media_repository' )->get( $media_id, 'title' ) ?: __( 'Untitled', 'wpmediaverse' );
 		return sprintf(
-			/* translators: 1: user link, 2: media link */
+			/* translators: 1: the member who commented, 2: the media item. */
 			__( '%1$s commented on %2$s', 'wpmediaverse' ),
 			bp_core_get_userlink( $activity->user_id ),
 			'<a href="' . esc_url( \WPMediaVerse\Core\Plugin::container()->get( 'media_repository' )->get_permalink( $media_id ) ) . '">' . esc_html( $media_title ) . '</a>'
@@ -466,7 +466,7 @@ class ActivitySyncIntegration {
 		$file_type  = \WPMediaVerse\Core\Plugin::container()->get( 'media_repository' )->get( $media_id, 'file_type' );
 		$type_label = MediaDisplayHelper::get_media_type_label( $file_type );
 		$action_str = sprintf(
-			/* translators: 1: user link, 2: media type */
+			/* translators: 1: the member who uploaded, 2: media type (photo, video, audio file). */
 			__( '%1$s uploaded a new %2$s', 'wpmediaverse' ),
 			bp_core_get_userlink( $user_id ),
 			esc_html( $type_label )

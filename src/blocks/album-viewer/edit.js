@@ -102,7 +102,7 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 							<strong>{ album.title }</strong>
 							{ ' · ' }
 							{ sprintf(
-								/* translators: %d: number of items in the album. */ _n(
+								/* translators: %d: number of items. */ _n(
 									'%d item',
 									'%d items',
 									album.media_count,

@@ -361,6 +361,19 @@
       "consumed_by": []
     },
     {
+      "name": "mvs_challenge_entry_withdrawn",
+      "type": "action",
+      "args_count": 4,
+      "args_signature": [
+        "$challenge_id",
+        "$user_id",
+        "$media_id",
+        "$entry_id"
+      ],
+      "where": "includes/Challenges/ChallengeService.php:440",
+      "consumed_by": []
+    },
+    {
       "name": "mvs_challenge_finalized",
       "type": "action",
       "args_count": 2,

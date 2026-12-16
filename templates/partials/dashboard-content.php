@@ -6,7 +6,7 @@
  * Expects $mvs_dash_ctx (array) to be set before inclusion.
  *
  * @package WPMediaVerse
- * @version 2.8.0
+ * @version 2.8.1
  */
 
 defined( 'ABSPATH' ) || exit;
@@ -184,10 +184,7 @@ wp_interactivity_state(
 			'privacyChoices'          => array_keys( \WPMediaVerse\Core\TemplateHelpers::privacy_choices() ),
 			// How strict each level is, from PrivacyService, so the album screen can
 			// tell when a save would show photos to more people (2.6.0).
-			'privacyLevels'           => array_map(
-				array( \WPMediaVerse\Services\PrivacyService::class, 'privacy_to_level' ),
-				array_combine( array_keys( \WPMediaVerse\Core\TemplateHelpers::privacy_labels() ), array_keys( \WPMediaVerse\Core\TemplateHelpers::privacy_labels() ) )
-			),
+			'privacyLevels'           => \WPMediaVerse\Core\TemplateHelpers::privacy_levels(),
 			/* translators: %s: album name. */
 			'inAlbum'                 => __( 'In: %s', 'wpmediaverse' ),
 			/* translators: %s: album name. */
@@ -237,18 +234,18 @@ wp_interactivity_state(
 			// allows; locales with more than two plural forms are still served
 			// approximately, and fixing that properly means moving the count
 			// server-side, not adding a third string here.
-			/* translators: %d: number of media items. */
+			/* translators: %d: number of items. */
 			'itemCount'               => __( '%d item', 'wpmediaverse' ),
 			// Upload flow.
 			/* translators: 1: rejected file names, 2: supported extensions. */
 			'fileTypeNotAllowed'      => __( 'File type not allowed: %1$s. Supported: %2$s', 'wpmediaverse' ),
-			/* translators: 1: current file number, 2: total files. */
+			/* translators: %1$d: current file number, %2$d: total number of files. */
 			'uploadingProgress'       => __( 'Uploading %1$d of %2$d...', 'wpmediaverse' ),
 			'uploadFailed'            => __( 'Upload failed.', 'wpmediaverse' ),
 			'uploadFailedRetry'       => __( 'Upload failed. Please try again.', 'wpmediaverse' ),
-			/* translators: 1: uploaded count, 2: total files. */
+			/* translators: %1$d: number uploaded, %2$d: total number of files. */
 			'filesUploadedPartialOne' => _n( '%1$d of %2$d file uploaded.', '%1$d of %2$d files uploaded.', 1, 'wpmediaverse' ),
-			/* translators: 1: uploaded count, 2: total files. */
+			/* translators: %1$d: number uploaded, %2$d: total number of files. */
 			'filesUploadedPartial'    => _n( '%1$d of %2$d file uploaded.', '%1$d of %2$d files uploaded.', 2, 'wpmediaverse' ),
 			/* translators: %d: number of files picked for upload. */
 			'uploadNFilesOne'         => _n( 'Upload %d file', 'Upload %d files', 1, 'wpmediaverse' ),
@@ -648,13 +645,18 @@ wp_interactivity_state(
 
 				$mvs_dash_has_panel = ! \WPMediaVerse\Core\DashboardSections::is_offsite( $mvs_dash_slug )
 					&& ( 'documents' !== $mvs_dash_slug || 'documents' === $mvs_dash_active );
+
+				$mvs_dash_context = array(
+					'railSlug'  => $mvs_dash_slug,
+					'railCount' => $mvs_dash_count,
+				);
 				?>
 				<a class="mvs-dashboard-tab<?php echo $mvs_dash_is_active ? ' active' : ''; ?><?php echo $mvs_dash_starts_group ? ' mvs-dashboard-tab--group-start' : ''; ?>"
 					data-tab="<?php echo esc_attr( $mvs_dash_slug ); ?>"
 					aria-current="<?php echo $mvs_dash_is_active ? 'true' : 'false'; ?>"
 					href="<?php echo esc_url( $mvs_dash_url ); ?>"
 					<?php echo $mvs_dash_has_panel ? '' : ' data-mvs-navigate="1"'; ?>
-					data-wp-context="<?php echo esc_attr( (string) wp_json_encode( array( 'railSlug' => $mvs_dash_slug, 'railCount' => $mvs_dash_count ) ) ); ?>"
+					data-wp-context="<?php echo esc_attr( (string) wp_json_encode( $mvs_dash_context ) ); ?>"
 					data-wp-class--active="state.isActiveRail"
 					data-wp-bind--aria-current="state.isActiveRail"
 					data-wp-on--click="actions.switchTab">

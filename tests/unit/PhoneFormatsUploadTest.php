@@ -90,6 +90,15 @@ class PhoneFormatsUploadTest extends WP_UnitTestCase {
 	}
 
 	/**
+	 * Skip where nothing can read a HEIC's size: PHP before 8.5 sizes it only through Imagick.
+	 */
+	private function require_heic_sizer(): void {
+		if ( PHP_VERSION_ID < 80500 && ! class_exists( 'Imagick' ) ) {
+			$this->markTestSkipped( 'Needs Imagick (or PHP 8.5) to read a HEIC size.' );
+		}
+	}
+
+	/**
 	 * Run with the test editor that reads HEIC and writes a JPEG.
 	 *
 	 * @param callable $run What to run.
@@ -119,6 +128,7 @@ class PhoneFormatsUploadTest extends WP_UnitTestCase {
 	}
 
 	public function test_heic_is_stored_as_a_jpeg_where_the_server_can_convert(): void {
+		$this->require_heic_sizer();
 		$id = $this->with_heic_editor( fn() => Plugin::container()->get( 'upload' )->handle( $this->heic(), get_current_user_id() ) );
 
 		$this->assertIsInt( $id, is_wp_error( $id ) ? $id->get_error_message() : '' );
@@ -129,6 +139,7 @@ class PhoneFormatsUploadTest extends WP_UnitTestCase {
 	}
 
 	public function test_heic_over_the_pixel_limit_is_refused_before_any_decode(): void {
+		$this->require_heic_sizer();
 		$cap = static fn() => 100;
 		add_filter( 'mvs_max_image_pixels', $cap );
 		$result = $this->with_heic_editor( fn() => Plugin::container()->get( 'upload' )->handle( $this->heic(), get_current_user_id() ) );
@@ -146,6 +157,7 @@ class PhoneFormatsUploadTest extends WP_UnitTestCase {
 	}
 
 	public function test_replacing_a_file_with_a_heic_stores_a_jpeg(): void {
+		$this->require_heic_sizer();
 		$first = $this->tmp_dir . '/first.jpg';
 		copy( dirname( __DIR__ ) . '/fixtures/test-image-1.jpg', $first );
 		$id = Plugin::container()->get( 'upload' )->handle(

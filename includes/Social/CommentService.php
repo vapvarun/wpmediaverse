@@ -224,6 +224,39 @@ class CommentService {
 	}
 
 	/**
+	 * May this member comment on this item? The one answer the write path and
+	 * every comment form ask, so a form is never offered for a refused write.
+	 *
+	 * @since 2.8.1
+	 *
+	 * @param int $media_id Media ID.
+	 * @param int $user_id  Commenter.
+	 * @return bool
+	 */
+	public static function can_comment( int $media_id, int $user_id ): bool {
+		/**
+		 * Whether a member may comment on a media item.
+		 *
+		 * Checked at the single write, so every client is covered, and by the comment
+		 * forms. The default is false when the owner turned comments off for the item.
+		 * Pro narrows it for documents reached through a view-only share.
+		 *
+		 * @since 2.4.0
+		 * @since 2.8.1 The default follows the item's allow_comments switch.
+		 *
+		 * @param bool $can      Default: the item's comments switch.
+		 * @param int  $media_id Media ID.
+		 * @param int  $user_id  Commenter.
+		 */
+		return (bool) apply_filters(
+			'mvs_can_comment',
+			\WPMediaVerse\Core\Plugin::container()->get( 'media_repository' )->comments_allowed( $media_id ),
+			$media_id,
+			$user_id
+		);
+	}
+
+	/**
 	 * Add a comment to a media item.
 	 *
 	 * @param int    $media_id  Media post ID.
@@ -239,19 +272,15 @@ class CommentService {
 			return new WP_Error( 'mvs_invalid_user', __( 'Invalid user.', 'wpmediaverse' ), array( 'status' => 400 ) );
 		}
 
-		/**
-		 * Whether a member may comment on a media item.
-		 *
-		 * Checked at the single write, so every client is covered, and by the single media page,
-		 * which hides the form. Pro narrows it for documents reached through a view-only share.
-		 *
-		 * @since 2.4.0
-		 *
-		 * @param bool $can      Default true.
-		 * @param int  $media_id Media ID.
-		 * @param int  $user_id  Commenter.
-		 */
-		if ( ! (bool) apply_filters( 'mvs_can_comment', true, $media_id, $user_id ) ) {
+		if ( ! \WPMediaVerse\Core\Plugin::container()->get( 'media_repository' )->comments_allowed( $media_id ) ) {
+			return new WP_Error(
+				'mvs_comments_off',
+				__( 'Comments are turned off for this item.', 'wpmediaverse' ),
+				array( 'status' => 403 )
+			);
+		}
+
+		if ( ! self::can_comment( $media_id, $user_id ) ) {
 			return new WP_Error(
 				'mvs_comment_forbidden',
 				__( 'You do not have permission to comment on this item.', 'wpmediaverse' ),

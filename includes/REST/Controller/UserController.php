@@ -270,6 +270,7 @@ class UserController extends WP_REST_Controller {
 			'following'    => $counts['following'],
 			'is_following' => $current_id ? $follows->is_following( $current_id, $user_id ) : false,
 		);
+		$profile['follow_requested'] = $this->follow_requested( $current_id, (int) $user_id, $profile['is_following'] );
 
 		if ( $is_self_or_admin ) {
 			$profile['username']   = $user->user_login;
@@ -424,11 +425,31 @@ class UserController extends WP_REST_Controller {
 				'name'         => $user->display_name,
 				'avatar'       => get_avatar_url( $uid, array( 'size' => 48 ) ),
 				'profile_url'  => \WPMediaVerse\Core\Plugin::container()->get( 'template_helpers' )->get_user_profile_url( $uid ),
-				'is_following' => isset( $following_map[ $uid ] ),
+				'is_following'     => isset( $following_map[ $uid ] ),
+				'follow_requested' => $this->follow_requested( get_current_user_id(), $uid, isset( $following_map[ $uid ] ) ),
 			);
 		}
 
 		return rest_ensure_response( $results );
+	}
+
+	/**
+	 * Whether the viewer's follow of this member waits as a request (a private account in a
+	 * community plugin). MediaVerse keeps no requests itself; the community plugin answers.
+	 *
+	 * Lists ask once per row: they cap at 50 rows, and without a listener the filter is free.
+	 *
+	 * @param int  $viewer    The signed-in member, 0 for a guest.
+	 * @param int  $member    The member shown.
+	 * @param bool $following Whether the viewer already follows the member.
+	 * @return bool
+	 */
+	private function follow_requested( int $viewer, int $member, bool $following ): bool {
+		if ( ! $viewer || $following || $viewer === $member ) {
+			return false;
+		}
+		/** This filter is documented in templates/partials/profile-actions.php */
+		return (bool) apply_filters( 'mvs_follow_is_requested', false, $viewer, $member );
 	}
 
 	/**
@@ -478,8 +499,9 @@ class UserController extends WP_REST_Controller {
 				'avatar'         => get_avatar_url( $uid, array( 'size' => 96 ) ),
 				'profile_url'    => (string) $tpl->get_user_profile_url( $uid ),
 				'follower_count' => (int) $s['follower_count'],
-				'is_following'   => false,
-				'sample_media'   => $this->sample_media_thumbs( $uid, 3, $tpl ),
+				'is_following'     => false,
+				'follow_requested' => $this->follow_requested( get_current_user_id(), $uid, false ),
+				'sample_media'     => $this->sample_media_thumbs( $uid, 3, $tpl ),
 			);
 		}
 

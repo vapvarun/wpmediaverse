@@ -56,6 +56,66 @@ class MediaController extends WP_REST_Controller {
 	}
 
 	/**
+	 * Arguments of the media update route.
+	 *
+	 * Declare every editable field so OPTIONS documents the real
+	 * contract (the planned mobile app + BuddyNext rely on the
+	 * schema) and REST validates types. None are required:
+	 * update_item treats an omitted key as "leave unchanged" and
+	 * still sanitizes each value itself — these are the schema
+	 * layer, not a replacement for that. `privacy` is left as a
+	 * free string (no enum) because the privacy set is extensible
+	 * via the mvs_privacy_can_view filter; a hard enum would
+	 * reject Pro/extension-added levels.
+	 *
+	 * @return array<string, array<string, mixed>>
+	 */
+	private function update_item_args(): array {
+		return array(
+			'id'             => array(
+				'type'              => 'integer',
+				'required'          => true,
+				'sanitize_callback' => 'absint',
+			),
+			'title'          => array(
+				'type'        => 'string',
+				'minLength'   => 1,
+				'description' => __( 'Media title. Cannot be empty when supplied; omit the field to leave the title unchanged.', 'wpmediaverse' ),
+			),
+			'description'    => array(
+				'type'        => 'string',
+				'description' => __( 'Media description (post HTML allowed).', 'wpmediaverse' ),
+			),
+			'slug'           => array(
+				'type'        => 'string',
+				'description' => __( 'Explicit URL slug. Omit to keep the current slug.', 'wpmediaverse' ),
+			),
+			'privacy'        => array(
+				'type'        => 'string',
+				'description' => __( 'Privacy level (public, members, loggedin, friends, group, space, private, custom, or an extension-added level). "space" is honoured only when the media is on a Space drive (see the mvs_media_drive filter); on a personal drive it resolves to private.', 'wpmediaverse' ),
+			),
+			'allow_download' => array(
+				'type'        => 'boolean',
+				'description' => __( 'Whether viewers may download the original file.', 'wpmediaverse' ),
+			),
+			'allow_comments' => array(
+				'type'        => 'boolean',
+				'description' => __( 'Whether members may add new comments. Existing comments stay visible.', 'wpmediaverse' ),
+			),
+			'tags'           => array(
+				'type'        => 'array',
+				'items'       => array( 'type' => 'string' ),
+				'description' => __( 'Tag names. Send [] to clear.', 'wpmediaverse' ),
+			),
+			'categories'     => array(
+				'type'        => 'array',
+				'items'       => array( 'type' => 'integer' ),
+				'description' => __( 'Category term IDs. Send [] to clear.', 'wpmediaverse' ),
+			),
+		);
+	}
+
+	/**
 	 * Register routes.
 	 */
 	public function register_routes(): void {
@@ -118,53 +178,7 @@ class MediaController extends WP_REST_Controller {
 					'methods'             => WP_REST_Server::EDITABLE,
 					'callback'            => array( $this, 'update_item' ),
 					'permission_callback' => array( $this, 'update_item_permissions_check' ),
-					// Declare every editable field so OPTIONS documents the real
-					// contract (the planned mobile app + BuddyNext rely on the
-					// schema) and REST validates types. None are required:
-					// update_item treats an omitted key as "leave unchanged" and
-					// still sanitizes each value itself — these are the schema
-					// layer, not a replacement for that. `privacy` is left as a
-					// free string (no enum) because the privacy set is extensible
-					// via the mvs_privacy_can_view filter; a hard enum would
-					// reject Pro/extension-added levels.
-					'args'                => array(
-						'id'             => array(
-							'type'              => 'integer',
-							'required'          => true,
-							'sanitize_callback' => 'absint',
-						),
-						'title'          => array(
-							'type'        => 'string',
-							'minLength'   => 1,
-							'description' => __( 'Media title. Cannot be empty when supplied; omit the field to leave the title unchanged.', 'wpmediaverse' ),
-						),
-						'description'    => array(
-							'type'        => 'string',
-							'description' => __( 'Media description (post HTML allowed).', 'wpmediaverse' ),
-						),
-						'slug'           => array(
-							'type'        => 'string',
-							'description' => __( 'Explicit URL slug. Omit to keep the current slug.', 'wpmediaverse' ),
-						),
-						'privacy'        => array(
-							'type'        => 'string',
-							'description' => __( 'Privacy level (public, members, loggedin, friends, group, space, private, custom, or an extension-added level). "space" is honoured only when the media is on a Space drive (see the mvs_media_drive filter); on a personal drive it resolves to private.', 'wpmediaverse' ),
-						),
-						'allow_download' => array(
-							'type'        => 'boolean',
-							'description' => __( 'Whether viewers may download the original file.', 'wpmediaverse' ),
-						),
-						'tags'           => array(
-							'type'        => 'array',
-							'items'       => array( 'type' => 'string' ),
-							'description' => __( 'Tag names. Send [] to clear.', 'wpmediaverse' ),
-						),
-						'categories'     => array(
-							'type'        => 'array',
-							'items'       => array( 'type' => 'integer' ),
-							'description' => __( 'Category term IDs. Send [] to clear.', 'wpmediaverse' ),
-						),
-					),
+					'args'                => $this->update_item_args(),
 				),
 				array(
 					'methods'             => WP_REST_Server::DELETABLE,
@@ -512,7 +526,7 @@ class MediaController extends WP_REST_Controller {
 
 		// Privacy filtering via index table: the one listing rule Explore and the
 		// activity feed share, so the three cannot drift apart again.
-		list( $mvs_priv_sql, $mvs_priv_params ) = \WPMediaVerse\Core\Plugin::container()->get( 'media_repository' )->explore_privacy_clause( '', (int) $user_id );
+		list( $mvs_priv_sql, $mvs_priv_params ) = \WPMediaVerse\Core\Plugin::container()->get( 'media_repository' )->explore_privacy_clause( '', (int) $user_id, (int) $author );
 		list( $mvs_priv_sql, $mvs_priv_params ) = \WPMediaVerse\Core\Plugin::container()->get( 'media_repository' )->group_scope_clause( 'i', absint( $request->get_param( 'group' ) ), (int) $user_id, $mvs_priv_sql, $mvs_priv_params );
 		$where[] = $mvs_priv_sql;
 		$params  = array_merge( $params, $mvs_priv_params );
@@ -1118,6 +1132,11 @@ class MediaController extends WP_REST_Controller {
 		$is_document          = in_array( (string) \WPMediaVerse\Core\Plugin::container()->get( 'media_repository' )->get( $media_id, 'media_type' ), MediaTypes::DOCUMENTS, true );
 		if ( null !== $allow_download_param && ! $is_document && (bool) get_option( 'mvs_allow_downloads', true ) ) {
 			$update_data['allow_download'] = rest_sanitize_boolean( $allow_download_param ) ? '1' : '0';
+		}
+
+		$allow_comments_param = $request->get_param( 'allow_comments' );
+		if ( null !== $allow_comments_param ) {
+			$update_data['allow_comments'] = rest_sanitize_boolean( is_bool( $allow_comments_param ) ? $allow_comments_param : (string) $allow_comments_param ) ? '1' : '0';
 		}
 
 		// Every refusal above ran before any write; from here on the edit lands.
@@ -2443,11 +2462,11 @@ class MediaController extends WP_REST_Controller {
 			'doc_icon'          => $mvs_doc_icon,
 			'doc_label'         => $mvs_doc_label,
 			'privacy'           => $privacy_value,
-			// The album this photo is in, whose privacy it shows with, or null. own_privacy - what the member
-			// chose, back in force when the photo leaves the album - only for
-			// whoever may edit the photo.
+			// The album this photo is in, whose privacy it shows with, or null. own_privacy (what the member chose,
+			// back in force when the photo leaves the album) only for whoever may edit the photo.
 			'album'             => $this->album_summary( (int) ( $all['album_id'] ?? 0 ), $can_edit ? (string) ( $all['own_privacy'] ?? '' ) : null ),
 			'allow_download'    => $allow_download,
+			'allow_comments'    => '0' !== ( isset( $all['allow_comments'] ) ? (string) $all['allow_comments'] : '' ),
 			// Display filename — original user-provided name when the upload
 			// strategy hashed the on-disk basename (1.2.1+). Falls back to the
 			// stored file_path basename for older uploads / sanitized strategy.

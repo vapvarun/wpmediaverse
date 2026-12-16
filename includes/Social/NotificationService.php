@@ -27,6 +27,7 @@ class NotificationService {
 		'new_follower',
 		'media_reaction',
 		'media_comment',
+		'comment_reply',
 		'media_mention',
 		'media_favorite',
 		'new_message',
@@ -213,7 +214,7 @@ class NotificationService {
 				$rendered['message'],
 				$rendered['link'],
 				$comment_id,
-				CommunityNotificationContract::payload( $notification_id, $user_id, $type, $actor_id, $media_id, $rendered['message'], $rendered['link'], $rendered['message_grouped'] )
+				CommunityNotificationContract::payload( $notification_id, $user_id, $type, $actor_id, $media_id, $rendered['message'], $rendered['link'], $rendered['message_grouped'], (int) $comment_id )
 			);
 
 			return $notification_id;
@@ -463,6 +464,15 @@ class NotificationService {
 	public function on_comment( int $media_id, int $user_id, int $comment_id ): void {
 		$owner = (int) \WPMediaVerse\Core\Plugin::container()->get( 'media_repository' )->get( $media_id, 'post_author' );
 		$this->create( $owner, 'media_comment', $user_id, $media_id, $comment_id );
+
+		// A reply also tells the member who wrote the comment it answers. Replies hang off the top comment of
+		// their thread, so that is who hears. The owner is skipped: media_comment above already told them.
+		$comment = get_comment( $comment_id );
+		$parent  = $comment && $comment->comment_parent ? get_comment( (int) $comment->comment_parent ) : null;
+		$author  = $parent ? (int) $parent->user_id : 0;
+		if ( $author > 0 && $author !== $owner ) {
+			$this->create( $author, 'comment_reply', $user_id, $media_id, $comment_id );
+		}
 	}
 
 	/**
@@ -589,7 +599,7 @@ class NotificationService {
 			'is_read'    => ! empty( $row->read_at ),
 			'created_at' => $row->created_at,
 			// created_at is UTC; the label is relative, so no timezone guess in the browser.
-			'date_human' => sprintf( /* translators: %s: time span, e.g. "5 mins" */ __( '%s ago', 'wpmediaverse' ), human_time_diff( (int) strtotime( $row->created_at . ' UTC' ), time() ) ),
+			'date_human' => sprintf( /* translators: %s: human-readable time difference, e.g. "2 days" */ __( '%s ago', 'wpmediaverse' ), human_time_diff( (int) strtotime( $row->created_at . ' UTC' ), time() ) ),
 		);
 	}
 
@@ -711,11 +721,19 @@ class NotificationService {
 
 			case 'media_comment':
 				if ( $media_title ) {
-					/* translators: 1: user name, 2: media title */
+					/* translators: 1: the member who commented, 2: the media item. */
 					return sprintf( __( '%1$s commented on %2$s', 'wpmediaverse' ), $actor_name, $media_title );
 				}
 				/* translators: %s: user name */
 				return sprintf( __( '%s commented on your media', 'wpmediaverse' ), $actor_name );
+
+			case 'comment_reply':
+				if ( $media_title ) {
+					/* translators: 1: the member who replied, 2: the media item. */
+					return sprintf( __( '%1$s replied to your comment on %2$s', 'wpmediaverse' ), $actor_name, $media_title );
+				}
+				/* translators: %s: user name */
+				return sprintf( __( '%s replied to your comment', 'wpmediaverse' ), $actor_name );
 
 			case 'media_mention':
 				/* translators: %s: user name */

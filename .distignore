@@ -87,3 +87,7 @@
 # Vendored libraries ship as-is (lucide.min.js is enqueued as mvs-lucide).
 !/assets/js/vendor/*.min.js
 !/assets/js/vendor/*.min.css
+
+# Translation tooling config (dotfiles; grunt copy skips them too)
+/.wbcom-i18n.json
+/.wbcom-i18n-glossary.json

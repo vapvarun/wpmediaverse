@@ -155,7 +155,7 @@ class ActivityFormIntegration {
 				'strategy'  => 'defer',
 			)
 		);
-		wp_set_script_translations( 'mvs-bp-activity-media', 'wpmediaverse' );
+		wp_set_script_translations( 'mvs-bp-activity-media', 'wpmediaverse', MVS_PLUGIN_DIR . 'languages' );
 		wp_localize_script(
 			'mvs-bp-activity-media',
 			'mvsActivityMedia',

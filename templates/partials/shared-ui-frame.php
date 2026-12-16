@@ -9,7 +9,7 @@
  * - Toast notifications
  *
  * @package WPMediaVerse
- * @version 2.8.0
+ * @version 2.8.1
  */
 
 defined( 'ABSPATH' ) || exit;
@@ -71,13 +71,13 @@ wp_interactivity_state(
 			'reportDetails'        => __( 'Add details (optional)', 'wpmediaverse' ),
 			'confirm'              => __( 'Confirm', 'wpmediaverse' ),
 			'deleteAction'         => __( 'Delete', 'wpmediaverse' ),
-			/* translators: %s: number of views (1). */
+			/* translators: %s: number of views, formatted for the current locale. */
 			'viewOne'              => _n( '%s view', '%s views', 1, 'wpmediaverse' ),
-			/* translators: %s: number of views (2 or more). */
+			/* translators: %s: number of views, formatted for the current locale. */
 			'viewMany'             => _n( '%s view', '%s views', 2, 'wpmediaverse' ),
-			/* translators: %s: number of downloads (1). */
+			/* translators: %s: number of downloads, formatted for the current locale. */
 			'downloadOne'          => _n( '%s download', '%s downloads', 1, 'wpmediaverse' ),
-			/* translators: %s: number of downloads (2 or more). */
+			/* translators: %s: number of downloads, formatted for the current locale. */
 			'downloadMany'         => _n( '%s download', '%s downloads', 2, 'wpmediaverse' ),
 			'loadMediaFailed'      => __( 'Could not load this media. Try again.', 'wpmediaverse' ),
 			'saveFailedKept'       => __( 'Could not save. Your changes are still here.', 'wpmediaverse' ),
@@ -111,7 +111,7 @@ wp_interactivity_state(
 			'filesUploadedOne'     => _n( '%d file uploaded!', '%d files uploaded!', 1, 'wpmediaverse' ),
 			/* translators: %d: number of files uploaded. */
 			'filesUploaded'        => _n( '%d file uploaded!', '%d files uploaded!', 2, 'wpmediaverse' ),
-			/* translators: 1: uploaded count, 2: failed count. */
+			/* translators: 1: files uploaded, 2: files that failed */
 			'uploadedFailed'       => __( '%1$d uploaded, %2$d failed.', 'wpmediaverse' ),
 			'uploadFailedRetry'    => __( 'Upload failed. Please try again.', 'wpmediaverse' ),
 			/* translators: %s: album name. */
@@ -614,7 +614,7 @@ wp_interactivity_state(
 					<?php endif; ?>
 					<a class="mvs-lightbox-action" data-wp-bind--href="state.lightboxPermalink" target="_blank" aria-label="<?php esc_attr_e( 'Open this media in a new tab', 'wpmediaverse' ); ?>">
 						<i data-lucide="external-link" aria-hidden="true"></i>
-						<span class="mvs-lightbox-action__label"><?php esc_html_e( 'Open', 'wpmediaverse' ); ?></span>
+						<span class="mvs-lightbox-action__label"><?php /* translators: Button verb: open this media item in a new tab (not "public"). */ esc_html_e( 'Open', 'wpmediaverse' ); ?></span>
 					</a>
 					<?php // Reporting is a Pro feature: Free has no queue/UI to read or resolve reports. ?>
 					<?php // Shown by default; site owners opt out in Settings -> Moderation. ?>
@@ -644,8 +644,11 @@ wp_interactivity_state(
 					<h3 class="mvs-lightbox-comments-heading" data-wp-bind--hidden="!state.lightboxHasComments">
 						<?php esc_html_e( 'Comments', 'wpmediaverse' ); ?>
 					</h3>
+					<p class="mvs-lightbox-comments-off" data-wp-bind--hidden="!state.lightboxCommentsOff" hidden>
+						<?php esc_html_e( 'Comments are turned off for this item.', 'wpmediaverse' ); ?>
+					</p>
 					<?php if ( $mvs_is_logged_in ) : ?>
-						<div class="mvs-lightbox-comment-form">
+						<div class="mvs-lightbox-comment-form" data-wp-bind--hidden="state.lightboxCommentsOff">
 							<?php // A placeholder is not an accessible name: it is not announced by every screen reader, and it disappears the moment the member types. ?>
 							<input type="text" class="mvs-lightbox-comment-input"
 								aria-label="<?php esc_attr_e( 'Add a comment', 'wpmediaverse' ); ?>"
@@ -660,7 +663,7 @@ wp_interactivity_state(
 							</button>
 						</div>
 					<?php else : ?>
-						<p class="mvs-lightbox-login-prompt">
+						<p class="mvs-lightbox-login-prompt" data-wp-bind--hidden="state.lightboxCommentsOff">
 							<a href="<?php echo esc_url( \WPMediaVerse\Core\TemplateHelpers::login_url( home_url( sanitize_text_field( wp_unslash( $_SERVER['REQUEST_URI'] ?? '/' ) ) ) ) ); ?>">
 								<?php esc_html_e( 'Log in to comment', 'wpmediaverse' ); ?>
 							</a>
@@ -722,7 +725,7 @@ wp_interactivity_state(
 							</li>
 						</template>
 					</ul>
-					<p class="mvs-lightbox-no-comments" data-wp-bind--hidden="state.lightboxHasComments">
+					<p class="mvs-lightbox-no-comments" data-wp-bind--hidden="state.lightboxHideNoComments">
 						<?php esc_html_e( 'No comments yet. Be the first to say something!', 'wpmediaverse' ); ?>
 					</p>
 					<a class="mvs-lightbox-view-all-comments" data-wp-bind--href="state.lightboxPermalink" data-wp-bind--hidden="!state.lightboxHasMoreComments">

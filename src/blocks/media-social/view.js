@@ -190,7 +190,7 @@ function showUpdatedMedia( ctx, detail ) {
 	}
 }
 
-const { state } = store( 'mvs/media-social', {
+const { state, actions } = store( 'mvs/media-social', {
 	state: {
 		reactions: [],
 		userReaction: '',
@@ -529,14 +529,63 @@ const { state } = store( 'mvs/media-social', {
 		},
 
 		// Albums only: a media item saves through the shared edit form.
-		async saveEdit() {
-			const ctx = getContext();
+		async saveEdit( ctxArg ) {
+			// Re-entered from the confirm dialog's callback, outside any directive.
+			const ctx = typeof ctxArg?.restUrl === 'string' ? ctxArg : getContext();
 			ctx.saving = true;
 			const payload = {
 				title: ctx.editTitle,
 				description: ctx.editDesc,
 				privacy: ctx.editPrivacy,
 			};
+
+			// A photo in an album shows with the album's privacy: ask before a
+			// privacy change hides its photos or shows them to more people, as
+			// My Media > Albums does.
+			if ( 'album' === ctx.type && ! ctx.privacyConfirmed && ctx.editPrivacy !== ctx.initialPrivacy ) {
+				const level = ( slug ) => ( state.i18n?.privacyLevels || {} )[ slug || 'public' ] || 0;
+				const next = level( ctx.editPrivacy );
+				let total = 0;
+				let widened = 0;
+				try {
+					const res = await window.mvsRest.restFetch( ctx.restUrl + 'albums/' + ctx.mediaId );
+					// A host's space album keeps each photo's own privacy: nothing to warn about.
+					const own = false === res?.data?.inherits_privacy ? {} : res?.data?.own_privacy_counts || {};
+					Object.keys( own ).forEach( ( slug ) => {
+						total += own[ slug ];
+						if ( level( slug ) > next ) {
+							widened += own[ slug ];
+						}
+					} );
+					// Items with no stored own level still show with the album's.
+					if ( false !== res?.data?.inherits_privacy ) {
+						total = Math.max( total, parseInt( res?.data?.media_count, 10 ) || 0 );
+					}
+				} catch { /* no count: save without the prompt rather than block it */ }
+
+				const label = String( ( state.i18n?.privacyLabels || {} )[ ctx.editPrivacy ] || ctx.editPrivacy ).split( ':' )[ 0 ].trim();
+				const confirmAndSave = () => {
+					ctx.privacyConfirmed = true;
+					actions.saveEdit( ctx );
+				};
+				let message = '';
+				let button = '';
+				if ( next > level( ctx.initialPrivacy ) && total > 0 ) {
+					message = 1 === total ? state.i18n?.albumNarrowsOne : state.i18n?.albumNarrows;
+					message = ( message || 'Changing this album to "%2$s" makes its %1$d items show as "%2$s" while they are in it.' ).replace( '%1$d', total );
+					button = state.i18n?.changeAlbumPrivacy || 'Change album privacy';
+				} else if ( widened > 0 ) {
+					message = 1 === widened ? state.i18n?.albumWidensOne : state.i18n?.albumWidens;
+					message = ( message || '%1$d items are set to be more private than "%2$s". While they are in this album, they will show as "%2$s".' ).replace( '%1$d', widened );
+					button = ( state.i18n?.showThemAs || 'Show them as "%s"' ).replace( '%s', label );
+				}
+				if ( message ) {
+					ctx.saving = false;
+					sharedUI.actions.showConfirm( message.replace( /%2\$s/g, label ), confirmAndSave, button );
+					return;
+				}
+			}
+			ctx.privacyConfirmed = false;
 
 			try {
 				const res = await window.mvsRest.restFetch( ctx.restUrl + endpoint( ctx ) + ctx.mediaId, {
@@ -554,6 +603,7 @@ const { state } = store( 'mvs/media-social', {
 				if ( titleEl ) titleEl.textContent = updated.title || '';
 				const descEl = document.querySelector( '.mvs-album-description' );
 				if ( descEl ) descEl.textContent = updated.description || '';
+				ctx.initialPrivacy = ctx.editPrivacy;
 
 				sharedUI.actions.showToast( ( state.i18n?.albumSaved || 'Album saved!' ), 'success' );
 			} catch ( e ) {

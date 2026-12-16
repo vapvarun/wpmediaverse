@@ -1124,6 +1124,9 @@ class UploadService {
 
 		$size = self::image_size( $path, $mime );
 		if ( ! $size && in_array( $mime, HeicConverter::MIMES, true ) ) {
+			if ( ! wp_image_editor_supports( array( 'mime_type' => 'image/heic' ) ) ) {
+				return HeicConverter::unsupported(); // Nothing here reads HEIC: give the JPEG steps, not "broken file".
+			}
 			return new WP_Error(
 				'mvs_invalid_image',
 				__( 'This image is not a normal photo file. Save it again from a photo editor and try again.', 'wpmediaverse' ),

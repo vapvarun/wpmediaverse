@@ -10,7 +10,7 @@
  *
  * @package WPMediaVerse
  * @since   2.7.0
- * @version 2.8.0
+ * @version 2.8.1
  *
  * @var string $mvs_edit_prefix Prefix that keeps element ids unique when the form is on the page twice.
  */
@@ -107,6 +107,17 @@ $mvs_edit_prefix = isset( $mvs_edit_prefix ) ? sanitize_html_class( (string) $mv
 			</p>
 		</div>
 		<?php endif; ?>
+		<div class="mvs-modal-field mvs-modal-field--checkbox">
+			<label for="<?php echo esc_attr( $mvs_edit_prefix ); ?>-allow-comments">
+				<input type="checkbox" id="<?php echo esc_attr( $mvs_edit_prefix ); ?>-allow-comments"
+					data-wp-on--change="actions.toggleEditAllowComments"
+					data-wp-bind--checked="state.editModalAllowComments" />
+				<?php esc_html_e( 'Allow comments on this media', 'wpmediaverse' ); ?>
+			</label>
+			<p class="mvs-modal-field-hint">
+				<?php esc_html_e( 'Uncheck to stop new comments. Comments already posted stay visible.', 'wpmediaverse' ); ?>
+			</p>
+		</div>
 		<div class="mvs-replace-file-row" data-wp-bind--hidden="!state.editModalCanReplace">
 			<label class="mvs-btn mvs-btn--secondary mvs-btn--small mvs-replace-file-label">
 				<span aria-hidden="true">&#8635;</span> <?php esc_html_e( 'Replace File', 'wpmediaverse' ); ?>

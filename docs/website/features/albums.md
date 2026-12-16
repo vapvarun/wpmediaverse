@@ -53,7 +53,7 @@ Updating to 2.6.0 changes nothing you can see: each photo's current privacy is r
 
 Site owners who want album and photo privacy to stay fully independent (the behaviour before 2.3.0) can return `false` from the `mvs_album_inherit_privacy` filter.
 
-When `mvs_album_inherit_privacy` returns `false`, each photo keeps its own privacy inside the album, so a viewer who can see the album but not a photo does not see that photo in it.
+When `mvs_album_inherit_privacy` returns `false`, each photo keeps its own privacy inside the album, so a viewer who can see the album but not a photo does not see that photo in it. The album screens then skip both privacy prompts, since changing the album changes none of its photos. BuddyNext space albums work this way, and the album REST response says so in `inherits_privacy`.
 
 ## Displaying an Album
 
@@ -78,7 +78,7 @@ When `mvs_album_inherit_privacy` returns `false`, each photo keeps its own priva
 |--------|----------|-------------|
 | `GET` | `/mvs/v1/albums` | List albums with `media_count`; add `with_items=1` for each album's media ids (the single album route always has them) |
 | `POST` | `/mvs/v1/albums` | Create album |
-| `GET` | `/mvs/v1/albums/{id}` | Get album |
+| `GET` | `/mvs/v1/albums/{id}` | Get album; `inherits_privacy` is `false` when its photos keep their own privacy |
 | `PUT` | `/mvs/v1/albums/{id}` | Update album |
 | `DELETE` | `/mvs/v1/albums/{id}` | Delete album |
 | `GET` | `/mvs/v1/albums/{id}/items` | List album media |

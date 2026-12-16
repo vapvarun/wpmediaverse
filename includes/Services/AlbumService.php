@@ -248,6 +248,21 @@ class AlbumService {
 	}
 
 	/**
+	 * Whether an album's photos take its privacy (`mvs_album_inherit_privacy`).
+	 * False on a host's space album, whose privacy is only a container flag.
+	 *
+	 * @since 2.8.1
+	 *
+	 * @param int   $album_id  Album ID.
+	 * @param int[] $media_ids Photos concerned, empty for the album as a whole.
+	 * @return bool
+	 */
+	public function inherits_privacy( int $album_id, array $media_ids = array() ): bool {
+		/** This filter is documented in includes/Services/AlbumService.php */
+		return (bool) apply_filters( 'mvs_album_inherit_privacy', true, $album_id, $media_ids );
+	}
+
+	/**
 	 * A member sets a privacy on a photo that sits in an album.
 	 *
 	 * The album decides what the photo shows with, so the choice is kept as the
@@ -262,8 +277,7 @@ class AlbumService {
 	 */
 	public function keep_own_privacy_if_in_album( int $media_id, string $privacy ): bool {
 		$album_id = $this->album_of( $media_id );
-		/** This filter is documented in includes/Services/AlbumService.php */
-		if ( $album_id <= 0 || ! apply_filters( 'mvs_album_inherit_privacy', true, $album_id, array( $media_id ) ) ) {
+		if ( $album_id <= 0 || ! $this->inherits_privacy( $album_id, array( $media_id ) ) ) {
 			return false;
 		}
 

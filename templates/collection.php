@@ -6,7 +6,7 @@
  * Override by copying to your-theme/wpmediaverse/collection.php
  *
  * @package WPMediaVerse
- * @version 2.8.0
+ * @version 2.8.1
  */
 
 defined( 'ABSPATH' ) || exit;
@@ -89,7 +89,7 @@ require MVS_PLUGIN_DIR . 'templates/partials/router-region-open.php';
 					<span class="mvs-collection-meta-text">
 						<?php
 						printf(
-							/* translators: %d: number of items */
+							/* translators: %d: number of items. */
 							esc_html( _n( '%d item', '%d items', $mvs_coll_total, 'wpmediaverse' ) ),
 							(int) $mvs_coll_total
 						);

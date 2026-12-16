@@ -40,6 +40,21 @@ final class HeicConverter {
 	}
 
 	/**
+	 * The refusal for a HEIC photo this server has no way to read, with the steps to send a JPEG instead.
+	 *
+	 * @since 2.8.1
+	 *
+	 * @return WP_Error
+	 */
+	public static function unsupported(): WP_Error {
+		return new WP_Error(
+			'mvs_heic_not_supported',
+			__( 'This photo is in HEIC format, which this site cannot convert. On iPhone, set Settings > Camera > Formats to Most Compatible, or share the photo as JPEG.', 'wpmediaverse' ),
+			array( 'status' => 400 )
+		);
+	}
+
+	/**
 	 * Convert the uploaded file in place.
 	 *
 	 * @param array<string,mixed> $file Uploaded file ($_FILES shape).
@@ -49,11 +64,7 @@ final class HeicConverter {
 		$path   = (string) ( $file['tmp_name'] ?? '' );
 		$editor = wp_image_editor_supports( array( 'mime_type' => 'image/heic' ) ) ? wp_get_image_editor( $path ) : null;
 		if ( ! $editor || is_wp_error( $editor ) ) {
-			return new WP_Error(
-				'mvs_heic_not_supported',
-				__( 'This photo is in HEIC format, which this site cannot convert. On iPhone, set Settings > Camera > Formats to Most Compatible, or share the photo as JPEG.', 'wpmediaverse' ),
-				array( 'status' => 400 )
-			);
+			return self::unsupported();
 		}
 
 		$saved = $editor->save( $path . '.jpg', 'image/jpeg' );

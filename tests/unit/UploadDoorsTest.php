@@ -138,6 +138,20 @@ class UploadDoorsTest extends WP_UnitTestCase {
 		$this->assertSame( MB_IN_BYTES, $uploads['avatar']['max_size'] ?? 0 );
 	}
 
+	public function test_app_config_publishes_the_privacy_picker(): void {
+		update_option( 'mvs_default_privacy', 'members' );
+		$data = rest_do_request( new \WP_REST_Request( 'GET', '/mvs/v1/app/config' ) )->get_data();
+		delete_option( 'mvs_default_privacy' );
+
+		$this->assertSame(
+			array_keys( \WPMediaVerse\Core\TemplateHelpers::privacy_choices() ),
+			array_column( $data['privacy_choices'] ?? array(), 'value' ),
+			'The app offers exactly the levels the website pickers offer, in the same order.'
+		);
+		$this->assertNotContains( 'friends', array_column( $data['privacy_choices'] ?? array(), 'value' ), 'Friends only with BuddyPress Friends.' );
+		$this->assertSame( 'members', $data['default_privacy'] ?? '' );
+	}
+
 	public function test_a_chat_video_gets_the_poster_its_sender_captured(): void {
 		$video = wp_tempnam( 'mvs-chat-video' );
 		copy( dirname( __DIR__ ) . '/fixtures/m4v-brand.mp4', $video );

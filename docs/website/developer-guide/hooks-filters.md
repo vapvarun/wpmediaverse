@@ -108,6 +108,7 @@ Every hook Free and Pro fire, generated from the code (`php bin/hooks-reference.
 | `mvs_challenge_email_winner_body` | filter | Pro | 1.1.2 |
 | `mvs_challenge_email_winner_subject` | filter | Pro | 1.1.2 |
 | `mvs_challenge_entry_submitted` | action | Pro | 1.0.0 |
+| `mvs_challenge_entry_withdrawn` | action | Pro | 2.8.1 |
 | `mvs_challenge_finalized` | action | Pro | 1.0.0 |
 | `mvs_challenge_voting_started` | action | Pro | 1.1.3 |
 | `mvs_challenge_winner_named` | action | Pro | 1.3.0 |
@@ -1571,7 +1572,7 @@ add_filter( 'mvs_should_send_notification', function( bool $should_send, int $us
 
 A host community plugin (BuddyNext) is a display + push layer - it never re-implements this plugin's own rules. Every dispatch that reaches `mvs_notification_created` with a real member recipient (a `$user_id` that is not the actor) carries a shared payload as the hook's 9th argument, built ONCE by `WPMediaVerse\Social\CommunityNotificationContract::payload()` from the SAME `$message`/`$link` the hook's 6th/7th arguments already carry - never a second render of the notification text.
 
-Four of this plugin's own types are a HOST's screen, not this plugin's: `new_follower`, `media_comment`, `media_favorite` and `new_message` already have their own first-class surface in a community plugin, so a host tells this plugin to skip creating those entirely (`mvs_should_send_notification`) and sends its own bell row, email and push. The contract payload is never built for those four either way. `report_resolved` names no media and links nowhere a host's bell could deep-link to, so it is never declared or sent through the contract - it stays a plugin-native-only notification. That leaves **`media_reaction`** and **`media_mention`** as the types a host actually receives.
+Four of this plugin's own types are a HOST's screen, not this plugin's: `new_follower`, `media_comment`, `media_favorite` and `new_message` already have their own first-class surface in a community plugin, so a host tells this plugin to skip creating those entirely (`mvs_should_send_notification`) and sends its own bell row, email and push. The contract payload is never built for those four either way. `report_resolved` names no media and links nowhere a host's bell could deep-link to, so it is never declared or sent through the contract - it stays a plugin-native-only notification. That leaves **`media_reaction`**, **`comment_reply`** (since 2.8.1) and **`media_mention`** as the types a host actually receives. `comment_reply` tells the member whose comment was answered; it is not one of the host's four because a host's comment notification reaches only the media owner.
 
 **Only declared types carry a payload.** `payload()` sends a type only when it appears in `mvs_community_notification_types`, so a type another plugin adds to `mvs_notification_types` (Pro's battles, challenges, tournaments and shared documents) stays out of the host bell until it is declared with its own object mapping.
 
@@ -1595,7 +1596,7 @@ Three more seams complete the contract, all registered by `CommunityNotification
 
 | Hook | Type | Args | Purpose |
 |------|------|------|---------|
-| `mvs_community_notification_types` | filter | `(array $types)` → `array` | Declares `media_reaction` and `media_mention` (`slug => {label, description, default_on}`), so a host lists one settings switch per type. |
+| `mvs_community_notification_types` | filter | `(array $types)` → `array` | Declares `media_reaction`, `comment_reply` and `media_mention` (`slug => {label, description, default_on}`), so a host lists one settings switch per type; Pro adds `document_shared` and `battle_invite`. Since 2.8.1 a declared type the owner can email about (Settings > Emails) also carries `email`: true while that switch is on and the host owns the email, so the host sends it (this plugin never does on a host's site); a type this plugin emails itself (`host_owned` false) carries `email`: false. A declaration that already sets `email` keeps it. |
 | `mvs_community_notification_visible` | filter | `(array $visible, int $viewer_id, array $targets)` → `array` | Per-viewer visibility for a page of bell rows, answered through the SAME `PrivacyService::can_view()` every other privacy decision in this plugin uses - never a second access rule. |
 | `mvs_community_notification_removed` | action | `(string $object_type, int $object_id)` | Fired on `mvs_media_deleted` (permanent delete only - trash/restore is a visibility question, answered by the filter above, not removal). |
 

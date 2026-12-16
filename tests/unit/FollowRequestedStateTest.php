@@ -94,4 +94,19 @@ class FollowRequestedStateTest extends WP_UnitTestCase {
 		$this->assertMatchesRegularExpression( '#mvs-follow-toggle[^>]*>\s*Following\s*</button>#s', $html );
 		$this->assertStringContainsString( 'aria-pressed="true"', $html, 'Screen readers hear the follow is on.' );
 	}
+
+	/**
+	 * The REST profile carries the same answer, so an app can show Requested after a reload too.
+	 */
+	public function test_rest_profile_reports_a_pending_request(): void {
+		$read = fn() => rest_do_request( new \WP_REST_Request( 'GET', '/mvs/v1/users/' . $this->member ) )->get_data();
+
+		$this->assertFalse( $read()['follow_requested'], 'Nothing pending: false.' );
+
+		add_filter( 'mvs_follow_is_requested', '__return_true' );
+		$this->assertTrue( $read()['follow_requested'], 'The community plugin answers the same filter.' );
+
+		wp_set_current_user( 0 );
+		$this->assertFalse( $read()['follow_requested'], 'A guest has no request.' );
+	}
 }

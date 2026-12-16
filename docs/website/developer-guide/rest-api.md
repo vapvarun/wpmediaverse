@@ -506,7 +506,7 @@ Access rules and grants (`/media/{id}/rules`, `/media/{id}/grant`, `/me/grants`,
 
 **Auth:** Authenticated. Rate-limited to 30/min.
 
-Follow a user.
+Follow a user. Answers `{ "following": true, "counts": {...} }`. When a community plugin turns the follow into a request (a private account), it answers `202` with `{ "following": false, "requested": true, "counts": {...} }`; `DELETE` withdraws the request.
 
 ### DELETE /users/{id}/follow
 
@@ -595,7 +595,7 @@ Remove the custom avatar and revert to Gravatar.
 
 **Auth:** Public. Rate-limited to 60/min.
 
-Get a user's public profile: bio, avatar URL, follower/following counts, and public media count. `user_login` / `user_registered` are returned only to the user themselves or to admins (enumeration hardening).
+Get a user's public profile: bio, avatar URL, follower/following counts, and public media count, plus `is_following` and `follow_requested` for the signed-in viewer. `follow_requested` is true while the viewer's follow waits as a request; a community plugin answers it through the `mvs_follow_is_requested` filter, and without one it is always false. `/users/search` and `/users/suggested` rows carry the same two fields. `user_login` / `user_registered` are returned only to the user themselves or to admins (enumeration hardening).
 
 ### GET /users/{id}/media
 
@@ -932,9 +932,20 @@ Single call a client makes before theming itself and deciding which feature surf
     "follows": true,
     "notifications": true,
     "activity": true
-  }
+  },
+  "privacy_choices": [
+    { "value": "public", "label": "Public: anyone can see" },
+    { "value": "members", "label": "Members: logged-in users only" },
+    { "value": "followers", "label": "Followers: people who follow you" },
+    { "value": "private", "label": "Only me: hidden from everyone else" }
+  ],
+  "default_privacy": "public"
 }
 ```
+
+The response also carries `legal`, `auth` and `uploads` blocks (not shown above).
+
+`privacy_choices` lists the privacy levels a member may pick for a new upload, in display order, from the same list the website's pickers print (filter `mvs_privacy_choices`); `friends` appears only when BuddyPress Friends is active. `default_privacy` is the level a new upload starts on. Build the upload privacy picker from these two keys, and hide it when `features.user_privacy` is `false`: the server then applies the site default to every upload. Both keys were added in 2.8.1; an older site does not send them.
 
 `features.messaging` is `false` when the Messages switch is off (`mvs_messaging_enabled`) or `mvs_dm_access` is `nobody`/`disabled`/`none`. Hide the app's Messages tab when it is `false`. Pro extends `features` with its own toggles (battles, challenges, tournaments, boosts, streaks, video, stories, …) and can populate `accent_color` / `logo_url` / `login_bg_url` / `dark_mode_default` / `layout` from its Mobile App Branding settings.
 
@@ -1001,6 +1012,7 @@ Save the current user's interest picks. Only valid `mvs_category` term IDs are k
     "profile_url": "https://example.com/media/@jane/",
     "follower_count": 120,
     "is_following": false,
+    "follow_requested": false,
     "sample_media": ["https://example.com/.../thumb1.jpg"]
   }
 ]

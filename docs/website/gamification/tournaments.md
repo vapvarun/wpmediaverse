@@ -23,10 +23,12 @@ Enter a single-elimination bracket competition - submit your best photo, survive
 
 You do not pick a photo when you register. You submit a photo for each match.
 
+To leave, click **Unregister** beside **Registered** on the list card or the tournament page, and confirm. You can leave while registration is open; once the bracket has started, the page says you can no longer unregister.
+
 ### Playing Your Matches
 
 1. When the bracket is generated, open the tournament and find your match
-2. Click **Submit Your Photo**, choose one of your photos, and click **Submit Photo**
+2. Click **Submit Your Photo**, choose one of your public photos or click **Upload a new photo**, then click **Submit Photo**. A photo uploaded here is public, because tournaments are public
 3. When both players have submitted, the match opens for voting
 
 ### Following the Bracket

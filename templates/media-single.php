@@ -6,7 +6,7 @@
  * Override by copying to your-theme/wpmediaverse/media-single.php
  *
  * @package WPMediaVerse
- * @version 2.8.0
+ * @version 2.8.1
  */
 
 defined( 'ABSPATH' ) || exit;
@@ -834,7 +834,9 @@ $mvs_archive_url = \WPMediaVerse\Core\Plugin::container()->get( 'template_helper
 			<!-- Comments Section -->
 			<div class="mvs-comments-section">
 				<h3 class="mvs-comments-title"><?php esc_html_e( 'Comments', 'wpmediaverse' ); ?></h3>
-				<?php /** This filter is documented in includes/Social/CommentService.php */ if ( is_user_logged_in() && apply_filters( 'mvs_can_comment', true, $mvs_media_id, get_current_user_id() ) ) : ?>
+				<?php if ( ! \WPMediaVerse\Core\Plugin::container()->get( 'media_repository' )->comments_allowed( (int) $mvs_media_id ) ) : ?>
+					<p class="mvs-comments-off"><?php esc_html_e( 'Comments are turned off for this item.', 'wpmediaverse' ); ?></p>
+				<?php elseif ( is_user_logged_in() && \WPMediaVerse\Social\CommentService::can_comment( (int) $mvs_media_id, get_current_user_id() ) ) : ?>
 					<form class="mvs-comment-form" data-wp-on--submit="actions.submitComment">
 						<textarea placeholder="<?php esc_attr_e( 'Write a comment...', 'wpmediaverse' ); ?>" rows="2"
 							data-wp-bind--value="context.commentText"

@@ -8,7 +8,7 @@
  * Override by copying to your-theme/wpmediaverse/album.php
  *
  * @package WPMediaVerse
- * @version 2.8.0
+ * @version 2.8.1
  */
 
 defined( 'ABSPATH' ) || exit;
@@ -111,7 +111,7 @@ $mvs_archive_url = \WPMediaVerse\Core\Plugin::container()->get( 'template_helper
 					<span class="mvs-collection-meta-text">
 						<?php
 						printf(
-							/* translators: %d: number of items */
+							/* translators: %d: number of items. */
 							esc_html( _n( '%d item', '%d items', $mvs_display_count, 'wpmediaverse' ) ),
 							(int) $mvs_display_count
 						);
@@ -158,6 +158,7 @@ $mvs_archive_url = \WPMediaVerse\Core\Plugin::container()->get( 'template_helper
 						'editTitle'          => get_the_title(),
 						'editDesc'           => get_the_content(),
 						'editPrivacy'        => $album_privacy,
+						'privacyConfirmed'   => false,
 						'editTags'           => array(),
 						'tagInput'           => '',
 						'tagResults'         => array(),

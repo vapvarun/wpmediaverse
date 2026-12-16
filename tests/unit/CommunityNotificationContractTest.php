@@ -268,4 +268,41 @@ class CommunityNotificationContractTest extends WP_UnitTestCase {
 
 		$this->assertSame( array( 'media', $media ), $removed );
 	}
+
+	/**
+	 * A reply is an event inside the media row: the payload names the comment,
+	 * and the host is told it is gone once the comment is deleted.
+	 *
+	 * @return void
+	 */
+	public function test_a_deleted_reply_leaves_the_host_bell(): void {
+		$media    = $this->media();
+		$author   = self::factory()->user->create();
+		$replier  = self::factory()->user->create();
+		$comments = Plugin::container()->get( 'comments' );
+
+		$parent = $comments->add( $media, $author, 'Parent' );
+		$parent = is_array( $parent ) ? (int) $parent['id'] : (int) $parent;
+		$reply  = $comments->add( $media, $replier, 'Reply', $parent );
+		$reply  = is_array( $reply ) ? (int) $reply['id'] : (int) $reply;
+
+		$payload = CommunityNotificationContract::payload( 1, $author, 'comment_reply', $replier, $media, 'Replied', 'https://example.test/', '', $reply );
+		$this->assertSame( 'comment', $payload['item_type'] ?? '' );
+		$this->assertSame( $reply, $payload['item_id'] ?? 0 );
+
+		$targets = array(
+			'r' => array(
+				'type'        => 'comment_reply',
+				'object_type' => 'comment',
+				'object_id'   => $reply,
+				'actor_id'    => $replier,
+				'item'        => true,
+			),
+		);
+		$ask     = static fn(): array => (array) apply_filters( 'mvs_community_notification_visible', array( 'r' => true ), $author, $targets );
+
+		$this->assertTrue( $ask()['r'] );
+		wp_delete_comment( $reply, true );
+		$this->assertFalse( $ask()['r'], 'A deleted reply must not stay in the host bell.' );
+	}
 }
