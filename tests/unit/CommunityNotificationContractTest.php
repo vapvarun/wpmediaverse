@@ -290,7 +290,15 @@ class CommunityNotificationContractTest extends WP_UnitTestCase {
 		$this->assertSame( 'comment', $payload['item_type'] ?? '' );
 		$this->assertSame( $reply, $payload['item_id'] ?? 0 );
 
-		$targets = array( 'r' => array( 'type' => 'comment_reply', 'object_type' => 'comment', 'object_id' => $reply, 'actor_id' => $replier, 'item' => true ) );
+		$targets = array(
+			'r' => array(
+				'type'        => 'comment_reply',
+				'object_type' => 'comment',
+				'object_id'   => $reply,
+				'actor_id'    => $replier,
+				'item'        => true,
+			),
+		);
 		$ask     = static fn(): array => (array) apply_filters( 'mvs_community_notification_visible', array( 'r' => true ), $author, $targets );
 
 		$this->assertTrue( $ask()['r'] );
