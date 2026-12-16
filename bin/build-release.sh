@@ -506,9 +506,11 @@ ok "no untracked .min files in the zips"
 step "6d. compiled translations in the zips"
 SHIPPED_LOCALES=( de_DE es_ES fr_FR it_IT ja ko_KR nl_NL pt_BR ru_RU zh_CN )
 missing_mo() {
-	local zip="$1" slug="$2" loc
+	local zip="$1" slug="$2" loc listing
+	# Read the listing once: under pipefail, `unzip | grep -q` fails when grep exits early and unzip gets SIGPIPE.
+	listing="$(unzip -Z1 "$zip")"
 	for loc in "${SHIPPED_LOCALES[@]}"; do
-		unzip -Z1 "$zip" | grep -qx "$slug/languages/$slug-$loc.mo" || echo "$slug/languages/$slug-$loc.mo"
+		grep -qx "$slug/languages/$slug-$loc.mo" <<<"$listing" || echo "$slug/languages/$slug-$loc.mo"
 	done
 }
 MISSING_MO="$(missing_mo "$FREE_ZIP" "$FREE_SLUG")"
