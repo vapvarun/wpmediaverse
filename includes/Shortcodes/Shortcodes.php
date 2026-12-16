@@ -169,10 +169,9 @@ class Shortcodes {
 	 * "handled". An unknown slug falls through to the grid rather than erroring.
 	 *
 	 * An EMPTY layout is offered too, meaning "the site's layout", so a gallery
-	 * on any page follows the owner's feed layout (Basecamp 10594411844, owner
-	 * 2026-12-16). Only for an unscoped gallery: the platform layouts draw the
-	 * whole library and cannot honour an author or type filter, so a profile
-	 * gallery would otherwise list everyone's media.
+	 * on any page follows the owner's feed layout. Only for an unscoped gallery:
+	 * the platform layouts draw the whole library and cannot honour an author or
+	 * type filter, so a profile gallery would otherwise list everyone's media.
 	 *
 	 * Called by the media-grid render, which [mvs_gallery] renders through, so
 	 * the block and the shortcode answer alike.

@@ -385,9 +385,7 @@ class Plugin {
 					return;
 				}
 
-				// Rotate once home: the file returns under its old random name, so
-				// without it the old site-origin URL serves again (take_down() does the same).
-				\WPMediaVerse\Services\UploadService::queue_cloud_repatriation( (int) $media_id, true );
+				\WPMediaVerse\Services\UploadService::queue_cloud_repatriation( (int) $media_id, true ); // Rotate on arrival, as take_down() does, so the old site URL stops serving it.
 			},
 			6,
 			3
