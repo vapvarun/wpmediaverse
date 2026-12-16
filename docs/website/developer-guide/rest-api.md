@@ -932,9 +932,20 @@ Single call a client makes before theming itself and deciding which feature surf
     "follows": true,
     "notifications": true,
     "activity": true
-  }
+  },
+  "privacy_choices": [
+    { "value": "public", "label": "Public: anyone can see" },
+    { "value": "members", "label": "Members: logged-in users only" },
+    { "value": "followers", "label": "Followers: people who follow you" },
+    { "value": "private", "label": "Only me: hidden from everyone else" }
+  ],
+  "default_privacy": "public"
 }
 ```
+
+The response also carries `legal`, `auth` and `uploads` blocks (not shown above).
+
+`privacy_choices` lists the privacy levels a member may pick for a new upload, in display order, from the same list the website's pickers print (filter `mvs_privacy_choices`); `friends` appears only when BuddyPress Friends is active. `default_privacy` is the level a new upload starts on. Build the upload privacy picker from these two keys, and hide it when `features.user_privacy` is `false`: the server then applies the site default to every upload. Both keys were added in 2.8.1; an older site does not send them.
 
 `features.messaging` is `false` when the Messages switch is off (`mvs_messaging_enabled`) or `mvs_dm_access` is `nobody`/`disabled`/`none`. Hide the app's Messages tab when it is `false`. Pro extends `features` with its own toggles (battles, challenges, tournaments, boosts, streaks, video, stories, …) and can populate `accent_color` / `logo_url` / `login_bg_url` / `dark_mode_default` / `layout` from its Mobile App Branding settings.
 

@@ -181,6 +181,20 @@ final class ConfigController extends WP_REST_Controller {
 			// What this member may upload where, from the same readers the server checks with, so the app never
 			// sends a file only to be told 413 or "type not allowed" at the end. Pro adds `documents` alongside.
 			'uploads'           => self::uploads_block( get_current_user_id() ),
+
+			// The privacy levels a member may pick for a new upload, and the one it starts on. A new upload has no
+			// item yet, so the per-item `privacy_options` cannot serve the picker; without this the app hardcoded
+			// its own list and offered BuddyPress "friends" on sites without BuddyPress. Ignore both when
+			// `features.user_privacy` is false: the server then applies the site default to every upload.
+			'privacy_choices'   => array_map(
+				static fn( $value, $label ) => array(
+					'value' => (string) $value,
+					'label' => (string) $label,
+				),
+				array_keys( \WPMediaVerse\Core\TemplateHelpers::privacy_choices() ),
+				\WPMediaVerse\Core\TemplateHelpers::privacy_choices()
+			),
+			'default_privacy'   => \WPMediaVerse\Core\SettingsHelper::get_default_privacy(),
 		);
 
 		/**
