@@ -3,7 +3,7 @@ Contributors: vapvarun, wbcomdesigns
 Tags: media, gallery, buddypress, social media, albums
 Requires at least: 6.5
 Tested up to: 7.2
-Stable tag: 2.8.0
+Stable tag: 2.8.1
 Requires PHP: 8.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
@@ -124,6 +124,29 @@ The importers ship in MediaVerse Pro. With Pro active, run `wp mvs import-rtmedi
 Reaction emoji are Microsoft Fluent Emoji (https://github.com/microsoft/fluentui-emoji), licensed CC BY 4.0.
 
 == Changelog ==
+
+= 2.8.1 - December 2026 =
+
+MediaVerse now speaks all ten of its languages, owners can turn comments off for one item, and private photos stay private everywhere. Lockstep with WPMediaVerse Pro 2.8.1 - install and test both together.
+
+* New      - MediaVerse ships complete translations for German, Spanish, French, Italian, Japanese, Korean, Dutch, Brazilian Portuguese, Russian and Simplified Chinese, so a site in one of these languages shows MediaVerse in it on member pages and in wp-admin.
+* New      - Owners can turn comments off for a single media item from its edit window; the item then shows "Comments are turned off for this item." and comments already posted stay visible.
+* New      - Members are told when someone replies to their comment, on the MediaVerse bell and, with BuddyNext, on the BuddyNext bell.
+* Improve  - A gallery shortcode or Media Grid block with no layout set now uses the site's feed layout, the same as Explore.
+* Improve  - The album page asks before a privacy change that would hide its photos or show them to more people, the same as My Media.
+* Improve  - On a BuddyNext space album, whose photos keep their own privacy, the album screens no longer warn that a privacy change will change its photos.
+* Fix      - French translations now load on the front end and in wp-admin, in the formal "vous".
+* Fix      - A member's own Only me media no longer shows in Explore and the shared feeds; it stays on their own profile and My Media.
+* Fix      - A cloud-stored photo made private now comes back to the site under a new file name, so its old public link stops working.
+* Fix      - Deleting a reply or a mention now removes its notification from the BuddyNext bell too.
+* Fix      - The lightbox no longer invites "be the first to comment" on an item with comments turned off.
+* Fix      - With BuddyNext active, the battle invite and document share emails now follow their switches under Settings > Emails.
+* Dev      - GET /mvs/v1/app/config carries privacy_choices and default_privacy, so an app's upload picker offers the site's own privacy levels.
+* Dev      - Member REST responses carry follow_requested, so an app can show a follow that waits for approval.
+* Dev      - Album REST responses carry inherits_privacy, false when the album's photos keep their own privacy.
+* Dev      - Community notification payloads for a reply or a mention carry the comment as item_type and item_id, and the visibility filter answers per comment.
+* Dev      - Templates updated (2.8.1): album.php, collection.php, cpt-archive.php, media-single.php, partials/dashboard-content.php, partials/media-edit-form.php, partials/shared-ui-frame.php.
+* Compat   - Aligned with WPMediaVerse Pro 2.8.1. Install both updates together.
 
 = 2.8.0 - December 2026 =
 
@@ -1313,6 +1336,9 @@ Major release. Automatic image optimization, modern WebP and AVIF formats, cloud
 * GDPR data export and erasure
 
 == Upgrade Notice ==
+
+= 2.8.1 =
+All ten languages translated, comments can be turned off per item, and private photos stay out of shared feeds. Update together with WPMediaVerse Pro 2.8.1.
 
 = 2.8.0 =
 iPhone photos and voice memos upload, uploads follow the owner's file settings everywhere, and Replace no longer waits on cloud storage. Update together with WPMediaVerse Pro 2.8.0.

@@ -10,7 +10,7 @@
  *
  * @package WPMediaVerse
  * @since   2.7.0
- * @version 2.8.0
+ * @version 2.8.1
  *
  * @var string $mvs_edit_prefix Prefix that keeps element ids unique when the form is on the page twice.
  */

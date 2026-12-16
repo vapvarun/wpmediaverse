@@ -105,5 +105,5 @@ Return `null` to let the built-in logic run. Return `true` or `false` to overrid
 On the explore archive (`/media/`), MediaVerse applies automatic privacy filtering through a SQL clause on its own `mvs_media_index` table (a `privacy IN (...) OR post_author = current` gate shared by every explore surface), not a WordPress `posts_where` filter:
 
 - **Logged-out users** see only `public` media.
-- **Logged-in non-moderators** see `public`, `members` media, and their own media (any privacy level).
+- **Logged-in non-moderators** see `public` and `members` media. Their own media at a stricter level (Only me, Followers, Friends) stays on their own profile and in My Media, not in Explore or the shared feeds (since 2.8.1).
 - **Moderators** (`moderate_mvs_media` capability) see all media.

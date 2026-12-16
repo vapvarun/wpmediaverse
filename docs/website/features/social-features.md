@@ -43,6 +43,9 @@ React, comment, follow, and share - MediaVerse turns your media site into a livi
 4. To edit your comment, click the pencil icon next to it (available within 15 minutes of posting)
 5. To delete your comment, click the trash icon. If the comment has replies, the prompt reads "Delete this comment and its N replies?" and the replies go with it, along with the notifications they sent. Developers can keep replies with the `mvs_comment_delete_replies` filter.
 6. In the lightbox, each item of a gallery shows its own reactions and comments as you step through it.
+7. When someone replies to your comment you get a notification. If the reply is deleted, the notification goes too.
+
+The owner of an item can turn comments off for it: open the item's edit window and switch off **Allow comments on this media**. The item then shows "Comments are turned off for this item." instead of the comment box, and comments already posted stay visible.
 
 ### Saving media
 

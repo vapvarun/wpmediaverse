@@ -17,7 +17,7 @@ Run themed photo competitions - your community submits their best shots, votes f
 1. Go to `/media/challenges/` on your site
 2. Click the **Active** tab to see the current challenge theme (e.g., "Golden Hour Photography")
 3. Under **Submit Your Entry**, pick one of your photos or upload a new one, then click **Submit Entry**
-4. Your entry appears in the challenge gallery alongside other participants
+4. Your entry appears in the challenge gallery alongside other participants. While entries are open you can click **Withdraw** on your own entry and confirm, which frees your slot for another photo
 5. When the entry window closes, the challenge moves to the **Voting** tab
 6. Click **Vote** on entries you like. You cannot vote for your own entry. An entry you voted for shows **Voted**
 7. When voting closes, open the **Results** tab to see the ranked results
