@@ -589,7 +589,7 @@ class NotificationService {
 			'is_read'    => ! empty( $row->read_at ),
 			'created_at' => $row->created_at,
 			// created_at is UTC; the label is relative, so no timezone guess in the browser.
-			'date_human' => sprintf( /* translators: %s: time span, e.g. "5 mins" */ __( '%s ago', 'wpmediaverse' ), human_time_diff( (int) strtotime( $row->created_at . ' UTC' ), time() ) ),
+			'date_human' => sprintf( /* translators: %s: human-readable time difference, e.g. "2 days" */ __( '%s ago', 'wpmediaverse' ), human_time_diff( (int) strtotime( $row->created_at . ' UTC' ), time() ) ),
 		);
 	}
 
@@ -711,7 +711,7 @@ class NotificationService {
 
 			case 'media_comment':
 				if ( $media_title ) {
-					/* translators: 1: user name, 2: media title */
+					/* translators: 1: the member who commented, 2: the media item. */
 					return sprintf( __( '%1$s commented on %2$s', 'wpmediaverse' ), $actor_name, $media_title );
 				}
 				/* translators: %s: user name */

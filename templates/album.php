@@ -111,7 +111,7 @@ $mvs_archive_url = \WPMediaVerse\Core\Plugin::container()->get( 'template_helper
 					<span class="mvs-collection-meta-text">
 						<?php
 						printf(
-							/* translators: %d: number of items */
+							/* translators: %d: number of items. */
 							esc_html( _n( '%d item', '%d items', $mvs_display_count, 'wpmediaverse' ) ),
 							(int) $mvs_display_count
 						);

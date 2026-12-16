@@ -237,18 +237,18 @@ wp_interactivity_state(
 			// allows; locales with more than two plural forms are still served
 			// approximately, and fixing that properly means moving the count
 			// server-side, not adding a third string here.
-			/* translators: %d: number of media items. */
+			/* translators: %d: number of items. */
 			'itemCount'               => __( '%d item', 'wpmediaverse' ),
 			// Upload flow.
 			/* translators: 1: rejected file names, 2: supported extensions. */
 			'fileTypeNotAllowed'      => __( 'File type not allowed: %1$s. Supported: %2$s', 'wpmediaverse' ),
-			/* translators: 1: current file number, 2: total files. */
+			/* translators: %1$d: current file number, %2$d: total number of files. */
 			'uploadingProgress'       => __( 'Uploading %1$d of %2$d...', 'wpmediaverse' ),
 			'uploadFailed'            => __( 'Upload failed.', 'wpmediaverse' ),
 			'uploadFailedRetry'       => __( 'Upload failed. Please try again.', 'wpmediaverse' ),
-			/* translators: 1: uploaded count, 2: total files. */
+			/* translators: %1$d: number uploaded, %2$d: total number of files. */
 			'filesUploadedPartialOne' => _n( '%1$d of %2$d file uploaded.', '%1$d of %2$d files uploaded.', 1, 'wpmediaverse' ),
-			/* translators: 1: uploaded count, 2: total files. */
+			/* translators: %1$d: number uploaded, %2$d: total number of files. */
 			'filesUploadedPartial'    => _n( '%1$d of %2$d file uploaded.', '%1$d of %2$d files uploaded.', 2, 'wpmediaverse' ),
 			/* translators: %d: number of files picked for upload. */
 			'uploadNFilesOne'         => _n( 'Upload %d file', 'Upload %d files', 1, 'wpmediaverse' ),

@@ -29,6 +29,7 @@
 #   21  grunt build / npm install failed
 #   30  boot smoke, browser smoke or REST API gate failed
 #   40  required file missing from a staged tree, or cruft leaked in
+#   41  a shipped locale has no compiled .mo in a zip
 #
 # Run from anywhere — the script resolves itself to the Free plugin root.
 #
@@ -496,6 +497,30 @@ if [ -n "$STRAY_MIN" ]; then
 	exit 40
 fi
 ok "no untracked .min files in the zips"
+
+# --- 6d. compiled translations in the zips ------------------------------
+# A .po is the translator's file; WordPress loads the .mo. A zip without the
+# .mo for a locale we ship falls back to English on the customer's site while
+# we still advertise the language (the French support report). Every shipped
+# locale must be compiled (bin/i18n.sh) and committed before a release.
+step "6d. compiled translations in the zips"
+SHIPPED_LOCALES=( de_DE es_ES fr_FR it_IT ja ko_KR nl_NL pt_BR ru_RU zh_CN )
+missing_mo() {
+	local zip="$1" slug="$2" loc
+	for loc in "${SHIPPED_LOCALES[@]}"; do
+		unzip -Z1 "$zip" | grep -qx "$slug/languages/$slug-$loc.mo" || echo "$slug/languages/$slug-$loc.mo"
+	done
+}
+MISSING_MO="$(missing_mo "$FREE_ZIP" "$FREE_SLUG")"
+if [ "$FREE_ONLY" -eq 0 ]; then
+	MISSING_MO="$MISSING_MO$(missing_mo "$PRO_ZIP" "$PRO_SLUG")"
+fi
+if [ -n "$MISSING_MO" ]; then
+	fail "Compiled translations missing from the zips. Run bin/i18n.sh in each plugin and commit languages/:"
+	fail "$MISSING_MO"
+	exit 41
+fi
+ok "${#SHIPPED_LOCALES[@]} compiled locales in each zip"
 
 # --- 7. extract + boot-smoke each zip back -------------------------------
 # Catches any zip corruption / file dropped by the dist exclude list.

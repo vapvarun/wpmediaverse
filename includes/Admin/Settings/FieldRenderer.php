@@ -431,7 +431,7 @@ class FieldRenderer {
 			'<span class="mvs-secret-field"><input type="password" name="%1$s" id="%1$s" value="%2$s" class="regular-text" autocomplete="off" placeholder="%3$s" />',
 			esc_attr( $args['option'] ),
 			'',
-			/* translators: %s: masked form of the stored key. */
+			/* translators: %s: masked form of the stored secret. */
 			esc_attr( $display ? sprintf( __( 'Current: %s', 'wpmediaverse' ), $display ) : '' )
 		);
 		self::render_secret_reveal_toggle( $args['option'] );

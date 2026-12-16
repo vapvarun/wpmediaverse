@@ -394,7 +394,7 @@
 			var index = nextIndex++;
 			return uploadFile( files[ index ], btn, slots, index, onProgress ).catch( function( err ) {
 				failures.push( sprintf(
-					/* translators: 1: file name, 2: why the upload was refused. */
+					/* translators: 1: a label, 2: its detail (a file name and why it was refused, or an item count and the kinds inside). */
 					__( '%1$s: %2$s', 'wpmediaverse' ),
 					files[ index ].name,
 					( err && err.message ) ? err.message : __( 'Upload failed. Please try again.', 'wpmediaverse' )

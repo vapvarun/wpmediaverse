@@ -155,7 +155,7 @@ $mvs_tpl_helpers    = $mvs_container->get( 'template_helpers' );
 						</div>
 					<?php endif; ?>
 					<span class="mvs-album-badge"
-						title="<?php echo esc_attr( sprintf( /* translators: %d: item count */ _n( '%d item', '%d items', $mvs_item_count, 'wpmediaverse' ), $mvs_item_count ) ); ?>">
+						title="<?php echo esc_attr( sprintf( /* translators: %d: number of items. */ _n( '%d item', '%d items', $mvs_item_count, 'wpmediaverse' ), $mvs_item_count ) ); ?>">
 						<span class="mvs-icon"><i data-lucide="images" aria-hidden="true"></i></span>
 					</span>
 					<div class="mvs-grid-item-overlay">
@@ -163,7 +163,7 @@ $mvs_tpl_helpers    = $mvs_container->get( 'template_helpers' );
 							<span class="mvs-grid-stat">
 								<?php
 								printf(
-									/* translators: %d: item count */
+									/* translators: %d: number of items. */
 									esc_html( _n( '%d item', '%d items', $mvs_item_count, 'wpmediaverse' ) ),
 									(int) $mvs_item_count
 								);

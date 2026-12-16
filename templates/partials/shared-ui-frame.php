@@ -71,13 +71,13 @@ wp_interactivity_state(
 			'reportDetails'        => __( 'Add details (optional)', 'wpmediaverse' ),
 			'confirm'              => __( 'Confirm', 'wpmediaverse' ),
 			'deleteAction'         => __( 'Delete', 'wpmediaverse' ),
-			/* translators: %s: number of views (1). */
+			/* translators: %s: number of views, formatted for the current locale. */
 			'viewOne'              => _n( '%s view', '%s views', 1, 'wpmediaverse' ),
-			/* translators: %s: number of views (2 or more). */
+			/* translators: %s: number of views, formatted for the current locale. */
 			'viewMany'             => _n( '%s view', '%s views', 2, 'wpmediaverse' ),
-			/* translators: %s: number of downloads (1). */
+			/* translators: %s: number of downloads, formatted for the current locale. */
 			'downloadOne'          => _n( '%s download', '%s downloads', 1, 'wpmediaverse' ),
-			/* translators: %s: number of downloads (2 or more). */
+			/* translators: %s: number of downloads, formatted for the current locale. */
 			'downloadMany'         => _n( '%s download', '%s downloads', 2, 'wpmediaverse' ),
 			'loadMediaFailed'      => __( 'Could not load this media. Try again.', 'wpmediaverse' ),
 			'saveFailedKept'       => __( 'Could not save. Your changes are still here.', 'wpmediaverse' ),
@@ -111,7 +111,7 @@ wp_interactivity_state(
 			'filesUploadedOne'     => _n( '%d file uploaded!', '%d files uploaded!', 1, 'wpmediaverse' ),
 			/* translators: %d: number of files uploaded. */
 			'filesUploaded'        => _n( '%d file uploaded!', '%d files uploaded!', 2, 'wpmediaverse' ),
-			/* translators: 1: uploaded count, 2: failed count. */
+			/* translators: 1: files uploaded, 2: files that failed */
 			'uploadedFailed'       => __( '%1$d uploaded, %2$d failed.', 'wpmediaverse' ),
 			'uploadFailedRetry'    => __( 'Upload failed. Please try again.', 'wpmediaverse' ),
 			/* translators: %s: album name. */

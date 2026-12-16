@@ -532,16 +532,16 @@ abstract class BaseBPTabIntegration {
 				'nonce'       => wp_create_nonce( 'wp_rest' ),
 				'extraFields' => $this->extra_upload_fields(),
 				'i18n'        => array(
-					/* translators: 1: current file number, 2: total files. */
+					/* translators: %1$d: current file number, %2$d: total number of files. */
 					'uploading'     => __( 'Uploading %1$d of %2$d...', 'wpmediaverse' ),
-					/* translators: %d: number of files. */
+					/* translators: %d: number of files uploaded. */
 					'uploadedOne'   => _n( '%d file uploaded!', '%d files uploaded!', 1, 'wpmediaverse' ),
-					/* translators: %d: number of files. */
+					/* translators: %d: number of files uploaded. */
 					'uploaded'      => _n( '%d file uploaded!', '%d files uploaded!', 2, 'wpmediaverse' ),
 					'addingToAlbum' => __( 'Adding to album...', 'wpmediaverse' ),
-					/* translators: %d: number of files. */
+					/* translators: %d: number of files added */
 					'addedToAlbumOne' => _n( '%d file added to album!', '%d files added to album!', 1, 'wpmediaverse' ),
-					/* translators: %d: number of files. */
+					/* translators: %d: number of files added */
 					'addedToAlbum'  => _n( '%d file added to album!', '%d files added to album!', 2, 'wpmediaverse' ),
 					'uploadFailed'  => __( 'Upload failed. Please try again.', 'wpmediaverse' ),
 					/* translators: 1: files uploaded, 2: files that failed */
@@ -712,7 +712,7 @@ abstract class BaseBPTabIntegration {
 			echo '<div class="mvs-grid-item-overlay"><div class="mvs-grid-item-stats">';
 			echo '<span class="mvs-grid-stat">';
 			echo '<i data-lucide="images" aria-hidden="true"></i>';
-			/* translators: %s: number of items in the album. */
+			/* translators: %s: number of items, formatted for the current locale. */
 			echo '<span class="mvs-sr-only">' . esc_html( sprintf( _n( '%s item', '%s items', (int) $item_count, 'wpmediaverse' ), number_format_i18n( $item_count ) ) ) . '</span>';
 			echo '<span aria-hidden="true">' . esc_html( (string) $item_count ) . '</span>';
 			echo '</span>';
@@ -786,7 +786,7 @@ abstract class BaseBPTabIntegration {
 		}
 		echo '<span class="mvs-album-count">';
 		printf(
-			/* translators: %d: number of items */
+			/* translators: %d: number of items. */
 			esc_html( _n( '%d item', '%d items', $item_count, 'wpmediaverse' ) ),
 			(int) $item_count
 		);
