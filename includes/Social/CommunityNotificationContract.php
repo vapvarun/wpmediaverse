@@ -45,6 +45,7 @@ final class CommunityNotificationContract {
 	 */
 	public static function register(): void {
 		add_filter( 'mvs_community_notification_types', array( __CLASS__, 'declare_types' ) );
+		add_filter( 'mvs_community_notification_types', array( __CLASS__, 'email_flags' ), 99 );
 		add_filter( 'mvs_community_notification_visible', array( __CLASS__, 'filter_visible' ), 10, 3 );
 		add_action(
 			'mvs_media_deleted',
@@ -169,6 +170,30 @@ final class CommunityNotificationContract {
 			'description' => __( 'Someone mentioned you in a comment on a media item.', 'wpmediaverse' ),
 			'default_on'  => true,
 		);
+		return $types;
+	}
+
+	/**
+	 * Tell the host which declared types to email. A type the owner can email
+	 * about (Settings > Emails) and that the host owns is never emailed by this
+	 * plugin on a host's site, so the host has to send it, and only while the
+	 * owner's switch is on. A type this plugin emails itself (`host_owned`
+	 * false) stays off here, or the member would get two. A declaration that
+	 * already says `email` keeps its own answer.
+	 *
+	 * @since 2.8.1
+	 *
+	 * @param array<string,array<string,mixed>> $types Declared types.
+	 * @return array<string,array<string,mixed>>
+	 */
+	public static function email_flags( array $types ): array {
+		$emails = \WPMediaVerse\Services\EmailService::types();
+		foreach ( $types as $slug => $type ) {
+			if ( is_array( $type ) && ! isset( $type['email'] ) && isset( $emails[ $slug ] ) ) {
+				$types[ $slug ]['email'] = \WPMediaVerse\Services\EmailService::host_owns( (string) $slug )
+					&& \WPMediaVerse\Services\EmailService::is_type_on( (string) $slug );
+			}
+		}
 		return $types;
 	}
 

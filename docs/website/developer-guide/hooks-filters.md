@@ -1595,7 +1595,7 @@ Three more seams complete the contract, all registered by `CommunityNotification
 
 | Hook | Type | Args | Purpose |
 |------|------|------|---------|
-| `mvs_community_notification_types` | filter | `(array $types)` → `array` | Declares `media_reaction`, `comment_reply` and `media_mention` (`slug => {label, description, default_on}`), so a host lists one settings switch per type. |
+| `mvs_community_notification_types` | filter | `(array $types)` → `array` | Declares `media_reaction`, `comment_reply` and `media_mention` (`slug => {label, description, default_on}`), so a host lists one settings switch per type; Pro adds `document_shared` and `battle_invite`. Since 2.8.1 a declared type the owner can email about (Settings > Emails) also carries `email`: true while that switch is on and the host owns the email, so the host sends it (this plugin never does on a host's site); a type this plugin emails itself (`host_owned` false) carries `email`: false. A declaration that already sets `email` keeps it. |
 | `mvs_community_notification_visible` | filter | `(array $visible, int $viewer_id, array $targets)` → `array` | Per-viewer visibility for a page of bell rows, answered through the SAME `PrivacyService::can_view()` every other privacy decision in this plugin uses - never a second access rule. |
 | `mvs_community_notification_removed` | action | `(string $object_type, int $object_id)` | Fired on `mvs_media_deleted` (permanent delete only - trash/restore is a visibility question, answered by the filter above, not removal). |
 
