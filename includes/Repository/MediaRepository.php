@@ -6070,6 +6070,37 @@ class MediaRepository implements MediaRepositoryInterface {
 	}
 
 	/**
+	 * Delete a member's notifications of one type about one item and object, and
+	 * refresh their unread count. Used when the thing a notification announced is
+	 * undone (a withdrawn challenge entry).
+	 *
+	 * @since 2.8.1
+	 *
+	 * @param int    $user_id   Recipient.
+	 * @param string $type      Notification type.
+	 * @param int    $media_id  Media the notification is about.
+	 * @param int    $object_id Object stored in the notification's comment_id column.
+	 * @return int Rows deleted.
+	 */
+	public function delete_notifications_for( int $user_id, string $type, int $media_id, int $object_id ): int {
+		global $wpdb;
+		$deleted = (int) $wpdb->delete( // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+			$wpdb->prefix . 'mvs_notifications',
+			array(
+				'user_id'    => $user_id,
+				'type'       => $type,
+				'media_id'   => $media_id,
+				'comment_id' => $object_id,
+			),
+			array( '%d', '%s', '%d', '%d' )
+		);
+		if ( $deleted ) {
+			wp_cache_delete( 'mvs_notif_count_' . $user_id, 'mvs' );
+		}
+		return $deleted;
+	}
+
+	/**
 	 * Mark a member's unread notifications of one type from given actors as read.
 	 *
 	 * @since 2.6.2
