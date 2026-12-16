@@ -88,9 +88,10 @@ final class CommunityNotificationContract {
 	 * @param string $message         Rendered message (NotificationService::build_message_and_link()).
 	 * @param string $link            Rendered deep link (same builder).
 	 * @param string $message_grouped The same message with the actor as "{actor} and {others}".
+	 * @param int    $comment_id      The comment this event is (a reply, a mention), 0 for none.
 	 * @return array<string,mixed>
 	 */
-	public static function payload( int $notification_id, int $user_id, string $type, int $actor_id, int $media_id, string $message, string $link, string $message_grouped = '' ): array {
+	public static function payload( int $notification_id, int $user_id, string $type, int $actor_id, int $media_id, string $message, string $link, string $message_grouped = '', int $comment_id = 0 ): array {
 		if ( $user_id <= 0 || $actor_id <= 0 || $actor_id === $user_id ) {
 			return array();
 		}
@@ -135,6 +136,14 @@ final class CommunityNotificationContract {
 			) : array(),
 			'notification_id' => $notification_id,
 		);
+
+		// The event is a comment inside the media row: the host asks about it per
+		// event (filter_visible), so a deleted reply leaves the bell. Since 2.8.1.
+		$comment = $comment_id > 0 ? get_comment( $comment_id ) : null;
+		if ( $comment && CommentService::COMMENT_TYPE === $comment->comment_type ) {
+			$payload['item_type'] = 'comment';
+			$payload['item_id']   = $comment_id;
+		}
 
 		// Fifty reactions on one photo are one row ("Aisha and 49 others reacted
 		// to Sunset"), not fifty: one group per media item and type.
@@ -216,11 +225,18 @@ final class CommunityNotificationContract {
 		}
 
 		foreach ( $targets as $key => $target ) {
-			if ( self::OBJECT_TYPE !== (string) ( $target['object_type'] ?? '' ) ) {
-				continue;
+			$type = (string) ( $target['object_type'] ?? '' );
+			$id   = (int) ( $target['object_id'] ?? 0 );
+			if ( 'comment' === $type ) {
+				// One event in a row: gone once the comment is deleted, unapproved or its media hidden.
+				$comment         = $id > 0 ? get_comment( $id ) : null;
+				$media_id        = $comment && CommentService::COMMENT_TYPE === $comment->comment_type && '1' === (string) $comment->comment_approved
+					? CommentService::comment_media_id( $id )
+					: 0;
+				$visible[ $key ] = $media_id > 0 && $privacy->can_view( $media_id, $viewer_id );
+			} elseif ( self::OBJECT_TYPE === $type ) {
+				$visible[ $key ] = $id > 0 && $privacy->can_view( $id, $viewer_id );
 			}
-			$media_id        = (int) ( $target['object_id'] ?? 0 );
-			$visible[ $key ] = $media_id > 0 && $privacy->can_view( $media_id, $viewer_id );
 		}
 
 		return $visible;

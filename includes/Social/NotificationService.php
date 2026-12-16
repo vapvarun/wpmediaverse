@@ -214,7 +214,7 @@ class NotificationService {
 				$rendered['message'],
 				$rendered['link'],
 				$comment_id,
-				CommunityNotificationContract::payload( $notification_id, $user_id, $type, $actor_id, $media_id, $rendered['message'], $rendered['link'], $rendered['message_grouped'] )
+				CommunityNotificationContract::payload( $notification_id, $user_id, $type, $actor_id, $media_id, $rendered['message'], $rendered['link'], $rendered['message_grouped'], (int) $comment_id )
 			);
 
 			return $notification_id;
