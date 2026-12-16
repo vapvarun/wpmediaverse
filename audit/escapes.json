@@ -120,6 +120,14 @@
       "guard": "static:qa-ledger",
       "added": "2026-11-29",
       "proof": "fails on 2.7.0 (no audit/escapes.json, no docs/qa/FIRST_HOUR.md, no checks)"
+    },
+    {
+      "card": "10613151681",
+      "title": "[Free] [Medium] CDN purge job missing from the deactivation and uninstall job lists",
+      "class": 8,
+      "guard": "phpunit:ScheduledHooksListedTest",
+      "added": "2026-12-16",
+      "proof": "fails on 586328f2 (mvs_purge_edge_copy in neither list)"
     }
   ],
   "_unguarded": [
