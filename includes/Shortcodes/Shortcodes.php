@@ -179,9 +179,9 @@ class Shortcodes {
 	 *
 	 * @since 2.8.1
 	 *
-	 * @param string $layout Requested layout slug ('' = site default).
-	 * @param array  $args   Resolved query args: tag, category, mediaType,
-	 *                       userId, perPage, orderBy, order.
+	 * @param string               $layout Requested layout slug ('' = site default).
+	 * @param array<string, mixed> $args   Resolved query args: tag, category, mediaType,
+	 *                                        userId, perPage, orderBy, order.
 	 * @return string Markup, or '' for Free's own grid.
 	 */
 	public static function gallery_layout_html( string $layout, array $args ): string {

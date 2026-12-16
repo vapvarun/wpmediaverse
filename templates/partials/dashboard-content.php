@@ -645,13 +645,18 @@ wp_interactivity_state(
 
 				$mvs_dash_has_panel = ! \WPMediaVerse\Core\DashboardSections::is_offsite( $mvs_dash_slug )
 					&& ( 'documents' !== $mvs_dash_slug || 'documents' === $mvs_dash_active );
+
+				$mvs_dash_context = array(
+					'railSlug'  => $mvs_dash_slug,
+					'railCount' => $mvs_dash_count,
+				);
 				?>
 				<a class="mvs-dashboard-tab<?php echo $mvs_dash_is_active ? ' active' : ''; ?><?php echo $mvs_dash_starts_group ? ' mvs-dashboard-tab--group-start' : ''; ?>"
 					data-tab="<?php echo esc_attr( $mvs_dash_slug ); ?>"
 					aria-current="<?php echo $mvs_dash_is_active ? 'true' : 'false'; ?>"
 					href="<?php echo esc_url( $mvs_dash_url ); ?>"
 					<?php echo $mvs_dash_has_panel ? '' : ' data-mvs-navigate="1"'; ?>
-					data-wp-context="<?php echo esc_attr( (string) wp_json_encode( array( 'railSlug' => $mvs_dash_slug, 'railCount' => $mvs_dash_count ) ) ); ?>"
+					data-wp-context="<?php echo esc_attr( (string) wp_json_encode( $mvs_dash_context ) ); ?>"
 					data-wp-class--active="state.isActiveRail"
 					data-wp-bind--aria-current="state.isActiveRail"
 					data-wp-on--click="actions.switchTab">

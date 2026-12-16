@@ -1126,7 +1126,7 @@ class MediaController extends WP_REST_Controller {
 
 		$allow_comments_param = $request->get_param( 'allow_comments' );
 		if ( null !== $allow_comments_param ) {
-			$update_data['allow_comments'] = rest_sanitize_boolean( $allow_comments_param ) ? '1' : '0';
+			$update_data['allow_comments'] = rest_sanitize_boolean( is_bool( $allow_comments_param ) ? $allow_comments_param : (string) $allow_comments_param ) ? '1' : '0';
 		}
 
 		// Every refusal above ran before any write; from here on the edit lands.
