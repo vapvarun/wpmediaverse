@@ -2614,7 +2614,8 @@
         "Feed page 25 tiles: pinterest/flickr/dribbble 159-184 -> 17-21 queries, instagram 296-369 -> 23-30, flat in page size"
       ],
       "note": "No new hook, route, template path or setting. Free consumed: CommentService::get_previews_for_media (2.7.1, MVS_PRO_MIN_FREE 2.7.1)."
-    }
+    },
+    "delta_2026_12_16_v281": "2.8.1 targeted delta, code-verified against v2.8.0..HEAD (deterministic generator not run). MVS_PRO_MIN_FREE 2.8.1. New REST route DELETE /mvs-pro/v1/challenges/{id}/entries/{entry_id} (owner withdraw, logged in, 404 when not the member's entry; audit/route-authority.json). New action mvs_challenge_entry_withdrawn (manifest.hooks.json). ChallengeController entry routes registered in register_entry_routes() with one entry_args(); the delete is CompetitionEntryRepository::delete_own() scoped by user_id. Tournament unregister while registration is open; tournament match photo panel uploads a new photo. battle_invite declared as a community notification type (BattleNotificationListener::declare_community_notification). Twelve templates re-versioned to 2.8.1 (readme Dev line). No new AJAX action, admin page, table, option, block, shortcode or CLI command."
   },
   "category_sources": {
     "rest": [

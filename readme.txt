@@ -141,6 +141,7 @@ MediaVerse now speaks all ten of its languages, owners can turn comments off for
 * Fix      - Deleting a reply or a mention now removes its notification from the BuddyNext bell too.
 * Fix      - The lightbox no longer invites "be the first to comment" on an item with comments turned off.
 * Fix      - With BuddyNext active, the battle invite and document share emails now follow their switches under Settings > Emails.
+* Fix      - On a server without ImageMagick, an iPhone HEIC photo is refused with the steps to send it as JPEG, not as a broken file.
 * Dev      - GET /mvs/v1/app/config carries privacy_choices and default_privacy, so an app's upload picker offers the site's own privacy levels.
 * Dev      - Member REST responses carry follow_requested, so an app can show a follow that waits for approval.
 * Dev      - Album REST responses carry inherits_privacy, false when the album's photos keep their own privacy.
