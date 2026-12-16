@@ -3360,7 +3360,7 @@ class MediaRepository implements MediaRepositoryInterface {
 	 */
 	public function edit_snapshot( int $media_id ): array {
 		$snapshot = array();
-		foreach ( array( 'title', 'slug', 'description', 'privacy', 'allow_download', 'folder_id' ) as $field ) {
+		foreach ( array( 'title', 'slug', 'description', 'privacy', 'allow_download', 'allow_comments', 'folder_id' ) as $field ) {
 			$snapshot[ $field ] = (string) $this->get_raw( $media_id, $field );
 		}
 		$taxonomies = array(
@@ -3406,7 +3406,7 @@ class MediaRepository implements MediaRepositoryInterface {
 			 *
 			 * @param int      $media_id Media ID.
 			 * @param string[] $changed  Fields that changed: title, slug, description, privacy,
-			 *                           allow_download, folder_id, tags, categories.
+			 *                           allow_download, allow_comments, folder_id, tags, categories.
 			 * @param int      $actor    User who made the edit (0 when none is signed in).
 			 */
 			do_action( 'mvs_media_updated', $media_id, $changed, $actor );
@@ -3510,6 +3510,19 @@ class MediaRepository implements MediaRepositoryInterface {
 	 */
 	public function downloads_allowed( int $media_id ): bool {
 		return self::download_rule( (string) $this->get( $media_id, 'media_type' ), (string) $this->get( $media_id, 'allow_download' ), $media_id );
+	}
+
+	/**
+	 * Has the owner left comments on for this item? Absent means on; '0' is the
+	 * owner's per-item switch. Existing comments stay visible either way.
+	 *
+	 * @since 2.8.1
+	 *
+	 * @param int $media_id Media ID.
+	 * @return bool
+	 */
+	public function comments_allowed( int $media_id ): bool {
+		return '0' !== (string) $this->get( $media_id, 'allow_comments' );
 	}
 
 	/**
@@ -4673,6 +4686,8 @@ class MediaRepository implements MediaRepositoryInterface {
 				'status'                   => 'publish',
 				'moderation_status'        => '',
 				'author_id'                => 0,
+				// 'explore' only: keep the viewer's own non-public items (a gallery's own members), as an author scope does.
+				'explore_own'              => false,
 				'search'                   => '',
 				'tag_tt_id'                => 0,
 				'category_tt_id'           => 0,
@@ -4976,7 +4991,7 @@ class MediaRepository implements MediaRepositoryInterface {
 			$params[] = (string) $args['until'];
 		}
 
-		list( $privacy_where, $privacy_params ) = $this->build_privacy_where( (string) $args['privacy'], (int) $args['viewer_id'], (int) $args['author_id'] );
+		list( $privacy_where, $privacy_params ) = $this->build_privacy_where( (string) $args['privacy'], (int) $args['viewer_id'], ! empty( $args['explore_own'] ) ? (int) $args['viewer_id'] : (int) $args['author_id'] );
 		list( $privacy_where, $privacy_params ) = $this->group_scope_clause( 'm', (int) $args['group_id'], (int) $args['viewer_id'], $privacy_where, $privacy_params );
 		if ( '' !== $privacy_where ) {
 			$where[] = $privacy_where;
@@ -6143,6 +6158,8 @@ class MediaRepository implements MediaRepositoryInterface {
 					array(
 						'privacy'           => 'explore',
 						'viewer_id'         => $viewer,
+						// A gallery's own members always count for its owner, in Explore too.
+						'explore_own'       => true,
 						'status'            => 'publish',
 						'moderation_status' => 'approved',
 					)

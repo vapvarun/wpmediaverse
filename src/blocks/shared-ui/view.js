@@ -595,6 +595,7 @@ const { state, actions } = store( 'mvs/shared-ui', {
 		editModalPrivacy: 'public',
 		editModalAlbum: null, // { id, title, privacy } when the photo is in an album
 		editModalAllowDownload: true,
+		editModalAllowComments: true,
 		// 'modal' (My Media, lightbox, BuddyPress tab) or 'inline' (single media page).
 		editModalMode: 'modal',
 		editModalTagList: [],
@@ -823,6 +824,13 @@ const { state, actions } = store( 'mvs/shared-ui', {
 		},
 		get lightboxHideDownload() {
 			return ! state.lightboxAllowDownload;
+		},
+		// The owner's per-item comments switch; absent (older builds) means on.
+		get lightboxCommentsOff() {
+			return state.lightboxMediaData?.allow_comments === false;
+		},
+		get lightboxCommentsOn() {
+			return ! state.lightboxCommentsOff;
 		},
 		// Same gate on the player itself: no Download in the browser's player
 		// menu, and the player guard refuses the right-click menu. false drops
@@ -1206,6 +1214,7 @@ const { state, actions } = store( 'mvs/shared-ui', {
 				state.editModalPrivacy = data.privacy || 'public';
 				state.editModalAlbum = data.album || null;
 				state.editModalAllowDownload = data.allow_download !== false;
+				state.editModalAllowComments = data.allow_comments !== false;
 				// Replace takes a file of the same kind only (the server refuses another), so the picker offers just those.
 				// When the owner allows no type of this kind (video switched off), there is nothing to replace it with.
 				const byKind = window.mvsRestConfig?.upload?.acceptByKind || {};
@@ -1233,6 +1242,7 @@ const { state, actions } = store( 'mvs/shared-ui', {
 			state.editModalPrivacy = 'public';
 			state.editModalAlbum = null;
 			state.editModalAllowDownload = true;
+			state.editModalAllowComments = true;
 			state.editModalTagList = [];
 			state.editModalTagInput = '';
 			state.editModalTagResults = [];
@@ -1302,6 +1312,9 @@ const { state, actions } = store( 'mvs/shared-ui', {
 		},
 		toggleEditAllowDownload() {
 			state.editModalAllowDownload = !! getElement().ref?.checked;
+		},
+		toggleEditAllowComments() {
+			state.editModalAllowComments = !! getElement().ref?.checked;
 		},
 		updateEditRegenerateSlug() {
 			state.editModalRegenerateSlug = !! getElement().ref?.checked;
@@ -1373,6 +1386,7 @@ const { state, actions } = store( 'mvs/shared-ui', {
 					description: state.editModalDescription,
 					privacy: state.editModalPrivacy,
 					allow_download: state.editModalAllowDownload,
+					allow_comments: state.editModalAllowComments,
 					// Array.from() unwraps the Interactivity proxy: serialised raw it can
 					// read as `{}` and the server then clears every tag.
 					tags: Array.from( state.editModalTagList ),

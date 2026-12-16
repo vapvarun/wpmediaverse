@@ -644,8 +644,11 @@ wp_interactivity_state(
 					<h3 class="mvs-lightbox-comments-heading" data-wp-bind--hidden="!state.lightboxHasComments">
 						<?php esc_html_e( 'Comments', 'wpmediaverse' ); ?>
 					</h3>
+					<p class="mvs-lightbox-comments-off" data-wp-bind--hidden="!state.lightboxCommentsOff" hidden>
+						<?php esc_html_e( 'Comments are turned off for this item.', 'wpmediaverse' ); ?>
+					</p>
 					<?php if ( $mvs_is_logged_in ) : ?>
-						<div class="mvs-lightbox-comment-form">
+						<div class="mvs-lightbox-comment-form" data-wp-bind--hidden="state.lightboxCommentsOff">
 							<?php // A placeholder is not an accessible name: it is not announced by every screen reader, and it disappears the moment the member types. ?>
 							<input type="text" class="mvs-lightbox-comment-input"
 								aria-label="<?php esc_attr_e( 'Add a comment', 'wpmediaverse' ); ?>"
@@ -660,7 +663,7 @@ wp_interactivity_state(
 							</button>
 						</div>
 					<?php else : ?>
-						<p class="mvs-lightbox-login-prompt">
+						<p class="mvs-lightbox-login-prompt" data-wp-bind--hidden="state.lightboxCommentsOff">
 							<a href="<?php echo esc_url( \WPMediaVerse\Core\TemplateHelpers::login_url( home_url( sanitize_text_field( wp_unslash( $_SERVER['REQUEST_URI'] ?? '/' ) ) ) ) ); ?>">
 								<?php esc_html_e( 'Log in to comment', 'wpmediaverse' ); ?>
 							</a>

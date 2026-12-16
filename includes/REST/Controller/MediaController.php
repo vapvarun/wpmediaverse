@@ -154,6 +154,10 @@ class MediaController extends WP_REST_Controller {
 							'type'        => 'boolean',
 							'description' => __( 'Whether viewers may download the original file.', 'wpmediaverse' ),
 						),
+						'allow_comments' => array(
+							'type'        => 'boolean',
+							'description' => __( 'Whether members may add new comments. Existing comments stay visible.', 'wpmediaverse' ),
+						),
 						'tags'           => array(
 							'type'        => 'array',
 							'items'       => array( 'type' => 'string' ),
@@ -1118,6 +1122,11 @@ class MediaController extends WP_REST_Controller {
 		$is_document          = in_array( (string) \WPMediaVerse\Core\Plugin::container()->get( 'media_repository' )->get( $media_id, 'media_type' ), MediaTypes::DOCUMENTS, true );
 		if ( null !== $allow_download_param && ! $is_document && (bool) get_option( 'mvs_allow_downloads', true ) ) {
 			$update_data['allow_download'] = rest_sanitize_boolean( $allow_download_param ) ? '1' : '0';
+		}
+
+		$allow_comments_param = $request->get_param( 'allow_comments' );
+		if ( null !== $allow_comments_param ) {
+			$update_data['allow_comments'] = rest_sanitize_boolean( $allow_comments_param ) ? '1' : '0';
 		}
 
 		// Every refusal above ran before any write; from here on the edit lands.
@@ -2448,6 +2457,7 @@ class MediaController extends WP_REST_Controller {
 			// whoever may edit the photo.
 			'album'             => $this->album_summary( (int) ( $all['album_id'] ?? 0 ), $can_edit ? (string) ( $all['own_privacy'] ?? '' ) : null ),
 			'allow_download'    => $allow_download,
+			'allow_comments'    => '0' !== ( isset( $all['allow_comments'] ) ? (string) $all['allow_comments'] : '' ),
 			// Display filename — original user-provided name when the upload
 			// strategy hashed the on-disk basename (1.2.1+). Falls back to the
 			// stored file_path basename for older uploads / sanitized strategy.
