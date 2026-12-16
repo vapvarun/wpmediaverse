@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: MediaVerse 2.6.2\n"
 "Report-Msgid-Bugs-To: https://wbcomdesigns.com/support/\n"
-"POT-Creation-Date: 2026-12-16T11:37:26+00:00\n"
+"POT-Creation-Date: 2026-12-16T15:06:08+00:00\n"
 "PO-Revision-Date: 2026-10-13 13:26:36+00:00\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -45,7 +45,6 @@ msgstr "앨범, 소셜 기능, AI 검토, BuddyPress 연동을 제공하는 Word
 
 #. Author of the plugin
 #: wpmediaverse.php
-#, fuzzy
 msgid "vapvarun, wbcomdesigns"
 msgstr "vapvarun, wbcomdesigns"
 
@@ -81,7 +80,7 @@ msgstr "빈 앨범"
 #: build/blocks/album-viewer/render.php:148
 #: includes/Integrations/BuddyPress/GroupTabIntegration.php:207
 #: includes/Integrations/BuddyPress/ProfileTabIntegration.php:427
-#: templates/album.php:423
+#: templates/album.php:424
 msgid "This album is empty."
 msgstr "이 앨범은 비어 있어요."
 
@@ -126,7 +125,7 @@ msgstr "이미지"
 #: includes/Admin/CollectionMetaBox.php:297
 #: includes/Admin/MediaListPage.php:1738
 #: includes/Admin/Settings/FieldRenderer.php:180 includes/Core/Plugin.php:131
-#: includes/Core/Plugin.php:3041 includes/Core/TemplateHelpers.php:1517
+#: includes/Core/Plugin.php:3041 includes/Core/TemplateHelpers.php:1528
 #: includes/Messaging/MessagingService.php:2647
 #: includes/REST/Controller/CollectionController.php:714
 #: templates/partials/dashboard-content.php:173
@@ -139,8 +138,8 @@ msgstr "동영상"
 #: includes/Admin/CollectionMetaBox.php:298
 #: includes/Admin/MediaListPage.php:1739
 #: includes/Admin/Settings/FieldRenderer.php:184 includes/Core/Plugin.php:3042
-#: includes/Core/TemplateHelpers.php:1518
-#: includes/Core/TemplateHelpers.php:2436
+#: includes/Core/TemplateHelpers.php:1529
+#: includes/Core/TemplateHelpers.php:2447
 #: includes/Messaging/MessagingService.php:2648
 #: includes/REST/Controller/CollectionController.php:715
 #: templates/partials/dashboard-content.php:174
@@ -151,11 +150,11 @@ msgstr "오디오"
 
 #: build/blocks/explore-feed/render.php:200
 #: includes/Integrations/BuddyPress/BaseBPTabIntegration.php:652
-#: templates/album.php:409 templates/collection.php:155
-#: templates/explore.php:535 templates/partials/dashboard-content.php:1025
-#: templates/partials/dashboard-content.php:1135
-#: templates/partials/dashboard-content.php:1256
-#: templates/partials/dashboard-content.php:1396
+#: templates/album.php:410 templates/collection.php:155
+#: templates/explore.php:535 templates/partials/dashboard-content.php:1022
+#: templates/partials/dashboard-content.php:1132
+#: templates/partials/dashboard-content.php:1253
+#: templates/partials/dashboard-content.php:1393
 msgid "Load More"
 msgstr "더 보기"
 
@@ -166,7 +165,7 @@ msgstr "불러오는 중..."
 
 #: build/blocks/explore-feed/render.php:210
 #: build/blocks/media-grid/render.php:376 includes/Admin/MediaListPage.php:249
-#: templates/partials/dashboard-content.php:993
+#: templates/partials/dashboard-content.php:990
 msgid "No media yet"
 msgstr "아직 미디어가 없어요"
 
@@ -176,7 +175,7 @@ msgid "No media items found."
 msgstr "미디어가 없습니다."
 
 #: build/blocks/media-grid/render.php:337 includes/Core/Plugin.php:132
-#: includes/Core/TemplateHelpers.php:1774
+#: includes/Core/TemplateHelpers.php:1785
 msgid "View media"
 msgstr "미디어 보기"
 
@@ -268,9 +267,9 @@ msgstr "인기 미디어"
 #: includes/Admin/StatsPage.php:280 includes/Admin/TagManagementPage.php:871
 #: includes/Services/GDPRService.php:169 templates/admin/document-single.php:70
 #: templates/admin/documents.php:166 templates/admin/documents.php:195
-#: templates/album.php:198 templates/documents.php:170
-#: templates/partials/dashboard-content.php:1428
-#: templates/partials/dashboard-content.php:1575
+#: templates/album.php:199 templates/documents.php:170
+#: templates/partials/dashboard-content.php:1425
+#: templates/partials/dashboard-content.php:1572
 #: templates/partials/media-edit-form.php:30 build/blocks/media-grid/index.js:1
 msgid "Title"
 msgstr "제목"
@@ -318,7 +317,7 @@ msgstr[0] "%d개 파일 업로드 중..."
 #. translators: %1$d: current file number, %2$d: total number of files.
 #: build/blocks/media-upload/render.php:106 includes/Core/Plugin.php:2009
 #: includes/Integrations/BuddyPress/BaseBPTabIntegration.php:536
-#: templates/partials/dashboard-content.php:246
+#: templates/partials/dashboard-content.php:243
 #, php-format
 msgid "Uploading %1$d of %2$d..."
 msgstr "%2$d개 중 %1$d번째 업로드 중..."
@@ -354,8 +353,8 @@ msgstr[0] "%d개 파일이 업로드되었어요. 운영자가 승인한 후에 
 #. translators: %1$d: number uploaded, %2$d: total number of files.
 #: build/blocks/media-upload/render.php:120
 #: build/blocks/media-upload/render.php:122
-#: templates/partials/dashboard-content.php:250
-#: templates/partials/dashboard-content.php:252
+#: templates/partials/dashboard-content.php:247
+#: templates/partials/dashboard-content.php:249
 #, php-format
 msgid "%1$d of %2$d file uploaded."
 msgid_plural "%1$d of %2$d files uploaded."
@@ -369,7 +368,7 @@ msgid "Used %1$s of %2$s"
 msgstr "%2$s 중 %1$s 사용"
 
 #: build/blocks/media-upload/render.php:159
-#: templates/partials/dashboard-content.php:814
+#: templates/partials/dashboard-content.php:811
 msgid "Upload media files"
 msgstr "미디어 파일 업로드"
 
@@ -401,7 +400,7 @@ msgstr "문서 보관함"
 #: build/blocks/media-upload/render.php:209
 #: includes/Integrations/BuddyPress/BaseBPTabIntegration.php:483
 #: includes/Integrations/BuddyPress/BaseBPTabIntegration.php:484
-#: templates/partials/dashboard-content.php:841
+#: templates/partials/dashboard-content.php:838
 #: templates/partials/shared-ui-frame.php:312
 msgid "Title (optional)"
 msgstr "제목(선택 사항)"
@@ -409,7 +408,7 @@ msgstr "제목(선택 사항)"
 #: build/blocks/media-upload/render.php:212
 #: build/blocks/media-upload/render.php:213
 #: includes/Integrations/BuddyPress/BaseBPTabIntegration.php:569
-#: templates/partials/dashboard-content.php:844
+#: templates/partials/dashboard-content.php:841
 #: templates/partials/shared-ui-frame.php:315
 msgid "Description (optional)"
 msgstr "설명 (선택 사항)"
@@ -418,13 +417,13 @@ msgstr "설명 (선택 사항)"
 #: build/blocks/media-upload/render.php:217
 #: includes/Integrations/BuddyPress/BaseBPTabIntegration.php:489
 #: includes/Integrations/BuddyPress/BaseBPTabIntegration.php:490
-#: templates/partials/dashboard-content.php:848
+#: templates/partials/dashboard-content.php:845
 #: templates/partials/shared-ui-frame.php:318
 msgid "Tags (comma separated)"
 msgstr "태그 (쉼표로 구분)"
 
 #: build/blocks/media-upload/render.php:224
-#: templates/partials/dashboard-content.php:863
+#: templates/partials/dashboard-content.php:860
 msgid "Add details above (optional), then upload."
 msgstr "(선택) 위에 세부 정보를 입력한 후 업로드하세요."
 
@@ -434,12 +433,12 @@ msgstr "(선택) 위에 세부 정보를 입력한 후 업로드하세요."
 #: includes/Integrations/BuddyPress/BaseBPTabIntegration.php:508
 #: includes/Integrations/BuddyPress/BaseBPTabIntegration.php:574
 #: includes/Integrations/BuddyPress/BaseBPTabIntegration.php:832
-#: templates/album.php:229 templates/album.php:267
+#: templates/album.php:230 templates/album.php:268
 #: templates/media-single.php:828 templates/media-single.php:882
 #: templates/partials/chat-composer.php:74 templates/partials/chat-new.php:72
-#: templates/partials/dashboard-content.php:872
-#: templates/partials/dashboard-content.php:1544
-#: templates/partials/dashboard-content.php:1672
+#: templates/partials/dashboard-content.php:869
+#: templates/partials/dashboard-content.php:1541
+#: templates/partials/dashboard-content.php:1669
 #: templates/partials/profile-actions.php:153
 #: templates/partials/profile-edit-panel.php:172
 #: templates/partials/shared-ui-frame.php:355
@@ -454,7 +453,7 @@ msgid "Dismiss error"
 msgstr "오류 닫기"
 
 #: build/blocks/media-upload/render.php:236
-#: templates/partials/dashboard-content.php:879
+#: templates/partials/dashboard-content.php:876
 #: templates/partials/shared-ui-frame.php:274
 msgid "Upload progress"
 msgstr "업로드 진행 상황"
@@ -477,7 +476,7 @@ msgstr "이 위젯은 표시된 멤버의 미디어를 보여줘요 - BuddyPress
 
 #. translators: %s: member display name.
 #: build/blocks/member-photos/render.php:185
-#: templates/partials/dashboard-content.php:556
+#: templates/partials/dashboard-content.php:553
 #, php-format
 msgid "View %s's profile"
 msgstr "%s 프로필 보기"
@@ -487,7 +486,7 @@ msgid "Member statistics"
 msgstr "멤버 통계"
 
 #: build/blocks/member-photos/render.php:216
-#: includes/Core/TemplateHelpers.php:2434
+#: includes/Core/TemplateHelpers.php:2445
 msgid "Photos"
 msgstr "사진"
 
@@ -514,7 +513,7 @@ msgid "Following"
 msgstr "팔로잉"
 
 #: build/blocks/member-photos/render.php:239
-#: templates/partials/dashboard-content.php:569
+#: templates/partials/dashboard-content.php:566
 msgid "View profile"
 msgstr "프로필 보기"
 
@@ -583,8 +582,8 @@ msgstr "일반 앨범"
 msgid "Playlist (audio only)"
 msgstr "플레이리스트 (오디오 전용)"
 
-#: includes/Admin/AlbumMetaBox.php:134 templates/album.php:375
-#: templates/partials/dashboard-content.php:1659
+#: includes/Admin/AlbumMetaBox.php:134 templates/album.php:376
+#: templates/partials/dashboard-content.php:1656
 msgid "Cover"
 msgstr "커버 이미지"
 
@@ -611,7 +610,7 @@ msgid "Collection Settings"
 msgstr "컬렉션 설정"
 
 #: includes/Admin/CollectionMetaBox.php:144
-#: templates/partials/dashboard-content.php:1491
+#: templates/partials/dashboard-content.php:1488
 msgid "Add media with the Save button on any media item."
 msgstr "미디어 항목에 있는 저장 버튼을 눌러 미디어를 추가하세요."
 
@@ -620,7 +619,7 @@ msgid "Rules (different fields must all match; values of one field match any):"
 msgstr "규칙 (서로 다른 필드는 모두 일치해야 하며, 한 필드의 값은 그중 하나만 일치하면 됩니다):"
 
 #: includes/Admin/CollectionMetaBox.php:165
-#: templates/partials/dashboard-content.php:1535
+#: templates/partials/dashboard-content.php:1532
 msgid "Add Rule"
 msgstr "규칙 추가"
 
@@ -644,13 +643,13 @@ msgid "Manual: the member fills it with the Favorite button on any media item."
 msgstr "수동: 멤버가 미디어 항목의 즐겨찾기 버튼을 눌러 컬렉션을 채웁니다."
 
 #: includes/Admin/CollectionMetaBox.php:252
-#: templates/partials/dashboard-content.php:1480
+#: templates/partials/dashboard-content.php:1477
 msgid "Manual"
 msgstr "수동"
 
 #: includes/Admin/CollectionMetaBox.php:257
-#: templates/partials/dashboard-content.php:1345
-#: templates/partials/dashboard-content.php:1487
+#: templates/partials/dashboard-content.php:1342
+#: templates/partials/dashboard-content.php:1484
 msgid "Smart"
 msgstr "스마트"
 
@@ -659,7 +658,7 @@ msgid "Smart collections fill themselves from the rules below. Manual collection
 msgstr "스마트 컬렉션은 아래 규칙에 따라 자동으로 채워집니다. 수동 컬렉션은 각 미디어 항목의 저장 버튼으로 채우며, MediaVerse Pro에 포함되어 있습니다."
 
 #: includes/Admin/CollectionMetaBox.php:280
-#: templates/partials/dashboard-content.php:1504
+#: templates/partials/dashboard-content.php:1501
 msgid "Rule field"
 msgstr "규칙 필드"
 
@@ -669,27 +668,27 @@ msgstr "규칙 필드"
 #: includes/Admin/CollectionMetaBox.php:316
 #: includes/Admin/CollectionMetaBox.php:328
 #: templates/partials/dashboard-content.php:171
-#: templates/partials/dashboard-content.php:1505
+#: templates/partials/dashboard-content.php:1502
 msgid "-- Select --"
 msgstr "— 선택 —"
 
 #: includes/Admin/CollectionMetaBox.php:282
 #: includes/REST/Controller/CollectionController.php:682
-#: templates/partials/dashboard-content.php:1506
+#: templates/partials/dashboard-content.php:1503
 #: build/blocks/media-grid/index.js:1
 msgid "Media Type"
 msgstr "미디어 유형"
 
 #: includes/Admin/CollectionMetaBox.php:283
 #: includes/REST/Controller/CollectionController.php:683
-#: templates/partials/dashboard-content.php:1507
+#: templates/partials/dashboard-content.php:1504
 #: build/blocks/media-grid/index.js:1
 msgid "Tag"
 msgstr "태그"
 
 #: includes/Admin/CollectionMetaBox.php:284
 #: includes/REST/Controller/CollectionController.php:684
-#: templates/partials/dashboard-content.php:1508
+#: templates/partials/dashboard-content.php:1505
 #: build/blocks/media-grid/index.js:1
 msgid "Category"
 msgstr "카테고리"
@@ -699,7 +698,7 @@ msgstr "카테고리"
 #: includes/Admin/ModerationQueue.php:444 includes/Admin/OverviewPage.php:453
 #: includes/REST/Controller/CollectionController.php:685
 #: templates/admin/documents.php:169 templates/admin/documents.php:329
-#: templates/partials/dashboard-content.php:1509
+#: templates/partials/dashboard-content.php:1506
 msgid "Author"
 msgstr "작성자"
 
@@ -708,21 +707,21 @@ msgstr "작성자"
 #: includes/Messaging/ChatFiles.php:363
 #: includes/REST/Controller/CollectionController.php:686
 #: includes/Services/GDPRService.php:181 templates/admin/documents.php:170
-#: templates/admin/documents.php:330 templates/album.php:210
-#: templates/partials/dashboard-content.php:1510
-#: templates/partials/dashboard-content.php:1592
+#: templates/admin/documents.php:330 templates/album.php:211
+#: templates/partials/dashboard-content.php:1507
+#: templates/partials/dashboard-content.php:1589
 #: templates/partials/media-edit-form.php:84
 #: templates/partials/shared-ui-frame.php:292
 msgid "Privacy"
 msgstr "공개 범위"
 
 #: includes/Admin/CollectionMetaBox.php:287
-#: templates/partials/dashboard-content.php:1511
+#: templates/partials/dashboard-content.php:1508
 msgid "Date After"
 msgstr "이후 날짜"
 
 #: includes/Admin/CollectionMetaBox.php:288
-#: templates/partials/dashboard-content.php:1512
+#: templates/partials/dashboard-content.php:1509
 msgid "Date Before"
 msgstr "이전 날짜"
 
@@ -739,8 +738,8 @@ msgid "Image"
 msgstr "이미지"
 
 #: includes/Admin/CollectionMetaBox.php:299
-#: includes/Admin/MediaListPage.php:1740 includes/Core/TemplateHelpers.php:1519
-#: includes/Core/TemplateHelpers.php:1520
+#: includes/Admin/MediaListPage.php:1740 includes/Core/TemplateHelpers.php:1530
+#: includes/Core/TemplateHelpers.php:1531
 #: includes/REST/Controller/CollectionController.php:716
 #: templates/partials/dashboard-content.php:175
 #: templates/partials/usage-history.php:33
@@ -783,7 +782,7 @@ msgid "Date value"
 msgstr "날짜 값"
 
 #: includes/Admin/CollectionMetaBox.php:345
-#: templates/partials/dashboard-content.php:226
+#: templates/partials/dashboard-content.php:223
 #: build/blocks/media-grid/index.js:1 build/blocks/member-photos/index.js:1
 msgid "User ID"
 msgstr "사용자 ID"
@@ -793,7 +792,7 @@ msgid "Author user ID"
 msgstr "작성자 사용자 ID"
 
 #: includes/Admin/CollectionMetaBox.php:351
-#: templates/partials/dashboard-content.php:1530
+#: templates/partials/dashboard-content.php:1527
 msgid "Remove rule"
 msgstr "규칙 삭제"
 
@@ -1066,14 +1065,14 @@ msgid "Select bulk action"
 msgstr "일괄 작업 선택"
 
 #: includes/Admin/MediaListPage.php:151 templates/admin/documents.php:139
-#: templates/explore.php:446 templates/partials/dashboard-content.php:887
+#: templates/explore.php:446 templates/partials/dashboard-content.php:884
 msgid "Bulk actions"
 msgstr "일괄 작업"
 
 #: includes/Admin/MediaListPage.php:156 includes/Admin/ModerationQueue.php:417
 #: includes/Admin/TagManagementPage.php:209
 #: includes/Admin/TagManagementPage.php:265
-#: includes/Core/TemplateHelpers.php:2452 templates/admin/documents.php:144
+#: includes/Core/TemplateHelpers.php:2463 templates/admin/documents.php:144
 #: templates/documents.php:179
 msgid "Apply"
 msgstr "적용"
@@ -1086,7 +1085,7 @@ msgstr "모든 유형"
 msgid "All Privacy"
 msgstr "모든 공개 범위"
 
-#: includes/Admin/MediaListPage.php:202 includes/Core/TemplateHelpers.php:2591
+#: includes/Admin/MediaListPage.php:202 includes/Core/TemplateHelpers.php:2602
 #: templates/collection.php:111 build/blocks/album-viewer/index.js:1
 #: build/blocks/media-player/index.js:1
 msgid "Search"
@@ -1104,11 +1103,11 @@ msgstr "썸네일"
 #: includes/Admin/MediaListPage.php:216 includes/Admin/MediaListPage.php:269
 #: includes/Admin/ModerationQueue.php:445
 #: includes/Admin/TagManagementPage.php:872
-#: includes/Core/TemplateHelpers.php:2430 includes/Services/GDPRService.php:177
+#: includes/Core/TemplateHelpers.php:2441 includes/Services/GDPRService.php:177
 #: includes/Services/GDPRService.php:256
 #: templates/admin/document-single.php:165 templates/admin/documents.php:167
 #: templates/admin/documents.php:317
-#: templates/partials/dashboard-content.php:1466
+#: templates/partials/dashboard-content.php:1463
 #: templates/partials/usage-history.php:51
 msgid "Type"
 msgstr "유형"
@@ -1228,8 +1227,8 @@ msgid "Back to all media"
 msgstr "모든 미디어로 돌아가기"
 
 #. translators: %s: number of items, formatted for the current locale.
-#: includes/Admin/MediaListPage.php:855 includes/Core/TemplateHelpers.php:2424
-#: includes/Core/TemplateHelpers.php:2866
+#: includes/Admin/MediaListPage.php:855 includes/Core/TemplateHelpers.php:2435
+#: includes/Core/TemplateHelpers.php:2877
 #: includes/Integrations/BuddyPress/BaseBPTabIntegration.php:716
 #, php-format
 msgid "%s item"
@@ -1737,7 +1736,7 @@ msgstr "게시된 미디어"
 #. translators: %s: document count
 #: includes/Admin/OverviewPage.php:248 includes/Core/Plugin.php:1405
 #: includes/Core/Plugin.php:1406 includes/Core/Plugin.php:2592
-#: includes/Core/TemplateHelpers.php:2092
+#: includes/Core/TemplateHelpers.php:2103
 #: includes/Integrations/BuddyPress/ProfileTabIntegration.php:148
 #: includes/Integrations/BuddyPress/ProfileTabIntegration.php:226
 #: templates/admin/documents.php:61
@@ -1970,7 +1969,7 @@ msgid "Resolve"
 msgstr "처리 완료"
 
 #: includes/Admin/ReportsPage.php:303 templates/explore.php:43
-#: templates/partials/dashboard-content.php:367
+#: templates/partials/dashboard-content.php:364
 #: templates/partials/shared-ui-frame.php:750
 msgid "Dismiss"
 msgstr "무시"
@@ -2200,8 +2199,8 @@ msgid "Blocked by WordPress: WordPress, or a security plugin, does not allow thi
 msgstr "WordPress에서 차단됨: WordPress 또는 보안 플러그인이 이 사이트에서 이 형식을 허용하지 않으므로, 체크박스 설정과 관계없이 멤버는 이 형식을 업로드할 수 없어요."
 
 #: includes/Admin/Settings/FieldRenderer.php:382 includes/Core/Plugin.php:3077
-#: includes/Core/TemplateHelpers.php:1126 templates/partials/chat-new.php:52
-#: templates/partials/dashboard-content.php:1229
+#: includes/Core/TemplateHelpers.php:1137 templates/partials/chat-new.php:52
+#: templates/partials/dashboard-content.php:1226
 #: templates/partials/profile-edit-panel.php:90
 msgid "Remove"
 msgstr "삭제"
@@ -2535,7 +2534,7 @@ msgid "Which corner the floating chat button sits in, and the side its panel sli
 msgstr "채팅 버튼이 놓일 모서리와 패널이 열리는 방향을 설정합니다. 강의 알림 종 아이콘 등 다른 플로팅 버튼이 오른쪽 아래를 이미 사용 중이라면 왼쪽을 선택하세요."
 
 #: includes/Admin/Settings/PermissionsManager.php:75
-#: templates/partials/dashboard-content.php:868
+#: templates/partials/dashboard-content.php:865
 #: templates/partials/shared-ui-frame.php:106
 #: templates/partials/shared-ui-frame.php:358
 msgid "Upload"
@@ -3113,7 +3112,7 @@ msgstr "AI 설정"
 #: includes/Admin/TagManagementPage.php:148 includes/Core/Plugin.php:1420
 #: includes/Core/Plugin.php:1421 includes/Taxonomies/MediaTag.php:119
 #: templates/admin/document-single.php:94
-#: templates/partials/dashboard-content.php:847
+#: templates/partials/dashboard-content.php:844
 #: templates/partials/media-edit-form.php:55
 msgid "Tags"
 msgstr "태그"
@@ -3140,21 +3139,21 @@ msgid "Search Tags"
 msgstr "태그 검색"
 
 #: includes/Admin/TagManagementPage.php:183 templates/explore.php:479
-#: templates/partials/dashboard-content.php:929
+#: templates/partials/dashboard-content.php:926
 msgid "Clear"
 msgstr "초기화"
 
 #: includes/Admin/TagManagementPage.php:207
 #: includes/Admin/TagManagementPage.php:263
 #: includes/Admin/TagManagementPage.php:314 includes/Core/Plugin.php:1893
-#: includes/Core/Plugin.php:3083 includes/Core/TemplateHelpers.php:3022
+#: includes/Core/Plugin.php:3083 includes/Core/TemplateHelpers.php:3047
 #: templates/explore.php:418 templates/explore.php:477
 #: templates/media-single.php:792 templates/media-single.php:795
 #: templates/media-single.php:891 templates/partials/dashboard-content.php:167
-#: templates/partials/dashboard-content.php:927
-#: templates/partials/dashboard-content.php:974
-#: templates/partials/dashboard-content.php:1107
-#: templates/partials/dashboard-content.php:1366
+#: templates/partials/dashboard-content.php:924
+#: templates/partials/dashboard-content.php:971
+#: templates/partials/dashboard-content.php:1104
+#: templates/partials/dashboard-content.php:1363
 #: templates/partials/shared-ui-frame.php:73
 #: templates/partials/shared-ui-frame.php:712
 #: templates/partials/shared-ui-frame.php:713
@@ -3189,9 +3188,9 @@ msgstr "개수"
 
 #: includes/Admin/TagManagementPage.php:313 templates/admin/documents.php:217
 #: templates/media-single.php:785 templates/media-single.php:788
-#: templates/media-single.php:888 templates/partials/dashboard-content.php:970
-#: templates/partials/dashboard-content.php:1104
-#: templates/partials/dashboard-content.php:1362
+#: templates/media-single.php:888 templates/partials/dashboard-content.php:967
+#: templates/partials/dashboard-content.php:1101
+#: templates/partials/dashboard-content.php:1359
 #: templates/partials/shared-ui-frame.php:602
 #: templates/partials/shared-ui-frame.php:705
 #: templates/partials/shared-ui-frame.php:706
@@ -3510,8 +3509,8 @@ msgid "View public or following-scoped activity feed."
 msgstr "공개 활동 피드 또는 팔로잉 활동 피드를 볼 수 있어요."
 
 #: includes/Core/Abilities.php:248 includes/Privacy/MemberDataMap.php:125
-#: templates/partials/dashboard-content.php:416
-#: templates/partials/dashboard-content.php:424
+#: templates/partials/dashboard-content.php:413
+#: templates/partials/dashboard-content.php:421
 msgid "Notifications"
 msgstr "알림"
 
@@ -3529,7 +3528,7 @@ msgstr "통계, 미디어, 팔로우 수가 포함된 공개 멤버 프로필을
 
 #: includes/Core/DashboardSections.php:441 includes/PostTypes/Collection.php:22
 #: includes/PostTypes/Collection.php:32 includes/PostTypes/Collection.php:33
-#: templates/cpt-archive.php:74 templates/partials/dashboard-content.php:1148
+#: templates/cpt-archive.php:74 templates/partials/dashboard-content.php:1145
 msgid "Collections"
 msgstr "컬렉션"
 
@@ -3587,7 +3586,7 @@ msgstr "CSV"
 msgid "RTF"
 msgstr "RTF"
 
-#: includes/Core/Plugin.php:130 includes/Core/TemplateHelpers.php:1765
+#: includes/Core/Plugin.php:130 includes/Core/TemplateHelpers.php:1776
 msgid "Delete media"
 msgstr "미디어 삭제"
 
@@ -3601,10 +3600,10 @@ msgid "Comments"
 msgstr "댓글"
 
 #. translators: %s: number of views, formatted for the current locale.
-#: includes/Core/Plugin.php:140 includes/Core/TemplateHelpers.php:1876
-#: includes/Core/TemplateHelpers.php:2915
-#: includes/Core/TemplateHelpers.php:2980
-#: includes/Core/TemplateHelpers.php:2982
+#: includes/Core/Plugin.php:140 includes/Core/TemplateHelpers.php:1887
+#: includes/Core/TemplateHelpers.php:2926
+#: includes/Core/TemplateHelpers.php:3005
+#: includes/Core/TemplateHelpers.php:3007
 #: templates/partials/shared-ui-frame.php:75
 #: templates/partials/shared-ui-frame.php:77
 #, php-format
@@ -3613,14 +3612,14 @@ msgid_plural "%s views"
 msgstr[0] "조회수 %s"
 
 #. translators: %s: number of reactions.
-#: includes/Core/Plugin.php:142 includes/Core/TemplateHelpers.php:1884
+#: includes/Core/Plugin.php:142 includes/Core/TemplateHelpers.php:1895
 #, php-format
 msgid "%s reaction"
 msgid_plural "%s reactions"
 msgstr[0] "반응 %s"
 
 #. translators: %s: number of comments.
-#: includes/Core/Plugin.php:144 includes/Core/TemplateHelpers.php:1891
+#: includes/Core/Plugin.php:144 includes/Core/TemplateHelpers.php:1902
 #, php-format
 msgid "%s comment"
 msgid_plural "%s comments"
@@ -3628,11 +3627,11 @@ msgstr[0] "댓글 %s"
 
 #. translators: %d: number of items.
 #: includes/Core/Plugin.php:147 includes/Core/Plugin.php:149
-#: includes/Core/TemplateHelpers.php:1570
+#: includes/Core/TemplateHelpers.php:1581
 #: includes/Integrations/BuddyPress/BaseBPTabIntegration.php:790
 #: templates/album.php:115 templates/collection.php:93
 #: templates/cpt-archive.php:158 templates/cpt-archive.php:167
-#: templates/partials/dashboard-content.php:241
+#: templates/partials/dashboard-content.php:238
 #: build/blocks/album-viewer/index.js:1
 #, php-format
 msgid "%d item"
@@ -3640,19 +3639,19 @@ msgid_plural "%d items"
 msgstr[0] "%d개 항목"
 
 #. translators: 1: a label, 2: its detail (a file name and why it was refused, or an item count and the kinds inside).
-#: includes/Core/Plugin.php:152 includes/Core/TemplateHelpers.php:1574
+#: includes/Core/Plugin.php:152 includes/Core/TemplateHelpers.php:1585
 #: assets/js/bp-activity-media.js:398
 #, php-format
 msgid "%1$s: %2$s"
 msgstr "%1$s: %2$s"
 
-#: includes/Core/Plugin.php:155 includes/Core/TemplateHelpers.php:1642
-#: templates/partials/dashboard-content.php:963
+#: includes/Core/Plugin.php:155 includes/Core/TemplateHelpers.php:1653
+#: templates/partials/dashboard-content.php:960
 msgid "Under review"
 msgstr "검토 중"
 
-#: includes/Core/Plugin.php:156 includes/Core/TemplateHelpers.php:1644
-#: templates/partials/dashboard-content.php:964
+#: includes/Core/Plugin.php:156 includes/Core/TemplateHelpers.php:1655
+#: templates/partials/dashboard-content.php:961
 msgid "Not approved"
 msgstr "승인되지 않음"
 
@@ -3744,9 +3743,9 @@ msgid "%d file added to album!"
 msgid_plural "%d files added to album!"
 msgstr[0] "파일 %d개를 앨범에 추가했어요!"
 
-#: includes/Core/Plugin.php:2015 includes/Core/TemplateHelpers.php:1121
+#: includes/Core/Plugin.php:2015 includes/Core/TemplateHelpers.php:1132
 #: includes/Integrations/BuddyPress/BaseBPTabIntegration.php:546
-#: templates/partials/dashboard-content.php:248
+#: templates/partials/dashboard-content.php:245
 #: templates/partials/shared-ui-frame.php:116
 #: assets/js/bp-activity-media.js:244 assets/js/bp-activity-media.js:400
 msgid "Upload failed. Please try again."
@@ -3764,8 +3763,8 @@ msgstr "%1$d개 업로드 완료, %2$d개 실패."
 msgid "Saving…"
 msgstr "저장하는 중…"
 
-#: includes/Core/Plugin.php:2124 templates/album.php:381
-#: templates/album.php:407
+#: includes/Core/Plugin.php:2124 templates/album.php:382
+#: templates/album.php:408
 msgid "Set as cover"
 msgstr "커버로 설정"
 
@@ -3844,7 +3843,7 @@ msgstr "반응함"
 msgid "Voice message"
 msgstr "음성 메시지"
 
-#: includes/Core/Plugin.php:3040 includes/Core/TemplateHelpers.php:1516
+#: includes/Core/Plugin.php:3040 includes/Core/TemplateHelpers.php:1527
 #: includes/Messaging/MessagingService.php:2646
 msgid "Photo"
 msgstr "사진"
@@ -3913,8 +3912,8 @@ msgstr "그룹 이름 (선택 사항)"
 #: includes/Core/Plugin.php:3066
 #: includes/Integrations/BuddyPress/BaseBPTabIntegration.php:573
 #: templates/partials/chat-new.php:67
-#: templates/partials/dashboard-content.php:1549
-#: templates/partials/dashboard-content.php:1677
+#: templates/partials/dashboard-content.php:1546
+#: templates/partials/dashboard-content.php:1674
 #: assets/js/bp-activity-media.js:638
 msgid "Create"
 msgstr "만들기"
@@ -3929,12 +3928,12 @@ msgstr "그룹 정보"
 msgid "Rename"
 msgstr "이름 바꾸기"
 
-#: includes/Core/Plugin.php:3070 templates/album.php:224
+#: includes/Core/Plugin.php:3070 templates/album.php:225
 #: templates/media-single.php:707 templates/media-single.php:751
 #: templates/media-single.php:823 templates/media-single.php:880
 #: templates/partials/chat-conversation.php:82
-#: templates/partials/dashboard-content.php:1550
-#: templates/partials/dashboard-content.php:1678
+#: templates/partials/dashboard-content.php:1547
+#: templates/partials/dashboard-content.php:1675
 #: templates/partials/profile-edit-panel.php:167
 #: templates/partials/shared-ui-frame.php:95
 #: templates/partials/shared-ui-frame.php:575
@@ -4073,7 +4072,7 @@ msgstr "공개: 누구나 볼 수 있음"
 #: includes/Core/TemplateHelpers.php:725 includes/Core/TemplateHelpers.php:728
 #: includes/Integrations/BuddyPress/ActivityFormIntegration.php:73
 #: templates/partials/dashboard-content.php:177
-#: templates/partials/dashboard-content.php:1458
+#: templates/partials/dashboard-content.php:1455
 msgid "Members: logged-in users only"
 msgstr "멤버: 로그인한 사용자만"
 
@@ -4108,207 +4107,207 @@ msgid "Not visible: draft"
 msgstr "비공개: 초안"
 
 #. translators: %s: how long a story stays up, e.g. "24 hours" or "2 days".
-#: includes/Core/TemplateHelpers.php:916
+#: includes/Core/TemplateHelpers.php:927
 #, php-format
 msgid "Also share as a story (visible for %s)"
 msgstr "스토리로도 공유 (%s 동안 표시됨)"
 
 #. translators: %d: number of hours a story stays up.
-#: includes/Core/TemplateHelpers.php:942
+#: includes/Core/TemplateHelpers.php:953
 #, php-format
 msgid "%d hour"
 msgid_plural "%d hours"
 msgstr[0] "%d시간"
 
-#: includes/Core/TemplateHelpers.php:1117
+#: includes/Core/TemplateHelpers.php:1128
 msgid "Profile updated successfully."
 msgstr "프로필을 업데이트했어요."
 
-#: includes/Core/TemplateHelpers.php:1118
+#: includes/Core/TemplateHelpers.php:1129
 msgid "Failed to save profile."
 msgstr "프로필 저장에 실패했어요."
 
-#: includes/Core/TemplateHelpers.php:1119
+#: includes/Core/TemplateHelpers.php:1130
 msgid "Avatar updated."
 msgstr "프로필 사진을 업데이트했어요."
 
-#: includes/Core/TemplateHelpers.php:1120
+#: includes/Core/TemplateHelpers.php:1131
 msgid "Failed to upload avatar."
 msgstr "프로필 사진을 업로드하지 못했어요."
 
-#: includes/Core/TemplateHelpers.php:1122
+#: includes/Core/TemplateHelpers.php:1133
 msgid "Avatar removed. Using Gravatar."
 msgstr "프로필 사진을 삭제했어요. 이제 Gravatar 이미지를 사용해요."
 
-#: includes/Core/TemplateHelpers.php:1123
+#: includes/Core/TemplateHelpers.php:1134
 msgid "Failed to remove avatar."
 msgstr "프로필 사진을 삭제하지 못했어요."
 
-#: includes/Core/TemplateHelpers.php:1124 assets/js/frontend/mvs-rest.js:524
+#: includes/Core/TemplateHelpers.php:1135 assets/js/frontend/mvs-rest.js:524
 msgid "Network error. Please try again."
 msgstr "네트워크 오류가 발생했어요. 다시 시도해 주세요."
 
-#: includes/Core/TemplateHelpers.php:1125
+#: includes/Core/TemplateHelpers.php:1136
 msgid "Remove your profile photo? The uploaded file is deleted."
 msgstr "프로필 사진을 삭제할까요? 업로드한 파일이 삭제돼요."
 
-#: includes/Core/TemplateHelpers.php:1746
-#: templates/partials/dashboard-content.php:938
+#: includes/Core/TemplateHelpers.php:1757
+#: templates/partials/dashboard-content.php:935
 msgid "Select for bulk actions"
 msgstr "일괄 작업을 위해 선택"
 
-#: includes/Core/TemplateHelpers.php:1762
+#: includes/Core/TemplateHelpers.php:1773
 #: templates/partials/shared-ui-frame.php:372
 msgid "Edit media settings"
 msgstr "미디어 설정 편집"
 
-#: includes/Core/TemplateHelpers.php:1762
+#: includes/Core/TemplateHelpers.php:1773
 msgid "Edit settings"
 msgstr "설정 편집"
 
-#: includes/Core/TemplateHelpers.php:2081
+#: includes/Core/TemplateHelpers.php:2092
 msgid "My documents"
 msgstr "내 문서"
 
-#: includes/Core/TemplateHelpers.php:2100
-#: includes/Core/TemplateHelpers.php:2122 templates/explore.php:94
+#: includes/Core/TemplateHelpers.php:2111
+#: includes/Core/TemplateHelpers.php:2133 templates/explore.php:94
 msgid "Explore"
 msgstr "탐색"
 
-#: includes/Core/TemplateHelpers.php:2112
+#: includes/Core/TemplateHelpers.php:2123
 msgid "My albums"
 msgstr "내 앨범"
 
-#: includes/Core/TemplateHelpers.php:2112
+#: includes/Core/TemplateHelpers.php:2123
 msgid "My collections"
 msgstr "내 컬렉션"
 
-#: includes/Core/TemplateHelpers.php:2117
+#: includes/Core/TemplateHelpers.php:2128
 msgid "Profile"
 msgstr "프로필"
 
-#: includes/Core/TemplateHelpers.php:2132
+#: includes/Core/TemplateHelpers.php:2143
 msgid "My profile"
 msgstr "내 프로필"
 
-#: includes/Core/TemplateHelpers.php:2140
+#: includes/Core/TemplateHelpers.php:2151
 msgid "Challenges"
 msgstr "챌린지"
 
-#: includes/Core/TemplateHelpers.php:2147
+#: includes/Core/TemplateHelpers.php:2158
 msgid "Battles"
 msgstr "배틀"
 
-#: includes/Core/TemplateHelpers.php:2154
+#: includes/Core/TemplateHelpers.php:2165
 msgid "Tournaments"
 msgstr "토너먼트"
 
-#: includes/Core/TemplateHelpers.php:2187
+#: includes/Core/TemplateHelpers.php:2198
 #: templates/partials/chat-conversation.php:14
 #: templates/partials/chat-new.php:14
 msgid "Back"
 msgstr "뒤로"
 
 #. translators: %s: parent page label
-#: includes/Core/TemplateHelpers.php:2191
+#: includes/Core/TemplateHelpers.php:2202
 #, php-format
 msgid "Back to %s"
 msgstr "%s(으)로 돌아가기"
 
-#: includes/Core/TemplateHelpers.php:2221
+#: includes/Core/TemplateHelpers.php:2232
 #: templates/partials/shared-ui-frame.php:91
 msgid "Log in"
 msgstr "로그인"
 
-#: includes/Core/TemplateHelpers.php:2228
+#: includes/Core/TemplateHelpers.php:2239
 msgid "Create an account"
 msgstr "계정 만들기"
 
 #. translators: %s: privacy label, e.g. "Members: logged-in users only".
-#: includes/Core/TemplateHelpers.php:2358
+#: includes/Core/TemplateHelpers.php:2369
 #, php-format
 msgid "%s. The site owner sets this for every upload."
 msgstr "%s. 이 설정은 사이트 관리자가 모든 업로드에 적용해요."
 
 #. translators: %s: a round number of media items, for example 1,000.
-#: includes/Core/TemplateHelpers.php:2419
+#: includes/Core/TemplateHelpers.php:2430
 #, php-format
 msgid "%s+ items"
 msgstr "%s+ 항목"
 
-#: includes/Core/TemplateHelpers.php:2433 templates/admin/documents.php:86
+#: includes/Core/TemplateHelpers.php:2444 templates/admin/documents.php:86
 msgid "All types"
 msgstr "모든 유형"
 
-#: includes/Core/TemplateHelpers.php:2435 build/blocks/member-photos/index.js:1
+#: includes/Core/TemplateHelpers.php:2446 build/blocks/member-photos/index.js:1
 msgid "Videos"
 msgstr "동영상"
 
-#: includes/Core/TemplateHelpers.php:2443 templates/documents.php:166
-#: templates/partials/dashboard-content.php:789
-#: templates/partials/dashboard-content.php:1067
-#: templates/partials/dashboard-content.php:1181
-#: templates/partials/dashboard-content.php:1310
+#: includes/Core/TemplateHelpers.php:2454 templates/documents.php:166
+#: templates/partials/dashboard-content.php:786
+#: templates/partials/dashboard-content.php:1064
+#: templates/partials/dashboard-content.php:1178
+#: templates/partials/dashboard-content.php:1307
 msgid "Sort by"
 msgstr "정렬 기준"
 
-#: includes/Core/TemplateHelpers.php:2446
+#: includes/Core/TemplateHelpers.php:2457
 #: templates/partials/dashboard-content.php:61
 #: templates/partials/dashboard-content.php:67
 msgid "Newest"
 msgstr "최신순"
 
-#: includes/Core/TemplateHelpers.php:2447
+#: includes/Core/TemplateHelpers.php:2458
 msgid "Trending"
 msgstr "인기"
 
-#: includes/Core/TemplateHelpers.php:2448
+#: includes/Core/TemplateHelpers.php:2459
 #: templates/partials/dashboard-content.php:62
 #: templates/partials/dashboard-content.php:68
 #: templates/partials/dashboard-content.php:77
 msgid "Oldest"
 msgstr "오래된 순"
 
-#: includes/Core/TemplateHelpers.php:2449
+#: includes/Core/TemplateHelpers.php:2460
 #: templates/partials/dashboard-content.php:63
 #: build/blocks/media-grid/index.js:1
 msgid "Most viewed"
 msgstr "조회수 높은 순"
 
-#: includes/Core/TemplateHelpers.php:2637
+#: includes/Core/TemplateHelpers.php:2648
 msgid "Newest first"
 msgstr "최신순"
 
-#: includes/Core/TemplateHelpers.php:2638
+#: includes/Core/TemplateHelpers.php:2649
 msgid "Oldest first"
 msgstr "오래된순"
 
-#: includes/Core/TemplateHelpers.php:2642
+#: includes/Core/TemplateHelpers.php:2653
 msgid "Z to A"
 msgstr "Z에서 A순"
 
-#: includes/Core/TemplateHelpers.php:2643
+#: includes/Core/TemplateHelpers.php:2654
 msgid "A to Z"
 msgstr "A에서 Z순"
 
-#: includes/Core/TemplateHelpers.php:2649
+#: includes/Core/TemplateHelpers.php:2660
 msgid "Most first"
 msgstr "많은 순"
 
-#: includes/Core/TemplateHelpers.php:2650
+#: includes/Core/TemplateHelpers.php:2661
 msgid "Fewest first"
 msgstr "적은 순"
 
-#: includes/Core/TemplateHelpers.php:2859
+#: includes/Core/TemplateHelpers.php:2870
 msgid "Previous page"
 msgstr "이전 페이지"
 
-#: includes/Core/TemplateHelpers.php:2860
+#: includes/Core/TemplateHelpers.php:2871
 msgid "Next page"
 msgstr "다음 페이지"
 
 #. translators: %s: number of downloads, formatted for the current locale.
-#: includes/Core/TemplateHelpers.php:2913
+#: includes/Core/TemplateHelpers.php:2924
 #: templates/partials/shared-ui-frame.php:79
 #: templates/partials/shared-ui-frame.php:81
 #, php-format
@@ -4316,144 +4315,176 @@ msgid "%s download"
 msgid_plural "%s downloads"
 msgstr[0] "%s회 다운로드"
 
-#: includes/Core/TemplateHelpers.php:2950
+#: includes/Core/TemplateHelpers.php:2961
 msgid "Like"
 msgstr "좋아요"
 
-#: includes/Core/TemplateHelpers.php:2951
+#: includes/Core/TemplateHelpers.php:2962
 msgid "Love"
 msgstr "사랑해요"
 
-#: includes/Core/TemplateHelpers.php:2952
+#: includes/Core/TemplateHelpers.php:2963
 msgid "Haha"
 msgstr "ㅋㅋ"
 
-#: includes/Core/TemplateHelpers.php:2953
+#: includes/Core/TemplateHelpers.php:2964
 msgid "Wow"
 msgstr "놀라워요"
 
-#: includes/Core/TemplateHelpers.php:2954
+#: includes/Core/TemplateHelpers.php:2965
 msgid "Sad"
 msgstr "슬퍼요"
 
-#: includes/Core/TemplateHelpers.php:2955
+#: includes/Core/TemplateHelpers.php:2966
 msgid "Angry"
 msgstr "화나요"
 
-#: includes/Core/TemplateHelpers.php:2984
+#. translators: 1: number of photos, 2: album privacy, e.g. "Only me".
+#: includes/Core/TemplateHelpers.php:2994
+#: includes/Core/TemplateHelpers.php:2996
+#: templates/partials/dashboard-content.php:203
+#: templates/partials/dashboard-content.php:205
+#, php-format
+msgid "Changing this album to \"%2$s\" makes its %1$d item show as \"%2$s\" while it is in it."
+msgid_plural "Changing this album to \"%2$s\" makes its %1$d items show as \"%2$s\" while they are in it."
+msgstr[0] "이 앨범을 \"%2$s\" 공개 범위로 바꾸면, 들어 있는 %1$d개 항목도 앨범에 있는 동안 \"%2$s\"인 것처럼 표시돼요."
+
+#: includes/Core/TemplateHelpers.php:2997
+#: templates/partials/dashboard-content.php:206
+msgid "Change album privacy"
+msgstr "앨범 공개 범위 변경"
+
+#. translators: 1: number of photos, 2: privacy level.
+#: includes/Core/TemplateHelpers.php:2999
+#: includes/Core/TemplateHelpers.php:3001
+#: templates/partials/dashboard-content.php:193
+#: templates/partials/dashboard-content.php:195
+#, php-format
+msgid "%1$d item is set to be more private than \"%2$s\". While it is in this album, it will show as \"%2$s\"."
+msgid_plural "%1$d items are set to be more private than \"%2$s\". While they are in this album, they will show as \"%2$s\"."
+msgstr[0] "%1$d개 항목이 \"%2$s\"보다 더 비공개로 설정되어 있어요. 이 앨범에 있는 동안에는 공개 범위가 \"%2$s\"인 것처럼 표시돼요."
+
+#. translators: %s: album privacy, e.g. "Public".
+#: includes/Core/TemplateHelpers.php:3003
+#: templates/partials/dashboard-content.php:197
+#, php-format
+msgid "Show them as \"%s\""
+msgstr "\"%s\" 공개 범위로 표시하기"
+
+#: includes/Core/TemplateHelpers.php:3009
 #: templates/partials/shared-ui-frame.php:90
 msgid "Please log in to react."
 msgstr "반응을 남기려면 로그인해 주세요."
 
-#: includes/Core/TemplateHelpers.php:2985
+#: includes/Core/TemplateHelpers.php:3010
 msgid "Could not save reaction."
 msgstr "반응을 저장하지 못했어요."
 
-#: includes/Core/TemplateHelpers.php:2986
+#: includes/Core/TemplateHelpers.php:3011
 msgid "Network error."
 msgstr "네트워크 오류가 발생했어요."
 
-#: includes/Core/TemplateHelpers.php:2988
+#: includes/Core/TemplateHelpers.php:3013
 msgid "Please log in to favorite."
 msgstr "즐겨찾기에 추가하려면 로그인해 주세요."
 
-#: includes/Core/TemplateHelpers.php:2989
+#: includes/Core/TemplateHelpers.php:3014
 msgid "Could not update favorite."
 msgstr "즐겨찾기를 업데이트하지 못했어요."
 
-#: includes/Core/TemplateHelpers.php:2994 templates/media-single.php:727
+#: includes/Core/TemplateHelpers.php:3019 templates/media-single.php:727
 msgid "Add to favorites"
 msgstr "즐겨찾기에 추가"
 
-#: includes/Core/TemplateHelpers.php:2995
+#: includes/Core/TemplateHelpers.php:3020
 msgid "Remove from favorites"
 msgstr "즐겨찾기에서 제거"
 
-#: includes/Core/TemplateHelpers.php:2997
+#: includes/Core/TemplateHelpers.php:3022
 msgid "Please log in to comment."
 msgstr "댓글을 작성하려면 로그인해 주세요."
 
-#: includes/Core/TemplateHelpers.php:2998
+#: includes/Core/TemplateHelpers.php:3023
 msgid "Could not post comment."
 msgstr "댓글을 등록하지 못했어요."
 
-#: includes/Core/TemplateHelpers.php:2999
+#: includes/Core/TemplateHelpers.php:3024
 msgid "Comment updated."
 msgstr "댓글을 수정했어요."
 
-#: includes/Core/TemplateHelpers.php:3000
+#: includes/Core/TemplateHelpers.php:3025
 msgid "Edit failed."
 msgstr "수정하지 못했어요."
 
-#: includes/Core/TemplateHelpers.php:3001
+#: includes/Core/TemplateHelpers.php:3026
 msgid "Comment deleted."
 msgstr "댓글을 삭제했어요."
 
-#: includes/Core/TemplateHelpers.php:3003
+#: includes/Core/TemplateHelpers.php:3028
 msgid "✓ Copied!"
 msgstr "✓ 복사했어요!"
 
-#: includes/Core/TemplateHelpers.php:3004
+#: includes/Core/TemplateHelpers.php:3029
 msgid "Link copied to clipboard!"
 msgstr "링크를 클립보드에 복사했어요!"
 
-#: includes/Core/TemplateHelpers.php:3008 templates/album.php:169
+#: includes/Core/TemplateHelpers.php:3033 templates/album.php:170
 #: templates/media-single.php:657 templates/media-single.php:773
 #: templates/media-single.php:776 templates/partials/shared-ui-frame.php:607
 msgid "Share"
 msgstr "공유"
 
-#: includes/Core/TemplateHelpers.php:3009
+#: includes/Core/TemplateHelpers.php:3034
 msgid "Could not copy link. Please copy the URL manually."
 msgstr "링크를 복사하지 못했어요. URL을 직접 복사해 주세요."
 
-#: includes/Core/TemplateHelpers.php:3011
+#: includes/Core/TemplateHelpers.php:3036
 msgid "Follow action failed."
 msgstr "팔로우하지 못했어요."
 
-#: includes/Core/TemplateHelpers.php:3013
+#: includes/Core/TemplateHelpers.php:3038
 #: templates/partials/shared-ui-frame.php:107
 msgid "Saved! Redirecting to the new URL…"
 msgstr "저장했어요! 새 URL로 이동하고 있어요…"
 
-#: includes/Core/TemplateHelpers.php:3014
+#: includes/Core/TemplateHelpers.php:3039
 msgid "Album saved!"
 msgstr "앨범을 저장했어요!"
 
-#: includes/Core/TemplateHelpers.php:3015
+#: includes/Core/TemplateHelpers.php:3040
 msgid "Saved!"
 msgstr "저장됐어요!"
 
-#: includes/Core/TemplateHelpers.php:3016
-#: templates/partials/dashboard-content.php:269
+#: includes/Core/TemplateHelpers.php:3041
+#: templates/partials/dashboard-content.php:266
 msgid "Save failed."
 msgstr "저장하지 못했어요."
 
-#: includes/Core/TemplateHelpers.php:3017
-#: templates/partials/dashboard-content.php:261
+#: includes/Core/TemplateHelpers.php:3042
+#: templates/partials/dashboard-content.php:258
 msgid "File replaced!"
 msgstr "파일을 교체했어요!"
 
-#: includes/Core/TemplateHelpers.php:3018
-#: templates/partials/dashboard-content.php:262
+#: includes/Core/TemplateHelpers.php:3043
+#: templates/partials/dashboard-content.php:259
 msgid "Replace failed."
 msgstr "교체하지 못했어요."
 
-#: includes/Core/TemplateHelpers.php:3020
-#: templates/partials/dashboard-content.php:274
+#: includes/Core/TemplateHelpers.php:3045
+#: templates/partials/dashboard-content.php:271
 msgid "Delete this album? Media items will not be deleted."
 msgstr "이 앨범을 삭제할까요? 미디어 항목은 삭제되지 않아요."
 
-#: includes/Core/TemplateHelpers.php:3021
-#: templates/partials/dashboard-content.php:266
+#: includes/Core/TemplateHelpers.php:3046
+#: templates/partials/dashboard-content.php:263
 msgid "Delete this media item? This cannot be undone."
 msgstr "이 미디어 항목을 삭제할까요? 삭제한 항목은 되돌릴 수 없어요."
 
-#: includes/Core/TemplateHelpers.php:3024
+#: includes/Core/TemplateHelpers.php:3049
 msgid "Please log in to report content."
 msgstr "콘텐츠를 신고하려면 로그인해 주세요."
 
-#: includes/Core/TemplateHelpers.php:3049
+#: includes/Core/TemplateHelpers.php:3074
 msgid "Resumed at"
 msgstr "재개 시점"
 
@@ -4473,7 +4504,7 @@ msgid "%s: Media"
 msgstr "%s: 미디어"
 
 #: includes/Core/TemplateLoader.php:1794 includes/Shortcodes/Shortcodes.php:758
-#: templates/explore.php:161 templates/partials/dashboard-content.php:363
+#: templates/explore.php:161 templates/partials/dashboard-content.php:360
 #: templates/profile-edit.php:98
 msgid "Edit Profile"
 msgstr "프로필 수정"
@@ -4504,7 +4535,7 @@ msgid "Visible to members of this group"
 msgstr "이 그룹의 멤버에게만 공개"
 
 #: includes/Integrations/BuddyPress/ActivityFormIntegration.php:102
-#: templates/explore.php:472 templates/partials/dashboard-content.php:922
+#: templates/explore.php:472 templates/partials/dashboard-content.php:919
 msgid "Add tags (comma separated)"
 msgstr "태그 추가(쉼표로 구분)"
 
@@ -4619,22 +4650,22 @@ msgid "Delete this album? Media items inside it will remain in your library."
 msgstr "이 앨범을 삭제할까요? 앨범 안의 미디어는 내 라이브러리에 그대로 남아요."
 
 #: includes/Integrations/BuddyPress/BaseBPTabIntegration.php:433
-#: templates/partials/dashboard-content.php:267
+#: templates/partials/dashboard-content.php:264
 msgid "Media deleted."
 msgstr "미디어를 삭제했어요."
 
 #: includes/Integrations/BuddyPress/BaseBPTabIntegration.php:434
-#: templates/partials/dashboard-content.php:275
+#: templates/partials/dashboard-content.php:272
 msgid "Album deleted."
 msgstr "앨범을 삭제했어요."
 
 #: includes/Integrations/BuddyPress/BaseBPTabIntegration.php:435
-#: templates/partials/dashboard-content.php:268
+#: templates/partials/dashboard-content.php:265
 msgid "Delete failed."
 msgstr "삭제하지 못했어요."
 
 #: includes/Integrations/BuddyPress/BaseBPTabIntegration.php:461
-#: templates/partials/dashboard-content.php:825
+#: templates/partials/dashboard-content.php:822
 msgid "Drop files here or click to upload"
 msgstr "여기에 파일을 끌어다 놓거나 클릭해서 업로드하세요."
 
@@ -4646,8 +4677,8 @@ msgstr "캡션 (선택 사항)"
 #. translators: %d: number of files uploaded.
 #: includes/Integrations/BuddyPress/BaseBPTabIntegration.php:538
 #: includes/Integrations/BuddyPress/BaseBPTabIntegration.php:540
-#: templates/partials/dashboard-content.php:258
-#: templates/partials/dashboard-content.php:260
+#: templates/partials/dashboard-content.php:255
+#: templates/partials/dashboard-content.php:257
 #: templates/partials/shared-ui-frame.php:111
 #: templates/partials/shared-ui-frame.php:113
 #, php-format
@@ -4656,8 +4687,8 @@ msgid_plural "%d files uploaded!"
 msgstr[0] "파일 %d개를 업로드했어요!"
 
 #: includes/Integrations/BuddyPress/BaseBPTabIntegration.php:561
-#: templates/partials/dashboard-content.php:1087
-#: templates/partials/dashboard-content.php:1568
+#: templates/partials/dashboard-content.php:1084
+#: templates/partials/dashboard-content.php:1565
 #: templates/partials/shared-ui-frame.php:102
 msgid "Create Album"
 msgstr "앨범 만들기"
@@ -4675,18 +4706,18 @@ msgid "Album description..."
 msgstr "앨범 설명..."
 
 #: includes/Integrations/BuddyPress/BaseBPTabIntegration.php:656
-#: templates/album.php:414 templates/collection.php:160
+#: templates/album.php:415 templates/collection.php:160
 #: templates/explore.php:540
 msgid "You're all caught up!"
 msgstr "모두 확인했어요!"
 
 #: includes/Integrations/BuddyPress/BaseBPTabIntegration.php:697
-#: templates/album.php:181 templates/album.php:182
+#: templates/album.php:182 templates/album.php:183
 msgid "Edit album"
 msgstr "앨범 편집"
 
 #: includes/Integrations/BuddyPress/BaseBPTabIntegration.php:700
-#: templates/album.php:189 templates/album.php:190
+#: templates/album.php:190 templates/album.php:191
 msgid "Delete album"
 msgstr "앨범 삭제"
 
@@ -4695,17 +4726,17 @@ msgid "Back to Albums"
 msgstr "앨범 목록으로 돌아가기"
 
 #: includes/Integrations/BuddyPress/BaseBPTabIntegration.php:813
-#: templates/album.php:246
+#: templates/album.php:247
 msgid "Upload new"
 msgstr "새로 업로드"
 
 #: includes/Integrations/BuddyPress/BaseBPTabIntegration.php:816
-#: templates/album.php:250
+#: templates/album.php:251
 msgid "Choose from your media"
 msgstr "내 미디어에서 선택"
 
 #: includes/Integrations/BuddyPress/BaseBPTabIntegration.php:827
-#: templates/album.php:262
+#: templates/album.php:263
 msgid "Drop files here or click to upload into this album"
 msgstr "여기에 파일을 끌어다 놓거나 클릭해서 이 앨범에 업로드하세요."
 
@@ -4721,7 +4752,7 @@ msgstr "아직 그룹 앨범이 없어요."
 
 #: includes/Integrations/BuddyPress/GroupTabIntegration.php:203
 #: includes/Integrations/BuddyPress/ProfileTabIntegration.php:423
-#: templates/album.php:421
+#: templates/album.php:422
 msgid "This album is empty. Upload new media, or choose from media you have already shared."
 msgstr "이 앨범은 비어 있어요. 새 미디어를 업로드하거나 이미 공유한 미디어에서 선택해 보세요."
 
@@ -5017,8 +5048,8 @@ msgstr "새로 추가"
 msgid "Add New Album"
 msgstr "새 앨범 추가"
 
-#: includes/PostTypes/Album.php:26 templates/album.php:184
-#: templates/partials/dashboard-content.php:1569
+#: includes/PostTypes/Album.php:26 templates/album.php:185
+#: templates/partials/dashboard-content.php:1566
 msgid "Edit Album"
 msgstr "앨범 편집"
 
@@ -5051,7 +5082,7 @@ msgid "Add New Collection"
 msgstr "새 컬렉션 추가"
 
 #: includes/PostTypes/Collection.php:26
-#: templates/partials/dashboard-content.php:1422
+#: templates/partials/dashboard-content.php:1419
 msgid "Edit Collection"
 msgstr "컬렉션 편집"
 
@@ -5694,7 +5725,7 @@ msgid "Album title is required."
 msgstr "앨범 제목을 입력해 주세요."
 
 #: includes/Services/AlbumService.php:1147
-#: templates/partials/dashboard-content.php:272
+#: templates/partials/dashboard-content.php:269
 msgid "Cover image must be an image (not video or audio)."
 msgstr "커버 이미지는 사진이어야 해요. 동영상이나 오디오는 사용할 수 없어요."
 
@@ -5850,8 +5881,8 @@ msgid "%1$s was kept but anonymised. %2$s"
 msgstr "%1$s: 익명 처리되어 보관되었어요. %2$s"
 
 #: includes/Services/GDPRService.php:173 templates/admin/document-single.php:88
-#: templates/album.php:203 templates/partials/dashboard-content.php:1437
-#: templates/partials/dashboard-content.php:1580
+#: templates/album.php:204 templates/partials/dashboard-content.php:1434
+#: templates/partials/dashboard-content.php:1577
 #: templates/partials/media-edit-form.php:49
 msgid "Description"
 msgstr "설명"
@@ -6298,7 +6329,7 @@ msgid "No media in this collection."
 msgstr "이 컬렉션에 미디어가 없어요."
 
 #: includes/Shortcodes/Shortcodes.php:688
-#: templates/partials/dashboard-content.php:230
+#: templates/partials/dashboard-content.php:227
 msgid "(Untitled)"
 msgstr "(제목 없음)"
 
@@ -6374,9 +6405,9 @@ msgstr "아니요"
 msgid "Email me about activity"
 msgstr "활동 관련 이메일 받기"
 
-#: includes/Shortcodes/Shortcodes.php:869 templates/album.php:225
-#: templates/media-single.php:824 templates/partials/dashboard-content.php:1552
-#: templates/partials/dashboard-content.php:1680
+#: includes/Shortcodes/Shortcodes.php:869 templates/album.php:226
+#: templates/media-single.php:824 templates/partials/dashboard-content.php:1549
+#: templates/partials/dashboard-content.php:1677
 #: templates/partials/profile-edit-panel.php:168 templates/profile-edit.php:216
 msgid "Saving..."
 msgstr "저장 중..."
@@ -6905,7 +6936,7 @@ msgid_plural "%s documents"
 msgstr[0] "문서 %s개"
 
 #: templates/admin/documents.php:163 templates/explore.php:478
-#: templates/partials/dashboard-content.php:928
+#: templates/partials/dashboard-content.php:925
 msgid "Select all"
 msgstr "모두 선택"
 
@@ -6947,11 +6978,11 @@ msgstr "가장 최근에 실패한 10건을 보여줘요. 시간 초과와 서�
 msgid "Playlist"
 msgstr "재생 목록"
 
-#: templates/album.php:192
+#: templates/album.php:193
 msgid "Delete Album"
 msgstr "앨범 삭제"
 
-#: templates/album.php:325
+#: templates/album.php:326
 msgid "View details"
 msgstr "자세히 보기"
 
@@ -7080,67 +7111,67 @@ msgid "People"
 msgstr "사람"
 
 #. translators: %d: number of selected items.
-#: templates/explore.php:416 templates/partials/dashboard-content.php:287
-#: templates/partials/dashboard-content.php:289
+#: templates/explore.php:416 templates/partials/dashboard-content.php:284
+#: templates/partials/dashboard-content.php:286
 #, php-format
 msgid "%d selected"
 msgstr "%d개 선택됨"
 
-#: templates/explore.php:417 templates/partials/dashboard-content.php:290
+#: templates/explore.php:417 templates/partials/dashboard-content.php:287
 msgid "Delete the selected items? This cannot be undone."
 msgstr "선택한 항목을 삭제할까요? 이 작업은 되돌릴 수 없어요."
 
-#: templates/explore.php:419 templates/partials/dashboard-content.php:291
+#: templates/explore.php:419 templates/partials/dashboard-content.php:288
 msgid "Selected items deleted."
 msgstr "선택한 항목을 삭제했어요."
 
-#: templates/explore.php:420 templates/partials/dashboard-content.php:292
+#: templates/explore.php:420 templates/partials/dashboard-content.php:289
 msgid "Privacy updated."
 msgstr "공개 범위를 변경했어요."
 
-#: templates/explore.php:421 templates/partials/dashboard-content.php:296
+#: templates/explore.php:421 templates/partials/dashboard-content.php:293
 msgid "Tags added."
 msgstr "태그를 추가했어요."
 
-#: templates/explore.php:422 templates/partials/dashboard-content.php:294
+#: templates/explore.php:422 templates/partials/dashboard-content.php:291
 msgid "Added to album."
 msgstr "앨범에 추가했어요."
 
-#: templates/explore.php:423 templates/partials/dashboard-content.php:293
+#: templates/explore.php:423 templates/partials/dashboard-content.php:290
 msgid "Bulk action failed."
 msgstr "일괄 작업에 실패했어요."
 
 #. translators: 1: number changed. 2: number selected. 3: number skipped.
-#: templates/explore.php:425 templates/partials/dashboard-content.php:299
+#: templates/explore.php:425 templates/partials/dashboard-content.php:296
 #, php-format
 msgid "%1$d of %2$d updated. %3$d were not yours to change."
 msgstr "%2$d개 중 %1$d개를 업데이트했어요. %3$d개는 본인의 미디어가 아니어서 변경하지 못했어요."
 
-#: templates/explore.php:451 templates/partials/dashboard-content.php:891
+#: templates/explore.php:451 templates/partials/dashboard-content.php:888
 msgid "Set privacy for selected"
 msgstr "선택 항목의 공개 범위 설정"
 
-#: templates/explore.php:456 templates/partials/dashboard-content.php:896
+#: templates/explore.php:456 templates/partials/dashboard-content.php:893
 msgid "Set privacy"
 msgstr "공개 범위 설정"
 
-#: templates/explore.php:460 templates/partials/dashboard-content.php:906
+#: templates/explore.php:460 templates/partials/dashboard-content.php:903
 msgid "Add selected to album"
 msgstr "선택 항목을 앨범에 추가"
 
-#: templates/explore.php:462 templates/partials/dashboard-content.php:908
+#: templates/explore.php:462 templates/partials/dashboard-content.php:905
 msgid "Add to album…"
 msgstr "앨범에 추가…"
 
-#: templates/explore.php:468 templates/partials/dashboard-content.php:914
+#: templates/explore.php:468 templates/partials/dashboard-content.php:911
 msgid "Add"
 msgstr "추가"
 
-#: templates/explore.php:471 templates/partials/dashboard-content.php:921
+#: templates/explore.php:471 templates/partials/dashboard-content.php:918
 msgid "Tags to add to selected"
 msgstr "선택 항목에 추가할 태그"
 
-#: templates/explore.php:475 templates/partials/dashboard-content.php:925
+#: templates/explore.php:475 templates/partials/dashboard-content.php:922
 msgid "Add tags"
 msgstr "태그 추가"
 
@@ -7254,7 +7285,7 @@ msgstr "이 미디어 공유"
 msgid "Edit this media"
 msgstr "이 미디어 편집"
 
-#: templates/media-single.php:793 templates/partials/dashboard-content.php:974
+#: templates/media-single.php:793 templates/partials/dashboard-content.php:971
 msgid "Delete this media"
 msgstr "이 미디어 삭제"
 
@@ -7342,8 +7373,8 @@ msgstr "음성 메시지 보내기"
 
 #: templates/partials/chat-conversation.php:59
 #: templates/partials/chat-list.php:21 templates/partials/chat-new.php:18
-#: templates/partials/dashboard-content.php:1424
-#: templates/partials/dashboard-content.php:1571
+#: templates/partials/dashboard-content.php:1421
+#: templates/partials/dashboard-content.php:1568
 #: templates/partials/follows-modal.php:42
 #: templates/partials/profile-actions.php:134
 #: templates/partials/shared-ui-frame.php:194
@@ -7552,320 +7583,294 @@ msgid "No results for \"%s\"."
 msgstr "\"%s\"에 대한 검색 결과가 없어요."
 
 #. translators: %s: album name.
-#: templates/partials/dashboard-content.php:192
+#: templates/partials/dashboard-content.php:189
 #, php-format
 msgid "In: %s"
 msgstr "위치: %s"
 
 #. translators: %s: album name.
-#: templates/partials/dashboard-content.php:194
+#: templates/partials/dashboard-content.php:191
 #, php-format
 msgid "Moves from %s"
 msgstr "%s에서 이동"
 
-#. translators: 1: number of photos, 2: privacy level.
-#: templates/partials/dashboard-content.php:196
-#: templates/partials/dashboard-content.php:198
-#, php-format
-msgid "%1$d item is set to be more private than \"%2$s\". While it is in this album, it will show as \"%2$s\"."
-msgid_plural "%1$d items are set to be more private than \"%2$s\". While they are in this album, they will show as \"%2$s\"."
-msgstr[0] "%1$d개 항목이 \"%2$s\"보다 더 비공개로 설정되어 있어요. 이 앨범에 있는 동안에는 공개 범위가 \"%2$s\"인 것처럼 표시돼요."
-
-#. translators: %s: album privacy, e.g. "Public".
-#: templates/partials/dashboard-content.php:200
-#, php-format
-msgid "Show them as \"%s\""
-msgstr "\"%s\" 공개 범위로 표시하기"
-
 #. translators: %s: quoted photo titles.
-#: templates/partials/dashboard-content.php:202
+#: templates/partials/dashboard-content.php:199
 #, php-format
 msgid "Photos: %s."
 msgstr "사진: %s."
 
 #. translators: %d: number of further photos.
-#: templates/partials/dashboard-content.php:204
+#: templates/partials/dashboard-content.php:201
 #, php-format
 msgid "and %d more"
 msgstr "외 %d개 더"
 
-#. translators: 1: number of photos, 2: album privacy, e.g. "Only me".
-#: templates/partials/dashboard-content.php:206
-#: templates/partials/dashboard-content.php:208
-#, php-format
-msgid "Changing this album to \"%2$s\" makes its %1$d item show as \"%2$s\" while it is in it."
-msgid_plural "Changing this album to \"%2$s\" makes its %1$d items show as \"%2$s\" while they are in it."
-msgstr[0] "이 앨범을 \"%2$s\" 공개 범위로 바꾸면, 들어 있는 %1$d개 항목도 앨범에 있는 동안 \"%2$s\"인 것처럼 표시돼요."
-
-#: templates/partials/dashboard-content.php:209
-msgid "Change album privacy"
-msgstr "앨범 공개 범위 변경"
-
 #. translators: %d: number of photos.
-#: templates/partials/dashboard-content.php:211
-#: templates/partials/dashboard-content.php:213
+#: templates/partials/dashboard-content.php:208
+#: templates/partials/dashboard-content.php:210
 #, php-format
 msgid "%d item is in an album and keeps its privacy until it leaves it."
 msgid_plural "%d items are in an album and keep its privacy until they leave it."
 msgstr[0] "%d개 항목은 앨범에 들어 있으며, 앨범에서 빠질 때까지 원래 공개 범위를 유지해요."
 
 #. translators: %s: privacy level, e.g. Members.
-#: templates/partials/dashboard-content.php:215
+#: templates/partials/dashboard-content.php:212
 #, php-format
 msgid "%s (album)"
 msgstr "%s (앨범)"
 
 #. translators: 1: album name, 2: privacy level.
-#: templates/partials/dashboard-content.php:217
+#: templates/partials/dashboard-content.php:214
 #: templates/partials/shared-ui-frame.php:134
 #, php-format
 msgid "This photo follows album \"%1$s\" (%2$s). Change the album's privacy, or take the photo out of the album."
 msgstr "이 사진은 앨범 \"%1$s\"의 공개 범위(%2$s)를 따르고 있어요. 앨범의 공개 범위를 바꾸거나 사진을 앨범에서 빼 보세요."
 
 #. translators: %d: number of photos.
-#: templates/partials/dashboard-content.php:219
-#: templates/partials/dashboard-content.php:221
+#: templates/partials/dashboard-content.php:216
+#: templates/partials/dashboard-content.php:218
 #, php-format
 msgid "%d item moved from another album."
 msgid_plural "%d items moved from other albums."
 msgstr[0] "다른 앨범에서 %d개 항목이 옮겨졌어요."
 
 #. translators: %d: number of photos.
-#: templates/partials/dashboard-content.php:223
-#: templates/partials/dashboard-content.php:225
+#: templates/partials/dashboard-content.php:220
+#: templates/partials/dashboard-content.php:222
 #, php-format
 msgid "%d item removed; it is back to its own privacy."
 msgid_plural "%d items removed; each is back to its own privacy."
 msgstr[0] "사진 %d장을 제거했어요. 각 사진은 원래의 공개 범위로 돌아갔어요."
 
-#: templates/partials/dashboard-content.php:227
+#: templates/partials/dashboard-content.php:224
 msgid "YYYY-MM-DD"
 msgstr "YYYY-MM-DD"
 
-#: templates/partials/dashboard-content.php:228
+#: templates/partials/dashboard-content.php:225
 msgid "Value"
 msgstr "값"
 
 #. translators: %d: number of items.
-#: templates/partials/dashboard-content.php:232
+#: templates/partials/dashboard-content.php:229
 #, php-format
 msgid "%d items"
 msgstr "항목 %d개"
 
 #. translators: 1: rejected file names, 2: supported extensions.
-#: templates/partials/dashboard-content.php:244
+#: templates/partials/dashboard-content.php:241
 #, php-format
 msgid "File type not allowed: %1$s. Supported: %2$s"
 msgstr "허용되지 않는 파일 형식이에요: %1$s. 지원 형식: %2$s"
 
-#: templates/partials/dashboard-content.php:247
+#: templates/partials/dashboard-content.php:244
 #: templates/partials/shared-ui-frame.php:84
 msgid "Upload failed."
 msgstr "업로드에 실패했어요."
 
 #. translators: %d: number of files picked for upload.
-#: templates/partials/dashboard-content.php:254
-#: templates/partials/dashboard-content.php:256
+#: templates/partials/dashboard-content.php:251
+#: templates/partials/dashboard-content.php:253
 #, php-format
 msgid "Upload %d file"
 msgid_plural "Upload %d files"
 msgstr[0] "파일 %d개 업로드"
 
-#: templates/partials/dashboard-content.php:264
+#: templates/partials/dashboard-content.php:261
 msgid "Media updated!"
 msgstr "미디어가 업데이트됐어요!"
 
-#: templates/partials/dashboard-content.php:265
+#: templates/partials/dashboard-content.php:262
 msgid "Update failed."
 msgstr "업데이트하지 못했어요."
 
-#: templates/partials/dashboard-content.php:271
+#: templates/partials/dashboard-content.php:268
 msgid "Album updated!"
 msgstr "앨범이 업데이트됐어요!"
 
-#: templates/partials/dashboard-content.php:273
+#: templates/partials/dashboard-content.php:270
 msgid "Album created!"
 msgstr "앨범을 만들었어요!"
 
-#: templates/partials/dashboard-content.php:277
+#: templates/partials/dashboard-content.php:274
 msgid "Removed from favorites."
 msgstr "즐겨찾기에서 제거했어요."
 
-#: templates/partials/dashboard-content.php:279
+#: templates/partials/dashboard-content.php:276
 msgid "Collection updated!"
 msgstr "컬렉션이 업데이트됐어요!"
 
-#: templates/partials/dashboard-content.php:280
+#: templates/partials/dashboard-content.php:277
 msgid "Collection created!"
 msgstr "컬렉션을 만들었어요!"
 
-#: templates/partials/dashboard-content.php:281
+#: templates/partials/dashboard-content.php:278
 msgid "Delete this collection? Media items will not be deleted."
 msgstr "이 컬렉션을 삭제할까요? 미디어 항목은 삭제되지 않아요."
 
-#: templates/partials/dashboard-content.php:282
+#: templates/partials/dashboard-content.php:279
 msgid "Collection deleted."
 msgstr "컬렉션을 삭제했어요."
 
-#: templates/partials/dashboard-content.php:284
+#: templates/partials/dashboard-content.php:281
 msgid "All notifications marked as read."
 msgstr "모든 알림을 읽음으로 표시했어요."
 
-#: templates/partials/dashboard-content.php:295
+#: templates/partials/dashboard-content.php:292
 msgid "Choose an album first."
 msgstr "먼저 앨범을 선택해 주세요."
 
-#: templates/partials/dashboard-content.php:297
+#: templates/partials/dashboard-content.php:294
 msgid "Type at least one tag."
 msgstr "태그를 한 개 이상 입력해 주세요."
 
-#: templates/partials/dashboard-content.php:353
+#: templates/partials/dashboard-content.php:350
 msgid "Add a photo and a short bio to complete your profile."
 msgstr "프로필을 완성하려면 사진과 짧은 소개를 추가해 주세요."
 
-#: templates/partials/dashboard-content.php:355
+#: templates/partials/dashboard-content.php:352
 msgid "Add a photo to complete your profile."
 msgstr "프로필을 완성하려면 사진을 추가해 주세요."
 
-#: templates/partials/dashboard-content.php:357
+#: templates/partials/dashboard-content.php:354
 msgid "Add a short bio to complete your profile."
 msgstr "프로필을 완성하려면 짧은 소개를 추가해 주세요."
 
-#: templates/partials/dashboard-content.php:427
+#: templates/partials/dashboard-content.php:424
 msgid "Mark all read"
 msgstr "모두 읽음으로 표시"
 
-#: templates/partials/dashboard-content.php:441
+#: templates/partials/dashboard-content.php:438
 msgid "No notifications yet."
 msgstr "아직 알림이 없어요."
 
-#: templates/partials/dashboard-content.php:576
+#: templates/partials/dashboard-content.php:573
 msgid "Your library"
 msgstr "내 라이브러리"
 
-#: templates/partials/dashboard-content.php:584
+#: templates/partials/dashboard-content.php:581
 msgid "Library"
 msgstr "라이브러리"
 
-#: templates/partials/dashboard-content.php:585
+#: templates/partials/dashboard-content.php:582
 msgid "Compete"
 msgstr "경쟁"
 
-#: templates/partials/dashboard-content.php:586
+#: templates/partials/dashboard-content.php:583
 msgid "Account"
 msgstr "계정"
 
-#: templates/partials/dashboard-content.php:780
+#: templates/partials/dashboard-content.php:777
 msgid "Search your media"
 msgstr "내 미디어 검색"
 
-#: templates/partials/dashboard-content.php:840
+#: templates/partials/dashboard-content.php:837
 #: templates/partials/shared-ui-frame.php:312
 msgid "Media title"
 msgstr "미디어 제목"
 
-#: templates/partials/dashboard-content.php:843
+#: templates/partials/dashboard-content.php:840
 #: templates/partials/shared-ui-frame.php:315
 msgid "Media description"
 msgstr "미디어 설명"
 
-#: templates/partials/dashboard-content.php:852
+#: templates/partials/dashboard-content.php:849
 msgid "Who can see this"
 msgstr "공개 범위"
 
-#: templates/partials/dashboard-content.php:983
-#: templates/partials/dashboard-content.php:1116
-#: templates/partials/dashboard-content.php:1237
-#: templates/partials/dashboard-content.php:1375
+#: templates/partials/dashboard-content.php:980
+#: templates/partials/dashboard-content.php:1113
+#: templates/partials/dashboard-content.php:1234
+#: templates/partials/dashboard-content.php:1372
 #: templates/partials/follows-modal.php:45
 #: templates/partials/media-edit-form.php:25
 msgid "Loading…"
 msgstr "불러오는 중…"
 
-#: templates/partials/dashboard-content.php:994
+#: templates/partials/dashboard-content.php:991
 msgid "Upload your first photo, video or audio file to get started."
 msgstr "시작하려면 첫 번째 사진, 동영상 또는 오디오 파일을 업로드해 주세요."
 
-#: templates/partials/dashboard-content.php:1000
+#: templates/partials/dashboard-content.php:997
 #: templates/partials/shared-ui-frame.php:100
 #: templates/partials/shared-ui-frame.php:179
 msgid "Upload media"
 msgstr "미디어 업로드"
 
-#: templates/partials/dashboard-content.php:1036
+#: templates/partials/dashboard-content.php:1033
 msgid "Your own uploads, grouped by you: a trip, a project, a series."
 msgstr "내가 업로드한 미디어를 여행, 프로젝트, 시리즈 등으로 직접 묶어 보세요."
 
-#: templates/partials/dashboard-content.php:1058
+#: templates/partials/dashboard-content.php:1055
 msgid "Search your albums"
 msgstr "내 앨범 검색"
 
-#: templates/partials/dashboard-content.php:1107
+#: templates/partials/dashboard-content.php:1104
 msgid "Delete this album"
 msgstr "이 앨범 삭제"
 
-#: templates/partials/dashboard-content.php:1126
+#: templates/partials/dashboard-content.php:1123
 msgid "No albums yet"
 msgstr "아직 앨범이 없어요"
 
-#: templates/partials/dashboard-content.php:1127
+#: templates/partials/dashboard-content.php:1124
 msgid "Create an album to group your own uploads."
 msgstr "내 업로드를 묶으려면 앨범을 만들어 보세요."
 
-#: templates/partials/dashboard-content.php:1149
+#: templates/partials/dashboard-content.php:1146
 msgid "Favorites: everything you saved."
 msgstr "즐겨찾기: 저장한 모든 항목이 모여 있어요."
 
-#: templates/partials/dashboard-content.php:1172
+#: templates/partials/dashboard-content.php:1169
 msgid "Search your favorites"
 msgstr "내 즐겨찾기 검색"
 
-#: templates/partials/dashboard-content.php:1247
+#: templates/partials/dashboard-content.php:1244
 msgid "No favourites yet"
 msgstr "아직 즐겨찾기가 없어요"
 
-#: templates/partials/dashboard-content.php:1248
+#: templates/partials/dashboard-content.php:1245
 msgid "Media you favourite appears here so you can find it again."
 msgstr "즐겨찾기한 미디어가 여기에 표시되어 나중에 다시 찾을 수 있어요."
 
-#: templates/partials/dashboard-content.php:1275
+#: templates/partials/dashboard-content.php:1272
 msgid "Media from anyone on the site: what you saved, or what your rules gather."
 msgstr "사이트 회원들이 올린 미디어 중 내가 저장한 것이나 내 규칙에 맞게 모은 미디어예요."
 
-#: templates/partials/dashboard-content.php:1276
+#: templates/partials/dashboard-content.php:1273
 msgid "Media from anyone on the site, gathered by rules you set."
 msgstr "사이트 회원들이 올린 미디어 중 직접 설정한 규칙에 따라 모은 미디어예요."
 
-#: templates/partials/dashboard-content.php:1301
+#: templates/partials/dashboard-content.php:1298
 msgid "Search your collections"
 msgstr "내 컬렉션 검색"
 
-#: templates/partials/dashboard-content.php:1330
-#: templates/partials/dashboard-content.php:1421
+#: templates/partials/dashboard-content.php:1327
+#: templates/partials/dashboard-content.php:1418
 msgid "Create Collection"
 msgstr "컬렉션 만들기"
 
-#: templates/partials/dashboard-content.php:1366
+#: templates/partials/dashboard-content.php:1363
 msgid "Delete this collection"
 msgstr "이 컬렉션 삭제"
 
-#: templates/partials/dashboard-content.php:1385
+#: templates/partials/dashboard-content.php:1382
 msgid "No collections yet"
 msgstr "아직 컬렉션이 없어요"
 
-#: templates/partials/dashboard-content.php:1387
+#: templates/partials/dashboard-content.php:1384
 msgid "Save media you like with the Save button, or create a smart collection that fills itself."
 msgstr "마음에 드는 미디어는 저장 버튼으로 저장하거나, 조건에 따라 자동으로 채워지는 스마트 컬렉션을 만들어 보세요."
 
-#: templates/partials/dashboard-content.php:1388
+#: templates/partials/dashboard-content.php:1385
 msgid "Create a smart collection that fills itself from rules you set."
 msgstr "직접 설정한 규칙에 따라 자동으로 채워지는 스마트 컬렉션을 만들어 보세요."
 
-#: templates/partials/dashboard-content.php:1434
+#: templates/partials/dashboard-content.php:1431
 msgid "Your Favorites collection keeps its name and stays private: only you can see it. You can change its description."
 msgstr "즐겨찾기 컬렉션의 이름은 바꿀 수 없고 비공개로 유지돼요. 나만 볼 수 있어요. 설명은 바꿀 수 있어요."
 
-#: templates/partials/dashboard-content.php:1442
+#: templates/partials/dashboard-content.php:1439
 #: build/blocks/album-viewer/index.js:1 build/blocks/explore-feed/index.js:1
 #: build/blocks/media-grid/index.js:1 build/blocks/media-player/index.js:1
 #: build/blocks/media-stats/index.js:1 build/blocks/media-upload/index.js:1
@@ -7873,52 +7878,52 @@ msgstr "즐겨찾기 컬렉션의 이름은 바꿀 수 없고 비공개로 유�
 msgid "Visibility"
 msgstr "공개 범위"
 
-#: templates/partials/dashboard-content.php:1457
+#: templates/partials/dashboard-content.php:1454
 msgid "Public: anyone can see it"
 msgstr "공개: 누구나 볼 수 있어요"
 
-#: templates/partials/dashboard-content.php:1461
+#: templates/partials/dashboard-content.php:1458
 msgid "Controls who can open the collection itself. Each item inside keeps its own privacy."
 msgstr "이 컬렉션을 열어볼 수 있는 사람을 설정해요. 컬렉션 안의 각 항목은 자체 공개 범위가 그대로 적용돼요."
 
-#: templates/partials/dashboard-content.php:1494
+#: templates/partials/dashboard-content.php:1491
 msgid "Media that matches your rules appears automatically. Different fields must all match; several values of the same field match any of them."
 msgstr "미디어는 규칙에 맞는 것이 자동으로 표시돼요. 서로 다른 조건은 모두 일치해야 하고, 같은 조건의 여러 값은 그중 하나만 일치해도 돼요."
 
-#: templates/partials/dashboard-content.php:1500
+#: templates/partials/dashboard-content.php:1497
 msgid "Rules"
 msgstr "규칙"
 
-#: templates/partials/dashboard-content.php:1516
-#: templates/partials/dashboard-content.php:1524
+#: templates/partials/dashboard-content.php:1513
+#: templates/partials/dashboard-content.php:1521
 msgid "Rule value"
 msgstr "규칙 값"
 
-#: templates/partials/dashboard-content.php:1538
+#: templates/partials/dashboard-content.php:1535
 msgid "media items match"
 msgstr "미디어 항목 일치"
 
-#: templates/partials/dashboard-content.php:1619
+#: templates/partials/dashboard-content.php:1616
 msgid "Select Media"
 msgstr "미디어 선택"
 
-#: templates/partials/dashboard-content.php:1620
+#: templates/partials/dashboard-content.php:1617
 msgid "Album Media & Cover"
 msgstr "앨범 미디어 및 커버"
 
-#: templates/partials/dashboard-content.php:1623
+#: templates/partials/dashboard-content.php:1620
 msgid "Click a thumbnail to toggle selection. Click \"Set Cover\" to choose the album cover."
 msgstr "썸네일을 클릭해 선택하거나 해제하세요. 앨범 커버로 쓸 항목은 “커버 설정”을 클릭해 고르세요."
 
-#: templates/partials/dashboard-content.php:1626
+#: templates/partials/dashboard-content.php:1623
 msgid "Loading media..."
 msgstr "미디어를 불러오는 중..."
 
-#: templates/partials/dashboard-content.php:1656
+#: templates/partials/dashboard-content.php:1653
 msgid "Set Cover"
 msgstr "커버 설정"
 
-#: templates/partials/dashboard-content.php:1667
+#: templates/partials/dashboard-content.php:1664
 msgid "Load more media"
 msgstr "미디어 더 보기"
 
@@ -9078,7 +9083,6 @@ msgid "buddypress"
 msgstr "buddypress"
 
 #: build/blocks/member-photos/block.json
-#, fuzzy
 msgctxt "block keyword"
 msgid "rtmedia"
 msgstr "rtmedia"
@@ -9094,7 +9098,6 @@ msgid "Embed a PDF document inline using the browser's native PDF viewer. Pick a
 msgstr "브라우저 기본 PDF 뷰어로 PDF 문서를 페이지에 직접 삽입해요. 이미 업로드된 미디어 항목을 선택해요. 뷰어는 다른 미디어와 같은 공개 범위 및 접근 규칙을 따라요."
 
 #: build/blocks/pdf-viewer/block.json
-#, fuzzy
 msgctxt "block keyword"
 msgid "pdf"
 msgstr "pdf"

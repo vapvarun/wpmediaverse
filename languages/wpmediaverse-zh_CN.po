@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: MediaVerse 2.6.2\n"
 "Report-Msgid-Bugs-To: https://wbcomdesigns.com/support/\n"
-"POT-Creation-Date: 2026-12-16T11:37:26+00:00\n"
+"POT-Creation-Date: 2026-12-16T15:06:08+00:00\n"
 "PO-Revision-Date: 2026-10-13 13:26:36+00:00\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -45,7 +45,6 @@ msgstr "为 WordPress 打造的完整媒体平台，支持相册、社交功能�
 
 #. Author of the plugin
 #: wpmediaverse.php
-#, fuzzy
 msgid "vapvarun, wbcomdesigns"
 msgstr "vapvarun, wbcomdesigns"
 
@@ -81,7 +80,7 @@ msgstr "空相册"
 #: build/blocks/album-viewer/render.php:148
 #: includes/Integrations/BuddyPress/GroupTabIntegration.php:207
 #: includes/Integrations/BuddyPress/ProfileTabIntegration.php:427
-#: templates/album.php:423
+#: templates/album.php:424
 msgid "This album is empty."
 msgstr "此相册为空。"
 
@@ -126,7 +125,7 @@ msgstr "图片"
 #: includes/Admin/CollectionMetaBox.php:297
 #: includes/Admin/MediaListPage.php:1738
 #: includes/Admin/Settings/FieldRenderer.php:180 includes/Core/Plugin.php:131
-#: includes/Core/Plugin.php:3041 includes/Core/TemplateHelpers.php:1517
+#: includes/Core/Plugin.php:3041 includes/Core/TemplateHelpers.php:1528
 #: includes/Messaging/MessagingService.php:2647
 #: includes/REST/Controller/CollectionController.php:714
 #: templates/partials/dashboard-content.php:173
@@ -139,8 +138,8 @@ msgstr "视频"
 #: includes/Admin/CollectionMetaBox.php:298
 #: includes/Admin/MediaListPage.php:1739
 #: includes/Admin/Settings/FieldRenderer.php:184 includes/Core/Plugin.php:3042
-#: includes/Core/TemplateHelpers.php:1518
-#: includes/Core/TemplateHelpers.php:2436
+#: includes/Core/TemplateHelpers.php:1529
+#: includes/Core/TemplateHelpers.php:2447
 #: includes/Messaging/MessagingService.php:2648
 #: includes/REST/Controller/CollectionController.php:715
 #: templates/partials/dashboard-content.php:174
@@ -151,11 +150,11 @@ msgstr "音频"
 
 #: build/blocks/explore-feed/render.php:200
 #: includes/Integrations/BuddyPress/BaseBPTabIntegration.php:652
-#: templates/album.php:409 templates/collection.php:155
-#: templates/explore.php:535 templates/partials/dashboard-content.php:1025
-#: templates/partials/dashboard-content.php:1135
-#: templates/partials/dashboard-content.php:1256
-#: templates/partials/dashboard-content.php:1396
+#: templates/album.php:410 templates/collection.php:155
+#: templates/explore.php:535 templates/partials/dashboard-content.php:1022
+#: templates/partials/dashboard-content.php:1132
+#: templates/partials/dashboard-content.php:1253
+#: templates/partials/dashboard-content.php:1393
 msgid "Load More"
 msgstr "加载更多"
 
@@ -166,7 +165,7 @@ msgstr "加载中……"
 
 #: build/blocks/explore-feed/render.php:210
 #: build/blocks/media-grid/render.php:376 includes/Admin/MediaListPage.php:249
-#: templates/partials/dashboard-content.php:993
+#: templates/partials/dashboard-content.php:990
 msgid "No media yet"
 msgstr "暂无媒体"
 
@@ -176,7 +175,7 @@ msgid "No media items found."
 msgstr "未找到媒体项目。"
 
 #: build/blocks/media-grid/render.php:337 includes/Core/Plugin.php:132
-#: includes/Core/TemplateHelpers.php:1774
+#: includes/Core/TemplateHelpers.php:1785
 msgid "View media"
 msgstr "查看媒体"
 
@@ -268,9 +267,9 @@ msgstr "热门媒体"
 #: includes/Admin/StatsPage.php:280 includes/Admin/TagManagementPage.php:871
 #: includes/Services/GDPRService.php:169 templates/admin/document-single.php:70
 #: templates/admin/documents.php:166 templates/admin/documents.php:195
-#: templates/album.php:198 templates/documents.php:170
-#: templates/partials/dashboard-content.php:1428
-#: templates/partials/dashboard-content.php:1575
+#: templates/album.php:199 templates/documents.php:170
+#: templates/partials/dashboard-content.php:1425
+#: templates/partials/dashboard-content.php:1572
 #: templates/partials/media-edit-form.php:30 build/blocks/media-grid/index.js:1
 msgid "Title"
 msgstr "标题"
@@ -319,7 +318,7 @@ msgstr[1] "正在上传 %d 个文件…"
 #. translators: %1$d: current file number, %2$d: total number of files.
 #: build/blocks/media-upload/render.php:106 includes/Core/Plugin.php:2009
 #: includes/Integrations/BuddyPress/BaseBPTabIntegration.php:536
-#: templates/partials/dashboard-content.php:246
+#: templates/partials/dashboard-content.php:243
 #, php-format
 msgid "Uploading %1$d of %2$d..."
 msgstr "正在上传第 %1$d 个文件，共 %2$d 个..."
@@ -357,8 +356,8 @@ msgstr[1] "已上传 %d 个文件，经版主审核通过后将显示。"
 #. translators: %1$d: number uploaded, %2$d: total number of files.
 #: build/blocks/media-upload/render.php:120
 #: build/blocks/media-upload/render.php:122
-#: templates/partials/dashboard-content.php:250
-#: templates/partials/dashboard-content.php:252
+#: templates/partials/dashboard-content.php:247
+#: templates/partials/dashboard-content.php:249
 #, php-format
 msgid "%1$d of %2$d file uploaded."
 msgid_plural "%1$d of %2$d files uploaded."
@@ -373,7 +372,7 @@ msgid "Used %1$s of %2$s"
 msgstr "已使用 %1$s，共 %2$s"
 
 #: build/blocks/media-upload/render.php:159
-#: templates/partials/dashboard-content.php:814
+#: templates/partials/dashboard-content.php:811
 msgid "Upload media files"
 msgstr "上传媒体文件"
 
@@ -405,7 +404,7 @@ msgstr "文档库"
 #: build/blocks/media-upload/render.php:209
 #: includes/Integrations/BuddyPress/BaseBPTabIntegration.php:483
 #: includes/Integrations/BuddyPress/BaseBPTabIntegration.php:484
-#: templates/partials/dashboard-content.php:841
+#: templates/partials/dashboard-content.php:838
 #: templates/partials/shared-ui-frame.php:312
 msgid "Title (optional)"
 msgstr "标题（可选）"
@@ -413,7 +412,7 @@ msgstr "标题（可选）"
 #: build/blocks/media-upload/render.php:212
 #: build/blocks/media-upload/render.php:213
 #: includes/Integrations/BuddyPress/BaseBPTabIntegration.php:569
-#: templates/partials/dashboard-content.php:844
+#: templates/partials/dashboard-content.php:841
 #: templates/partials/shared-ui-frame.php:315
 msgid "Description (optional)"
 msgstr "描述（可选）"
@@ -422,13 +421,13 @@ msgstr "描述（可选）"
 #: build/blocks/media-upload/render.php:217
 #: includes/Integrations/BuddyPress/BaseBPTabIntegration.php:489
 #: includes/Integrations/BuddyPress/BaseBPTabIntegration.php:490
-#: templates/partials/dashboard-content.php:848
+#: templates/partials/dashboard-content.php:845
 #: templates/partials/shared-ui-frame.php:318
 msgid "Tags (comma separated)"
 msgstr "标签（用逗号分隔）"
 
 #: build/blocks/media-upload/render.php:224
-#: templates/partials/dashboard-content.php:863
+#: templates/partials/dashboard-content.php:860
 msgid "Add details above (optional), then upload."
 msgstr "可先在上方填写详细信息（可选），然后上传。"
 
@@ -438,12 +437,12 @@ msgstr "可先在上方填写详细信息（可选），然后上传。"
 #: includes/Integrations/BuddyPress/BaseBPTabIntegration.php:508
 #: includes/Integrations/BuddyPress/BaseBPTabIntegration.php:574
 #: includes/Integrations/BuddyPress/BaseBPTabIntegration.php:832
-#: templates/album.php:229 templates/album.php:267
+#: templates/album.php:230 templates/album.php:268
 #: templates/media-single.php:828 templates/media-single.php:882
 #: templates/partials/chat-composer.php:74 templates/partials/chat-new.php:72
-#: templates/partials/dashboard-content.php:872
-#: templates/partials/dashboard-content.php:1544
-#: templates/partials/dashboard-content.php:1672
+#: templates/partials/dashboard-content.php:869
+#: templates/partials/dashboard-content.php:1541
+#: templates/partials/dashboard-content.php:1669
 #: templates/partials/profile-actions.php:153
 #: templates/partials/profile-edit-panel.php:172
 #: templates/partials/shared-ui-frame.php:355
@@ -458,7 +457,7 @@ msgid "Dismiss error"
 msgstr "关闭错误提示"
 
 #: build/blocks/media-upload/render.php:236
-#: templates/partials/dashboard-content.php:879
+#: templates/partials/dashboard-content.php:876
 #: templates/partials/shared-ui-frame.php:274
 msgid "Upload progress"
 msgstr "上传进度"
@@ -481,7 +480,7 @@ msgstr "此区块显示所展示成员的媒体。请访问 BuddyPress 个人资
 
 #. translators: %s: member display name.
 #: build/blocks/member-photos/render.php:185
-#: templates/partials/dashboard-content.php:556
+#: templates/partials/dashboard-content.php:553
 #, php-format
 msgid "View %s's profile"
 msgstr "查看 %s 的个人资料"
@@ -491,7 +490,7 @@ msgid "Member statistics"
 msgstr "成员统计"
 
 #: build/blocks/member-photos/render.php:216
-#: includes/Core/TemplateHelpers.php:2434
+#: includes/Core/TemplateHelpers.php:2445
 msgid "Photos"
 msgstr "照片"
 
@@ -518,7 +517,7 @@ msgid "Following"
 msgstr "正在关注"
 
 #: build/blocks/member-photos/render.php:239
-#: templates/partials/dashboard-content.php:569
+#: templates/partials/dashboard-content.php:566
 msgid "View profile"
 msgstr "查看个人资料"
 
@@ -587,8 +586,8 @@ msgstr "标准相册"
 msgid "Playlist (audio only)"
 msgstr "播放列表（仅音频）"
 
-#: includes/Admin/AlbumMetaBox.php:134 templates/album.php:375
-#: templates/partials/dashboard-content.php:1659
+#: includes/Admin/AlbumMetaBox.php:134 templates/album.php:376
+#: templates/partials/dashboard-content.php:1656
 msgid "Cover"
 msgstr "封面"
 
@@ -615,7 +614,7 @@ msgid "Collection Settings"
 msgstr "合集设置"
 
 #: includes/Admin/CollectionMetaBox.php:144
-#: templates/partials/dashboard-content.php:1491
+#: templates/partials/dashboard-content.php:1488
 msgid "Add media with the Save button on any media item."
 msgstr "在任意媒体项上点击“保存”按钮即可添加媒体。"
 
@@ -624,7 +623,7 @@ msgid "Rules (different fields must all match; values of one field match any):"
 msgstr "规则（不同字段须同时匹配；同一字段的多个值任一匹配即可）："
 
 #: includes/Admin/CollectionMetaBox.php:165
-#: templates/partials/dashboard-content.php:1535
+#: templates/partials/dashboard-content.php:1532
 msgid "Add Rule"
 msgstr "添加规则"
 
@@ -649,13 +648,13 @@ msgid "Manual: the member fills it with the Favorite button on any media item."
 msgstr "手动：成员通过任意媒体项上的“收藏”按钮添加内容。"
 
 #: includes/Admin/CollectionMetaBox.php:252
-#: templates/partials/dashboard-content.php:1480
+#: templates/partials/dashboard-content.php:1477
 msgid "Manual"
 msgstr "手动"
 
 #: includes/Admin/CollectionMetaBox.php:257
-#: templates/partials/dashboard-content.php:1345
-#: templates/partials/dashboard-content.php:1487
+#: templates/partials/dashboard-content.php:1342
+#: templates/partials/dashboard-content.php:1484
 msgid "Smart"
 msgstr "智能"
 
@@ -664,7 +663,7 @@ msgid "Smart collections fill themselves from the rules below. Manual collection
 msgstr "智能合集会根据下方规则自动填充内容。手动合集可通过每个媒体项上的“保存”按钮添加内容，此功能由 MediaVerse Pro 提供。"
 
 #: includes/Admin/CollectionMetaBox.php:280
-#: templates/partials/dashboard-content.php:1504
+#: templates/partials/dashboard-content.php:1501
 msgid "Rule field"
 msgstr "规则字段"
 
@@ -674,27 +673,27 @@ msgstr "规则字段"
 #: includes/Admin/CollectionMetaBox.php:316
 #: includes/Admin/CollectionMetaBox.php:328
 #: templates/partials/dashboard-content.php:171
-#: templates/partials/dashboard-content.php:1505
+#: templates/partials/dashboard-content.php:1502
 msgid "-- Select --"
 msgstr "— 选择 —"
 
 #: includes/Admin/CollectionMetaBox.php:282
 #: includes/REST/Controller/CollectionController.php:682
-#: templates/partials/dashboard-content.php:1506
+#: templates/partials/dashboard-content.php:1503
 #: build/blocks/media-grid/index.js:1
 msgid "Media Type"
 msgstr "媒体类型"
 
 #: includes/Admin/CollectionMetaBox.php:283
 #: includes/REST/Controller/CollectionController.php:683
-#: templates/partials/dashboard-content.php:1507
+#: templates/partials/dashboard-content.php:1504
 #: build/blocks/media-grid/index.js:1
 msgid "Tag"
 msgstr "标签"
 
 #: includes/Admin/CollectionMetaBox.php:284
 #: includes/REST/Controller/CollectionController.php:684
-#: templates/partials/dashboard-content.php:1508
+#: templates/partials/dashboard-content.php:1505
 #: build/blocks/media-grid/index.js:1
 msgid "Category"
 msgstr "分类"
@@ -704,7 +703,7 @@ msgstr "分类"
 #: includes/Admin/ModerationQueue.php:444 includes/Admin/OverviewPage.php:453
 #: includes/REST/Controller/CollectionController.php:685
 #: templates/admin/documents.php:169 templates/admin/documents.php:329
-#: templates/partials/dashboard-content.php:1509
+#: templates/partials/dashboard-content.php:1506
 msgid "Author"
 msgstr "作者"
 
@@ -713,21 +712,21 @@ msgstr "作者"
 #: includes/Messaging/ChatFiles.php:363
 #: includes/REST/Controller/CollectionController.php:686
 #: includes/Services/GDPRService.php:181 templates/admin/documents.php:170
-#: templates/admin/documents.php:330 templates/album.php:210
-#: templates/partials/dashboard-content.php:1510
-#: templates/partials/dashboard-content.php:1592
+#: templates/admin/documents.php:330 templates/album.php:211
+#: templates/partials/dashboard-content.php:1507
+#: templates/partials/dashboard-content.php:1589
 #: templates/partials/media-edit-form.php:84
 #: templates/partials/shared-ui-frame.php:292
 msgid "Privacy"
 msgstr "隐私"
 
 #: includes/Admin/CollectionMetaBox.php:287
-#: templates/partials/dashboard-content.php:1511
+#: templates/partials/dashboard-content.php:1508
 msgid "Date After"
 msgstr "日期之后"
 
 #: includes/Admin/CollectionMetaBox.php:288
-#: templates/partials/dashboard-content.php:1512
+#: templates/partials/dashboard-content.php:1509
 msgid "Date Before"
 msgstr "日期之前"
 
@@ -744,8 +743,8 @@ msgid "Image"
 msgstr "图片"
 
 #: includes/Admin/CollectionMetaBox.php:299
-#: includes/Admin/MediaListPage.php:1740 includes/Core/TemplateHelpers.php:1519
-#: includes/Core/TemplateHelpers.php:1520
+#: includes/Admin/MediaListPage.php:1740 includes/Core/TemplateHelpers.php:1530
+#: includes/Core/TemplateHelpers.php:1531
 #: includes/REST/Controller/CollectionController.php:716
 #: templates/partials/dashboard-content.php:175
 #: templates/partials/usage-history.php:33
@@ -788,7 +787,7 @@ msgid "Date value"
 msgstr "日期值"
 
 #: includes/Admin/CollectionMetaBox.php:345
-#: templates/partials/dashboard-content.php:226
+#: templates/partials/dashboard-content.php:223
 #: build/blocks/media-grid/index.js:1 build/blocks/member-photos/index.js:1
 msgid "User ID"
 msgstr "用户 ID"
@@ -798,7 +797,7 @@ msgid "Author user ID"
 msgstr "作者用户 ID"
 
 #: includes/Admin/CollectionMetaBox.php:351
-#: templates/partials/dashboard-content.php:1530
+#: templates/partials/dashboard-content.php:1527
 msgid "Remove rule"
 msgstr "删除规则"
 
@@ -1078,14 +1077,14 @@ msgid "Select bulk action"
 msgstr "选择批量操作"
 
 #: includes/Admin/MediaListPage.php:151 templates/admin/documents.php:139
-#: templates/explore.php:446 templates/partials/dashboard-content.php:887
+#: templates/explore.php:446 templates/partials/dashboard-content.php:884
 msgid "Bulk actions"
 msgstr "批量操作"
 
 #: includes/Admin/MediaListPage.php:156 includes/Admin/ModerationQueue.php:417
 #: includes/Admin/TagManagementPage.php:209
 #: includes/Admin/TagManagementPage.php:265
-#: includes/Core/TemplateHelpers.php:2452 templates/admin/documents.php:144
+#: includes/Core/TemplateHelpers.php:2463 templates/admin/documents.php:144
 #: templates/documents.php:179
 msgid "Apply"
 msgstr "执行"
@@ -1098,7 +1097,7 @@ msgstr "所有类型"
 msgid "All Privacy"
 msgstr "所有隐私"
 
-#: includes/Admin/MediaListPage.php:202 includes/Core/TemplateHelpers.php:2591
+#: includes/Admin/MediaListPage.php:202 includes/Core/TemplateHelpers.php:2602
 #: templates/collection.php:111 build/blocks/album-viewer/index.js:1
 #: build/blocks/media-player/index.js:1
 msgid "Search"
@@ -1116,11 +1115,11 @@ msgstr "缩略图"
 #: includes/Admin/MediaListPage.php:216 includes/Admin/MediaListPage.php:269
 #: includes/Admin/ModerationQueue.php:445
 #: includes/Admin/TagManagementPage.php:872
-#: includes/Core/TemplateHelpers.php:2430 includes/Services/GDPRService.php:177
+#: includes/Core/TemplateHelpers.php:2441 includes/Services/GDPRService.php:177
 #: includes/Services/GDPRService.php:256
 #: templates/admin/document-single.php:165 templates/admin/documents.php:167
 #: templates/admin/documents.php:317
-#: templates/partials/dashboard-content.php:1466
+#: templates/partials/dashboard-content.php:1463
 #: templates/partials/usage-history.php:51
 msgid "Type"
 msgstr "类型"
@@ -1240,8 +1239,8 @@ msgid "Back to all media"
 msgstr "返回所有媒体"
 
 #. translators: %s: number of items, formatted for the current locale.
-#: includes/Admin/MediaListPage.php:855 includes/Core/TemplateHelpers.php:2424
-#: includes/Core/TemplateHelpers.php:2866
+#: includes/Admin/MediaListPage.php:855 includes/Core/TemplateHelpers.php:2435
+#: includes/Core/TemplateHelpers.php:2877
 #: includes/Integrations/BuddyPress/BaseBPTabIntegration.php:716
 #, php-format
 msgid "%s item"
@@ -1753,7 +1752,7 @@ msgstr "已发布媒体"
 #. translators: %s: document count
 #: includes/Admin/OverviewPage.php:248 includes/Core/Plugin.php:1405
 #: includes/Core/Plugin.php:1406 includes/Core/Plugin.php:2592
-#: includes/Core/TemplateHelpers.php:2092
+#: includes/Core/TemplateHelpers.php:2103
 #: includes/Integrations/BuddyPress/ProfileTabIntegration.php:148
 #: includes/Integrations/BuddyPress/ProfileTabIntegration.php:226
 #: templates/admin/documents.php:61
@@ -1986,7 +1985,7 @@ msgid "Resolve"
 msgstr "处理"
 
 #: includes/Admin/ReportsPage.php:303 templates/explore.php:43
-#: templates/partials/dashboard-content.php:367
+#: templates/partials/dashboard-content.php:364
 #: templates/partials/shared-ui-frame.php:750
 msgid "Dismiss"
 msgstr "忽略"
@@ -2216,8 +2215,8 @@ msgid "Blocked by WordPress: WordPress, or a security plugin, does not allow thi
 msgstr "被 WordPress 阻止：WordPress 或安全插件不允许本站使用此类型，因此无论此处的设置如何，成员都无法上传。"
 
 #: includes/Admin/Settings/FieldRenderer.php:382 includes/Core/Plugin.php:3077
-#: includes/Core/TemplateHelpers.php:1126 templates/partials/chat-new.php:52
-#: templates/partials/dashboard-content.php:1229
+#: includes/Core/TemplateHelpers.php:1137 templates/partials/chat-new.php:52
+#: templates/partials/dashboard-content.php:1226
 #: templates/partials/profile-edit-panel.php:90
 msgid "Remove"
 msgstr "删除"
@@ -2551,7 +2550,7 @@ msgid "Which corner the floating chat button sits in, and the side its panel sli
 msgstr "浮动聊天按钮所在的角落，以及面板滑入的一侧。如果右下角已被其他浮动按钮（例如课程通知铃铛）占用，请选择左侧。"
 
 #: includes/Admin/Settings/PermissionsManager.php:75
-#: templates/partials/dashboard-content.php:868
+#: templates/partials/dashboard-content.php:865
 #: templates/partials/shared-ui-frame.php:106
 #: templates/partials/shared-ui-frame.php:358
 msgid "Upload"
@@ -3130,7 +3129,7 @@ msgstr "AI 设置"
 #: includes/Admin/TagManagementPage.php:148 includes/Core/Plugin.php:1420
 #: includes/Core/Plugin.php:1421 includes/Taxonomies/MediaTag.php:119
 #: templates/admin/document-single.php:94
-#: templates/partials/dashboard-content.php:847
+#: templates/partials/dashboard-content.php:844
 #: templates/partials/media-edit-form.php:55
 msgid "Tags"
 msgstr "标签"
@@ -3157,21 +3156,21 @@ msgid "Search Tags"
 msgstr "搜索标签"
 
 #: includes/Admin/TagManagementPage.php:183 templates/explore.php:479
-#: templates/partials/dashboard-content.php:929
+#: templates/partials/dashboard-content.php:926
 msgid "Clear"
 msgstr "清除"
 
 #: includes/Admin/TagManagementPage.php:207
 #: includes/Admin/TagManagementPage.php:263
 #: includes/Admin/TagManagementPage.php:314 includes/Core/Plugin.php:1893
-#: includes/Core/Plugin.php:3083 includes/Core/TemplateHelpers.php:3022
+#: includes/Core/Plugin.php:3083 includes/Core/TemplateHelpers.php:3047
 #: templates/explore.php:418 templates/explore.php:477
 #: templates/media-single.php:792 templates/media-single.php:795
 #: templates/media-single.php:891 templates/partials/dashboard-content.php:167
-#: templates/partials/dashboard-content.php:927
-#: templates/partials/dashboard-content.php:974
-#: templates/partials/dashboard-content.php:1107
-#: templates/partials/dashboard-content.php:1366
+#: templates/partials/dashboard-content.php:924
+#: templates/partials/dashboard-content.php:971
+#: templates/partials/dashboard-content.php:1104
+#: templates/partials/dashboard-content.php:1363
 #: templates/partials/shared-ui-frame.php:73
 #: templates/partials/shared-ui-frame.php:712
 #: templates/partials/shared-ui-frame.php:713
@@ -3206,9 +3205,9 @@ msgstr "数量"
 
 #: includes/Admin/TagManagementPage.php:313 templates/admin/documents.php:217
 #: templates/media-single.php:785 templates/media-single.php:788
-#: templates/media-single.php:888 templates/partials/dashboard-content.php:970
-#: templates/partials/dashboard-content.php:1104
-#: templates/partials/dashboard-content.php:1362
+#: templates/media-single.php:888 templates/partials/dashboard-content.php:967
+#: templates/partials/dashboard-content.php:1101
+#: templates/partials/dashboard-content.php:1359
 #: templates/partials/shared-ui-frame.php:602
 #: templates/partials/shared-ui-frame.php:705
 #: templates/partials/shared-ui-frame.php:706
@@ -3282,7 +3281,6 @@ msgid "Slug"
 msgstr "别名"
 
 #: includes/Admin/TagManagementPage.php:847
-#, fuzzy
 msgid "The \"nice\" name for the tag URL. Usually lowercase."
 msgstr "标签网址中使用的“缩略名”（即友好名称），通常为小写。"
 
@@ -3336,7 +3334,6 @@ msgid "Merge Tag"
 msgstr "合并标签"
 
 #: includes/Admin/TagManagementPage.php:977
-#, fuzzy
 msgid "The \"nice\" name for the tag URL. Usually lowercase. Leave blank to auto-generate from name."
 msgstr "标签的网址别名，通常为小写。留空将根据名称自动生成。"
 
@@ -3533,8 +3530,8 @@ msgid "View public or following-scoped activity feed."
 msgstr "查看公开或仅限关注者可见的动态。"
 
 #: includes/Core/Abilities.php:248 includes/Privacy/MemberDataMap.php:125
-#: templates/partials/dashboard-content.php:416
-#: templates/partials/dashboard-content.php:424
+#: templates/partials/dashboard-content.php:413
+#: templates/partials/dashboard-content.php:421
 msgid "Notifications"
 msgstr "通知"
 
@@ -3552,7 +3549,7 @@ msgstr "查看公开的用户个人资料，包括统计数据、媒体和关注
 
 #: includes/Core/DashboardSections.php:441 includes/PostTypes/Collection.php:22
 #: includes/PostTypes/Collection.php:32 includes/PostTypes/Collection.php:33
-#: templates/cpt-archive.php:74 templates/partials/dashboard-content.php:1148
+#: templates/cpt-archive.php:74 templates/partials/dashboard-content.php:1145
 msgid "Collections"
 msgstr "合集"
 
@@ -3610,7 +3607,7 @@ msgstr "CSV"
 msgid "RTF"
 msgstr "RTF 文档"
 
-#: includes/Core/Plugin.php:130 includes/Core/TemplateHelpers.php:1765
+#: includes/Core/Plugin.php:130 includes/Core/TemplateHelpers.php:1776
 msgid "Delete media"
 msgstr "删除媒体"
 
@@ -3624,10 +3621,10 @@ msgid "Comments"
 msgstr "评论"
 
 #. translators: %s: number of views, formatted for the current locale.
-#: includes/Core/Plugin.php:140 includes/Core/TemplateHelpers.php:1876
-#: includes/Core/TemplateHelpers.php:2915
-#: includes/Core/TemplateHelpers.php:2980
-#: includes/Core/TemplateHelpers.php:2982
+#: includes/Core/Plugin.php:140 includes/Core/TemplateHelpers.php:1887
+#: includes/Core/TemplateHelpers.php:2926
+#: includes/Core/TemplateHelpers.php:3005
+#: includes/Core/TemplateHelpers.php:3007
 #: templates/partials/shared-ui-frame.php:75
 #: templates/partials/shared-ui-frame.php:77
 #, php-format
@@ -3637,7 +3634,7 @@ msgstr[0] "%s 次浏览"
 msgstr[1] "%s 次浏览"
 
 #. translators: %s: number of reactions.
-#: includes/Core/Plugin.php:142 includes/Core/TemplateHelpers.php:1884
+#: includes/Core/Plugin.php:142 includes/Core/TemplateHelpers.php:1895
 #, php-format
 msgid "%s reaction"
 msgid_plural "%s reactions"
@@ -3645,7 +3642,7 @@ msgstr[0] "%s 个表情回应"
 msgstr[1] "%s 个表情回应"
 
 #. translators: %s: number of comments.
-#: includes/Core/Plugin.php:144 includes/Core/TemplateHelpers.php:1891
+#: includes/Core/Plugin.php:144 includes/Core/TemplateHelpers.php:1902
 #, php-format
 msgid "%s comment"
 msgid_plural "%s comments"
@@ -3654,11 +3651,11 @@ msgstr[1] "%s 条评论"
 
 #. translators: %d: number of items.
 #: includes/Core/Plugin.php:147 includes/Core/Plugin.php:149
-#: includes/Core/TemplateHelpers.php:1570
+#: includes/Core/TemplateHelpers.php:1581
 #: includes/Integrations/BuddyPress/BaseBPTabIntegration.php:790
 #: templates/album.php:115 templates/collection.php:93
 #: templates/cpt-archive.php:158 templates/cpt-archive.php:167
-#: templates/partials/dashboard-content.php:241
+#: templates/partials/dashboard-content.php:238
 #: build/blocks/album-viewer/index.js:1
 #, php-format
 msgid "%d item"
@@ -3667,19 +3664,19 @@ msgstr[0] "%d 项"
 msgstr[1] "%d 项"
 
 #. translators: 1: a label, 2: its detail (a file name and why it was refused, or an item count and the kinds inside).
-#: includes/Core/Plugin.php:152 includes/Core/TemplateHelpers.php:1574
+#: includes/Core/Plugin.php:152 includes/Core/TemplateHelpers.php:1585
 #: assets/js/bp-activity-media.js:398
 #, php-format
 msgid "%1$s: %2$s"
 msgstr "%1$s：%2$s"
 
-#: includes/Core/Plugin.php:155 includes/Core/TemplateHelpers.php:1642
-#: templates/partials/dashboard-content.php:963
+#: includes/Core/Plugin.php:155 includes/Core/TemplateHelpers.php:1653
+#: templates/partials/dashboard-content.php:960
 msgid "Under review"
 msgstr "审核中"
 
-#: includes/Core/Plugin.php:156 includes/Core/TemplateHelpers.php:1644
-#: templates/partials/dashboard-content.php:964
+#: includes/Core/Plugin.php:156 includes/Core/TemplateHelpers.php:1655
+#: templates/partials/dashboard-content.php:961
 msgid "Not approved"
 msgstr "未通过审核"
 
@@ -3773,9 +3770,9 @@ msgid_plural "%d files added to album!"
 msgstr[0] "已将 %d 个文件添加到相册！"
 msgstr[1] "已将 %d 个文件添加到相册！"
 
-#: includes/Core/Plugin.php:2015 includes/Core/TemplateHelpers.php:1121
+#: includes/Core/Plugin.php:2015 includes/Core/TemplateHelpers.php:1132
 #: includes/Integrations/BuddyPress/BaseBPTabIntegration.php:546
-#: templates/partials/dashboard-content.php:248
+#: templates/partials/dashboard-content.php:245
 #: templates/partials/shared-ui-frame.php:116
 #: assets/js/bp-activity-media.js:244 assets/js/bp-activity-media.js:400
 msgid "Upload failed. Please try again."
@@ -3793,8 +3790,8 @@ msgstr "已上传 %1$d 个，失败 %2$d 个。"
 msgid "Saving…"
 msgstr "正在保存…"
 
-#: includes/Core/Plugin.php:2124 templates/album.php:381
-#: templates/album.php:407
+#: includes/Core/Plugin.php:2124 templates/album.php:382
+#: templates/album.php:408
 msgid "Set as cover"
 msgstr "设为封面"
 
@@ -3873,7 +3870,7 @@ msgstr "已回应"
 msgid "Voice message"
 msgstr "语音消息"
 
-#: includes/Core/Plugin.php:3040 includes/Core/TemplateHelpers.php:1516
+#: includes/Core/Plugin.php:3040 includes/Core/TemplateHelpers.php:1527
 #: includes/Messaging/MessagingService.php:2646
 msgid "Photo"
 msgstr "图片"
@@ -3942,8 +3939,8 @@ msgstr "群组名称（可选）"
 #: includes/Core/Plugin.php:3066
 #: includes/Integrations/BuddyPress/BaseBPTabIntegration.php:573
 #: templates/partials/chat-new.php:67
-#: templates/partials/dashboard-content.php:1549
-#: templates/partials/dashboard-content.php:1677
+#: templates/partials/dashboard-content.php:1546
+#: templates/partials/dashboard-content.php:1674
 #: assets/js/bp-activity-media.js:638
 msgid "Create"
 msgstr "创建"
@@ -3958,12 +3955,12 @@ msgstr "群组信息"
 msgid "Rename"
 msgstr "重命名"
 
-#: includes/Core/Plugin.php:3070 templates/album.php:224
+#: includes/Core/Plugin.php:3070 templates/album.php:225
 #: templates/media-single.php:707 templates/media-single.php:751
 #: templates/media-single.php:823 templates/media-single.php:880
 #: templates/partials/chat-conversation.php:82
-#: templates/partials/dashboard-content.php:1550
-#: templates/partials/dashboard-content.php:1678
+#: templates/partials/dashboard-content.php:1547
+#: templates/partials/dashboard-content.php:1675
 #: templates/partials/profile-edit-panel.php:167
 #: templates/partials/shared-ui-frame.php:95
 #: templates/partials/shared-ui-frame.php:575
@@ -4102,7 +4099,7 @@ msgstr "公开：所有人可见"
 #: includes/Core/TemplateHelpers.php:725 includes/Core/TemplateHelpers.php:728
 #: includes/Integrations/BuddyPress/ActivityFormIntegration.php:73
 #: templates/partials/dashboard-content.php:177
-#: templates/partials/dashboard-content.php:1458
+#: templates/partials/dashboard-content.php:1455
 msgid "Members: logged-in users only"
 msgstr "成员：仅限已登录用户"
 
@@ -4137,208 +4134,208 @@ msgid "Not visible: draft"
 msgstr "不可见：草稿"
 
 #. translators: %s: how long a story stays up, e.g. "24 hours" or "2 days".
-#: includes/Core/TemplateHelpers.php:916
+#: includes/Core/TemplateHelpers.php:927
 #, php-format
 msgid "Also share as a story (visible for %s)"
 msgstr "同时作为快拍分享（可见时长：%s）"
 
 #. translators: %d: number of hours a story stays up.
-#: includes/Core/TemplateHelpers.php:942
+#: includes/Core/TemplateHelpers.php:953
 #, php-format
 msgid "%d hour"
 msgid_plural "%d hours"
 msgstr[0] "%d 小时"
 msgstr[1] "%d 小时"
 
-#: includes/Core/TemplateHelpers.php:1117
+#: includes/Core/TemplateHelpers.php:1128
 msgid "Profile updated successfully."
 msgstr "个人资料已成功更新。"
 
-#: includes/Core/TemplateHelpers.php:1118
+#: includes/Core/TemplateHelpers.php:1129
 msgid "Failed to save profile."
 msgstr "保存个人资料失败。"
 
-#: includes/Core/TemplateHelpers.php:1119
+#: includes/Core/TemplateHelpers.php:1130
 msgid "Avatar updated."
 msgstr "头像已更新。"
 
-#: includes/Core/TemplateHelpers.php:1120
+#: includes/Core/TemplateHelpers.php:1131
 msgid "Failed to upload avatar."
 msgstr "头像上传失败。"
 
-#: includes/Core/TemplateHelpers.php:1122
+#: includes/Core/TemplateHelpers.php:1133
 msgid "Avatar removed. Using Gravatar."
 msgstr "头像已移除，现使用 Gravatar 头像。"
 
-#: includes/Core/TemplateHelpers.php:1123
+#: includes/Core/TemplateHelpers.php:1134
 msgid "Failed to remove avatar."
 msgstr "头像移除失败。"
 
-#: includes/Core/TemplateHelpers.php:1124 assets/js/frontend/mvs-rest.js:524
+#: includes/Core/TemplateHelpers.php:1135 assets/js/frontend/mvs-rest.js:524
 msgid "Network error. Please try again."
 msgstr "网络错误，请重试。"
 
-#: includes/Core/TemplateHelpers.php:1125
+#: includes/Core/TemplateHelpers.php:1136
 msgid "Remove your profile photo? The uploaded file is deleted."
 msgstr "要移除你的个人资料照片吗？已上传的文件将被删除。"
 
-#: includes/Core/TemplateHelpers.php:1746
-#: templates/partials/dashboard-content.php:938
+#: includes/Core/TemplateHelpers.php:1757
+#: templates/partials/dashboard-content.php:935
 msgid "Select for bulk actions"
 msgstr "选择以进行批量操作"
 
-#: includes/Core/TemplateHelpers.php:1762
+#: includes/Core/TemplateHelpers.php:1773
 #: templates/partials/shared-ui-frame.php:372
 msgid "Edit media settings"
 msgstr "编辑媒体设置"
 
-#: includes/Core/TemplateHelpers.php:1762
+#: includes/Core/TemplateHelpers.php:1773
 msgid "Edit settings"
 msgstr "编辑设置"
 
-#: includes/Core/TemplateHelpers.php:2081
+#: includes/Core/TemplateHelpers.php:2092
 msgid "My documents"
 msgstr "我的文档"
 
-#: includes/Core/TemplateHelpers.php:2100
-#: includes/Core/TemplateHelpers.php:2122 templates/explore.php:94
+#: includes/Core/TemplateHelpers.php:2111
+#: includes/Core/TemplateHelpers.php:2133 templates/explore.php:94
 msgid "Explore"
 msgstr "探索"
 
-#: includes/Core/TemplateHelpers.php:2112
+#: includes/Core/TemplateHelpers.php:2123
 msgid "My albums"
 msgstr "我的相册"
 
-#: includes/Core/TemplateHelpers.php:2112
+#: includes/Core/TemplateHelpers.php:2123
 msgid "My collections"
 msgstr "我的合集"
 
-#: includes/Core/TemplateHelpers.php:2117
+#: includes/Core/TemplateHelpers.php:2128
 msgid "Profile"
 msgstr "个人资料"
 
-#: includes/Core/TemplateHelpers.php:2132
+#: includes/Core/TemplateHelpers.php:2143
 msgid "My profile"
 msgstr "我的个人资料"
 
-#: includes/Core/TemplateHelpers.php:2140
+#: includes/Core/TemplateHelpers.php:2151
 msgid "Challenges"
 msgstr "挑战"
 
-#: includes/Core/TemplateHelpers.php:2147
+#: includes/Core/TemplateHelpers.php:2158
 msgid "Battles"
 msgstr "对决"
 
-#: includes/Core/TemplateHelpers.php:2154
+#: includes/Core/TemplateHelpers.php:2165
 msgid "Tournaments"
 msgstr "锦标赛"
 
-#: includes/Core/TemplateHelpers.php:2187
+#: includes/Core/TemplateHelpers.php:2198
 #: templates/partials/chat-conversation.php:14
 #: templates/partials/chat-new.php:14
 msgid "Back"
 msgstr "返回"
 
 #. translators: %s: parent page label
-#: includes/Core/TemplateHelpers.php:2191
+#: includes/Core/TemplateHelpers.php:2202
 #, php-format
 msgid "Back to %s"
 msgstr "返回%s"
 
-#: includes/Core/TemplateHelpers.php:2221
+#: includes/Core/TemplateHelpers.php:2232
 #: templates/partials/shared-ui-frame.php:91
 msgid "Log in"
 msgstr "登录"
 
-#: includes/Core/TemplateHelpers.php:2228
+#: includes/Core/TemplateHelpers.php:2239
 msgid "Create an account"
 msgstr "创建账户"
 
 #. translators: %s: privacy label, e.g. "Members: logged-in users only".
-#: includes/Core/TemplateHelpers.php:2358
+#: includes/Core/TemplateHelpers.php:2369
 #, php-format
 msgid "%s. The site owner sets this for every upload."
 msgstr "%s。网站所有者会为每次上传设置此项。"
 
 #. translators: %s: a round number of media items, for example 1,000.
-#: includes/Core/TemplateHelpers.php:2419
+#: includes/Core/TemplateHelpers.php:2430
 #, php-format
 msgid "%s+ items"
 msgstr "%s+ 个媒体项目"
 
-#: includes/Core/TemplateHelpers.php:2433 templates/admin/documents.php:86
+#: includes/Core/TemplateHelpers.php:2444 templates/admin/documents.php:86
 msgid "All types"
 msgstr "全部类型"
 
-#: includes/Core/TemplateHelpers.php:2435 build/blocks/member-photos/index.js:1
+#: includes/Core/TemplateHelpers.php:2446 build/blocks/member-photos/index.js:1
 msgid "Videos"
 msgstr "视频"
 
-#: includes/Core/TemplateHelpers.php:2443 templates/documents.php:166
-#: templates/partials/dashboard-content.php:789
-#: templates/partials/dashboard-content.php:1067
-#: templates/partials/dashboard-content.php:1181
-#: templates/partials/dashboard-content.php:1310
+#: includes/Core/TemplateHelpers.php:2454 templates/documents.php:166
+#: templates/partials/dashboard-content.php:786
+#: templates/partials/dashboard-content.php:1064
+#: templates/partials/dashboard-content.php:1178
+#: templates/partials/dashboard-content.php:1307
 msgid "Sort by"
 msgstr "排序方式"
 
-#: includes/Core/TemplateHelpers.php:2446
+#: includes/Core/TemplateHelpers.php:2457
 #: templates/partials/dashboard-content.php:61
 #: templates/partials/dashboard-content.php:67
 msgid "Newest"
 msgstr "最新"
 
-#: includes/Core/TemplateHelpers.php:2447
+#: includes/Core/TemplateHelpers.php:2458
 msgid "Trending"
 msgstr "热门"
 
-#: includes/Core/TemplateHelpers.php:2448
+#: includes/Core/TemplateHelpers.php:2459
 #: templates/partials/dashboard-content.php:62
 #: templates/partials/dashboard-content.php:68
 #: templates/partials/dashboard-content.php:77
 msgid "Oldest"
 msgstr "最早"
 
-#: includes/Core/TemplateHelpers.php:2449
+#: includes/Core/TemplateHelpers.php:2460
 #: templates/partials/dashboard-content.php:63
 #: build/blocks/media-grid/index.js:1
 msgid "Most viewed"
 msgstr "浏览最多"
 
-#: includes/Core/TemplateHelpers.php:2637
+#: includes/Core/TemplateHelpers.php:2648
 msgid "Newest first"
 msgstr "最新优先"
 
-#: includes/Core/TemplateHelpers.php:2638
+#: includes/Core/TemplateHelpers.php:2649
 msgid "Oldest first"
 msgstr "最旧优先"
 
-#: includes/Core/TemplateHelpers.php:2642
+#: includes/Core/TemplateHelpers.php:2653
 msgid "Z to A"
 msgstr "Z 到 A"
 
-#: includes/Core/TemplateHelpers.php:2643
+#: includes/Core/TemplateHelpers.php:2654
 msgid "A to Z"
 msgstr "A 到 Z"
 
-#: includes/Core/TemplateHelpers.php:2649
+#: includes/Core/TemplateHelpers.php:2660
 msgid "Most first"
 msgstr "从多到少"
 
-#: includes/Core/TemplateHelpers.php:2650
+#: includes/Core/TemplateHelpers.php:2661
 msgid "Fewest first"
 msgstr "从少到多"
 
-#: includes/Core/TemplateHelpers.php:2859
+#: includes/Core/TemplateHelpers.php:2870
 msgid "Previous page"
 msgstr "上一页"
 
-#: includes/Core/TemplateHelpers.php:2860
+#: includes/Core/TemplateHelpers.php:2871
 msgid "Next page"
 msgstr "下一页"
 
 #. translators: %s: number of downloads, formatted for the current locale.
-#: includes/Core/TemplateHelpers.php:2913
+#: includes/Core/TemplateHelpers.php:2924
 #: templates/partials/shared-ui-frame.php:79
 #: templates/partials/shared-ui-frame.php:81
 #, php-format
@@ -4347,144 +4344,178 @@ msgid_plural "%s downloads"
 msgstr[0] "%s 次下载"
 msgstr[1] "%s 次下载"
 
-#: includes/Core/TemplateHelpers.php:2950
+#: includes/Core/TemplateHelpers.php:2961
 msgid "Like"
 msgstr "点赞"
 
-#: includes/Core/TemplateHelpers.php:2951
+#: includes/Core/TemplateHelpers.php:2962
 msgid "Love"
 msgstr "喜爱"
 
-#: includes/Core/TemplateHelpers.php:2952
+#: includes/Core/TemplateHelpers.php:2963
 msgid "Haha"
 msgstr "哈哈"
 
-#: includes/Core/TemplateHelpers.php:2953
+#: includes/Core/TemplateHelpers.php:2964
 msgid "Wow"
 msgstr "哇"
 
-#: includes/Core/TemplateHelpers.php:2954
+#: includes/Core/TemplateHelpers.php:2965
 msgid "Sad"
 msgstr "难过"
 
-#: includes/Core/TemplateHelpers.php:2955
+#: includes/Core/TemplateHelpers.php:2966
 msgid "Angry"
 msgstr "生气"
 
-#: includes/Core/TemplateHelpers.php:2984
+#. translators: 1: number of photos, 2: album privacy, e.g. "Only me".
+#: includes/Core/TemplateHelpers.php:2994
+#: includes/Core/TemplateHelpers.php:2996
+#: templates/partials/dashboard-content.php:203
+#: templates/partials/dashboard-content.php:205
+#, php-format
+msgid "Changing this album to \"%2$s\" makes its %1$d item show as \"%2$s\" while it is in it."
+msgid_plural "Changing this album to \"%2$s\" makes its %1$d items show as \"%2$s\" while they are in it."
+msgstr[0] "将此相册设为“%2$s”后，其中 %1$d 个项目在相册内时将显示为“%2$s”。"
+msgstr[1] "将此相册设为“%2$s”后，其中 %1$d 个项目在相册内时将显示为“%2$s”。"
+
+#: includes/Core/TemplateHelpers.php:2997
+#: templates/partials/dashboard-content.php:206
+msgid "Change album privacy"
+msgstr "更改相册隐私"
+
+#. translators: 1: number of photos, 2: privacy level.
+#: includes/Core/TemplateHelpers.php:2999
+#: includes/Core/TemplateHelpers.php:3001
+#: templates/partials/dashboard-content.php:193
+#: templates/partials/dashboard-content.php:195
+#, php-format
+msgid "%1$d item is set to be more private than \"%2$s\". While it is in this album, it will show as \"%2$s\"."
+msgid_plural "%1$d items are set to be more private than \"%2$s\". While they are in this album, they will show as \"%2$s\"."
+msgstr[0] "%1$d 个项目的隐私设置比“%2$s”更严格。在此相册中时，它将显示为“%2$s”。"
+msgstr[1] "%1$d 个项目的隐私设置比“%2$s”更严格。在此相册中时，它们将显示为“%2$s”。"
+
+#. translators: %s: album privacy, e.g. "Public".
+#: includes/Core/TemplateHelpers.php:3003
+#: templates/partials/dashboard-content.php:197
+#, php-format
+msgid "Show them as \"%s\""
+msgstr "将它们显示为“%s”"
+
+#: includes/Core/TemplateHelpers.php:3009
 #: templates/partials/shared-ui-frame.php:90
 msgid "Please log in to react."
 msgstr "请先登录再添加表情回应。"
 
-#: includes/Core/TemplateHelpers.php:2985
+#: includes/Core/TemplateHelpers.php:3010
 msgid "Could not save reaction."
 msgstr "无法保存表情回应。"
 
-#: includes/Core/TemplateHelpers.php:2986
+#: includes/Core/TemplateHelpers.php:3011
 msgid "Network error."
 msgstr "网络错误。"
 
-#: includes/Core/TemplateHelpers.php:2988
+#: includes/Core/TemplateHelpers.php:3013
 msgid "Please log in to favorite."
 msgstr "请登录后再收藏。"
 
-#: includes/Core/TemplateHelpers.php:2989
+#: includes/Core/TemplateHelpers.php:3014
 msgid "Could not update favorite."
 msgstr "无法更新收藏。"
 
-#: includes/Core/TemplateHelpers.php:2994 templates/media-single.php:727
+#: includes/Core/TemplateHelpers.php:3019 templates/media-single.php:727
 msgid "Add to favorites"
 msgstr "添加到收藏"
 
-#: includes/Core/TemplateHelpers.php:2995
+#: includes/Core/TemplateHelpers.php:3020
 msgid "Remove from favorites"
 msgstr "从收藏中移除"
 
-#: includes/Core/TemplateHelpers.php:2997
+#: includes/Core/TemplateHelpers.php:3022
 msgid "Please log in to comment."
 msgstr "请登录后再评论。"
 
-#: includes/Core/TemplateHelpers.php:2998
+#: includes/Core/TemplateHelpers.php:3023
 msgid "Could not post comment."
 msgstr "无法发布评论。"
 
-#: includes/Core/TemplateHelpers.php:2999
+#: includes/Core/TemplateHelpers.php:3024
 msgid "Comment updated."
 msgstr "评论已更新。"
 
-#: includes/Core/TemplateHelpers.php:3000
+#: includes/Core/TemplateHelpers.php:3025
 msgid "Edit failed."
 msgstr "编辑失败。"
 
-#: includes/Core/TemplateHelpers.php:3001
+#: includes/Core/TemplateHelpers.php:3026
 msgid "Comment deleted."
 msgstr "评论已删除。"
 
-#: includes/Core/TemplateHelpers.php:3003
+#: includes/Core/TemplateHelpers.php:3028
 msgid "✓ Copied!"
 msgstr "✓ 已复制！"
 
-#: includes/Core/TemplateHelpers.php:3004
+#: includes/Core/TemplateHelpers.php:3029
 msgid "Link copied to clipboard!"
 msgstr "链接已复制到剪贴板！"
 
-#: includes/Core/TemplateHelpers.php:3008 templates/album.php:169
+#: includes/Core/TemplateHelpers.php:3033 templates/album.php:170
 #: templates/media-single.php:657 templates/media-single.php:773
 #: templates/media-single.php:776 templates/partials/shared-ui-frame.php:607
 msgid "Share"
 msgstr "分享"
 
-#: includes/Core/TemplateHelpers.php:3009
+#: includes/Core/TemplateHelpers.php:3034
 msgid "Could not copy link. Please copy the URL manually."
 msgstr "无法复制链接，请手动复制 URL。"
 
-#: includes/Core/TemplateHelpers.php:3011
+#: includes/Core/TemplateHelpers.php:3036
 msgid "Follow action failed."
 msgstr "关注操作失败。"
 
-#: includes/Core/TemplateHelpers.php:3013
+#: includes/Core/TemplateHelpers.php:3038
 #: templates/partials/shared-ui-frame.php:107
 msgid "Saved! Redirecting to the new URL…"
 msgstr "已保存！正在跳转到新 URL…"
 
-#: includes/Core/TemplateHelpers.php:3014
+#: includes/Core/TemplateHelpers.php:3039
 msgid "Album saved!"
 msgstr "相册已保存！"
 
-#: includes/Core/TemplateHelpers.php:3015
+#: includes/Core/TemplateHelpers.php:3040
 msgid "Saved!"
 msgstr "已保存！"
 
-#: includes/Core/TemplateHelpers.php:3016
-#: templates/partials/dashboard-content.php:269
+#: includes/Core/TemplateHelpers.php:3041
+#: templates/partials/dashboard-content.php:266
 msgid "Save failed."
 msgstr "保存失败。"
 
-#: includes/Core/TemplateHelpers.php:3017
-#: templates/partials/dashboard-content.php:261
+#: includes/Core/TemplateHelpers.php:3042
+#: templates/partials/dashboard-content.php:258
 msgid "File replaced!"
 msgstr "文件已替换！"
 
-#: includes/Core/TemplateHelpers.php:3018
-#: templates/partials/dashboard-content.php:262
+#: includes/Core/TemplateHelpers.php:3043
+#: templates/partials/dashboard-content.php:259
 msgid "Replace failed."
 msgstr "替换失败。"
 
-#: includes/Core/TemplateHelpers.php:3020
-#: templates/partials/dashboard-content.php:274
+#: includes/Core/TemplateHelpers.php:3045
+#: templates/partials/dashboard-content.php:271
 msgid "Delete this album? Media items will not be deleted."
 msgstr "删除此相册？媒体文件不会被删除。"
 
-#: includes/Core/TemplateHelpers.php:3021
-#: templates/partials/dashboard-content.php:266
+#: includes/Core/TemplateHelpers.php:3046
+#: templates/partials/dashboard-content.php:263
 msgid "Delete this media item? This cannot be undone."
 msgstr "删除此媒体文件？此操作无法撤销。"
 
-#: includes/Core/TemplateHelpers.php:3024
+#: includes/Core/TemplateHelpers.php:3049
 msgid "Please log in to report content."
 msgstr "请登录后再举报内容。"
 
-#: includes/Core/TemplateHelpers.php:3049
+#: includes/Core/TemplateHelpers.php:3074
 msgid "Resumed at"
 msgstr "恢复于"
 
@@ -4504,7 +4535,7 @@ msgid "%s: Media"
 msgstr "%s：媒体"
 
 #: includes/Core/TemplateLoader.php:1794 includes/Shortcodes/Shortcodes.php:758
-#: templates/explore.php:161 templates/partials/dashboard-content.php:363
+#: templates/explore.php:161 templates/partials/dashboard-content.php:360
 #: templates/profile-edit.php:98
 msgid "Edit Profile"
 msgstr "编辑个人资料"
@@ -4535,7 +4566,7 @@ msgid "Visible to members of this group"
 msgstr "仅此群组成员可见"
 
 #: includes/Integrations/BuddyPress/ActivityFormIntegration.php:102
-#: templates/explore.php:472 templates/partials/dashboard-content.php:922
+#: templates/explore.php:472 templates/partials/dashboard-content.php:919
 msgid "Add tags (comma separated)"
 msgstr "添加标签（用逗号分隔）"
 
@@ -4652,22 +4683,22 @@ msgid "Delete this album? Media items inside it will remain in your library."
 msgstr "删除此相册？相册中的媒体将保留在您的媒体库中。"
 
 #: includes/Integrations/BuddyPress/BaseBPTabIntegration.php:433
-#: templates/partials/dashboard-content.php:267
+#: templates/partials/dashboard-content.php:264
 msgid "Media deleted."
 msgstr "媒体已删除。"
 
 #: includes/Integrations/BuddyPress/BaseBPTabIntegration.php:434
-#: templates/partials/dashboard-content.php:275
+#: templates/partials/dashboard-content.php:272
 msgid "Album deleted."
 msgstr "相册已删除。"
 
 #: includes/Integrations/BuddyPress/BaseBPTabIntegration.php:435
-#: templates/partials/dashboard-content.php:268
+#: templates/partials/dashboard-content.php:265
 msgid "Delete failed."
 msgstr "删除失败。"
 
 #: includes/Integrations/BuddyPress/BaseBPTabIntegration.php:461
-#: templates/partials/dashboard-content.php:825
+#: templates/partials/dashboard-content.php:822
 msgid "Drop files here or click to upload"
 msgstr "将文件拖放到此处，或点击上传"
 
@@ -4679,8 +4710,8 @@ msgstr "说明（可选）"
 #. translators: %d: number of files uploaded.
 #: includes/Integrations/BuddyPress/BaseBPTabIntegration.php:538
 #: includes/Integrations/BuddyPress/BaseBPTabIntegration.php:540
-#: templates/partials/dashboard-content.php:258
-#: templates/partials/dashboard-content.php:260
+#: templates/partials/dashboard-content.php:255
+#: templates/partials/dashboard-content.php:257
 #: templates/partials/shared-ui-frame.php:111
 #: templates/partials/shared-ui-frame.php:113
 #, php-format
@@ -4690,8 +4721,8 @@ msgstr[0] "已上传 %d 个文件！"
 msgstr[1] "已上传 %d 个文件！"
 
 #: includes/Integrations/BuddyPress/BaseBPTabIntegration.php:561
-#: templates/partials/dashboard-content.php:1087
-#: templates/partials/dashboard-content.php:1568
+#: templates/partials/dashboard-content.php:1084
+#: templates/partials/dashboard-content.php:1565
 #: templates/partials/shared-ui-frame.php:102
 msgid "Create Album"
 msgstr "创建相册"
@@ -4709,18 +4740,18 @@ msgid "Album description..."
 msgstr "相册描述..."
 
 #: includes/Integrations/BuddyPress/BaseBPTabIntegration.php:656
-#: templates/album.php:414 templates/collection.php:160
+#: templates/album.php:415 templates/collection.php:160
 #: templates/explore.php:540
 msgid "You're all caught up!"
 msgstr "您已查看所有最新内容！"
 
 #: includes/Integrations/BuddyPress/BaseBPTabIntegration.php:697
-#: templates/album.php:181 templates/album.php:182
+#: templates/album.php:182 templates/album.php:183
 msgid "Edit album"
 msgstr "编辑相册"
 
 #: includes/Integrations/BuddyPress/BaseBPTabIntegration.php:700
-#: templates/album.php:189 templates/album.php:190
+#: templates/album.php:190 templates/album.php:191
 msgid "Delete album"
 msgstr "删除相册"
 
@@ -4729,17 +4760,17 @@ msgid "Back to Albums"
 msgstr "返回相册"
 
 #: includes/Integrations/BuddyPress/BaseBPTabIntegration.php:813
-#: templates/album.php:246
+#: templates/album.php:247
 msgid "Upload new"
 msgstr "上传新文件"
 
 #: includes/Integrations/BuddyPress/BaseBPTabIntegration.php:816
-#: templates/album.php:250
+#: templates/album.php:251
 msgid "Choose from your media"
 msgstr "从您的媒体中选择"
 
 #: includes/Integrations/BuddyPress/BaseBPTabIntegration.php:827
-#: templates/album.php:262
+#: templates/album.php:263
 msgid "Drop files here or click to upload into this album"
 msgstr "将文件拖放到此处，或点击上传到此相册"
 
@@ -4755,7 +4786,7 @@ msgstr "小组中暂无相册。"
 
 #: includes/Integrations/BuddyPress/GroupTabIntegration.php:203
 #: includes/Integrations/BuddyPress/ProfileTabIntegration.php:423
-#: templates/album.php:421
+#: templates/album.php:422
 msgid "This album is empty. Upload new media, or choose from media you have already shared."
 msgstr "此相册为空。上传新媒体，或从您已分享的媒体中选择。"
 
@@ -5054,8 +5085,8 @@ msgstr "添加新的"
 msgid "Add New Album"
 msgstr "添加新相册"
 
-#: includes/PostTypes/Album.php:26 templates/album.php:184
-#: templates/partials/dashboard-content.php:1569
+#: includes/PostTypes/Album.php:26 templates/album.php:185
+#: templates/partials/dashboard-content.php:1566
 msgid "Edit Album"
 msgstr "编辑相册"
 
@@ -5088,7 +5119,7 @@ msgid "Add New Collection"
 msgstr "添加新合集"
 
 #: includes/PostTypes/Collection.php:26
-#: templates/partials/dashboard-content.php:1422
+#: templates/partials/dashboard-content.php:1419
 msgid "Edit Collection"
 msgstr "编辑合集"
 
@@ -5732,7 +5763,7 @@ msgid "Album title is required."
 msgstr "请填写相册标题。"
 
 #: includes/Services/AlbumService.php:1147
-#: templates/partials/dashboard-content.php:272
+#: templates/partials/dashboard-content.php:269
 msgid "Cover image must be an image (not video or audio)."
 msgstr "封面必须是图片（不能是视频或音频）。"
 
@@ -5888,8 +5919,8 @@ msgid "%1$s was kept but anonymised. %2$s"
 msgstr "%1$s 已保留并做匿名化处理。%2$s"
 
 #: includes/Services/GDPRService.php:173 templates/admin/document-single.php:88
-#: templates/album.php:203 templates/partials/dashboard-content.php:1437
-#: templates/partials/dashboard-content.php:1580
+#: templates/album.php:204 templates/partials/dashboard-content.php:1434
+#: templates/partials/dashboard-content.php:1577
 #: templates/partials/media-edit-form.php:49
 msgid "Description"
 msgstr "描述"
@@ -6336,7 +6367,7 @@ msgid "No media in this collection."
 msgstr "此合集中暂无媒体。"
 
 #: includes/Shortcodes/Shortcodes.php:688
-#: templates/partials/dashboard-content.php:230
+#: templates/partials/dashboard-content.php:227
 msgid "(Untitled)"
 msgstr "（无标题）"
 
@@ -6412,9 +6443,9 @@ msgstr "否"
 msgid "Email me about activity"
 msgstr "有新动态时通过邮件通知我"
 
-#: includes/Shortcodes/Shortcodes.php:869 templates/album.php:225
-#: templates/media-single.php:824 templates/partials/dashboard-content.php:1552
-#: templates/partials/dashboard-content.php:1680
+#: includes/Shortcodes/Shortcodes.php:869 templates/album.php:226
+#: templates/media-single.php:824 templates/partials/dashboard-content.php:1549
+#: templates/partials/dashboard-content.php:1677
 #: templates/partials/profile-edit-panel.php:168 templates/profile-edit.php:216
 msgid "Saving..."
 msgstr "保存中…"
@@ -6944,7 +6975,7 @@ msgstr[0] "%s 个文档"
 msgstr[1] "%s 个文档"
 
 #: templates/admin/documents.php:163 templates/explore.php:478
-#: templates/partials/dashboard-content.php:928
+#: templates/partials/dashboard-content.php:925
 msgid "Select all"
 msgstr "全选"
 
@@ -6986,11 +7017,11 @@ msgstr "显示最近 10 次失败的尝试。超时和服务器错误（5xx）�
 msgid "Playlist"
 msgstr "播放列表"
 
-#: templates/album.php:192
+#: templates/album.php:193
 msgid "Delete Album"
 msgstr "删除相册"
 
-#: templates/album.php:325
+#: templates/album.php:326
 msgid "View details"
 msgstr "查看详情"
 
@@ -7121,67 +7152,67 @@ msgid "People"
 msgstr "成员"
 
 #. translators: %d: number of selected items.
-#: templates/explore.php:416 templates/partials/dashboard-content.php:287
-#: templates/partials/dashboard-content.php:289
+#: templates/explore.php:416 templates/partials/dashboard-content.php:284
+#: templates/partials/dashboard-content.php:286
 #, php-format
 msgid "%d selected"
 msgstr "已选择 %d 项"
 
-#: templates/explore.php:417 templates/partials/dashboard-content.php:290
+#: templates/explore.php:417 templates/partials/dashboard-content.php:287
 msgid "Delete the selected items? This cannot be undone."
 msgstr "删除所选项目？此操作无法撤销。"
 
-#: templates/explore.php:419 templates/partials/dashboard-content.php:291
+#: templates/explore.php:419 templates/partials/dashboard-content.php:288
 msgid "Selected items deleted."
 msgstr "所选项目已删除。"
 
-#: templates/explore.php:420 templates/partials/dashboard-content.php:292
+#: templates/explore.php:420 templates/partials/dashboard-content.php:289
 msgid "Privacy updated."
 msgstr "隐私设置已更新。"
 
-#: templates/explore.php:421 templates/partials/dashboard-content.php:296
+#: templates/explore.php:421 templates/partials/dashboard-content.php:293
 msgid "Tags added."
 msgstr "已添加标签。"
 
-#: templates/explore.php:422 templates/partials/dashboard-content.php:294
+#: templates/explore.php:422 templates/partials/dashboard-content.php:291
 msgid "Added to album."
 msgstr "已添加到相册。"
 
-#: templates/explore.php:423 templates/partials/dashboard-content.php:293
+#: templates/explore.php:423 templates/partials/dashboard-content.php:290
 msgid "Bulk action failed."
 msgstr "批量操作失败。"
 
 #. translators: 1: number changed. 2: number selected. 3: number skipped.
-#: templates/explore.php:425 templates/partials/dashboard-content.php:299
+#: templates/explore.php:425 templates/partials/dashboard-content.php:296
 #, php-format
 msgid "%1$d of %2$d updated. %3$d were not yours to change."
 msgstr "已更新 %2$d 项中的 %1$d 项。%3$d 项不属于你，无法更改。"
 
-#: templates/explore.php:451 templates/partials/dashboard-content.php:891
+#: templates/explore.php:451 templates/partials/dashboard-content.php:888
 msgid "Set privacy for selected"
 msgstr "为所选项设置隐私"
 
-#: templates/explore.php:456 templates/partials/dashboard-content.php:896
+#: templates/explore.php:456 templates/partials/dashboard-content.php:893
 msgid "Set privacy"
 msgstr "设置隐私"
 
-#: templates/explore.php:460 templates/partials/dashboard-content.php:906
+#: templates/explore.php:460 templates/partials/dashboard-content.php:903
 msgid "Add selected to album"
 msgstr "将所选项添加到相册"
 
-#: templates/explore.php:462 templates/partials/dashboard-content.php:908
+#: templates/explore.php:462 templates/partials/dashboard-content.php:905
 msgid "Add to album…"
 msgstr "添加到相册…"
 
-#: templates/explore.php:468 templates/partials/dashboard-content.php:914
+#: templates/explore.php:468 templates/partials/dashboard-content.php:911
 msgid "Add"
 msgstr "添加"
 
-#: templates/explore.php:471 templates/partials/dashboard-content.php:921
+#: templates/explore.php:471 templates/partials/dashboard-content.php:918
 msgid "Tags to add to selected"
 msgstr "要添加到所选项的标签"
 
-#: templates/explore.php:475 templates/partials/dashboard-content.php:925
+#: templates/explore.php:475 templates/partials/dashboard-content.php:922
 msgid "Add tags"
 msgstr "添加标签"
 
@@ -7295,7 +7326,7 @@ msgstr "分享此媒体"
 msgid "Edit this media"
 msgstr "编辑此媒体"
 
-#: templates/media-single.php:793 templates/partials/dashboard-content.php:974
+#: templates/media-single.php:793 templates/partials/dashboard-content.php:971
 msgid "Delete this media"
 msgstr "删除此媒体"
 
@@ -7383,8 +7414,8 @@ msgstr "发送语音消息"
 
 #: templates/partials/chat-conversation.php:59
 #: templates/partials/chat-list.php:21 templates/partials/chat-new.php:18
-#: templates/partials/dashboard-content.php:1424
-#: templates/partials/dashboard-content.php:1571
+#: templates/partials/dashboard-content.php:1421
+#: templates/partials/dashboard-content.php:1568
 #: templates/partials/follows-modal.php:42
 #: templates/partials/profile-actions.php:134
 #: templates/partials/shared-ui-frame.php:194
@@ -7593,60 +7624,32 @@ msgid "No results for \"%s\"."
 msgstr "没有“%s”的搜索结果。"
 
 #. translators: %s: album name.
-#: templates/partials/dashboard-content.php:192
+#: templates/partials/dashboard-content.php:189
 #, php-format
 msgid "In: %s"
 msgstr "所属：%s"
 
 #. translators: %s: album name.
-#: templates/partials/dashboard-content.php:194
+#: templates/partials/dashboard-content.php:191
 #, php-format
 msgid "Moves from %s"
 msgstr "从 %s 移出"
 
-#. translators: 1: number of photos, 2: privacy level.
-#: templates/partials/dashboard-content.php:196
-#: templates/partials/dashboard-content.php:198
-#, php-format
-msgid "%1$d item is set to be more private than \"%2$s\". While it is in this album, it will show as \"%2$s\"."
-msgid_plural "%1$d items are set to be more private than \"%2$s\". While they are in this album, they will show as \"%2$s\"."
-msgstr[0] "%1$d 个项目的隐私设置比“%2$s”更严格。在此相册中时，它将显示为“%2$s”。"
-msgstr[1] "%1$d 个项目的隐私设置比“%2$s”更严格。在此相册中时，它们将显示为“%2$s”。"
-
-#. translators: %s: album privacy, e.g. "Public".
-#: templates/partials/dashboard-content.php:200
-#, php-format
-msgid "Show them as \"%s\""
-msgstr "将它们显示为“%s”"
-
 #. translators: %s: quoted photo titles.
-#: templates/partials/dashboard-content.php:202
+#: templates/partials/dashboard-content.php:199
 #, php-format
 msgid "Photos: %s."
 msgstr "照片：%s。"
 
 #. translators: %d: number of further photos.
-#: templates/partials/dashboard-content.php:204
+#: templates/partials/dashboard-content.php:201
 #, php-format
 msgid "and %d more"
 msgstr "另有 %d 项"
 
-#. translators: 1: number of photos, 2: album privacy, e.g. "Only me".
-#: templates/partials/dashboard-content.php:206
-#: templates/partials/dashboard-content.php:208
-#, php-format
-msgid "Changing this album to \"%2$s\" makes its %1$d item show as \"%2$s\" while it is in it."
-msgid_plural "Changing this album to \"%2$s\" makes its %1$d items show as \"%2$s\" while they are in it."
-msgstr[0] "将此相册设为“%2$s”后，其中 %1$d 个项目在相册内时将显示为“%2$s”。"
-msgstr[1] "将此相册设为“%2$s”后，其中 %1$d 个项目在相册内时将显示为“%2$s”。"
-
-#: templates/partials/dashboard-content.php:209
-msgid "Change album privacy"
-msgstr "更改相册隐私"
-
 #. translators: %d: number of photos.
-#: templates/partials/dashboard-content.php:211
-#: templates/partials/dashboard-content.php:213
+#: templates/partials/dashboard-content.php:208
+#: templates/partials/dashboard-content.php:210
 #, php-format
 msgid "%d item is in an album and keeps its privacy until it leaves it."
 msgid_plural "%d items are in an album and keep its privacy until they leave it."
@@ -7654,21 +7657,21 @@ msgstr[0] "%d 个项目位于相册中，在移出相册前将保留自身的隐
 msgstr[1] "%d 个项目位于相册中，在移出相册前将保留自身的隐私设置。"
 
 #. translators: %s: privacy level, e.g. Members.
-#: templates/partials/dashboard-content.php:215
+#: templates/partials/dashboard-content.php:212
 #, php-format
 msgid "%s (album)"
 msgstr "%s（相册）"
 
 #. translators: 1: album name, 2: privacy level.
-#: templates/partials/dashboard-content.php:217
+#: templates/partials/dashboard-content.php:214
 #: templates/partials/shared-ui-frame.php:134
 #, php-format
 msgid "This photo follows album \"%1$s\" (%2$s). Change the album's privacy, or take the photo out of the album."
 msgstr "此照片跟随相册“%1$s”（%2$s）的隐私设置。请更改该相册的隐私设置，或将此照片移出相册。"
 
 #. translators: %d: number of photos.
-#: templates/partials/dashboard-content.php:219
-#: templates/partials/dashboard-content.php:221
+#: templates/partials/dashboard-content.php:216
+#: templates/partials/dashboard-content.php:218
 #, php-format
 msgid "%d item moved from another album."
 msgid_plural "%d items moved from other albums."
@@ -7676,243 +7679,243 @@ msgstr[0] "已从其他相册移入 %d 张照片。"
 msgstr[1] "已从其他相册移入 %d 张照片。"
 
 #. translators: %d: number of photos.
-#: templates/partials/dashboard-content.php:223
-#: templates/partials/dashboard-content.php:225
+#: templates/partials/dashboard-content.php:220
+#: templates/partials/dashboard-content.php:222
 #, php-format
 msgid "%d item removed; it is back to its own privacy."
 msgid_plural "%d items removed; each is back to its own privacy."
 msgstr[0] "已移出 %d 张照片，每张照片已恢复各自的隐私设置。"
 msgstr[1] "已移出 %d 张照片，每张照片已恢复各自的隐私设置。"
 
-#: templates/partials/dashboard-content.php:227
+#: templates/partials/dashboard-content.php:224
 msgid "YYYY-MM-DD"
 msgstr "YYYY-MM-DD"
 
-#: templates/partials/dashboard-content.php:228
+#: templates/partials/dashboard-content.php:225
 msgid "Value"
 msgstr "值"
 
 #. translators: %d: number of items.
-#: templates/partials/dashboard-content.php:232
+#: templates/partials/dashboard-content.php:229
 #, php-format
 msgid "%d items"
 msgstr "%d 项"
 
 #. translators: 1: rejected file names, 2: supported extensions.
-#: templates/partials/dashboard-content.php:244
+#: templates/partials/dashboard-content.php:241
 #, php-format
 msgid "File type not allowed: %1$s. Supported: %2$s"
 msgstr "不允许的文件类型：%1$s。支持的格式：%2$s"
 
-#: templates/partials/dashboard-content.php:247
+#: templates/partials/dashboard-content.php:244
 #: templates/partials/shared-ui-frame.php:84
 msgid "Upload failed."
 msgstr "上传失败。"
 
 #. translators: %d: number of files picked for upload.
-#: templates/partials/dashboard-content.php:254
-#: templates/partials/dashboard-content.php:256
+#: templates/partials/dashboard-content.php:251
+#: templates/partials/dashboard-content.php:253
 #, php-format
 msgid "Upload %d file"
 msgid_plural "Upload %d files"
 msgstr[0] "上传 %d 个文件"
 msgstr[1] "上传 %d 个文件"
 
-#: templates/partials/dashboard-content.php:264
+#: templates/partials/dashboard-content.php:261
 msgid "Media updated!"
 msgstr "媒体已更新！"
 
-#: templates/partials/dashboard-content.php:265
+#: templates/partials/dashboard-content.php:262
 msgid "Update failed."
 msgstr "更新失败。"
 
-#: templates/partials/dashboard-content.php:271
+#: templates/partials/dashboard-content.php:268
 msgid "Album updated!"
 msgstr "相册已更新！"
 
-#: templates/partials/dashboard-content.php:273
+#: templates/partials/dashboard-content.php:270
 msgid "Album created!"
 msgstr "相册已创建！"
 
-#: templates/partials/dashboard-content.php:277
+#: templates/partials/dashboard-content.php:274
 msgid "Removed from favorites."
 msgstr "已从收藏中移除。"
 
-#: templates/partials/dashboard-content.php:279
+#: templates/partials/dashboard-content.php:276
 msgid "Collection updated!"
 msgstr "合集已更新！"
 
-#: templates/partials/dashboard-content.php:280
+#: templates/partials/dashboard-content.php:277
 msgid "Collection created!"
 msgstr "合集已创建！"
 
-#: templates/partials/dashboard-content.php:281
+#: templates/partials/dashboard-content.php:278
 msgid "Delete this collection? Media items will not be deleted."
 msgstr "要删除此合集吗？其中的媒体不会被删除。"
 
-#: templates/partials/dashboard-content.php:282
+#: templates/partials/dashboard-content.php:279
 msgid "Collection deleted."
 msgstr "合集已删除。"
 
-#: templates/partials/dashboard-content.php:284
+#: templates/partials/dashboard-content.php:281
 msgid "All notifications marked as read."
 msgstr "所有通知已标记为已读。"
 
-#: templates/partials/dashboard-content.php:295
+#: templates/partials/dashboard-content.php:292
 msgid "Choose an album first."
 msgstr "请先选择一个相册。"
 
-#: templates/partials/dashboard-content.php:297
+#: templates/partials/dashboard-content.php:294
 msgid "Type at least one tag."
 msgstr "请至少输入一个标签。"
 
-#: templates/partials/dashboard-content.php:353
+#: templates/partials/dashboard-content.php:350
 msgid "Add a photo and a short bio to complete your profile."
 msgstr "添加照片和简短的个人简介，完善你的个人资料。"
 
-#: templates/partials/dashboard-content.php:355
+#: templates/partials/dashboard-content.php:352
 msgid "Add a photo to complete your profile."
 msgstr "添加照片，完善你的个人资料。"
 
-#: templates/partials/dashboard-content.php:357
+#: templates/partials/dashboard-content.php:354
 msgid "Add a short bio to complete your profile."
 msgstr "添加简短的个人简介，完善你的个人资料。"
 
-#: templates/partials/dashboard-content.php:427
+#: templates/partials/dashboard-content.php:424
 msgid "Mark all read"
 msgstr "全部标为已读"
 
-#: templates/partials/dashboard-content.php:441
+#: templates/partials/dashboard-content.php:438
 msgid "No notifications yet."
 msgstr "暂无通知。"
 
-#: templates/partials/dashboard-content.php:576
+#: templates/partials/dashboard-content.php:573
 msgid "Your library"
 msgstr "你的媒体库"
 
-#: templates/partials/dashboard-content.php:584
+#: templates/partials/dashboard-content.php:581
 msgid "Library"
 msgstr "媒体库"
 
-#: templates/partials/dashboard-content.php:585
+#: templates/partials/dashboard-content.php:582
 msgid "Compete"
 msgstr "竞赛"
 
-#: templates/partials/dashboard-content.php:586
+#: templates/partials/dashboard-content.php:583
 msgid "Account"
 msgstr "账户"
 
-#: templates/partials/dashboard-content.php:780
+#: templates/partials/dashboard-content.php:777
 msgid "Search your media"
 msgstr "搜索你的媒体"
 
-#: templates/partials/dashboard-content.php:840
+#: templates/partials/dashboard-content.php:837
 #: templates/partials/shared-ui-frame.php:312
 msgid "Media title"
 msgstr "媒体标题"
 
-#: templates/partials/dashboard-content.php:843
+#: templates/partials/dashboard-content.php:840
 #: templates/partials/shared-ui-frame.php:315
 msgid "Media description"
 msgstr "媒体描述"
 
-#: templates/partials/dashboard-content.php:852
+#: templates/partials/dashboard-content.php:849
 msgid "Who can see this"
 msgstr "谁可以查看"
 
-#: templates/partials/dashboard-content.php:983
-#: templates/partials/dashboard-content.php:1116
-#: templates/partials/dashboard-content.php:1237
-#: templates/partials/dashboard-content.php:1375
+#: templates/partials/dashboard-content.php:980
+#: templates/partials/dashboard-content.php:1113
+#: templates/partials/dashboard-content.php:1234
+#: templates/partials/dashboard-content.php:1372
 #: templates/partials/follows-modal.php:45
 #: templates/partials/media-edit-form.php:25
 msgid "Loading…"
 msgstr "加载中…"
 
-#: templates/partials/dashboard-content.php:994
+#: templates/partials/dashboard-content.php:991
 msgid "Upload your first photo, video or audio file to get started."
 msgstr "上传你的第一张照片、视频或音频文件，即可开始使用。"
 
-#: templates/partials/dashboard-content.php:1000
+#: templates/partials/dashboard-content.php:997
 #: templates/partials/shared-ui-frame.php:100
 #: templates/partials/shared-ui-frame.php:179
 msgid "Upload media"
 msgstr "上传媒体"
 
-#: templates/partials/dashboard-content.php:1036
+#: templates/partials/dashboard-content.php:1033
 msgid "Your own uploads, grouped by you: a trip, a project, a series."
 msgstr "你上传的内容，由你自行分组：例如一次旅行、一个项目、一组系列。"
 
-#: templates/partials/dashboard-content.php:1058
+#: templates/partials/dashboard-content.php:1055
 msgid "Search your albums"
 msgstr "搜索你的相册"
 
-#: templates/partials/dashboard-content.php:1107
+#: templates/partials/dashboard-content.php:1104
 msgid "Delete this album"
 msgstr "删除此相册"
 
-#: templates/partials/dashboard-content.php:1126
+#: templates/partials/dashboard-content.php:1123
 msgid "No albums yet"
 msgstr "还没有相册"
 
-#: templates/partials/dashboard-content.php:1127
+#: templates/partials/dashboard-content.php:1124
 msgid "Create an album to group your own uploads."
 msgstr "创建相册，整理你上传的内容。"
 
-#: templates/partials/dashboard-content.php:1149
+#: templates/partials/dashboard-content.php:1146
 msgid "Favorites: everything you saved."
 msgstr "收藏：你保存的所有内容。"
 
-#: templates/partials/dashboard-content.php:1172
+#: templates/partials/dashboard-content.php:1169
 msgid "Search your favorites"
 msgstr "搜索你的收藏"
 
-#: templates/partials/dashboard-content.php:1247
+#: templates/partials/dashboard-content.php:1244
 msgid "No favourites yet"
 msgstr "还没有收藏"
 
-#: templates/partials/dashboard-content.php:1248
+#: templates/partials/dashboard-content.php:1245
 msgid "Media you favourite appears here so you can find it again."
 msgstr "你收藏的媒体会显示在这里，方便你随时找到。"
 
-#: templates/partials/dashboard-content.php:1275
+#: templates/partials/dashboard-content.php:1272
 msgid "Media from anyone on the site: what you saved, or what your rules gather."
 msgstr "来自站点所有成员的媒体：你保存的内容，或按你的规则收集的内容。"
 
-#: templates/partials/dashboard-content.php:1276
+#: templates/partials/dashboard-content.php:1273
 msgid "Media from anyone on the site, gathered by rules you set."
 msgstr "来自站点所有成员的媒体，按你设定的规则收集。"
 
-#: templates/partials/dashboard-content.php:1301
+#: templates/partials/dashboard-content.php:1298
 msgid "Search your collections"
 msgstr "搜索你的合集"
 
-#: templates/partials/dashboard-content.php:1330
-#: templates/partials/dashboard-content.php:1421
+#: templates/partials/dashboard-content.php:1327
+#: templates/partials/dashboard-content.php:1418
 msgid "Create Collection"
 msgstr "创建合集"
 
-#: templates/partials/dashboard-content.php:1366
+#: templates/partials/dashboard-content.php:1363
 msgid "Delete this collection"
 msgstr "删除此合集"
 
-#: templates/partials/dashboard-content.php:1385
+#: templates/partials/dashboard-content.php:1382
 msgid "No collections yet"
 msgstr "还没有合集"
 
-#: templates/partials/dashboard-content.php:1387
+#: templates/partials/dashboard-content.php:1384
 msgid "Save media you like with the Save button, or create a smart collection that fills itself."
 msgstr "用“保存”按钮保存你喜欢的媒体，或创建一个自动填充的智能合集。"
 
-#: templates/partials/dashboard-content.php:1388
+#: templates/partials/dashboard-content.php:1385
 msgid "Create a smart collection that fills itself from rules you set."
 msgstr "创建一个根据你设置的规则自动填充的智能合集。"
 
-#: templates/partials/dashboard-content.php:1434
+#: templates/partials/dashboard-content.php:1431
 msgid "Your Favorites collection keeps its name and stays private: only you can see it. You can change its description."
 msgstr "“收藏”合集会保留其名称并保持私密：只有你能看到它。你可以修改其描述。"
 
-#: templates/partials/dashboard-content.php:1442
+#: templates/partials/dashboard-content.php:1439
 #: build/blocks/album-viewer/index.js:1 build/blocks/explore-feed/index.js:1
 #: build/blocks/media-grid/index.js:1 build/blocks/media-player/index.js:1
 #: build/blocks/media-stats/index.js:1 build/blocks/media-upload/index.js:1
@@ -7920,52 +7923,52 @@ msgstr "“收藏”合集会保留其名称并保持私密：只有你能看到
 msgid "Visibility"
 msgstr "可见范围"
 
-#: templates/partials/dashboard-content.php:1457
+#: templates/partials/dashboard-content.php:1454
 msgid "Public: anyone can see it"
 msgstr "公开：任何人都可以查看"
 
-#: templates/partials/dashboard-content.php:1461
+#: templates/partials/dashboard-content.php:1458
 msgid "Controls who can open the collection itself. Each item inside keeps its own privacy."
 msgstr "控制谁可以打开此合集本身。合集中的每一项保留各自的隐私设置。"
 
-#: templates/partials/dashboard-content.php:1494
+#: templates/partials/dashboard-content.php:1491
 msgid "Media that matches your rules appears automatically. Different fields must all match; several values of the same field match any of them."
 msgstr "符合你规则的媒体会自动显示。不同字段必须全部匹配；同一字段的多个值只需匹配其中任意一个。"
 
-#: templates/partials/dashboard-content.php:1500
+#: templates/partials/dashboard-content.php:1497
 msgid "Rules"
 msgstr "规则"
 
-#: templates/partials/dashboard-content.php:1516
-#: templates/partials/dashboard-content.php:1524
+#: templates/partials/dashboard-content.php:1513
+#: templates/partials/dashboard-content.php:1521
 msgid "Rule value"
 msgstr "规则值"
 
-#: templates/partials/dashboard-content.php:1538
+#: templates/partials/dashboard-content.php:1535
 msgid "media items match"
 msgstr "个媒体项目匹配"
 
-#: templates/partials/dashboard-content.php:1619
+#: templates/partials/dashboard-content.php:1616
 msgid "Select Media"
 msgstr "选择媒体"
 
-#: templates/partials/dashboard-content.php:1620
+#: templates/partials/dashboard-content.php:1617
 msgid "Album Media & Cover"
 msgstr "相册媒体与封面"
 
-#: templates/partials/dashboard-content.php:1623
+#: templates/partials/dashboard-content.php:1620
 msgid "Click a thumbnail to toggle selection. Click \"Set Cover\" to choose the album cover."
 msgstr "点击缩略图可切换选中状态。点击“设为封面”可选择相册封面。"
 
-#: templates/partials/dashboard-content.php:1626
+#: templates/partials/dashboard-content.php:1623
 msgid "Loading media..."
 msgstr "正在加载媒体……"
 
-#: templates/partials/dashboard-content.php:1656
+#: templates/partials/dashboard-content.php:1653
 msgid "Set Cover"
 msgstr "设为封面"
 
-#: templates/partials/dashboard-content.php:1667
+#: templates/partials/dashboard-content.php:1664
 msgid "Load more media"
 msgstr "加载更多媒体"
 
