@@ -829,8 +829,9 @@ const { state, actions } = store( 'mvs/shared-ui', {
 		get lightboxCommentsOff() {
 			return state.lightboxMediaData?.allow_comments === false;
 		},
-		get lightboxCommentsOn() {
-			return ! state.lightboxCommentsOff;
+		// "Be the first to say something" invites a comment the item refuses.
+		get lightboxHideNoComments() {
+			return state.lightboxHasComments || state.lightboxCommentsOff;
 		},
 		// Same gate on the player itself: no Download in the browser's player
 		// menu, and the player guard refuses the right-click menu. false drops

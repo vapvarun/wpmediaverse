@@ -725,7 +725,7 @@ wp_interactivity_state(
 							</li>
 						</template>
 					</ul>
-					<p class="mvs-lightbox-no-comments" data-wp-bind--hidden="state.lightboxHasComments">
+					<p class="mvs-lightbox-no-comments" data-wp-bind--hidden="state.lightboxHideNoComments">
 						<?php esc_html_e( 'No comments yet. Be the first to say something!', 'wpmediaverse' ); ?>
 					</p>
 					<a class="mvs-lightbox-view-all-comments" data-wp-bind--href="state.lightboxPermalink" data-wp-bind--hidden="!state.lightboxHasMoreComments">
