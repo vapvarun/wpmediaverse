@@ -2,6 +2,7 @@
   "domain": "wpmediaverse",
   "potFile": "languages/wpmediaverse.pot",
   "languagesDir": "languages",
+  "potExclude": "dist,libs,src,docs,marketing,qa",
   "glossaryFile": ".wbcom-i18n-glossary.json",
   "engine": "claude",
   "model": "haiku",
@@ -27,7 +28,7 @@
   ],
   "locales": [
     { "locale": "de_DE", "name": "German", "register": "informal (du)" },
-    { "locale": "fr_FR", "name": "French", "register": "informal (tu)" },
+    { "locale": "fr_FR", "name": "French", "register": "formal (vous)" },
     { "locale": "es_ES", "name": "Spanish", "register": "informal (tú)" },
     { "locale": "nl_NL", "name": "Dutch", "register": "informal (je)" },
     { "locale": "ko_KR", "name": "Korean", "register": "polite (해요체)" },
