@@ -506,7 +506,7 @@ Access rules and grants (`/media/{id}/rules`, `/media/{id}/grant`, `/me/grants`,
 
 **Auth:** Authenticated. Rate-limited to 30/min.
 
-Follow a user.
+Follow a user. Answers `{ "following": true, "counts": {...} }`. When a community plugin turns the follow into a request (a private account), it answers `202` with `{ "following": false, "requested": true, "counts": {...} }`; `DELETE` withdraws the request.
 
 ### DELETE /users/{id}/follow
 
@@ -595,7 +595,7 @@ Remove the custom avatar and revert to Gravatar.
 
 **Auth:** Public. Rate-limited to 60/min.
 
-Get a user's public profile: bio, avatar URL, follower/following counts, and public media count. `user_login` / `user_registered` are returned only to the user themselves or to admins (enumeration hardening).
+Get a user's public profile: bio, avatar URL, follower/following counts, and public media count, plus `is_following` and `follow_requested` for the signed-in viewer. `follow_requested` is true while the viewer's follow waits as a request; a community plugin answers it through the `mvs_follow_is_requested` filter, and without one it is always false. `/users/search` and `/users/suggested` rows carry the same two fields. `user_login` / `user_registered` are returned only to the user themselves or to admins (enumeration hardening).
 
 ### GET /users/{id}/media
 
@@ -1012,6 +1012,7 @@ Save the current user's interest picks. Only valid `mvs_category` term IDs are k
     "profile_url": "https://example.com/media/@jane/",
     "follower_count": 120,
     "is_following": false,
+    "follow_requested": false,
     "sample_media": ["https://example.com/.../thumb1.jpg"]
   }
 ]
