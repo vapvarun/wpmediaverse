@@ -2,7 +2,7 @@
     "openapi": "3.1.0",
     "info": {
         "title": "WPMediaVerse REST API",
-        "version": "2.8.0",
+        "version": "2.8.1",
         "description": "REST API for WPMediaVerse (Free + Pro). Free routes live under `mvs/v1` and Pro routes under `mvs-pro/v1`; this one document covers both. BuddyNext and the mobile app use this same contract.\n\nThis document is generated from the live route registrations with every route-gating feature switched on, scoped to the MediaVerse namespaces only, so it never includes routes from other plugins on the same install.",
         "contact": {
             "name": "WPMediaVerse",
@@ -1236,6 +1236,56 @@
                                 ]
                             }
                         }
+                    }
+                }
+            }
+        },
+        "/mvs-pro/v1/challenges/{id}/entries/{entry_id}": {
+            "delete": {
+                "tags": [
+                    "Competitions (Pro)"
+                ],
+                "operationId": "delete_mvs_pro_v1_challenges_id_entries_entry_id",
+                "security": [
+                    {
+                        "appPassword": []
+                    },
+                    {
+                        "cookieNonce": []
+                    }
+                ],
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        },
+                        "description": ""
+                    },
+                    {
+                        "name": "entry_id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        },
+                        "description": ""
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Success"
+                    },
+                    "401": {
+                        "description": "Authentication required or invalid."
+                    },
+                    "403": {
+                        "description": "Not permitted."
+                    },
+                    "404": {
+                        "description": "Not found."
                     }
                 }
             }
@@ -10975,6 +11025,10 @@
                                         "type": "boolean",
                                         "description": "Whether viewers may download the original file."
                                     },
+                                    "allow_comments": {
+                                        "type": "boolean",
+                                        "description": "Whether members may add new comments. Existing comments stay visible."
+                                    },
                                     "tags": {
                                         "type": "array",
                                         "items": {
@@ -11061,6 +11115,10 @@
                                         "type": "boolean",
                                         "description": "Whether viewers may download the original file."
                                     },
+                                    "allow_comments": {
+                                        "type": "boolean",
+                                        "description": "Whether members may add new comments. Existing comments stay visible."
+                                    },
                                     "tags": {
                                         "type": "array",
                                         "items": {
@@ -11146,6 +11204,10 @@
                                     "allow_download": {
                                         "type": "boolean",
                                         "description": "Whether viewers may download the original file."
+                                    },
+                                    "allow_comments": {
+                                        "type": "boolean",
+                                        "description": "Whether members may add new comments. Existing comments stay visible."
                                     },
                                     "tags": {
                                         "type": "array",

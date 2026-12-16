@@ -108,6 +108,7 @@ Every hook Free and Pro fire, generated from the code (`php bin/hooks-reference.
 | `mvs_challenge_email_winner_body` | filter | Pro | 1.1.2 |
 | `mvs_challenge_email_winner_subject` | filter | Pro | 1.1.2 |
 | `mvs_challenge_entry_submitted` | action | Pro | 1.0.0 |
+| `mvs_challenge_entry_withdrawn` | action | Pro | 2.8.1 |
 | `mvs_challenge_finalized` | action | Pro | 1.0.0 |
 | `mvs_challenge_voting_started` | action | Pro | 1.1.3 |
 | `mvs_challenge_winner_named` | action | Pro | 1.3.0 |
