@@ -749,20 +749,22 @@ class AlbumController extends WP_REST_Controller {
 		$can_edit = $is_owner || ( $viewer > 0 && current_user_can( 'manage_mvs_settings' ) );
 
 		$data = array(
-			'id'             => $album_id,
-			'title'          => $post->post_title,
-			'description'    => $post->post_content,
-			'author'         => (int) $post->post_author,
-			'date'           => $post->post_date_gmt,
-			'link'           => get_permalink( $album_id ),
-			'privacy'        => $privacy_value ? $privacy_value : 'public',
-			'album_type'     => $album_type ? $album_type : 'default',
-			'media_count'    => $this->albums->viewable_item_count( $album_id ),
-			'cover_url'      => $this->albums->get_cover_url( $album_id ),
-			'cover_media_id' => $this->visible_cover_media_id( $album_id, $can_edit ),
-			'is_owner'       => $is_owner,
-			'can_edit'       => $can_edit,
-			'can_delete'     => $is_owner || ( $viewer > 0 && current_user_can( 'moderate_mvs_media' ) ),
+			'id'               => $album_id,
+			'title'            => $post->post_title,
+			'description'      => $post->post_content,
+			'author'           => (int) $post->post_author,
+			'date'             => $post->post_date_gmt,
+			'link'             => get_permalink( $album_id ),
+			'privacy'          => $privacy_value ? $privacy_value : 'public',
+			'album_type'       => $album_type ? $album_type : 'default',
+			'media_count'      => $this->albums->viewable_item_count( $album_id ),
+			// False when the photos keep their own privacy (a host's space album); the album screens then skip their privacy prompts.
+			'inherits_privacy' => $this->albums->inherits_privacy( $album_id ),
+			'cover_url'        => $this->albums->get_cover_url( $album_id ),
+			'cover_media_id'   => $this->visible_cover_media_id( $album_id, $can_edit ),
+			'is_owner'         => $is_owner,
+			'can_edit'         => $can_edit,
+			'can_delete'       => $is_owner || ( $viewer > 0 && current_user_can( 'moderate_mvs_media' ) ),
 		);
 
 		if ( $include_items ) {

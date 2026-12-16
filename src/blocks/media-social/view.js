@@ -549,7 +549,8 @@ const { state, actions } = store( 'mvs/media-social', {
 				let widened = 0;
 				try {
 					const res = await window.mvsRest.restFetch( ctx.restUrl + 'albums/' + ctx.mediaId );
-					const own = res?.data?.own_privacy_counts || {};
+					// A host's space album keeps each photo's own privacy: nothing to warn about.
+					const own = false === res?.data?.inherits_privacy ? {} : res?.data?.own_privacy_counts || {};
 					Object.keys( own ).forEach( ( slug ) => {
 						total += own[ slug ];
 						if ( level( slug ) > next ) {
@@ -557,7 +558,9 @@ const { state, actions } = store( 'mvs/media-social', {
 						}
 					} );
 					// Items with no stored own level still show with the album's.
-					total = Math.max( total, parseInt( res?.data?.media_count, 10 ) || 0 );
+					if ( false !== res?.data?.inherits_privacy ) {
+						total = Math.max( total, parseInt( res?.data?.media_count, 10 ) || 0 );
+					}
 				} catch { /* no count: save without the prompt rather than block it */ }
 
 				const label = String( ( state.i18n?.privacyLabels || {} )[ ctx.editPrivacy ] || ctx.editPrivacy ).split( ':' )[ 0 ].trim();

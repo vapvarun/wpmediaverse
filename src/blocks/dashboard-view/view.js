@@ -228,6 +228,7 @@ const { state, actions } = store( 'mvs/dashboard', {
 			pickerLoading: false,
 			saving: false,
 			originalPrivacy: 'public',
+			inheritsPrivacy: true,
 			loosenConfirmed: false,
 			returnTo: '',
 		},
@@ -1561,6 +1562,8 @@ const { state, actions } = store( 'mvs/dashboard', {
 			state.albumModal.coverId = album?.cover_media_id || 0;
 			state.albumModal.saving = false;
 			state.albumModal.originalPrivacy = album?.privacy || 'public';
+			// A host's space album keeps each photo's own privacy: no prompts about the photos.
+			state.albumModal.inheritsPrivacy = false !== album?.inherits_privacy;
 			state.albumModal.loosenConfirmed = false;
 			state.albumModal.returnTo = '';
 		},
@@ -1591,6 +1594,7 @@ const { state, actions } = store( 'mvs/dashboard', {
 			state.albumModal.coverId = 0;
 			state.albumModal.saving = false;
 			state.albumModal.originalPrivacy = 'public';
+			state.albumModal.inheritsPrivacy = true;
 			state.albumModal.loosenConfirmed = false;
 			actions.loadPickerMedia();
 		},
@@ -1729,7 +1733,7 @@ const { state, actions } = store( 'mvs/dashboard', {
 			).length;
 
 			const albumLabel = String( state.privacyLabelFor( state.albumModal.privacy ) ).split( ':' )[ 0 ].trim();
-			if ( ! state.albumModal.loosenConfirmed ) {
+			if ( state.albumModal.inheritsPrivacy && ! state.albumModal.loosenConfirmed ) {
 				const widened = await actions.countWidenedPhotos( ctx, state.albumModal.isEdit ? state.albumModal.albumId : 0, pendingAdd );
 				if ( widened.count > 0 ) {
 					state.albumModal.saving = false;
@@ -1760,6 +1764,7 @@ const { state, actions } = store( 'mvs/dashboard', {
 			const itemCount = state.albumModal.selectedIds.length;
 			if (
 				! state.albumModal.narrowConfirmed &&
+				state.albumModal.inheritsPrivacy &&
 				state.albumModal.isEdit &&
 				itemCount > 0 &&
 				state.privacyLevel( state.albumModal.privacy ) > state.privacyLevel( state.albumModal.originalPrivacy )
