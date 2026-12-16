@@ -158,6 +158,7 @@ $mvs_archive_url = \WPMediaVerse\Core\Plugin::container()->get( 'template_helper
 						'editTitle'          => get_the_title(),
 						'editDesc'           => get_the_content(),
 						'editPrivacy'        => $album_privacy,
+						'privacyConfirmed'   => false,
 						'editTags'           => array(),
 						'tagInput'           => '',
 						'tagResults'         => array(),

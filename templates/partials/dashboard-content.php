@@ -184,10 +184,7 @@ wp_interactivity_state(
 			'privacyChoices'          => array_keys( \WPMediaVerse\Core\TemplateHelpers::privacy_choices() ),
 			// How strict each level is, from PrivacyService, so the album screen can
 			// tell when a save would show photos to more people (2.6.0).
-			'privacyLevels'           => array_map(
-				array( \WPMediaVerse\Services\PrivacyService::class, 'privacy_to_level' ),
-				array_combine( array_keys( \WPMediaVerse\Core\TemplateHelpers::privacy_labels() ), array_keys( \WPMediaVerse\Core\TemplateHelpers::privacy_labels() ) )
-			),
+			'privacyLevels'           => \WPMediaVerse\Core\TemplateHelpers::privacy_levels(),
 			/* translators: %s: album name. */
 			'inAlbum'                 => __( 'In: %s', 'wpmediaverse' ),
 			/* translators: %s: album name. */

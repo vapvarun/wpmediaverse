@@ -842,6 +842,17 @@ class TemplateHelpers implements TemplateHelpersInterface {
 	}
 
 	/**
+	 * How strict each privacy level is, keyed by slug, so a front-end save can
+	 * tell when a change shows photos to more or fewer people.
+	 *
+	 * @return array<string,int>
+	 */
+	public static function privacy_levels(): array {
+		$slugs = array_keys( self::privacy_labels() );
+		return array_map( array( \WPMediaVerse\Services\PrivacyService::class, 'privacy_to_level' ), array_combine( $slugs, $slugs ) );
+	}
+
+	/**
 	 * The levels a member may CHOOSE, as opposed to the levels that can be shown.
 	 *
 	 * Not the same list. `space` and `group` are context-bound - they mean
@@ -2976,6 +2987,20 @@ class TemplateHelpers implements TemplateHelpersInterface {
 				'reactionLabels' => self::reaction_labels(),
 				'timeZone'       => self::display_timezone(),
 				'i18n'           => array(
+					// Album page Edit Album: the same privacy prompts as My Media > Albums.
+					'privacyLevels'        => self::privacy_levels(),
+					'privacyLabels'        => self::privacy_labels(),
+					/* translators: 1: number of photos, 2: album privacy, e.g. "Only me". */
+					'albumNarrowsOne'      => _n( 'Changing this album to "%2$s" makes its %1$d item show as "%2$s" while it is in it.', 'Changing this album to "%2$s" makes its %1$d items show as "%2$s" while they are in it.', 1, 'wpmediaverse' ),
+					/* translators: 1: number of photos, 2: album privacy, e.g. "Only me". */
+					'albumNarrows'         => _n( 'Changing this album to "%2$s" makes its %1$d item show as "%2$s" while it is in it.', 'Changing this album to "%2$s" makes its %1$d items show as "%2$s" while they are in it.', 2, 'wpmediaverse' ),
+					'changeAlbumPrivacy'   => __( 'Change album privacy', 'wpmediaverse' ),
+					/* translators: 1: number of photos, 2: privacy level. */
+					'albumWidensOne'       => _n( '%1$d item is set to be more private than "%2$s". While it is in this album, it will show as "%2$s".', '%1$d items are set to be more private than "%2$s". While they are in this album, they will show as "%2$s".', 1, 'wpmediaverse' ),
+					/* translators: 1: number of photos, 2: privacy level. */
+					'albumWidens'          => _n( '%1$d item is set to be more private than "%2$s". While it is in this album, it will show as "%2$s".', '%1$d items are set to be more private than "%2$s". While they are in this album, they will show as "%2$s".', 2, 'wpmediaverse' ),
+					/* translators: %s: album privacy, e.g. "Public". */
+					'showThemAs'           => __( 'Show them as "%s"', 'wpmediaverse' ),
 					/* translators: %s: number of views, formatted for the current locale. */
 					'viewOne'              => _n( '%s view', '%s views', 1, 'wpmediaverse' ),
 					/* translators: %s: number of views, formatted for the current locale. */
