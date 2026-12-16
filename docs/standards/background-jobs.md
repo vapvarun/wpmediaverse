@@ -202,6 +202,7 @@ All Action Scheduler jobs are in group `mvs`. Retention is the rule in 3.8.
 | Hook | Trigger | Rows per event | Arguments |
 |---|---|---|---|
 | `mvs_cleanup_media_files` | media deleted (paths buffered, queued at shutdown) | one per 7,000-byte chunk of paths; retry rows up to 3 | `[ paths, attempt ]` (exception 3.2) |
+| `mvs_purge_edge_copy` | deleted or taken-down files had a CDN copy | one per chunk of paths the scheduler accepts | `[ paths, driver ]` (exception 3.2) |
 | `mvs_ai_process_media` | upload with AI moderation on | 1 per media, deduped | `[ media_id ]` |
 | `mvs_deliver_webhook` | a subscribed event | 1 per endpoint; retries up to 3 | event body (exception 3.2) |
 | `mvs_cloud_sync_media` | upload with a cloud driver | 1 per media | `{ media_id }` |
@@ -323,6 +324,7 @@ The last column says what repairs a job if it is lost anyway.
 | Hook | Why it is left | Repair if it is lost anyway |
 |---|---|---|
 | `mvs_cleanup_media_files` | file paths of media rows already deleted live only here | **none**: files stay on disk or CDN |
+| `mvs_purge_edge_copy` | paths of files already deleted or moved live only here | **none**: the CDN copy stays until its cache expires |
 | `mvs_deliver_webhook` | the event body as it was when the event happened lives only here | **none** |
 | `mvs_backfill_drive_columns` | a cancelled run leaves the backfill half done and nothing queues it again | **none**: the drive listing keeps its slower path |
 | `mvs_close_orphan_reports` | a cancelled sweep stops at its cursor and nothing queues it again | close by hand; the reports stay visible to moderators |

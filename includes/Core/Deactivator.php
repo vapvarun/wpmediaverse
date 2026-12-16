@@ -56,6 +56,7 @@ class Deactivator {
 		\WPMediaVerse\Taxonomies\MediaTag::FORGET_HOOK,
 		\WPMediaVerse\Services\MediaFileRotator::HOOK,
 		\WPMediaVerse\Services\MediaFileRotator::LEGACY_HOOK,
+		\WPMediaVerse\Services\StorageService::PURGE_HOOK,
 		Jobs::ADOPT_HOOK,
 	);
 
@@ -78,6 +79,7 @@ class Deactivator {
 		'mvs_user_deletion_purge',
 		\WPMediaVerse\Taxonomies\MediaTag::FORGET_HOOK,
 		\WPMediaVerse\Services\MediaFileRotator::HOOK,
+		\WPMediaVerse\Services\StorageService::PURGE_HOOK,
 	);
 
 	/**
