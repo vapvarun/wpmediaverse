@@ -1,7 +1,7 @@
 {
   "release_version": "2.8.1",
   "mode": "combo",
-  "ran_at": "2026-12-16T18:24:05Z",
+  "ran_at": "2026-12-16T19:05:41Z",
   "free_version": "2.8.1",
   "pro_version": "2.8.1",
   "commits": {
@@ -27,9 +27,11 @@
       "skipped": 4
     },
     "D_regression_guards": {
-      "pass": 0,
+      "pass": 39,
       "fail": 0,
-      "skipped": 0
+      "skipped": 8,
+      "known": 2,
+      "note": "49 rows walked 2026-12-16 UTC on Free 32e5ea21 / Pro 7e9a6c7e; skipped = BuddyPress-only, Space/bridge fixture, fresh-install i18n"
     },
     "E_pro_smoke": {
       "pass": 5,
@@ -54,6 +56,15 @@
       "owner_decision": "2026-12-16: fix next version, do not block 2.8.1",
       "actual": "/explore-media/?q=<no match> shows a bare 'No media items found.' with no browse-all link or tag chips (media-grid empty state)",
       "expected": "the explore.php search panel"
+    },
+    {
+      "id": "D.type-filter-empty-dead-end",
+      "card": "10614094448",
+      "origin": "from",
+      "pre_existing_since": "2.6.1 (fix c2e181f6 reached the Free grid only; Pro layouts fb65a7b0)",
+      "owner_decision": "same class as 10613903710: next version, not blocking",
+      "actual": "Pro feed layouts show their own empty state on a zero-result Type filter (instagram 'No media items found.', others 'No media has been shared yet'); no Browse all",
+      "expected": "'Nothing of this type yet' + Browse all media"
     }
   ],
   "untested": [
@@ -71,11 +82,6 @@
       "id": "C.member.documents-*",
       "reason": "Documents tab loads (client nav) but upload/privacy not walked",
       "needs": "walk"
-    },
-    {
-      "id": "D.*",
-      "reason": "D regression guard rows not individually walked in this pass",
-      "needs": "walk D rows"
     },
     {
       "id": "E.boosts/streaks/video-intelligence/cloud/ai/watermark/quota/instagram/importers/gamification/group-dm/collections-lifecycle",
@@ -96,6 +102,11 @@
       "id": "E.heic-no-imagick",
       "reason": "32e5ea21 changes only hosts without ImageMagick; buddynext-dev has Imagick, so HEIC still converts here. Code reviewed: same refusal string (translations intact), new wp_image_editor_supports check.",
       "needs": "docker host without Imagick, upload an iPhone HEIC"
+    },
+    {
+      "id": "D.space-drive-rows",
+      "reason": "D.drive-access-media-vs-doc and the Space half of D.anon-doc-read-void need a Space and a drive-access bridge; none on this site",
+      "needs": "BuddyNext Space with the MediaVerse drive bridge"
     }
   ],
   "coverage": {
@@ -118,7 +129,10 @@
     "Walker debug line 15:53:41 Deactivator deprecated arg: from Opus's rolled-back purge test, not the product",
     "Walker could not reach 390px; Opus ran 390 with device emulation",
     "Walker marked the search empty state untested (synthetic input); Opus typed it for real and found the pre-existing gap (card 10613903710)",
-    "Walker 'collections add-item no route': wrong method; the items route is GET-only"
+    "Walker 'collections add-item no route': wrong method; the items route is GET-only",
+    "D walker: D.search-empty-state confirmed as known 10613903710",
+    "D walker failure D.type-filter-empty-dead-end re-verified by Opus in the browser (instagram layout, Type=Audio): bare message, selects kept, no Browse all; pre-existing since 2.6.1, card 10614094448",
+    "Runbook D rows with stale text (not regressions): blank-video-poster, public-media-cacheable-local, grid-render-n-plus-1, block-empty-state-silent, documents-privacy-vocabulary, touch-floor, lightbox-reactions-a11y, notification-hook-message-link"
   ],
   "manual_required": [
     "F.firefox-desktop: manual",
