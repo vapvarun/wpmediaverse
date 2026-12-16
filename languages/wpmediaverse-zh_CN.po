@@ -4,25 +4,38 @@ msgid ""
 msgstr ""
 "Project-Id-Version: MediaVerse 2.6.2\n"
 "Report-Msgid-Bugs-To: https://wbcomdesigns.com/support/\n"
-"POT-Creation-Date: 2026-12-16T11:22:48+00:00\n"
+"POT-Creation-Date: 2026-12-16T11:23:47+00:00\n"
 "PO-Revision-Date: 2026-10-13 13:26:36+00:00\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
 "Language: zh_CN\n"
 "MIME-Version: 1.0\n"
-"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Type: text/plain; charset=utf-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 "X-Poedit-Country: United States\n"
 "X-Poedit-SourceCharset: UTF-8\n"
-"X-Poedit-KeywordsList: __;_e;_x:1,2c;_ex:1,2c;_n:1,2;_nx:1,2,4c;_n_noop:1,2;_nx_noop:1,2,3c;esc_attr__;esc_html__;esc_attr_e;esc_html_e;esc_attr_x:1,2c;esc_html_x:1,2c;\n"
+"X-Poedit-KeywordsList: "
+"__;_e;_x:1,2c;_ex:1,2c;_n:1,2;_nx:1,2,4c;_n_noop:1,2;_nx_noop:1,2,3c;esc_"
+"attr__;esc_html__;esc_attr_e;esc_html_e;esc_attr_x:1,2c;esc_html_x:1,2c;\n"
 "X-Poedit-Basepath: ../\n"
 "X-Poedit-SearchPath-0: .\n"
 "X-Poedit-Bookmarks: \n"
 "X-Textdomain-Support: yes\n"
 "X-Generator: grunt-wp-i18n 1.0.4\n"
 
-#. Plugin Name of the plugin
+#: includes/Admin/Settings/DisplaySettingsRegistrar.php:88
+msgid "12"
+msgstr "12"
+
+#: includes/Admin/Settings/DisplaySettingsRegistrar.php:89
+msgid "24"
+msgstr "24"
+
+#: includes/Admin/Settings/DisplaySettingsRegistrar.php:90
+msgid "48"
+msgstr "48"
+
 #: wpmediaverse.php includes/Admin/MemberModeration.php:268
 #: includes/Admin/OverviewPage.php:228
 #: includes/Admin/Settings/SettingsPage.php:538
@@ -30,27 +43,30 @@ msgstr ""
 #: includes/Core/Abilities.php:40 includes/Core/Plugin.php:1363
 #: includes/Core/Plugin.php:1364 includes/Services/GDPRService.php:75
 #: includes/Services/GDPRService.php:495
+#. Plugin Name of the plugin
 msgid "MediaVerse"
 msgstr "MediaVerse"
 
-#. Plugin URI of the plugin
 #: wpmediaverse.php
+#. Plugin URI of the plugin
 msgid "https://wbcomdesigns.com/downloads/mediaverse/"
 msgstr "https://wbcomdesigns.com/downloads/mediaverse/"
 
-#. Description of the plugin
 #: wpmediaverse.php
-msgid "Complete media platform for WordPress with albums, social features, AI moderation, and BuddyPress integration."
+#. Description of the plugin
+msgid ""
+"Complete media platform for WordPress with albums, social features, AI "
+"moderation, and BuddyPress integration."
 msgstr "为 WordPress 打造的完整媒体平台，支持相册、社交功能、AI 审核以及 BuddyPress 集成。"
 
-#. Author of the plugin
 #: wpmediaverse.php
+#. Author of the plugin
 #, fuzzy
 msgid "vapvarun, wbcomdesigns"
 msgstr "vapvarun, wbcomdesigns"
 
-#. Author URI of the plugin
 #: wpmediaverse.php
+#. Author URI of the plugin
 msgid "https://wbcomdesigns.com/"
 msgstr "https://wbcomdesigns.com/"
 
@@ -59,7 +75,9 @@ msgid "Album not found"
 msgstr "未找到相册"
 
 #: build/blocks/album-viewer/render.php:35
-msgid "This block points at an album that no longer exists. Pick another album in the block settings."
+msgid ""
+"This block points at an album that no longer exists. Pick another album in "
+"the block settings."
 msgstr "此区块指向的相册已不存在。请在区块设置中选择其他相册。"
 
 #: build/blocks/album-viewer/render.php:36
@@ -71,7 +89,9 @@ msgid "Album not visible to you"
 msgstr "你无法查看此相册"
 
 #: build/blocks/album-viewer/render.php:65
-msgid "This album is private or members only, and you are not allowed to see it. Visitors who cannot see it get nothing here."
+msgid ""
+"This album is private or members only, and you are not allowed to see it. "
+"Visitors who cannot see it get nothing here."
 msgstr "此相册为私密或仅成员可见，你无权查看。无法查看的访客在此将看不到任何内容。"
 
 #: build/blocks/album-viewer/render.php:147
@@ -180,8 +200,8 @@ msgstr "未找到媒体项目。"
 msgid "View media"
 msgstr "查看媒体"
 
-#. translators: 1: current page, 2: total pages
 #: build/blocks/media-grid/render.php:350
+#. translators: 1: current page, 2: total pages
 #, php-format
 msgid "Page %1$d of %2$d (%3$d items)"
 msgstr "第 %1$d / %2$d 页（共 %3$d 项）"
@@ -201,7 +221,9 @@ msgid "Media not found"
 msgstr "未找到媒体"
 
 #: build/blocks/media-player/render.php:32
-msgid "This player points at media that no longer exists. Pick another item in the block settings."
+msgid ""
+"This player points at media that no longer exists. Pick another item in the "
+"block settings."
 msgstr "此播放器指向的媒体已不存在。请在区块设置中选择其他项目。"
 
 #: build/blocks/media-player/render.php:33
@@ -213,7 +235,9 @@ msgid "Not a playable item"
 msgstr "无法播放的项目"
 
 #: build/blocks/media-player/render.php:67
-msgid "The media player only handles video and audio. Use the Media Grid block to display an image."
+msgid ""
+"The media player only handles video and audio. Use the Media Grid block to "
+"display an image."
 msgstr "媒体播放器仅支持视频和音频。如需显示图片，请使用“媒体网格”区块。"
 
 #: build/blocks/media-player/render.php:163 templates/media-single.php:415
@@ -301,73 +325,73 @@ msgstr "正在上传..."
 msgid "Upload 1 file"
 msgstr "上传 1 个文件"
 
-#. translators: %d: number of files.
 #: build/blocks/media-upload/render.php:100
+#. translators: %d: number of files.
 #, php-format
 msgid "Upload %d files"
 msgstr "上传 %d 个文件"
 
-#. translators: %d: number of files.
 #: build/blocks/media-upload/render.php:102
 #: build/blocks/media-upload/render.php:104
+#. translators: %d: number of files.
 #, php-format
 msgid "Uploading %d file..."
 msgid_plural "Uploading %d files..."
 msgstr[0] "正在上传 %d 个文件…"
 msgstr[1] "正在上传 %d 个文件…"
 
-#. translators: %1$d: current file number, %2$d: total number of files.
 #: build/blocks/media-upload/render.php:106 includes/Core/Plugin.php:2009
 #: includes/Integrations/BuddyPress/BaseBPTabIntegration.php:536
 #: templates/partials/dashboard-content.php:246
+#. translators: %1$d: current file number, %2$d: total number of files.
 #, php-format
 msgid "Uploading %1$d of %2$d..."
 msgstr "正在上传第 %1$d 个文件，共 %2$d 个..."
 
-#. translators: %s: file name.
 #: build/blocks/media-upload/render.php:108
+#. translators: %s: file name.
 #, php-format
 msgid "Upload failed for %s."
 msgstr "%s 上传失败。"
 
-#. translators: %s: file name.
 #: build/blocks/media-upload/render.php:110
+#. translators: %s: file name.
 #, php-format
 msgid "Network error uploading %s."
 msgstr "上传 %s 时出现网络错误。"
 
-#. translators: %d: number of files uploaded.
 #: build/blocks/media-upload/render.php:112
 #: build/blocks/media-upload/render.php:114
+#. translators: %d: number of files uploaded.
 #, php-format
 msgid "%d file uploaded successfully!"
 msgid_plural "%d files uploaded successfully!"
 msgstr[0] "已成功上传 %d 个文件！"
 msgstr[1] "已成功上传 %d 个文件！"
 
-#. translators: %d: number of files uploaded and waiting for a moderator
 #: build/blocks/media-upload/render.php:116
 #: build/blocks/media-upload/render.php:118
+#. translators: %d: number of files uploaded and waiting for a moderator
 #, php-format
 msgid "%d file uploaded. It will appear after a moderator approves it."
 msgid_plural "%d files uploaded. They will appear after a moderator approves them."
 msgstr[0] "已上传 %d 个文件，经版主审核通过后将显示。"
 msgstr[1] "已上传 %d 个文件，经版主审核通过后将显示。"
 
-#. translators: %1$d: number uploaded, %2$d: total number of files.
 #: build/blocks/media-upload/render.php:120
 #: build/blocks/media-upload/render.php:122
 #: templates/partials/dashboard-content.php:250
 #: templates/partials/dashboard-content.php:252
+#. translators: %1$d: number uploaded, %2$d: total number of files.
 #, php-format
 msgid "%1$d of %2$d file uploaded."
 msgid_plural "%1$d of %2$d files uploaded."
 msgstr[0] "已上传 %1$d 个文件（共 %2$d 个）。"
 msgstr[1] "已上传 %1$d 个文件（共 %2$d 个）。"
 
-#. translators: 1: storage used, 2: storage limit, e.g. "48 MB of 500 MB".
 #: build/blocks/media-upload/render.php:124
 #: includes/Core/TemplateHelpers.php:819
+#. translators: 1: storage used, 2: storage limit, e.g. "48 MB of 500 MB".
 #, php-format
 msgid "Used %1$s of %2$s"
 msgstr "已使用 %1$s，共 %2$s"
@@ -391,8 +415,8 @@ msgstr "选择要上传的文件"
 msgid "Who can see this media"
 msgstr "谁可以查看此媒体"
 
-#. translators: %s: link to the member's Documents library.
 #: build/blocks/media-upload/render.php:198
+#. translators: %s: link to the member's Documents library.
 #, php-format
 msgid "Looking to upload a document? Use your %s."
 msgstr "想上传文档？请前往%s。"
@@ -476,12 +500,14 @@ msgid "Go to My Media"
 msgstr "前往我的媒体"
 
 #: build/blocks/member-photos/render.php:103
-msgid "This widget shows the displayed member's media - visit a BuddyPress profile, set a User ID in the block sidebar, or log in to see it in action."
+msgid ""
+"This widget shows the displayed member's media - visit a BuddyPress "
+"profile, set a User ID in the block sidebar, or log in to see it in action."
 msgstr "此区块显示所展示成员的媒体。请访问 BuddyPress 个人资料页，或在区块侧边栏中设置用户 ID，或登录后查看效果。"
 
-#. translators: %s: member display name.
 #: build/blocks/member-photos/render.php:185
 #: templates/partials/dashboard-content.php:556
+#. translators: %s: member display name.
 #, php-format
 msgid "View %s's profile"
 msgstr "查看 %s 的个人资料"
@@ -542,11 +568,15 @@ msgid "PDF not found."
 msgstr "未找到 PDF。"
 
 #: build/blocks/pdf-viewer/render.php:95
-msgid "Documents have their own viewer and cannot be embedded here. Pick a PDF media file instead."
+msgid ""
+"Documents have their own viewer and cannot be embedded here. Pick a PDF "
+"media file instead."
 msgstr "文档有其专属查看器，无法在此嵌入。请改选 PDF 媒体文件。"
 
 #: build/blocks/pdf-viewer/render.php:104
-msgid "This block can only display PDF files. Pick a media item whose file is a PDF."
+msgid ""
+"This block can only display PDF files. Pick a media item whose file is a "
+"PDF."
 msgstr "此区块仅能显示 PDF 文件。请选择文件类型为 PDF 的媒体项目。"
 
 #: build/blocks/pdf-viewer/render.php:117
@@ -561,10 +591,12 @@ msgstr "PDF 文档"
 msgid "No demo users found. Nothing to clean."
 msgstr "未找到演示用户，无需清理。"
 
-#. translators: 1: media count, 2: album/collection count, 3: user count, 4: term count
 #: cleanup-demo-data.php:238
+#. translators: 1: media count, 2: album/collection count, 3: user count, 4: term count
 #, php-format
-msgid "Cleaned %1$d demo media item(s), %2$d album(s)/collection(s), %3$d demo user(s), and %4$d demo tag(s)/category(ies)."
+msgid ""
+"Cleaned %1$d demo media item(s), %2$d album(s)/collection(s), %3$d demo "
+"user(s), and %4$d demo tag(s)/category(ies)."
 msgstr "已清理 %1$d 个演示媒体项、%2$d 个相册/合集、%3$d 个演示用户以及 %4$d 个演示标签/分类。"
 
 #: includes/Admin/AlbumMetaBox.php:64 build/blocks/album-viewer/index.js:1
@@ -600,8 +632,8 @@ msgstr "向此相册添加媒体后即可选择封面。"
 msgid "Automatic (first image)"
 msgstr "自动（第一张图片）"
 
-#. translators: %d: number of items offered.
 #: includes/Admin/AlbumMetaBox.php:148
+#. translators: %d: number of items offered.
 #, php-format
 msgid "Showing the first %d items."
 msgstr "仅显示前 %d 项。"
@@ -628,8 +660,8 @@ msgstr "规则（不同字段须同时匹配；同一字段的多个值任一匹
 msgid "Add Rule"
 msgstr "添加规则"
 
-#. translators: %d: number of matching items
 #: includes/Admin/CollectionMetaBox.php:173
+#. translators: %d: number of matching items
 #, php-format
 msgid "%d media item matches"
 msgid_plural "%d media items match"
@@ -660,7 +692,9 @@ msgid "Smart"
 msgstr "智能"
 
 #: includes/Admin/CollectionMetaBox.php:261
-msgid "Smart collections fill themselves from the rules below. Manual collections, filled with a Save button on each media item, come with MediaVerse Pro."
+msgid ""
+"Smart collections fill themselves from the rules below. Manual collections, "
+"filled with a Save button on each media item, come with MediaVerse Pro."
 msgstr "智能合集会根据下方规则自动填充内容。手动合集可通过每个媒体项上的“保存”按钮添加内容，此功能由 MediaVerse Pro 提供。"
 
 #: includes/Admin/CollectionMetaBox.php:280
@@ -815,24 +849,24 @@ msgstr "无法加载文档列表。"
 msgid "That document could not be found."
 msgstr "找不到该文档。"
 
-#. translators: %s: number of documents.
 #: includes/Admin/DocumentListPage.php:545
+#. translators: %s: number of documents.
 #, php-format
 msgid "%s document moved to trash."
 msgid_plural "%s documents moved to trash."
 msgstr[0] "%s 个文档已移至回收站。"
 msgstr[1] "%s 个文档已移至回收站。"
 
-#. translators: %s: number of documents.
 #: includes/Admin/DocumentListPage.php:549
+#. translators: %s: number of documents.
 #, php-format
 msgid "%s document restored."
 msgid_plural "%s documents restored."
 msgstr[0] "已恢复 %s 个文档。"
 msgstr[1] "已恢复 %s 个文档。"
 
-#. translators: %s: number of documents.
 #: includes/Admin/DocumentListPage.php:553
+#. translators: %s: number of documents.
 #, php-format
 msgid "%s document deleted."
 msgid_plural "%s documents deleted."
@@ -884,7 +918,9 @@ msgid "You do not have permission to access this page."
 msgstr "您没有访问此页面的权限。"
 
 #: includes/Admin/IntegrationsPage.php:150
-msgid "Extend MediaVerse with the Wbcom stack. Each plugin works on its own - installing one here does not tie it to MediaVerse."
+msgid ""
+"Extend MediaVerse with the Wbcom stack. Each plugin works on its own - "
+"installing one here does not tie it to MediaVerse."
 msgstr "使用 Wbcom 套件扩展 MediaVerse。每个插件均可独立运行，在此安装某个插件不会将其与 MediaVerse 绑定。"
 
 #: includes/Admin/IntegrationsPage.php:158
@@ -900,8 +936,14 @@ msgid "Part of the Wbcom family"
 msgstr "Wbcom 产品家族的一员"
 
 #: includes/Admin/IntegrationsPage.php:177
-msgid "MediaVerse is part of the Wbcom community stack: gamification, discussions, courses, listings, jobs, and more. Every plugin works on its own, and you can add any of them below in one click. The family keeps growing, so check back for new releases."
-msgstr "MediaVerse 属于 Wbcom 社区套件，涵盖游戏化、讨论、课程、列表、招聘等更多功能。每个插件均可独立运行，您可以在下方一键添加任意插件。该系列还在持续扩充，请留意新版本发布。"
+msgid ""
+"MediaVerse is part of the Wbcom community stack: gamification, discussions, "
+"courses, listings, jobs, and more. Every plugin works on its own, and you "
+"can add any of them below in one click. The family keeps growing, so check "
+"back for new releases."
+msgstr ""
+"MediaVerse 属于 Wbcom "
+"社区套件，涵盖游戏化、讨论、课程、列表、招聘等更多功能。每个插件均可独立运行，您可以在下方一键添加任意插件。该系列还在持续扩充，请留意新版本发布。"
 
 #: includes/Admin/IntegrationsPage.php:185
 msgid "Explore the full Wbcom family"
@@ -920,7 +962,9 @@ msgid "Learn more"
 msgstr "了解更多"
 
 #: includes/Admin/IntegrationsPage.php:283
-msgid "These are standalone Wbcom products. MediaVerse detects them and lights up the matching features when present."
+msgid ""
+"These are standalone Wbcom products. MediaVerse detects them and lights up "
+"the matching features when present."
 msgstr "这些是独立的 Wbcom 产品。安装后，MediaVerse 会自动检测并启用相应功能。"
 
 #: includes/Admin/IntegrationsPage.php:299
@@ -937,7 +981,9 @@ msgid "MediaVerse Logs"
 msgstr "MediaVerse 日志"
 
 #: includes/Admin/LogViewerPage.php:142
-msgid "View plugin logs for debugging and monitoring. Logs older than 30 days are automatically removed."
+msgid ""
+"View plugin logs for debugging and monitoring. Logs older than 30 days are "
+"automatically removed."
 msgstr "查看插件日志，用于调试和监控。超过 30 天的日志将被自动删除。"
 
 #: includes/Admin/LogViewerPage.php:151
@@ -977,8 +1023,8 @@ msgstr "确定要清除所有日志吗？"
 msgid "Clear All Logs"
 msgstr "清除所有日志"
 
-#. translators: %s: number of log entries
 #: includes/Admin/LogViewerPage.php:204
+#. translators: %s: number of log entries
 #, php-format
 msgid "%s log entry"
 msgid_plural "%s log entries"
@@ -990,7 +1036,9 @@ msgid "No log entries"
 msgstr "没有日志记录"
 
 #: includes/Admin/LogViewerPage.php:219
-msgid "MediaVerse records events here as they happen. If you filtered the list, clear the filters."
+msgid ""
+"MediaVerse records events here as they happen. If you filtered the list, "
+"clear the filters."
 msgstr "MediaVerse 会在此记录事件。如果您筛选了列表，请清除筛选条件。"
 
 #: includes/Admin/LogViewerPage.php:228 includes/Admin/MediaListPage.php:223
@@ -1010,10 +1058,10 @@ msgstr "等级"
 msgid "Context"
 msgstr "上下文"
 
-#. translators: %d: message ID.
 #: includes/Admin/LogViewerPage.php:231 includes/Social/ReportService.php:307
 #: includes/Social/ReportService.php:313
 #: templates/partials/profile-actions.php:104
+#. translators: %d: message ID.
 msgid "Message"
 msgstr "消息"
 
@@ -1038,24 +1086,24 @@ msgstr "未选择媒体。"
 msgid "Permanently delete the selected media? This cannot be undone."
 msgstr "永久删除所选媒体？此操作无法撤销。"
 
-#. translators: %d: count
 #: includes/Admin/MediaListPage.php:73
+#. translators: %d: count
 #, php-format
 msgid "%d item moved to Trash."
 msgid_plural "%d items moved to Trash."
 msgstr[0] "%d 个项目已移至回收站。"
 msgstr[1] "%d 个项目已移至回收站。"
 
-#. translators: %d: count
 #: includes/Admin/MediaListPage.php:74
+#. translators: %d: count
 #, php-format
 msgid "%d item restored."
 msgid_plural "%d items restored."
 msgstr[0] "已恢复 %d 个项目。"
 msgstr[1] "已恢复 %d 个项目。"
 
-#. translators: %d: count
 #: includes/Admin/MediaListPage.php:75
+#. translators: %d: count
 #, php-format
 msgid "%d item permanently deleted."
 msgid_plural "%d items permanently deleted."
@@ -1152,7 +1200,10 @@ msgid "Once users upload media it will appear here."
 msgstr "用户上传媒体后，内容将显示在此处。"
 
 #: includes/Admin/MediaListPage.php:331
-msgid "Drafts are not shown on the site. They are uploads held for moderation (approve them in the Moderation queue), or files a member added to an activity post they never sent. You can trash drafts you do not need."
+msgid ""
+"Drafts are not shown on the site. They are uploads held for moderation "
+"(approve them in the Moderation queue), or files a member added to an "
+"activity post they never sent. You can trash drafts you do not need."
 msgstr "草稿不会在网站上显示，包括等待审核的上传内容（可在审核队列中批准）以及成员添加到未发布动态中的文件。您可以将不需要的草稿移入回收站。"
 
 #: includes/Admin/MediaListPage.php:439 includes/Admin/MediaListPage.php:576
@@ -1191,7 +1242,9 @@ msgid "Trash"
 msgstr "回收站"
 
 #: includes/Admin/MediaListPage.php:592
-msgid "Are you sure you want to permanently delete this media? This cannot be undone."
+msgid ""
+"Are you sure you want to permanently delete this media? This cannot be "
+"undone."
 msgstr "确定要永久删除此媒体吗？此操作无法撤销。"
 
 #: includes/Admin/MediaListPage.php:592
@@ -1239,24 +1292,24 @@ msgstr "该项目可能已被删除，或链接缺少 ID。"
 msgid "Back to all media"
 msgstr "返回所有媒体"
 
-#. translators: %s: number of items, formatted for the current locale.
 #: includes/Admin/MediaListPage.php:855 includes/Core/TemplateHelpers.php:2424
 #: includes/Core/TemplateHelpers.php:2866
 #: includes/Integrations/BuddyPress/BaseBPTabIntegration.php:716
+#. translators: %s: number of items, formatted for the current locale.
 #, php-format
 msgid "%s item"
 msgid_plural "%s items"
 msgstr[0] "%s 项"
 msgstr[1] "%s 项"
 
-#. translators: 1: media id, 2: error code list
 #: includes/Admin/MediaListPage.php:980
+#. translators: 1: media id, 2: error code list
 #, php-format
 msgid "Could not optimize media #%1$d: %2$s"
 msgstr "无法优化媒体 #%1$d：%2$s"
 
-#. translators: 1: media id, 2: bytes before formatted, 3: bytes after formatted, 4: savings percentage
 #: includes/Admin/MediaListPage.php:990
+#. translators: 1: media id, 2: bytes before formatted, 3: bytes after formatted, 4: savings percentage
 #, php-format
 msgid "Optimized media #%1$d: %2$s to %3$s (saved %4$s%%)."
 msgstr "已优化媒体 #%1$d：从 %2$s 减至 %3$s（节省 %4$s%%）。"
@@ -1271,50 +1324,56 @@ msgstr "已优化媒体 #%1$d：从 %2$s 减至 %3$s（节省 %4$s%%）。"
 msgid "Media not found."
 msgstr "未找到媒体。"
 
-#. translators: 1: media id, 2: count of regenerated thumbs
 #: includes/Admin/MediaListPage.php:1131
+#. translators: 1: media id, 2: count of regenerated thumbs
 #, php-format
 msgid "Media #%1$d - regenerated %2$d size variant."
 msgid_plural "Media #%1$d - regenerated %2$d size variants."
 msgstr[0] "媒体 #%1$d：已重新生成 %2$d 个尺寸变体。"
 msgstr[1] "媒体 #%1$d：已重新生成 %2$d 个尺寸变体。"
 
-#. translators: %d: media id
 #: includes/Admin/MediaListPage.php:1147
+#. translators: %d: media id
 #, php-format
-msgid "Media #%d - no repair path available. An image needs its original file on local disk; a video needs a cover image embedded in the file."
+msgid ""
+"Media #%d - no repair path available. An image needs its original file on "
+"local disk; a video needs a cover image embedded in the file."
 msgstr "媒体 #%d：无可用修复方式。图片需要本地磁盘上的原始文件；视频则需要文件内嵌的封面图像。"
 
 #: includes/Admin/MediaListPage.php:1201
 msgid "You are not allowed to perform bulk actions."
 msgstr "您无权执行批量操作。"
 
-#. translators: %d: media id
 #: includes/Admin/MediaListPage.php:1340
+#. translators: %d: media id
 #, php-format
-msgid "AI result accepted for media #%d. The description was applied and tags were saved."
+msgid ""
+"AI result accepted for media #%d. The description was applied and tags were "
+"saved."
 msgstr "已接受媒体 #%d 的 AI 结果。描述已应用，标签已保存。"
 
-#. translators: %d: media id
 #: includes/Admin/MediaListPage.php:1374
+#. translators: %d: media id
 #, php-format
 msgid "AI result rejected for media #%d. The AI description and tags were cleared."
 msgstr "已拒绝媒体 #%d 的 AI 结果。AI 描述和标签已清除。"
 
-#. translators: %d: media id
 #: includes/Admin/MediaListPage.php:1401
+#. translators: %d: media id
 #, php-format
-msgid "AI re-run queued for media #%d. Reload this page in a moment to see the new result."
+msgid ""
+"AI re-run queued for media #%d. Reload this page in a moment to see the new "
+"result."
 msgstr "媒体 #%d 的 AI 重新运行已加入队列。请稍后刷新此页面以查看新结果。"
 
-#. translators: %d: media id
 #: includes/Admin/MediaListPage.php:1408
+#. translators: %d: media id
 #, php-format
 msgid "AI re-run completed for media #%d."
 msgstr "媒体 #%d 的 AI 重新运行已完成。"
 
-#. translators: %d: media ID.
 #: includes/Admin/MediaListPage.php:1521 includes/Social/ReportService.php:275
+#. translators: %d: media ID.
 #, php-format
 msgid "Media #%d"
 msgstr "媒体 #%d"
@@ -1363,23 +1422,32 @@ msgid "Optimization"
 msgstr "优化"
 
 #: includes/Admin/MediaListPage.php:1572
-msgid "Your server is using PHP-GD for image processing. GD is a weaker JPEG and WebP encoder than ImageMagick, so already-high-quality photos often cannot be shrunk further without losing visible quality. Ask your host to enable the ImageMagick PHP extension for better savings on large photos."
-msgstr "您的服务器正在使用 PHP-GD 处理图片。与 ImageMagick 相比，GD 的 JPEG 和 WebP 编码质量较低，因此画质已经很高的照片往往无法在不明显损失画质的情况下进一步压缩。如需提升大尺寸照片的压缩效果，请联系主机服务商启用 ImageMagick PHP 扩展。"
+msgid ""
+"Your server is using PHP-GD for image processing. GD is a weaker JPEG and "
+"WebP encoder than ImageMagick, so already-high-quality photos often cannot "
+"be shrunk further without losing visible quality. Ask your host to enable "
+"the ImageMagick PHP extension for better savings on large photos."
+msgstr ""
+"您的服务器正在使用 PHP-GD 处理图片。与 ImageMagick 相比，GD 的 JPEG 和 WebP "
+"编码质量较低，因此画质已经很高的照片往往无法在不明显损失画质的情况下进一步压缩。如需提升大尺寸照片的压缩效果，请联系主机服务商启用 "
+"ImageMagick PHP 扩展。"
 
 #: includes/Admin/MediaListPage.php:1585
 msgid "Could not optimize"
 msgstr "无法优化"
 
 #: includes/Admin/MediaListPage.php:1586
-msgid "Try Re-optimize below. If it keeps failing, ask your developer to check the error logs."
+msgid ""
+"Try Re-optimize below. If it keeps failing, ask your developer to check the "
+"error logs."
 msgstr "请尝试下方的“重新优化”。如果仍然失败，请让开发人员检查错误日志。"
 
 #: includes/Admin/MediaListPage.php:1590
 msgid "Optimized"
 msgstr "已优化"
 
-#. translators: %s: human-readable date and time
 #: includes/Admin/MediaListPage.php:1594 includes/Admin/MediaListPage.php:1603
+#. translators: %s: human-readable date and time
 #, php-format
 msgid "on %s"
 msgstr "在%s"
@@ -1392,8 +1460,8 @@ msgstr "已创建 WebP 副本"
 msgid "No size gain"
 msgstr "未减小体积"
 
-#. translators: %s: human-readable date and time
 #: includes/Admin/MediaListPage.php:1612
+#. translators: %s: human-readable date and time
 #, php-format
 msgid "checked on %s"
 msgstr "检查于 %s"
@@ -1418,8 +1486,8 @@ msgstr "优化后"
 msgid "Space saved"
 msgstr "节省空间"
 
-#. translators: 1: saved size in human-readable form, 2: saved percentage
 #: includes/Admin/MediaListPage.php:1632
+#. translators: 1: saved size in human-readable form, 2: saved percentage
 #, php-format
 msgid "%1$s smaller (%2$s%% less)"
 msgstr "减小 %1$s（减少 %2$s%%）"
@@ -1428,17 +1496,26 @@ msgstr "减小 %1$s（减少 %2$s%%）"
 msgid "Result"
 msgstr "结果"
 
-#. translators: %s: file size in human-readable form
 #: includes/Admin/MediaListPage.php:1643
+#. translators: %s: file size in human-readable form
 #, php-format
-msgid "Re-compression could not shrink this %s image further. A smaller WebP copy was created instead, so visitors on modern browsers get a faster page load."
+msgid ""
+"Re-compression could not shrink this %s image further. A smaller WebP copy "
+"was created instead, so visitors on modern browsers get a faster page load."
 msgstr "重新压缩无法进一步缩小这张 %s 的图片。已改为创建一个更小的 WebP 副本，使使用现代浏览器的访客获得更快的页面加载速度。"
 
-#. translators: %s: file size in human-readable form
 #: includes/Admin/MediaListPage.php:1646
+#. translators: %s: file size in human-readable form
 #, php-format
-msgid "This %s image was saved at a high quality level. Re-compressing it would have produced a LARGER file, so we kept your original untouched, and a WebP copy would also have been larger (so we did not create one). To reduce the file size further you can re-upload at a smaller resolution, or save it at a lower JPEG quality before uploading."
-msgstr "这张 %s 的图片已按较高质量保存。重新压缩会生成更大的文件，因此我们保留了原始文件未作改动；WebP 副本也会更大，因此没有创建。如需进一步减小文件大小，可以用较小的分辨率重新上传，或在上传前以较低的 JPEG 质量保存。"
+msgid ""
+"This %s image was saved at a high quality level. Re-compressing it would "
+"have produced a LARGER file, so we kept your original untouched, and a WebP "
+"copy would also have been larger (so we did not create one). To reduce the "
+"file size further you can re-upload at a smaller resolution, or save it at "
+"a lower JPEG quality before uploading."
+msgstr ""
+"这张 %s 的图片已按较高质量保存。重新压缩会生成更大的文件，因此我们保留了原始文件未作改动；WebP "
+"副本也会更大，因此没有创建。如需进一步减小文件大小，可以用较小的分辨率重新上传，或在上传前以较低的 JPEG 质量保存。"
 
 #: includes/Admin/MediaListPage.php:1653 includes/Admin/MediaListPage.php:1672
 msgid "WebP copy"
@@ -1526,15 +1603,18 @@ msgid "Suspended"
 msgstr "已停用"
 
 #: includes/Admin/MemberModeration.php:144
-msgid "A suspended member cannot upload, comment, react, or send messages, on the website or in the app. They keep their account and content, and can still browse. This is reversible."
+msgid ""
+"A suspended member cannot upload, comment, react, or send messages, on the "
+"website or in the app. They keep their account and content, and can still "
+"browse. This is reversible."
 msgstr "被停用的成员无法在网站或应用中上传、评论、互动或发送消息。其账户和内容将予以保留，且仍可浏览。此操作可撤销。"
 
 #: includes/Admin/MemberModeration.php:149
 msgid "Storage limit for this member (MB)"
 msgstr "此成员的存储限额（MB）"
 
-#. translators: %s: storage the member uses now, e.g. "48 MB".
 #: includes/Admin/MemberModeration.php:157
+#. translators: %s: storage the member uses now, e.g. "48 MB".
 #, php-format
 msgid "Leave blank to use the site limit, or 0 for no limit. Using %s now."
 msgstr "留空则使用站点限额，填 0 表示不限制。当前已使用 %s。"
@@ -1543,9 +1623,9 @@ msgstr "留空则使用站点限额，填 0 表示不限制。当前已使用 %s
 msgid "Account deletion"
 msgstr "账户删除"
 
-#. translators: %s: date
 #: includes/Admin/MemberModeration.php:170
 #: includes/Admin/MemberModeration.php:298
+#. translators: %s: date
 #, php-format
 msgid "Deletion scheduled for %s"
 msgstr "已安排于 %s 删除"
@@ -1555,7 +1635,9 @@ msgid "Cancel deletion"
 msgstr "取消删除"
 
 #: includes/Admin/MemberModeration.php:174
-msgid "The member asked to delete their account, which also suspended it. Unticking Suspended cancels the deletion as well."
+msgid ""
+"The member asked to delete their account, which also suspended it. "
+"Unticking Suspended cancels the deletion as well."
 msgstr "该成员申请删除账户，账户因此被停用。取消勾选“已停用”也会同时取消删除。"
 
 #: includes/Admin/MemberModeration.php:303 includes/Admin/OverviewPage.php:392
@@ -1571,7 +1653,9 @@ msgid "You are not allowed to suspend this member."
 msgstr "您无权停用此成员。"
 
 #: includes/Admin/MemberModeration.php:383
-msgid "Member suspended. They can still browse, but cannot post, comment, react, or message - on the website or in the app."
+msgid ""
+"Member suspended. They can still browse, but cannot post, comment, react, "
+"or message - on the website or in the app."
 msgstr "成员已停用。其仍可浏览，但无法在网站或应用中发布、评论、互动或发送消息。"
 
 #: includes/Admin/MemberModeration.php:384
@@ -1646,16 +1730,16 @@ msgstr "举报已驳回。"
 msgid "Report reopened."
 msgstr "举报已重新打开。"
 
-#. translators: %d: number of items
 #: includes/Admin/ModerationQueue.php:319
+#. translators: %d: number of items
 #, php-format
 msgid "%d item approved."
 msgid_plural "%d items approved."
 msgstr[0] "已通过 %d 个项目。"
 msgstr[1] "已通过 %d 个项目。"
 
-#. translators: %d: number of items
 #: includes/Admin/ModerationQueue.php:325
+#. translators: %d: number of items
 #, php-format
 msgid "%d item rejected."
 msgid_plural "%d items rejected."
@@ -1684,8 +1768,8 @@ msgstr "通过所选"
 msgid "Reject Selected"
 msgstr "拒绝所选"
 
-#. translators: %s: placeholder replaced by JS
 #: includes/Admin/ModerationQueue.php:422
+#. translators: %s: placeholder replaced by JS
 #, php-format
 msgid "%s selected"
 msgstr "已选择 %s 项"
@@ -1719,7 +1803,9 @@ msgid "Import Demo Data"
 msgstr "导入演示数据"
 
 #: includes/Admin/OverviewPage.php:203
-msgid "Import failed. The server returned an invalid response. Please check wp-content/debug.log."
+msgid ""
+"Import failed. The server returned an invalid response. Please check "
+"wp-content/debug.log."
 msgstr "导入失败，服务器返回了无效响应。请检查 wp-content/debug.log。"
 
 #: includes/Admin/OverviewPage.php:204
@@ -1735,11 +1821,15 @@ msgid "Delete Demo Data"
 msgstr "删除演示数据"
 
 #: includes/Admin/OverviewPage.php:207
-msgid "Cleanup failed. The server returned an invalid response. Please check wp-content/debug.log."
+msgid ""
+"Cleanup failed. The server returned an invalid response. Please check "
+"wp-content/debug.log."
 msgstr "清理失败，服务器返回了无效响应。请检查 wp-content/debug.log。"
 
 #: includes/Admin/OverviewPage.php:208
-msgid "Delete all demo users and the media, albums, and collections they own? Your real user data will not be touched. This cannot be undone."
+msgid ""
+"Delete all demo users and the media, albums, and collections they own? Your "
+"real user data will not be touched. This cannot be undone."
 msgstr "要删除所有演示用户及其拥有的媒体、相册和合集吗？您的真实用户数据不会受影响。此操作无法撤销。"
 
 #: includes/Admin/OverviewPage.php:231
@@ -1750,13 +1840,13 @@ msgstr "您的媒体分享平台概览。"
 msgid "Published Media"
 msgstr "已发布媒体"
 
-#. translators: %s: document count
 #: includes/Admin/OverviewPage.php:248 includes/Core/Plugin.php:1405
 #: includes/Core/Plugin.php:1406 includes/Core/Plugin.php:2592
 #: includes/Core/TemplateHelpers.php:2092
 #: includes/Integrations/BuddyPress/ProfileTabIntegration.php:148
 #: includes/Integrations/BuddyPress/ProfileTabIntegration.php:226
 #: templates/admin/documents.php:61
+#. translators: %s: document count
 msgid "Documents"
 msgstr "文档"
 
@@ -1800,15 +1890,22 @@ msgid "Quick Start with Demo Content"
 msgstr "使用演示内容快速开始"
 
 #: includes/Admin/OverviewPage.php:324
-msgid "Adds sample photos from demo members, with albums, collections, reactions and comments, so your explore page shows MediaVerse in use. Remove it all later from this page; your own content is not touched."
-msgstr "从演示成员处添加示例照片，并包含相册、合集、表情回应和评论，让您的探索页面展示 MediaVerse 的实际使用效果。之后可在此页面删除全部内容；您自己的内容不会受影响。"
+msgid ""
+"Adds sample photos from demo members, with albums, collections, reactions "
+"and comments, so your explore page shows MediaVerse in use. Remove it all "
+"later from this page; your own content is not touched."
+msgstr ""
+"从演示成员处添加示例照片，并包含相册、合集、表情回应和评论，让您的探索页面展示 MediaVerse "
+"的实际使用效果。之后可在此页面删除全部内容；您自己的内容不会受影响。"
 
 #: includes/Admin/OverviewPage.php:347
 msgid "Demo content"
 msgstr "演示内容"
 
 #: includes/Admin/OverviewPage.php:351
-msgid "Remove the sample members and media the demo import added. Your own content is not touched."
+msgid ""
+"Remove the sample members and media the demo import added. Your own content "
+"is not touched."
 msgstr "删除演示导入添加的示例成员和媒体。您自己的内容不会受影响。"
 
 #: includes/Admin/OverviewPage.php:366
@@ -1820,7 +1917,9 @@ msgid "Missing"
 msgstr "缺失"
 
 #: includes/Admin/OverviewPage.php:405
-msgid "Some pages are missing. Deactivate and reactivate the plugin to create them, or add pages manually with shortcodes:"
+msgid ""
+"Some pages are missing. Deactivate and reactivate the plugin to create "
+"them, or add pages manually with shortcodes:"
 msgstr "部分页面缺失。请停用并重新启用插件以创建这些页面，或使用短代码手动添加页面："
 
 #: includes/Admin/OverviewPage.php:429
@@ -1904,7 +2003,9 @@ msgid "Your community is private, but new uploads default to Public."
 msgstr "您的社区为私密状态，但新上传内容默认设为公开。"
 
 #: includes/Admin/PrivateCommunityDefault.php:90
-msgid "Public files can be opened by anyone who has the file address, including people who are not members."
+msgid ""
+"Public files can be opened by anyone who has the file address, including "
+"people who are not members."
 msgstr "公开文件可被任何拥有文件地址的人打开，包括非成员。"
 
 #: includes/Admin/PrivateCommunityDefault.php:94
@@ -1937,7 +2038,9 @@ msgid "Content and members your community has flagged for review."
 msgstr "社区标记为待审核的内容和成员。"
 
 #: includes/Admin/ReportsPage.php:209
-msgid "Member reporting is turned off, so no new reports can arrive. Turn it back on under MediaVerse > Settings > Moderation."
+msgid ""
+"Member reporting is turned off, so no new reports can arrive. Turn it back "
+"on under MediaVerse > Settings > Moderation."
 msgstr "成员举报功能已关闭，因此无法接收新举报。请在 MediaVerse > 设置 > 审核中重新开启。"
 
 #: includes/Admin/ReportsPage.php:217
@@ -2032,10 +2135,13 @@ msgstr "用于图片分析、标签和审核的 AI 服务。"
 msgid "OpenAI API Key"
 msgstr "OpenAI API 密钥"
 
-#. translators: %s: link to the OpenAI API keys page.
 #: includes/Admin/Settings/AiSettingsRegistrar.php:98
+#. translators: %s: link to the OpenAI API keys page.
 #, php-format
-msgid "Get a key from %s (sign in, create a secret key, and make sure billing is enabled on the account). Or define the MVS_OPENAI_API_KEY constant in wp-config.php."
+msgid ""
+"Get a key from %s (sign in, create a secret key, and make sure billing is "
+"enabled on the account). Or define the MVS_OPENAI_API_KEY constant in "
+"wp-config.php."
 msgstr "请从 %s 获取密钥（登录、创建密钥，并确保账户已启用计费）。或者在 wp-config.php 中定义 MVS_OPENAI_API_KEY 常量。"
 
 #: includes/Admin/Settings/AiSettingsRegistrar.php:126
@@ -2047,7 +2153,10 @@ msgid "Run AI on every new upload."
 msgstr "对每个新上传的文件运行 AI。"
 
 #: includes/Admin/Settings/AiSettingsRegistrar.php:133
-msgid "Each new image is sent to your AI provider, which uses AI calls from the monthly budget. Choose below what it fills in. Off: new uploads are not sent to AI."
+msgid ""
+"Each new image is sent to your AI provider, which uses AI calls from the "
+"monthly budget. Choose below what it fills in. Off: new uploads are not "
+"sent to AI."
 msgstr "每张新图片都会发送至您的 AI 服务商，并消耗每月预算中的 AI 调用次数。请在下方选择由它填写的内容。关闭时，新上传内容不会发送至 AI。"
 
 #: includes/Admin/Settings/AiSettingsRegistrar.php:150
@@ -2063,7 +2172,9 @@ msgid "Generate Tags"
 msgstr "生成标签"
 
 #: includes/Admin/Settings/AiSettingsRegistrar.php:179
-msgid "Use AI to generate tags for each upload. Apply them to the taxonomy with the option below."
+msgid ""
+"Use AI to generate tags for each upload. Apply them to the taxonomy with "
+"the option below."
 msgstr "使用 AI 为每个上传的文件生成标签，并通过下方选项将其应用到分类法。"
 
 #: includes/Admin/Settings/AiSettingsRegistrar.php:194
@@ -2079,11 +2190,19 @@ msgid "Monthly AI Budget ($)"
 msgstr "每月 AI 预算（$）"
 
 #: includes/Admin/Settings/AiSettingsRegistrar.php:231
-msgid "Monthly limit on AI calls, counted at an estimated $0.01 per call. AI stops when the estimate reaches this number and resumes next month. Real cost depends on the model, so also set a billing limit in your provider account. Set to 0 for no limit."
-msgstr "每月 AI 调用费用上限，按每次约 0.01 美元估算。估算费用达到此金额时，AI 功能将停止，并在下个月恢复。实际费用取决于所用模型，因此也请在服务商账户中设置账单上限。设为 0 表示不限制。"
+msgid ""
+"Monthly limit on AI calls, counted at an estimated $0.01 per call. AI stops "
+"when the estimate reaches this number and resumes next month. Real cost "
+"depends on the model, so also set a billing limit in your provider account. "
+"Set to 0 for no limit."
+msgstr ""
+"每月 AI 调用费用上限，按每次约 0.01 美元估算。估算费用达到此金额时，AI "
+"功能将停止，并在下个月恢复。实际费用取决于所用模型，因此也请在服务商账户中设置账单上限。设为 0 表示不限制。"
 
 #: includes/Admin/Settings/AiSettingsRegistrar.php:263
-msgid "The selected provider has no API key, so AI features are paused until you add one."
+msgid ""
+"The selected provider has no API key, so AI features are paused until you "
+"add one."
 msgstr "所选服务商未设置 API 密钥，因此 AI 功能已暂停，直到您添加密钥。"
 
 #: includes/Admin/Settings/AppSettingsRegistrar.php:30
@@ -2100,7 +2219,9 @@ msgid "Let members log in to a mobile app with their WordPress password."
 msgstr "允许成员使用其 WordPress 密码登录移动应用。"
 
 #: includes/Admin/Settings/AppSettingsRegistrar.php:52
-msgid "Turn this off if every member must use the full login, for example with two-factor login."
+msgid ""
+"Turn this off if every member must use the full login, for example with "
+"two-factor login."
 msgstr "如果所有成员都必须使用完整登录方式（例如双重验证登录），请关闭此选项。"
 
 #: includes/Admin/Settings/AppSettingsRegistrar.php:60
@@ -2116,7 +2237,9 @@ msgid "Abuse Contact Email"
 msgstr "滥用举报联系邮箱"
 
 #: includes/Admin/Settings/AppSettingsRegistrar.php:107
-msgid "Where members can reach a person about abuse. Shown in the mobile app. Blank uses the site admin email."
+msgid ""
+"Where members can reach a person about abuse. Shown in the mobile app. "
+"Blank uses the site admin email."
 msgstr "成员可通过此邮箱联系负责人举报滥用行为。将显示在移动应用中。留空则使用站点管理员邮箱。"
 
 #: includes/Admin/Settings/DisplaySettingsRegistrar.php:29
@@ -2129,7 +2252,9 @@ msgid "Layout"
 msgstr "布局"
 
 #: includes/Admin/Settings/DisplaySettingsRegistrar.php:45
-msgid "How media grids look across the site. A block or shortcode can still pick its own."
+msgid ""
+"How media grids look across the site. A block or shortcode can still pick "
+"its own."
 msgstr "站点各处媒体网格的显示方式。区块或短代码仍可单独设置。"
 
 #: includes/Admin/Settings/DisplaySettingsRegistrar.php:52
@@ -2162,18 +2287,6 @@ msgstr "方形网格中的列数。"
 msgid "Items Per Page"
 msgstr "每页项目数"
 
-#: includes/Admin/Settings/DisplaySettingsRegistrar.php:88
-msgid "12"
-msgstr "12"
-
-#: includes/Admin/Settings/DisplaySettingsRegistrar.php:89
-msgid "24"
-msgstr "24"
-
-#: includes/Admin/Settings/DisplaySettingsRegistrar.php:90
-msgid "48"
-msgstr "48"
-
 #: includes/Admin/Settings/DisplaySettingsRegistrar.php:92
 msgid "How many media items to show before pagination."
 msgstr "分页前显示的媒体项目数量。"
@@ -2183,23 +2296,30 @@ msgid "Allow Downloads"
 msgstr "允许下载"
 
 #: includes/Admin/Settings/DisplaySettingsRegistrar.php:118
-msgid "Shows a Download button on media. Members can turn it off for their own items."
+msgid ""
+"Shows a Download button on media. Members can turn it off for their own "
+"items."
 msgstr "在媒体上显示“下载”按钮。成员可为自己的项目关闭此功能。"
 
-#. translators: %s: server upload limit in MB
 #: includes/Admin/Settings/FieldRenderer.php:138
+#. translators: %s: server upload limit in MB
 #, php-format
 msgid "Maximum file size per upload. Server limit: %s MB."
 msgstr "每次上传的最大文件大小。服务器限制：%s MB。"
 
-#. translators: 1: saved size in MB, 2: server upload limit in MB
 #: includes/Admin/Settings/FieldRenderer.php:148
+#. translators: 1: saved size in MB, 2: server upload limit in MB
 #, php-format
-msgid "The saved value is %1$s MB, but your server accepts at most %2$s MB, so uploads stop at %2$s MB. To allow larger files, ask your host to raise upload_max_filesize and post_max_size."
-msgstr "已保存的值为 %1$s MB，但您的服务器最多接受 %2$s MB，因此上传大小将被限制为 %2$s MB。如需允许更大的文件，请联系主机服务商提高 upload_max_filesize 和 post_max_size。"
+msgid ""
+"The saved value is %1$s MB, but your server accepts at most %2$s MB, so "
+"uploads stop at %2$s MB. To allow larger files, ask your host to raise "
+"upload_max_filesize and post_max_size."
+msgstr ""
+"已保存的值为 %1$s MB，但您的服务器最多接受 %2$s MB，因此上传大小将被限制为 %2$s MB。如需允许更大的文件，请联系主机服务商提高 "
+"upload_max_filesize 和 post_max_size。"
 
-#. translators: HEIC is the iPhone camera's photo format.
 #: includes/Admin/Settings/FieldRenderer.php:178
+#. translators: HEIC is the iPhone camera's photo format.
 msgid "HEIC (iPhone, saved as JPEG)"
 msgstr "HEIC（iPhone 拍摄，保存为 JPEG）"
 
@@ -2212,7 +2332,9 @@ msgid "Blocked by WordPress"
 msgstr "被 WordPress 阻止"
 
 #: includes/Admin/Settings/FieldRenderer.php:251
-msgid "Blocked by WordPress: WordPress, or a security plugin, does not allow this type on this site, so members cannot upload it whatever this box says."
+msgid ""
+"Blocked by WordPress: WordPress, or a security plugin, does not allow this "
+"type on this site, so members cannot upload it whatever this box says."
 msgstr "被 WordPress 阻止：WordPress 或安全插件不允许本站使用此类型，因此无论此处的设置如何，成员都无法上传。"
 
 #: includes/Admin/Settings/FieldRenderer.php:382 includes/Core/Plugin.php:3077
@@ -2234,15 +2356,15 @@ msgstr "显示值"
 msgid "Hide value"
 msgstr "隐藏值"
 
-#. translators: %s: PHP constant name.
 #: includes/Admin/Settings/FieldRenderer.php:419
+#. translators: %s: PHP constant name.
 #, php-format
 msgid "Set in wp-config.php (%s)."
 msgstr "在 wp-config.php 中设置（%s）。"
 
-#. translators: %s: masked form of the stored secret.
 #: includes/Admin/Settings/FieldRenderer.php:435
 #: includes/Admin/Settings/FieldRenderer.php:722
+#. translators: %s: masked form of the stored secret.
 #, php-format
 msgid "Current: %s"
 msgstr "当前：%s"
@@ -2260,7 +2382,9 @@ msgid "View Page"
 msgstr "查看页面"
 
 #: includes/Admin/Settings/FieldRenderer.php:682
-msgid "Events are saved only when a destination URL is set above. Without a URL the webhook is removed and the event selection resets to \"All events\"."
+msgid ""
+"Events are saved only when a destination URL is set above. Without a URL "
+"the webhook is removed and the event selection resets to \"All events\"."
 msgstr "只有在上方设置了目标 URL 后，事件才会被保存。若没有 URL，Webhook 将被移除，事件选择将重置为“全部事件”。"
 
 #: includes/Admin/Settings/FieldRenderer.php:710
@@ -2271,8 +2395,8 @@ msgstr "URL："
 msgid "Secret:"
 msgstr "密钥："
 
-#. translators: %s: masked form of the stored secret.
 #: includes/Admin/Settings/FieldRenderer.php:722
+#. translators: %s: masked form of the stored secret.
 msgid "Shared secret for signing"
 msgstr "用于签名的共享密钥"
 
@@ -2338,7 +2462,9 @@ msgid "Fair-use storage limit per member (MB)"
 msgstr "每位成员的合理使用存储限额（MB）"
 
 #: includes/Admin/Settings/GeneralSettingsRegistrar.php:84
-msgid "Stops one account from filling the server. Leave at 0 unless you need it. You can give one member a different limit on their user profile."
+msgid ""
+"Stops one account from filling the server. Leave at 0 unless you need it. "
+"You can give one member a different limit on their user profile."
 msgstr "防止单个账户占满服务器。除非确有需要，否则请保持为0。您可以在该成员的个人资料中为其单独设置不同的限额。"
 
 #: includes/Admin/Settings/GeneralSettingsRegistrar.php:123
@@ -2362,7 +2488,9 @@ msgid "New uploads start at this level; members can change it per upload."
 msgstr "新上传的媒体默认使用此级别；成员可以针对每次上传单独更改。"
 
 #: includes/Admin/Settings/GeneralSettingsRegistrar.php:176
-msgid "Every new upload gets this level; members cannot change it while \"Let members choose\" is off."
+msgid ""
+"Every new upload gets this level; members cannot change it while \"Let "
+"members choose\" is off."
 msgstr "所有新上传的媒体都使用此级别；关闭“允许成员自行选择”时，成员无法更改。"
 
 #: includes/Admin/Settings/GeneralSettingsRegistrar.php:191
@@ -2374,7 +2502,9 @@ msgid "Let members choose"
 msgstr "允许成员自行选择"
 
 #: includes/Admin/Settings/GeneralSettingsRegistrar.php:198
-msgid "Members choose who sees each upload. Off: every upload uses the default above."
+msgid ""
+"Members choose who sees each upload. Off: every upload uses the default "
+"above."
 msgstr "由成员决定每次上传的可见范围。关闭时，所有上传都使用上方的默认设置。"
 
 #: includes/Admin/Settings/GeneralSettingsRegistrar.php:213
@@ -2406,15 +2536,22 @@ msgid "Remove GPS location from uploaded photos."
 msgstr "移除已上传照片中的 GPS 位置。"
 
 #: includes/Admin/Settings/GeneralSettingsRegistrar.php:246
-msgid "In JPEG photos only the GPS position is removed, so camera details and photo credits stay. In PNG and WebP images the whole EXIF or XMP block that holds the location is removed. Applies to new uploads."
-msgstr "对于 JPEG 照片，仅移除 GPS 位置，保留相机信息和照片署名。对于 PNG 和 WebP 图片，将移除包含位置信息的整个 EXIF 或 XMP 数据块。仅适用于新上传的文件。"
+msgid ""
+"In JPEG photos only the GPS position is removed, so camera details and "
+"photo credits stay. In PNG and WebP images the whole EXIF or XMP block that "
+"holds the location is removed. Applies to new uploads."
+msgstr ""
+"对于 JPEG 照片，仅移除 GPS 位置，保留相机信息和照片署名。对于 PNG 和 WebP 图片，将移除包含位置信息的整个 EXIF 或 XMP "
+"数据块。仅适用于新上传的文件。"
 
 #: includes/Admin/Settings/GeneralSettingsRegistrar.php:277
 msgid "Who can upload media"
 msgstr "谁可以上传媒体"
 
 #: includes/Admin/Settings/GeneralSettingsRegistrar.php:283
-msgid "Members of the ticked roles can upload. Administrators can always upload. Unticking a role deletes nothing."
+msgid ""
+"Members of the ticked roles can upload. Administrators can always upload. "
+"Unticking a role deletes nothing."
 msgstr "勾选角色的成员可以上传。管理员始终可以上传。取消勾选角色不会删除任何内容。"
 
 #: includes/Admin/Settings/GeneralSettingsRegistrar.php:296
@@ -2422,7 +2559,10 @@ msgid "Emails"
 msgstr "电子邮件"
 
 #: includes/Admin/Settings/GeneralSettingsRegistrar.php:298
-msgid "Email members about things they would otherwise miss while away. Members can turn these off with one switch in their profile or the link in any email. Account deletion confirmations are always sent."
+msgid ""
+"Email members about things they would otherwise miss while away. Members "
+"can turn these off with one switch in their profile or the link in any "
+"email. Account deletion confirmations are always sent."
 msgstr "在成员不在站点期间，通过邮件告知其可能错过的动态。成员可在个人资料中通过一个开关，或点击任意邮件中的链接关闭这些通知。账户删除确认邮件始终会发送。"
 
 #: includes/Admin/Settings/GeneralSettingsRegistrar.php:329
@@ -2434,15 +2574,22 @@ msgid "Only logged-in members can see MediaVerse"
 msgstr "只有已登录的成员可以查看 MediaVerse"
 
 #: includes/Admin/Settings/GeneralSettingsRegistrar.php:347
-msgid "Visitors who are not logged in are sent to the login page from Explore, media pages, profiles and Compete, and the API refuses them. Members see everything as before."
+msgid ""
+"Visitors who are not logged in are sent to the login page from Explore, "
+"media pages, profiles and Compete, and the API refuses them. Members see "
+"everything as before."
 msgstr "未登录的访客在访问探索、媒体页面、个人资料和竞赛页面时，将被引导至登录页面，API 也会拒绝其请求。成员的访问体验保持不变。"
 
 #: includes/Admin/Settings/GeneralSettingsRegistrar.php:356
-msgid "On: your community plugin keeps this site private, so visitors are already sent to the login page. Change it in that plugin's settings."
+msgid ""
+"On: your community plugin keeps this site private, so visitors are already "
+"sent to the login page. Change it in that plugin's settings."
 msgstr "开启：您的社区插件已将本站设为私密，因此访客已被引导至登录页面。请在该插件的设置中更改。"
 
 #: includes/Admin/Settings/GeneralSettingsRegistrar.php:357
-msgid "Off: your community plugin decides who can see this site. Turn on its private or members-only mode to hide MediaVerse from visitors."
+msgid ""
+"Off: your community plugin decides who can see this site. Turn on its "
+"private or members-only mode to hide MediaVerse from visitors."
 msgstr "关闭：由您的社区插件决定谁可以访问本站。若要对访客隐藏 MediaVerse，请开启该插件的私密或仅限成员模式。"
 
 #: includes/Admin/Settings/GeneralSettingsRegistrar.php:383
@@ -2453,11 +2600,26 @@ msgstr "删除时移除数据"
 msgid "Delete all MediaVerse data when the plugin is deleted."
 msgstr "删除插件时删除 MediaVerse 的所有数据。"
 
-#. translators: 1: uploads folder for media, e.g. wp-content/uploads/wpmediaverse, 2: uploads folder for Pro documents.
 #: includes/Admin/Settings/GeneralSettingsRegistrar.php:409
+#. translators: 1: uploads folder for media, e.g. wp-content/uploads/wpmediaverse, 2: uploads folder for Pro documents.
 #, php-format
-msgid "<strong>This cannot be undone.</strong> When you delete MediaVerse it removes media records, albums and collections, comments, reactions and favorites, messages, settings, member preferences and permissions. Uploaded files are never deleted: they stay in %1$s, MediaVerse Pro private documents (PDFs and other files) stay in %2$s, files on a cloud bucket stay there, and the pages MediaVerse created stay. While MediaVerse Pro is installed, WordPress does not let you delete MediaVerse from the Plugins screen (only with WP-CLI or FTP); if it is removed that way, this choice stays saved so deleting Pro later removes its data too. Leave this off if you might reinstall."
-msgstr "<strong>此操作无法撤销。</strong>删除 MediaVerse 时，将移除媒体记录、相册和合集、评论、表情回应和收藏、消息、设置、成员偏好及权限。已上传的文件永远不会被删除：它们会保留在 %1$s 中；MediaVerse Pro 的私密文档（PDF 及其他文件）会保留在 %2$s 中；云存储桶中的文件同样保留；MediaVerse 创建的页面也会保留。安装 MediaVerse Pro 期间，WordPress 不允许在“插件”页面删除 MediaVerse（只能通过 WP-CLI 或 FTP 删除）。若以此方式移除，此选择仍会保存，以便之后删除 Pro 时一并删除其数据。如果您之后可能重新安装，请保持此选项关闭。"
+msgid ""
+"<strong>This cannot be undone.</strong> When you delete MediaVerse it "
+"removes media records, albums and collections, comments, reactions and "
+"favorites, messages, settings, member preferences and permissions. Uploaded "
+"files are never deleted: they stay in %1$s, MediaVerse Pro private "
+"documents (PDFs and other files) stay in %2$s, files on a cloud bucket stay "
+"there, and the pages MediaVerse created stay. While MediaVerse Pro is "
+"installed, WordPress does not let you delete MediaVerse from the Plugins "
+"screen (only with WP-CLI or FTP); if it is removed that way, this choice "
+"stays saved so deleting Pro later removes its data too. Leave this off if "
+"you might reinstall."
+msgstr ""
+"<strong>此操作无法撤销。</strong>删除 MediaVerse "
+"时，将移除媒体记录、相册和合集、评论、表情回应和收藏、消息、设置、成员偏好及权限。已上传的文件永远不会被删除：它们会保留在 %1$s "
+"中；MediaVerse Pro 的私密文档（PDF 及其他文件）会保留在 %2$s 中；云存储桶中的文件同样保留；MediaVerse "
+"创建的页面也会保留。安装 MediaVerse Pro 期间，WordPress 不允许在“插件”页面删除 MediaVerse（只能通过 "
+"WP-CLI 或 FTP 删除）。若以此方式移除，此选择仍会保存，以便之后删除 Pro 时一并删除其数据。如果您之后可能重新安装，请保持此选项关闭。"
 
 #: includes/Admin/Settings/MessagingSettingsRegistrar.php:38
 #: includes/Admin/Settings/MessagingSettingsRegistrar.php:59
@@ -2472,7 +2634,10 @@ msgid "Turn on private messages"
 msgstr "启用私信"
 
 #: includes/Admin/Settings/MessagingSettingsRegistrar.php:66
-msgid "Off: messaging disappears everywhere, including the Messages pages of integrations built on MediaVerse. Existing conversations are kept and come back when you turn it on again."
+msgid ""
+"Off: messaging disappears everywhere, including the Messages pages of "
+"integrations built on MediaVerse. Existing conversations are kept and come "
+"back when you turn it on again."
 msgstr "关闭后，私信将在所有位置消失，包括基于 MediaVerse 构建的集成中的消息页面。现有对话会被保留，重新开启后即可恢复。"
 
 #: includes/Admin/Settings/MessagingSettingsRegistrar.php:82
@@ -2531,8 +2696,13 @@ msgid "Chat Panel Visibility"
 msgstr "聊天面板可见性"
 
 #: includes/Admin/Settings/MessagingSettingsRegistrar.php:183
-msgid "Where the floating chat icon appears for logged-in members. With BuddyNext it shows the same conversations as BuddyNext Messages, and is not shown on the BuddyNext Messages page itself."
-msgstr "浮动聊天图标在已登录成员中的显示位置。使用 BuddyNext 时，它显示的对话与 BuddyNext 消息相同，且不会出现在 BuddyNext 消息页面本身。"
+msgid ""
+"Where the floating chat icon appears for logged-in members. With BuddyNext "
+"it shows the same conversations as BuddyNext Messages, and is not shown on "
+"the BuddyNext Messages page itself."
+msgstr ""
+"浮动聊天图标在已登录成员中的显示位置。使用 BuddyNext 时，它显示的对话与 BuddyNext 消息相同，且不会出现在 BuddyNext "
+"消息页面本身。"
 
 #: includes/Admin/Settings/MessagingSettingsRegistrar.php:202
 msgid "Chat Button Position"
@@ -2547,7 +2717,10 @@ msgid "Bottom left"
 msgstr "左下角"
 
 #: includes/Admin/Settings/MessagingSettingsRegistrar.php:213
-msgid "Which corner the floating chat button sits in, and the side its panel slides in from. Choose the left if another floating button, such as a course notification bell, already uses the bottom right."
+msgid ""
+"Which corner the floating chat button sits in, and the side its panel "
+"slides in from. Choose the left if another floating button, such as a "
+"course notification bell, already uses the bottom right."
 msgstr "浮动聊天按钮所在的角落，以及面板滑入的一侧。如果右下角已被其他浮动按钮（例如课程通知铃铛）占用，请选择左侧。"
 
 #: includes/Admin/Settings/PermissionsManager.php:75
@@ -2586,11 +2759,15 @@ msgid "Manage Settings"
 msgstr "管理设置"
 
 #: includes/Admin/Settings/PermissionsManager.php:151
-msgid "Control which user roles can perform each media action. Uncheck to revoke a capability. Your choices persist across plugin updates."
+msgid ""
+"Control which user roles can perform each media action. Uncheck to revoke a "
+"capability. Your choices persist across plugin updates."
 msgstr "控制哪些用户角色可以执行各项媒体操作。取消勾选即可撤销对应权限。您的选择在插件更新后仍会保留。"
 
 #: includes/Admin/Settings/PermissionsManager.php:158
-msgid "Publish means an upload goes live immediately - this platform has no submit-for-review step."
+msgid ""
+"Publish means an upload goes live immediately - this platform has no "
+"submit-for-review step."
 msgstr "“发布”表示上传的内容会立即上线，本平台没有提交审核的步骤。"
 
 #: includes/Admin/Settings/PermissionsManager.php:205
@@ -2614,17 +2791,19 @@ msgid "You do not have permission to edit these settings."
 msgstr "您没有权限编辑这些设置。"
 
 #: includes/Admin/Settings/Sanitizers.php:227
-msgid "Pick at least one file type. With none ticked, members could not upload anything, so the previous selection was kept."
+msgid ""
+"Pick at least one file type. With none ticked, members could not upload "
+"anything, so the previous selection was kept."
 msgstr "请至少选择一种文件类型。若未勾选任何类型，成员将无法上传任何内容，因此保留了之前的选择。"
 
-#. translators: %s: where files are now stored, e.g. "Amazon S3"
 #: includes/Admin/Settings/SettingsPage.php:194
+#. translators: %s: where files are now stored, e.g. "Amazon S3"
 #, php-format
 msgid "New uploads now go to %s."
 msgstr "新上传的文件现在将保存到 %s。"
 
-#. translators: %d: number of roles whose permissions were updated.
 #: includes/Admin/Settings/SettingsPage.php:209
+#. translators: %d: number of roles whose permissions were updated.
 #, php-format
 msgid "Permissions updated for %d role."
 msgid_plural "Permissions updated for %d roles."
@@ -2686,7 +2865,6 @@ msgstr "Webhooks"
 msgid "Send event notifications to external services."
 msgstr "将事件通知发送至外部服务。"
 
-#. translators: %s: media count
 #: includes/Admin/Settings/SettingsPage.php:432
 #: includes/Admin/Settings/SettingsPage.php:437
 #: includes/Core/DashboardSections.php:428 includes/Core/TemplateLoader.php:709
@@ -2699,6 +2877,7 @@ msgstr "将事件通知发送至外部服务。"
 #: includes/Privacy/MemberDataMap.php:77 includes/Social/ReportService.php:279
 #: templates/admin/ai-review.php:57 templates/explore.php:195
 #: build/blocks/media-player/index.js:1
+#. translators: %s: media count
 msgid "Media"
 msgstr "媒体"
 
@@ -2824,7 +3003,9 @@ msgid "Community Guidelines URL"
 msgstr "社区准则 URL"
 
 #: includes/Admin/Settings/SettingsRegistrar.php:261
-msgid "What members may and may not post. Shown in the app and alongside the Report control."
+msgid ""
+"What members may and may not post. Shown in the app and alongside the "
+"Report control."
 msgstr "说明成员可以和不可以发布的内容。显示在应用中，并与举报控件一同展示。"
 
 #: includes/Admin/Settings/SettingsRegistrar.php:281
@@ -2836,7 +3017,10 @@ msgid "Allow members to report media and members"
 msgstr "允许成员举报媒体和成员"
 
 #: includes/Admin/Settings/SettingsRegistrar.php:288
-msgid "Members can flag content and people for review. Reports appear under User Reports. Turning this off hides every Report control and refuses incoming reports."
+msgid ""
+"Members can flag content and people for review. Reports appear under User "
+"Reports. Turning this off hides every Report control and refuses incoming "
+"reports."
 msgstr "成员可以标记需要审核的内容和用户。举报将显示在“用户举报”下。关闭此功能将隐藏所有举报控件，并拒绝接收新的举报。"
 
 #: includes/Admin/Settings/SettingsRegistrar.php:304
@@ -2848,7 +3032,9 @@ msgid "Check new uploads with AI and act on what it flags."
 msgstr "使用 AI 检查新上传的文件，并处理其标记的内容。"
 
 #: includes/Admin/Settings/SettingsRegistrar.php:311
-msgid "Uses one AI call per new upload. What happens to a flagged upload is the action set below. Needs an AI provider on the AI tab."
+msgid ""
+"Uses one AI call per new upload. What happens to a flagged upload is the "
+"action set below. Needs an AI provider on the AI tab."
 msgstr "每个新上传文件会调用一次 AI。对被标记上传文件的处理方式由下方的操作设置决定。需要在 AI 选项卡中配置 AI 服务商。"
 
 #: includes/Admin/Settings/SettingsRegistrar.php:333
@@ -2864,7 +3050,10 @@ msgid "Reject (move to draft)"
 msgstr "拒绝（移至草稿）"
 
 #: includes/Admin/Settings/SettingsRegistrar.php:349
-msgid "What happens when AI flags an upload. Hidden items stay visible to their author and appear in Moderation; approving one restores it. \"Delete permanently\" removes the files too and cannot be undone."
+msgid ""
+"What happens when AI flags an upload. Hidden items stay visible to their "
+"author and appear in Moderation; approving one restores it. \"Delete "
+"permanently\" removes the files too and cannot be undone."
 msgstr "AI 标记上传文件时的处理方式。隐藏的项目仍对其作者可见，并显示在审核页面中；批准后即可恢复。“永久删除”会同时删除文件，且无法撤销。"
 
 #: includes/Admin/Settings/SettingsRegistrar.php:367
@@ -2898,7 +3087,9 @@ msgid "Spam"
 msgstr "垃圾信息"
 
 #: includes/Admin/Settings/SettingsRegistrar.php:382
-msgid "Which content categories the AI flags. At least one stays enabled - unchecking all restores every category."
+msgid ""
+"Which content categories the AI flags. At least one stays enabled - "
+"unchecking all restores every category."
 msgstr "AI 将标记哪些内容类别。至少需保持一项启用，取消勾选全部类别将恢复所有类别。"
 
 #: includes/Admin/Settings/SettingsRegistrar.php:401
@@ -2906,7 +3097,10 @@ msgid "Custom Flag Terms"
 msgstr "自定义标记词"
 
 #: includes/Admin/Settings/SettingsRegistrar.php:408
-msgid "Optional. Comma-separated terms the AI should also flag, in addition to the categories above - e.g. weapons, gambling, political content, competitor logos. Leave blank to use only the built-in categories."
+msgid ""
+"Optional. Comma-separated terms the AI should also flag, in addition to the "
+"categories above - e.g. weapons, gambling, political content, competitor "
+"logos. Leave blank to use only the built-in categories."
 msgstr "可选。除上述类别外，AI 还应标记的词语，用英文逗号分隔，例如：武器、赌博、政治内容、竞争对手标志。留空则仅使用内置类别。"
 
 #: includes/Admin/Settings/SettingsRegistrar.php:424
@@ -2926,7 +3120,9 @@ msgid "Pages"
 msgstr "页面"
 
 #: includes/Admin/Settings/SettingsRegistrar.php:474
-msgid "Assign pages for plugin features. Pages are auto-created during setup but can be changed here."
+msgid ""
+"Assign pages for plugin features. Pages are auto-created during setup but "
+"can be changed here."
 msgstr "为插件功能指定页面。设置过程中会自动创建页面，您可以在此处更改。"
 
 #: includes/Admin/Settings/SettingsRegistrar.php:481
@@ -2962,7 +3158,9 @@ msgid "Done"
 msgstr "完成"
 
 #: includes/Admin/SetupWizard.php:226
-msgid "Transform your WordPress site into a media sharing platform. Upload, organize, and share images, videos, and audio with your community."
+msgid ""
+"Transform your WordPress site into a media sharing platform. Upload, "
+"organize, and share images, videos, and audio with your community."
 msgstr "将您的 WordPress 网站打造成媒体分享平台。让您的社区成员上传、整理并分享图片、视频和音频。"
 
 #: includes/Admin/SetupWizard.php:228
@@ -2990,7 +3188,9 @@ msgid "Works with BuddyNext or BuddyPress when you add a community"
 msgstr "添加社区后，可与 BuddyNext 或 BuddyPress 配合使用"
 
 #: includes/Admin/SetupWizard.php:244
-msgid "This quick setup will help you configure the essentials. You can change any setting later."
+msgid ""
+"This quick setup will help you configure the essentials. You can change any "
+"setting later."
 msgstr "此快速设置将帮助您配置基本选项。您之后随时可以更改任何设置。"
 
 #: includes/Admin/SetupWizard.php:248
@@ -3046,7 +3246,10 @@ msgid "My Dashboard"
 msgstr "我的仪表盘"
 
 #: includes/Admin/SetupWizard.php:353
-msgid "Starting from an empty site? Add demo content to see MediaVerse in use: sample photos from demo members, with albums and reactions. You can remove it all later from the Overview page."
+msgid ""
+"Starting from an empty site? Add demo content to see MediaVerse in use: "
+"sample photos from demo members, with albums and reactions. You can remove "
+"it all later from the Overview page."
 msgstr "网站目前为空？添加演示内容，直观了解 MediaVerse 的使用方式：包括来自演示成员的示例照片、相册和表情回应。您之后可以在“概览”页面中全部删除。"
 
 #: includes/Admin/SetupWizard.php:357
@@ -3191,7 +3394,9 @@ msgid "No tags yet"
 msgstr "暂无标签"
 
 #: includes/Admin/TagManagementPage.php:240
-msgid "Tags appear here once members add them to their media. You can also add one with Add New Tag."
+msgid ""
+"Tags appear here once members add them to their media. You can also add one "
+"with Add New Tag."
 msgstr "成员为媒体添加标签后，标签将显示在此处。您也可以使用“添加新标签”来添加。"
 
 #: includes/Admin/TagManagementPage.php:309 templates/admin/documents.php:314
@@ -3259,8 +3464,8 @@ msgstr "所选标签之一已不存在。"
 msgid "Tag not found."
 msgstr "未找到标签。"
 
-#. translators: %s: tag name.
 #: includes/Admin/TagManagementPage.php:822
+#. translators: %s: tag name.
 #, php-format
 msgid "Edit Tag: %s"
 msgstr "编辑标签：%s"
@@ -3303,8 +3508,8 @@ msgstr "没有媒体与此标签关联。"
 msgid "ID"
 msgstr "ID"
 
-#. translators: %d: number of media items.
 #: includes/Admin/TagManagementPage.php:904
+#. translators: %d: number of media items.
 #, php-format
 msgid "This tag is linked to %d media item."
 msgid_plural "This tag is linked to %d media items."
@@ -3320,7 +3525,10 @@ msgid "No other tags exist to merge into."
 msgstr "没有可合并到的其他标签。"
 
 #: includes/Admin/TagManagementPage.php:919
-msgid "Every media item on this tag moves to the tag you choose below, and this tag is then deleted. Large tags run in the background so the page never times out."
+msgid ""
+"Every media item on this tag moves to the tag you choose below, and this "
+"tag is then deleted. Large tags run in the background so the page never "
+"times out."
 msgstr "此标签下的所有媒体将移至下方选择的标签，之后此标签将被删除。媒体数量较多时，合并将在后台进行，页面不会超时。"
 
 #: includes/Admin/TagManagementPage.php:925
@@ -3337,11 +3545,13 @@ msgstr "合并标签"
 
 #: includes/Admin/TagManagementPage.php:977
 #, fuzzy
-msgid "The \"nice\" name for the tag URL. Usually lowercase. Leave blank to auto-generate from name."
+msgid ""
+"The \"nice\" name for the tag URL. Usually lowercase. Leave blank to "
+"auto-generate from name."
 msgstr "标签的网址别名，通常为小写。留空将根据名称自动生成。"
 
-#. translators: %d: number of deleted tags.
 #: includes/Admin/TagManagementPage.php:1003
+#. translators: %d: number of deleted tags.
 #, php-format
 msgid "%d tag deleted."
 msgid_plural "%d tags deleted."
@@ -3360,22 +3570,26 @@ msgstr "标签创建成功。"
 msgid "Tags merged successfully."
 msgstr "标签合并成功。"
 
-#. translators: %s: tag name.
 #: includes/Admin/TagManagementPage.php:1040
+#. translators: %s: tag name.
 #, php-format
 msgid "Tag %s removed from all media."
 msgstr "已从所有媒体中移除标签“%s”。"
 
-#. translators: 1: tag name, 2: number of media items.
 #: includes/Admin/TagManagementPage.php:1055
+#. translators: 1: tag name, 2: number of media items.
 #, php-format
-msgid "Removing the tag %1$s from %2$s media item in the background. Items may still show it for a minute."
-msgid_plural "Removing the tag %1$s from %2$s media items in the background. Items may still show it for a minute."
+msgid ""
+"Removing the tag %1$s from %2$s media item in the background. Items may "
+"still show it for a minute."
+msgid_plural ""
+"Removing the tag %1$s from %2$s media items in the background. Items may "
+"still show it for a minute."
 msgstr[0] "正在后台从 %2$s 个媒体项目中移除标签“%1$s”。这些项目可能仍会在一分钟内显示该标签。"
 msgstr[1] "正在后台从 %2$s 个媒体项目中移除标签“%1$s”。这些项目可能仍会在一分钟内显示该标签。"
 
-#. translators: 1: number of media items, 2: source tag, 3: target tag.
 #: includes/Admin/TagManagementPage.php:1065
+#. translators: 1: number of media items, 2: source tag, 3: target tag.
 #, php-format
 msgid "Moving %1$s media item from %2$s to %3$s in the background."
 msgid_plural "Moving %1$s media items from %2$s to %3$s in the background."
@@ -3399,11 +3613,15 @@ msgid "App login is not available for this account."
 msgstr "此账户无法使用应用登录。"
 
 #: includes/Auth/AppCredentials.php:171
-msgid "This site could not issue an app password. Ask the site owner to check their settings."
+msgid ""
+"This site could not issue an app password. Ask the site owner to check "
+"their settings."
 msgstr "本站未能颁发应用密码。请联系站点管理员检查其设置。"
 
 #: includes/Auth/AppCredentials.php:282
-msgid "This site needs another step to sign you in. Use the WordPress approval screen instead."
+msgid ""
+"This site needs another step to sign you in. Use the WordPress approval "
+"screen instead."
 msgstr "本站需要额外步骤才能登录。请改用 WordPress 授权页面。"
 
 #: includes/Core/Abilities.php:41
@@ -3623,36 +3841,35 @@ msgstr "点赞"
 msgid "Comments"
 msgstr "评论"
 
-#. translators: %s: number of views, formatted for the current locale.
 #: includes/Core/Plugin.php:140 includes/Core/TemplateHelpers.php:1876
 #: includes/Core/TemplateHelpers.php:2915
 #: includes/Core/TemplateHelpers.php:2980
 #: includes/Core/TemplateHelpers.php:2982
 #: templates/partials/shared-ui-frame.php:75
 #: templates/partials/shared-ui-frame.php:77
+#. translators: %s: number of views, formatted for the current locale.
 #, php-format
 msgid "%s view"
 msgid_plural "%s views"
 msgstr[0] "%s 次浏览"
 msgstr[1] "%s 次浏览"
 
-#. translators: %s: number of reactions.
 #: includes/Core/Plugin.php:142 includes/Core/TemplateHelpers.php:1884
+#. translators: %s: number of reactions.
 #, php-format
 msgid "%s reaction"
 msgid_plural "%s reactions"
 msgstr[0] "%s 个表情回应"
 msgstr[1] "%s 个表情回应"
 
-#. translators: %s: number of comments.
 #: includes/Core/Plugin.php:144 includes/Core/TemplateHelpers.php:1891
+#. translators: %s: number of comments.
 #, php-format
 msgid "%s comment"
 msgid_plural "%s comments"
 msgstr[0] "%s 条评论"
 msgstr[1] "%s 条评论"
 
-#. translators: %d: number of items.
 #: includes/Core/Plugin.php:147 includes/Core/Plugin.php:149
 #: includes/Core/TemplateHelpers.php:1570
 #: includes/Integrations/BuddyPress/BaseBPTabIntegration.php:790
@@ -3660,15 +3877,16 @@ msgstr[1] "%s 条评论"
 #: templates/cpt-archive.php:158 templates/cpt-archive.php:167
 #: templates/partials/dashboard-content.php:241
 #: build/blocks/album-viewer/index.js:1
+#. translators: %d: number of items.
 #, php-format
 msgid "%d item"
 msgid_plural "%d items"
 msgstr[0] "%d 项"
 msgstr[1] "%d 项"
 
-#. translators: 1: a label, 2: its detail (a file name and why it was refused, or an item count and the kinds inside).
 #: includes/Core/Plugin.php:152 includes/Core/TemplateHelpers.php:1574
 #: assets/js/bp-activity-media.js:398
+#. translators: 1: a label, 2: its detail (a file name and why it was refused, or an item count and the kinds inside).
 #, php-format
 msgid "%1$s: %2$s"
 msgstr "%1$s：%2$s"
@@ -3683,10 +3901,12 @@ msgstr "审核中"
 msgid "Not approved"
 msgstr "未通过审核"
 
-#. translators: %s: file and line that failed.
 #: includes/Core/Plugin.php:634
+#. translators: %s: file and line that failed.
 #, php-format
-msgid "A MediaVerse extension failed to start and was skipped, so the rest of the site keeps working. Update or reinstall the extension. Details: %s"
+msgid ""
+"A MediaVerse extension failed to start and was skipped, so the rest of the "
+"site keeps working. Update or reinstall the extension. Details: %s"
 msgstr "一个 MediaVerse 扩展程序启动失败，已被跳过，网站其余部分仍可正常使用。请更新或重新安装该扩展程序。详细信息：%s"
 
 #: includes/Core/Plugin.php:1435 includes/Taxonomies/MediaCategory.php:22
@@ -3697,8 +3917,8 @@ msgstr "媒体分类"
 msgid "Categories"
 msgstr "分类"
 
-#. translators: %s: size limit, e.g. "100 MB".
 #: includes/Core/Plugin.php:1616
+#. translators: %s: size limit, e.g. "100 MB".
 #, php-format
 msgid "This file is larger than %s, the most this site accepts."
 msgstr "此文件大于本站允许的上限 %s。"
@@ -3707,8 +3927,8 @@ msgstr "此文件大于本站允许的上限 %s。"
 msgid "This file type is not allowed."
 msgstr "不允许此文件类型。"
 
-#. translators: 1: why the files were left out, 2: comma-separated file names.
 #: includes/Core/Plugin.php:1621
+#. translators: 1: why the files were left out, 2: comma-separated file names.
 #, php-format
 msgid "%1$s Not added: %2$s."
 msgstr "%1$s 未添加：%2$s。"
@@ -3729,8 +3949,8 @@ msgstr "搜索用户…"
 msgid "No users found."
 msgstr "未找到用户。"
 
-#. translators: %s: number of media items.
 #: includes/Core/Plugin.php:1928 includes/Core/Plugin.php:1930
+#. translators: %s: number of media items.
 #, php-format
 msgid "%s media"
 msgid_plural "%s media"
@@ -3763,10 +3983,10 @@ msgstr "操作未成功。请检查网络连接后重试。"
 msgid "Adding to album..."
 msgstr "正在添加到相册..."
 
-#. translators: %d: number of files added
 #: includes/Core/Plugin.php:2012 includes/Core/Plugin.php:2014
 #: includes/Integrations/BuddyPress/BaseBPTabIntegration.php:543
 #: includes/Integrations/BuddyPress/BaseBPTabIntegration.php:545
+#. translators: %d: number of files added
 #, php-format
 msgid "%d file added to album!"
 msgid_plural "%d files added to album!"
@@ -3781,10 +4001,10 @@ msgstr[1] "已将 %d 个文件添加到相册！"
 msgid "Upload failed. Please try again."
 msgstr "上传失败，请重试。"
 
-#. translators: 1: files uploaded, 2: files that failed
 #: includes/Core/Plugin.php:2017
 #: includes/Integrations/BuddyPress/BaseBPTabIntegration.php:548
 #: templates/partials/shared-ui-frame.php:115
+#. translators: 1: files uploaded, 2: files that failed
 #, php-format
 msgid "%1$d uploaded, %2$d failed."
 msgstr "已上传 %1$d 个，失败 %2$d 个。"
@@ -3847,8 +4067,8 @@ msgstr "无法分享媒体。"
 msgid "Upload failed"
 msgstr "上传失败"
 
-#. translators: %s: file name
 #: includes/Core/Plugin.php:3032
+#. translators: %s: file name
 #, php-format
 msgid "Uploading %s…"
 msgstr "正在上传 %s…"
@@ -3911,14 +4131,14 @@ msgstr "语音消息需要使用安全连接（https）。"
 msgid "Online"
 msgstr "在线"
 
-#. translators: %s: a relative time in the page language, such as "5 minutes ago".
 #: includes/Core/Plugin.php:3058
+#. translators: %s: a relative time in the page language, such as "5 minutes ago".
 #, php-format
 msgid "Active %s"
 msgstr "活跃于 %s"
 
-#. translators: %s: a date, formatted for the viewer's locale.
 #: includes/Core/Plugin.php:3060
+#. translators: %s: a date, formatted for the viewer's locale.
 #, php-format
 msgid "Active on %s"
 msgstr "活跃于 %s"
@@ -4017,8 +4237,8 @@ msgstr "要为所有人撤回此消息吗？其中附带的文件也将一并删
 msgid "Unsend"
 msgstr "撤回"
 
-#. translators: %d: number of active group members.
 #: includes/Core/Plugin.php:3086
+#. translators: %d: number of active group members.
 #, php-format
 msgid "%d members"
 msgstr "%d 位成员"
@@ -4043,8 +4263,8 @@ msgstr "请在设置 > 消息中开启。"
 msgid "MediaVerse is now authorised to download plugin updates."
 msgstr "MediaVerse 现已获得授权，可下载插件更新。"
 
-#. translators: %s: human-readable time difference, e.g. "2 hours".
 #: includes/Core/PresetActivation.php:335
+#. translators: %s: human-readable time difference, e.g. "2 hours".
 #, php-format
 msgid "last tried %s ago"
 msgstr "上次尝试于 %s 前"
@@ -4053,17 +4273,28 @@ msgstr "上次尝试于 %s 前"
 msgid "the retry just failed"
 msgstr "刚刚的重试失败了"
 
-#. translators: 1: the store's reason, e.g. "expired". 2: "last tried X ago".
 #: includes/Core/PresetActivation.php:348
+#. translators: 1: the store's reason, e.g. "expired". 2: "last tried X ago".
 #, php-format
-msgid "wbcomdesigns.com did not authorise plugin updates for MediaVerse on this site (reason: %1$s, %2$s). Updates will not download until this is resolved. Updating MediaVerse to the latest version usually fixes it; if it does not, contact Wbcom Designs support."
-msgstr "wbcomdesigns.com 未能为本站的 MediaVerse 授权插件更新（原因：%1$s，%2$s）。在问题解决前，更新将无法下载。将 MediaVerse 更新到最新版本通常可以解决此问题；如果仍无法解决，请联系 Wbcom Designs 支持团队。"
+msgid ""
+"wbcomdesigns.com did not authorise plugin updates for MediaVerse on this "
+"site (reason: %1$s, %2$s). Updates will not download until this is "
+"resolved. Updating MediaVerse to the latest version usually fixes it; if it "
+"does not, contact Wbcom Designs support."
+msgstr ""
+"wbcomdesigns.com 未能为本站的 MediaVerse 授权插件更新（原因：%1$s，%2$s）。在问题解决前，更新将无法下载。将 "
+"MediaVerse 更新到最新版本通常可以解决此问题；如果仍无法解决，请联系 Wbcom Designs 支持团队。"
 
-#. translators: %s: "last tried X ago".
 #: includes/Core/PresetActivation.php:354
+#. translators: %s: "last tried X ago".
 #, php-format
-msgid "MediaVerse could not reach wbcomdesigns.com to authorise plugin updates (%s). Updates will not download until this succeeds. If this host blocks outgoing connections, allow requests to wbcomdesigns.com, then retry."
-msgstr "MediaVerse 无法连接 wbcomdesigns.com 以获取插件更新授权（%s）。在连接成功前，更新将无法下载。如果服务器阻止了对外连接，请允许向 wbcomdesigns.com 发送请求，然后重试。"
+msgid ""
+"MediaVerse could not reach wbcomdesigns.com to authorise plugin updates "
+"(%s). Updates will not download until this succeeds. If this host blocks "
+"outgoing connections, allow requests to wbcomdesigns.com, then retry."
+msgstr ""
+"MediaVerse 无法连接 wbcomdesigns.com "
+"以获取插件更新授权（%s）。在连接成功前，更新将无法下载。如果服务器阻止了对外连接，请允许向 wbcomdesigns.com 发送请求，然后重试。"
 
 #: includes/Core/PresetActivation.php:362
 msgid "Retry activation now"
@@ -4136,14 +4367,14 @@ msgstr "不可见：已在回收站中"
 msgid "Not visible: draft"
 msgstr "不可见：草稿"
 
-#. translators: %s: how long a story stays up, e.g. "24 hours" or "2 days".
 #: includes/Core/TemplateHelpers.php:916
+#. translators: %s: how long a story stays up, e.g. "24 hours" or "2 days".
 #, php-format
 msgid "Also share as a story (visible for %s)"
 msgstr "同时作为快拍分享（可见时长：%s）"
 
-#. translators: %d: number of hours a story stays up.
 #: includes/Core/TemplateHelpers.php:942
+#. translators: %d: number of hours a story stays up.
 #, php-format
 msgid "%d hour"
 msgid_plural "%d hours"
@@ -4239,8 +4470,8 @@ msgstr "锦标赛"
 msgid "Back"
 msgstr "返回"
 
-#. translators: %s: parent page label
 #: includes/Core/TemplateHelpers.php:2191
+#. translators: %s: parent page label
 #, php-format
 msgid "Back to %s"
 msgstr "返回%s"
@@ -4254,14 +4485,14 @@ msgstr "登录"
 msgid "Create an account"
 msgstr "创建账户"
 
-#. translators: %s: privacy label, e.g. "Members: logged-in users only".
 #: includes/Core/TemplateHelpers.php:2358
+#. translators: %s: privacy label, e.g. "Members: logged-in users only".
 #, php-format
 msgid "%s. The site owner sets this for every upload."
 msgstr "%s。网站所有者会为每次上传设置此项。"
 
-#. translators: %s: a round number of media items, for example 1,000.
 #: includes/Core/TemplateHelpers.php:2419
+#. translators: %s: a round number of media items, for example 1,000.
 #, php-format
 msgid "%s+ items"
 msgstr "%s+ 个媒体项目"
@@ -4337,10 +4568,10 @@ msgstr "上一页"
 msgid "Next page"
 msgstr "下一页"
 
-#. translators: %s: number of downloads, formatted for the current locale.
 #: includes/Core/TemplateHelpers.php:2913
 #: templates/partials/shared-ui-frame.php:79
 #: templates/partials/shared-ui-frame.php:81
+#. translators: %s: number of downloads, formatted for the current locale.
 #, php-format
 msgid "%s download"
 msgid_plural "%s downloads"
@@ -4497,8 +4728,8 @@ msgstr "登录后查看"
 msgid "Explore Media"
 msgstr "探索媒体"
 
-#. translators: %s: user display name
 #: includes/Core/TemplateLoader.php:1748
+#. translators: %s: user display name
 #, php-format
 msgid "%s: Media"
 msgstr "%s：媒体"
@@ -4555,12 +4786,12 @@ msgstr "群组媒体上传"
 
 #: includes/Integrations/BuddyPress/ActivitySyncIntegration.php:261
 #: includes/Integrations/BuddyPress/ActivitySyncIntegration.php:263
-#: includes/Integrations/BuddyPress/NotificationIntegration.php:243
+#: includes/Integrations/BuddyPress/NotificationIntegration.php:244
 msgid "Media Comments"
 msgstr "媒体评论"
 
-#. translators: %s: linked user name.
 #: includes/Integrations/BuddyPress/ActivitySyncIntegration.php:289
+#. translators: %s: linked user name.
 #, php-format
 msgid "%s uploaded new media"
 msgstr "%s 上传了新媒体"
@@ -4569,27 +4800,27 @@ msgstr "%s 上传了新媒体"
 msgid "A member uploaded new media"
 msgstr "一位成员上传了新媒体"
 
-#. translators: %s: group link
 #: includes/Integrations/BuddyPress/ActivitySyncIntegration.php:304
+#. translators: %s: group link
 #, php-format
 msgid " in the group %s"
 msgstr " 在群组 %s 中"
 
-#. translators: 1: user link, 2: media type, 3: album link
 #: includes/Integrations/BuddyPress/ActivitySyncIntegration.php:318
+#. translators: 1: user link, 2: media type, 3: album link
 #, php-format
 msgid "%1$s uploaded a new %2$s to album %3$s"
 msgstr "%1$s 向相册 %3$s 上传了一个新的%2$s"
 
-#. translators: 1: the member who uploaded, 2: media type (photo, video, audio file).
 #: includes/Integrations/BuddyPress/ActivitySyncIntegration.php:329
 #: includes/Integrations/BuddyPress/ActivitySyncIntegration.php:470
+#. translators: 1: the member who uploaded, 2: media type (photo, video, audio file).
 #, php-format
 msgid "%1$s uploaded a new %2$s"
 msgstr "%1$s 上传了一个新的%2$s"
 
-#. translators: %s: linked user name.
 #: includes/Integrations/BuddyPress/ActivitySyncIntegration.php:348
+#. translators: %s: linked user name.
 #, php-format
 msgid "%s commented on a media item"
 msgstr "%s 评论了一个媒体项目"
@@ -4604,23 +4835,23 @@ msgstr "一位成员评论了一个媒体项目"
 msgid "Untitled"
 msgstr "无标题"
 
-#. translators: 1: the member who commented, 2: the media item.
 #: includes/Integrations/BuddyPress/ActivitySyncIntegration.php:354
-#: includes/Social/NotificationService.php:715
+#: includes/Social/NotificationService.php:725
+#. translators: 1: the member who commented, 2: the media item.
 #, php-format
 msgid "%1$s commented on %2$s"
 msgstr "%1$s 评论了 %2$s"
 
-#. translators: 1: album title, 2: total photo count
 #: includes/Integrations/BuddyPress/ActivitySyncIntegration.php:1074
+#. translators: 1: album title, 2: total photo count
 #, php-format
 msgid "View %2$d photo in album %1$s"
 msgid_plural "View all %2$d photos in album %1$s"
 msgstr[0] "查看相册 %1$s 中的 %2$d 张照片"
 msgstr[1] "查看相册 %1$s 中的全部 %2$d 张照片"
 
-#. translators: 1: user link, 2: photo count, 3: album link
 #: includes/Integrations/BuddyPress/ActivitySyncIntegration.php:1090
+#. translators: 1: user link, 2: photo count, 3: album link
 #, php-format
 msgid "%1$s uploaded %2$d photo to album %3$s"
 msgid_plural "%1$s uploaded %2$d photos to album %3$s"
@@ -4676,13 +4907,13 @@ msgstr "将文件拖放到此处，或点击上传"
 msgid "Caption (optional)"
 msgstr "说明（可选）"
 
-#. translators: %d: number of files uploaded.
 #: includes/Integrations/BuddyPress/BaseBPTabIntegration.php:538
 #: includes/Integrations/BuddyPress/BaseBPTabIntegration.php:540
 #: templates/partials/dashboard-content.php:258
 #: templates/partials/dashboard-content.php:260
 #: templates/partials/shared-ui-frame.php:111
 #: templates/partials/shared-ui-frame.php:113
+#. translators: %d: number of files uploaded.
 #, php-format
 msgid "%d file uploaded!"
 msgid_plural "%d files uploaded!"
@@ -4756,7 +4987,9 @@ msgstr "小组中暂无相册。"
 #: includes/Integrations/BuddyPress/GroupTabIntegration.php:203
 #: includes/Integrations/BuddyPress/ProfileTabIntegration.php:423
 #: templates/album.php:421
-msgid "This album is empty. Upload new media, or choose from media you have already shared."
+msgid ""
+"This album is empty. Upload new media, or choose from media you have "
+"already shared."
 msgstr "此相册为空。上传新媒体，或从您已分享的媒体中选择。"
 
 #: includes/Integrations/BuddyPress/MediaDisplayHelper.php:198
@@ -4783,11 +5016,11 @@ msgstr "音频文件"
 msgid "file"
 msgstr "文件"
 
-#: includes/Integrations/BuddyPress/NotificationIntegration.php:235
+#: includes/Integrations/BuddyPress/NotificationIntegration.php:236
 msgid "Media Reactions"
 msgstr "媒体表情回应"
 
-#: includes/Integrations/BuddyPress/NotificationIntegration.php:251
+#: includes/Integrations/BuddyPress/NotificationIntegration.php:252
 msgid "Media Mentions"
 msgstr "媒体提及"
 
@@ -4836,10 +5069,12 @@ msgstr "此下载需要许可证密钥。"
 msgid "Could not reach the store to activate the license. Please try again."
 msgstr "无法连接商店以激活许可证。请重试。"
 
-#. translators: %s: the store's activation error reason.
 #: includes/Integrations/Companions/CompanionInstaller.php:136
+#. translators: %s: the store's activation error reason.
 #, php-format
-msgid "The store would not activate this free license for your site (reason: %s). This is a store-side license configuration issue, not a site error."
+msgid ""
+"The store would not activate this free license for your site (reason: %s). "
+"This is a store-side license configuration issue, not a site error."
 msgstr "商店无法为您的站点激活此免费许可证（原因：%s）。这是商店端的许可证配置问题，而非站点错误。"
 
 #: includes/Integrations/Companions/CompanionInstaller.php:160
@@ -4855,13 +5090,17 @@ msgid "The store did not return a download for this plugin."
 msgstr "商店未返回此插件的下载地址。"
 
 #: includes/Integrations/Companions/CompanionInstaller.php:195
-msgid "WordPress needs filesystem access to install plugins. Configure direct file access or install from the Plugins screen."
+msgid ""
+"WordPress needs filesystem access to install plugins. Configure direct file "
+"access or install from the Plugins screen."
 msgstr "WordPress 需要文件系统访问权限才能安装插件。请配置直接文件访问，或从插件屏幕安装。"
 
-#. translators: 1: HTTP status, 2: store reason text.
 #: includes/Integrations/Companions/CompanionInstaller.php:215
+#. translators: 1: HTTP status, 2: store reason text.
 #, php-format
-msgid "The store rejected the download (HTTP %1$d: %2$s). This is a store-side license/entitlement issue."
+msgid ""
+"The store rejected the download (HTTP %1$d: %2$s). This is a store-side "
+"license/entitlement issue."
 msgstr "商店拒绝了下载请求（HTTP %1$d：%2$s）。这是商店端的许可证/授权问题。"
 
 #: includes/Integrations/Companions/CompanionInstaller.php:217
@@ -4873,7 +5112,9 @@ msgid "The plugin could not be installed."
 msgstr "无法安装此插件。"
 
 #: includes/Integrations/Companions/CompanionInstaller.php:243
-msgid "Installed, but the plugin could not be activated automatically. Activate it from the Plugins screen."
+msgid ""
+"Installed, but the plugin could not be activated automatically. Activate it "
+"from the Plugins screen."
 msgstr "已安装，但无法自动激活此插件。请从插件屏幕激活。"
 
 #: includes/Integrations/Companions/CompanionRegistry.php:52
@@ -4941,11 +5182,13 @@ msgid "MediaVerse tries again once a day for a week."
 msgstr "MediaVerse 将每天重试一次，持续一周。"
 
 #: includes/Messaging/ChatFiles.php:354
-msgid "MediaVerse tried again every day for a week and has stopped; fix the reason and they move on the next deactivate and activate."
+msgid ""
+"MediaVerse tried again every day for a week and has stopped; fix the reason "
+"and they move on the next deactivate and activate."
 msgstr "MediaVerse 已每天重试一周并停止。请先解决原因，然后在下次停用并重新启用插件时，这些文件将被移动。"
 
-#. translators: %d: number of files.
 #: includes/Messaging/ChatFiles.php:358
+#. translators: %d: number of files.
 #, php-format
 msgid "%d chat file could not be moved to protected storage"
 msgid_plural "%d chat files could not be moved to protected storage"
@@ -4953,11 +5196,19 @@ msgstr[0] "%d 个聊天文件无法移至受保护的存储空间"
 msgstr[1] "%d 个聊天文件无法移至受保护的存储空间"
 
 #: includes/Messaging/ChatFiles.php:366
-msgid "Chat files from before MediaVerse 2.6.2 (sent, or attached and never sent) are being moved so only the people in the conversation can open them. These could not be moved yet. They are hidden from every media list, but their old web address still works. The reason for each one is under Tools > MediaVerse Logs (messaging)."
-msgstr "MediaVerse 2.6.2 版本之前发送的，或已添加附件但从未发送的聊天文件正在被移动，以便只有对话中的成员才能打开。这些文件尚未移动成功。它们已从所有媒体列表中隐藏，但其旧网址仍可访问。每个文件无法移动的原因可在“工具 > MediaVerse 日志（消息）”中查看。"
+msgid ""
+"Chat files from before MediaVerse 2.6.2 (sent, or attached and never sent) "
+"are being moved so only the people in the conversation can open them. These "
+"could not be moved yet. They are hidden from every media list, but their "
+"old web address still works. The reason for each one is under Tools > "
+"MediaVerse Logs (messaging)."
+msgstr ""
+"MediaVerse 2.6.2 "
+"版本之前发送的，或已添加附件但从未发送的聊天文件正在被移动，以便只有对话中的成员才能打开。这些文件尚未移动成功。它们已从所有媒体列表中隐藏，但其旧网址仍"
+"可访问。每个文件无法移动的原因可在“工具 > MediaVerse 日志（消息）”中查看。"
 
-#. translators: %s: size limit, e.g. "10 MB".
 #: includes/Messaging/MessagingController.php:108
+#. translators: %s: size limit, e.g. "10 MB".
 #, php-format
 msgid "That file is too big to send in a message. The limit is %s."
 msgstr "该文件过大，无法在消息中发送。上限为 %s。"
@@ -5028,16 +5279,16 @@ msgstr "无法发送该文件。该文件可能已被删除或设为私密。"
 msgid "This message could not be delivered."
 msgstr "消息无法送达。"
 
-#. translators: %d: number of other members added.
 #: includes/Messaging/MessagingService.php:1489
+#. translators: %d: number of other members added.
 #, php-format
 msgid "%d other"
 msgid_plural "%d others"
 msgstr[0] "另外 %d 位成员"
 msgstr[1] "另外 %d 位成员"
 
-#. translators: 1: member who added people, 2: the people added, as a list ("Ben, Carol and Dan").
 #: includes/Messaging/MessagingService.php:1497
+#. translators: 1: member who added people, 2: the people added, as a list ("Ben, Carol and Dan").
 #, php-format
 msgid "%1$s added %2$s"
 msgstr "%1$s 添加了 %2$s"
@@ -5125,7 +5376,7 @@ msgid "Access grants"
 msgstr "访问授权"
 
 #: includes/Privacy/MemberDataMap.php:104
-#: includes/Social/CommunityNotificationContract.php:163
+#: includes/Social/CommunityNotificationContract.php:169
 msgid "Mentions"
 msgstr "提及"
 
@@ -5189,8 +5440,8 @@ msgstr "必须原样输入 DELETE。"
 msgid "Confirm deletion by sending confirm=DELETE."
 msgstr "发送 confirm=DELETE 以确认删除。"
 
-#. translators: %s: date the account will be deleted.
 #: includes/REST/Controller/AccountController.php:179
+#. translators: %s: date the account will be deleted.
 #, php-format
 msgid "Your account will be permanently deleted on %s. You can cancel until then."
 msgstr "您的账户将于 %s 被永久删除。在此之前您可以取消删除。"
@@ -5230,7 +5481,9 @@ msgid "You do not have permission to delete this album."
 msgstr "您没有删除此相册的权限。"
 
 #: includes/REST/Controller/AlbumController.php:798
-msgid "Include each album's viewable media ids (costly on large albums; the list carries media_count either way)."
+msgid ""
+"Include each album's viewable media ids (costly on large albums; the list "
+"carries media_count either way)."
 msgstr "包含每个相册中可见的媒体 ID（对于大型相册开销较大；无论如何列表都会返回 media_count）。"
 
 #: includes/REST/Controller/AuthController.php:78
@@ -5246,7 +5499,9 @@ msgid "Name shown beside this credential in your profile."
 msgstr "在您的个人资料中，该凭据旁显示的名称。"
 
 #: includes/REST/Controller/AuthController.php:95
-msgid "Stable per-install id, so a repeat login replaces the row instead of adding another."
+msgid ""
+"Stable per-install id, so a repeat login replaces the row instead of adding "
+"another."
 msgstr "每个安装实例的固定 ID，这样重复登录时会替换原有记录，而不是新增一条。"
 
 #: includes/REST/Controller/AuthController.php:138
@@ -5266,7 +5521,9 @@ msgid "Maximum 100 items per bulk operation."
 msgstr "每次批量操作最多 100 个项目。"
 
 #: includes/REST/Controller/BulkController.php:120
-msgid "Documents cannot be changed through media bulk actions. Use the document routes instead."
+msgid ""
+"Documents cannot be changed through media bulk actions. Use the document "
+"routes instead."
 msgstr "文档无法通过媒体批量操作进行修改，请改用文档接口。"
 
 #: includes/REST/Controller/BulkController.php:134
@@ -5318,7 +5575,9 @@ msgid "Collection title is required."
 msgstr "合集标题为必填项。"
 
 #: includes/REST/Controller/CollectionController.php:396
-msgid "Your Favorites collection keeps its name and stays private. You can change its description."
+msgid ""
+"Your Favorites collection keeps its name and stays private. You can change "
+"its description."
 msgstr "您的“收藏”合集将保留其名称并保持私密。您可以修改其描述。"
 
 #: includes/REST/Controller/CollectionController.php:441
@@ -5389,12 +5648,12 @@ msgstr "未找到该媒体。"
 msgid "Comment content is required."
 msgstr "评论内容不能为空。"
 
-#. translators: %s: human-readable time difference, e.g. "2 days"
 #: includes/REST/Controller/CommentController.php:267
 #: includes/Social/CommentService.php:582
 #: includes/Social/CommentService.php:655
-#: includes/Social/NotificationService.php:592
+#: includes/Social/NotificationService.php:602
 #: templates/admin/webhook-failures.php:41
+#. translators: %s: human-readable time difference, e.g. "2 days"
 #, php-format
 msgid "%s ago"
 msgstr "%s前"
@@ -5403,8 +5662,8 @@ msgstr "%s前"
 msgid "You can only edit your own comments."
 msgstr "您只能编辑自己的评论。"
 
-#. translators: %d: number of minutes in the edit window.
 #: includes/REST/Controller/CommentController.php:340
+#. translators: %d: number of minutes in the edit window.
 #, php-format
 msgid "Comments can only be edited within %d minute of posting."
 msgid_plural "Comments can only be edited within %d minutes of posting."
@@ -5426,8 +5685,10 @@ msgstr "未找到该评论。"
 msgid "You must be logged in to comment."
 msgstr "您必须登录后才能发表评论。"
 
-#: includes/REST/Controller/ConfigController.php:372
-msgid "Upload limits per door (media, chat, avatar): max_size in bytes, allowed_mimes, accept."
+#: includes/REST/Controller/ConfigController.php:386
+msgid ""
+"Upload limits per door (media, chat, avatar): max_size in bytes, "
+"allowed_mimes, accept."
 msgstr "各入口（媒体、聊天、头像）的上传限制：max_size（字节）、allowed_mimes、accept。"
 
 #: includes/REST/Controller/FavoriteController.php:226
@@ -5439,7 +5700,9 @@ msgid "Unable to follow this user."
 msgstr "无法关注该用户。"
 
 #: includes/REST/Controller/MediaController.php:139
-msgid "Media title. Cannot be empty when supplied; omit the field to leave the title unchanged."
+msgid ""
+"Media title. Cannot be empty when supplied; omit the field to leave the "
+"title unchanged."
 msgstr "媒体标题。提供时不能为空；如需保持标题不变，请省略此字段。"
 
 #: includes/REST/Controller/MediaController.php:143
@@ -5451,8 +5714,14 @@ msgid "Explicit URL slug. Omit to keep the current slug."
 msgstr "明确指定的 URL 缩略名。省略则保持当前缩略名不变。"
 
 #: includes/REST/Controller/MediaController.php:151
-msgid "Privacy level (public, members, loggedin, friends, group, space, private, custom, or an extension-added level). \"space\" is honoured only when the media is on a Space drive (see the mvs_media_drive filter); on a personal drive it resolves to private."
-msgstr "隐私级别（public、members、loggedin、friends、group、space、private、custom，或扩展添加的级别）。仅当媒体位于空间驱动器上时，“space”才会生效（参见 mvs_media_drive 过滤器）；位于个人驱动器上时，它会解析为 private。"
+msgid ""
+"Privacy level (public, members, loggedin, friends, group, space, private, "
+"custom, or an extension-added level). \"space\" is honoured only when the "
+"media is on a Space drive (see the mvs_media_drive filter); on a personal "
+"drive it resolves to private."
+msgstr ""
+"隐私级别（public、members、loggedin、friends、group、space、private、custom，或扩展添加的级别）。仅当"
+"媒体位于空间驱动器上时，“space”才会生效（参见 mvs_media_drive 过滤器）；位于个人驱动器上时，它会解析为 private。"
 
 #: includes/REST/Controller/MediaController.php:155
 msgid "Whether viewers may download the original file."
@@ -5496,10 +5765,12 @@ msgstr "此媒体不在空间中，因此无法限制为仅空间成员可见。
 msgid "Could not save categories for this media item."
 msgstr "无法保存此媒体的分类。"
 
-#. translators: 1: kind of the item, e.g. "Audio"; 2: kind of the picked file, e.g. "Photo".
 #: includes/REST/Controller/MediaController.php:1268
+#. translators: 1: kind of the item, e.g. "Audio"; 2: kind of the picked file, e.g. "Photo".
 #, php-format
-msgid "Replace this item with a file of the same kind (%1$s). To share this file (%2$s), upload it as new media."
+msgid ""
+"Replace this item with a file of the same kind (%1$s). To share this file "
+"(%2$s), upload it as new media."
 msgstr "请用同一类型的文件替换此项（%1$s）。若要分享此文件（%2$s），请将其作为新媒体上传。"
 
 #: includes/REST/Controller/MediaController.php:1306
@@ -5531,11 +5802,15 @@ msgid "You do not have permission to delete this media item."
 msgstr "您没有删除此媒体的权限。"
 
 #: includes/REST/Controller/MediaController.php:2622
-msgid "Resolve specific media IDs to full objects in one call (e.g. album items). Max 100, privacy-gated, order preserved."
+msgid ""
+"Resolve specific media IDs to full objects in one call (e.g. album items). "
+"Max 100, privacy-gated, order preserved."
 msgstr "通过一次调用将指定的媒体 ID 解析为完整对象（例如相册项目）。最多 100 个，受隐私控制，保留顺序。"
 
 #: includes/REST/Controller/MediaController.php:2721
-msgid "Limit to one BuddyPress group's media. Group members also get items shared with the group."
+msgid ""
+"Limit to one BuddyPress group's media. Group members also get items shared "
+"with the group."
 msgstr "仅限某一 BuddyPress 群组的媒体。群组成员也会看到分享到该群组的内容。"
 
 #: includes/REST/Controller/ModerationController.php:180
@@ -5675,7 +5950,9 @@ msgid "Account not found."
 msgstr "未找到账户。"
 
 #: includes/Services/AccountDeletionService.php:138
-msgid "Administrators cannot delete their own account here. Ask another administrator, or remove your admin role first."
+msgid ""
+"Administrators cannot delete their own account here. Ask another "
+"administrator, or remove your admin role first."
 msgstr "管理员无法在此删除自己的账户。请联系其他管理员，或先移除您的管理员角色。"
 
 #: includes/Services/AccountDeletionService.php:146
@@ -5686,10 +5963,12 @@ msgstr "密码不正确。"
 msgid "Your account and content have been permanently deleted."
 msgstr "您的账户和内容已被永久删除。"
 
-#. translators: %s: date the account will be deleted.
 #: includes/Services/AccountDeletionService.php:199
+#. translators: %s: date the account will be deleted.
 #, php-format
-msgid "Your account will be permanently deleted on %s. Log in before then to cancel."
+msgid ""
+"Your account will be permanently deleted on %s. Log in before then to "
+"cancel."
 msgstr "您的账户将于 %s 被永久删除。如需取消，请在此之前登录。"
 
 #: includes/Services/AccountDeletionService.php:215
@@ -5737,11 +6016,15 @@ msgid "Cover image must be an image (not video or audio)."
 msgstr "封面必须是图片（不能是视频或音频）。"
 
 #: includes/Services/AlbumService.php:1162
-msgid "That photo is not public. Add it to the album first, or make it public, then choose it as the cover."
+msgid ""
+"That photo is not public. Add it to the album first, or make it public, "
+"then choose it as the cover."
 msgstr "该照片未公开。请先将其添加到相册，或将其设为公开，然后再选为封面。"
 
 #: includes/Services/AlbumService.php:1170
-msgid "Could not add the selected media to this album (the album type may not accept it)."
+msgid ""
+"Could not add the selected media to this album (the album type may not "
+"accept it)."
 msgstr "无法将所选媒体添加到此相册（该相册类型可能不接受此内容）。"
 
 #: includes/Services/EmailService.php:94
@@ -5765,7 +6048,9 @@ msgid "Report reviewed"
 msgstr "举报已处理"
 
 #: includes/Services/EmailService.php:107
-msgid "A moderator resolved or dismissed a report the member filed. The email does not say what was decided."
+msgid ""
+"A moderator resolved or dismissed a report the member filed. The email does "
+"not say what was decided."
 msgstr "版主已处理或驳回了你提交的举报。此邮件不包含处理结果。"
 
 #: includes/Services/EmailService.php:112
@@ -5784,49 +6069,51 @@ msgstr "你的媒体收到评论"
 msgid "Someone commented on a photo, video or file the member posted."
 msgstr "有人评论了你发布的照片、视频或文件。"
 
-#. translators: %s: site name.
 #: includes/Services/EmailService.php:272
+#. translators: %s: site name.
 #, php-format
 msgid "You have a photo battle invite on %s"
 msgstr "你在 %s 收到一份照片对决邀请"
 
-#. translators: %s: site name.
 #: includes/Services/EmailService.php:276
+#. translators: %s: site name.
 #, php-format
 msgid "A document was shared with you on %s"
 msgstr "你在 %s 收到一份共享文档"
 
-#. translators: %s: site name.
 #: includes/Services/EmailService.php:280
+#. translators: %s: site name.
 #, php-format
 msgid "You have a new follower on %s"
 msgstr "你在 %s 有了新的关注者"
 
-#. translators: %s: site name.
 #: includes/Services/EmailService.php:284
+#. translators: %s: site name.
 #, php-format
 msgid "New comment on your media on %s"
 msgstr "你在 %s 的媒体收到新评论"
 
-#. translators: %s: site name.
 #: includes/Services/EmailService.php:288
+#. translators: %s: site name.
 #, php-format
 msgid "Your report on %s was reviewed"
 msgstr "你在 %s 提交的举报已处理"
 
-#. translators: %s: site name.
 #: includes/Services/EmailService.php:329
+#. translators: %s: site name.
 #, php-format
 msgid "Your %s account is scheduled for deletion"
 msgstr "你在 %s 的账户即将被删除"
 
-#. translators: 1: date the account will be deleted, 2: login URL.
 #: includes/Services/EmailService.php:332
+#. translators: 1: date the account will be deleted, 2: login URL.
 #, php-format
 msgid ""
-"Your account and everything you uploaded will be permanently deleted on %1$s.\n"
+"Your account and everything you uploaded will be permanently deleted on "
+"%1$s.\n"
 "\n"
-"If you did not ask for this, or you changed your mind, log in before then to cancel:\n"
+"If you did not ask for this, or you changed your mind, log in before then "
+"to cancel:\n"
 "%2$s"
 msgstr ""
 "你的账户及你上传的所有内容将于 %1$s 被永久删除。\n"
@@ -5834,8 +6121,8 @@ msgstr ""
 "如果你并未申请删除，或已改变主意，请在此之前登录以取消：\n"
 "%2$s"
 
-#. translators: %s: unsubscribe URL.
 #: includes/Services/EmailService.php:379
+#. translators: %s: unsubscribe URL.
 #, php-format
 msgid "To stop these emails: %s"
 msgstr "如需停止接收这些邮件：%s"
@@ -5844,8 +6131,8 @@ msgstr "如需停止接收这些邮件：%s"
 msgid "This unsubscribe link is not valid."
 msgstr "此退订链接无效。"
 
-#. translators: %s: site name.
 #: includes/Services/EmailService.php:467
+#. translators: %s: site name.
 #, php-format
 msgid "Stop getting activity emails from %s?"
 msgstr "要停止接收来自 %s 的活动邮件吗？"
@@ -5856,15 +6143,17 @@ msgid "Unsubscribe"
 msgstr "取消订阅"
 
 #: includes/Services/EmailService.php:478
-msgid "You will not get activity emails from this site any more. You can turn them back on in your profile settings."
+msgid ""
+"You will not get activity emails from this site any more. You can turn them "
+"back on in your profile settings."
 msgstr "你将不再收到来自本站的活动邮件。你可以在个人资料设置中重新开启。"
 
 #: includes/Services/EmailService.php:479
 msgid "Unsubscribed"
 msgstr "已退订"
 
-#. translators: %s: site name.
 #: includes/Services/EmailService.php:496
+#. translators: %s: site name.
 #, php-format
 msgid "Go to %s"
 msgstr "前往%s"
@@ -5881,8 +6170,8 @@ msgstr "MediaVerse 媒体"
 msgid "MediaVerse Social Data"
 msgstr "MediaVerse 社交数据"
 
-#. translators: 1: data category, 2: why it is kept.
 #: includes/Services/GDPRService.php:118
+#. translators: 1: data category, 2: why it is kept.
 #, php-format
 msgid "%1$s was kept but anonymised. %2$s"
 msgstr "%1$s 已保留并做匿名化处理。%2$s"
@@ -5904,32 +6193,54 @@ msgid "Media ID"
 msgstr "媒体 ID"
 
 #: includes/Services/GDPRService.php:486
-msgid "When you upload media to this site using MediaVerse, we store the file and its details (title, description, tags, privacy setting). Images may be processed to remove EXIF data such as location."
-msgstr "当你使用 MediaVerse 向本站上传媒体时，我们会存储文件及其详细信息（标题、描述、标签、隐私设置）。图片可能会经过处理，以移除 EXIF 数据（如位置信息）。"
+msgid ""
+"When you upload media to this site using MediaVerse, we store the file and "
+"its details (title, description, tags, privacy setting). Images may be "
+"processed to remove EXIF data such as location."
+msgstr ""
+"当你使用 MediaVerse 向本站上传媒体时，我们会存储文件及其详细信息（标题、描述、标签、隐私设置）。图片可能会经过处理，以移除 EXIF "
+"数据（如位置信息）。"
 
 #: includes/Services/GDPRService.php:487
-msgid "Reactions, comments, follows, favorites and mentions are stored in our database and linked to your account."
+msgid ""
+"Reactions, comments, follows, favorites and mentions are stored in our "
+"database and linked to your account."
 msgstr "表情回应、评论、关注、收藏和提及会存储在我们的数据库中，并与你的账户关联。"
 
 #: includes/Services/GDPRService.php:488
-msgid "Direct messages you send, and reactions on them, are stored in our database so the people in the conversation can read them."
+msgid ""
+"Direct messages you send, and reactions on them, are stored in our database "
+"so the people in the conversation can read them."
 msgstr "你发送的私信及其上的表情回应会存储在我们的数据库中，以便对话中的其他人可以阅读。"
 
 #: includes/Services/GDPRService.php:489
-msgid "When you are logged in and open a media item, we record that you viewed it. This is used for view counts."
+msgid ""
+"When you are logged in and open a media item, we record that you viewed it. "
+"This is used for view counts."
 msgstr "当你登录后打开某个媒体项目时，我们会记录你的浏览。该数据用于统计浏览次数。"
 
 #: includes/Services/GDPRService.php:490
-msgid "If the site owner turns on AI tagging or moderation, images you upload are sent to OpenAI for analysis."
+msgid ""
+"If the site owner turns on AI tagging or moderation, images you upload are "
+"sent to OpenAI for analysis."
 msgstr "如果站点所有者开启了 AI 标签或审核功能，你上传的图片将被发送至 OpenAI 进行分析。"
 
 #: includes/Services/GDPRService.php:491
-msgid "If you use the mobile app and allow notifications, we store your device's push token so the site can send you notifications."
+msgid ""
+"If you use the mobile app and allow notifications, we store your device's "
+"push token so the site can send you notifications."
 msgstr "如果你使用移动应用并允许通知，我们会存储你设备的推送令牌，以便本站向你发送通知。"
 
 #: includes/Services/GDPRService.php:492
-msgid "When you ask for your data to be erased, your media, interactions, messages, view records, notifications and device tokens are deleted. A few records are kept with your name removed: reports you filed or that were filed about you (the moderation record), usage records the site owner may be required to keep, and conversations other members are still part of."
-msgstr "当你申请删除个人数据时，你的媒体、互动、消息、浏览记录、通知和设备令牌都会被删除。部分记录会在移除你的姓名后保留：你提交的或针对你提交的举报（审核记录）、网站所有者可能需要保留的使用记录，以及其他成员仍参与其中的对话。"
+msgid ""
+"When you ask for your data to be erased, your media, interactions, "
+"messages, view records, notifications and device tokens are deleted. A few "
+"records are kept with your name removed: reports you filed or that were "
+"filed about you (the moderation record), usage records the site owner may "
+"be required to keep, and conversations other members are still part of."
+msgstr ""
+"当你申请删除个人数据时，你的媒体、互动、消息、浏览记录、通知和设备令牌都会被删除。部分记录会在移除你的姓名后保留：你提交的或针对你提交的举报（审核记录）"
+"、网站所有者可能需要保留的使用记录，以及其他成员仍参与其中的对话。"
 
 #: includes/Services/GDPRService.php:579
 msgid "Why this is kept"
@@ -5964,17 +6275,19 @@ msgid "Your theme's MediaVerse templates are up to date"
 msgstr "你的主题中的 MediaVerse 模板已是最新版本"
 
 #: includes/Services/HealthCheckService.php:110
-msgid "Your theme does not override any MediaVerse template, or every copy it has matches the current version."
+msgid ""
+"Your theme does not override any MediaVerse template, or every copy it has "
+"matches the current version."
 msgstr "你的主题没有覆盖任何 MediaVerse 模板，或其中所有副本都与当前版本一致。"
 
-#. translators: %s: current template version.
 #: includes/Services/HealthCheckService.php:124
+#. translators: %s: current template version.
 #, php-format
 msgid "your copy has no version (made before 2.6.0), current is %s"
 msgstr "你的副本没有版本号（在 2.6.0 之前创建），当前版本为 %s"
 
-#. translators: 1: theme copy version, 2: current template version.
 #: includes/Services/HealthCheckService.php:126
+#. translators: 1: theme copy version, 2: current template version.
 #, php-format
 msgid "your copy is version %1$s, current is %2$s"
 msgstr "你的副本版本为 %1$s，当前版本为 %2$s"
@@ -5984,11 +6297,17 @@ msgid "Your theme has outdated copies of MediaVerse templates"
 msgstr "你的主题中有过时的 MediaVerse 模板副本"
 
 #: includes/Services/HealthCheckService.php:140
-msgid "Your theme replaces these MediaVerse templates with its own copies, and the copies are older than the templates in the plugin. They keep working, but they miss fixes and may not show new features correctly."
+msgid ""
+"Your theme replaces these MediaVerse templates with its own copies, and the "
+"copies are older than the templates in the plugin. They keep working, but "
+"they miss fixes and may not show new features correctly."
 msgstr "你的主题用自己的副本替换了这些 MediaVerse 模板，而这些副本比插件中的模板旧。它们仍可正常工作，但缺少修复，可能无法正确显示新功能。"
 
 #: includes/Services/HealthCheckService.php:142
-msgid "Ask your theme developer to update them: copy the current file from the plugin's templates folder over the theme's copy in its wpmediaverse folder, then re-apply the theme's changes."
+msgid ""
+"Ask your theme developer to update them: copy the current file from the "
+"plugin's templates folder over the theme's copy in its wpmediaverse folder, "
+"then re-apply the theme's changes."
 msgstr "请让主题开发者更新这些副本：将插件 templates 文件夹中的当前文件覆盖主题 wpmediaverse 文件夹中的副本，然后重新应用主题的修改。"
 
 #: includes/Services/HealthCheckService.php:186
@@ -6061,29 +6380,41 @@ msgid "Performance"
 msgstr "性能"
 
 #: includes/Services/HealthCheckService.php:436
-msgid "Messages, documents and downloads are still checked by MediaVerse on every request, then handed to the web server to send, so no PHP worker is held for the transfer."
+msgid ""
+"Messages, documents and downloads are still checked by MediaVerse on every "
+"request, then handed to the web server to send, so no PHP worker is held "
+"for the transfer."
 msgstr "消息、文档和下载内容仍会在每次请求时由 MediaVerse 检查，然后交由 Web 服务器发送，因此传输时不会占用 PHP 进程。"
 
 #: includes/Services/HealthCheckService.php:447
 msgid "File streaming offload is configured but not working yet"
 msgstr "文件流传输分流已配置，但尚未生效"
 
-#. translators: 1: offload mode, 2: HTTP status of the last probe.
 #: includes/Services/HealthCheckService.php:451
+#. translators: 1: offload mode, 2: HTTP status of the last probe.
 #, php-format
-msgid "MVS_SERVE_OFFLOAD is set to %1$s, but the last check did not get the file back from the web server (HTTP %2$s). Files are streamed by PHP as before until it works."
-msgstr "MVS_SERVE_OFFLOAD 已设为 %1$s，但上次检查未能从 Web 服务器取回文件（HTTP %2$s）。在生效之前，文件仍将像以前一样由 PHP 进行流式传输。"
+msgid ""
+"MVS_SERVE_OFFLOAD is set to %1$s, but the last check did not get the file "
+"back from the web server (HTTP %2$s). Files are streamed by PHP as before "
+"until it works."
+msgstr ""
+"MVS_SERVE_OFFLOAD 已设为 %1$s，但上次检查未能从 Web 服务器取回文件（HTTP %2$s）。在生效之前，文件仍将像以前一样由 "
+"PHP 进行流式传输。"
 
 #: includes/Services/HealthCheckService.php:457
 msgid "Add this to the site's nginx server block and reload nginx:"
 msgstr "将以下内容添加到网站的 nginx server 块中，然后重新加载 nginx："
 
 #: includes/Services/HealthCheckService.php:458
-msgid "Enable mod_xsendfile and add \"XSendFile On\" and \"XSendFilePath\" for the uploads folder to the Apache configuration."
+msgid ""
+"Enable mod_xsendfile and add \"XSendFile On\" and \"XSendFilePath\" for the "
+"uploads folder to the Apache configuration."
 msgstr "启用 mod_xsendfile，并在 Apache 配置中为上传文件夹添加 “XSendFile On” 和 “XSendFilePath”。"
 
 #: includes/Services/HealthCheckService.php:478
-msgid "Add this to the site's nginx configuration (replacing any older MediaVerse rule), then reload nginx:"
+msgid ""
+"Add this to the site's nginx configuration (replacing any older MediaVerse "
+"rule), then reload nginx:"
 msgstr "将以下内容添加到网站的 nginx 配置中（替换任何旧的 MediaVerse 规则），然后重新加载 nginx："
 
 #: includes/Services/HealthCheckService.php:482
@@ -6095,16 +6426,29 @@ msgid "Security"
 msgstr "安全"
 
 #: includes/Services/HealthCheckService.php:490
-msgid "Photos, video and audio are sent straight by the web server. Each file has a long random name that cannot be guessed, and MediaVerse only gives the address to people allowed to see the item. When an item is made more private, its files get new names, so earlier addresses stop working. Messages, documents and downloads always go through a permission check."
-msgstr "照片、视频和音频由网页服务器直接发送。每个文件都有一个难以猜测的长随机文件名，MediaVerse 只会将地址提供给有权查看该内容的人。当某个内容的隐私级别提高时，其文件会被重新命名，因此之前的地址将失效。消息、文档和下载内容始终需经过权限检查。"
+msgid ""
+"Photos, video and audio are sent straight by the web server. Each file has "
+"a long random name that cannot be guessed, and MediaVerse only gives the "
+"address to people allowed to see the item. When an item is made more "
+"private, its files get new names, so earlier addresses stop working. "
+"Messages, documents and downloads always go through a permission check."
+msgstr ""
+"照片、视频和音频由网页服务器直接发送。每个文件都有一个难以猜测的长随机文件名，MediaVerse "
+"只会将地址提供给有权查看该内容的人。当某个内容的隐私级别提高时，其文件会被重新命名，因此之前的地址将失效。消息、文档和下载内容始终需经过权限检查。"
 
 #: includes/Services/HealthCheckService.php:498
 msgid "Media privacy could not be confirmed"
 msgstr "无法确认媒体隐私状态"
 
 #: includes/Services/HealthCheckService.php:502
-msgid "MediaVerse could not reach this site over HTTP to check whether stored media is readable by anyone. This usually means loopback requests are blocked. The protection rules are in place, but on nginx they are ignored, so this is worth confirming by hand."
-msgstr "MediaVerse 无法通过 HTTP 访问本站，以检查已存储的媒体是否可被任何人读取。这通常意味着回环请求被阻止。保护规则已设置，但在 nginx 上这些规则会被忽略，建议手动确认。"
+msgid ""
+"MediaVerse could not reach this site over HTTP to check whether stored "
+"media is readable by anyone. This usually means loopback requests are "
+"blocked. The protection rules are in place, but on nginx they are ignored, "
+"so this is worth confirming by hand."
+msgstr ""
+"MediaVerse 无法通过 HTTP 访问本站，以检查已存储的媒体是否可被任何人读取。这通常意味着回环请求被阻止。保护规则已设置，但在 nginx "
+"上这些规则会被忽略，建议手动确认。"
 
 #: includes/Services/HealthCheckService.php:513
 msgid "Optional extra protection for nginx:"
@@ -6114,44 +6458,76 @@ msgstr "nginx 的可选附加保护："
 msgid "Some media files can be downloaded by guessing their address"
 msgstr "部分媒体文件可通过猜测地址被下载"
 
-#. translators: %d: number of media items converted so far.
 #: includes/Services/HealthCheckService.php:529
+#. translators: %d: number of media items converted so far.
 #, php-format
-msgid "MediaVerse is giving files saved before 2.6.1 under readable names (such as older video covers) random names in the background, newest first: %d items so far. Until it finishes, those files can be opened by anyone who guesses the address."
-msgstr "MediaVerse 正在后台为 2.6.1 之前保存的、使用可读名称的文件（如较早的视频封面）重新生成随机文件名，最新的优先处理：目前已完成 %d 项。在完成之前，任何猜到地址的人都可以打开这些文件。"
+msgid ""
+"MediaVerse is giving files saved before 2.6.1 under readable names (such as "
+"older video covers) random names in the background, newest first: %d items "
+"so far. Until it finishes, those files can be opened by anyone who guesses "
+"the address."
+msgstr ""
+"MediaVerse 正在后台为 2.6.1 之前保存的、使用可读名称的文件（如较早的视频封面）重新生成随机文件名，最新的优先处理：目前已完成 %d "
+"项。在完成之前，任何猜到地址的人都可以打开这些文件。"
 
 #: includes/Services/HealthCheckService.php:530
-msgid "This site is set to save uploads under their original names (the mvs_filename_strategy option), so they can be opened by anyone who guesses the address, without a permission check."
+msgid ""
+"This site is set to save uploads under their original names (the "
+"mvs_filename_strategy option), so they can be opened by anyone who guesses "
+"the address, without a permission check."
 msgstr "本站设置为使用原始名称保存上传文件（mvs_filename_strategy 选项），因此任何猜到地址的人都可以在无权限检查的情况下打开这些文件。"
 
 #: includes/Services/HealthCheckService.php:531
-msgid "The rules MediaVerse writes are only read by Apache and IIS. This server appears to be nginx, which ignores them, so the rule has to be added to the server configuration. It keeps fast delivery for files with random names."
-msgstr "MediaVerse 写入的规则仅会被 Apache 和 IIS 读取。本服务器似乎运行的是 nginx，它会忽略这些规则，因此需要将该规则添加到服务器配置中。这样可以保持随机文件名文件的快速传输。"
+msgid ""
+"The rules MediaVerse writes are only read by Apache and IIS. This server "
+"appears to be nginx, which ignores them, so the rule has to be added to the "
+"server configuration. It keeps fast delivery for files with random names."
+msgstr ""
+"MediaVerse 写入的规则仅会被 Apache 和 IIS 读取。本服务器似乎运行的是 "
+"nginx，它会忽略这些规则，因此需要将该规则添加到服务器配置中。这样可以保持随机文件名文件的快速传输。"
 
 #: includes/Services/HealthCheckService.php:538
 msgid "Media is private but sent through PHP, which is slower"
 msgstr "媒体为私密内容，但通过 PHP 发送，速度较慢"
 
 #: includes/Services/HealthCheckService.php:547
-msgid "Direct delivery is turned off by the mvs_direct_media_delivery filter, so every photo and video is sent through WordPress. This is safe but uses more server resources."
-msgstr "直接传输已被 mvs_direct_media_delivery 过滤器关闭，因此每张照片和视频都会经由 WordPress 发送。这种方式是安全的，但会占用更多服务器资源。"
+msgid ""
+"Direct delivery is turned off by the mvs_direct_media_delivery filter, so "
+"every photo and video is sent through WordPress. This is safe but uses more "
+"server resources."
+msgstr ""
+"直接传输已被 mvs_direct_media_delivery 过滤器关闭，因此每张照片和视频都会经由 WordPress "
+"发送。这种方式是安全的，但会占用更多服务器资源。"
 
 #: includes/Services/HealthCheckService.php:555
-msgid "Every photo and video is sent through WordPress, one PHP request per file. On busy pages this can use many PHP workers. Files are already given random names, so the web server can send them directly and safely."
-msgstr "每张照片和每个视频都经由 WordPress 发送，每个文件占用一次 PHP 请求。在访问量大的页面上，这可能会占用大量 PHP 进程。文件已使用随机名称，因此网页服务器可以安全地直接发送它们。"
+msgid ""
+"Every photo and video is sent through WordPress, one PHP request per file. "
+"On busy pages this can use many PHP workers. Files are already given random "
+"names, so the web server can send them directly and safely."
+msgstr ""
+"每张照片和每个视频都经由 WordPress 发送，每个文件占用一次 PHP 请求。在访问量大的页面上，这可能会占用大量 PHP "
+"进程。文件已使用随机名称，因此网页服务器可以安全地直接发送它们。"
 
 #: includes/Services/HealthCheckService.php:556
-msgid "The web server refused a test file with a random name. This usually means an older rule denies the whole MediaVerse folder, such as the nginx rule MediaVerse used to recommend. Replace it with the rule below; files with readable names stay protected."
-msgstr "网页服务器拒绝了一个随机名称的测试文件。这通常是因为旧规则禁止了整个 MediaVerse 文件夹，例如 MediaVerse 以前推荐的 nginx 规则。请用下面的规则替换它；使用可读名称的文件仍会受到保护。"
+msgid ""
+"The web server refused a test file with a random name. This usually means "
+"an older rule denies the whole MediaVerse folder, such as the nginx rule "
+"MediaVerse used to recommend. Replace it with the rule below; files with "
+"readable names stay protected."
+msgstr ""
+"网页服务器拒绝了一个随机名称的测试文件。这通常是因为旧规则禁止了整个 MediaVerse 文件夹，例如 MediaVerse 以前推荐的 nginx "
+"规则。请用下面的规则替换它；使用可读名称的文件仍会受到保护。"
 
-#. translators: %d: HTTP status code the test file got.
 #: includes/Services/HealthCheckService.php:560
+#. translators: %d: HTTP status code the test file got.
 #, php-format
 msgid "Last check: the test file got HTTP %d."
 msgstr "上次检查：测试文件返回 HTTP %d。"
 
 #: includes/Services/HealthCheckService.php:561
-msgid "Last check: the site could not fetch the test file from itself, so loopback requests may be blocked."
+msgid ""
+"Last check: the site could not fetch the test file from itself, so loopback "
+"requests may be blocked."
 msgstr "上次检查：本站无法从自身获取测试文件，回环请求可能已被阻止。"
 
 #: includes/Services/HealthCheckService.php:567
@@ -6159,7 +6535,10 @@ msgid "Replace the .htaccess file in uploads/wpmediaverse with this one:"
 msgstr "请将 uploads/wpmediaverse 中的 .htaccess 文件替换为以下内容："
 
 #: includes/Services/HeicConverter.php:54
-msgid "This photo is in HEIC format, which this site cannot convert. On iPhone, set Settings > Camera > Formats to Most Compatible, or share the photo as JPEG."
+msgid ""
+"This photo is in HEIC format, which this site cannot convert. On iPhone, "
+"set Settings > Camera > Formats to Most Compatible, or share the photo as "
+"JPEG."
 msgstr "此照片为 HEIC 格式，本站无法转换。在 iPhone 上，请将“设置 > 相机 > 格式”设为“兼容性最佳”，或以 JPEG 格式分享该照片。"
 
 #: includes/Services/HeicConverter.php:63
@@ -6167,7 +6546,9 @@ msgid "This HEIC photo could not be converted. Share it as JPEG and try again."
 msgstr "此 HEIC 照片无法转换。请以 JPEG 格式分享后重试。"
 
 #: includes/Services/ImageMetadataStripper.php:257
-msgid "This image could not be read. Save it again from a photo app and upload the copy."
+msgid ""
+"This image could not be read. Save it again from a photo app and upload the "
+"copy."
 msgstr "无法读取此图片。请使用照片应用重新保存，然后上传副本。"
 
 #: includes/Services/ProfileService.php:221
@@ -6184,7 +6565,9 @@ msgid "People who follow you"
 msgstr "关注你的人"
 
 #: includes/Services/ProfileService.php:306
-msgid "People who follow you can message you. Anyone else can send a message request."
+msgid ""
+"People who follow you can message you. Anyone else can send a message "
+"request."
 msgstr "关注你的人可以给你发消息。其他人可以发送消息请求。"
 
 #: includes/Services/ProfileService.php:307
@@ -6193,7 +6576,9 @@ msgid "People you follow back"
 msgstr "你回关的人"
 
 #: includes/Services/ProfileService.php:307
-msgid "People you follow back can message you. Your other followers can send a message request."
+msgid ""
+"People you follow back can message you. Your other followers can send a "
+"message request."
 msgstr "你回关的人可以给你发消息。你的其他粉丝可以发送消息请求。"
 
 #: includes/Services/ProfileService.php:308
@@ -6210,20 +6595,20 @@ msgstr "无人可以给你发消息，现有聊天中的回复也将停止。"
 msgid "Edit your community profile"
 msgstr "编辑你的社区个人资料"
 
-#. translators: 1: file types, e.g. "JPEG, PNG", 2: size limit, e.g. "2 MB".
 #: includes/Services/ProfileService.php:443
+#. translators: 1: file types, e.g. "JPEG, PNG", 2: size limit, e.g. "2 MB".
 #, php-format
 msgid "%1$s. Max %2$s."
 msgstr "%1$s。最大 %2$s。"
 
-#. translators: %s: the accepted types and size, e.g. "JPEG, PNG. Max 2 MB."
 #: includes/Services/ProfileService.php:467
+#. translators: %s: the accepted types and size, e.g. "JPEG, PNG. Max 2 MB."
 #, php-format
 msgid "This file cannot be an avatar. Use: %s"
 msgstr "此文件不能用作头像。请使用：%s"
 
-#. translators: %s: maximum file size
 #: includes/Services/ProfileService.php:490
+#. translators: %s: maximum file size
 #, php-format
 msgid "Avatar file is too large. Maximum size is %s."
 msgstr "头像文件过大。最大尺寸为 %s。"
@@ -6232,8 +6617,8 @@ msgstr "头像文件过大。最大尺寸为 %s。"
 msgid "Downloads are turned off for this item."
 msgstr "此内容已关闭下载。"
 
-#. translators: 1: storage used, 2: storage limit, e.g. "48 MB".
 #: includes/Services/StorageLimitService.php:138
+#. translators: 1: storage used, 2: storage limit, e.g. "48 MB".
 #, php-format
 msgid "You have used %1$s of %2$s. Delete something to upload more."
 msgstr "已使用 %1$s，共 %2$s。删除一些内容即可上传更多。"
@@ -6258,8 +6643,8 @@ msgstr "该文件为空。请重新选择。"
 msgid "This file extension is not allowed."
 msgstr "不允许使用此文件扩展名。"
 
-#. translators: %s: the server's maximum upload size, e.g. 2 MB.
 #: includes/Services/UploadService.php:942
+#. translators: %s: the server's maximum upload size, e.g. 2 MB.
 #, php-format
 msgid "This file is larger than the server allows (%s). Choose a smaller file."
 msgstr "此文件超过服务器允许的大小（%s）。请选择较小的文件。"
@@ -6282,23 +6667,31 @@ msgstr "您暂时无法上传。"
 
 #: includes/Services/UploadService.php:1120
 #: includes/Services/UploadService.php:1129
-msgid "This image is not a normal photo file. Save it again from a photo editor and try again."
+msgid ""
+"This image is not a normal photo file. Save it again from a photo editor "
+"and try again."
 msgstr "此图片不是正常的照片文件。请使用照片编辑器重新保存后再试一次。"
 
-#. translators: 1: width, 2: height, 3: megapixels allowed
 #: includes/Services/UploadService.php:1157
+#. translators: 1: width, 2: height, 3: megapixels allowed
 #, php-format
-msgid "This image is %1$d x %2$d pixels, which is too large to process. Resize it to under %3$d megapixels and try again."
+msgid ""
+"This image is %1$d x %2$d pixels, which is too large to process. Resize it "
+"to under %3$d megapixels and try again."
 msgstr "此图片尺寸为 %1$d × %2$d 像素，过大无法处理。请将其缩小至 %3$d 百万像素以下后重试。"
 
-#. translators: 1: width, 2: height, 3: longest side allowed in pixels
 #: includes/Services/UploadService.php:1164
+#. translators: 1: width, 2: height, 3: longest side allowed in pixels
 #, php-format
-msgid "This image is %1$d x %2$d pixels, and its longest side is too long to process. Resize it to under %3$s pixels on a side and try again."
+msgid ""
+"This image is %1$d x %2$d pixels, and its longest side is too long to "
+"process. Resize it to under %3$s pixels on a side and try again."
 msgstr "此图片尺寸为 %1$d × %2$d 像素，其最长边过长无法处理。请将其最长边缩小至 %3$s 像素以下后重试。"
 
 #: includes/Services/UploadService.php:1176
-msgid "This image contains data that is not allowed. Save it again from a photo editor and try again."
+msgid ""
+"This image contains data that is not allowed. Save it again from a photo "
+"editor and try again."
 msgstr "此图片包含不允许的数据。请使用照片编辑器重新保存后再试一次。"
 
 #: includes/Services/UploadService.php:1284
@@ -6309,8 +6702,8 @@ msgstr "PDF 文件将上传到您的文档库，而非媒体库。"
 msgid "This file type is not supported."
 msgstr "不支持此文件类型。"
 
-#. translators: %s: max size in MB
 #: includes/Services/UploadService.php:1333
+#. translators: %s: max size in MB
 #, php-format
 msgid "File exceeds the maximum upload size of %s MB."
 msgstr "文件超过了 %s MB 的最大上传大小。"
@@ -6420,7 +6813,9 @@ msgid "Saving..."
 msgstr "保存中…"
 
 #: includes/Shortcodes/Shortcodes.php:946
-msgid "Documents are switched off in MediaVerse settings, so this page has nothing to list."
+msgid ""
+"Documents are switched off in MediaVerse settings, so this page has nothing "
+"to list."
 msgstr "MediaVerse 设置中已关闭文档功能，因此此页面没有可显示的内容。"
 
 #: includes/Shortcodes/Shortcodes.php:947
@@ -6468,82 +6863,104 @@ msgstr "发表评论失败。"
 msgid "You cannot delete this comment."
 msgstr "你无法删除此评论。"
 
-#: includes/Social/CommunityNotificationContract.php:158
+#: includes/Social/CommunityNotificationContract.php:159
 msgid "Reactions to your media"
 msgstr "您的媒体收到的表情回应"
 
-#: includes/Social/CommunityNotificationContract.php:159
+#: includes/Social/CommunityNotificationContract.php:160
 msgid "Someone reacted to a photo, video or audio clip you shared."
 msgstr "有人对您分享的照片、视频或音频做出了表情回应。"
 
 #: includes/Social/CommunityNotificationContract.php:164
+msgid "Replies to your comments"
+msgstr "回复了你的评论"
+
+#: includes/Social/CommunityNotificationContract.php:165
+msgid "Someone replied to a comment you left on a media item."
+msgstr "有人回复了你在媒体项目下发表的评论。"
+
+#: includes/Social/CommunityNotificationContract.php:170
 msgid "Someone mentioned you in a comment on a media item."
 msgstr "有人在一条媒体的评论中提到了您。"
 
-#: includes/Social/NotificationService.php:570
-#: includes/Social/NotificationService.php:619
+#: includes/Social/NotificationService.php:580
+#: includes/Social/NotificationService.php:629
 msgid "Someone"
 msgstr "某人"
 
+#: includes/Social/NotificationService.php:677
 #. translators: {actor} and {others} are placeholders the community bell fills in. Keep them as-is.
-#: includes/Social/NotificationService.php:667
 msgid "{actor} and {others}"
 msgstr "{actor} 和 {others}"
 
+#: includes/Social/NotificationService.php:712
 #. translators: %s: user name
-#: includes/Social/NotificationService.php:702
 #, php-format
 msgid "%s started following you"
 msgstr "%s 开始关注您了"
 
+#: includes/Social/NotificationService.php:717
 #. translators: 1: user name, 2: media title
-#: includes/Social/NotificationService.php:707
 #, php-format
 msgid "%1$s reacted to %2$s"
 msgstr "%1$s 对 %2$s 做出了表情回应"
 
+#: includes/Social/NotificationService.php:720
 #. translators: %s: user name
-#: includes/Social/NotificationService.php:710
 #, php-format
 msgid "%s reacted to your media"
 msgstr "%s 对你的媒体做出了反应"
 
+#: includes/Social/NotificationService.php:728
 #. translators: %s: user name
-#: includes/Social/NotificationService.php:718
 #, php-format
 msgid "%s commented on your media"
 msgstr "%s 评论了你的媒体"
 
+#: includes/Social/NotificationService.php:733
+#. translators: 1: the member who replied, 2: the media item.
+#, php-format
+msgid "%1$s replied to your comment on %2$s"
+msgstr "%1$s 回复了你在 %2$s 下的评论"
+
+#: includes/Social/NotificationService.php:736
 #. translators: %s: user name
-#: includes/Social/NotificationService.php:722
+#, php-format
+msgid "%s replied to your comment"
+msgstr "%s 回复了你的评论"
+
+#: includes/Social/NotificationService.php:740
+#. translators: %s: user name
 #, php-format
 msgid "%s mentioned you"
 msgstr "%s 提到了你"
 
+#: includes/Social/NotificationService.php:745
 #. translators: 1: user name, 2: media title
-#: includes/Social/NotificationService.php:727
 #, php-format
 msgid "%1$s favorited %2$s"
 msgstr "%1$s 收藏了 %2$s"
 
+#: includes/Social/NotificationService.php:748
 #. translators: %s: user name
-#: includes/Social/NotificationService.php:730
 #, php-format
 msgid "%s favorited your media"
 msgstr "%s 收藏了你的媒体"
 
+#: includes/Social/NotificationService.php:752
 #. translators: %s: user name
-#: includes/Social/NotificationService.php:734
 #, php-format
 msgid "%s sent you a message"
 msgstr "%s 给你发来了一条消息"
 
-#: includes/Social/NotificationService.php:737
-msgid "A moderator reviewed your report. Thank you for helping keep the community safe."
+#: includes/Social/NotificationService.php:755
+msgid ""
+"A moderator reviewed your report. Thank you for helping keep the community "
+"safe."
 msgstr "版主已审核你的举报。感谢你协助维护社区安全。"
 
+#: includes/Social/NotificationService.php:759
 #. translators: %s: user name
-#: includes/Social/NotificationService.php:741
 #, php-format
 msgid "%s interacted with your content"
 msgstr "%s 与你的内容有了互动"
@@ -6576,43 +6993,43 @@ msgstr "虚假信息"
 msgid "Other"
 msgstr "其他"
 
-#. translators: %d: media ID.
 #: includes/Social/ReportService.php:277
+#. translators: %d: media ID.
 #, php-format
 msgid "Media #%d (deleted)"
 msgstr "媒体 #%d（已删除）"
 
-#. translators: %d: comment ID.
 #: includes/Social/ReportService.php:287
+#. translators: %d: comment ID.
 #, php-format
 msgid "Comment #%d (deleted)"
 msgstr "评论 #%d（已删除）"
 
-#. translators: %d: comment ID.
 #: includes/Social/ReportService.php:287 includes/Social/ReportService.php:293
+#. translators: %d: comment ID.
 msgid "Comment"
 msgstr "评论"
 
-#. translators: 1: comment excerpt, 2: author name.
 #: includes/Social/ReportService.php:291
+#. translators: 1: comment excerpt, 2: author name.
 #, php-format
 msgid "\"%1$s\" by %2$s"
 msgstr "“%1$s”，作者：%2$s"
 
-#. translators: %d: message ID.
 #: includes/Social/ReportService.php:307
+#. translators: %d: message ID.
 #, php-format
 msgid "Message #%d (deleted)"
 msgstr "消息 #%d（已删除）"
 
-#. translators: 1: message excerpt, 2: sender name.
 #: includes/Social/ReportService.php:311
+#. translators: 1: message excerpt, 2: sender name.
 #, php-format
 msgid "\"%1$s\" from %2$s"
 msgstr "“%1$s”，发送者：%2$s"
 
-#. translators: %d: user ID.
 #: includes/Social/ReportService.php:322
+#. translators: %d: user ID.
 #, php-format
 msgid "Member #%d (deleted)"
 msgstr "成员 #%d（已删除）"
@@ -6701,23 +7118,27 @@ msgstr "从常用标签中选择"
 msgid "No tags found."
 msgstr "未找到标签。"
 
-#. translators: %s: username.
 #: templates/404.php:44
+#. translators: %s: username.
 #, php-format
 msgid "We couldn't find @%s"
 msgstr "未找到 @%s"
 
-#. translators: %s: username.
 #: templates/404.php:45
+#. translators: %s: username.
 msgid "Profile not found"
 msgstr "未找到个人资料"
 
 #: templates/404.php:46
-msgid "The profile you're looking for doesn't exist or was removed. Browse the community instead."
+msgid ""
+"The profile you're looking for doesn't exist or was removed. Browse the "
+"community instead."
 msgstr "您查找的个人资料不存在或已被删除。请浏览社区其他内容。"
 
 #: templates/404.php:50
-msgid "This album doesn't exist or has been removed. Keep exploring - there's plenty more to see."
+msgid ""
+"This album doesn't exist or has been removed. Keep exploring - there's "
+"plenty more to see."
 msgstr "该相册不存在或已被删除。继续探索吧，还有更多精彩内容等着您。"
 
 #: templates/404.php:53
@@ -6725,7 +7146,9 @@ msgid "Collection not found"
 msgstr "未找到合集"
 
 #: templates/404.php:54
-msgid "This collection doesn't exist or has been removed. Keep exploring - there's plenty more to see."
+msgid ""
+"This collection doesn't exist or has been removed. Keep exploring - there's "
+"plenty more to see."
 msgstr "该合集不存在或已被删除。继续探索吧，还有更多精彩内容等着您。"
 
 #: templates/404.php:58
@@ -6733,7 +7156,9 @@ msgid "We couldn't find that media"
 msgstr "找不到该媒体"
 
 #: templates/404.php:59
-msgid "The item you're looking for doesn't exist, has been removed, or is set to private."
+msgid ""
+"The item you're looking for doesn't exist, has been removed, or is set to "
+"private."
 msgstr "您查找的内容不存在、已被删除，或设置了隐私限制。"
 
 #: templates/404.php:77 templates/explore.php:549 templates/explore.php:605
@@ -6744,8 +7169,8 @@ msgstr "浏览所有媒体"
 msgid "Or jump to a popular tag"
 msgstr "或直接查看热门标签"
 
-#. translators: %d: media id
 #: templates/admin/ai-review.php:40
+#. translators: %d: media id
 #, php-format
 msgid "AI Review - Media #%d"
 msgstr "AI 审核 - 媒体 #%d"
@@ -6767,7 +7192,9 @@ msgid "Not reported"
 msgstr "未提供"
 
 #: templates/admin/ai-review.php:88
-msgid "AI is still processing this media. Reload this page in a moment to see the result."
+msgid ""
+"AI is still processing this media. Reload this page in a moment to see the "
+"result."
 msgstr "AI 仍在处理此媒体。请稍后刷新页面查看结果。"
 
 #: templates/admin/ai-review.php:92
@@ -6775,7 +7202,10 @@ msgid "The last AI run failed for this media. You can re-run it below."
 msgstr "此媒体的上一次 AI 处理失败。您可以在下方重新运行。"
 
 #: templates/admin/ai-review.php:97
-msgid "No AI description or tags are stored for this media yet. If you expected results, make sure an AI provider is configured under MediaVerse settings, then use Re-run AI below."
+msgid ""
+"No AI description or tags are stored for this media yet. If you expected "
+"results, make sure an AI provider is configured under MediaVerse settings, "
+"then use Re-run AI below."
 msgstr "此媒体尚未保存 AI 描述或标签。如果您预期会有结果，请先在 MediaVerse 设置中配置 AI 服务提供商，然后使用下方的“重新运行 AI”。"
 
 #: templates/admin/ai-review.php:101
@@ -6783,8 +7213,14 @@ msgid "Edit & Accept"
 msgstr "编辑并接受"
 
 #: templates/admin/ai-review.php:103
-msgid "Review the AI-generated description and tags. Editing here does not change the media until you click Accept. Accepting copies the description into the media and applies the tags. Rejecting clears the AI result so it will not be used as alt text."
-msgstr "请审核 AI 生成的描述和标签。在此编辑不会更改媒体，直到您点击“接受”。接受后，描述会复制到媒体中，并应用这些标签。拒绝会清除 AI 结果，使其不会用作替代文本。"
+msgid ""
+"Review the AI-generated description and tags. Editing here does not change "
+"the media until you click Accept. Accepting copies the description into the "
+"media and applies the tags. Rejecting clears the AI result so it will not "
+"be used as alt text."
+msgstr ""
+"请审核 AI 生成的描述和标签。在此编辑不会更改媒体，直到您点击“接受”。接受后，描述会复制到媒体中，并应用这些标签。拒绝会清除 AI "
+"结果，使其不会用作替代文本。"
 
 #: templates/admin/ai-review.php:117
 msgid "AI description"
@@ -6807,7 +7243,9 @@ msgid "Accept & apply"
 msgstr "接受并应用"
 
 #: templates/admin/ai-review.php:137
-msgid "Reject and clear the AI description and tags for this media? It will no longer be used as alt text."
+msgid ""
+"Reject and clear the AI description and tags for this media? It will no "
+"longer be used as alt text."
 msgstr "确定要拒绝并清除此媒体的 AI 描述和标签吗？之后将不再用作替代文本。"
 
 #: templates/admin/ai-review.php:138
@@ -6823,7 +7261,9 @@ msgid "Back to Documents"
 msgstr "返回文档列表"
 
 #: templates/admin/document-single.php:45
-msgid "This document is in the trash. It is not served to anyone, including its owner, until it is restored."
+msgid ""
+"This document is in the trash. It is not served to anyone, including its "
+"owner, until it is restored."
 msgstr "此文档位于回收站中。在恢复之前，任何人（包括其所有者）都无法访问。"
 
 #: templates/admin/document-single.php:64
@@ -6835,7 +7275,9 @@ msgid "What the member and everyone they share it with sees."
 msgstr "成员及其分享对象所看到的内容。"
 
 #: templates/admin/document-single.php:83
-msgid "The address of the document. Changing it breaks links anybody already holds, so it is left alone unless you change it here."
+msgid ""
+"The address of the document. Changing it breaks links anybody already "
+"holds, so it is left alone unless you change it here."
 msgstr "文档的地址。更改后，已获得的链接将失效，因此除非您在此处修改，否则将保持不变。"
 
 #: templates/admin/document-single.php:98
@@ -6843,7 +7285,9 @@ msgid "Separated by commas. Clearing the field removes every tag."
 msgstr "以逗号分隔。清空此字段将移除所有标签。"
 
 #: templates/admin/document-single.php:116
-msgid "People the owner shared it with directly keep their access whatever this says."
+msgid ""
+"People the owner shared it with directly keep their access whatever this "
+"says."
 msgstr "所有者直接分享给他人的用户，无论此处设置为何，都将保留访问权限。"
 
 #: templates/admin/document-single.php:127
@@ -6872,7 +7316,9 @@ msgid "View on site"
 msgstr "在网站上查看"
 
 #: templates/admin/documents.php:63
-msgid "Every document members have uploaded. Open one to fix its title, slug or tags."
+msgid ""
+"Every document members have uploaded. Open one to fix its title, slug or "
+"tags."
 msgstr "成员上传的所有文档。打开任一文档即可修改其标题、别名或标签。"
 
 #: templates/admin/documents.php:81 templates/documents.php:82
@@ -6915,8 +7361,8 @@ msgstr "批量操作"
 msgid "Move to trash"
 msgstr "移至回收站"
 
-#. translators: %s: number of documents.
 #: templates/admin/documents.php:151 templates/documents.php:161
+#. translators: %s: number of documents.
 #, php-format
 msgid "%s document"
 msgid_plural "%s documents"
@@ -6928,8 +7374,8 @@ msgstr[1] "%s 个文档"
 msgid "Select all"
 msgstr "全选"
 
-#. translators: %s: document title.
 #: templates/admin/documents.php:188
+#. translators: %s: document title.
 #, php-format
 msgid "Select %s"
 msgstr "选择 %s"
@@ -6959,7 +7405,10 @@ msgid "Error"
 msgstr "错误"
 
 #: templates/admin/webhook-failures.php:52
-msgid "The 10 most recent failed attempts. Timeouts and server errors (5xx) are retried up to 3 times, so one event can appear more than once; other errors are not retried."
+msgid ""
+"The 10 most recent failed attempts. Timeouts and server errors (5xx) are "
+"retried up to 3 times, so one event can appear more than once; other errors "
+"are not retried."
 msgstr "显示最近 10 次失败的尝试。超时和服务器错误（5xx）最多会重试 3 次，因此同一事件可能会出现多次；其他错误不会重试。"
 
 #: templates/album.php:126
@@ -7042,8 +7491,8 @@ msgstr "浏览所有文档"
 msgid "Documents pagination"
 msgstr "文档分页"
 
-#. translators: 1: current page, 2: total pages.
 #: templates/documents.php:273
+#. translators: 1: current page, 2: total pages.
 #, php-format
 msgid "Page %1$s of %2$s"
 msgstr "第 %1$s 页，共 %2$s 页"
@@ -7064,14 +7513,14 @@ msgstr "登录"
 msgid "Register"
 msgstr "注册"
 
-#. translators: %s: tag name
 #: templates/explore.php:83
+#. translators: %s: tag name
 #, php-format
 msgid "Tag: %s"
 msgstr "标签：%s"
 
-#. translators: %s: category name
 #: templates/explore.php:90
+#. translators: %s: category name
 #, php-format
 msgid "Category: %s"
 msgstr "分类：%s"
@@ -7100,9 +7549,9 @@ msgstr "搜索成员"
 msgid "People"
 msgstr "成员"
 
-#. translators: %d: number of selected items.
 #: templates/explore.php:416 templates/partials/dashboard-content.php:287
 #: templates/partials/dashboard-content.php:289
+#. translators: %d: number of selected items.
 #, php-format
 msgid "%d selected"
 msgstr "已选择 %d 项"
@@ -7131,8 +7580,8 @@ msgstr "已添加到相册。"
 msgid "Bulk action failed."
 msgstr "批量操作失败。"
 
-#. translators: 1: number changed. 2: number selected. 3: number skipped.
 #: templates/explore.php:425 templates/partials/dashboard-content.php:299
+#. translators: 1: number changed. 2: number selected. 3: number skipped.
 #, php-format
 msgid "%1$d of %2$d updated. %3$d were not yours to change."
 msgstr "已更新 %2$d 项中的 %1$d 项。%3$d 项不属于你，无法更改。"
@@ -7165,14 +7614,14 @@ msgstr "要添加到所选项的标签"
 msgid "Add tags"
 msgstr "添加标签"
 
-#. translators: %s: tag slug that could not be found.
 #: templates/explore.php:558
+#. translators: %s: tag slug that could not be found.
 #, php-format
 msgid "Tag \"%s\" not found"
 msgstr "未找到标签“%s”"
 
-#. translators: %s: category slug that could not be found.
 #: templates/explore.php:560
+#. translators: %s: category slug that could not be found.
 #, php-format
 msgid "Category \"%s\" not found"
 msgstr "未找到分类“%s”"
@@ -7181,8 +7630,8 @@ msgstr "未找到分类“%s”"
 msgid "Browse all media, or pick a popular tag below."
 msgstr "浏览全部媒体，或选择下方的热门标签。"
 
-#. translators: %s: search term entered by the user.
 #: templates/explore.php:569
+#. translators: %s: search term entered by the user.
 #, php-format
 msgid "No results for \"%s\""
 msgstr "未找到与“%s”相关的结果"
@@ -7191,20 +7640,22 @@ msgstr "未找到与“%s”相关的结果"
 msgid "Try a different keyword or browse by popular tag:"
 msgstr "请尝试其他关键词，或按热门标签浏览："
 
-#. translators: %s: tag name being filtered on.
 #: templates/explore.php:591
+#. translators: %s: tag name being filtered on.
 #, php-format
 msgid "No media tagged \"%s\" yet"
 msgstr "暂无带有“%s”标签的媒体。"
 
-#. translators: %s: category name being filtered on.
 #: templates/explore.php:593
+#. translators: %s: category name being filtered on.
 #, php-format
 msgid "No media in \"%s\" yet"
 msgstr "“%s”中暂无媒体。"
 
 #: templates/explore.php:594
-msgid "Nothing matches this filter right now. Browse everything, or pick another filter."
+msgid ""
+"Nothing matches this filter right now. Browse everything, or pick another "
+"filter."
 msgstr "当前没有内容符合此滤镜。浏览全部内容，或选择其他滤镜。"
 
 #: templates/explore.php:600
@@ -7223,14 +7674,14 @@ msgstr "暂无已分享的媒体。"
 msgid "Be the first to share something with the community!"
 msgstr "成为第一个与社区分享内容的人！"
 
-#. translators: %s: author display name. Plain name (no badge HTML) for attribute context.
 #: templates/media-single.php:209
+#. translators: %s: author display name. Plain name (no badge HTML) for attribute context.
 #, php-format
 msgid "Follow %s"
 msgstr "关注 %s"
 
-#. translators: %s: folder name.
 #: templates/media-single.php:310
+#. translators: %s: folder name.
 #, php-format
 msgid "in %s"
 msgstr "%s后"
@@ -7242,13 +7693,6 @@ msgstr "此媒体仅限成员查看。"
 #: templates/media-single.php:327
 msgid "Log in to view this media."
 msgstr "请登录后查看此媒体。"
-
-#. translators: 1: document type, 2: file size.
-#: templates/media-single.php:518
-#, php-format
-msgctxt "document card detail"
-msgid "%1$s document, %2$s"
-msgstr "%1$s 文档，%2$s"
 
 #: templates/media-single.php:707 templates/partials/shared-ui-frame.php:97
 #: templates/partials/shared-ui-frame.php:566
@@ -7566,57 +8010,65 @@ msgstr "你的名称可在社区个人资料中修改。"
 msgid "Recently saved"
 msgstr "最近保存"
 
-#. translators: %s: the search the member typed.
 #: templates/partials/dashboard-content.php:169
+#. translators: %s: the search the member typed.
 #, php-format
 msgid "No results for \"%s\"."
 msgstr "没有“%s”的搜索结果。"
 
-#. translators: %s: album name.
 #: templates/partials/dashboard-content.php:192
+#. translators: %s: album name.
 #, php-format
 msgid "In: %s"
 msgstr "所属：%s"
 
-#. translators: %s: album name.
 #: templates/partials/dashboard-content.php:194
+#. translators: %s: album name.
 #, php-format
 msgid "Moves from %s"
 msgstr "从 %s 移出"
 
-#. translators: 1: number of photos, 2: privacy level.
 #: templates/partials/dashboard-content.php:196
 #: templates/partials/dashboard-content.php:198
+#. translators: 1: number of photos, 2: privacy level.
 #, php-format
-msgid "%1$d item is set to be more private than \"%2$s\". While it is in this album, it will show as \"%2$s\"."
-msgid_plural "%1$d items are set to be more private than \"%2$s\". While they are in this album, they will show as \"%2$s\"."
+msgid ""
+"%1$d item is set to be more private than \"%2$s\". While it is in this "
+"album, it will show as \"%2$s\"."
+msgid_plural ""
+"%1$d items are set to be more private than \"%2$s\". While they are in this "
+"album, they will show as \"%2$s\"."
 msgstr[0] "%1$d 个项目的隐私设置比“%2$s”更严格。在此相册中时，它将显示为“%2$s”。"
 msgstr[1] "%1$d 个项目的隐私设置比“%2$s”更严格。在此相册中时，它们将显示为“%2$s”。"
 
-#. translators: %s: album privacy, e.g. "Public".
 #: templates/partials/dashboard-content.php:200
+#. translators: %s: album privacy, e.g. "Public".
 #, php-format
 msgid "Show them as \"%s\""
 msgstr "将它们显示为“%s”"
 
-#. translators: %s: quoted photo titles.
 #: templates/partials/dashboard-content.php:202
+#. translators: %s: quoted photo titles.
 #, php-format
 msgid "Photos: %s."
 msgstr "照片：%s。"
 
-#. translators: %d: number of further photos.
 #: templates/partials/dashboard-content.php:204
+#. translators: %d: number of further photos.
 #, php-format
 msgid "and %d more"
 msgstr "另有 %d 项"
 
-#. translators: 1: number of photos, 2: album privacy, e.g. "Only me".
 #: templates/partials/dashboard-content.php:206
 #: templates/partials/dashboard-content.php:208
+#. translators: 1: number of photos, 2: album privacy, e.g. "Only me".
 #, php-format
-msgid "Changing this album to \"%2$s\" makes its %1$d item show as \"%2$s\" while it is in it."
-msgid_plural "Changing this album to \"%2$s\" makes its %1$d items show as \"%2$s\" while they are in it."
+msgid ""
+"Changing this album to \"%2$s\" makes its %1$d item show as \"%2$s\" while "
+"it is in it."
+msgid_plural ""
+"Changing this album to \"%2$s\" makes its %1$d items show as \"%2$s\" while "
+"they are in it."
 msgstr[0] "将此相册设为“%2$s”后，其中 %1$d 个项目在相册内时将显示为“%2$s”。"
 msgstr[1] "将此相册设为“%2$s”后，其中 %1$d 个项目在相册内时将显示为“%2$s”。"
 
@@ -7624,40 +8076,42 @@ msgstr[1] "将此相册设为“%2$s”后，其中 %1$d 个项目在相册内�
 msgid "Change album privacy"
 msgstr "更改相册隐私"
 
-#. translators: %d: number of photos.
 #: templates/partials/dashboard-content.php:211
 #: templates/partials/dashboard-content.php:213
+#. translators: %d: number of photos.
 #, php-format
 msgid "%d item is in an album and keeps its privacy until it leaves it."
 msgid_plural "%d items are in an album and keep its privacy until they leave it."
 msgstr[0] "%d 个项目位于相册中，在移出相册前将保留自身的隐私设置。"
 msgstr[1] "%d 个项目位于相册中，在移出相册前将保留自身的隐私设置。"
 
-#. translators: %s: privacy level, e.g. Members.
 #: templates/partials/dashboard-content.php:215
+#. translators: %s: privacy level, e.g. Members.
 #, php-format
 msgid "%s (album)"
 msgstr "%s（相册）"
 
-#. translators: 1: album name, 2: privacy level.
 #: templates/partials/dashboard-content.php:217
 #: templates/partials/shared-ui-frame.php:134
+#. translators: 1: album name, 2: privacy level.
 #, php-format
-msgid "This photo follows album \"%1$s\" (%2$s). Change the album's privacy, or take the photo out of the album."
+msgid ""
+"This photo follows album \"%1$s\" (%2$s). Change the album's privacy, or "
+"take the photo out of the album."
 msgstr "此照片跟随相册“%1$s”（%2$s）的隐私设置。请更改该相册的隐私设置，或将此照片移出相册。"
 
-#. translators: %d: number of photos.
 #: templates/partials/dashboard-content.php:219
 #: templates/partials/dashboard-content.php:221
+#. translators: %d: number of photos.
 #, php-format
 msgid "%d item moved from another album."
 msgid_plural "%d items moved from other albums."
 msgstr[0] "已从其他相册移入 %d 张照片。"
 msgstr[1] "已从其他相册移入 %d 张照片。"
 
-#. translators: %d: number of photos.
 #: templates/partials/dashboard-content.php:223
 #: templates/partials/dashboard-content.php:225
+#. translators: %d: number of photos.
 #, php-format
 msgid "%d item removed; it is back to its own privacy."
 msgid_plural "%d items removed; each is back to its own privacy."
@@ -7672,14 +8126,14 @@ msgstr "YYYY-MM-DD"
 msgid "Value"
 msgstr "值"
 
-#. translators: %d: number of items.
 #: templates/partials/dashboard-content.php:232
+#. translators: %d: number of items.
 #, php-format
 msgid "%d items"
 msgstr "%d 项"
 
-#. translators: 1: rejected file names, 2: supported extensions.
 #: templates/partials/dashboard-content.php:244
+#. translators: 1: rejected file names, 2: supported extensions.
 #, php-format
 msgid "File type not allowed: %1$s. Supported: %2$s"
 msgstr "不允许的文件类型：%1$s。支持的格式：%2$s"
@@ -7689,9 +8143,9 @@ msgstr "不允许的文件类型：%1$s。支持的格式：%2$s"
 msgid "Upload failed."
 msgstr "上传失败。"
 
-#. translators: %d: number of files picked for upload.
 #: templates/partials/dashboard-content.php:254
 #: templates/partials/dashboard-content.php:256
+#. translators: %d: number of files picked for upload.
 #, php-format
 msgid "Upload %d file"
 msgid_plural "Upload %d files"
@@ -7881,7 +8335,9 @@ msgid "No collections yet"
 msgstr "还没有合集"
 
 #: templates/partials/dashboard-content.php:1387
-msgid "Save media you like with the Save button, or create a smart collection that fills itself."
+msgid ""
+"Save media you like with the Save button, or create a smart collection that "
+"fills itself."
 msgstr "用“保存”按钮保存你喜欢的媒体，或创建一个自动填充的智能合集。"
 
 #: templates/partials/dashboard-content.php:1388
@@ -7889,7 +8345,9 @@ msgid "Create a smart collection that fills itself from rules you set."
 msgstr "创建一个根据你设置的规则自动填充的智能合集。"
 
 #: templates/partials/dashboard-content.php:1434
-msgid "Your Favorites collection keeps its name and stays private: only you can see it. You can change its description."
+msgid ""
+"Your Favorites collection keeps its name and stays private: only you can "
+"see it. You can change its description."
 msgstr "“收藏”合集会保留其名称并保持私密：只有你能看到它。你可以修改其描述。"
 
 #: templates/partials/dashboard-content.php:1442
@@ -7905,11 +8363,15 @@ msgid "Public: anyone can see it"
 msgstr "公开：任何人都可以查看"
 
 #: templates/partials/dashboard-content.php:1461
-msgid "Controls who can open the collection itself. Each item inside keeps its own privacy."
+msgid ""
+"Controls who can open the collection itself. Each item inside keeps its own "
+"privacy."
 msgstr "控制谁可以打开此合集本身。合集中的每一项保留各自的隐私设置。"
 
 #: templates/partials/dashboard-content.php:1494
-msgid "Media that matches your rules appears automatically. Different fields must all match; several values of the same field match any of them."
+msgid ""
+"Media that matches your rules appears automatically. Different fields must "
+"all match; several values of the same field match any of them."
 msgstr "符合你规则的媒体会自动显示。不同字段必须全部匹配；同一字段的多个值只需匹配其中任意一个。"
 
 #: templates/partials/dashboard-content.php:1500
@@ -7934,7 +8396,9 @@ msgid "Album Media & Cover"
 msgstr "相册媒体与封面"
 
 #: templates/partials/dashboard-content.php:1623
-msgid "Click a thumbnail to toggle selection. Click \"Set Cover\" to choose the album cover."
+msgid ""
+"Click a thumbnail to toggle selection. Click \"Set Cover\" to choose the "
+"album cover."
 msgstr "点击缩略图可切换选中状态。点击“设为封面”可选择相册封面。"
 
 #: templates/partials/dashboard-content.php:1626
@@ -7953,8 +8417,8 @@ msgstr "加载更多媒体"
 msgid "No tags on this member's media yet."
 msgstr "该成员的媒体还没有标签。"
 
-#. translators: %d: total number of tags.
 #: templates/partials/explore-tag-cloud.php:117
+#. translators: %d: total number of tags.
 #, php-format
 msgid "More tags (%d)"
 msgstr "更多标签（%d）"
@@ -7973,7 +8437,9 @@ msgid "Title cannot be empty."
 msgstr "标题不能为空。"
 
 #: templates/partials/media-edit-form.php:41
-msgid "Tick to regenerate the URL slug from the new title. Off by default to keep inbound links stable."
+msgid ""
+"Tick to regenerate the URL slug from the new title. Off by default to keep "
+"inbound links stable."
 msgstr "勾选后将根据新标题重新生成 URL 别名。默认关闭，以保持外部链接稳定。"
 
 #: templates/partials/media-edit-form.php:45
@@ -7993,7 +8459,10 @@ msgid "Allow viewers to download this media"
 msgstr "允许观看者下载此媒体"
 
 #: templates/partials/media-edit-form.php:106
-msgid "Uncheck to remove the Download button and the player's download option for this item. It cannot stop someone who can play or view it from saving or recording it. The site-wide download setting still applies."
+msgid ""
+"Uncheck to remove the Download button and the player's download option for "
+"this item. It cannot stop someone who can play or view it from saving or "
+"recording it. The site-wide download setting still applies."
 msgstr "取消勾选将移除此项目的“下载”按钮及播放器中的下载选项。这无法阻止能播放或查看该媒体的人将其保存或录制下来。全站的下载设置仍然有效。"
 
 #: templates/partials/media-edit-form.php:115
@@ -8058,13 +8527,13 @@ msgstr "无法保存。你的更改仍保留在此处。"
 msgid "Delete this comment?"
 msgstr "确定删除此评论吗？"
 
-#. translators: used when the comment has exactly one reply.
 #: templates/partials/shared-ui-frame.php:87
+#. translators: used when the comment has exactly one reply.
 msgid "Delete this comment and its reply?"
 msgstr "删除此评论及其回复？"
 
-#. translators: %d: number of replies (2 or more).
 #: templates/partials/shared-ui-frame.php:89
+#. translators: %d: number of replies (2 or more).
 #, php-format
 msgid "Delete this comment and its %d replies?"
 msgstr "删除此评论及其 %d 条回复？"
@@ -8111,8 +8580,8 @@ msgstr "媒体设置已保存。"
 msgid "Please select files to upload."
 msgstr "请选择要上传的文件。"
 
-#. translators: %s: album name.
 #: templates/partials/shared-ui-frame.php:118
+#. translators: %s: album name.
 #, php-format
 msgid "Album \"%s\" created!"
 msgstr "相册“%s”已创建！"
@@ -8145,8 +8614,8 @@ msgstr "无法复制链接。请使用“打开”按钮在新标签页中查看
 msgid "This media is not available for download."
 msgstr "此媒体不可下载。"
 
-#. translators: 1: album name, 2: privacy level.
 #: templates/partials/shared-ui-frame.php:132
+#. translators: 1: album name, 2: privacy level.
 #, php-format
 msgid "Follows album \"%1$s\" (%2$s)"
 msgstr "已关注相册“%1$s”（%2$s）"
@@ -8271,31 +8740,49 @@ msgstr "更改"
 msgid "Total"
 msgstr "总计"
 
-#. translators: 1: shown count, 2: total count
 #: templates/partials/usage-history.php:83
+#. translators: 1: shown count, 2: total count
 #, php-format
 msgid "Showing %1$s of %2$s"
 msgstr "显示 %1$s / %2$s"
 
-#. translators: 1: required PHP version, 2: PHP version this site runs.
 #: wpmediaverse.php:66
+#. translators: 1: required PHP version, 2: PHP version this site runs.
 #, php-format
-msgid "MediaVerse needs PHP %1$s or later, and this site is running PHP %2$s. The plugin has stopped itself rather than take the site down. Ask your host to update PHP. Your media and settings are untouched."
-msgstr "MediaVerse 需要 PHP %1$s 或更高版本，但本站点当前运行的是 PHP %2$s。为避免影响网站运行，插件已自动停止。请联系您的主机服务商升级 PHP。您的媒体和设置未受任何影响。"
+msgid ""
+"MediaVerse needs PHP %1$s or later, and this site is running PHP %2$s. The "
+"plugin has stopped itself rather than take the site down. Ask your host to "
+"update PHP. Your media and settings are untouched."
+msgstr ""
+"MediaVerse 需要 PHP %1$s 或更高版本，但本站点当前运行的是 PHP "
+"%2$s。为避免影响网站运行，插件已自动停止。请联系您的主机服务商升级 PHP。您的媒体和设置未受任何影响。"
 
 #: wpmediaverse.php:71
-msgid "MediaVerse could not load: part of the plugin is missing, which usually means an upload or update did not finish. Re-install the plugin from a complete copy. Nothing has been deleted. Your media, settings and members are untouched."
-msgstr "MediaVerse 无法加载：插件的部分文件缺失，这通常是因为上传或更新未完成。请从完整的副本重新安装插件。没有任何内容被删除。您的媒体、设置和成员均未受影响。"
+msgid ""
+"MediaVerse could not load: part of the plugin is missing, which usually "
+"means an upload or update did not finish. Re-install the plugin from a "
+"complete copy. Nothing has been deleted. Your media, settings and members "
+"are untouched."
+msgstr ""
+"MediaVerse "
+"无法加载：插件的部分文件缺失，这通常是因为上传或更新未完成。请从完整的副本重新安装插件。没有任何内容被删除。您的媒体、设置和成员均未受影响。"
 
 #: wpmediaverse.php:175
-msgid "MediaVerse: the bundled licensing and update SDK is incomplete, so automatic updates are turned off. Reinstall the plugin from a complete package to restore them. Every other feature works normally."
+msgid ""
+"MediaVerse: the bundled licensing and update SDK is incomplete, so "
+"automatic updates are turned off. Reinstall the plugin from a complete "
+"package to restore them. Every other feature works normally."
 msgstr "MediaVerse：内置的授权与更新组件不完整，因此自动更新已关闭。请从完整的安装包重新安装插件以恢复更新功能。其他所有功能均可正常使用。"
 
-#. translators: 1: free version, 2: Pro version present, 3: required Pro version.
 #: wpmediaverse.php:290
+#. translators: 1: free version, 2: Pro version present, 3: required Pro version.
 #, php-format
-msgid "MediaVerse %1$s works best with MediaVerse Pro %3$s or later (you have Pro %2$s). Please update MediaVerse Pro for full compatibility."
-msgstr "MediaVerse %1$s 与 MediaVerse Pro %3$s 或更高版本搭配使用效果最佳（您当前安装的是 Pro %2$s）。请更新 MediaVerse Pro 以获得完整的兼容性。"
+msgid ""
+"MediaVerse %1$s works best with MediaVerse Pro %3$s or later (you have Pro "
+"%2$s). Please update MediaVerse Pro for full compatibility."
+msgstr ""
+"MediaVerse %1$s 与 MediaVerse Pro %3$s 或更高版本搭配使用效果最佳（您当前安装的是 Pro %2$s）。请更新 "
+"MediaVerse Pro 以获得完整的兼容性。"
 
 #: assets/js/admin/secret-fields.js:71
 msgid "Will be removed when you save"
@@ -8309,8 +8796,8 @@ msgstr "媒体预览"
 msgid "Remove media"
 msgstr "移除媒体"
 
-#. translators: %d: number of files being uploaded.
 #: assets/js/bp-activity-media.js:346 assets/js/bp-activity-media.js:384
+#. translators: %d: number of files being uploaded.
 msgid "Uploading %d files..."
 msgstr "正在上传 %d 个文件……"
 
@@ -8574,7 +9061,9 @@ msgid "Not found"
 msgstr "未找到"
 
 #: build/blocks/album-viewer/index.js:1
-msgid "This album is not public. Only people allowed to see it will see it on this page; everyone else sees nothing."
+msgid ""
+"This album is not public. Only people allowed to see it will see it on this "
+"page; everyone else sees nothing."
 msgstr "此相册未公开。只有获得查看权限的人才能在此页面看到它，其他人将看不到任何内容。"
 
 #: build/blocks/album-viewer/index.js:1
@@ -8648,12 +9137,16 @@ msgid "Could not load a preview. The feed will still render on the published pag
 msgstr "无法加载预览。动态仍会显示在已发布的页面上。"
 
 #: build/blocks/explore-feed/index.js:1
-msgid "No media to show yet. Upload media first - the published page shows whatever exists at the time."
+msgid ""
+"No media to show yet. Upload media first - the published page shows "
+"whatever exists at the time."
 msgstr "暂无可显示的媒体。请先上传媒体，已发布的页面会显示当时已有的内容。"
 
-#. translators: %d: items per page setting.
 #: build/blocks/explore-feed/index.js:2
-msgid "Preview sample. Visitors filter and search this feed live; the published page shows up to %d items."
+#. translators: %d: items per page setting.
+msgid ""
+"Preview sample. Visitors filter and search this feed live; the published "
+"page shows up to %d items."
 msgstr "预览示例。访客可以在此动态中实时筛选和搜索；已发布的页面最多显示 %d 条内容。"
 
 #: build/blocks/media-grid/index.js:1
@@ -8729,21 +9222,25 @@ msgid "Could not load a preview. The grid will still render on the published pag
 msgstr "无法加载预览。网格仍会在已发布页面中显示。"
 
 #: build/blocks/media-grid/index.js:1
-msgid "No media matches these filters yet. Widen the filters, or upload media first - the published page will show whatever matches at the time."
+msgid ""
+"No media matches these filters yet. Widen the filters, or upload media "
+"first - the published page will show whatever matches at the time."
 msgstr "暂无符合这些筛选条件的媒体。请放宽筛选条件，或先上传媒体。已发布页面将显示当时符合条件的内容。"
 
-#. translators: 1: number shown in the editor preview, 2: items per page setting.
 #: build/blocks/media-grid/index.js:2
-msgid "Previewing %1$d of up to %2$d items. Live counts update on the published page."
+#. translators: 1: number shown in the editor preview, 2: items per page setting.
+msgid ""
+"Previewing %1$d of up to %2$d items. Live counts update on the published "
+"page."
 msgstr "正在预览最多 %2$d 项中的 %1$d 项。实时计数将在已发布页面中更新。"
 
-#. translators: %d: items per page setting.
 #: build/blocks/media-grid/index.js:3
+#. translators: %d: items per page setting.
 msgid "Preview sample. The published page shows up to %d items without page links."
 msgstr "预览示例。已发布页面最多显示 %d 项，且不含分页链接。"
 
-#. translators: %d: items per page setting.
 #: build/blocks/media-grid/index.js:4
+#. translators: %d: items per page setting.
 msgid "Preview sample. The published page shows up to %d items with pagination."
 msgstr "预览示例。已发布页面最多显示 %d 项，并带有分页。"
 
@@ -8828,7 +9325,9 @@ msgid "Drag & drop upload area will appear on the frontend."
 msgstr "拖放上传区域将显示在前台。"
 
 #: build/blocks/member-photos/index.js:1
-msgid "Specific user ID to show, or leave empty (0) to auto-detect: BuddyPress displayed member → post author → current user."
+msgid ""
+"Specific user ID to show, or leave empty (0) to auto-detect: BuddyPress "
+"displayed member → post author → current user."
 msgstr "要显示的特定用户 ID，留空（0）则自动检测：BuddyPress 当前显示的成员 → 文章作者 → 当前用户。"
 
 #: build/blocks/member-photos/index.js:1
@@ -8864,7 +9363,9 @@ msgid "Member photos load from this user's media on the frontend."
 msgstr "成员照片从此用户的媒体中加载，显示在前台。"
 
 #: build/blocks/pdf-viewer/index.js:1
-msgid "Numeric ID of an MVS media item whose file is a PDF. Upload your PDF first via the Upload page or shortcode."
+msgid ""
+"Numeric ID of an MVS media item whose file is a PDF. Upload your PDF first "
+"via the Upload page or shortcode."
 msgstr "文件为 PDF 的 MVS 媒体项目的数字 ID。请先通过上传页面或短代码上传 PDF。"
 
 #: build/blocks/pdf-viewer/index.js:1
@@ -8876,7 +9377,9 @@ msgid "Show browser PDF toolbar"
 msgstr "显示浏览器 PDF 工具栏"
 
 #: build/blocks/pdf-viewer/index.js:1
-msgid "Toggle the native PDF toolbar (page navigation, zoom, download). Browser support varies - Chrome and Firefox honor it, Safari ignores."
+msgid ""
+"Toggle the native PDF toolbar (page navigation, zoom, download). Browser "
+"support varies - Chrome and Firefox honor it, Safari ignores."
 msgstr "切换原生 PDF 工具栏（页面导航、缩放、下载）。各浏览器支持情况不同：Chrome 和 Firefox 支持此功能，Safari 则会忽略。"
 
 #: build/blocks/pdf-viewer/index.js:1
@@ -8891,15 +9394,146 @@ msgstr "PDF 将直接在前台显示。"
 msgid "Set a Media ID in the sidebar - the file must be a PDF."
 msgstr "请在侧边栏中设置媒体 ID，且文件必须为 PDF。"
 
+#: templates/media-single.php:518
+#. translators: 1: document type, 2: file size.
+#, php-format
+msgctxt "document card detail"
+msgid "%1$s document, %2$s"
+msgstr "%1$s 文档，%2$s"
+
 #: build/blocks/album-viewer/block.json
 msgctxt "block title"
 msgid "Album Viewer"
 msgstr "相册查看器"
 
+#: build/blocks/dashboard-view/block.json
+msgctxt "block title"
+msgid "MVS Dashboard View"
+msgstr "MVS 仪表盘视图"
+
+#: build/blocks/explore-feed/block.json
+msgctxt "block title"
+msgid "Explore Feed"
+msgstr "探索动态"
+
+#: build/blocks/explore-view/block.json
+msgctxt "block title"
+msgid "MVS Explore View"
+msgstr "MVS 探索视图"
+
+#: build/blocks/media-grid/block.json
+msgctxt "block title"
+msgid "Media Grid"
+msgstr "媒体网格"
+
+#: build/blocks/media-player/block.json
+msgctxt "block title"
+msgid "Media Player"
+msgstr "媒体播放器"
+
+#: build/blocks/media-social/block.json
+msgctxt "block title"
+msgid "MVS Media Social"
+msgstr "MVS 媒体社交"
+
+#: build/blocks/media-stats/block.json
+msgctxt "block title"
+msgid "Media Stats"
+msgstr "媒体统计"
+
+#: build/blocks/media-upload/block.json
+msgctxt "block title"
+msgid "Media Upload"
+msgstr "媒体上传"
+
+#: build/blocks/member-photos/block.json
+msgctxt "block title"
+msgid "Member Photos"
+msgstr "成员照片"
+
+#: build/blocks/pdf-viewer/block.json
+msgctxt "block title"
+msgid "PDF Viewer"
+msgstr "PDF 查看器"
+
+#: build/blocks/shared-ui/block.json
+msgctxt "block title"
+msgid "MVS Shared UI"
+msgstr "MVS 共享界面"
+
 #: build/blocks/album-viewer/block.json
 msgctxt "block description"
 msgid "Display a MediaVerse album with its media items."
 msgstr "显示 MediaVerse 相册及其中的媒体项目。"
+
+#: build/blocks/dashboard-view/block.json
+msgctxt "block description"
+msgid ""
+"Internal dashboard store for My Media/Albums/Favorites. Not a user-facing "
+"block."
+msgstr "用于“我的媒体/相册/收藏”仪表盘的内部数据存储，并非面向用户的区块。"
+
+#: build/blocks/explore-feed/block.json
+msgctxt "block description"
+msgid "A discover/explore feed showing trending and recent MediaVerse media."
+msgstr "展示 MediaVerse 热门和最新媒体的探索动态。"
+
+#: build/blocks/explore-view/block.json
+msgctxt "block description"
+msgid "Internal explore page tag cloud store. Not a user-facing block."
+msgstr "探索页标签云的内部数据存储，并非面向用户的区块。"
+
+#: build/blocks/media-grid/block.json
+msgctxt "block description"
+msgid "Display a grid of media items from MediaVerse."
+msgstr "以网格形式显示 MediaVerse 的媒体项目。"
+
+#: build/blocks/media-player/block.json
+msgctxt "block description"
+msgid "Video and audio player for MediaVerse media items."
+msgstr "用于播放 MediaVerse 媒体项目的视频和音频播放器。"
+
+#: build/blocks/media-social/block.json
+msgctxt "block description"
+msgid ""
+"Internal social interactions store for single media/album pages. Not a "
+"user-facing block."
+msgstr "单个媒体或相册页面社交互动的内部数据存储，并非面向用户的区块。"
+
+#: build/blocks/media-stats/block.json
+msgctxt "block description"
+msgid "Display media statistics dashboard for MediaVerse."
+msgstr "显示 MediaVerse 的媒体统计仪表盘。"
+
+#: build/blocks/media-upload/block.json
+msgctxt "block description"
+msgid "A drag-and-drop media upload form for MediaVerse."
+msgstr "用于 MediaVerse 的拖放式媒体上传表单。"
+
+#: build/blocks/member-photos/block.json
+msgctxt "block description"
+msgid ""
+"Display a member's photos. Auto-detects the displayed BuddyPress member, "
+"the post author, or the current user - or pick a specific user. Drop into "
+"any sidebar, FSE template part, or BuddyPress profile area."
+msgstr ""
+"显示成员的照片。自动识别当前显示的 BuddyPress 成员、文章作者或当前用户，也可以选择特定用户。可放入任意侧边栏、FSE 模板部件或 "
+"BuddyPress 个人资料区域。"
+
+#: build/blocks/pdf-viewer/block.json
+msgctxt "block description"
+msgid ""
+"Embed a PDF document inline using the browser's native PDF viewer. Pick a "
+"media item that's already been uploaded; the viewer respects the same "
+"privacy + access rules as other media."
+msgstr "使用浏览器自带的 PDF 查看器直接嵌入 PDF 文档。请选择已上传的媒体项目；该查看器遵循与其他媒体相同的隐私和访问规则。"
+
+#: build/blocks/shared-ui/block.json
+msgctxt "block description"
+msgid ""
+"Internal shared UI store (toast, confirm, tag autocomplete). Not a "
+"user-facing block."
+msgstr "内部共享界面数据存储（提示消息、确认框、标签自动补全），并非面向用户的区块。"
 
 #: build/blocks/album-viewer/block.json
 msgctxt "block keyword"
@@ -8916,26 +9550,6 @@ msgstr "图库"
 msgctxt "block keyword"
 msgid "collection"
 msgstr "合集"
-
-#: build/blocks/dashboard-view/block.json
-msgctxt "block title"
-msgid "MVS Dashboard View"
-msgstr "MVS 仪表盘视图"
-
-#: build/blocks/dashboard-view/block.json
-msgctxt "block description"
-msgid "Internal dashboard store for My Media/Albums/Favorites. Not a user-facing block."
-msgstr "用于“我的媒体/相册/收藏”仪表盘的内部数据存储，并非面向用户的区块。"
-
-#: build/blocks/explore-feed/block.json
-msgctxt "block title"
-msgid "Explore Feed"
-msgstr "探索动态"
-
-#: build/blocks/explore-feed/block.json
-msgctxt "block description"
-msgid "A discover/explore feed showing trending and recent MediaVerse media."
-msgstr "展示 MediaVerse 热门和最新媒体的探索动态。"
 
 #: build/blocks/explore-feed/block.json
 msgctxt "block keyword"
@@ -8957,26 +9571,6 @@ msgctxt "block keyword"
 msgid "trending"
 msgstr "热门"
 
-#: build/blocks/explore-view/block.json
-msgctxt "block title"
-msgid "MVS Explore View"
-msgstr "MVS 探索视图"
-
-#: build/blocks/explore-view/block.json
-msgctxt "block description"
-msgid "Internal explore page tag cloud store. Not a user-facing block."
-msgstr "探索页标签云的内部数据存储，并非面向用户的区块。"
-
-#: build/blocks/media-grid/block.json
-msgctxt "block title"
-msgid "Media Grid"
-msgstr "媒体网格"
-
-#: build/blocks/media-grid/block.json
-msgctxt "block description"
-msgid "Display a grid of media items from MediaVerse."
-msgstr "以网格形式显示 MediaVerse 的媒体项目。"
-
 #: build/blocks/media-grid/block.json
 msgctxt "block keyword"
 msgid "grid"
@@ -8994,16 +9588,6 @@ msgid "photos"
 msgstr "照片"
 
 #: build/blocks/media-player/block.json
-msgctxt "block title"
-msgid "Media Player"
-msgstr "媒体播放器"
-
-#: build/blocks/media-player/block.json
-msgctxt "block description"
-msgid "Video and audio player for MediaVerse media items."
-msgstr "用于播放 MediaVerse 媒体项目的视频和音频播放器。"
-
-#: build/blocks/media-player/block.json
 msgctxt "block keyword"
 msgid "video"
 msgstr "视频"
@@ -9017,26 +9601,6 @@ msgstr "音频"
 msgctxt "block keyword"
 msgid "player"
 msgstr "播放器"
-
-#: build/blocks/media-social/block.json
-msgctxt "block title"
-msgid "MVS Media Social"
-msgstr "MVS 媒体社交"
-
-#: build/blocks/media-social/block.json
-msgctxt "block description"
-msgid "Internal social interactions store for single media/album pages. Not a user-facing block."
-msgstr "单个媒体或相册页面社交互动的内部数据存储，并非面向用户的区块。"
-
-#: build/blocks/media-stats/block.json
-msgctxt "block title"
-msgid "Media Stats"
-msgstr "媒体统计"
-
-#: build/blocks/media-stats/block.json
-msgctxt "block description"
-msgid "Display media statistics dashboard for MediaVerse."
-msgstr "显示 MediaVerse 的媒体统计仪表盘。"
 
 #: build/blocks/media-stats/block.json
 msgctxt "block keyword"
@@ -9054,16 +9618,6 @@ msgid "dashboard"
 msgstr "仪表盘"
 
 #: build/blocks/media-upload/block.json
-msgctxt "block title"
-msgid "Media Upload"
-msgstr "媒体上传"
-
-#: build/blocks/media-upload/block.json
-msgctxt "block description"
-msgid "A drag-and-drop media upload form for MediaVerse."
-msgstr "用于 MediaVerse 的拖放式媒体上传表单。"
-
-#: build/blocks/media-upload/block.json
 msgctxt "block keyword"
 msgid "upload"
 msgstr "上传"
@@ -9072,16 +9626,6 @@ msgstr "上传"
 msgctxt "block keyword"
 msgid "file"
 msgstr "文件"
-
-#: build/blocks/member-photos/block.json
-msgctxt "block title"
-msgid "Member Photos"
-msgstr "成员照片"
-
-#: build/blocks/member-photos/block.json
-msgctxt "block description"
-msgid "Display a member's photos. Auto-detects the displayed BuddyPress member, the post author, or the current user - or pick a specific user. Drop into any sidebar, FSE template part, or BuddyPress profile area."
-msgstr "显示成员的照片。自动识别当前显示的 BuddyPress 成员、文章作者或当前用户，也可以选择特定用户。可放入任意侧边栏、FSE 模板部件或 BuddyPress 个人资料区域。"
 
 #: build/blocks/member-photos/block.json
 msgctxt "block keyword"
@@ -9109,16 +9653,6 @@ msgid "rtmedia"
 msgstr "rtMedia"
 
 #: build/blocks/pdf-viewer/block.json
-msgctxt "block title"
-msgid "PDF Viewer"
-msgstr "PDF 查看器"
-
-#: build/blocks/pdf-viewer/block.json
-msgctxt "block description"
-msgid "Embed a PDF document inline using the browser's native PDF viewer. Pick a media item that's already been uploaded; the viewer respects the same privacy + access rules as other media."
-msgstr "使用浏览器自带的 PDF 查看器直接嵌入 PDF 文档。请选择已上传的媒体项目；该查看器遵循与其他媒体相同的隐私和访问规则。"
-
-#: build/blocks/pdf-viewer/block.json
 msgctxt "block keyword"
 msgid "pdf"
 msgstr "PDF"
@@ -9137,16 +9671,6 @@ msgstr "嵌入"
 msgctxt "block keyword"
 msgid "viewer"
 msgstr "查看器"
-
-#: build/blocks/shared-ui/block.json
-msgctxt "block title"
-msgid "MVS Shared UI"
-msgstr "MVS 共享界面"
-
-#: build/blocks/shared-ui/block.json
-msgctxt "block description"
-msgid "Internal shared UI store (toast, confirm, tag autocomplete). Not a user-facing block."
-msgstr "内部共享界面数据存储（提示消息、确认框、标签自动补全），并非面向用户的区块。"
 
 #: theme.json
 msgctxt "Color name"

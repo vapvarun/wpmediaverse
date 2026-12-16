@@ -9,7 +9,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-16T11:22:48+00:00\n"
+"POT-Creation-Date: 2026-12-16T11:34:40+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: wpmediaverse\n"
@@ -4789,7 +4789,7 @@ msgstr ""
 
 #: includes/Integrations/BuddyPress/ActivitySyncIntegration.php:261
 #: includes/Integrations/BuddyPress/ActivitySyncIntegration.php:263
-#: includes/Integrations/BuddyPress/NotificationIntegration.php:243
+#: includes/Integrations/BuddyPress/NotificationIntegration.php:244
 msgid "Media Comments"
 msgstr ""
 
@@ -4841,7 +4841,7 @@ msgstr ""
 
 #. translators: 1: the member who commented, 2: the media item.
 #: includes/Integrations/BuddyPress/ActivitySyncIntegration.php:354
-#: includes/Social/NotificationService.php:715
+#: includes/Social/NotificationService.php:725
 #, php-format
 msgid "%1$s commented on %2$s"
 msgstr ""
@@ -5023,11 +5023,11 @@ msgstr ""
 msgid "file"
 msgstr ""
 
-#: includes/Integrations/BuddyPress/NotificationIntegration.php:235
+#: includes/Integrations/BuddyPress/NotificationIntegration.php:236
 msgid "Media Reactions"
 msgstr ""
 
-#: includes/Integrations/BuddyPress/NotificationIntegration.php:251
+#: includes/Integrations/BuddyPress/NotificationIntegration.php:252
 msgid "Media Mentions"
 msgstr ""
 
@@ -5368,7 +5368,7 @@ msgid "Access grants"
 msgstr ""
 
 #: includes/Privacy/MemberDataMap.php:104
-#: includes/Social/CommunityNotificationContract.php:163
+#: includes/Social/CommunityNotificationContract.php:169
 msgid "Mentions"
 msgstr ""
 
@@ -5637,7 +5637,7 @@ msgstr ""
 #: includes/REST/Controller/CommentController.php:267
 #: includes/Social/CommentService.php:582
 #: includes/Social/CommentService.php:655
-#: includes/Social/NotificationService.php:592
+#: includes/Social/NotificationService.php:602
 #: templates/admin/webhook-failures.php:41
 #, php-format
 msgid "%s ago"
@@ -5670,7 +5670,7 @@ msgstr ""
 msgid "You must be logged in to comment."
 msgstr ""
 
-#: includes/REST/Controller/ConfigController.php:372
+#: includes/REST/Controller/ConfigController.php:386
 msgid "Upload limits per door (media, chat, avatar): max_size in bytes, allowed_mimes, accept."
 msgstr ""
 
@@ -6733,82 +6733,102 @@ msgstr ""
 msgid "You cannot delete this comment."
 msgstr ""
 
-#: includes/Social/CommunityNotificationContract.php:158
+#: includes/Social/CommunityNotificationContract.php:159
 msgid "Reactions to your media"
 msgstr ""
 
-#: includes/Social/CommunityNotificationContract.php:159
+#: includes/Social/CommunityNotificationContract.php:160
 msgid "Someone reacted to a photo, video or audio clip you shared."
 msgstr ""
 
 #: includes/Social/CommunityNotificationContract.php:164
+msgid "Replies to your comments"
+msgstr ""
+
+#: includes/Social/CommunityNotificationContract.php:165
+msgid "Someone replied to a comment you left on a media item."
+msgstr ""
+
+#: includes/Social/CommunityNotificationContract.php:170
 msgid "Someone mentioned you in a comment on a media item."
 msgstr ""
 
-#: includes/Social/NotificationService.php:570
-#: includes/Social/NotificationService.php:619
+#: includes/Social/NotificationService.php:580
+#: includes/Social/NotificationService.php:629
 msgid "Someone"
 msgstr ""
 
 #. translators: {actor} and {others} are placeholders the community bell fills in. Keep them as-is.
-#: includes/Social/NotificationService.php:667
+#: includes/Social/NotificationService.php:677
 msgid "{actor} and {others}"
 msgstr ""
 
 #. translators: %s: user name
-#: includes/Social/NotificationService.php:702
+#: includes/Social/NotificationService.php:712
 #, php-format
 msgid "%s started following you"
 msgstr ""
 
 #. translators: 1: user name, 2: media title
-#: includes/Social/NotificationService.php:707
+#: includes/Social/NotificationService.php:717
 #, php-format
 msgid "%1$s reacted to %2$s"
 msgstr ""
 
 #. translators: %s: user name
-#: includes/Social/NotificationService.php:710
+#: includes/Social/NotificationService.php:720
 #, php-format
 msgid "%s reacted to your media"
 msgstr ""
 
 #. translators: %s: user name
-#: includes/Social/NotificationService.php:718
+#: includes/Social/NotificationService.php:728
 #, php-format
 msgid "%s commented on your media"
 msgstr ""
 
+#. translators: 1: the member who replied, 2: the media item.
+#: includes/Social/NotificationService.php:733
+#, php-format
+msgid "%1$s replied to your comment on %2$s"
+msgstr ""
+
 #. translators: %s: user name
-#: includes/Social/NotificationService.php:722
+#: includes/Social/NotificationService.php:736
+#, php-format
+msgid "%s replied to your comment"
+msgstr ""
+
+#. translators: %s: user name
+#: includes/Social/NotificationService.php:740
 #, php-format
 msgid "%s mentioned you"
 msgstr ""
 
 #. translators: 1: user name, 2: media title
-#: includes/Social/NotificationService.php:727
+#: includes/Social/NotificationService.php:745
 #, php-format
 msgid "%1$s favorited %2$s"
 msgstr ""
 
 #. translators: %s: user name
-#: includes/Social/NotificationService.php:730
+#: includes/Social/NotificationService.php:748
 #, php-format
 msgid "%s favorited your media"
 msgstr ""
 
 #. translators: %s: user name
-#: includes/Social/NotificationService.php:734
+#: includes/Social/NotificationService.php:752
 #, php-format
 msgid "%s sent you a message"
 msgstr ""
 
-#: includes/Social/NotificationService.php:737
+#: includes/Social/NotificationService.php:755
 msgid "A moderator reviewed your report. Thank you for helping keep the community safe."
 msgstr ""
 
 #. translators: %s: user name
-#: includes/Social/NotificationService.php:741
+#: includes/Social/NotificationService.php:759
 #, php-format
 msgid "%s interacted with your content"
 msgstr ""
