@@ -512,7 +512,7 @@ class MediaController extends WP_REST_Controller {
 
 		// Privacy filtering via index table: the one listing rule Explore and the
 		// activity feed share, so the three cannot drift apart again.
-		list( $mvs_priv_sql, $mvs_priv_params ) = \WPMediaVerse\Core\Plugin::container()->get( 'media_repository' )->explore_privacy_clause( '', (int) $user_id );
+		list( $mvs_priv_sql, $mvs_priv_params ) = \WPMediaVerse\Core\Plugin::container()->get( 'media_repository' )->explore_privacy_clause( '', (int) $user_id, (int) $author );
 		list( $mvs_priv_sql, $mvs_priv_params ) = \WPMediaVerse\Core\Plugin::container()->get( 'media_repository' )->group_scope_clause( 'i', absint( $request->get_param( 'group' ) ), (int) $user_id, $mvs_priv_sql, $mvs_priv_params );
 		$where[] = $mvs_priv_sql;
 		$params  = array_merge( $params, $mvs_priv_params );

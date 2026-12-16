@@ -5103,7 +5103,7 @@ class MediaRepository implements MediaRepositoryInterface {
 				// it grants moderators everything except chat files, so the Pro
 				// layouts get this mode rather than being quietly remapped onto
 				// 'visible' and narrowing what a moderator sees.
-				return $this->explore_privacy_clause( 'm', $viewer_id );
+				return $this->explore_privacy_clause( 'm', $viewer_id, $author_id );
 			case 'visible':
 				// A signed-in member's list: the one member rule (public, members,
 				// own, followers, friends; never chat files). A visitor gets public.
@@ -5953,11 +5953,16 @@ class MediaRepository implements MediaRepositoryInterface {
 	 *
 	 * @since 1.6.0
 	 *
+	 * A member's own non-public items (Only me, followers, connections) are not
+	 * listed in the shared feed; they find them in My Media. A listing scoped to
+	 * the viewer's own media ($author_id = viewer) keeps them (owner, 2026-12-16).
+	 *
 	 * @param string $alias     Table alias holding the privacy + post_author columns (e.g. 'idx').
 	 * @param int    $viewer_id Current viewer (0 = anonymous).
+	 * @param int    $author_id Author the listing is scoped to, 0 for none.
 	 * @return array{0:string,1:array} [ SQL fragment (no leading AND), bound params ].
 	 */
-	public function explore_privacy_clause( string $alias, int $viewer_id ): array {
+	public function explore_privacy_clause( string $alias, int $viewer_id, int $author_id = 0 ): array {
 		// Alias is caller-supplied code, never user input; still constrain it.
 		// Empty alias → bare column names (callers that query a single table
 		// without an alias, e.g. the Pro feed layouts).
@@ -5971,7 +5976,7 @@ class MediaRepository implements MediaRepositoryInterface {
 			// Everything but chat files, which live only in their conversation.
 			return array( self::not_dm_sql( $prefix ), array() );
 		}
-		return $this->member_privacy_clause( $alias, $viewer_id );
+		return $this->member_privacy_clause( $alias, $viewer_id, $author_id === $viewer_id );
 	}
 
 	/**
@@ -5985,11 +5990,12 @@ class MediaRepository implements MediaRepositoryInterface {
 	 *
 	 * @since 2.6.1
 	 *
-	 * @param string $alias     Table alias ('' for bare columns).
-	 * @param int    $viewer_id Logged-in viewer (> 0).
+	 * @param string $alias       Table alias ('' for bare columns).
+	 * @param int    $viewer_id   Logged-in viewer (> 0).
+	 * @param bool   $include_own Whether the viewer's own non-public items are listed.
 	 * @return array{0:string,1:array} SQL fragment and its params.
 	 */
-	public function member_privacy_clause( string $alias, int $viewer_id ): array {
+	public function member_privacy_clause( string $alias, int $viewer_id, bool $include_own = true ): array {
 		$alias  = preg_replace( '/[^a-zA-Z0-9_]/', '', $alias );
 		$prefix = '' !== $alias ? $alias . '.' : '';
 		// Followers-only items are listed for the author's followers, the same
@@ -6005,12 +6011,14 @@ class MediaRepository implements MediaRepositoryInterface {
 		$friends_sql = $friends
 			? " OR ( {$prefix}privacy = 'friends' AND {$prefix}post_author IN ( " . implode( ',', array_fill( 0, count( $friends ), '%d' ) ) . ' ) )'
 			: '';
+		$own_sql    = $include_own ? " OR {$prefix}post_author = %d" : '';
+		$own_params = $include_own ? array( $viewer_id ) : array();
 		return array(
-			"({$prefix}privacy IN ( 'public', 'members', 'loggedin' ) OR {$prefix}post_author = %d"
+			"({$prefix}privacy IN ( 'public', 'members', 'loggedin' )" . $own_sql
 				. " OR ( {$prefix}privacy = 'followers' AND {$prefix}post_author IN ( SELECT following_id FROM {$wpdb->prefix}mvs_follows WHERE follower_id = %d AND status = 'active' ) )"
 				. $friends_sql . ')'
 				. ' AND ' . self::not_dm_sql( $prefix ),
-			array_merge( array( $viewer_id, $viewer_id ), $friends ),
+			array_merge( $own_params, array( $viewer_id ), $friends ),
 		);
 	}
 

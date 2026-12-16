@@ -153,7 +153,7 @@ class ActivityService {
 		// gate below, whose clause this same repository already supplies.
 		$index_table                                    = \WPMediaVerse\Core\Plugin::container()->get( 'media_repository' )->index_table();
 		list( $mvs_act_priv_sql, $mvs_act_priv_params ) = \WPMediaVerse\Core\Plugin::container()
-			->get( 'media_repository' )->explore_privacy_clause( 'mi', $viewer_id );
+			->get( 'media_repository' )->explore_privacy_clause( 'mi', $viewer_id, 'user' === $scope ? $user_id : 0 );
 		$privacy_join                                   = " LEFT JOIN {$index_table} mi ON mi.media_id = a.media_id";
 		$privacy_where                                  = " AND ( a.media_id = 0 OR a.media_id IS NULL OR {$mvs_act_priv_sql} )";
 
