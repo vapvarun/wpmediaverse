@@ -1789,7 +1789,7 @@ msgstr "Liens rapides"
 #: includes/Admin/Settings/SettingsPage.php:287
 #: includes/Admin/Settings/SettingsPage.php:523
 msgid "Settings"
-msgstr "Réglages"
+msgstr "Paramètres"
 
 #: includes/Admin/OverviewPage.php:302 includes/Admin/StatsPage.php:48
 #: includes/Core/Plugin.php:133
@@ -4036,7 +4036,7 @@ msgstr "Les messages sont désactivés"
 
 #: includes/Core/Plugin.php:3720
 msgid "Turn it on in Settings > Messages"
-msgstr "Activez-les dans Réglages > Messages"
+msgstr "Activez-les dans Paramètres > Messages"
 
 #: includes/Core/PresetActivation.php:312
 msgid "MediaVerse is now authorised to download plugin updates."
@@ -8686,7 +8686,7 @@ msgstr "Paramètres de la grille"
 
 #: build/blocks/media-grid/index.js:1
 msgid "Using admin default from Settings → Display."
-msgstr "Valeur par défaut définie dans Réglages → Affichage."
+msgstr "Valeur par défaut définie dans Paramètres → Affichage."
 
 #: build/blocks/media-grid/index.js:1
 msgid "Show pagination"
