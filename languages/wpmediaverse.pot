@@ -3,13 +3,13 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: MediaVerse 2.8.0\n"
-"Report-Msgid-Bugs-To: https://wbcomdesigns.com/support/\n"
+"Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/wpmediaverse\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-16T06:51:50+00:00\n"
+"POT-Creation-Date: 2026-12-16T06:53:44+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: wpmediaverse\n"
@@ -49,560 +49,6 @@ msgstr ""
 msgid "https://wbcomdesigns.com/"
 msgstr ""
 
-#: build/blocks/album-viewer/render.php:33
-#: templates/404.php:49
-msgid "Album not found"
-msgstr ""
-
-#: build/blocks/album-viewer/render.php:35
-msgid "This block points at an album that no longer exists. Pick another album in the block settings."
-msgstr ""
-
-#: build/blocks/album-viewer/render.php:36
-msgid "Choose an album in the block settings to display it here."
-msgstr ""
-
-#: build/blocks/album-viewer/render.php:64
-msgid "Album not visible to you"
-msgstr ""
-
-#: build/blocks/album-viewer/render.php:65
-msgid "This album is private or members only, and you are not allowed to see it. Visitors who cannot see it get nothing here."
-msgstr ""
-
-#: build/blocks/album-viewer/render.php:147
-msgid "Empty album"
-msgstr ""
-
-#: build/blocks/album-viewer/render.php:148
-#: includes/Integrations/BuddyPress/GroupTabIntegration.php:207
-#: includes/Integrations/BuddyPress/ProfileTabIntegration.php:427
-#: templates/album.php:423
-msgid "This album is empty."
-msgstr ""
-
-#: build/blocks/explore-feed/render.php:77
-#: assets/js/frontend/load-more.js:183
-msgid "Couldn’t load more. Tap to retry."
-msgstr ""
-
-#: build/blocks/explore-feed/render.php:78
-msgid "(untitled)"
-msgstr ""
-
-#: build/blocks/explore-feed/render.php:116
-#: includes/Admin/MediaListPage.php:201
-#: includes/Core/Plugin.php:1925
-#: templates/explore.php:202
-msgid "Search media..."
-msgstr ""
-
-#: build/blocks/explore-feed/render.php:117
-#: templates/explore.php:195
-#: templates/explore.php:200
-msgid "Search media"
-msgstr ""
-
-#: build/blocks/explore-feed/render.php:150
-#: includes/Admin/MediaListPage.php:307
-#: templates/documents.php:95
-#: templates/partials/chat-list.php:39
-#: templates/partials/explore-tag-cloud.php:78
-#: build/blocks/album-viewer/index.js:1
-#: build/blocks/explore-feed/index.js:1
-#: build/blocks/media-grid/index.js:1
-#: build/blocks/media-player/index.js:1
-#: build/blocks/media-stats/index.js:1
-#: build/blocks/media-upload/index.js:1
-#: build/blocks/member-photos/index.js:1
-#: build/blocks/pdf-viewer/index.js:1
-msgid "All"
-msgstr ""
-
-#: build/blocks/explore-feed/render.php:151
-#: includes/Admin/Settings/FieldRenderer.php:172
-#: build/blocks/explore-feed/index.js:1
-#: build/blocks/media-grid/index.js:1
-#: build/blocks/member-photos/index.js:1
-msgid "Images"
-msgstr ""
-
-#: build/blocks/explore-feed/render.php:152
-#: includes/Admin/CollectionMetaBox.php:297
-#: includes/Admin/MediaListPage.php:1738
-#: includes/Admin/Settings/FieldRenderer.php:180
-#: includes/Core/Plugin.php:131
-#: includes/Core/Plugin.php:3041
-#: includes/Core/TemplateHelpers.php:1517
-#: includes/Messaging/MessagingService.php:2647
-#: includes/REST/Controller/CollectionController.php:714
-#: templates/partials/dashboard-content.php:173
-#: templates/partials/usage-history.php:31
-#: build/blocks/explore-feed/index.js:1
-#: build/blocks/media-grid/index.js:1
-msgid "Video"
-msgstr ""
-
-#: build/blocks/explore-feed/render.php:153
-#: includes/Admin/CollectionMetaBox.php:298
-#: includes/Admin/MediaListPage.php:1739
-#: includes/Admin/Settings/FieldRenderer.php:184
-#: includes/Core/Plugin.php:3042
-#: includes/Core/TemplateHelpers.php:1518
-#: includes/Core/TemplateHelpers.php:2436
-#: includes/Messaging/MessagingService.php:2648
-#: includes/REST/Controller/CollectionController.php:715
-#: templates/partials/dashboard-content.php:174
-#: templates/partials/usage-history.php:32
-#: build/blocks/explore-feed/index.js:1
-#: build/blocks/media-grid/index.js:1
-#: build/blocks/member-photos/index.js:1
-msgid "Audio"
-msgstr ""
-
-#: build/blocks/explore-feed/render.php:200
-#: includes/Integrations/BuddyPress/BaseBPTabIntegration.php:652
-#: templates/album.php:409
-#: templates/collection.php:155
-#: templates/explore.php:535
-#: templates/partials/dashboard-content.php:1025
-#: templates/partials/dashboard-content.php:1135
-#: templates/partials/dashboard-content.php:1256
-#: templates/partials/dashboard-content.php:1396
-msgid "Load More"
-msgstr ""
-
-#: build/blocks/explore-feed/render.php:201
-#: templates/partials/chat-conversation.php:151
-msgid "Loading..."
-msgstr ""
-
-#: build/blocks/explore-feed/render.php:210
-#: build/blocks/media-grid/render.php:376
-#: includes/Admin/MediaListPage.php:249
-#: templates/partials/dashboard-content.php:993
-msgid "No media yet"
-msgstr ""
-
-#: build/blocks/explore-feed/render.php:211
-#: build/blocks/media-grid/render.php:377
-msgid "No media items found."
-msgstr ""
-
-#: build/blocks/media-grid/render.php:337
-#: includes/Core/Plugin.php:132
-#: includes/Core/TemplateHelpers.php:1774
-msgid "View media"
-msgstr ""
-
-#. translators: 1: current page, 2: total pages
-#: build/blocks/media-grid/render.php:350
-#, php-format
-msgid "Page %1$d of %2$d (%3$d items)"
-msgstr ""
-
-#: build/blocks/media-grid/render.php:360
-#: templates/documents.php:265
-#: templates/partials/shared-ui-frame.php:450
-msgid "Previous"
-msgstr ""
-
-#: build/blocks/media-grid/render.php:361
-#: templates/documents.php:282
-#: templates/partials/shared-ui-frame.php:488
-msgid "Next"
-msgstr ""
-
-#: build/blocks/media-player/render.php:30
-#: includes/Admin/MediaListPage.php:743
-msgid "Media not found"
-msgstr ""
-
-#: build/blocks/media-player/render.php:32
-msgid "This player points at media that no longer exists. Pick another item in the block settings."
-msgstr ""
-
-#: build/blocks/media-player/render.php:33
-msgid "Choose a video or audio item in the block settings to play it here."
-msgstr ""
-
-#: build/blocks/media-player/render.php:66
-msgid "Not a playable item"
-msgstr ""
-
-#: build/blocks/media-player/render.php:67
-msgid "The media player only handles video and audio. Use the Media Grid block to display an image."
-msgstr ""
-
-#: build/blocks/media-player/render.php:163
-#: templates/media-single.php:415
-#: templates/partials/shared-ui-frame.php:466
-msgid "This video cannot play here."
-msgstr ""
-
-#: build/blocks/media-player/render.php:165
-#: templates/media-single.php:417
-#: templates/partials/shared-ui-frame.php:469
-msgid "Download it instead"
-msgstr ""
-
-#: build/blocks/media-player/render.php:170
-#: templates/media-single.php:422
-msgid "Start over"
-msgstr ""
-
-#: build/blocks/media-player/render.php:195
-#: templates/media-single.php:541
-#: templates/partials/shared-ui-frame.php:612
-msgid "Download"
-msgstr ""
-
-#: build/blocks/media-stats/render.php:100
-#: includes/Services/GDPRService.php:165
-#: includes/Services/GDPRService.php:206
-msgid "Media Items"
-msgstr ""
-
-#: build/blocks/media-stats/render.php:106
-#: build/blocks/media-stats/render.php:150
-#: includes/Admin/StatsPage.php:281
-#: includes/Core/Plugin.php:135
-msgid "Views"
-msgstr ""
-
-#: build/blocks/media-stats/render.php:113
-msgid "Downloads"
-msgstr ""
-
-#: build/blocks/media-stats/render.php:120
-#: build/blocks/media-stats/render.php:151
-#: includes/Admin/StatsPage.php:263
-#: includes/Admin/StatsPage.php:282
-#: includes/Privacy/MemberDataMap.php:89
-#: includes/Services/GDPRService.php:248
-#: templates/media-single.php:671
-#: templates/partials/shared-ui-frame.php:527
-msgid "Reactions"
-msgstr ""
-
-#: build/blocks/media-stats/render.php:145
-msgid "Top Media"
-msgstr ""
-
-#: build/blocks/media-stats/render.php:149
-#: includes/Admin/MediaListPage.php:214
-#: includes/Admin/MediaListPage.php:267
-#: includes/Admin/MediaListPage.php:1539
-#: includes/Admin/ModerationQueue.php:443
-#: includes/Admin/OverviewPage.php:452
-#: includes/Admin/StatsPage.php:280
-#: includes/Admin/TagManagementPage.php:871
-#: includes/Services/GDPRService.php:169
-#: templates/admin/document-single.php:70
-#: templates/admin/documents.php:166
-#: templates/admin/documents.php:195
-#: templates/album.php:198
-#: templates/documents.php:170
-#: templates/partials/dashboard-content.php:1428
-#: templates/partials/dashboard-content.php:1575
-#: templates/partials/media-edit-form.php:30
-#: build/blocks/media-grid/index.js:1
-msgid "Title"
-msgstr ""
-
-#: build/blocks/media-upload/render.php:19
-msgid "Log in to upload"
-msgstr ""
-
-#: build/blocks/media-upload/render.php:20
-msgid "You need an account to share media."
-msgstr ""
-
-#: build/blocks/media-upload/render.php:33
-msgid "Uploading is not open to your account"
-msgstr ""
-
-#: build/blocks/media-upload/render.php:34
-msgid "Ask the site owner if you should be able to share media here."
-msgstr ""
-
-#: build/blocks/media-upload/render.php:97
-#: includes/Shortcodes/Shortcodes.php:778
-#: templates/partials/profile-edit-panel.php:81
-#: templates/profile-edit.php:120
-msgid "Uploading..."
-msgstr ""
-
-#: build/blocks/media-upload/render.php:98
-msgid "Upload 1 file"
-msgstr ""
-
-#. translators: %d: number of files.
-#: build/blocks/media-upload/render.php:100
-#, php-format
-msgid "Upload %d files"
-msgstr ""
-
-#. translators: %d: number of files.
-#: build/blocks/media-upload/render.php:102
-#: build/blocks/media-upload/render.php:104
-#, php-format
-msgid "Uploading %d file..."
-msgid_plural "Uploading %d files..."
-msgstr[0] ""
-msgstr[1] ""
-
-#. translators: %1$d: current file number, %2$d: total number of files.
-#: build/blocks/media-upload/render.php:106
-#: includes/Core/Plugin.php:2009
-#: includes/Integrations/BuddyPress/BaseBPTabIntegration.php:536
-#: templates/partials/dashboard-content.php:246
-#, php-format
-msgid "Uploading %1$d of %2$d..."
-msgstr ""
-
-#. translators: %s: file name.
-#: build/blocks/media-upload/render.php:108
-#, php-format
-msgid "Upload failed for %s."
-msgstr ""
-
-#. translators: %s: file name.
-#: build/blocks/media-upload/render.php:110
-#, php-format
-msgid "Network error uploading %s."
-msgstr ""
-
-#. translators: %d: number of files uploaded.
-#: build/blocks/media-upload/render.php:112
-#: build/blocks/media-upload/render.php:114
-#, php-format
-msgid "%d file uploaded successfully!"
-msgid_plural "%d files uploaded successfully!"
-msgstr[0] ""
-msgstr[1] ""
-
-#. translators: %d: number of files uploaded and waiting for a moderator
-#: build/blocks/media-upload/render.php:116
-#: build/blocks/media-upload/render.php:118
-#, php-format
-msgid "%d file uploaded. It will appear after a moderator approves it."
-msgid_plural "%d files uploaded. They will appear after a moderator approves them."
-msgstr[0] ""
-msgstr[1] ""
-
-#. translators: %1$d: number uploaded, %2$d: total number of files.
-#: build/blocks/media-upload/render.php:120
-#: build/blocks/media-upload/render.php:122
-#: templates/partials/dashboard-content.php:250
-#: templates/partials/dashboard-content.php:252
-#, php-format
-msgid "%1$d of %2$d file uploaded."
-msgid_plural "%1$d of %2$d files uploaded."
-msgstr[0] ""
-msgstr[1] ""
-
-#. translators: 1: storage used, 2: storage limit, e.g. "48 MB of 500 MB".
-#: build/blocks/media-upload/render.php:124
-#: includes/Core/TemplateHelpers.php:819
-#, php-format
-msgid "Used %1$s of %2$s"
-msgstr ""
-
-#: build/blocks/media-upload/render.php:159
-#: templates/partials/dashboard-content.php:814
-msgid "Upload media files"
-msgstr ""
-
-#: build/blocks/media-upload/render.php:174
-#: templates/partials/shared-ui-frame.php:266
-msgid "Drag & drop files here or click to browse"
-msgstr ""
-
-#: build/blocks/media-upload/render.php:177
-msgid "Choose files to upload"
-msgstr ""
-
-#: build/blocks/media-upload/render.php:186
-#: includes/Integrations/BuddyPress/BaseBPTabIntegration.php:499
-msgid "Who can see this media"
-msgstr ""
-
-#. translators: %s: link to the member's Documents library.
-#: build/blocks/media-upload/render.php:198
-#, php-format
-msgid "Looking to upload a document? Use your %s."
-msgstr ""
-
-#: build/blocks/media-upload/render.php:199
-msgid "Documents library"
-msgstr ""
-
-#: build/blocks/media-upload/render.php:208
-#: build/blocks/media-upload/render.php:209
-#: includes/Integrations/BuddyPress/BaseBPTabIntegration.php:483
-#: includes/Integrations/BuddyPress/BaseBPTabIntegration.php:484
-#: templates/partials/dashboard-content.php:841
-#: templates/partials/shared-ui-frame.php:312
-msgid "Title (optional)"
-msgstr ""
-
-#: build/blocks/media-upload/render.php:212
-#: build/blocks/media-upload/render.php:213
-#: includes/Integrations/BuddyPress/BaseBPTabIntegration.php:569
-#: templates/partials/dashboard-content.php:844
-#: templates/partials/shared-ui-frame.php:315
-msgid "Description (optional)"
-msgstr ""
-
-#: build/blocks/media-upload/render.php:216
-#: build/blocks/media-upload/render.php:217
-#: includes/Integrations/BuddyPress/BaseBPTabIntegration.php:489
-#: includes/Integrations/BuddyPress/BaseBPTabIntegration.php:490
-#: templates/partials/dashboard-content.php:848
-#: templates/partials/shared-ui-frame.php:318
-msgid "Tags (comma separated)"
-msgstr ""
-
-#: build/blocks/media-upload/render.php:224
-#: templates/partials/dashboard-content.php:863
-msgid "Add details above (optional), then upload."
-msgstr ""
-
-#: build/blocks/media-upload/render.php:227
-#: includes/Admin/MemberModeration.php:294
-#: includes/Core/Plugin.php:1892
-#: includes/Core/Plugin.php:3067
-#: includes/Integrations/BuddyPress/BaseBPTabIntegration.php:508
-#: includes/Integrations/BuddyPress/BaseBPTabIntegration.php:574
-#: includes/Integrations/BuddyPress/BaseBPTabIntegration.php:832
-#: templates/album.php:229
-#: templates/album.php:267
-#: templates/media-single.php:828
-#: templates/media-single.php:882
-#: templates/partials/chat-composer.php:74
-#: templates/partials/chat-new.php:72
-#: templates/partials/dashboard-content.php:872
-#: templates/partials/dashboard-content.php:1544
-#: templates/partials/dashboard-content.php:1672
-#: templates/partials/profile-actions.php:153
-#: templates/partials/profile-edit-panel.php:172
-#: templates/partials/shared-ui-frame.php:355
-#: templates/partials/shared-ui-frame.php:390
-#: templates/partials/shared-ui-frame.php:697
-#: templates/partials/shared-ui-frame.php:770
-msgid "Cancel"
-msgstr ""
-
-#: build/blocks/media-upload/render.php:232
-msgid "Dismiss error"
-msgstr ""
-
-#: build/blocks/media-upload/render.php:236
-#: templates/partials/dashboard-content.php:879
-#: templates/partials/shared-ui-frame.php:274
-msgid "Upload progress"
-msgstr ""
-
-#: build/blocks/media-upload/render.php:242
-msgid "View it"
-msgstr ""
-
-#: build/blocks/media-upload/render.php:243
-msgid "See the earlier copy"
-msgstr ""
-
-#: build/blocks/media-upload/render.php:244
-msgid "Go to My Media"
-msgstr ""
-
-#: build/blocks/member-photos/render.php:103
-msgid "This widget shows the displayed member's media - visit a BuddyPress profile, set a User ID in the block sidebar, or log in to see it in action."
-msgstr ""
-
-#. translators: %s: member display name.
-#: build/blocks/member-photos/render.php:185
-#: templates/partials/dashboard-content.php:556
-#, php-format
-msgid "View %s's profile"
-msgstr ""
-
-#: build/blocks/member-photos/render.php:213
-msgid "Member statistics"
-msgstr ""
-
-#: build/blocks/member-photos/render.php:216
-#: includes/Core/TemplateHelpers.php:2434
-msgid "Photos"
-msgstr ""
-
-#: build/blocks/member-photos/render.php:222
-msgid "View followers"
-msgstr ""
-
-#: build/blocks/member-photos/render.php:224
-#: templates/partials/follows-modal.php:39
-msgid "Followers"
-msgstr ""
-
-#: build/blocks/member-photos/render.php:230
-msgid "View following"
-msgstr ""
-
-#: build/blocks/member-photos/render.php:232
-#: build/blocks/member-photos/render.php:253
-#: includes/Core/Plugin.php:1954
-#: includes/Services/GDPRService.php:278
-#: templates/media-single.php:211
-#: templates/partials/follows-modal.php:34
-#: templates/partials/follows-modal.php:40
-#: templates/partials/profile-actions.php:86
-msgid "Following"
-msgstr ""
-
-#: build/blocks/member-photos/render.php:239
-#: templates/partials/dashboard-content.php:569
-msgid "View profile"
-msgstr ""
-
-#: build/blocks/member-photos/render.php:255
-#: includes/Core/Plugin.php:1956
-#: templates/partials/profile-actions.php:88
-msgid "Requested"
-msgstr ""
-
-#: build/blocks/member-photos/render.php:257
-#: includes/Core/Plugin.php:1955
-#: templates/media-single.php:210
-#: templates/partials/follows-modal.php:33
-#: templates/partials/profile-actions.php:90
-msgid "Follow"
-msgstr ""
-
-#: build/blocks/pdf-viewer/render.php:77
-msgid "No PDF selected. Edit this block and set a Media ID to display a PDF."
-msgstr ""
-
-#: build/blocks/pdf-viewer/render.php:84
-msgid "PDF not found."
-msgstr ""
-
-#: build/blocks/pdf-viewer/render.php:95
-msgid "Documents have their own viewer and cannot be embedded here. Pick a PDF media file instead."
-msgstr ""
-
-#: build/blocks/pdf-viewer/render.php:104
-msgid "This block can only display PDF files. Pick a media item whose file is a PDF."
-msgstr ""
-
-#: build/blocks/pdf-viewer/render.php:117
-msgid "You do not have permission to view this PDF."
-msgstr ""
-
-#: build/blocks/pdf-viewer/render.php:131
-msgid "PDF document"
-msgstr ""
-
 #: cleanup-demo-data.php:68
 msgid "No demo users found. Nothing to clean."
 msgstr ""
@@ -614,7 +60,7 @@ msgid "Cleaned %1$d demo media item(s), %2$d album(s)/collection(s), %3$d demo u
 msgstr ""
 
 #: includes/Admin/AlbumMetaBox.php:64
-#: build/blocks/album-viewer/index.js:1
+#: src/blocks/album-viewer/edit.js:20
 msgid "Album Settings"
 msgstr ""
 
@@ -729,21 +175,21 @@ msgstr ""
 #: includes/Admin/CollectionMetaBox.php:282
 #: includes/REST/Controller/CollectionController.php:682
 #: templates/partials/dashboard-content.php:1506
-#: build/blocks/media-grid/index.js:1
+#: src/blocks/media-grid/edit.js:203
 msgid "Media Type"
 msgstr ""
 
 #: includes/Admin/CollectionMetaBox.php:283
 #: includes/REST/Controller/CollectionController.php:683
 #: templates/partials/dashboard-content.php:1507
-#: build/blocks/media-grid/index.js:1
+#: src/blocks/media-grid/edit.js:233
 msgid "Tag"
 msgstr ""
 
 #: includes/Admin/CollectionMetaBox.php:284
 #: includes/REST/Controller/CollectionController.php:684
 #: templates/partials/dashboard-content.php:1508
-#: build/blocks/media-grid/index.js:1
+#: src/blocks/media-grid/edit.js:225
 msgid "Category"
 msgstr ""
 
@@ -798,6 +244,39 @@ msgstr ""
 msgid "Image"
 msgstr ""
 
+#: includes/Admin/CollectionMetaBox.php:297
+#: includes/Admin/MediaListPage.php:1738
+#: includes/Admin/Settings/FieldRenderer.php:180
+#: includes/Core/Plugin.php:131
+#: includes/Core/Plugin.php:3041
+#: includes/Core/TemplateHelpers.php:1517
+#: includes/Messaging/MessagingService.php:2647
+#: includes/REST/Controller/CollectionController.php:714
+#: src/blocks/explore-feed/render.php:152
+#: templates/partials/dashboard-content.php:173
+#: templates/partials/usage-history.php:31
+#: src/blocks/explore-feed/edit.js:151
+#: src/blocks/media-grid/edit.js:212
+msgid "Video"
+msgstr ""
+
+#: includes/Admin/CollectionMetaBox.php:298
+#: includes/Admin/MediaListPage.php:1739
+#: includes/Admin/Settings/FieldRenderer.php:184
+#: includes/Core/Plugin.php:3042
+#: includes/Core/TemplateHelpers.php:1518
+#: includes/Core/TemplateHelpers.php:2436
+#: includes/Messaging/MessagingService.php:2648
+#: includes/REST/Controller/CollectionController.php:715
+#: src/blocks/explore-feed/render.php:153
+#: templates/partials/dashboard-content.php:174
+#: templates/partials/usage-history.php:32
+#: src/blocks/explore-feed/edit.js:152
+#: src/blocks/media-grid/edit.js:216
+#: src/blocks/member-photos/edit.js:61
+msgid "Audio"
+msgstr ""
+
 #: includes/Admin/CollectionMetaBox.php:299
 #: includes/Admin/MediaListPage.php:1740
 #: includes/Core/TemplateHelpers.php:1519
@@ -846,8 +325,9 @@ msgstr ""
 
 #: includes/Admin/CollectionMetaBox.php:345
 #: templates/partials/dashboard-content.php:226
-#: build/blocks/media-grid/index.js:1
-#: build/blocks/member-photos/index.js:1
+#: src/blocks/media-grid/edit.js:189
+#: src/blocks/member-photos/edit.js:25
+#: src/blocks/member-photos/edit.js:86
 msgid "User ID"
 msgstr ""
 
@@ -1067,7 +547,7 @@ msgstr ""
 #: includes/Services/GDPRService.php:286
 #: includes/Services/GDPRService.php:311
 #: templates/partials/usage-history.php:50
-#: build/blocks/media-grid/index.js:1
+#: src/blocks/media-grid/edit.js:243
 msgid "Date"
 msgstr ""
 
@@ -1176,11 +656,17 @@ msgstr ""
 msgid "All Privacy"
 msgstr ""
 
+#: includes/Admin/MediaListPage.php:201
+#: includes/Core/Plugin.php:1925
+#: src/blocks/explore-feed/render.php:116
+#: templates/explore.php:202
+msgid "Search media..."
+msgstr ""
+
 #: includes/Admin/MediaListPage.php:202
 #: includes/Core/TemplateHelpers.php:2591
 #: templates/collection.php:111
-#: build/blocks/album-viewer/index.js:1
-#: build/blocks/media-player/index.js:1
+#: src/shared/components/EntityPicker.js:71
 msgid "Search"
 msgstr ""
 
@@ -1193,6 +679,27 @@ msgstr ""
 #: includes/Admin/MediaListPage.php:266
 #: includes/Admin/ModerationQueue.php:442
 msgid "Thumb"
+msgstr ""
+
+#: includes/Admin/MediaListPage.php:214
+#: includes/Admin/MediaListPage.php:267
+#: includes/Admin/MediaListPage.php:1539
+#: includes/Admin/ModerationQueue.php:443
+#: includes/Admin/OverviewPage.php:452
+#: includes/Admin/StatsPage.php:280
+#: includes/Admin/TagManagementPage.php:871
+#: includes/Services/GDPRService.php:169
+#: src/blocks/media-stats/render.php:149
+#: templates/admin/document-single.php:70
+#: templates/admin/documents.php:166
+#: templates/admin/documents.php:195
+#: templates/album.php:198
+#: templates/documents.php:170
+#: templates/partials/dashboard-content.php:1428
+#: templates/partials/dashboard-content.php:1575
+#: templates/partials/media-edit-form.php:30
+#: src/blocks/media-grid/edit.js:247
+msgid "Title"
 msgstr ""
 
 #: includes/Admin/MediaListPage.php:216
@@ -1236,8 +743,27 @@ msgstr ""
 msgid "Clear filters"
 msgstr ""
 
+#: includes/Admin/MediaListPage.php:249
+#: src/blocks/explore-feed/render.php:210
+#: src/blocks/media-grid/render.php:376
+#: templates/partials/dashboard-content.php:993
+msgid "No media yet"
+msgstr ""
+
 #: includes/Admin/MediaListPage.php:250
 msgid "Once users upload media it will appear here."
+msgstr ""
+
+#: includes/Admin/MediaListPage.php:307
+#: src/blocks/explore-feed/render.php:150
+#: templates/documents.php:95
+#: templates/partials/chat-list.php:39
+#: templates/partials/explore-tag-cloud.php:78
+#: src/blocks/explore-feed/edit.js:149
+#: src/blocks/media-grid/edit.js:206
+#: src/blocks/member-photos/edit.js:58
+#: src/shared/components/SpacingControl.js:51
+msgid "All"
 msgstr ""
 
 #: includes/Admin/MediaListPage.php:331
@@ -1320,6 +846,11 @@ msgstr ""
 #: includes/Admin/MediaListPage.php:1756
 #: includes/Admin/ReportsPage.php:216
 msgid "Pending"
+msgstr ""
+
+#: includes/Admin/MediaListPage.php:743
+#: src/blocks/media-player/render.php:30
+msgid "Media not found"
 msgstr ""
 
 #: includes/Admin/MediaListPage.php:745
@@ -1664,6 +1195,31 @@ msgstr ""
 
 #: includes/Admin/MemberModeration.php:174
 msgid "The member asked to delete their account, which also suspended it. Unticking Suspended cancels the deletion as well."
+msgstr ""
+
+#: includes/Admin/MemberModeration.php:294
+#: includes/Core/Plugin.php:1892
+#: includes/Core/Plugin.php:3067
+#: includes/Integrations/BuddyPress/BaseBPTabIntegration.php:508
+#: includes/Integrations/BuddyPress/BaseBPTabIntegration.php:574
+#: includes/Integrations/BuddyPress/BaseBPTabIntegration.php:832
+#: src/blocks/media-upload/render.php:227
+#: templates/album.php:229
+#: templates/album.php:267
+#: templates/media-single.php:828
+#: templates/media-single.php:882
+#: templates/partials/chat-composer.php:74
+#: templates/partials/chat-new.php:72
+#: templates/partials/dashboard-content.php:872
+#: templates/partials/dashboard-content.php:1544
+#: templates/partials/dashboard-content.php:1672
+#: templates/partials/profile-actions.php:153
+#: templates/partials/profile-edit-panel.php:172
+#: templates/partials/shared-ui-frame.php:355
+#: templates/partials/shared-ui-frame.php:390
+#: templates/partials/shared-ui-frame.php:697
+#: templates/partials/shared-ui-frame.php:770
+msgid "Cancel"
 msgstr ""
 
 #: includes/Admin/MemberModeration.php:303
@@ -2253,8 +1809,8 @@ msgid "Media Display"
 msgstr ""
 
 #: includes/Admin/Settings/DisplaySettingsRegistrar.php:37
-#: build/blocks/explore-feed/index.js:1
-#: build/blocks/media-grid/index.js:1
+#: src/blocks/explore-feed/edit.js:78
+#: src/blocks/media-grid/edit.js:107
 msgid "Layout"
 msgstr ""
 
@@ -2288,8 +1844,8 @@ msgstr ""
 
 #: includes/Admin/Settings/DisplaySettingsRegistrar.php:81
 #: includes/Admin/SetupWizard.php:281
-#: build/blocks/explore-feed/index.js:1
-#: build/blocks/media-grid/index.js:1
+#: src/blocks/explore-feed/edit.js:110
+#: src/blocks/media-grid/edit.js:157
 msgid "Items Per Page"
 msgstr ""
 
@@ -2327,6 +1883,14 @@ msgstr ""
 #: includes/Admin/Settings/FieldRenderer.php:148
 #, php-format
 msgid "The saved value is %1$s MB, but your server accepts at most %2$s MB, so uploads stop at %2$s MB. To allow larger files, ask your host to raise upload_max_filesize and post_max_size."
+msgstr ""
+
+#: includes/Admin/Settings/FieldRenderer.php:172
+#: src/blocks/explore-feed/render.php:151
+#: src/blocks/explore-feed/edit.js:150
+#: src/blocks/media-grid/edit.js:208
+#: src/blocks/member-photos/edit.js:59
+msgid "Images"
 msgstr ""
 
 #. translators: HEIC is the iPhone camera's photo format.
@@ -2837,7 +2401,7 @@ msgstr ""
 #: includes/Social/ReportService.php:279
 #: templates/admin/ai-review.php:57
 #: templates/explore.php:195
-#: build/blocks/media-player/index.js:1
+#: src/blocks/media-player/edit.js:22
 msgid "Media"
 msgstr ""
 
@@ -3237,8 +2801,26 @@ msgstr ""
 msgid "Export CSV"
 msgstr ""
 
+#: includes/Admin/StatsPage.php:263
+#: includes/Admin/StatsPage.php:282
+#: includes/Privacy/MemberDataMap.php:89
+#: includes/Services/GDPRService.php:248
+#: src/blocks/media-stats/render.php:120
+#: src/blocks/media-stats/render.php:151
+#: templates/media-single.php:671
+#: templates/partials/shared-ui-frame.php:527
+msgid "Reactions"
+msgstr ""
+
 #: includes/Admin/StatsPage.php:273
 msgid "Top Media by Views"
+msgstr ""
+
+#: includes/Admin/StatsPage.php:281
+#: includes/Core/Plugin.php:135
+#: src/blocks/media-stats/render.php:106
+#: src/blocks/media-stats/render.php:150
+msgid "Views"
 msgstr ""
 
 #: includes/Admin/StatsPage.php:311
@@ -3729,7 +3311,7 @@ msgid "Edit profile"
 msgstr ""
 
 #: includes/Core/DocumentTypes.php:426
-#: build/blocks/pdf-viewer/index.js:1
+#: src/blocks/pdf-viewer/edit.js:20
 msgid "PDF"
 msgstr ""
 
@@ -3776,6 +3358,12 @@ msgstr ""
 #: includes/Core/Plugin.php:130
 #: includes/Core/TemplateHelpers.php:1765
 msgid "Delete media"
+msgstr ""
+
+#: includes/Core/Plugin.php:132
+#: includes/Core/TemplateHelpers.php:1774
+#: src/blocks/media-grid/render.php:337
+msgid "View media"
 msgstr ""
 
 #: includes/Core/Plugin.php:134
@@ -3830,7 +3418,7 @@ msgstr[1] ""
 #: templates/cpt-archive.php:158
 #: templates/cpt-archive.php:167
 #: templates/partials/dashboard-content.php:241
-#: build/blocks/album-viewer/index.js:1
+#: src/blocks/album-viewer/edit.js:105
 #, php-format,js-format
 msgid "%d item"
 msgid_plural "%d items"
@@ -3917,6 +3505,31 @@ msgid_plural "%s media"
 msgstr[0] ""
 msgstr[1] ""
 
+#: includes/Core/Plugin.php:1954
+#: includes/Services/GDPRService.php:278
+#: src/blocks/member-photos/render.php:232
+#: src/blocks/member-photos/render.php:253
+#: templates/media-single.php:211
+#: templates/partials/follows-modal.php:34
+#: templates/partials/follows-modal.php:40
+#: templates/partials/profile-actions.php:86
+msgid "Following"
+msgstr ""
+
+#: includes/Core/Plugin.php:1955
+#: src/blocks/member-photos/render.php:257
+#: templates/media-single.php:210
+#: templates/partials/follows-modal.php:33
+#: templates/partials/profile-actions.php:90
+msgid "Follow"
+msgstr ""
+
+#: includes/Core/Plugin.php:1956
+#: src/blocks/member-photos/render.php:255
+#: templates/partials/profile-actions.php:88
+msgid "Requested"
+msgstr ""
+
 #: includes/Core/Plugin.php:1957
 #: templates/partials/profile-actions.php:123
 msgid "Block"
@@ -3940,6 +3553,15 @@ msgstr ""
 
 #: includes/Core/Plugin.php:1961
 msgid "That did not go through. Check your connection and try again."
+msgstr ""
+
+#. translators: %1$d: current file number, %2$d: total number of files.
+#: includes/Core/Plugin.php:2009
+#: includes/Integrations/BuddyPress/BaseBPTabIntegration.php:536
+#: src/blocks/media-upload/render.php:106
+#: templates/partials/dashboard-content.php:246
+#, php-format
+msgid "Uploading %1$d of %2$d..."
 msgstr ""
 
 #: includes/Core/Plugin.php:2010
@@ -4357,6 +3979,13 @@ msgstr ""
 msgid "Not visible: draft"
 msgstr ""
 
+#. translators: 1: storage used, 2: storage limit, e.g. "48 MB of 500 MB".
+#: includes/Core/TemplateHelpers.php:819
+#: src/blocks/media-upload/render.php:124
+#, php-format
+msgid "Used %1$s of %2$s"
+msgstr ""
+
 #. translators: %s: how long a story stays up, e.g. "24 hours" or "2 days".
 #: includes/Core/TemplateHelpers.php:916
 #, php-format
@@ -4494,8 +4123,13 @@ msgstr ""
 msgid "All types"
 msgstr ""
 
+#: includes/Core/TemplateHelpers.php:2434
+#: src/blocks/member-photos/render.php:216
+msgid "Photos"
+msgstr ""
+
 #: includes/Core/TemplateHelpers.php:2435
-#: build/blocks/member-photos/index.js:1
+#: src/blocks/member-photos/edit.js:60
 msgid "Videos"
 msgstr ""
 
@@ -4527,7 +4161,7 @@ msgstr ""
 
 #: includes/Core/TemplateHelpers.php:2449
 #: templates/partials/dashboard-content.php:63
-#: build/blocks/media-grid/index.js:1
+#: src/blocks/media-grid/edit.js:258
 msgid "Most viewed"
 msgstr ""
 
@@ -4834,8 +4468,9 @@ msgstr ""
 
 #: includes/Integrations/BuddyPress/ActivitySyncIntegration.php:351
 #: includes/Integrations/BuddyPress/MediaDisplayHelper.php:76
-#: build/blocks/album-viewer/index.js:1
-#: build/blocks/media-player/index.js:1
+#: src/blocks/media-player/edit.js:27
+#: src/blocks/media-player/edit.js:86
+#: src/shared/components/EntityPicker.js:158
 msgid "Untitled"
 msgstr ""
 
@@ -4907,9 +4542,32 @@ msgstr ""
 msgid "Drop files here or click to upload"
 msgstr ""
 
+#: includes/Integrations/BuddyPress/BaseBPTabIntegration.php:483
+#: includes/Integrations/BuddyPress/BaseBPTabIntegration.php:484
+#: src/blocks/media-upload/render.php:208
+#: src/blocks/media-upload/render.php:209
+#: templates/partials/dashboard-content.php:841
+#: templates/partials/shared-ui-frame.php:312
+msgid "Title (optional)"
+msgstr ""
+
 #: includes/Integrations/BuddyPress/BaseBPTabIntegration.php:486
 #: includes/Integrations/BuddyPress/BaseBPTabIntegration.php:487
 msgid "Caption (optional)"
+msgstr ""
+
+#: includes/Integrations/BuddyPress/BaseBPTabIntegration.php:489
+#: includes/Integrations/BuddyPress/BaseBPTabIntegration.php:490
+#: src/blocks/media-upload/render.php:216
+#: src/blocks/media-upload/render.php:217
+#: templates/partials/dashboard-content.php:848
+#: templates/partials/shared-ui-frame.php:318
+msgid "Tags (comma separated)"
+msgstr ""
+
+#: includes/Integrations/BuddyPress/BaseBPTabIntegration.php:499
+#: src/blocks/media-upload/render.php:186
+msgid "Who can see this media"
 msgstr ""
 
 #. translators: %d: number of files uploaded.
@@ -4940,8 +4598,28 @@ msgstr ""
 msgid "Enter album name..."
 msgstr ""
 
+#: includes/Integrations/BuddyPress/BaseBPTabIntegration.php:569
+#: src/blocks/media-upload/render.php:212
+#: src/blocks/media-upload/render.php:213
+#: templates/partials/dashboard-content.php:844
+#: templates/partials/shared-ui-frame.php:315
+msgid "Description (optional)"
+msgstr ""
+
 #: includes/Integrations/BuddyPress/BaseBPTabIntegration.php:570
 msgid "Album description..."
+msgstr ""
+
+#: includes/Integrations/BuddyPress/BaseBPTabIntegration.php:652
+#: src/blocks/explore-feed/render.php:200
+#: templates/album.php:409
+#: templates/collection.php:155
+#: templates/explore.php:535
+#: templates/partials/dashboard-content.php:1025
+#: templates/partials/dashboard-content.php:1135
+#: templates/partials/dashboard-content.php:1256
+#: templates/partials/dashboard-content.php:1396
+msgid "Load More"
 msgstr ""
 
 #: includes/Integrations/BuddyPress/BaseBPTabIntegration.php:656
@@ -4998,10 +4676,17 @@ msgstr ""
 msgid "This album is empty. Upload new media, or choose from media you have already shared."
 msgstr ""
 
+#: includes/Integrations/BuddyPress/GroupTabIntegration.php:207
+#: includes/Integrations/BuddyPress/ProfileTabIntegration.php:427
+#: src/blocks/album-viewer/render.php:148
+#: templates/album.php:423
+msgid "This album is empty."
+msgstr ""
+
 #: includes/Integrations/BuddyPress/MediaDisplayHelper.php:198
 #: templates/explore.php:172
-#: build/blocks/explore-feed/index.js:1
-#: build/blocks/media-grid/index.js:1
+#: src/blocks/explore-feed/edit.js:224
+#: src/blocks/media-grid/edit.js:382
 msgid "media"
 msgid_plural "media"
 msgstr[0] ""
@@ -5283,7 +4968,7 @@ msgid "%1$s added %2$s"
 msgstr ""
 
 #: includes/PostTypes/Album.php:23
-#: build/blocks/album-viewer/index.js:1
+#: src/blocks/album-viewer/edit.js:22
 msgid "Album"
 msgstr ""
 
@@ -6130,6 +5815,12 @@ msgstr ""
 msgid "%1$s was kept but anonymised. %2$s"
 msgstr ""
 
+#: includes/Services/GDPRService.php:165
+#: includes/Services/GDPRService.php:206
+#: src/blocks/media-stats/render.php:100
+msgid "Media Items"
+msgstr ""
+
 #: includes/Services/GDPRService.php:173
 #: templates/admin/document-single.php:88
 #: templates/album.php:203
@@ -6145,7 +5836,7 @@ msgstr ""
 
 #: includes/Services/GDPRService.php:252
 #: includes/Services/GDPRService.php:307
-#: build/blocks/pdf-viewer/index.js:1
+#: src/blocks/pdf-viewer/edit.js:22
 msgid "Media ID"
 msgstr ""
 
@@ -6607,6 +6298,13 @@ msgstr ""
 msgid "Change Avatar"
 msgstr ""
 
+#: includes/Shortcodes/Shortcodes.php:778
+#: src/blocks/media-upload/render.php:97
+#: templates/partials/profile-edit-panel.php:81
+#: templates/profile-edit.php:120
+msgid "Uploading..."
+msgstr ""
+
 #: includes/Shortcodes/Shortcodes.php:788
 #: templates/profile-edit.php:130
 msgid "Remove (use Gravatar)"
@@ -6884,7 +6582,7 @@ msgid "Member #%d (deleted)"
 msgstr ""
 
 #: includes/Social/ReportService.php:324
-#: build/blocks/member-photos/index.js:1
+#: src/blocks/member-photos/edit.js:23
 msgid "Member"
 msgstr ""
 
@@ -6966,6 +6664,305 @@ msgstr ""
 
 #: includes/Taxonomies/MediaTag.php:118
 msgid "No tags found."
+msgstr ""
+
+#: src/blocks/album-viewer/render.php:33
+#: templates/404.php:49
+msgid "Album not found"
+msgstr ""
+
+#: src/blocks/album-viewer/render.php:35
+msgid "This block points at an album that no longer exists. Pick another album in the block settings."
+msgstr ""
+
+#: src/blocks/album-viewer/render.php:36
+msgid "Choose an album in the block settings to display it here."
+msgstr ""
+
+#: src/blocks/album-viewer/render.php:64
+msgid "Album not visible to you"
+msgstr ""
+
+#: src/blocks/album-viewer/render.php:65
+msgid "This album is private or members only, and you are not allowed to see it. Visitors who cannot see it get nothing here."
+msgstr ""
+
+#: src/blocks/album-viewer/render.php:147
+msgid "Empty album"
+msgstr ""
+
+#: src/blocks/explore-feed/render.php:77
+#: assets/js/frontend/load-more.js:183
+msgid "Couldn’t load more. Tap to retry."
+msgstr ""
+
+#: src/blocks/explore-feed/render.php:78
+msgid "(untitled)"
+msgstr ""
+
+#: src/blocks/explore-feed/render.php:117
+#: templates/explore.php:195
+#: templates/explore.php:200
+msgid "Search media"
+msgstr ""
+
+#: src/blocks/explore-feed/render.php:201
+#: templates/partials/chat-conversation.php:151
+msgid "Loading..."
+msgstr ""
+
+#: src/blocks/explore-feed/render.php:211
+#: src/blocks/media-grid/render.php:377
+msgid "No media items found."
+msgstr ""
+
+#. translators: 1: current page, 2: total pages
+#: src/blocks/media-grid/render.php:350
+#, php-format
+msgid "Page %1$d of %2$d (%3$d items)"
+msgstr ""
+
+#: src/blocks/media-grid/render.php:360
+#: templates/documents.php:265
+#: templates/partials/shared-ui-frame.php:450
+msgid "Previous"
+msgstr ""
+
+#: src/blocks/media-grid/render.php:361
+#: templates/documents.php:282
+#: templates/partials/shared-ui-frame.php:488
+msgid "Next"
+msgstr ""
+
+#: src/blocks/media-player/render.php:32
+msgid "This player points at media that no longer exists. Pick another item in the block settings."
+msgstr ""
+
+#: src/blocks/media-player/render.php:33
+msgid "Choose a video or audio item in the block settings to play it here."
+msgstr ""
+
+#: src/blocks/media-player/render.php:66
+msgid "Not a playable item"
+msgstr ""
+
+#: src/blocks/media-player/render.php:67
+msgid "The media player only handles video and audio. Use the Media Grid block to display an image."
+msgstr ""
+
+#: src/blocks/media-player/render.php:163
+#: templates/media-single.php:415
+#: templates/partials/shared-ui-frame.php:466
+msgid "This video cannot play here."
+msgstr ""
+
+#: src/blocks/media-player/render.php:165
+#: templates/media-single.php:417
+#: templates/partials/shared-ui-frame.php:469
+msgid "Download it instead"
+msgstr ""
+
+#: src/blocks/media-player/render.php:170
+#: templates/media-single.php:422
+msgid "Start over"
+msgstr ""
+
+#: src/blocks/media-player/render.php:195
+#: templates/media-single.php:541
+#: templates/partials/shared-ui-frame.php:612
+msgid "Download"
+msgstr ""
+
+#: src/blocks/media-stats/render.php:113
+msgid "Downloads"
+msgstr ""
+
+#: src/blocks/media-stats/render.php:145
+msgid "Top Media"
+msgstr ""
+
+#: src/blocks/media-upload/render.php:19
+msgid "Log in to upload"
+msgstr ""
+
+#: src/blocks/media-upload/render.php:20
+msgid "You need an account to share media."
+msgstr ""
+
+#: src/blocks/media-upload/render.php:33
+msgid "Uploading is not open to your account"
+msgstr ""
+
+#: src/blocks/media-upload/render.php:34
+msgid "Ask the site owner if you should be able to share media here."
+msgstr ""
+
+#: src/blocks/media-upload/render.php:98
+msgid "Upload 1 file"
+msgstr ""
+
+#. translators: %d: number of files.
+#: src/blocks/media-upload/render.php:100
+#, php-format
+msgid "Upload %d files"
+msgstr ""
+
+#. translators: %d: number of files.
+#: src/blocks/media-upload/render.php:102
+#: src/blocks/media-upload/render.php:104
+#, php-format
+msgid "Uploading %d file..."
+msgid_plural "Uploading %d files..."
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: %s: file name.
+#: src/blocks/media-upload/render.php:108
+#, php-format
+msgid "Upload failed for %s."
+msgstr ""
+
+#. translators: %s: file name.
+#: src/blocks/media-upload/render.php:110
+#, php-format
+msgid "Network error uploading %s."
+msgstr ""
+
+#. translators: %d: number of files uploaded.
+#: src/blocks/media-upload/render.php:112
+#: src/blocks/media-upload/render.php:114
+#, php-format
+msgid "%d file uploaded successfully!"
+msgid_plural "%d files uploaded successfully!"
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: %d: number of files uploaded and waiting for a moderator
+#: src/blocks/media-upload/render.php:116
+#: src/blocks/media-upload/render.php:118
+#, php-format
+msgid "%d file uploaded. It will appear after a moderator approves it."
+msgid_plural "%d files uploaded. They will appear after a moderator approves them."
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: %1$d: number uploaded, %2$d: total number of files.
+#: src/blocks/media-upload/render.php:120
+#: src/blocks/media-upload/render.php:122
+#: templates/partials/dashboard-content.php:250
+#: templates/partials/dashboard-content.php:252
+#, php-format
+msgid "%1$d of %2$d file uploaded."
+msgid_plural "%1$d of %2$d files uploaded."
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/blocks/media-upload/render.php:159
+#: templates/partials/dashboard-content.php:814
+msgid "Upload media files"
+msgstr ""
+
+#: src/blocks/media-upload/render.php:174
+#: templates/partials/shared-ui-frame.php:266
+msgid "Drag & drop files here or click to browse"
+msgstr ""
+
+#: src/blocks/media-upload/render.php:177
+msgid "Choose files to upload"
+msgstr ""
+
+#. translators: %s: link to the member's Documents library.
+#: src/blocks/media-upload/render.php:198
+#, php-format
+msgid "Looking to upload a document? Use your %s."
+msgstr ""
+
+#: src/blocks/media-upload/render.php:199
+msgid "Documents library"
+msgstr ""
+
+#: src/blocks/media-upload/render.php:224
+#: templates/partials/dashboard-content.php:863
+msgid "Add details above (optional), then upload."
+msgstr ""
+
+#: src/blocks/media-upload/render.php:232
+msgid "Dismiss error"
+msgstr ""
+
+#: src/blocks/media-upload/render.php:236
+#: templates/partials/dashboard-content.php:879
+#: templates/partials/shared-ui-frame.php:274
+msgid "Upload progress"
+msgstr ""
+
+#: src/blocks/media-upload/render.php:242
+msgid "View it"
+msgstr ""
+
+#: src/blocks/media-upload/render.php:243
+msgid "See the earlier copy"
+msgstr ""
+
+#: src/blocks/media-upload/render.php:244
+msgid "Go to My Media"
+msgstr ""
+
+#: src/blocks/member-photos/render.php:103
+msgid "This widget shows the displayed member's media - visit a BuddyPress profile, set a User ID in the block sidebar, or log in to see it in action."
+msgstr ""
+
+#. translators: %s: member display name.
+#: src/blocks/member-photos/render.php:185
+#: templates/partials/dashboard-content.php:556
+#, php-format
+msgid "View %s's profile"
+msgstr ""
+
+#: src/blocks/member-photos/render.php:213
+msgid "Member statistics"
+msgstr ""
+
+#: src/blocks/member-photos/render.php:222
+msgid "View followers"
+msgstr ""
+
+#: src/blocks/member-photos/render.php:224
+#: templates/partials/follows-modal.php:39
+msgid "Followers"
+msgstr ""
+
+#: src/blocks/member-photos/render.php:230
+msgid "View following"
+msgstr ""
+
+#: src/blocks/member-photos/render.php:239
+#: templates/partials/dashboard-content.php:569
+msgid "View profile"
+msgstr ""
+
+#: src/blocks/pdf-viewer/render.php:77
+msgid "No PDF selected. Edit this block and set a Media ID to display a PDF."
+msgstr ""
+
+#: src/blocks/pdf-viewer/render.php:84
+msgid "PDF not found."
+msgstr ""
+
+#: src/blocks/pdf-viewer/render.php:95
+msgid "Documents have their own viewer and cannot be embedded here. Pick a PDF media file instead."
+msgstr ""
+
+#: src/blocks/pdf-viewer/render.php:104
+msgid "This block can only display PDF files. Pick a media item whose file is a PDF."
+msgstr ""
+
+#: src/blocks/pdf-viewer/render.php:117
+msgid "You do not have permission to view this PDF."
+msgstr ""
+
+#: src/blocks/pdf-viewer/render.php:131
+msgid "PDF document"
 msgstr ""
 
 #. translators: %s: username.
@@ -7291,7 +7288,7 @@ msgid "Date added"
 msgstr ""
 
 #: templates/documents.php:176
-#: build/blocks/media-grid/index.js:1
+#: src/blocks/media-grid/edit.js:276
 msgid "Direction"
 msgstr ""
 
@@ -8195,14 +8192,7 @@ msgid "Your Favorites collection keeps its name and stays private: only you can 
 msgstr ""
 
 #: templates/partials/dashboard-content.php:1442
-#: build/blocks/album-viewer/index.js:1
-#: build/blocks/explore-feed/index.js:1
-#: build/blocks/media-grid/index.js:1
-#: build/blocks/media-player/index.js:1
-#: build/blocks/media-stats/index.js:1
-#: build/blocks/media-upload/index.js:1
-#: build/blocks/member-photos/index.js:1
-#: build/blocks/pdf-viewer/index.js:1
+#: src/shared/components/StandardInspectorPanels.js:96
 msgid "Visibility"
 msgstr ""
 
@@ -8635,975 +8625,745 @@ msgstr ""
 msgid "Failed to create album."
 msgstr ""
 
-#: build/blocks/album-viewer/index.js:1
-#: build/blocks/explore-feed/index.js:1
-#: build/blocks/media-grid/index.js:1
-#: build/blocks/media-player/index.js:1
-#: build/blocks/media-stats/index.js:1
-#: build/blocks/media-upload/index.js:1
-#: build/blocks/member-photos/index.js:1
-#: build/blocks/pdf-viewer/index.js:1
-msgid "Desktop"
-msgstr ""
-
-#: build/blocks/album-viewer/index.js:1
-#: build/blocks/explore-feed/index.js:1
-#: build/blocks/media-grid/index.js:1
-#: build/blocks/media-player/index.js:1
-#: build/blocks/media-stats/index.js:1
-#: build/blocks/media-upload/index.js:1
-#: build/blocks/member-photos/index.js:1
-#: build/blocks/pdf-viewer/index.js:1
-msgid "Tablet"
-msgstr ""
-
-#: build/blocks/album-viewer/index.js:1
-#: build/blocks/explore-feed/index.js:1
-#: build/blocks/media-grid/index.js:1
-#: build/blocks/media-player/index.js:1
-#: build/blocks/media-stats/index.js:1
-#: build/blocks/media-upload/index.js:1
-#: build/blocks/member-photos/index.js:1
-#: build/blocks/pdf-viewer/index.js:1
-msgid "Mobile"
-msgstr ""
-
-#: build/blocks/album-viewer/index.js:1
-#: build/blocks/explore-feed/index.js:1
-#: build/blocks/media-grid/index.js:1
-#: build/blocks/media-player/index.js:1
-#: build/blocks/media-stats/index.js:1
-#: build/blocks/media-upload/index.js:1
-#: build/blocks/member-photos/index.js:1
-#: build/blocks/pdf-viewer/index.js:1
-msgid "Top"
-msgstr ""
-
-#: build/blocks/album-viewer/index.js:1
-#: build/blocks/explore-feed/index.js:1
-#: build/blocks/media-grid/index.js:1
-#: build/blocks/media-player/index.js:1
-#: build/blocks/media-stats/index.js:1
-#: build/blocks/media-upload/index.js:1
-#: build/blocks/member-photos/index.js:1
-#: build/blocks/pdf-viewer/index.js:1
-msgid "Right"
-msgstr ""
-
-#: build/blocks/album-viewer/index.js:1
-#: build/blocks/explore-feed/index.js:1
-#: build/blocks/media-grid/index.js:1
-#: build/blocks/media-player/index.js:1
-#: build/blocks/media-stats/index.js:1
-#: build/blocks/media-upload/index.js:1
-#: build/blocks/member-photos/index.js:1
-#: build/blocks/pdf-viewer/index.js:1
-msgid "Bottom"
-msgstr ""
-
-#: build/blocks/album-viewer/index.js:1
-#: build/blocks/explore-feed/index.js:1
-#: build/blocks/media-grid/index.js:1
-#: build/blocks/media-player/index.js:1
-#: build/blocks/media-stats/index.js:1
-#: build/blocks/media-upload/index.js:1
-#: build/blocks/member-photos/index.js:1
-#: build/blocks/pdf-viewer/index.js:1
-msgid "Left"
-msgstr ""
-
-#: build/blocks/album-viewer/index.js:1
-#: build/blocks/explore-feed/index.js:1
-#: build/blocks/media-grid/index.js:1
-#: build/blocks/media-player/index.js:1
-#: build/blocks/media-stats/index.js:1
-#: build/blocks/media-upload/index.js:1
-#: build/blocks/member-photos/index.js:1
-#: build/blocks/pdf-viewer/index.js:1
-msgid "Unlink sides"
-msgstr ""
-
-#: build/blocks/album-viewer/index.js:1
-#: build/blocks/explore-feed/index.js:1
-#: build/blocks/media-grid/index.js:1
-#: build/blocks/media-player/index.js:1
-#: build/blocks/media-stats/index.js:1
-#: build/blocks/media-upload/index.js:1
-#: build/blocks/member-photos/index.js:1
-#: build/blocks/pdf-viewer/index.js:1
-msgid "Link sides"
-msgstr ""
-
-#: build/blocks/album-viewer/index.js:1
-#: build/blocks/explore-feed/index.js:1
-#: build/blocks/media-grid/index.js:1
-#: build/blocks/media-player/index.js:1
-#: build/blocks/media-stats/index.js:1
-#: build/blocks/media-upload/index.js:1
-#: build/blocks/member-photos/index.js:1
-#: build/blocks/pdf-viewer/index.js:1
-msgid "Unit"
-msgstr ""
-
-#: build/blocks/album-viewer/index.js:1
-#: build/blocks/explore-feed/index.js:1
-#: build/blocks/media-grid/index.js:1
-#: build/blocks/media-player/index.js:1
-#: build/blocks/media-stats/index.js:1
-#: build/blocks/media-upload/index.js:1
-#: build/blocks/member-photos/index.js:1
-#: build/blocks/pdf-viewer/index.js:1
-msgid "Box Shadow"
-msgstr ""
-
-#: build/blocks/album-viewer/index.js:1
-#: build/blocks/explore-feed/index.js:1
-#: build/blocks/media-grid/index.js:1
-#: build/blocks/media-player/index.js:1
-#: build/blocks/media-stats/index.js:1
-#: build/blocks/media-upload/index.js:1
-#: build/blocks/member-photos/index.js:1
-#: build/blocks/pdf-viewer/index.js:1
-msgid "X"
-msgstr ""
-
-#: build/blocks/album-viewer/index.js:1
-#: build/blocks/explore-feed/index.js:1
-#: build/blocks/media-grid/index.js:1
-#: build/blocks/media-player/index.js:1
-#: build/blocks/media-stats/index.js:1
-#: build/blocks/media-upload/index.js:1
-#: build/blocks/member-photos/index.js:1
-#: build/blocks/pdf-viewer/index.js:1
-msgid "Y"
-msgstr ""
-
-#: build/blocks/album-viewer/index.js:1
-#: build/blocks/explore-feed/index.js:1
-#: build/blocks/media-grid/index.js:1
-#: build/blocks/media-player/index.js:1
-#: build/blocks/media-stats/index.js:1
-#: build/blocks/media-upload/index.js:1
-#: build/blocks/member-photos/index.js:1
-#: build/blocks/pdf-viewer/index.js:1
-msgid "Blur"
-msgstr ""
-
-#: build/blocks/album-viewer/index.js:1
-#: build/blocks/explore-feed/index.js:1
-#: build/blocks/media-grid/index.js:1
-#: build/blocks/media-player/index.js:1
-#: build/blocks/media-stats/index.js:1
-#: build/blocks/media-upload/index.js:1
-#: build/blocks/member-photos/index.js:1
-#: build/blocks/pdf-viewer/index.js:1
-msgid "Spread"
-msgstr ""
-
-#: build/blocks/album-viewer/index.js:1
-#: build/blocks/explore-feed/index.js:1
-#: build/blocks/media-grid/index.js:1
-#: build/blocks/media-player/index.js:1
-#: build/blocks/media-stats/index.js:1
-#: build/blocks/media-upload/index.js:1
-#: build/blocks/member-photos/index.js:1
-#: build/blocks/pdf-viewer/index.js:1
-msgid "Shadow Color"
-msgstr ""
-
-#: build/blocks/album-viewer/index.js:1
-#: build/blocks/explore-feed/index.js:1
-#: build/blocks/media-grid/index.js:1
-#: build/blocks/media-player/index.js:1
-#: build/blocks/media-stats/index.js:1
-#: build/blocks/media-upload/index.js:1
-#: build/blocks/member-photos/index.js:1
-#: build/blocks/pdf-viewer/index.js:1
-msgid "TL"
-msgstr ""
-
-#: build/blocks/album-viewer/index.js:1
-#: build/blocks/explore-feed/index.js:1
-#: build/blocks/media-grid/index.js:1
-#: build/blocks/media-player/index.js:1
-#: build/blocks/media-stats/index.js:1
-#: build/blocks/media-upload/index.js:1
-#: build/blocks/member-photos/index.js:1
-#: build/blocks/pdf-viewer/index.js:1
-msgid "TR"
-msgstr ""
-
-#: build/blocks/album-viewer/index.js:1
-#: build/blocks/explore-feed/index.js:1
-#: build/blocks/media-grid/index.js:1
-#: build/blocks/media-player/index.js:1
-#: build/blocks/media-stats/index.js:1
-#: build/blocks/media-upload/index.js:1
-#: build/blocks/member-photos/index.js:1
-#: build/blocks/pdf-viewer/index.js:1
-msgid "BR"
-msgstr ""
-
-#: build/blocks/album-viewer/index.js:1
-#: build/blocks/explore-feed/index.js:1
-#: build/blocks/media-grid/index.js:1
-#: build/blocks/media-player/index.js:1
-#: build/blocks/media-stats/index.js:1
-#: build/blocks/media-upload/index.js:1
-#: build/blocks/member-photos/index.js:1
-#: build/blocks/pdf-viewer/index.js:1
-msgid "BL"
-msgstr ""
-
-#: build/blocks/album-viewer/index.js:1
-#: build/blocks/explore-feed/index.js:1
-#: build/blocks/media-grid/index.js:1
-#: build/blocks/media-player/index.js:1
-#: build/blocks/media-stats/index.js:1
-#: build/blocks/media-upload/index.js:1
-#: build/blocks/member-photos/index.js:1
-#: build/blocks/pdf-viewer/index.js:1
-msgid "Border Radius"
-msgstr ""
-
-#: build/blocks/album-viewer/index.js:1
-#: build/blocks/explore-feed/index.js:1
-#: build/blocks/media-grid/index.js:1
-#: build/blocks/media-player/index.js:1
-#: build/blocks/media-stats/index.js:1
-#: build/blocks/media-upload/index.js:1
-#: build/blocks/member-photos/index.js:1
-#: build/blocks/pdf-viewer/index.js:1
-msgid "All corners"
-msgstr ""
-
-#: build/blocks/album-viewer/index.js:1
-#: build/blocks/explore-feed/index.js:1
-#: build/blocks/media-grid/index.js:1
-#: build/blocks/media-player/index.js:1
-#: build/blocks/media-stats/index.js:1
-#: build/blocks/media-upload/index.js:1
-#: build/blocks/member-photos/index.js:1
-#: build/blocks/pdf-viewer/index.js:1
-msgid "Unlink corners"
-msgstr ""
-
-#: build/blocks/album-viewer/index.js:1
-#: build/blocks/explore-feed/index.js:1
-#: build/blocks/media-grid/index.js:1
-#: build/blocks/media-player/index.js:1
-#: build/blocks/media-stats/index.js:1
-#: build/blocks/media-upload/index.js:1
-#: build/blocks/member-photos/index.js:1
-#: build/blocks/pdf-viewer/index.js:1
-msgid "Link corners"
-msgstr ""
-
-#: build/blocks/album-viewer/index.js:1
-#: build/blocks/explore-feed/index.js:1
-#: build/blocks/media-grid/index.js:1
-#: build/blocks/media-player/index.js:1
-#: build/blocks/media-stats/index.js:1
-#: build/blocks/media-upload/index.js:1
-#: build/blocks/member-photos/index.js:1
-#: build/blocks/pdf-viewer/index.js:1
-msgid "Device Visibility"
-msgstr ""
-
-#: build/blocks/album-viewer/index.js:1
-#: build/blocks/explore-feed/index.js:1
-#: build/blocks/media-grid/index.js:1
-#: build/blocks/media-player/index.js:1
-#: build/blocks/media-stats/index.js:1
-#: build/blocks/media-upload/index.js:1
-#: build/blocks/member-photos/index.js:1
-#: build/blocks/pdf-viewer/index.js:1
-msgid "Hide on Desktop"
-msgstr ""
-
-#: build/blocks/album-viewer/index.js:1
-#: build/blocks/explore-feed/index.js:1
-#: build/blocks/media-grid/index.js:1
-#: build/blocks/media-player/index.js:1
-#: build/blocks/media-stats/index.js:1
-#: build/blocks/media-upload/index.js:1
-#: build/blocks/member-photos/index.js:1
-#: build/blocks/pdf-viewer/index.js:1
-msgid "Hide on Tablet"
-msgstr ""
-
-#: build/blocks/album-viewer/index.js:1
-#: build/blocks/explore-feed/index.js:1
-#: build/blocks/media-grid/index.js:1
-#: build/blocks/media-player/index.js:1
-#: build/blocks/media-stats/index.js:1
-#: build/blocks/media-upload/index.js:1
-#: build/blocks/member-photos/index.js:1
-#: build/blocks/pdf-viewer/index.js:1
-msgid "Hide on Mobile"
-msgstr ""
-
-#: build/blocks/album-viewer/index.js:1
-#: build/blocks/explore-feed/index.js:1
-#: build/blocks/media-grid/index.js:1
-#: build/blocks/media-player/index.js:1
-#: build/blocks/media-stats/index.js:1
-#: build/blocks/media-upload/index.js:1
-#: build/blocks/member-photos/index.js:1
-#: build/blocks/pdf-viewer/index.js:1
-msgid "Spacing"
-msgstr ""
-
-#: build/blocks/album-viewer/index.js:1
-#: build/blocks/explore-feed/index.js:1
-#: build/blocks/media-grid/index.js:1
-#: build/blocks/media-player/index.js:1
-#: build/blocks/media-stats/index.js:1
-#: build/blocks/media-upload/index.js:1
-#: build/blocks/member-photos/index.js:1
-#: build/blocks/pdf-viewer/index.js:1
-msgid "Padding"
-msgstr ""
-
-#: build/blocks/album-viewer/index.js:1
-#: build/blocks/explore-feed/index.js:1
-#: build/blocks/media-grid/index.js:1
-#: build/blocks/media-player/index.js:1
-#: build/blocks/media-stats/index.js:1
-#: build/blocks/media-upload/index.js:1
-#: build/blocks/member-photos/index.js:1
-#: build/blocks/pdf-viewer/index.js:1
-msgid "Margin"
-msgstr ""
-
-#: build/blocks/album-viewer/index.js:1
-#: build/blocks/explore-feed/index.js:1
-#: build/blocks/media-grid/index.js:1
-#: build/blocks/media-player/index.js:1
-#: build/blocks/media-stats/index.js:1
-#: build/blocks/media-upload/index.js:1
-#: build/blocks/member-photos/index.js:1
-#: build/blocks/pdf-viewer/index.js:1
-msgid "Border"
-msgstr ""
-
-#: build/blocks/album-viewer/index.js:1
-#: build/blocks/explore-feed/index.js:1
-#: build/blocks/media-grid/index.js:1
-#: build/blocks/media-player/index.js:1
-#: build/blocks/media-stats/index.js:1
-#: build/blocks/media-upload/index.js:1
-#: build/blocks/member-photos/index.js:1
-#: build/blocks/pdf-viewer/index.js:1
-msgid "Shadow"
-msgstr ""
-
-#: build/blocks/album-viewer/index.js:1
-#: build/blocks/media-player/index.js:1
-msgid "Search by title…"
-msgstr ""
-
-#: build/blocks/album-viewer/index.js:1
-#: build/blocks/media-player/index.js:1
-msgid "Nothing found."
-msgstr ""
-
-#: build/blocks/album-viewer/index.js:1
-#: build/blocks/media-player/index.js:1
+#: src/blocks/album-viewer/edit.js:23
+#: src/blocks/media-player/edit.js:23
 msgid "None chosen"
 msgstr ""
 
-#: build/blocks/album-viewer/index.js:1
-#: build/blocks/media-player/index.js:1
+#: src/blocks/album-viewer/edit.js:27
+#: src/blocks/media-player/edit.js:30
 msgid "Not found"
 msgstr ""
 
-#: build/blocks/album-viewer/index.js:1
+#: src/blocks/album-viewer/edit.js:31
 msgid "This album is not public. Only people allowed to see it will see it on this page; everyone else sees nothing."
 msgstr ""
 
-#: build/blocks/album-viewer/index.js:1
+#: src/blocks/album-viewer/edit.js:39
 msgid "Browse albums"
 msgstr ""
 
-#: build/blocks/album-viewer/index.js:1
-#: build/blocks/explore-feed/index.js:1
-#: build/blocks/media-grid/index.js:1
-#: build/blocks/member-photos/index.js:1
+#: src/blocks/album-viewer/edit.js:46
+#: src/blocks/explore-feed/edit.js:101
+#: src/blocks/media-grid/edit.js:138
+#: src/blocks/member-photos/edit.js:41
 msgid "Columns"
 msgstr ""
 
-#: build/blocks/album-viewer/index.js:1
+#: src/blocks/album-viewer/edit.js:55
 msgid "Show Title"
 msgstr ""
 
-#: build/blocks/album-viewer/index.js:1
+#: src/blocks/album-viewer/edit.js:62
 msgid "Show Description"
 msgstr ""
 
-#: build/blocks/album-viewer/index.js:1
+#: src/blocks/album-viewer/edit.js:87
 msgid "Album Viewer"
 msgstr ""
 
-#: build/blocks/album-viewer/index.js:1
+#: src/blocks/album-viewer/edit.js:117
 msgid "This album was not found or is private."
 msgstr ""
 
-#: build/blocks/album-viewer/index.js:1
+#: src/blocks/album-viewer/edit.js:121
 msgid "Choose an album in the sidebar."
 msgstr ""
 
-#: build/blocks/explore-feed/index.js:1
+#: src/blocks/explore-feed/edit.js:76
 msgid "Explore Settings"
 msgstr ""
 
-#: build/blocks/explore-feed/index.js:1
-#: build/blocks/media-grid/index.js:1
+#: src/blocks/explore-feed/edit.js:82
+#: src/blocks/media-grid/edit.js:111
 msgid "Site default"
 msgstr ""
 
-#: build/blocks/explore-feed/index.js:1
-#: build/blocks/media-grid/index.js:1
-#: build/blocks/member-photos/index.js:1
+#: src/blocks/explore-feed/edit.js:86
+#: src/blocks/media-grid/edit.js:115
+#: src/blocks/member-photos/edit.js:39
 msgid "Grid"
 msgstr ""
 
-#: build/blocks/explore-feed/index.js:1
-#: build/blocks/media-grid/index.js:1
+#: src/blocks/explore-feed/edit.js:90
+#: src/blocks/media-grid/edit.js:119
 msgid "Justified rows"
 msgstr ""
 
-#: build/blocks/explore-feed/index.js:1
-#: build/blocks/media-grid/index.js:1
+#: src/blocks/explore-feed/edit.js:94
+#: src/blocks/media-grid/edit.js:123
 msgid "List"
 msgstr ""
 
-#: build/blocks/explore-feed/index.js:1
+#: src/blocks/explore-feed/edit.js:119
 msgid "Show Type Filters"
 msgstr ""
 
-#: build/blocks/explore-feed/index.js:1
+#: src/blocks/explore-feed/edit.js:126
 msgid "Show Search"
 msgstr ""
 
-#: build/blocks/explore-feed/index.js:1
+#: src/blocks/explore-feed/edit.js:142
 msgid "Search media…"
 msgstr ""
 
-#: build/blocks/explore-feed/index.js:1
-#: build/blocks/media-grid/index.js:1
+#: src/blocks/explore-feed/edit.js:167
+#: src/blocks/media-grid/edit.js:329
 msgid "Loading your media…"
 msgstr ""
 
-#: build/blocks/explore-feed/index.js:1
+#: src/blocks/explore-feed/edit.js:173
 msgid "Could not load a preview. The feed will still render on the published page."
 msgstr ""
 
-#: build/blocks/explore-feed/index.js:1
+#: src/blocks/explore-feed/edit.js:182
 msgid "No media to show yet. Upload media first - the published page shows whatever exists at the time."
 msgstr ""
 
 #. translators: %d: items per page setting.
-#: build/blocks/explore-feed/index.js:2
+#: src/blocks/explore-feed/edit.js:242
 #, js-format
 msgid "Preview sample. Visitors filter and search this feed live; the published page shows up to %d items."
 msgstr ""
 
-#: build/blocks/media-grid/index.js:1
-msgid "Type to search. Leave empty for all."
-msgstr ""
-
-#: build/blocks/media-grid/index.js:1
+#: src/blocks/media-grid/edit.js:105
 msgid "Grid Settings"
 msgstr ""
 
-#: build/blocks/media-grid/index.js:1
+#: src/blocks/media-grid/edit.js:130
+#: src/blocks/media-grid/edit.js:149
 msgid "Using admin default from Settings → Display."
 msgstr ""
 
-#: build/blocks/media-grid/index.js:1
+#: src/blocks/media-grid/edit.js:166
 msgid "Show pagination"
 msgstr ""
 
-#: build/blocks/media-grid/index.js:1
+#: src/blocks/media-grid/edit.js:167
 msgid "Show page links under the grid. Turn off for a short strip on a home page."
 msgstr ""
 
-#: build/blocks/media-grid/index.js:1
+#: src/blocks/media-grid/edit.js:177
 msgid "Gap (px)"
 msgstr ""
 
-#: build/blocks/media-grid/index.js:1
+#: src/blocks/media-grid/edit.js:185
 msgid "Filters"
 msgstr ""
 
-#: build/blocks/media-grid/index.js:1
+#: src/blocks/media-grid/edit.js:197
 msgid "Show only this user's media, or leave empty (0) for no author filter."
 msgstr ""
 
-#: build/blocks/media-grid/index.js:1
+#: src/blocks/media-grid/edit.js:239
 msgid "Order By"
 msgstr ""
 
-#: build/blocks/media-grid/index.js:1
+#: src/blocks/media-grid/edit.js:251
 msgid "Popular (reactions + views)"
 msgstr ""
 
-#: build/blocks/media-grid/index.js:1
+#: src/blocks/media-grid/edit.js:262
 msgid "Most reactions"
 msgstr ""
 
-#: build/blocks/media-grid/index.js:1
+#: src/blocks/media-grid/edit.js:266
 msgid "Random"
 msgstr ""
 
-#: build/blocks/media-grid/index.js:1
+#: src/blocks/media-grid/edit.js:280
 msgid "Newest / highest first"
 msgstr ""
 
-#: build/blocks/media-grid/index.js:1
+#: src/blocks/media-grid/edit.js:287
 msgid "Oldest / lowest first"
 msgstr ""
 
-#: build/blocks/media-grid/index.js:1
+#: src/blocks/media-grid/edit.js:301
 msgid "Features"
 msgstr ""
 
-#: build/blocks/media-grid/index.js:1
+#: src/blocks/media-grid/edit.js:305
 msgid "Lightbox"
 msgstr ""
 
-#: build/blocks/media-grid/index.js:1
-#: build/blocks/media-stats/index.js:1
+#: src/blocks/media-grid/edit.js:312
+#: src/blocks/media-stats/edit.js:27
 msgid "Show Reactions"
 msgstr ""
 
-#: build/blocks/media-grid/index.js:1
+#: src/blocks/media-grid/edit.js:335
 msgid "Could not load a preview. The grid will still render on the published page."
 msgstr ""
 
-#: build/blocks/media-grid/index.js:1
+#: src/blocks/media-grid/edit.js:344
 msgid "No media matches these filters yet. Widen the filters, or upload media first - the published page will show whatever matches at the time."
 msgstr ""
 
 #. translators: 1: number shown in the editor preview, 2: items per page setting.
-#: build/blocks/media-grid/index.js:2
+#: src/blocks/media-grid/edit.js:401
 #, js-format
 msgid "Previewing %1$d of up to %2$d items. Live counts update on the published page."
 msgstr ""
 
 #. translators: %d: items per page setting.
-#: build/blocks/media-grid/index.js:3
+#: src/blocks/media-grid/edit.js:411
 #, js-format
 msgid "Preview sample. The published page shows up to %d items without page links."
 msgstr ""
 
 #. translators: %d: items per page setting.
-#: build/blocks/media-grid/index.js:4
+#: src/blocks/media-grid/edit.js:416
 #, js-format
 msgid "Preview sample. The published page shows up to %d items with pagination."
 msgstr ""
 
-#: build/blocks/media-player/index.js:1
+#: src/blocks/media-player/edit.js:20
 msgid "Player Settings"
 msgstr ""
 
-#: build/blocks/media-player/index.js:1
+#: src/blocks/media-player/edit.js:35
 msgid "Browse video & audio"
 msgstr ""
 
-#: build/blocks/media-player/index.js:1
+#: src/blocks/media-player/edit.js:45
 msgid "Autoplay"
 msgstr ""
 
-#: build/blocks/media-player/index.js:1
+#: src/blocks/media-player/edit.js:52
 msgid "Loop"
 msgstr ""
 
-#: build/blocks/media-player/index.js:1
+#: src/blocks/media-player/edit.js:57
 msgid "Show Download Button"
 msgstr ""
 
-#: build/blocks/media-player/index.js:1
+#: src/blocks/media-player/edit.js:83
 msgid "Media Player"
 msgstr ""
 
-#: build/blocks/media-player/index.js:1
+#: src/blocks/media-player/edit.js:92
 msgid "This media was not found or is private."
 msgstr ""
 
-#: build/blocks/media-player/index.js:1
+#: src/blocks/media-player/edit.js:96
 msgid "Choose a video or audio file in the sidebar."
 msgstr ""
 
-#: build/blocks/media-stats/index.js:1
+#: src/blocks/media-stats/edit.js:15
 msgid "Stats Settings"
 msgstr ""
 
-#: build/blocks/media-stats/index.js:1
+#: src/blocks/media-stats/edit.js:17
 msgid "Show Views"
 msgstr ""
 
-#: build/blocks/media-stats/index.js:1
+#: src/blocks/media-stats/edit.js:22
 msgid "Show Downloads"
 msgstr ""
 
-#: build/blocks/media-stats/index.js:1
+#: src/blocks/media-stats/edit.js:32
 msgid "Show Top Media"
 msgstr ""
 
-#: build/blocks/media-stats/index.js:1
+#: src/blocks/media-stats/edit.js:38
 msgid "Top Items Count"
 msgstr ""
 
-#: build/blocks/media-stats/index.js:1
+#: src/blocks/media-stats/edit.js:51
 msgid "Media Stats Dashboard"
 msgstr ""
 
-#: build/blocks/media-stats/index.js:1
+#: src/blocks/media-stats/edit.js:52
 msgid "Shows user media statistics on the frontend."
 msgstr ""
 
-#: build/blocks/media-upload/index.js:1
+#: src/blocks/media-upload/edit.js:15
 msgid "Upload Settings"
 msgstr ""
 
-#: build/blocks/media-upload/index.js:1
+#: src/blocks/media-upload/edit.js:17
 msgid "Max Files"
 msgstr ""
 
-#: build/blocks/media-upload/index.js:1
+#: src/blocks/media-upload/edit.js:24
 msgid "Show Privacy Selector"
 msgstr ""
 
-#: build/blocks/media-upload/index.js:1
+#: src/blocks/media-upload/edit.js:35
 msgid "Media Upload Form"
 msgstr ""
 
-#: build/blocks/media-upload/index.js:1
+#: src/blocks/media-upload/edit.js:38
 msgid "Drag & drop upload area will appear on the frontend."
 msgstr ""
 
-#: build/blocks/member-photos/index.js:1
+#: src/blocks/member-photos/edit.js:29
 msgid "Specific user ID to show, or leave empty (0) to auto-detect: BuddyPress displayed member → post author → current user."
 msgstr ""
 
-#: build/blocks/member-photos/index.js:1
+#: src/blocks/member-photos/edit.js:32
 msgid "Show member header"
 msgstr ""
 
-#: build/blocks/member-photos/index.js:1
+#: src/blocks/member-photos/edit.js:35
 msgid "Display the member's avatar and name above the grid."
 msgstr ""
 
-#: build/blocks/member-photos/index.js:1
+#: src/blocks/member-photos/edit.js:48
 msgid "Items per page"
 msgstr ""
 
-#: build/blocks/member-photos/index.js:1
+#: src/blocks/member-photos/edit.js:55
 msgid "Media type"
 msgstr ""
 
-#: build/blocks/member-photos/index.js:1
+#: src/blocks/member-photos/edit.js:66
 msgid "Show item actions"
 msgstr ""
 
-#: build/blocks/member-photos/index.js:1
+#: src/blocks/member-photos/edit.js:85
 msgid "Auto-detect member"
 msgstr ""
 
-#: build/blocks/member-photos/index.js:1
+#: src/blocks/member-photos/edit.js:90
 msgid "BP displayed member → post author → current user"
 msgstr ""
 
-#: build/blocks/member-photos/index.js:1
+#: src/blocks/member-photos/edit.js:118
 msgid "Member photos load from this user's media on the frontend."
 msgstr ""
 
-#: build/blocks/pdf-viewer/index.js:1
+#: src/blocks/pdf-viewer/edit.js:26
 msgid "Numeric ID of an MVS media item whose file is a PDF. Upload your PDF first via the Upload page or shortcode."
 msgstr ""
 
-#: build/blocks/pdf-viewer/index.js:1
+#: src/blocks/pdf-viewer/edit.js:32
 msgid "Viewer height (px)"
 msgstr ""
 
-#: build/blocks/pdf-viewer/index.js:1
+#: src/blocks/pdf-viewer/edit.js:40
 msgid "Show browser PDF toolbar"
 msgstr ""
 
-#: build/blocks/pdf-viewer/index.js:1
+#: src/blocks/pdf-viewer/edit.js:43
 msgid "Toggle the native PDF toolbar (page navigation, zoom, download). Browser support varies - Chrome and Firefox honor it, Safari ignores."
 msgstr ""
 
-#: build/blocks/pdf-viewer/index.js:1
+#: src/blocks/pdf-viewer/edit.js:73
+#: src/blocks/pdf-viewer/edit.js:74
 msgid "PDF Viewer"
 msgstr ""
 
-#: build/blocks/pdf-viewer/index.js:1
+#: src/blocks/pdf-viewer/edit.js:78
 msgid "PDF will render inline on the frontend."
 msgstr ""
 
-#: build/blocks/pdf-viewer/index.js:1
+#: src/blocks/pdf-viewer/edit.js:79
 msgid "Set a Media ID in the sidebar - the file must be a PDF."
 msgstr ""
 
-#: build/blocks/album-viewer/block.json
+#: src/shared/components/BorderRadiusControl.js:14
+msgid "TL"
+msgstr ""
+
+#: src/shared/components/BorderRadiusControl.js:15
+msgid "TR"
+msgstr ""
+
+#: src/shared/components/BorderRadiusControl.js:16
+msgid "BR"
+msgstr ""
+
+#: src/shared/components/BorderRadiusControl.js:17
+msgid "BL"
+msgstr ""
+
+#: src/shared/components/BorderRadiusControl.js:45
+msgid "Border Radius"
+msgstr ""
+
+#: src/shared/components/BorderRadiusControl.js:52
+msgid "All corners"
+msgstr ""
+
+#: src/shared/components/BorderRadiusControl.js:79
+msgid "Unlink corners"
+msgstr ""
+
+#: src/shared/components/BorderRadiusControl.js:80
+msgid "Link corners"
+msgstr ""
+
+#: src/shared/components/BorderRadiusControl.js:93
+#: src/shared/components/SpacingControl.js:92
+msgid "Unit"
+msgstr ""
+
+#: src/shared/components/BoxShadowControl.js:36
+msgid "Box Shadow"
+msgstr ""
+
+#: src/shared/components/BoxShadowControl.js:46
+msgid "X"
+msgstr ""
+
+#: src/shared/components/BoxShadowControl.js:55
+msgid "Y"
+msgstr ""
+
+#: src/shared/components/BoxShadowControl.js:66
+msgid "Blur"
+msgstr ""
+
+#: src/shared/components/BoxShadowControl.js:75
+msgid "Spread"
+msgstr ""
+
+#: src/shared/components/BoxShadowControl.js:83
+msgid "Shadow Color"
+msgstr ""
+
+#: src/shared/components/DeviceVisibility.js:12
+msgid "Device Visibility"
+msgstr ""
+
+#: src/shared/components/DeviceVisibility.js:16
+msgid "Hide on Desktop"
+msgstr ""
+
+#: src/shared/components/DeviceVisibility.js:22
+msgid "Hide on Tablet"
+msgstr ""
+
+#: src/shared/components/DeviceVisibility.js:28
+msgid "Hide on Mobile"
+msgstr ""
+
+#: src/shared/components/EntityPicker.js:58
+msgid "Search by title…"
+msgstr ""
+
+#: src/shared/components/EntityPicker.js:92
+msgid "Nothing found."
+msgstr ""
+
+#: src/shared/components/EntityPicker.js:240
+msgid "Type to search. Leave empty for all."
+msgstr ""
+
+#: src/shared/components/ResponsiveControl.js:7
+msgid "Desktop"
+msgstr ""
+
+#: src/shared/components/ResponsiveControl.js:8
+msgid "Tablet"
+msgstr ""
+
+#: src/shared/components/ResponsiveControl.js:9
+msgid "Mobile"
+msgstr ""
+
+#: src/shared/components/SpacingControl.js:14
+msgid "Top"
+msgstr ""
+
+#: src/shared/components/SpacingControl.js:15
+msgid "Right"
+msgstr ""
+
+#: src/shared/components/SpacingControl.js:16
+msgid "Bottom"
+msgstr ""
+
+#: src/shared/components/SpacingControl.js:17
+msgid "Left"
+msgstr ""
+
+#: src/shared/components/SpacingControl.js:78
+msgid "Unlink sides"
+msgstr ""
+
+#: src/shared/components/SpacingControl.js:79
+msgid "Link sides"
+msgstr ""
+
+#: src/shared/components/StandardInspectorPanels.js:58
+msgid "Spacing"
+msgstr ""
+
+#: src/shared/components/StandardInspectorPanels.js:60
+msgid "Padding"
+msgstr ""
+
+#: src/shared/components/StandardInspectorPanels.js:67
+msgid "Margin"
+msgstr ""
+
+#: src/shared/components/StandardInspectorPanels.js:75
+msgid "Border"
+msgstr ""
+
+#: src/shared/components/StandardInspectorPanels.js:84
+msgid "Shadow"
+msgstr ""
+
+#: src/blocks/album-viewer/block.json
 msgctxt "block title"
 msgid "Album Viewer"
 msgstr ""
 
-#: build/blocks/album-viewer/block.json
+#: src/blocks/album-viewer/block.json
 msgctxt "block description"
 msgid "Display a MediaVerse album with its media items."
 msgstr ""
 
-#: build/blocks/album-viewer/block.json
+#: src/blocks/album-viewer/block.json
 msgctxt "block keyword"
 msgid "album"
 msgstr ""
 
-#: build/blocks/album-viewer/block.json
-#: build/blocks/media-grid/block.json
-#: build/blocks/member-photos/block.json
+#: src/blocks/album-viewer/block.json
+#: src/blocks/media-grid/block.json
+#: src/blocks/member-photos/block.json
 msgctxt "block keyword"
 msgid "gallery"
 msgstr ""
 
-#: build/blocks/album-viewer/block.json
+#: src/blocks/album-viewer/block.json
 msgctxt "block keyword"
 msgid "collection"
 msgstr ""
 
-#: build/blocks/dashboard-view/block.json
+#: src/blocks/dashboard-view/block.json
 msgctxt "block title"
 msgid "MVS Dashboard View"
 msgstr ""
 
-#: build/blocks/dashboard-view/block.json
+#: src/blocks/dashboard-view/block.json
 msgctxt "block description"
 msgid "Internal dashboard store for My Media/Albums/Favorites. Not a user-facing block."
 msgstr ""
 
-#: build/blocks/explore-feed/block.json
+#: src/blocks/explore-feed/block.json
 msgctxt "block title"
 msgid "Explore Feed"
 msgstr ""
 
-#: build/blocks/explore-feed/block.json
+#: src/blocks/explore-feed/block.json
 msgctxt "block description"
 msgid "A discover/explore feed showing trending and recent MediaVerse media."
 msgstr ""
 
-#: build/blocks/explore-feed/block.json
+#: src/blocks/explore-feed/block.json
 msgctxt "block keyword"
 msgid "explore"
 msgstr ""
 
-#: build/blocks/explore-feed/block.json
+#: src/blocks/explore-feed/block.json
 msgctxt "block keyword"
 msgid "discover"
 msgstr ""
 
-#: build/blocks/explore-feed/block.json
+#: src/blocks/explore-feed/block.json
 msgctxt "block keyword"
 msgid "feed"
 msgstr ""
 
-#: build/blocks/explore-feed/block.json
+#: src/blocks/explore-feed/block.json
 msgctxt "block keyword"
 msgid "trending"
 msgstr ""
 
-#: build/blocks/explore-view/block.json
+#: src/blocks/explore-view/block.json
 msgctxt "block title"
 msgid "MVS Explore View"
 msgstr ""
 
-#: build/blocks/explore-view/block.json
+#: src/blocks/explore-view/block.json
 msgctxt "block description"
 msgid "Internal explore page tag cloud store. Not a user-facing block."
 msgstr ""
 
-#: build/blocks/media-grid/block.json
+#: src/blocks/media-grid/block.json
 msgctxt "block title"
 msgid "Media Grid"
 msgstr ""
 
-#: build/blocks/media-grid/block.json
+#: src/blocks/media-grid/block.json
 msgctxt "block description"
 msgid "Display a grid of media items from MediaVerse."
 msgstr ""
 
-#: build/blocks/media-grid/block.json
+#: src/blocks/media-grid/block.json
 msgctxt "block keyword"
 msgid "grid"
 msgstr ""
 
-#: build/blocks/media-grid/block.json
-#: build/blocks/media-player/block.json
-#: build/blocks/media-upload/block.json
+#: src/blocks/media-grid/block.json
+#: src/blocks/media-player/block.json
+#: src/blocks/media-upload/block.json
 msgctxt "block keyword"
 msgid "media"
 msgstr ""
 
-#: build/blocks/media-grid/block.json
-#: build/blocks/member-photos/block.json
+#: src/blocks/media-grid/block.json
+#: src/blocks/member-photos/block.json
 msgctxt "block keyword"
 msgid "photos"
 msgstr ""
 
-#: build/blocks/media-player/block.json
+#: src/blocks/media-player/block.json
 msgctxt "block title"
 msgid "Media Player"
 msgstr ""
 
-#: build/blocks/media-player/block.json
+#: src/blocks/media-player/block.json
 msgctxt "block description"
 msgid "Video and audio player for MediaVerse media items."
 msgstr ""
 
-#: build/blocks/media-player/block.json
+#: src/blocks/media-player/block.json
 msgctxt "block keyword"
 msgid "video"
 msgstr ""
 
-#: build/blocks/media-player/block.json
+#: src/blocks/media-player/block.json
 msgctxt "block keyword"
 msgid "audio"
 msgstr ""
 
-#: build/blocks/media-player/block.json
+#: src/blocks/media-player/block.json
 msgctxt "block keyword"
 msgid "player"
 msgstr ""
 
-#: build/blocks/media-social/block.json
+#: src/blocks/media-social/block.json
 msgctxt "block title"
 msgid "MVS Media Social"
 msgstr ""
 
-#: build/blocks/media-social/block.json
+#: src/blocks/media-social/block.json
 msgctxt "block description"
 msgid "Internal social interactions store for single media/album pages. Not a user-facing block."
 msgstr ""
 
-#: build/blocks/media-stats/block.json
+#: src/blocks/media-stats/block.json
 msgctxt "block title"
 msgid "Media Stats"
 msgstr ""
 
-#: build/blocks/media-stats/block.json
+#: src/blocks/media-stats/block.json
 msgctxt "block description"
 msgid "Display media statistics dashboard for MediaVerse."
 msgstr ""
 
-#: build/blocks/media-stats/block.json
+#: src/blocks/media-stats/block.json
 msgctxt "block keyword"
 msgid "stats"
 msgstr ""
 
-#: build/blocks/media-stats/block.json
+#: src/blocks/media-stats/block.json
 msgctxt "block keyword"
 msgid "analytics"
 msgstr ""
 
-#: build/blocks/media-stats/block.json
+#: src/blocks/media-stats/block.json
 msgctxt "block keyword"
 msgid "dashboard"
 msgstr ""
 
-#: build/blocks/media-upload/block.json
+#: src/blocks/media-upload/block.json
 msgctxt "block title"
 msgid "Media Upload"
 msgstr ""
 
-#: build/blocks/media-upload/block.json
+#: src/blocks/media-upload/block.json
 msgctxt "block description"
 msgid "A drag-and-drop media upload form for MediaVerse."
 msgstr ""
 
-#: build/blocks/media-upload/block.json
+#: src/blocks/media-upload/block.json
 msgctxt "block keyword"
 msgid "upload"
 msgstr ""
 
-#: build/blocks/media-upload/block.json
+#: src/blocks/media-upload/block.json
 msgctxt "block keyword"
 msgid "file"
 msgstr ""
 
-#: build/blocks/member-photos/block.json
+#: src/blocks/member-photos/block.json
 msgctxt "block title"
 msgid "Member Photos"
 msgstr ""
 
-#: build/blocks/member-photos/block.json
+#: src/blocks/member-photos/block.json
 msgctxt "block description"
 msgid "Display a member's photos. Auto-detects the displayed BuddyPress member, the post author, or the current user - or pick a specific user. Drop into any sidebar, FSE template part, or BuddyPress profile area."
 msgstr ""
 
-#: build/blocks/member-photos/block.json
+#: src/blocks/member-photos/block.json
 msgctxt "block keyword"
 msgid "member"
 msgstr ""
 
-#: build/blocks/member-photos/block.json
+#: src/blocks/member-photos/block.json
 msgctxt "block keyword"
 msgid "user"
 msgstr ""
 
-#: build/blocks/member-photos/block.json
+#: src/blocks/member-photos/block.json
 msgctxt "block keyword"
 msgid "profile"
 msgstr ""
 
-#: build/blocks/member-photos/block.json
+#: src/blocks/member-photos/block.json
 msgctxt "block keyword"
 msgid "buddypress"
 msgstr ""
 
-#: build/blocks/member-photos/block.json
+#: src/blocks/member-photos/block.json
 msgctxt "block keyword"
 msgid "rtmedia"
 msgstr ""
 
-#: build/blocks/pdf-viewer/block.json
+#: src/blocks/pdf-viewer/block.json
 msgctxt "block title"
 msgid "PDF Viewer"
 msgstr ""
 
-#: build/blocks/pdf-viewer/block.json
+#: src/blocks/pdf-viewer/block.json
 msgctxt "block description"
 msgid "Embed a PDF document inline using the browser's native PDF viewer. Pick a media item that's already been uploaded; the viewer respects the same privacy + access rules as other media."
 msgstr ""
 
-#: build/blocks/pdf-viewer/block.json
+#: src/blocks/pdf-viewer/block.json
 msgctxt "block keyword"
 msgid "pdf"
 msgstr ""
 
-#: build/blocks/pdf-viewer/block.json
+#: src/blocks/pdf-viewer/block.json
 msgctxt "block keyword"
 msgid "document"
 msgstr ""
 
-#: build/blocks/pdf-viewer/block.json
+#: src/blocks/pdf-viewer/block.json
 msgctxt "block keyword"
 msgid "embed"
 msgstr ""
 
-#: build/blocks/pdf-viewer/block.json
+#: src/blocks/pdf-viewer/block.json
 msgctxt "block keyword"
 msgid "viewer"
 msgstr ""
 
-#: build/blocks/shared-ui/block.json
+#: src/blocks/shared-ui/block.json
 msgctxt "block title"
 msgid "MVS Shared UI"
 msgstr ""
 
-#: build/blocks/shared-ui/block.json
+#: src/blocks/shared-ui/block.json
 msgctxt "block description"
 msgid "Internal shared UI store (toast, confirm, tag autocomplete). Not a user-facing block."
 msgstr ""
