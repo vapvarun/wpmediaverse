@@ -145,6 +145,7 @@ MediaVerse now speaks all ten of its languages, owners can turn comments off for
 * Dev      - Member REST responses carry follow_requested, so an app can show a follow that waits for approval.
 * Dev      - Album REST responses carry inherits_privacy, false when the album's photos keep their own privacy.
 * Dev      - Community notification payloads for a reply or a mention carry the comment as item_type and item_id, and the visibility filter answers per comment.
+* Dev      - MediaVerse 2.8.1 asks for MediaVerse Pro 2.8.1 and shows the update notice for an older Pro.
 * Dev      - Templates updated (2.8.1): album.php, collection.php, cpt-archive.php, media-single.php, partials/dashboard-content.php, partials/media-edit-form.php, partials/shared-ui-frame.php.
 * Compat   - Aligned with WPMediaVerse Pro 2.8.1. Install both updates together.
 
