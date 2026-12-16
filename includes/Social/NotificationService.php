@@ -27,6 +27,7 @@ class NotificationService {
 		'new_follower',
 		'media_reaction',
 		'media_comment',
+		'comment_reply',
 		'media_mention',
 		'media_favorite',
 		'new_message',
@@ -463,6 +464,15 @@ class NotificationService {
 	public function on_comment( int $media_id, int $user_id, int $comment_id ): void {
 		$owner = (int) \WPMediaVerse\Core\Plugin::container()->get( 'media_repository' )->get( $media_id, 'post_author' );
 		$this->create( $owner, 'media_comment', $user_id, $media_id, $comment_id );
+
+		// A reply also tells the member who wrote the comment it answers. Replies hang off the top comment of
+		// their thread, so that is who hears. The owner is skipped: media_comment above already told them.
+		$comment = get_comment( $comment_id );
+		$parent  = $comment && $comment->comment_parent ? get_comment( (int) $comment->comment_parent ) : null;
+		$author  = $parent ? (int) $parent->user_id : 0;
+		if ( $author > 0 && $author !== $owner ) {
+			$this->create( $author, 'comment_reply', $user_id, $media_id, $comment_id );
+		}
 	}
 
 	/**
@@ -716,6 +726,14 @@ class NotificationService {
 				}
 				/* translators: %s: user name */
 				return sprintf( __( '%s commented on your media', 'wpmediaverse' ), $actor_name );
+
+			case 'comment_reply':
+				if ( $media_title ) {
+					/* translators: 1: the member who replied, 2: the media item. */
+					return sprintf( __( '%1$s replied to your comment on %2$s', 'wpmediaverse' ), $actor_name, $media_title );
+				}
+				/* translators: %s: user name */
+				return sprintf( __( '%s replied to your comment', 'wpmediaverse' ), $actor_name );
 
 			case 'media_mention':
 				/* translators: %s: user name */

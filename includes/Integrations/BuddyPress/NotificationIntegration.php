@@ -127,12 +127,13 @@ class NotificationIntegration {
 		// has a linked BP activity, a comment on it is also posted as a BP
 		// activity comment (ActivitySyncIntegration::sync_media_comment_to_activity),
 		// and BP's own notification system already notifies the activity author
-		// (= media owner) with a native "replied" notification. Mirroring the MVS
+		// (= media owner) with a native "replied" notification, and a reply is posted
+		// under its parent's activity comment, so BP tells that comment's author too. Mirroring the MVS
 		// media_comment on top of that gives the owner two dropdown entries for
 		// one comment. Skip the mirror when BP already covers it; the native MVS
 		// in-app notification (mvs_notifications) is untouched. Sites can restore
 		// the old double-notify behavior via the filter.
-		if ( 'media_comment' === $type && $this->bp_activity_covers_comment( $media_id ) ) {
+		if ( in_array( $type, array( 'media_comment', 'comment_reply' ), true ) && $this->bp_activity_covers_comment( $media_id ) ) {
 			/**
 			 * Filter whether to suppress the BP-mirrored media_comment notification
 			 * when a BP-native activity-comment notification already fires.

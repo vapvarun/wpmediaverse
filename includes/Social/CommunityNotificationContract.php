@@ -159,6 +159,11 @@ final class CommunityNotificationContract {
 			'description' => __( 'Someone reacted to a photo, video or audio clip you shared.', 'wpmediaverse' ),
 			'default_on'  => true,
 		);
+		$types['comment_reply']  = array(
+			'label'       => __( 'Replies to your comments', 'wpmediaverse' ),
+			'description' => __( 'Someone replied to a comment you left on a media item.', 'wpmediaverse' ),
+			'default_on'  => true,
+		);
 		$types['media_mention']  = array(
 			'label'       => __( 'Mentions', 'wpmediaverse' ),
 			'description' => __( 'Someone mentioned you in a comment on a media item.', 'wpmediaverse' ),
