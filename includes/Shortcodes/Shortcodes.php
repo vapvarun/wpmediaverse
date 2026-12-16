@@ -151,46 +151,65 @@ class Shortcodes {
 
 		$mvs_layout = sanitize_text_field( $atts['layout'] );
 
-		// A LAYOUT THIS GRID CANNOT DRAW ITSELF gets offered to whoever can.
-		//
-		// Free knows five layout spellings - resolve_grid_layout() maps
-		// grid/masonry/list/square/original - and draws those itself. Pro's
-		// platform layouts (pinterest, flickr, dribbble, instagram) live behind
-		// a private MODES map that Free cannot read, so this does not look up
-		// which slugs exist; it offers the slug and treats markup coming back
-		// as "handled". An unknown slug simply falls through to the grid rather
-		// than erroring, which is what an owner who typos one should get.
-		//
-		// This is what lets one shortcode both filter by tag and choose a layout.
-		// Pro's render_feed() already accepts filterTag/filterCategory, so nothing
-		// new is needed there - it was only unreachable from the grid path.
-		if ( '' !== $mvs_layout && ! self::is_core_grid_layout( $mvs_layout ) ) {
-			/**
-			 * Render a gallery in a layout Free does not provide.
-			 *
-			 * Answered by Pro. Default '' means "not mine" and Free falls back
-			 * to its own grid below.
-			 *
-			 * @since 2.5.0
-			 *
-			 * @param string $html   Rendered markup. Default ''.
-			 * @param string $layout Requested layout slug.
-			 * @param array  $args   Resolved query args: tag, category, type,
-			 *                       userId, perPage, orderBy, order.
-			 */
-			$mvs_html = (string) apply_filters( 'mvs_gallery_layout_html', '', $mvs_layout, $block_attrs );
-
-			if ( '' !== trim( $mvs_html ) ) {
-				// Pro escapes each field as it builds the markup.
-				return $mvs_html;
-			}
-		}
-
-		// Free's own layouts ride along on the block, which already resolves
-		// them through the one emitter every grid uses.
+		// The block resolves every layout: Free's own through the one emitter
+		// every grid uses, any other through gallery_layout_html().
 		$block_attrs['layout'] = $mvs_layout;
 
 		return $this->render_block_template( 'media-grid', $block_attrs );
+	}
+
+	/**
+	 * The markup of a gallery in a layout Free does not draw itself, or ''.
+	 *
+	 * Free knows five layout spellings - resolve_grid_layout() maps
+	 * grid/masonry/list/square/original - and draws those itself. Pro's
+	 * platform layouts (pinterest, flickr, dribbble, instagram) live behind a
+	 * private MODES map that Free cannot read, so this does not look up which
+	 * slugs exist; it offers the slug and treats markup coming back as
+	 * "handled". An unknown slug falls through to the grid rather than erroring.
+	 *
+	 * An EMPTY layout is offered too, meaning "the site's layout", so a gallery
+	 * on any page follows the owner's feed layout (Basecamp 10594411844, owner
+	 * 2026-12-16). Only for an unscoped gallery: the platform layouts draw the
+	 * whole library and cannot honour an author or type filter, so a profile
+	 * gallery would otherwise list everyone's media.
+	 *
+	 * Called by the media-grid render, which [mvs_gallery] renders through, so
+	 * the block and the shortcode answer alike.
+	 *
+	 * @since 2.8.1
+	 *
+	 * @param string $layout Requested layout slug ('' = site default).
+	 * @param array  $args   Resolved query args: tag, category, mediaType,
+	 *                       userId, perPage, orderBy, order.
+	 * @return string Markup, or '' for Free's own grid.
+	 */
+	public static function gallery_layout_html( string $layout, array $args ): string {
+		if ( '' !== $layout && self::is_core_grid_layout( $layout ) ) {
+			return '';
+		}
+		if ( '' === $layout && ( ! empty( $args['userId'] ) || ! empty( $args['mediaType'] ) ) ) {
+			return '';
+		}
+
+		/**
+		 * Render a gallery in a layout Free does not provide.
+		 *
+		 * Answered by Pro. Default '' means "not mine" and Free falls back
+		 * to its own grid.
+		 *
+		 * @since 2.5.0
+		 * @since 2.8.1 An empty $layout asks for the site's feed layout.
+		 *
+		 * @param string $html   Rendered markup. Default ''.
+		 * @param string $layout Requested layout slug; '' for the site's layout.
+		 * @param array  $args   Resolved query args: tag, category, mediaType,
+		 *                       userId, perPage, orderBy, order.
+		 */
+		$html = (string) apply_filters( 'mvs_gallery_layout_html', '', $layout, $args );
+
+		// Pro escapes each field as it builds the markup.
+		return '' !== trim( $html ) ? $html : '';
 	}
 
 	/**

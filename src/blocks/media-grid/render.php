@@ -51,6 +51,25 @@ $mvs_show_pagination = ! isset( $attributes['showPagination'] ) || ! empty( $att
 $gap            = isset( $attributes['gap'] ) ? absint( $attributes['gap'] ) : 8;
 $mvs_user_id    = isset( $attributes['userId'] ) ? absint( $attributes['userId'] ) : 0; // 0 = no filter; > 0 scopes to post_author.
 
+// A layout this grid cannot draw (a Pro platform layout, or the site's feed
+// layout when none is set) is drawn by whoever can.
+$mvs_layout_html = \WPMediaVerse\Shortcodes\Shortcodes::gallery_layout_html(
+	$mvs_layout_override,
+	array(
+		'perPage'   => $mvs_per_page,
+		'mediaType' => $media_type,
+		'category'  => $category,
+		'tag'       => $mvs_tag,
+		'orderBy'   => $order_by,
+		'order'     => strtolower( $order_dir ),
+		'userId'    => $mvs_user_id,
+	)
+);
+if ( '' !== $mvs_layout_html ) {
+	echo $mvs_layout_html; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped field by field by the renderer.
+	return;
+}
+
 // Pagination support -- static front pages use 'page', archive pages use 'paged'.
 $mvs_paged = 1;
 if ( ! empty( $mvs_shortcode_context ) ) {
