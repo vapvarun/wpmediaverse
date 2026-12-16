@@ -119,6 +119,19 @@
       "ko_KR": "좋아요",
       "zh_CN": "点赞"
     },
+    "reaction": {
+      "meaning": "an emoji response (like, love, laugh) a member adds to a media item; never the same word as comment",
+      "de_DE": "Reaktion",
+      "fr_FR": "réaction",
+      "es_ES": "reacción",
+      "it_IT": "reazione",
+      "nl_NL": "emoji-reactie",
+      "pt_BR": "reação",
+      "ru_RU": "реакция",
+      "ja": "リアクション",
+      "ko_KR": "반응",
+      "zh_CN": "表情回应"
+    },
     "comment": {
       "meaning": "a text response to a media item",
       "de_DE": "Kommentar",
