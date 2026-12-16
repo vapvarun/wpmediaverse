@@ -4,38 +4,25 @@ msgid ""
 msgstr ""
 "Project-Id-Version: MediaVerse 2.6.2\n"
 "Report-Msgid-Bugs-To: https://wbcomdesigns.com/support/\n"
-"POT-Creation-Date: 2026-12-16T11:23:47+00:00\n"
+"POT-Creation-Date: 2026-12-16T11:37:26+00:00\n"
 "PO-Revision-Date: 2026-10-13 13:26:36+00:00\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
 "Language: ko\n"
 "MIME-Version: 1.0\n"
-"Content-Type: text/plain; charset=utf-8\n"
+"Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=1; plural=0;\n"
 "X-Poedit-Country: United States\n"
 "X-Poedit-SourceCharset: UTF-8\n"
-"X-Poedit-KeywordsList: "
-"__;_e;_x:1,2c;_ex:1,2c;_n:1,2;_nx:1,2,4c;_n_noop:1,2;_nx_noop:1,2,3c;esc_"
-"attr__;esc_html__;esc_attr_e;esc_html_e;esc_attr_x:1,2c;esc_html_x:1,2c;\n"
+"X-Poedit-KeywordsList: __;_e;_x:1,2c;_ex:1,2c;_n:1,2;_nx:1,2,4c;_n_noop:1,2;_nx_noop:1,2,3c;esc_attr__;esc_html__;esc_attr_e;esc_html_e;esc_attr_x:1,2c;esc_html_x:1,2c;\n"
 "X-Poedit-Basepath: ../\n"
 "X-Poedit-SearchPath-0: .\n"
 "X-Poedit-Bookmarks: \n"
 "X-Textdomain-Support: yes\n"
 "X-Generator: grunt-wp-i18n 1.0.4\n"
 
-#: includes/Admin/Settings/DisplaySettingsRegistrar.php:88
-msgid "12"
-msgstr "12"
-
-#: includes/Admin/Settings/DisplaySettingsRegistrar.php:89
-msgid "24"
-msgstr "24"
-
-#: includes/Admin/Settings/DisplaySettingsRegistrar.php:90
-msgid "48"
-msgstr "48"
-
+#. Plugin Name of the plugin
 #: wpmediaverse.php includes/Admin/MemberModeration.php:268
 #: includes/Admin/OverviewPage.php:228
 #: includes/Admin/Settings/SettingsPage.php:538
@@ -43,30 +30,27 @@ msgstr "48"
 #: includes/Core/Abilities.php:40 includes/Core/Plugin.php:1363
 #: includes/Core/Plugin.php:1364 includes/Services/GDPRService.php:75
 #: includes/Services/GDPRService.php:495
-#. Plugin Name of the plugin
 msgid "MediaVerse"
 msgstr "MediaVerse"
 
-#: wpmediaverse.php
 #. Plugin URI of the plugin
+#: wpmediaverse.php
 msgid "https://wbcomdesigns.com/downloads/mediaverse/"
 msgstr "https://wbcomdesigns.com/downloads/mediaverse/"
 
-#: wpmediaverse.php
 #. Description of the plugin
-msgid ""
-"Complete media platform for WordPress with albums, social features, AI "
-"moderation, and BuddyPress integration."
+#: wpmediaverse.php
+msgid "Complete media platform for WordPress with albums, social features, AI moderation, and BuddyPress integration."
 msgstr "앨범, 소셜 기능, AI 검토, BuddyPress 연동을 제공하는 WordPress용 종합 미디어 플랫폼입니다."
 
-#: wpmediaverse.php
 #. Author of the plugin
+#: wpmediaverse.php
 #, fuzzy
 msgid "vapvarun, wbcomdesigns"
 msgstr "vapvarun, wbcomdesigns"
 
-#: wpmediaverse.php
 #. Author URI of the plugin
+#: wpmediaverse.php
 msgid "https://wbcomdesigns.com/"
 msgstr "https://wbcomdesigns.com/"
 
@@ -75,9 +59,7 @@ msgid "Album not found"
 msgstr "앨범을 찾을 수 없습니다."
 
 #: build/blocks/album-viewer/render.php:35
-msgid ""
-"This block points at an album that no longer exists. Pick another album in "
-"the block settings."
+msgid "This block points at an album that no longer exists. Pick another album in the block settings."
 msgstr "이 블록이 가리키는 앨범이 더 이상 없습니다. 블록 설정에서 다른 앨범을 선택해 주세요."
 
 #: build/blocks/album-viewer/render.php:36
@@ -89,9 +71,7 @@ msgid "Album not visible to you"
 msgstr "앨범을 볼 수 없습니다."
 
 #: build/blocks/album-viewer/render.php:65
-msgid ""
-"This album is private or members only, and you are not allowed to see it. "
-"Visitors who cannot see it get nothing here."
+msgid "This album is private or members only, and you are not allowed to see it. Visitors who cannot see it get nothing here."
 msgstr "이 앨범은 비공개이거나 멤버 전용이라 회원님은 볼 권한이 없습니다. 볼 권한이 없는 방문자에게는 아무것도 표시되지 않습니다."
 
 #: build/blocks/album-viewer/render.php:147
@@ -200,8 +180,8 @@ msgstr "미디어가 없습니다."
 msgid "View media"
 msgstr "미디어 보기"
 
-#: build/blocks/media-grid/render.php:350
 #. translators: 1: current page, 2: total pages
+#: build/blocks/media-grid/render.php:350
 #, php-format
 msgid "Page %1$d of %2$d (%3$d items)"
 msgstr "%1$d 페이지 / 전체 %2$d 페이지 (항목 %3$d개)"
@@ -221,9 +201,7 @@ msgid "Media not found"
 msgstr "미디어를 찾을 수 없어요"
 
 #: build/blocks/media-player/render.php:32
-msgid ""
-"This player points at media that no longer exists. Pick another item in the "
-"block settings."
+msgid "This player points at media that no longer exists. Pick another item in the block settings."
 msgstr "이 플레이어가 가리키는 미디어가 더 이상 없습니다. 블록 설정에서 다른 항목을 선택해 주세요."
 
 #: build/blocks/media-player/render.php:33
@@ -235,9 +213,7 @@ msgid "Not a playable item"
 msgstr "재생할 수 없는 항목입니다."
 
 #: build/blocks/media-player/render.php:67
-msgid ""
-"The media player only handles video and audio. Use the Media Grid block to "
-"display an image."
+msgid "The media player only handles video and audio. Use the Media Grid block to display an image."
 msgstr "미디어 플레이어는 동영상과 오디오만 재생할 수 있습니다. 이미지를 표시하려면 미디어 그리드 블록을 사용해 주세요."
 
 #: build/blocks/media-player/render.php:163 templates/media-single.php:415
@@ -325,69 +301,69 @@ msgstr "업로드 중..."
 msgid "Upload 1 file"
 msgstr "파일 1개 업로드"
 
-#: build/blocks/media-upload/render.php:100
 #. translators: %d: number of files.
+#: build/blocks/media-upload/render.php:100
 #, php-format
 msgid "Upload %d files"
 msgstr "파일 %d개 업로드"
 
+#. translators: %d: number of files.
 #: build/blocks/media-upload/render.php:102
 #: build/blocks/media-upload/render.php:104
-#. translators: %d: number of files.
 #, php-format
 msgid "Uploading %d file..."
 msgid_plural "Uploading %d files..."
 msgstr[0] "%d개 파일 업로드 중..."
 
+#. translators: %1$d: current file number, %2$d: total number of files.
 #: build/blocks/media-upload/render.php:106 includes/Core/Plugin.php:2009
 #: includes/Integrations/BuddyPress/BaseBPTabIntegration.php:536
 #: templates/partials/dashboard-content.php:246
-#. translators: %1$d: current file number, %2$d: total number of files.
 #, php-format
 msgid "Uploading %1$d of %2$d..."
 msgstr "%2$d개 중 %1$d번째 업로드 중..."
 
-#: build/blocks/media-upload/render.php:108
 #. translators: %s: file name.
+#: build/blocks/media-upload/render.php:108
 #, php-format
 msgid "Upload failed for %s."
 msgstr "%s 업로드에 실패했어요."
 
-#: build/blocks/media-upload/render.php:110
 #. translators: %s: file name.
+#: build/blocks/media-upload/render.php:110
 #, php-format
 msgid "Network error uploading %s."
 msgstr "%s 업로드 중 네트워크 오류가 발생했어요."
 
+#. translators: %d: number of files uploaded.
 #: build/blocks/media-upload/render.php:112
 #: build/blocks/media-upload/render.php:114
-#. translators: %d: number of files uploaded.
 #, php-format
 msgid "%d file uploaded successfully!"
 msgid_plural "%d files uploaded successfully!"
 msgstr[0] "%d개 파일이 업로드되었어요!"
 
+#. translators: %d: number of files uploaded and waiting for a moderator
 #: build/blocks/media-upload/render.php:116
 #: build/blocks/media-upload/render.php:118
-#. translators: %d: number of files uploaded and waiting for a moderator
 #, php-format
 msgid "%d file uploaded. It will appear after a moderator approves it."
 msgid_plural "%d files uploaded. They will appear after a moderator approves them."
 msgstr[0] "%d개 파일이 업로드되었어요. 운영자가 승인한 후에 표시돼요."
 
+#. translators: %1$d: number uploaded, %2$d: total number of files.
 #: build/blocks/media-upload/render.php:120
 #: build/blocks/media-upload/render.php:122
 #: templates/partials/dashboard-content.php:250
 #: templates/partials/dashboard-content.php:252
-#. translators: %1$d: number uploaded, %2$d: total number of files.
 #, php-format
 msgid "%1$d of %2$d file uploaded."
 msgid_plural "%1$d of %2$d files uploaded."
 msgstr[0] "%2$d개 중 %1$d개 파일이 업로드되었어요."
 
+#. translators: 1: storage used, 2: storage limit, e.g. "48 MB of 500 MB".
 #: build/blocks/media-upload/render.php:124
 #: includes/Core/TemplateHelpers.php:819
-#. translators: 1: storage used, 2: storage limit, e.g. "48 MB of 500 MB".
 #, php-format
 msgid "Used %1$s of %2$s"
 msgstr "%2$s 중 %1$s 사용"
@@ -411,8 +387,8 @@ msgstr "업로드할 파일 선택"
 msgid "Who can see this media"
 msgstr "이 미디어를 볼 수 있는 사람"
 
-#: build/blocks/media-upload/render.php:198
 #. translators: %s: link to the member's Documents library.
+#: build/blocks/media-upload/render.php:198
 #, php-format
 msgid "Looking to upload a document? Use your %s."
 msgstr "문서는 %s에서 업로드해 주세요."
@@ -496,16 +472,12 @@ msgid "Go to My Media"
 msgstr "내 미디어로 이동"
 
 #: build/blocks/member-photos/render.php:103
-msgid ""
-"This widget shows the displayed member's media - visit a BuddyPress "
-"profile, set a User ID in the block sidebar, or log in to see it in action."
-msgstr ""
-"이 위젯은 표시된 멤버의 미디어를 보여줘요 - BuddyPress 프로필을 방문하거나, 블록 사이드바에서 사용자 ID를 설정하거나, "
-"로그인하여 직접 확인해 보세요."
+msgid "This widget shows the displayed member's media - visit a BuddyPress profile, set a User ID in the block sidebar, or log in to see it in action."
+msgstr "이 위젯은 표시된 멤버의 미디어를 보여줘요 - BuddyPress 프로필을 방문하거나, 블록 사이드바에서 사용자 ID를 설정하거나, 로그인하여 직접 확인해 보세요."
 
+#. translators: %s: member display name.
 #: build/blocks/member-photos/render.php:185
 #: templates/partials/dashboard-content.php:556
-#. translators: %s: member display name.
 #, php-format
 msgid "View %s's profile"
 msgstr "%s 프로필 보기"
@@ -566,15 +538,11 @@ msgid "PDF not found."
 msgstr "PDF를 찾을 수 없어요."
 
 #: build/blocks/pdf-viewer/render.php:95
-msgid ""
-"Documents have their own viewer and cannot be embedded here. Pick a PDF "
-"media file instead."
+msgid "Documents have their own viewer and cannot be embedded here. Pick a PDF media file instead."
 msgstr "문서는 자체 뷰어가 있어서 여기에 삽입할 수 없어요. 대신 PDF 미디어 파일을 선택해 주세요."
 
 #: build/blocks/pdf-viewer/render.php:104
-msgid ""
-"This block can only display PDF files. Pick a media item whose file is a "
-"PDF."
+msgid "This block can only display PDF files. Pick a media item whose file is a PDF."
 msgstr "이 블록은 PDF 파일만 표시할 수 있어요. 파일이 PDF인 미디어 항목을 선택해 주세요."
 
 #: build/blocks/pdf-viewer/render.php:117
@@ -589,12 +557,10 @@ msgstr "PDF 문서"
 msgid "No demo users found. Nothing to clean."
 msgstr "데모 사용자를 찾을 수 없습니다. 정리할 항목이 없습니다."
 
-#: cleanup-demo-data.php:238
 #. translators: 1: media count, 2: album/collection count, 3: user count, 4: term count
+#: cleanup-demo-data.php:238
 #, php-format
-msgid ""
-"Cleaned %1$d demo media item(s), %2$d album(s)/collection(s), %3$d demo "
-"user(s), and %4$d demo tag(s)/category(ies)."
+msgid "Cleaned %1$d demo media item(s), %2$d album(s)/collection(s), %3$d demo user(s), and %4$d demo tag(s)/category(ies)."
 msgstr "데모 미디어 %1$d개, 앨범/컬렉션 %2$d개, 데모 사용자 %3$d명, 데모 태그/카테고리 %4$d개를 정리했습니다."
 
 #: includes/Admin/AlbumMetaBox.php:64 build/blocks/album-viewer/index.js:1
@@ -630,8 +596,8 @@ msgstr "커버 이미지를 선택하려면 이 앨범에 미디어를 추가하
 msgid "Automatic (first image)"
 msgstr "자동 (첫 번째 이미지)"
 
-#: includes/Admin/AlbumMetaBox.php:148
 #. translators: %d: number of items offered.
+#: includes/Admin/AlbumMetaBox.php:148
 #, php-format
 msgid "Showing the first %d items."
 msgstr "처음 %d개 항목을 표시합니다."
@@ -658,8 +624,8 @@ msgstr "규칙 (서로 다른 필드는 모두 일치해야 하며, 한 필드�
 msgid "Add Rule"
 msgstr "규칙 추가"
 
-#: includes/Admin/CollectionMetaBox.php:173
 #. translators: %d: number of matching items
+#: includes/Admin/CollectionMetaBox.php:173
 #, php-format
 msgid "%d media item matches"
 msgid_plural "%d media items match"
@@ -689,12 +655,8 @@ msgid "Smart"
 msgstr "스마트"
 
 #: includes/Admin/CollectionMetaBox.php:261
-msgid ""
-"Smart collections fill themselves from the rules below. Manual collections, "
-"filled with a Save button on each media item, come with MediaVerse Pro."
-msgstr ""
-"스마트 컬렉션은 아래 규칙에 따라 자동으로 채워집니다. 수동 컬렉션은 각 미디어 항목의 저장 버튼으로 채우며, MediaVerse "
-"Pro에 포함되어 있습니다."
+msgid "Smart collections fill themselves from the rules below. Manual collections, filled with a Save button on each media item, come with MediaVerse Pro."
+msgstr "스마트 컬렉션은 아래 규칙에 따라 자동으로 채워집니다. 수동 컬렉션은 각 미디어 항목의 저장 버튼으로 채우며, MediaVerse Pro에 포함되어 있습니다."
 
 #: includes/Admin/CollectionMetaBox.php:280
 #: templates/partials/dashboard-content.php:1504
@@ -848,22 +810,22 @@ msgstr "문서 목록을 불러올 수 없습니다."
 msgid "That document could not be found."
 msgstr "해당 문서를 찾을 수 없습니다."
 
-#: includes/Admin/DocumentListPage.php:545
 #. translators: %s: number of documents.
+#: includes/Admin/DocumentListPage.php:545
 #, php-format
 msgid "%s document moved to trash."
 msgid_plural "%s documents moved to trash."
 msgstr[0] "%s개의 문서를 휴지통으로 옮겼습니다."
 
-#: includes/Admin/DocumentListPage.php:549
 #. translators: %s: number of documents.
+#: includes/Admin/DocumentListPage.php:549
 #, php-format
 msgid "%s document restored."
 msgid_plural "%s documents restored."
 msgstr[0] "%s개의 문서를 복원했습니다."
 
-#: includes/Admin/DocumentListPage.php:553
 #. translators: %s: number of documents.
+#: includes/Admin/DocumentListPage.php:553
 #, php-format
 msgid "%s document deleted."
 msgid_plural "%s documents deleted."
@@ -914,12 +876,8 @@ msgid "You do not have permission to access this page."
 msgstr "이 페이지에 접근할 권한이 없습니다."
 
 #: includes/Admin/IntegrationsPage.php:150
-msgid ""
-"Extend MediaVerse with the Wbcom stack. Each plugin works on its own - "
-"installing one here does not tie it to MediaVerse."
-msgstr ""
-"Wbcom 스택으로 MediaVerse를 확장하세요. 각 플러그인은 독립적으로 작동합니다. 여기서 하나를 설치해도 MediaVerse에 "
-"종속되지 않습니다."
+msgid "Extend MediaVerse with the Wbcom stack. Each plugin works on its own - installing one here does not tie it to MediaVerse."
+msgstr "Wbcom 스택으로 MediaVerse를 확장하세요. 각 플러그인은 독립적으로 작동합니다. 여기서 하나를 설치해도 MediaVerse에 종속되지 않습니다."
 
 #: includes/Admin/IntegrationsPage.php:158
 msgid "Integration installed and activated."
@@ -934,15 +892,8 @@ msgid "Part of the Wbcom family"
 msgstr "Wbcom 패밀리의 일부"
 
 #: includes/Admin/IntegrationsPage.php:177
-msgid ""
-"MediaVerse is part of the Wbcom community stack: gamification, discussions, "
-"courses, listings, jobs, and more. Every plugin works on its own, and you "
-"can add any of them below in one click. The family keeps growing, so check "
-"back for new releases."
-msgstr ""
-"MediaVerse는 Wbcom 커뮤니티 스택의 일부로, 게이미피케이션, 토론, 강좌, 목록, 채용 등 다양한 기능을 제공합니다. 각 "
-"플러그인은 독립적으로 작동하며, 아래에서 원클릭으로 원하는 플러그인을 추가할 수 있습니다. 제품군이 계속 늘어나고 있으니 새로운 출시 "
-"소식을 자주 확인해 주세요."
+msgid "MediaVerse is part of the Wbcom community stack: gamification, discussions, courses, listings, jobs, and more. Every plugin works on its own, and you can add any of them below in one click. The family keeps growing, so check back for new releases."
+msgstr "MediaVerse는 Wbcom 커뮤니티 스택의 일부로, 게이미피케이션, 토론, 강좌, 목록, 채용 등 다양한 기능을 제공합니다. 각 플러그인은 독립적으로 작동하며, 아래에서 원클릭으로 원하는 플러그인을 추가할 수 있습니다. 제품군이 계속 늘어나고 있으니 새로운 출시 소식을 자주 확인해 주세요."
 
 #: includes/Admin/IntegrationsPage.php:185
 msgid "Explore the full Wbcom family"
@@ -961,9 +912,7 @@ msgid "Learn more"
 msgstr "자세히 알아보기"
 
 #: includes/Admin/IntegrationsPage.php:283
-msgid ""
-"These are standalone Wbcom products. MediaVerse detects them and lights up "
-"the matching features when present."
+msgid "These are standalone Wbcom products. MediaVerse detects them and lights up the matching features when present."
 msgstr "이들은 독립형 Wbcom 제품입니다. 설치되어 있으면 MediaVerse가 이를 감지해 관련 기능을 활성화합니다."
 
 #: includes/Admin/IntegrationsPage.php:299
@@ -980,9 +929,7 @@ msgid "MediaVerse Logs"
 msgstr "MediaVerse 로그"
 
 #: includes/Admin/LogViewerPage.php:142
-msgid ""
-"View plugin logs for debugging and monitoring. Logs older than 30 days are "
-"automatically removed."
+msgid "View plugin logs for debugging and monitoring. Logs older than 30 days are automatically removed."
 msgstr "디버깅과 모니터링을 위해 플러그인 로그를 확인합니다. 30일 이상 지난 로그는 자동으로 삭제됩니다."
 
 #: includes/Admin/LogViewerPage.php:151
@@ -1022,8 +969,8 @@ msgstr "모든 로그를 지우시겠습니까?"
 msgid "Clear All Logs"
 msgstr "모든 로그 지우기"
 
-#: includes/Admin/LogViewerPage.php:204
 #. translators: %s: number of log entries
+#: includes/Admin/LogViewerPage.php:204
 #, php-format
 msgid "%s log entry"
 msgid_plural "%s log entries"
@@ -1034,9 +981,7 @@ msgid "No log entries"
 msgstr "로그 항목이 없습니다."
 
 #: includes/Admin/LogViewerPage.php:219
-msgid ""
-"MediaVerse records events here as they happen. If you filtered the list, "
-"clear the filters."
+msgid "MediaVerse records events here as they happen. If you filtered the list, clear the filters."
 msgstr "MediaVerse는 발생하는 이벤트를 여기에 기록합니다. 목록을 필터링했다면 필터를 지워 주세요."
 
 #: includes/Admin/LogViewerPage.php:228 includes/Admin/MediaListPage.php:223
@@ -1056,10 +1001,10 @@ msgstr "레벨"
 msgid "Context"
 msgstr "컨텍스트"
 
+#. translators: %d: message ID.
 #: includes/Admin/LogViewerPage.php:231 includes/Social/ReportService.php:307
 #: includes/Social/ReportService.php:313
 #: templates/partials/profile-actions.php:104
-#. translators: %d: message ID.
 msgid "Message"
 msgstr "메시지"
 
@@ -1084,22 +1029,22 @@ msgstr "선택된 미디어가 없습니다."
 msgid "Permanently delete the selected media? This cannot be undone."
 msgstr "선택한 미디어를 영구적으로 삭제하시겠습니까? 이 작업은 되돌릴 수 없습니다."
 
-#: includes/Admin/MediaListPage.php:73
 #. translators: %d: count
+#: includes/Admin/MediaListPage.php:73
 #, php-format
 msgid "%d item moved to Trash."
 msgid_plural "%d items moved to Trash."
 msgstr[0] "%d개 항목을 휴지통으로 옮겼습니다."
 
-#: includes/Admin/MediaListPage.php:74
 #. translators: %d: count
+#: includes/Admin/MediaListPage.php:74
 #, php-format
 msgid "%d item restored."
 msgid_plural "%d items restored."
 msgstr[0] "%d개 항목을 복원했습니다."
 
-#: includes/Admin/MediaListPage.php:75
 #. translators: %d: count
+#: includes/Admin/MediaListPage.php:75
 #, php-format
 msgid "%d item permanently deleted."
 msgid_plural "%d items permanently deleted."
@@ -1195,13 +1140,8 @@ msgid "Once users upload media it will appear here."
 msgstr "멤버가 미디어를 업로드하면 여기에 표시돼요."
 
 #: includes/Admin/MediaListPage.php:331
-msgid ""
-"Drafts are not shown on the site. They are uploads held for moderation "
-"(approve them in the Moderation queue), or files a member added to an "
-"activity post they never sent. You can trash drafts you do not need."
-msgstr ""
-"초안은 사이트에 표시되지 않아요. 검토 대기 중인 업로드(검토 대기열에서 승인할 수 있어요)이거나, 멤버가 보내지 않은 활동 글에 "
-"추가한 파일이에요. 필요 없는 초안은 휴지통으로 이동할 수 있어요."
+msgid "Drafts are not shown on the site. They are uploads held for moderation (approve them in the Moderation queue), or files a member added to an activity post they never sent. You can trash drafts you do not need."
+msgstr "초안은 사이트에 표시되지 않아요. 검토 대기 중인 업로드(검토 대기열에서 승인할 수 있어요)이거나, 멤버가 보내지 않은 활동 글에 추가한 파일이에요. 필요 없는 초안은 휴지통으로 이동할 수 있어요."
 
 #: includes/Admin/MediaListPage.php:439 includes/Admin/MediaListPage.php:576
 #: includes/Admin/MemberModeration.php:335 templates/admin/documents.php:141
@@ -1239,9 +1179,7 @@ msgid "Trash"
 msgstr "휴지통"
 
 #: includes/Admin/MediaListPage.php:592
-msgid ""
-"Are you sure you want to permanently delete this media? This cannot be "
-"undone."
+msgid "Are you sure you want to permanently delete this media? This cannot be undone."
 msgstr "이 미디어를 영구적으로 삭제하시겠어요? 이 작업은 되돌릴 수 없어요."
 
 #: includes/Admin/MediaListPage.php:592
@@ -1289,23 +1227,23 @@ msgstr "삭제되었거나 링크에 ID가 빠져 있을 수 있어요."
 msgid "Back to all media"
 msgstr "모든 미디어로 돌아가기"
 
+#. translators: %s: number of items, formatted for the current locale.
 #: includes/Admin/MediaListPage.php:855 includes/Core/TemplateHelpers.php:2424
 #: includes/Core/TemplateHelpers.php:2866
 #: includes/Integrations/BuddyPress/BaseBPTabIntegration.php:716
-#. translators: %s: number of items, formatted for the current locale.
 #, php-format
 msgid "%s item"
 msgid_plural "%s items"
 msgstr[0] "%s개 항목"
 
-#: includes/Admin/MediaListPage.php:980
 #. translators: 1: media id, 2: error code list
+#: includes/Admin/MediaListPage.php:980
 #, php-format
 msgid "Could not optimize media #%1$d: %2$s"
 msgstr "미디어 #%1$d 최적화에 실패했어요: %2$s"
 
-#: includes/Admin/MediaListPage.php:990
 #. translators: 1: media id, 2: bytes before formatted, 3: bytes after formatted, 4: savings percentage
+#: includes/Admin/MediaListPage.php:990
 #, php-format
 msgid "Optimized media #%1$d: %2$s to %3$s (saved %4$s%%)."
 msgstr "미디어 #%1$d 최적화 완료: %2$s → %3$s (%4$s%% 절감)"
@@ -1320,57 +1258,49 @@ msgstr "미디어 #%1$d 최적화 완료: %2$s → %3$s (%4$s%% 절감)"
 msgid "Media not found."
 msgstr "미디어를 찾을 수 없어요."
 
-#: includes/Admin/MediaListPage.php:1131
 #. translators: 1: media id, 2: count of regenerated thumbs
+#: includes/Admin/MediaListPage.php:1131
 #, php-format
 msgid "Media #%1$d - regenerated %2$d size variant."
 msgid_plural "Media #%1$d - regenerated %2$d size variants."
 msgstr[0] "미디어 #%1$d - 크기 변형 %2$d개를 다시 생성했어요."
 
-#: includes/Admin/MediaListPage.php:1147
 #. translators: %d: media id
+#: includes/Admin/MediaListPage.php:1147
 #, php-format
-msgid ""
-"Media #%d - no repair path available. An image needs its original file on "
-"local disk; a video needs a cover image embedded in the file."
-msgstr ""
-"미디어 #%d - 복구 방법이 없어요. 이미지는 로컬 디스크에 원본 파일이 있어야 하고, 동영상은 파일에 커버 이미지가 포함되어 있어야 "
-"해요."
+msgid "Media #%d - no repair path available. An image needs its original file on local disk; a video needs a cover image embedded in the file."
+msgstr "미디어 #%d - 복구 방법이 없어요. 이미지는 로컬 디스크에 원본 파일이 있어야 하고, 동영상은 파일에 커버 이미지가 포함되어 있어야 해요."
 
 #: includes/Admin/MediaListPage.php:1201
 msgid "You are not allowed to perform bulk actions."
 msgstr "일괄 작업을 수행할 권한이 없어요."
 
-#: includes/Admin/MediaListPage.php:1340
 #. translators: %d: media id
+#: includes/Admin/MediaListPage.php:1340
 #, php-format
-msgid ""
-"AI result accepted for media #%d. The description was applied and tags were "
-"saved."
+msgid "AI result accepted for media #%d. The description was applied and tags were saved."
 msgstr "미디어 #%d의 AI 결과를 승인했어요. 설명을 적용하고 태그를 저장했어요."
 
-#: includes/Admin/MediaListPage.php:1374
 #. translators: %d: media id
+#: includes/Admin/MediaListPage.php:1374
 #, php-format
 msgid "AI result rejected for media #%d. The AI description and tags were cleared."
 msgstr "미디어 #%d의 AI 결과를 거부했어요. AI 설명과 태그를 지웠어요."
 
-#: includes/Admin/MediaListPage.php:1401
 #. translators: %d: media id
+#: includes/Admin/MediaListPage.php:1401
 #, php-format
-msgid ""
-"AI re-run queued for media #%d. Reload this page in a moment to see the new "
-"result."
+msgid "AI re-run queued for media #%d. Reload this page in a moment to see the new result."
 msgstr "미디어 #%d의 AI 재실행을 대기열에 추가했어요. 잠시 후 이 페이지를 새로고침하면 새 결과를 확인할 수 있어요."
 
-#: includes/Admin/MediaListPage.php:1408
 #. translators: %d: media id
+#: includes/Admin/MediaListPage.php:1408
 #, php-format
 msgid "AI re-run completed for media #%d."
 msgstr "미디어 #%d의 AI 재실행을 완료했어요."
 
-#: includes/Admin/MediaListPage.php:1521 includes/Social/ReportService.php:275
 #. translators: %d: media ID.
+#: includes/Admin/MediaListPage.php:1521 includes/Social/ReportService.php:275
 #, php-format
 msgid "Media #%d"
 msgstr "미디어 #%d"
@@ -1419,32 +1349,23 @@ msgid "Optimization"
 msgstr "최적화"
 
 #: includes/Admin/MediaListPage.php:1572
-msgid ""
-"Your server is using PHP-GD for image processing. GD is a weaker JPEG and "
-"WebP encoder than ImageMagick, so already-high-quality photos often cannot "
-"be shrunk further without losing visible quality. Ask your host to enable "
-"the ImageMagick PHP extension for better savings on large photos."
-msgstr ""
-"서버에서 이미지 처리에 PHP-GD를 사용하고 있어요. GD는 ImageMagick보다 JPEG 및 WebP 인코더 성능이 낮아서, "
-"이미 고품질인 사진은 화질 저하 없이 더 줄이기 어려울 수 있어요. 대용량 사진의 절감 효과를 높이려면 호스팅 업체에 "
-"ImageMagick PHP 확장 기능을 활성화해 달라고 요청하세요."
+msgid "Your server is using PHP-GD for image processing. GD is a weaker JPEG and WebP encoder than ImageMagick, so already-high-quality photos often cannot be shrunk further without losing visible quality. Ask your host to enable the ImageMagick PHP extension for better savings on large photos."
+msgstr "서버에서 이미지 처리에 PHP-GD를 사용하고 있어요. GD는 ImageMagick보다 JPEG 및 WebP 인코더 성능이 낮아서, 이미 고품질인 사진은 화질 저하 없이 더 줄이기 어려울 수 있어요. 대용량 사진의 절감 효과를 높이려면 호스팅 업체에 ImageMagick PHP 확장 기능을 활성화해 달라고 요청하세요."
 
 #: includes/Admin/MediaListPage.php:1585
 msgid "Could not optimize"
 msgstr "최적화할 수 없어요"
 
 #: includes/Admin/MediaListPage.php:1586
-msgid ""
-"Try Re-optimize below. If it keeps failing, ask your developer to check the "
-"error logs."
+msgid "Try Re-optimize below. If it keeps failing, ask your developer to check the error logs."
 msgstr "아래의 다시 최적화를 시도해 보세요. 계속 실패하면 개발자에게 오류 로그를 확인해 달라고 요청하세요."
 
 #: includes/Admin/MediaListPage.php:1590
 msgid "Optimized"
 msgstr "최적화됨"
 
-#: includes/Admin/MediaListPage.php:1594 includes/Admin/MediaListPage.php:1603
 #. translators: %s: human-readable date and time
+#: includes/Admin/MediaListPage.php:1594 includes/Admin/MediaListPage.php:1603
 #, php-format
 msgid "on %s"
 msgstr "%s에 대해"
@@ -1457,8 +1378,8 @@ msgstr "WebP 사본 생성됨"
 msgid "No size gain"
 msgstr "용량 절감 없음"
 
-#: includes/Admin/MediaListPage.php:1612
 #. translators: %s: human-readable date and time
+#: includes/Admin/MediaListPage.php:1612
 #, php-format
 msgid "checked on %s"
 msgstr "%s에 확인함"
@@ -1483,8 +1404,8 @@ msgstr "최적화 후"
 msgid "Space saved"
 msgstr "절약된 용량"
 
-#: includes/Admin/MediaListPage.php:1632
 #. translators: 1: saved size in human-readable form, 2: saved percentage
+#: includes/Admin/MediaListPage.php:1632
 #, php-format
 msgid "%1$s smaller (%2$s%% less)"
 msgstr "%1$s 줄어듦 (%2$s%% 감소)"
@@ -1493,29 +1414,17 @@ msgstr "%1$s 줄어듦 (%2$s%% 감소)"
 msgid "Result"
 msgstr "결과"
 
+#. translators: %s: file size in human-readable form
 #: includes/Admin/MediaListPage.php:1643
-#. translators: %s: file size in human-readable form
 #, php-format
-msgid ""
-"Re-compression could not shrink this %s image further. A smaller WebP copy "
-"was created instead, so visitors on modern browsers get a faster page load."
-msgstr ""
-"이 %s 이미지는 재압축으로 더 줄어들지 않았습니다. 대신 더 작은 WebP 사본을 만들었으므로 최신 브라우저 방문자는 페이지를 더 "
-"빠르게 불러올 수 있습니다."
+msgid "Re-compression could not shrink this %s image further. A smaller WebP copy was created instead, so visitors on modern browsers get a faster page load."
+msgstr "이 %s 이미지는 재압축으로 더 줄어들지 않았습니다. 대신 더 작은 WebP 사본을 만들었으므로 최신 브라우저 방문자는 페이지를 더 빠르게 불러올 수 있습니다."
 
-#: includes/Admin/MediaListPage.php:1646
 #. translators: %s: file size in human-readable form
+#: includes/Admin/MediaListPage.php:1646
 #, php-format
-msgid ""
-"This %s image was saved at a high quality level. Re-compressing it would "
-"have produced a LARGER file, so we kept your original untouched, and a WebP "
-"copy would also have been larger (so we did not create one). To reduce the "
-"file size further you can re-upload at a smaller resolution, or save it at "
-"a lower JPEG quality before uploading."
-msgstr ""
-"이 %s 이미지는 높은 품질로 저장되어 있습니다. 재압축하면 오히려 파일이 더 커지므로 원본은 그대로 두었습니다. WebP 사본도 더 "
-"커졌을 것이므로 만들지 않았습니다. 파일 용량을 더 줄이려면 해상도를 낮춰 다시 업로드하거나, 업로드 전에 JPEG 품질을 낮춰 "
-"저장하세요."
+msgid "This %s image was saved at a high quality level. Re-compressing it would have produced a LARGER file, so we kept your original untouched, and a WebP copy would also have been larger (so we did not create one). To reduce the file size further you can re-upload at a smaller resolution, or save it at a lower JPEG quality before uploading."
+msgstr "이 %s 이미지는 높은 품질로 저장되어 있습니다. 재압축하면 오히려 파일이 더 커지므로 원본은 그대로 두었습니다. WebP 사본도 더 커졌을 것이므로 만들지 않았습니다. 파일 용량을 더 줄이려면 해상도를 낮춰 다시 업로드하거나, 업로드 전에 JPEG 품질을 낮춰 저장하세요."
 
 #: includes/Admin/MediaListPage.php:1653 includes/Admin/MediaListPage.php:1672
 msgid "WebP copy"
@@ -1603,20 +1512,15 @@ msgid "Suspended"
 msgstr "정지됨"
 
 #: includes/Admin/MemberModeration.php:144
-msgid ""
-"A suspended member cannot upload, comment, react, or send messages, on the "
-"website or in the app. They keep their account and content, and can still "
-"browse. This is reversible."
-msgstr ""
-"정지된 멤버는 웹사이트와 앱 모두에서 업로드, 댓글, 반응, 메시지 전송을 할 수 없습니다. 계정과 콘텐츠는 그대로 유지되며 여전히 "
-"둘러볼 수 있습니다. 이 조치는 되돌릴 수 있습니다."
+msgid "A suspended member cannot upload, comment, react, or send messages, on the website or in the app. They keep their account and content, and can still browse. This is reversible."
+msgstr "정지된 멤버는 웹사이트와 앱 모두에서 업로드, 댓글, 반응, 메시지 전송을 할 수 없습니다. 계정과 콘텐츠는 그대로 유지되며 여전히 둘러볼 수 있습니다. 이 조치는 되돌릴 수 있습니다."
 
 #: includes/Admin/MemberModeration.php:149
 msgid "Storage limit for this member (MB)"
 msgstr "이 멤버의 저장 용량 한도(MB)"
 
-#: includes/Admin/MemberModeration.php:157
 #. translators: %s: storage the member uses now, e.g. "48 MB".
+#: includes/Admin/MemberModeration.php:157
 #, php-format
 msgid "Leave blank to use the site limit, or 0 for no limit. Using %s now."
 msgstr "비워 두면 사이트 한도를 사용하고, 0으로 설정하면 한도가 없습니다. 현재 사용량은 %s입니다."
@@ -1625,9 +1529,9 @@ msgstr "비워 두면 사이트 한도를 사용하고, 0으로 설정하면 한
 msgid "Account deletion"
 msgstr "계정 삭제"
 
+#. translators: %s: date
 #: includes/Admin/MemberModeration.php:170
 #: includes/Admin/MemberModeration.php:298
-#. translators: %s: date
 #, php-format
 msgid "Deletion scheduled for %s"
 msgstr "%s에 삭제 예정"
@@ -1637,9 +1541,7 @@ msgid "Cancel deletion"
 msgstr "삭제 취소"
 
 #: includes/Admin/MemberModeration.php:174
-msgid ""
-"The member asked to delete their account, which also suspended it. "
-"Unticking Suspended cancels the deletion as well."
+msgid "The member asked to delete their account, which also suspended it. Unticking Suspended cancels the deletion as well."
 msgstr "멤버가 계정 삭제를 요청하여 계정이 정지되었습니다. '정지됨' 체크를 해제하면 삭제도 함께 취소됩니다."
 
 #: includes/Admin/MemberModeration.php:303 includes/Admin/OverviewPage.php:392
@@ -1655,9 +1557,7 @@ msgid "You are not allowed to suspend this member."
 msgstr "이 멤버를 정지할 권한이 없습니다."
 
 #: includes/Admin/MemberModeration.php:383
-msgid ""
-"Member suspended. They can still browse, but cannot post, comment, react, "
-"or message - on the website or in the app."
+msgid "Member suspended. They can still browse, but cannot post, comment, react, or message - on the website or in the app."
 msgstr "멤버가 정지되었습니다. 둘러보기는 가능하지만 웹사이트와 앱 모두에서 게시, 댓글, 반응, 메시지 작성은 할 수 없습니다."
 
 #: includes/Admin/MemberModeration.php:384
@@ -1732,15 +1632,15 @@ msgstr "신고를 기각했습니다."
 msgid "Report reopened."
 msgstr "신고를 다시 열었어요."
 
-#: includes/Admin/ModerationQueue.php:319
 #. translators: %d: number of items
+#: includes/Admin/ModerationQueue.php:319
 #, php-format
 msgid "%d item approved."
 msgid_plural "%d items approved."
 msgstr[0] "%d개 항목을 승인했어요."
 
-#: includes/Admin/ModerationQueue.php:325
 #. translators: %d: number of items
+#: includes/Admin/ModerationQueue.php:325
 #, php-format
 msgid "%d item rejected."
 msgid_plural "%d items rejected."
@@ -1768,8 +1668,8 @@ msgstr "선택 항목 승인"
 msgid "Reject Selected"
 msgstr "선택 항목 거부"
 
-#: includes/Admin/ModerationQueue.php:422
 #. translators: %s: placeholder replaced by JS
+#: includes/Admin/ModerationQueue.php:422
 #, php-format
 msgid "%s selected"
 msgstr "%s 선택됨"
@@ -1803,9 +1703,7 @@ msgid "Import Demo Data"
 msgstr "데모 데이터 가져오기"
 
 #: includes/Admin/OverviewPage.php:203
-msgid ""
-"Import failed. The server returned an invalid response. Please check "
-"wp-content/debug.log."
+msgid "Import failed. The server returned an invalid response. Please check wp-content/debug.log."
 msgstr "가져오기에 실패했어요. 서버가 잘못된 응답을 반환했어요. wp-content/debug.log 파일을 확인해 주세요."
 
 #: includes/Admin/OverviewPage.php:204
@@ -1821,18 +1719,12 @@ msgid "Delete Demo Data"
 msgstr "데모 데이터 삭제"
 
 #: includes/Admin/OverviewPage.php:207
-msgid ""
-"Cleanup failed. The server returned an invalid response. Please check "
-"wp-content/debug.log."
+msgid "Cleanup failed. The server returned an invalid response. Please check wp-content/debug.log."
 msgstr "정리에 실패했어요. 서버가 잘못된 응답을 반환했어요. wp-content/debug.log 파일을 확인해 주세요."
 
 #: includes/Admin/OverviewPage.php:208
-msgid ""
-"Delete all demo users and the media, albums, and collections they own? Your "
-"real user data will not be touched. This cannot be undone."
-msgstr ""
-"데모 사용자와 이들이 소유한 미디어, 앨범, 컬렉션을 모두 삭제할까요? 실제 사용자 데이터는 변경되지 않아요. 이 작업은 되돌릴 수 "
-"없어요."
+msgid "Delete all demo users and the media, albums, and collections they own? Your real user data will not be touched. This cannot be undone."
+msgstr "데모 사용자와 이들이 소유한 미디어, 앨범, 컬렉션을 모두 삭제할까요? 실제 사용자 데이터는 변경되지 않아요. 이 작업은 되돌릴 수 없어요."
 
 #: includes/Admin/OverviewPage.php:231
 msgid "Your media sharing platform at a glance."
@@ -1842,13 +1734,13 @@ msgstr "미디어 공유 플랫폼을 한눈에 확인하세요."
 msgid "Published Media"
 msgstr "게시된 미디어"
 
+#. translators: %s: document count
 #: includes/Admin/OverviewPage.php:248 includes/Core/Plugin.php:1405
 #: includes/Core/Plugin.php:1406 includes/Core/Plugin.php:2592
 #: includes/Core/TemplateHelpers.php:2092
 #: includes/Integrations/BuddyPress/ProfileTabIntegration.php:148
 #: includes/Integrations/BuddyPress/ProfileTabIntegration.php:226
 #: templates/admin/documents.php:61
-#. translators: %s: document count
 msgid "Documents"
 msgstr "문서"
 
@@ -1892,22 +1784,15 @@ msgid "Quick Start with Demo Content"
 msgstr "데모 콘텐츠로 빠르게 시작하기"
 
 #: includes/Admin/OverviewPage.php:324
-msgid ""
-"Adds sample photos from demo members, with albums, collections, reactions "
-"and comments, so your explore page shows MediaVerse in use. Remove it all "
-"later from this page; your own content is not touched."
-msgstr ""
-"데모 멤버의 샘플 사진을 앨범, 컬렉션, 반응, 댓글과 함께 추가해서 탐색 페이지에 MediaVerse가 사용되는 모습을 보여줘요. "
-"나중에 이 페이지에서 전부 삭제할 수 있으며, 직접 만든 콘텐츠는 변경되지 않아요."
+msgid "Adds sample photos from demo members, with albums, collections, reactions and comments, so your explore page shows MediaVerse in use. Remove it all later from this page; your own content is not touched."
+msgstr "데모 멤버의 샘플 사진을 앨범, 컬렉션, 반응, 댓글과 함께 추가해서 탐색 페이지에 MediaVerse가 사용되는 모습을 보여줘요. 나중에 이 페이지에서 전부 삭제할 수 있으며, 직접 만든 콘텐츠는 변경되지 않아요."
 
 #: includes/Admin/OverviewPage.php:347
 msgid "Demo content"
 msgstr "데모 콘텐츠"
 
 #: includes/Admin/OverviewPage.php:351
-msgid ""
-"Remove the sample members and media the demo import added. Your own content "
-"is not touched."
+msgid "Remove the sample members and media the demo import added. Your own content is not touched."
 msgstr "데모 가져오기로 추가된 샘플 멤버와 미디어를 삭제해요. 직접 만든 콘텐츠는 변경되지 않아요."
 
 #: includes/Admin/OverviewPage.php:366
@@ -1919,9 +1804,7 @@ msgid "Missing"
 msgstr "누락됨"
 
 #: includes/Admin/OverviewPage.php:405
-msgid ""
-"Some pages are missing. Deactivate and reactivate the plugin to create "
-"them, or add pages manually with shortcodes:"
+msgid "Some pages are missing. Deactivate and reactivate the plugin to create them, or add pages manually with shortcodes:"
 msgstr "일부 페이지가 없어요. 플러그인을 비활성화했다가 다시 활성화해서 페이지를 만들거나, 숏코드로 페이지를 직접 추가하세요:"
 
 #: includes/Admin/OverviewPage.php:429
@@ -2005,9 +1888,7 @@ msgid "Your community is private, but new uploads default to Public."
 msgstr "커뮤니티는 비공개이지만, 새 업로드의 기본 공개 범위는 전체 공개로 설정되어 있어요."
 
 #: includes/Admin/PrivateCommunityDefault.php:90
-msgid ""
-"Public files can be opened by anyone who has the file address, including "
-"people who are not members."
+msgid "Public files can be opened by anyone who has the file address, including people who are not members."
 msgstr "전체 공개 파일은 파일 주소를 아는 누구나 열어볼 수 있어요. 멤버가 아닌 사람도 포함돼요."
 
 #: includes/Admin/PrivateCommunityDefault.php:94
@@ -2040,9 +1921,7 @@ msgid "Content and members your community has flagged for review."
 msgstr "커뮤니티에서 검토가 필요하다고 표시한 콘텐츠와 멤버예요."
 
 #: includes/Admin/ReportsPage.php:209
-msgid ""
-"Member reporting is turned off, so no new reports can arrive. Turn it back "
-"on under MediaVerse > Settings > Moderation."
+msgid "Member reporting is turned off, so no new reports can arrive. Turn it back on under MediaVerse > Settings > Moderation."
 msgstr "멤버 신고 기능이 꺼져 있어서 새 신고가 접수되지 않아요. MediaVerse > 설정 > 검토에서 다시 켜 주세요."
 
 #: includes/Admin/ReportsPage.php:217
@@ -2137,16 +2016,11 @@ msgstr "이미지 분석, 태깅, 검토에 사용할 AI 서비스를 선택하�
 msgid "OpenAI API Key"
 msgstr "OpenAI API 키"
 
-#: includes/Admin/Settings/AiSettingsRegistrar.php:98
 #. translators: %s: link to the OpenAI API keys page.
+#: includes/Admin/Settings/AiSettingsRegistrar.php:98
 #, php-format
-msgid ""
-"Get a key from %s (sign in, create a secret key, and make sure billing is "
-"enabled on the account). Or define the MVS_OPENAI_API_KEY constant in "
-"wp-config.php."
-msgstr ""
-"%s에서 키를 발급받으세요(로그인 후 비밀 키를 만들고, 계정에 결제가 활성화되어 있는지 확인하세요). 또는 wp-config.php에 "
-"MVS_OPENAI_API_KEY 상수를 정의하세요."
+msgid "Get a key from %s (sign in, create a secret key, and make sure billing is enabled on the account). Or define the MVS_OPENAI_API_KEY constant in wp-config.php."
+msgstr "%s에서 키를 발급받으세요(로그인 후 비밀 키를 만들고, 계정에 결제가 활성화되어 있는지 확인하세요). 또는 wp-config.php에 MVS_OPENAI_API_KEY 상수를 정의하세요."
 
 #: includes/Admin/Settings/AiSettingsRegistrar.php:126
 msgid "Auto-Analyze Uploads"
@@ -2157,13 +2031,8 @@ msgid "Run AI on every new upload."
 msgstr "새 업로드마다 AI를 실행해요."
 
 #: includes/Admin/Settings/AiSettingsRegistrar.php:133
-msgid ""
-"Each new image is sent to your AI provider, which uses AI calls from the "
-"monthly budget. Choose below what it fills in. Off: new uploads are not "
-"sent to AI."
-msgstr ""
-"새 이미지는 AI 제공자로 전송되며, 이때 월간 예산에서 AI 호출 횟수가 차감돼요. 아래에서 AI가 채울 항목을 선택하세요. 끄면 새 "
-"업로드가 AI로 전송되지 않아요."
+msgid "Each new image is sent to your AI provider, which uses AI calls from the monthly budget. Choose below what it fills in. Off: new uploads are not sent to AI."
+msgstr "새 이미지는 AI 제공자로 전송되며, 이때 월간 예산에서 AI 호출 횟수가 차감돼요. 아래에서 AI가 채울 항목을 선택하세요. 끄면 새 업로드가 AI로 전송되지 않아요."
 
 #: includes/Admin/Settings/AiSettingsRegistrar.php:150
 msgid "Generate Descriptions"
@@ -2178,9 +2047,7 @@ msgid "Generate Tags"
 msgstr "태그 생성"
 
 #: includes/Admin/Settings/AiSettingsRegistrar.php:179
-msgid ""
-"Use AI to generate tags for each upload. Apply them to the taxonomy with "
-"the option below."
+msgid "Use AI to generate tags for each upload. Apply them to the taxonomy with the option below."
 msgstr "각 업로드에 대해 AI로 태그를 생성해요. 아래 옵션에 따라 분류 체계에 적용해요."
 
 #: includes/Admin/Settings/AiSettingsRegistrar.php:194
@@ -2196,20 +2063,11 @@ msgid "Monthly AI Budget ($)"
 msgstr "월간 AI 예산 ($)"
 
 #: includes/Admin/Settings/AiSettingsRegistrar.php:231
-msgid ""
-"Monthly limit on AI calls, counted at an estimated $0.01 per call. AI stops "
-"when the estimate reaches this number and resumes next month. Real cost "
-"depends on the model, so also set a billing limit in your provider account. "
-"Set to 0 for no limit."
-msgstr ""
-"AI 호출에 대한 월간 한도예요. 호출 1회를 약 $0.01로 추정해 계산해요. 추정 금액이 이 값에 도달하면 AI 기능이 중단되고 "
-"다음 달에 다시 시작돼요. 실제 비용은 모델에 따라 다르므로 제공업체 계정에서도 결제 한도를 설정하세요. 한도 없이 사용하려면 0으로 "
-"설정하세요."
+msgid "Monthly limit on AI calls, counted at an estimated $0.01 per call. AI stops when the estimate reaches this number and resumes next month. Real cost depends on the model, so also set a billing limit in your provider account. Set to 0 for no limit."
+msgstr "AI 호출에 대한 월간 한도예요. 호출 1회를 약 $0.01로 추정해 계산해요. 추정 금액이 이 값에 도달하면 AI 기능이 중단되고 다음 달에 다시 시작돼요. 실제 비용은 모델에 따라 다르므로 제공업체 계정에서도 결제 한도를 설정하세요. 한도 없이 사용하려면 0으로 설정하세요."
 
 #: includes/Admin/Settings/AiSettingsRegistrar.php:263
-msgid ""
-"The selected provider has no API key, so AI features are paused until you "
-"add one."
+msgid "The selected provider has no API key, so AI features are paused until you add one."
 msgstr "선택한 제공업체에 API 키가 없어서, 키를 추가하기 전까지 AI 기능이 일시 중지돼요."
 
 #: includes/Admin/Settings/AppSettingsRegistrar.php:30
@@ -2226,9 +2084,7 @@ msgid "Let members log in to a mobile app with their WordPress password."
 msgstr "멤버가 WordPress 비밀번호로 모바일 앱에 로그인할 수 있어요."
 
 #: includes/Admin/Settings/AppSettingsRegistrar.php:52
-msgid ""
-"Turn this off if every member must use the full login, for example with "
-"two-factor login."
+msgid "Turn this off if every member must use the full login, for example with two-factor login."
 msgstr "예를 들어 2단계 인증을 사용하는 등 모든 멤버가 전체 로그인을 거쳐야 한다면 이 옵션을 끄세요."
 
 #: includes/Admin/Settings/AppSettingsRegistrar.php:60
@@ -2244,9 +2100,7 @@ msgid "Abuse Contact Email"
 msgstr "악용 신고 연락처 이메일"
 
 #: includes/Admin/Settings/AppSettingsRegistrar.php:107
-msgid ""
-"Where members can reach a person about abuse. Shown in the mobile app. "
-"Blank uses the site admin email."
+msgid "Where members can reach a person about abuse. Shown in the mobile app. Blank uses the site admin email."
 msgstr "멤버가 악용 관련 문의를 할 수 있는 담당자 이메일이에요. 모바일 앱에 표시돼요. 비워 두면 사이트 관리자 이메일을 사용해요."
 
 #: includes/Admin/Settings/DisplaySettingsRegistrar.php:29
@@ -2259,9 +2113,7 @@ msgid "Layout"
 msgstr "레이아웃"
 
 #: includes/Admin/Settings/DisplaySettingsRegistrar.php:45
-msgid ""
-"How media grids look across the site. A block or shortcode can still pick "
-"its own."
+msgid "How media grids look across the site. A block or shortcode can still pick its own."
 msgstr "사이트 전체에서 미디어 그리드의 모양을 설정해요. 블록이나 숏코드에서는 별도로 설정할 수도 있어요."
 
 #: includes/Admin/Settings/DisplaySettingsRegistrar.php:52
@@ -2294,6 +2146,18 @@ msgstr "정사각형 그리드의 열 수예요."
 msgid "Items Per Page"
 msgstr "페이지당 항목 수"
 
+#: includes/Admin/Settings/DisplaySettingsRegistrar.php:88
+msgid "12"
+msgstr "12"
+
+#: includes/Admin/Settings/DisplaySettingsRegistrar.php:89
+msgid "24"
+msgstr "24"
+
+#: includes/Admin/Settings/DisplaySettingsRegistrar.php:90
+msgid "48"
+msgstr "48"
+
 #: includes/Admin/Settings/DisplaySettingsRegistrar.php:92
 msgid "How many media items to show before pagination."
 msgstr "페이지를 나누기 전에 표시할 미디어 항목 수예요."
@@ -2303,30 +2167,23 @@ msgid "Allow Downloads"
 msgstr "다운로드 허용"
 
 #: includes/Admin/Settings/DisplaySettingsRegistrar.php:118
-msgid ""
-"Shows a Download button on media. Members can turn it off for their own "
-"items."
+msgid "Shows a Download button on media. Members can turn it off for their own items."
 msgstr "미디어에 다운로드 버튼을 표시해요. 멤버는 자신의 항목에 대해 이 기능을 끌 수 있어요."
 
-#: includes/Admin/Settings/FieldRenderer.php:138
 #. translators: %s: server upload limit in MB
+#: includes/Admin/Settings/FieldRenderer.php:138
 #, php-format
 msgid "Maximum file size per upload. Server limit: %s MB."
 msgstr "업로드당 최대 파일 크기예요. 서버 제한: %s MB."
 
-#: includes/Admin/Settings/FieldRenderer.php:148
 #. translators: 1: saved size in MB, 2: server upload limit in MB
+#: includes/Admin/Settings/FieldRenderer.php:148
 #, php-format
-msgid ""
-"The saved value is %1$s MB, but your server accepts at most %2$s MB, so "
-"uploads stop at %2$s MB. To allow larger files, ask your host to raise "
-"upload_max_filesize and post_max_size."
-msgstr ""
-"저장된 값은 %1$s MB이지만 서버는 최대 %2$s MB까지만 허용하므로 업로드는 %2$s MB에서 중단돼요. 더 큰 파일을 "
-"허용하려면 호스팅 업체에 upload_max_filesize와 post_max_size를 늘려 달라고 요청하세요."
+msgid "The saved value is %1$s MB, but your server accepts at most %2$s MB, so uploads stop at %2$s MB. To allow larger files, ask your host to raise upload_max_filesize and post_max_size."
+msgstr "저장된 값은 %1$s MB이지만 서버는 최대 %2$s MB까지만 허용하므로 업로드는 %2$s MB에서 중단돼요. 더 큰 파일을 허용하려면 호스팅 업체에 upload_max_filesize와 post_max_size를 늘려 달라고 요청하세요."
 
-#: includes/Admin/Settings/FieldRenderer.php:178
 #. translators: HEIC is the iPhone camera's photo format.
+#: includes/Admin/Settings/FieldRenderer.php:178
 msgid "HEIC (iPhone, saved as JPEG)"
 msgstr "HEIC(아이폰 사진, JPEG로 저장됨)"
 
@@ -2339,12 +2196,8 @@ msgid "Blocked by WordPress"
 msgstr "WordPress에서 차단됨"
 
 #: includes/Admin/Settings/FieldRenderer.php:251
-msgid ""
-"Blocked by WordPress: WordPress, or a security plugin, does not allow this "
-"type on this site, so members cannot upload it whatever this box says."
-msgstr ""
-"WordPress에서 차단됨: WordPress 또는 보안 플러그인이 이 사이트에서 이 형식을 허용하지 않으므로, 체크박스 설정과 "
-"관계없이 멤버는 이 형식을 업로드할 수 없어요."
+msgid "Blocked by WordPress: WordPress, or a security plugin, does not allow this type on this site, so members cannot upload it whatever this box says."
+msgstr "WordPress에서 차단됨: WordPress 또는 보안 플러그인이 이 사이트에서 이 형식을 허용하지 않으므로, 체크박스 설정과 관계없이 멤버는 이 형식을 업로드할 수 없어요."
 
 #: includes/Admin/Settings/FieldRenderer.php:382 includes/Core/Plugin.php:3077
 #: includes/Core/TemplateHelpers.php:1126 templates/partials/chat-new.php:52
@@ -2365,15 +2218,15 @@ msgstr "값 표시"
 msgid "Hide value"
 msgstr "값 숨기기"
 
-#: includes/Admin/Settings/FieldRenderer.php:419
 #. translators: %s: PHP constant name.
+#: includes/Admin/Settings/FieldRenderer.php:419
 #, php-format
 msgid "Set in wp-config.php (%s)."
 msgstr "wp-config.php에서 설정돼요 (%s)."
 
+#. translators: %s: masked form of the stored secret.
 #: includes/Admin/Settings/FieldRenderer.php:435
 #: includes/Admin/Settings/FieldRenderer.php:722
-#. translators: %s: masked form of the stored secret.
 #, php-format
 msgid "Current: %s"
 msgstr "현재: %s"
@@ -2391,9 +2244,7 @@ msgid "View Page"
 msgstr "페이지 보기"
 
 #: includes/Admin/Settings/FieldRenderer.php:682
-msgid ""
-"Events are saved only when a destination URL is set above. Without a URL "
-"the webhook is removed and the event selection resets to \"All events\"."
+msgid "Events are saved only when a destination URL is set above. Without a URL the webhook is removed and the event selection resets to \"All events\"."
 msgstr "위에 대상 URL을 설정해야만 이벤트가 저장돼요. URL이 없으면 웹훅이 삭제되고 이벤트 선택이 \"모든 이벤트\"로 초기화돼요."
 
 #: includes/Admin/Settings/FieldRenderer.php:710
@@ -2404,8 +2255,8 @@ msgstr "URL:"
 msgid "Secret:"
 msgstr "비밀 키:"
 
-#: includes/Admin/Settings/FieldRenderer.php:722
 #. translators: %s: masked form of the stored secret.
+#: includes/Admin/Settings/FieldRenderer.php:722
 msgid "Shared secret for signing"
 msgstr "서명용 공유 비밀 키"
 
@@ -2471,12 +2322,8 @@ msgid "Fair-use storage limit per member (MB)"
 msgstr "멤버별 공정 사용 저장 용량 제한(MB)"
 
 #: includes/Admin/Settings/GeneralSettingsRegistrar.php:84
-msgid ""
-"Stops one account from filling the server. Leave at 0 unless you need it. "
-"You can give one member a different limit on their user profile."
-msgstr ""
-"한 계정이 서버 공간을 모두 차지하지 않도록 막습니다. 필요하지 않다면 0으로 두세요. 멤버 프로필에서 특정 멤버에게 다른 제한을 "
-"설정할 수 있습니다."
+msgid "Stops one account from filling the server. Leave at 0 unless you need it. You can give one member a different limit on their user profile."
+msgstr "한 계정이 서버 공간을 모두 차지하지 않도록 막습니다. 필요하지 않다면 0으로 두세요. 멤버 프로필에서 특정 멤버에게 다른 제한을 설정할 수 있습니다."
 
 #: includes/Admin/Settings/GeneralSettingsRegistrar.php:123
 msgid "Allowed File Types"
@@ -2499,9 +2346,7 @@ msgid "New uploads start at this level; members can change it per upload."
 msgstr "새 업로드는 이 공개 범위로 시작하며, 멤버는 업로드마다 변경할 수 있습니다."
 
 #: includes/Admin/Settings/GeneralSettingsRegistrar.php:176
-msgid ""
-"Every new upload gets this level; members cannot change it while \"Let "
-"members choose\" is off."
+msgid "Every new upload gets this level; members cannot change it while \"Let members choose\" is off."
 msgstr "모든 새 업로드에 이 공개 범위가 적용되며, \"멤버가 선택하도록 허용\"이 꺼져 있는 동안에는 멤버가 변경할 수 없습니다."
 
 #: includes/Admin/Settings/GeneralSettingsRegistrar.php:191
@@ -2513,9 +2358,7 @@ msgid "Let members choose"
 msgstr "멤버가 선택하도록 허용"
 
 #: includes/Admin/Settings/GeneralSettingsRegistrar.php:198
-msgid ""
-"Members choose who sees each upload. Off: every upload uses the default "
-"above."
+msgid "Members choose who sees each upload. Off: every upload uses the default above."
 msgstr "멤버가 각 업로드의 공개 범위를 선택합니다. 끄면 모든 업로드에 위의 기본 공개 범위가 적용됩니다."
 
 #: includes/Admin/Settings/GeneralSettingsRegistrar.php:213
@@ -2547,22 +2390,15 @@ msgid "Remove GPS location from uploaded photos."
 msgstr "업로드된 사진에서 GPS 위치 정보를 제거합니다."
 
 #: includes/Admin/Settings/GeneralSettingsRegistrar.php:246
-msgid ""
-"In JPEG photos only the GPS position is removed, so camera details and "
-"photo credits stay. In PNG and WebP images the whole EXIF or XMP block that "
-"holds the location is removed. Applies to new uploads."
-msgstr ""
-"JPEG 사진에서는 GPS 위치만 제거되므로 카메라 정보와 사진 저작자 표시는 유지됩니다. PNG 및 WebP 이미지에서는 위치 정보가 "
-"담긴 EXIF 또는 XMP 블록 전체가 제거됩니다. 새로 업로드하는 파일에 적용됩니다."
+msgid "In JPEG photos only the GPS position is removed, so camera details and photo credits stay. In PNG and WebP images the whole EXIF or XMP block that holds the location is removed. Applies to new uploads."
+msgstr "JPEG 사진에서는 GPS 위치만 제거되므로 카메라 정보와 사진 저작자 표시는 유지됩니다. PNG 및 WebP 이미지에서는 위치 정보가 담긴 EXIF 또는 XMP 블록 전체가 제거됩니다. 새로 업로드하는 파일에 적용됩니다."
 
 #: includes/Admin/Settings/GeneralSettingsRegistrar.php:277
 msgid "Who can upload media"
 msgstr "미디어 업로드 가능 대상"
 
 #: includes/Admin/Settings/GeneralSettingsRegistrar.php:283
-msgid ""
-"Members of the ticked roles can upload. Administrators can always upload. "
-"Unticking a role deletes nothing."
+msgid "Members of the ticked roles can upload. Administrators can always upload. Unticking a role deletes nothing."
 msgstr "선택한 역할의 멤버는 업로드할 수 있습니다. 관리자는 항상 업로드할 수 있습니다. 역할 선택을 해제해도 아무것도 삭제되지 않습니다."
 
 #: includes/Admin/Settings/GeneralSettingsRegistrar.php:296
@@ -2570,13 +2406,8 @@ msgid "Emails"
 msgstr "이메일"
 
 #: includes/Admin/Settings/GeneralSettingsRegistrar.php:298
-msgid ""
-"Email members about things they would otherwise miss while away. Members "
-"can turn these off with one switch in their profile or the link in any "
-"email. Account deletion confirmations are always sent."
-msgstr ""
-"멤버가 자리를 비운 사이 놓칠 수 있는 소식을 이메일로 보냅니다. 멤버는 프로필의 스위치 하나 또는 이메일의 링크로 이 알림을 끌 수 "
-"있습니다. 계정 삭제 확인 이메일은 항상 발송됩니다."
+msgid "Email members about things they would otherwise miss while away. Members can turn these off with one switch in their profile or the link in any email. Account deletion confirmations are always sent."
+msgstr "멤버가 자리를 비운 사이 놓칠 수 있는 소식을 이메일로 보냅니다. 멤버는 프로필의 스위치 하나 또는 이메일의 링크로 이 알림을 끌 수 있습니다. 계정 삭제 확인 이메일은 항상 발송됩니다."
 
 #: includes/Admin/Settings/GeneralSettingsRegistrar.php:329
 msgid "Send this email"
@@ -2587,29 +2418,16 @@ msgid "Only logged-in members can see MediaVerse"
 msgstr "로그인한 멤버만 MediaVerse를 볼 수 있음"
 
 #: includes/Admin/Settings/GeneralSettingsRegistrar.php:347
-msgid ""
-"Visitors who are not logged in are sent to the login page from Explore, "
-"media pages, profiles and Compete, and the API refuses them. Members see "
-"everything as before."
-msgstr ""
-"로그인하지 않은 방문자가 탐색, 미디어 페이지, 프로필, Compete에 접근하면 로그인 페이지로 이동되며 API 요청도 거부됩니다. "
-"멤버는 이전과 같이 모든 콘텐츠를 볼 수 있습니다."
+msgid "Visitors who are not logged in are sent to the login page from Explore, media pages, profiles and Compete, and the API refuses them. Members see everything as before."
+msgstr "로그인하지 않은 방문자가 탐색, 미디어 페이지, 프로필, Compete에 접근하면 로그인 페이지로 이동되며 API 요청도 거부됩니다. 멤버는 이전과 같이 모든 콘텐츠를 볼 수 있습니다."
 
 #: includes/Admin/Settings/GeneralSettingsRegistrar.php:356
-msgid ""
-"On: your community plugin keeps this site private, so visitors are already "
-"sent to the login page. Change it in that plugin's settings."
-msgstr ""
-"켜짐: 커뮤니티 플러그인이 이 사이트를 비공개로 유지하므로 방문자는 이미 로그인 페이지로 이동됩니다. 해당 플러그인의 설정에서 "
-"변경하세요."
+msgid "On: your community plugin keeps this site private, so visitors are already sent to the login page. Change it in that plugin's settings."
+msgstr "켜짐: 커뮤니티 플러그인이 이 사이트를 비공개로 유지하므로 방문자는 이미 로그인 페이지로 이동됩니다. 해당 플러그인의 설정에서 변경하세요."
 
 #: includes/Admin/Settings/GeneralSettingsRegistrar.php:357
-msgid ""
-"Off: your community plugin decides who can see this site. Turn on its "
-"private or members-only mode to hide MediaVerse from visitors."
-msgstr ""
-"꺼짐: 커뮤니티 플러그인이 이 사이트를 누가 볼 수 있는지 결정합니다. 방문자에게 MediaVerse를 숨기려면 해당 플러그인의 비공개 "
-"또는 멤버 전용 모드를 켜세요."
+msgid "Off: your community plugin decides who can see this site. Turn on its private or members-only mode to hide MediaVerse from visitors."
+msgstr "꺼짐: 커뮤니티 플러그인이 이 사이트를 누가 볼 수 있는지 결정합니다. 방문자에게 MediaVerse를 숨기려면 해당 플러그인의 비공개 또는 멤버 전용 모드를 켜세요."
 
 #: includes/Admin/Settings/GeneralSettingsRegistrar.php:383
 msgid "Remove Data on Delete"
@@ -2619,27 +2437,11 @@ msgstr "삭제 시 데이터 제거"
 msgid "Delete all MediaVerse data when the plugin is deleted."
 msgstr "플러그인을 삭제할 때 MediaVerse의 모든 데이터를 삭제합니다."
 
-#: includes/Admin/Settings/GeneralSettingsRegistrar.php:409
 #. translators: 1: uploads folder for media, e.g. wp-content/uploads/wpmediaverse, 2: uploads folder for Pro documents.
+#: includes/Admin/Settings/GeneralSettingsRegistrar.php:409
 #, php-format
-msgid ""
-"<strong>This cannot be undone.</strong> When you delete MediaVerse it "
-"removes media records, albums and collections, comments, reactions and "
-"favorites, messages, settings, member preferences and permissions. Uploaded "
-"files are never deleted: they stay in %1$s, MediaVerse Pro private "
-"documents (PDFs and other files) stay in %2$s, files on a cloud bucket stay "
-"there, and the pages MediaVerse created stay. While MediaVerse Pro is "
-"installed, WordPress does not let you delete MediaVerse from the Plugins "
-"screen (only with WP-CLI or FTP); if it is removed that way, this choice "
-"stays saved so deleting Pro later removes its data too. Leave this off if "
-"you might reinstall."
-msgstr ""
-"<strong>이 작업은 되돌릴 수 없습니다.</strong> MediaVerse를 삭제하면 미디어 기록, 앨범과 컬렉션, 댓글, "
-"반응과 즐겨찾기, 메시지, 설정, 멤버 환경설정과 권한이 모두 삭제됩니다. 업로드된 파일은 절대 삭제되지 않으며 %1$s에 그대로 "
-"남습니다. MediaVerse Pro의 비공개 문서(PDF 및 기타 파일)는 %2$s에 남고, 클라우드 버킷의 파일도 그대로 유지되며, "
-"MediaVerse가 만든 페이지도 남아 있습니다. MediaVerse Pro가 설치되어 있는 동안에는 WordPress가 플러그인 "
-"화면에서 MediaVerse 삭제를 허용하지 않습니다(WP-CLI 또는 FTP로만 가능). 이 방법으로 제거된 경우에도 이 선택은 "
-"저장되므로, 나중에 Pro를 삭제하면 해당 데이터도 함께 삭제됩니다. 다시 설치할 가능성이 있다면 이 옵션을 끄세요."
+msgid "<strong>This cannot be undone.</strong> When you delete MediaVerse it removes media records, albums and collections, comments, reactions and favorites, messages, settings, member preferences and permissions. Uploaded files are never deleted: they stay in %1$s, MediaVerse Pro private documents (PDFs and other files) stay in %2$s, files on a cloud bucket stay there, and the pages MediaVerse created stay. While MediaVerse Pro is installed, WordPress does not let you delete MediaVerse from the Plugins screen (only with WP-CLI or FTP); if it is removed that way, this choice stays saved so deleting Pro later removes its data too. Leave this off if you might reinstall."
+msgstr "<strong>이 작업은 되돌릴 수 없습니다.</strong> MediaVerse를 삭제하면 미디어 기록, 앨범과 컬렉션, 댓글, 반응과 즐겨찾기, 메시지, 설정, 멤버 환경설정과 권한이 모두 삭제됩니다. 업로드된 파일은 절대 삭제되지 않으며 %1$s에 그대로 남습니다. MediaVerse Pro의 비공개 문서(PDF 및 기타 파일)는 %2$s에 남고, 클라우드 버킷의 파일도 그대로 유지되며, MediaVerse가 만든 페이지도 남아 있습니다. MediaVerse Pro가 설치되어 있는 동안에는 WordPress가 플러그인 화면에서 MediaVerse 삭제를 허용하지 않습니다(WP-CLI 또는 FTP로만 가능). 이 방법으로 제거된 경우에도 이 선택은 저장되므로, 나중에 Pro를 삭제하면 해당 데이터도 함께 삭제됩니다. 다시 설치할 가능성이 있다면 이 옵션을 끄세요."
 
 #: includes/Admin/Settings/MessagingSettingsRegistrar.php:38
 #: includes/Admin/Settings/MessagingSettingsRegistrar.php:59
@@ -2654,13 +2456,8 @@ msgid "Turn on private messages"
 msgstr "비공개 메시지 사용"
 
 #: includes/Admin/Settings/MessagingSettingsRegistrar.php:66
-msgid ""
-"Off: messaging disappears everywhere, including the Messages pages of "
-"integrations built on MediaVerse. Existing conversations are kept and come "
-"back when you turn it on again."
-msgstr ""
-"끔: 메시징이 모든 곳에서 사라지며, MediaVerse 기반 연동 기능의 메시지 페이지도 포함됩니다. 기존 대화는 보존되며 다시 켜면 "
-"돌아옵니다."
+msgid "Off: messaging disappears everywhere, including the Messages pages of integrations built on MediaVerse. Existing conversations are kept and come back when you turn it on again."
+msgstr "끔: 메시징이 모든 곳에서 사라지며, MediaVerse 기반 연동 기능의 메시지 페이지도 포함됩니다. 기존 대화는 보존되며 다시 켜면 돌아옵니다."
 
 #: includes/Admin/Settings/MessagingSettingsRegistrar.php:82
 msgid "Who can send messages"
@@ -2718,13 +2515,8 @@ msgid "Chat Panel Visibility"
 msgstr "채팅 패널 표시 범위"
 
 #: includes/Admin/Settings/MessagingSettingsRegistrar.php:183
-msgid ""
-"Where the floating chat icon appears for logged-in members. With BuddyNext "
-"it shows the same conversations as BuddyNext Messages, and is not shown on "
-"the BuddyNext Messages page itself."
-msgstr ""
-"로그인한 멤버에게 화면에 떠 있는 채팅 아이콘이 표시되는 위치입니다. BuddyNext를 사용하면 BuddyNext 메시지와 같은 "
-"대화가 표시되며, BuddyNext 메시지 페이지에서는 표시되지 않습니다."
+msgid "Where the floating chat icon appears for logged-in members. With BuddyNext it shows the same conversations as BuddyNext Messages, and is not shown on the BuddyNext Messages page itself."
+msgstr "로그인한 멤버에게 화면에 떠 있는 채팅 아이콘이 표시되는 위치입니다. BuddyNext를 사용하면 BuddyNext 메시지와 같은 대화가 표시되며, BuddyNext 메시지 페이지에서는 표시되지 않습니다."
 
 #: includes/Admin/Settings/MessagingSettingsRegistrar.php:202
 msgid "Chat Button Position"
@@ -2739,13 +2531,8 @@ msgid "Bottom left"
 msgstr "왼쪽 아래"
 
 #: includes/Admin/Settings/MessagingSettingsRegistrar.php:213
-msgid ""
-"Which corner the floating chat button sits in, and the side its panel "
-"slides in from. Choose the left if another floating button, such as a "
-"course notification bell, already uses the bottom right."
-msgstr ""
-"채팅 버튼이 놓일 모서리와 패널이 열리는 방향을 설정합니다. 강의 알림 종 아이콘 등 다른 플로팅 버튼이 오른쪽 아래를 이미 사용 "
-"중이라면 왼쪽을 선택하세요."
+msgid "Which corner the floating chat button sits in, and the side its panel slides in from. Choose the left if another floating button, such as a course notification bell, already uses the bottom right."
+msgstr "채팅 버튼이 놓일 모서리와 패널이 열리는 방향을 설정합니다. 강의 알림 종 아이콘 등 다른 플로팅 버튼이 오른쪽 아래를 이미 사용 중이라면 왼쪽을 선택하세요."
 
 #: includes/Admin/Settings/PermissionsManager.php:75
 #: templates/partials/dashboard-content.php:868
@@ -2783,17 +2570,11 @@ msgid "Manage Settings"
 msgstr "설정 관리"
 
 #: includes/Admin/Settings/PermissionsManager.php:151
-msgid ""
-"Control which user roles can perform each media action. Uncheck to revoke a "
-"capability. Your choices persist across plugin updates."
-msgstr ""
-"각 미디어 작업을 수행할 수 있는 사용자 역할을 설정합니다. 권한을 취소하려면 체크를 해제하세요. 선택한 내용은 플러그인 업데이트 "
-"후에도 유지됩니다."
+msgid "Control which user roles can perform each media action. Uncheck to revoke a capability. Your choices persist across plugin updates."
+msgstr "각 미디어 작업을 수행할 수 있는 사용자 역할을 설정합니다. 권한을 취소하려면 체크를 해제하세요. 선택한 내용은 플러그인 업데이트 후에도 유지됩니다."
 
 #: includes/Admin/Settings/PermissionsManager.php:158
-msgid ""
-"Publish means an upload goes live immediately - this platform has no "
-"submit-for-review step."
+msgid "Publish means an upload goes live immediately - this platform has no submit-for-review step."
 msgstr "발행은 업로드한 파일이 즉시 공개된다는 뜻입니다. 이 플랫폼에는 검토 요청 단계가 없습니다."
 
 #: includes/Admin/Settings/PermissionsManager.php:205
@@ -2817,19 +2598,17 @@ msgid "You do not have permission to edit these settings."
 msgstr "이 설정을 편집할 권한이 없습니다."
 
 #: includes/Admin/Settings/Sanitizers.php:227
-msgid ""
-"Pick at least one file type. With none ticked, members could not upload "
-"anything, so the previous selection was kept."
+msgid "Pick at least one file type. With none ticked, members could not upload anything, so the previous selection was kept."
 msgstr "파일 형식을 하나 이상 선택하세요. 선택하지 않으면 멤버가 아무것도 업로드할 수 없으므로 이전 선택을 유지했습니다."
 
-#: includes/Admin/Settings/SettingsPage.php:194
 #. translators: %s: where files are now stored, e.g. "Amazon S3"
+#: includes/Admin/Settings/SettingsPage.php:194
 #, php-format
 msgid "New uploads now go to %s."
 msgstr "이제 새 업로드는 %s에 저장됩니다."
 
-#: includes/Admin/Settings/SettingsPage.php:209
 #. translators: %d: number of roles whose permissions were updated.
+#: includes/Admin/Settings/SettingsPage.php:209
 #, php-format
 msgid "Permissions updated for %d role."
 msgid_plural "Permissions updated for %d roles."
@@ -2890,6 +2669,7 @@ msgstr "웹훅"
 msgid "Send event notifications to external services."
 msgstr "이벤트 알림을 외부 서비스로 보냅니다."
 
+#. translators: %s: media count
 #: includes/Admin/Settings/SettingsPage.php:432
 #: includes/Admin/Settings/SettingsPage.php:437
 #: includes/Core/DashboardSections.php:428 includes/Core/TemplateLoader.php:709
@@ -2902,7 +2682,6 @@ msgstr "이벤트 알림을 외부 서비스로 보냅니다."
 #: includes/Privacy/MemberDataMap.php:77 includes/Social/ReportService.php:279
 #: templates/admin/ai-review.php:57 templates/explore.php:195
 #: build/blocks/media-player/index.js:1
-#. translators: %s: media count
 msgid "Media"
 msgstr "미디어"
 
@@ -3028,9 +2807,7 @@ msgid "Community Guidelines URL"
 msgstr "커뮤니티 가이드라인 URL"
 
 #: includes/Admin/Settings/SettingsRegistrar.php:261
-msgid ""
-"What members may and may not post. Shown in the app and alongside the "
-"Report control."
+msgid "What members may and may not post. Shown in the app and alongside the Report control."
 msgstr "멤버가 게시할 수 있는 내용과 없는 내용입니다. 앱과 신고 버튼 옆에 표시됩니다."
 
 #: includes/Admin/Settings/SettingsRegistrar.php:281
@@ -3042,13 +2819,8 @@ msgid "Allow members to report media and members"
 msgstr "미디어 및 멤버 신고 허용"
 
 #: includes/Admin/Settings/SettingsRegistrar.php:288
-msgid ""
-"Members can flag content and people for review. Reports appear under User "
-"Reports. Turning this off hides every Report control and refuses incoming "
-"reports."
-msgstr ""
-"멤버는 콘텐츠와 사람을 검토 대상으로 신고할 수 있습니다. 신고 내역은 사용자 신고 메뉴에 표시됩니다. 이 기능을 끄면 모든 신고 "
-"버튼이 숨겨지고 들어오는 신고는 거부됩니다."
+msgid "Members can flag content and people for review. Reports appear under User Reports. Turning this off hides every Report control and refuses incoming reports."
+msgstr "멤버는 콘텐츠와 사람을 검토 대상으로 신고할 수 있습니다. 신고 내역은 사용자 신고 메뉴에 표시됩니다. 이 기능을 끄면 모든 신고 버튼이 숨겨지고 들어오는 신고는 거부됩니다."
 
 #: includes/Admin/Settings/SettingsRegistrar.php:304
 msgid "AI Moderation"
@@ -3059,12 +2831,8 @@ msgid "Check new uploads with AI and act on what it flags."
 msgstr "AI로 새 업로드 파일을 검사하고, AI가 표시한 항목에 조치합니다."
 
 #: includes/Admin/Settings/SettingsRegistrar.php:311
-msgid ""
-"Uses one AI call per new upload. What happens to a flagged upload is the "
-"action set below. Needs an AI provider on the AI tab."
-msgstr ""
-"새 업로드 파일마다 AI 호출이 한 번씩 사용됩니다. AI가 표시한 업로드 파일은 아래에서 선택한 조치에 따라 처리됩니다. AI 탭에서 "
-"AI 제공업체를 설정해야 합니다."
+msgid "Uses one AI call per new upload. What happens to a flagged upload is the action set below. Needs an AI provider on the AI tab."
+msgstr "새 업로드 파일마다 AI 호출이 한 번씩 사용됩니다. AI가 표시한 업로드 파일은 아래에서 선택한 조치에 따라 처리됩니다. AI 탭에서 AI 제공업체를 설정해야 합니다."
 
 #: includes/Admin/Settings/SettingsRegistrar.php:333
 msgid "When AI Flags Content"
@@ -3079,13 +2847,8 @@ msgid "Reject (move to draft)"
 msgstr "거부(임시글로 이동)"
 
 #: includes/Admin/Settings/SettingsRegistrar.php:349
-msgid ""
-"What happens when AI flags an upload. Hidden items stay visible to their "
-"author and appear in Moderation; approving one restores it. \"Delete "
-"permanently\" removes the files too and cannot be undone."
-msgstr ""
-"AI가 업로드 파일을 표시했을 때의 처리 방식입니다. 숨겨진 항목은 작성자에게 계속 보이며 검토 메뉴에 나타납니다. 승인하면 다시 "
-"공개됩니다. \"영구 삭제\"는 파일도 함께 삭제하며 되돌릴 수 없습니다."
+msgid "What happens when AI flags an upload. Hidden items stay visible to their author and appear in Moderation; approving one restores it. \"Delete permanently\" removes the files too and cannot be undone."
+msgstr "AI가 업로드 파일을 표시했을 때의 처리 방식입니다. 숨겨진 항목은 작성자에게 계속 보이며 검토 메뉴에 나타납니다. 승인하면 다시 공개됩니다. \"영구 삭제\"는 파일도 함께 삭제하며 되돌릴 수 없습니다."
 
 #: includes/Admin/Settings/SettingsRegistrar.php:367
 msgid "AI Flag Criteria"
@@ -3118,9 +2881,7 @@ msgid "Spam"
 msgstr "스팸"
 
 #: includes/Admin/Settings/SettingsRegistrar.php:382
-msgid ""
-"Which content categories the AI flags. At least one stays enabled - "
-"unchecking all restores every category."
+msgid "Which content categories the AI flags. At least one stays enabled - unchecking all restores every category."
 msgstr "AI가 검토 대상으로 표시할 콘텐츠 범주입니다. 최소 한 개는 선택된 상태로 유지되며, 모두 선택 해제하면 모든 범주가 다시 선택됩니다."
 
 #: includes/Admin/Settings/SettingsRegistrar.php:401
@@ -3128,13 +2889,8 @@ msgid "Custom Flag Terms"
 msgstr "사용자 지정 표시 용어"
 
 #: includes/Admin/Settings/SettingsRegistrar.php:408
-msgid ""
-"Optional. Comma-separated terms the AI should also flag, in addition to the "
-"categories above - e.g. weapons, gambling, political content, competitor "
-"logos. Leave blank to use only the built-in categories."
-msgstr ""
-"선택 사항입니다. 위 범주 외에 AI가 함께 표시할 용어를 쉼표로 구분하여 입력하세요(예: 무기, 도박, 정치적 콘텐츠, 경쟁사 "
-"로고). 비워 두면 기본 제공 범주만 사용합니다."
+msgid "Optional. Comma-separated terms the AI should also flag, in addition to the categories above - e.g. weapons, gambling, political content, competitor logos. Leave blank to use only the built-in categories."
+msgstr "선택 사항입니다. 위 범주 외에 AI가 함께 표시할 용어를 쉼표로 구분하여 입력하세요(예: 무기, 도박, 정치적 콘텐츠, 경쟁사 로고). 비워 두면 기본 제공 범주만 사용합니다."
 
 #: includes/Admin/Settings/SettingsRegistrar.php:424
 msgid "Auto-Hide Threshold"
@@ -3153,9 +2909,7 @@ msgid "Pages"
 msgstr "페이지"
 
 #: includes/Admin/Settings/SettingsRegistrar.php:474
-msgid ""
-"Assign pages for plugin features. Pages are auto-created during setup but "
-"can be changed here."
+msgid "Assign pages for plugin features. Pages are auto-created during setup but can be changed here."
 msgstr "플러그인 기능에 사용할 페이지를 지정하세요. 페이지는 설정 과정에서 자동으로 만들어지지만 여기에서 변경할 수 있습니다."
 
 #: includes/Admin/Settings/SettingsRegistrar.php:481
@@ -3191,12 +2945,8 @@ msgid "Done"
 msgstr "완료"
 
 #: includes/Admin/SetupWizard.php:226
-msgid ""
-"Transform your WordPress site into a media sharing platform. Upload, "
-"organize, and share images, videos, and audio with your community."
-msgstr ""
-"WordPress 사이트를 미디어 공유 플랫폼으로 바꿔 보세요. 커뮤니티와 함께 이미지, 동영상, 오디오를 업로드하고 정리하고 공유할 "
-"수 있습니다."
+msgid "Transform your WordPress site into a media sharing platform. Upload, organize, and share images, videos, and audio with your community."
+msgstr "WordPress 사이트를 미디어 공유 플랫폼으로 바꿔 보세요. 커뮤니티와 함께 이미지, 동영상, 오디오를 업로드하고 정리하고 공유할 수 있습니다."
 
 #: includes/Admin/SetupWizard.php:228
 msgid "Group your uploads into albums and gather media into collections"
@@ -3223,9 +2973,7 @@ msgid "Works with BuddyNext or BuddyPress when you add a community"
 msgstr "커뮤니티를 추가하면 BuddyNext 또는 BuddyPress와 함께 작동합니다"
 
 #: includes/Admin/SetupWizard.php:244
-msgid ""
-"This quick setup will help you configure the essentials. You can change any "
-"setting later."
+msgid "This quick setup will help you configure the essentials. You can change any setting later."
 msgstr "이 간단한 설정으로 기본 항목을 구성할 수 있습니다. 모든 설정은 나중에 변경할 수 있습니다."
 
 #: includes/Admin/SetupWizard.php:248
@@ -3281,13 +3029,8 @@ msgid "My Dashboard"
 msgstr "내 대시보드"
 
 #: includes/Admin/SetupWizard.php:353
-msgid ""
-"Starting from an empty site? Add demo content to see MediaVerse in use: "
-"sample photos from demo members, with albums and reactions. You can remove "
-"it all later from the Overview page."
-msgstr ""
-"사이트가 비어 있나요? 데모 콘텐츠를 추가하면 MediaVerse를 직접 체험할 수 있습니다. 데모 멤버의 샘플 사진, 앨범, 반응이 "
-"포함됩니다. 나중에 개요 페이지에서 모두 삭제할 수 있습니다."
+msgid "Starting from an empty site? Add demo content to see MediaVerse in use: sample photos from demo members, with albums and reactions. You can remove it all later from the Overview page."
+msgstr "사이트가 비어 있나요? 데모 콘텐츠를 추가하면 MediaVerse를 직접 체험할 수 있습니다. 데모 멤버의 샘플 사진, 앨범, 반응이 포함됩니다. 나중에 개요 페이지에서 모두 삭제할 수 있습니다."
 
 #: includes/Admin/SetupWizard.php:357
 msgid "Add demo content"
@@ -3431,9 +3174,7 @@ msgid "No tags yet"
 msgstr "아직 태그가 없어요"
 
 #: includes/Admin/TagManagementPage.php:240
-msgid ""
-"Tags appear here once members add them to their media. You can also add one "
-"with Add New Tag."
+msgid "Tags appear here once members add them to their media. You can also add one with Add New Tag."
 msgstr "멤버가 미디어에 태그를 추가하면 여기에 표시돼요. '새 태그 추가'로 직접 추가할 수도 있어요."
 
 #: includes/Admin/TagManagementPage.php:309 templates/admin/documents.php:314
@@ -3501,8 +3242,8 @@ msgstr "선택한 태그 중 하나가 더 이상 존재하지 않아요."
 msgid "Tag not found."
 msgstr "태그를 찾을 수 없어요."
 
-#: includes/Admin/TagManagementPage.php:822
 #. translators: %s: tag name.
+#: includes/Admin/TagManagementPage.php:822
 #, php-format
 msgid "Edit Tag: %s"
 msgstr "태그 편집: %s"
@@ -3544,8 +3285,8 @@ msgstr "이 태그에 연결된 미디어가 없어요."
 msgid "ID"
 msgstr "ID"
 
-#: includes/Admin/TagManagementPage.php:904
 #. translators: %d: number of media items.
+#: includes/Admin/TagManagementPage.php:904
 #, php-format
 msgid "This tag is linked to %d media item."
 msgid_plural "This tag is linked to %d media items."
@@ -3560,13 +3301,8 @@ msgid "No other tags exist to merge into."
 msgstr "병합할 다른 태그가 없어요."
 
 #: includes/Admin/TagManagementPage.php:919
-msgid ""
-"Every media item on this tag moves to the tag you choose below, and this "
-"tag is then deleted. Large tags run in the background so the page never "
-"times out."
-msgstr ""
-"이 태그의 모든 미디어가 아래에서 선택한 태그로 옮겨지고, 이 태그는 삭제돼요. 미디어가 많은 태그는 백그라운드에서 처리되므로 페이지가 "
-"시간 초과되지 않아요."
+msgid "Every media item on this tag moves to the tag you choose below, and this tag is then deleted. Large tags run in the background so the page never times out."
+msgstr "이 태그의 모든 미디어가 아래에서 선택한 태그로 옮겨지고, 이 태그는 삭제돼요. 미디어가 많은 태그는 백그라운드에서 처리되므로 페이지가 시간 초과되지 않아요."
 
 #: includes/Admin/TagManagementPage.php:925
 msgid "Merge this tag into the selected tag? This cannot be undone."
@@ -3581,13 +3317,11 @@ msgid "Merge Tag"
 msgstr "태그 병합"
 
 #: includes/Admin/TagManagementPage.php:977
-msgid ""
-"The \"nice\" name for the tag URL. Usually lowercase. Leave blank to "
-"auto-generate from name."
+msgid "The \"nice\" name for the tag URL. Usually lowercase. Leave blank to auto-generate from name."
 msgstr "태그 URL에 쓰는 보기 쉬운 이름이에요. 보통 소문자로 입력해요. 비워 두면 이름에서 자동으로 만들어져요."
 
-#: includes/Admin/TagManagementPage.php:1003
 #. translators: %d: number of deleted tags.
+#: includes/Admin/TagManagementPage.php:1003
 #, php-format
 msgid "%d tag deleted."
 msgid_plural "%d tags deleted."
@@ -3605,25 +3339,21 @@ msgstr "태그가 생성되었어요."
 msgid "Tags merged successfully."
 msgstr "태그를 병합했어요."
 
-#: includes/Admin/TagManagementPage.php:1040
 #. translators: %s: tag name.
+#: includes/Admin/TagManagementPage.php:1040
 #, php-format
 msgid "Tag %s removed from all media."
 msgstr "%s: 모든 미디어에서 제거했어요."
 
-#: includes/Admin/TagManagementPage.php:1055
 #. translators: 1: tag name, 2: number of media items.
+#: includes/Admin/TagManagementPage.php:1055
 #, php-format
-msgid ""
-"Removing the tag %1$s from %2$s media item in the background. Items may "
-"still show it for a minute."
-msgid_plural ""
-"Removing the tag %1$s from %2$s media items in the background. Items may "
-"still show it for a minute."
+msgid "Removing the tag %1$s from %2$s media item in the background. Items may still show it for a minute."
+msgid_plural "Removing the tag %1$s from %2$s media items in the background. Items may still show it for a minute."
 msgstr[0] "%1$s: %2$s개 미디어 항목에서 백그라운드로 제거하는 중이에요. 일부 항목에는 1분 정도 태그가 계속 보일 수 있어요."
 
-#: includes/Admin/TagManagementPage.php:1065
 #. translators: 1: number of media items, 2: source tag, 3: target tag.
+#: includes/Admin/TagManagementPage.php:1065
 #, php-format
 msgid "Moving %1$s media item from %2$s to %3$s in the background."
 msgid_plural "Moving %1$s media items from %2$s to %3$s in the background."
@@ -3646,15 +3376,11 @@ msgid "App login is not available for this account."
 msgstr "이 계정은 앱 로그인을 사용할 수 없어요."
 
 #: includes/Auth/AppCredentials.php:171
-msgid ""
-"This site could not issue an app password. Ask the site owner to check "
-"their settings."
+msgid "This site could not issue an app password. Ask the site owner to check their settings."
 msgstr "이 사이트에서 앱 비밀번호를 발급하지 못했어요. 사이트 관리자에게 설정을 확인해 달라고 요청하세요."
 
 #: includes/Auth/AppCredentials.php:282
-msgid ""
-"This site needs another step to sign you in. Use the WordPress approval "
-"screen instead."
+msgid "This site needs another step to sign you in. Use the WordPress approval screen instead."
 msgstr "로그인하려면 추가 단계가 필요해요. 대신 WordPress 승인 화면을 이용해 주세요."
 
 #: includes/Core/Abilities.php:41
@@ -3874,32 +3600,33 @@ msgstr "좋아요"
 msgid "Comments"
 msgstr "댓글"
 
+#. translators: %s: number of views, formatted for the current locale.
 #: includes/Core/Plugin.php:140 includes/Core/TemplateHelpers.php:1876
 #: includes/Core/TemplateHelpers.php:2915
 #: includes/Core/TemplateHelpers.php:2980
 #: includes/Core/TemplateHelpers.php:2982
 #: templates/partials/shared-ui-frame.php:75
 #: templates/partials/shared-ui-frame.php:77
-#. translators: %s: number of views, formatted for the current locale.
 #, php-format
 msgid "%s view"
 msgid_plural "%s views"
 msgstr[0] "조회수 %s"
 
-#: includes/Core/Plugin.php:142 includes/Core/TemplateHelpers.php:1884
 #. translators: %s: number of reactions.
+#: includes/Core/Plugin.php:142 includes/Core/TemplateHelpers.php:1884
 #, php-format
 msgid "%s reaction"
 msgid_plural "%s reactions"
 msgstr[0] "반응 %s"
 
-#: includes/Core/Plugin.php:144 includes/Core/TemplateHelpers.php:1891
 #. translators: %s: number of comments.
+#: includes/Core/Plugin.php:144 includes/Core/TemplateHelpers.php:1891
 #, php-format
 msgid "%s comment"
 msgid_plural "%s comments"
 msgstr[0] "댓글 %s"
 
+#. translators: %d: number of items.
 #: includes/Core/Plugin.php:147 includes/Core/Plugin.php:149
 #: includes/Core/TemplateHelpers.php:1570
 #: includes/Integrations/BuddyPress/BaseBPTabIntegration.php:790
@@ -3907,15 +3634,14 @@ msgstr[0] "댓글 %s"
 #: templates/cpt-archive.php:158 templates/cpt-archive.php:167
 #: templates/partials/dashboard-content.php:241
 #: build/blocks/album-viewer/index.js:1
-#. translators: %d: number of items.
 #, php-format
 msgid "%d item"
 msgid_plural "%d items"
 msgstr[0] "%d개 항목"
 
+#. translators: 1: a label, 2: its detail (a file name and why it was refused, or an item count and the kinds inside).
 #: includes/Core/Plugin.php:152 includes/Core/TemplateHelpers.php:1574
 #: assets/js/bp-activity-media.js:398
-#. translators: 1: a label, 2: its detail (a file name and why it was refused, or an item count and the kinds inside).
 #, php-format
 msgid "%1$s: %2$s"
 msgstr "%1$s: %2$s"
@@ -3930,15 +3656,11 @@ msgstr "검토 중"
 msgid "Not approved"
 msgstr "승인되지 않음"
 
-#: includes/Core/Plugin.php:634
 #. translators: %s: file and line that failed.
+#: includes/Core/Plugin.php:634
 #, php-format
-msgid ""
-"A MediaVerse extension failed to start and was skipped, so the rest of the "
-"site keeps working. Update or reinstall the extension. Details: %s"
-msgstr ""
-"MediaVerse 확장 기능을 시작하지 못해 건너뛰었어요. 사이트의 나머지 부분은 계속 작동해요. 확장 기능을 업데이트하거나 다시 "
-"설치해 주세요. 상세 정보: %s"
+msgid "A MediaVerse extension failed to start and was skipped, so the rest of the site keeps working. Update or reinstall the extension. Details: %s"
+msgstr "MediaVerse 확장 기능을 시작하지 못해 건너뛰었어요. 사이트의 나머지 부분은 계속 작동해요. 확장 기능을 업데이트하거나 다시 설치해 주세요. 상세 정보: %s"
 
 #: includes/Core/Plugin.php:1435 includes/Taxonomies/MediaCategory.php:22
 msgid "Media Categories"
@@ -3948,8 +3670,8 @@ msgstr "미디어 카테고리"
 msgid "Categories"
 msgstr "카테고리"
 
-#: includes/Core/Plugin.php:1616
 #. translators: %s: size limit, e.g. "100 MB".
+#: includes/Core/Plugin.php:1616
 #, php-format
 msgid "This file is larger than %s, the most this site accepts."
 msgstr "이 파일은 사이트에서 허용하는 최대 크기인 %s보다 커요."
@@ -3958,8 +3680,8 @@ msgstr "이 파일은 사이트에서 허용하는 최대 크기인 %s보다 커
 msgid "This file type is not allowed."
 msgstr "허용되지 않는 파일 형식이에요."
 
-#: includes/Core/Plugin.php:1621
 #. translators: 1: why the files were left out, 2: comma-separated file names.
+#: includes/Core/Plugin.php:1621
 #, php-format
 msgid "%1$s Not added: %2$s."
 msgstr "%1$s 때문에 추가되지 않았어요: %2$s."
@@ -3980,8 +3702,8 @@ msgstr "사용자 검색..."
 msgid "No users found."
 msgstr "멤버를 찾을 수 없어요."
 
-#: includes/Core/Plugin.php:1928 includes/Core/Plugin.php:1930
 #. translators: %s: number of media items.
+#: includes/Core/Plugin.php:1928 includes/Core/Plugin.php:1930
 #, php-format
 msgid "%s media"
 msgid_plural "%s media"
@@ -4013,10 +3735,10 @@ msgstr "요청을 완료하지 못했어요. 인터넷 연결을 확인한 후 �
 msgid "Adding to album..."
 msgstr "앨범에 추가하는 중..."
 
+#. translators: %d: number of files added
 #: includes/Core/Plugin.php:2012 includes/Core/Plugin.php:2014
 #: includes/Integrations/BuddyPress/BaseBPTabIntegration.php:543
 #: includes/Integrations/BuddyPress/BaseBPTabIntegration.php:545
-#. translators: %d: number of files added
 #, php-format
 msgid "%d file added to album!"
 msgid_plural "%d files added to album!"
@@ -4030,10 +3752,10 @@ msgstr[0] "파일 %d개를 앨범에 추가했어요!"
 msgid "Upload failed. Please try again."
 msgstr "업로드하지 못했어요. 다시 시도해 주세요."
 
+#. translators: 1: files uploaded, 2: files that failed
 #: includes/Core/Plugin.php:2017
 #: includes/Integrations/BuddyPress/BaseBPTabIntegration.php:548
 #: templates/partials/shared-ui-frame.php:115
-#. translators: 1: files uploaded, 2: files that failed
 #, php-format
 msgid "%1$d uploaded, %2$d failed."
 msgstr "%1$d개 업로드 완료, %2$d개 실패."
@@ -4096,8 +3818,8 @@ msgstr "미디어를 공유할 수 없어요."
 msgid "Upload failed"
 msgstr "업로드 실패"
 
-#: includes/Core/Plugin.php:3032
 #. translators: %s: file name
+#: includes/Core/Plugin.php:3032
 #, php-format
 msgid "Uploading %s…"
 msgstr "%s 업로드 중…"
@@ -4160,14 +3882,14 @@ msgstr "음성 메시지는 보안 연결(https)이 필요해요."
 msgid "Online"
 msgstr "온라인"
 
-#: includes/Core/Plugin.php:3058
 #. translators: %s: a relative time in the page language, such as "5 minutes ago".
+#: includes/Core/Plugin.php:3058
 #, php-format
 msgid "Active %s"
 msgstr "%s 활동"
 
-#: includes/Core/Plugin.php:3060
 #. translators: %s: a date, formatted for the viewer's locale.
+#: includes/Core/Plugin.php:3060
 #, php-format
 msgid "Active on %s"
 msgstr "%s에 활동"
@@ -4266,8 +3988,8 @@ msgstr "모든 사람에게서 이 메시지를 회수할까요? 첨부된 파�
 msgid "Unsend"
 msgstr "보내기 취소"
 
-#: includes/Core/Plugin.php:3086
 #. translators: %d: number of active group members.
+#: includes/Core/Plugin.php:3086
 #, php-format
 msgid "%d members"
 msgstr "멤버 %d명"
@@ -4292,8 +4014,8 @@ msgstr "설정 > 메시지에서 켜 주세요."
 msgid "MediaVerse is now authorised to download plugin updates."
 msgstr "MediaVerse가 플러그인 업데이트를 다운로드할 수 있도록 승인됐어요."
 
-#: includes/Core/PresetActivation.php:335
 #. translators: %s: human-readable time difference, e.g. "2 hours".
+#: includes/Core/PresetActivation.php:335
 #, php-format
 msgid "last tried %s ago"
 msgstr "%s 전에 마지막으로 시도함"
@@ -4302,30 +4024,17 @@ msgstr "%s 전에 마지막으로 시도함"
 msgid "the retry just failed"
 msgstr "방금 다시 시도했지만 실패했어요"
 
-#: includes/Core/PresetActivation.php:348
 #. translators: 1: the store's reason, e.g. "expired". 2: "last tried X ago".
+#: includes/Core/PresetActivation.php:348
 #, php-format
-msgid ""
-"wbcomdesigns.com did not authorise plugin updates for MediaVerse on this "
-"site (reason: %1$s, %2$s). Updates will not download until this is "
-"resolved. Updating MediaVerse to the latest version usually fixes it; if it "
-"does not, contact Wbcom Designs support."
-msgstr ""
-"wbcomdesigns.com이 이 사이트에서 MediaVerse의 플러그인 업데이트를 승인하지 않았어요(사유: %1$s, %2$s). "
-"문제가 해결될 때까지 업데이트를 다운로드할 수 없어요. MediaVerse를 최신 버전으로 업데이트하면 대개 해결돼요. 해결되지 않으면 "
-"Wbcom Designs 지원팀에 문의해 주세요."
+msgid "wbcomdesigns.com did not authorise plugin updates for MediaVerse on this site (reason: %1$s, %2$s). Updates will not download until this is resolved. Updating MediaVerse to the latest version usually fixes it; if it does not, contact Wbcom Designs support."
+msgstr "wbcomdesigns.com이 이 사이트에서 MediaVerse의 플러그인 업데이트를 승인하지 않았어요(사유: %1$s, %2$s). 문제가 해결될 때까지 업데이트를 다운로드할 수 없어요. MediaVerse를 최신 버전으로 업데이트하면 대개 해결돼요. 해결되지 않으면 Wbcom Designs 지원팀에 문의해 주세요."
 
-#: includes/Core/PresetActivation.php:354
 #. translators: %s: "last tried X ago".
+#: includes/Core/PresetActivation.php:354
 #, php-format
-msgid ""
-"MediaVerse could not reach wbcomdesigns.com to authorise plugin updates "
-"(%s). Updates will not download until this succeeds. If this host blocks "
-"outgoing connections, allow requests to wbcomdesigns.com, then retry."
-msgstr ""
-"플러그인 업데이트 승인을 위해 MediaVerse가 wbcomdesigns.com에 연결할 수 없었어요(%s). 연결에 성공할 때까지 "
-"업데이트를 다운로드할 수 없어요. 이 서버가 외부 연결을 차단하고 있다면 wbcomdesigns.com으로의 요청을 허용한 뒤 다시 "
-"시도해 주세요."
+msgid "MediaVerse could not reach wbcomdesigns.com to authorise plugin updates (%s). Updates will not download until this succeeds. If this host blocks outgoing connections, allow requests to wbcomdesigns.com, then retry."
+msgstr "플러그인 업데이트 승인을 위해 MediaVerse가 wbcomdesigns.com에 연결할 수 없었어요(%s). 연결에 성공할 때까지 업데이트를 다운로드할 수 없어요. 이 서버가 외부 연결을 차단하고 있다면 wbcomdesigns.com으로의 요청을 허용한 뒤 다시 시도해 주세요."
 
 #: includes/Core/PresetActivation.php:362
 msgid "Retry activation now"
@@ -4398,14 +4107,14 @@ msgstr "비공개: 휴지통에 있음"
 msgid "Not visible: draft"
 msgstr "비공개: 초안"
 
-#: includes/Core/TemplateHelpers.php:916
 #. translators: %s: how long a story stays up, e.g. "24 hours" or "2 days".
+#: includes/Core/TemplateHelpers.php:916
 #, php-format
 msgid "Also share as a story (visible for %s)"
 msgstr "스토리로도 공유 (%s 동안 표시됨)"
 
-#: includes/Core/TemplateHelpers.php:942
 #. translators: %d: number of hours a story stays up.
+#: includes/Core/TemplateHelpers.php:942
 #, php-format
 msgid "%d hour"
 msgid_plural "%d hours"
@@ -4500,8 +4209,8 @@ msgstr "토너먼트"
 msgid "Back"
 msgstr "뒤로"
 
-#: includes/Core/TemplateHelpers.php:2191
 #. translators: %s: parent page label
+#: includes/Core/TemplateHelpers.php:2191
 #, php-format
 msgid "Back to %s"
 msgstr "%s(으)로 돌아가기"
@@ -4515,14 +4224,14 @@ msgstr "로그인"
 msgid "Create an account"
 msgstr "계정 만들기"
 
-#: includes/Core/TemplateHelpers.php:2358
 #. translators: %s: privacy label, e.g. "Members: logged-in users only".
+#: includes/Core/TemplateHelpers.php:2358
 #, php-format
 msgid "%s. The site owner sets this for every upload."
 msgstr "%s. 이 설정은 사이트 관리자가 모든 업로드에 적용해요."
 
-#: includes/Core/TemplateHelpers.php:2419
 #. translators: %s: a round number of media items, for example 1,000.
+#: includes/Core/TemplateHelpers.php:2419
 #, php-format
 msgid "%s+ items"
 msgstr "%s+ 항목"
@@ -4598,10 +4307,10 @@ msgstr "이전 페이지"
 msgid "Next page"
 msgstr "다음 페이지"
 
+#. translators: %s: number of downloads, formatted for the current locale.
 #: includes/Core/TemplateHelpers.php:2913
 #: templates/partials/shared-ui-frame.php:79
 #: templates/partials/shared-ui-frame.php:81
-#. translators: %s: number of downloads, formatted for the current locale.
 #, php-format
 msgid "%s download"
 msgid_plural "%s downloads"
@@ -4757,8 +4466,8 @@ msgstr "로그인하여 보기"
 msgid "Explore Media"
 msgstr "미디어 탐색"
 
-#: includes/Core/TemplateLoader.php:1748
 #. translators: %s: user display name
+#: includes/Core/TemplateLoader.php:1748
 #, php-format
 msgid "%s: Media"
 msgstr "%s: 미디어"
@@ -4819,8 +4528,8 @@ msgstr "그룹 미디어 업로드"
 msgid "Media Comments"
 msgstr "미디어 댓글"
 
-#: includes/Integrations/BuddyPress/ActivitySyncIntegration.php:289
 #. translators: %s: linked user name.
+#: includes/Integrations/BuddyPress/ActivitySyncIntegration.php:289
 #, php-format
 msgid "%s uploaded new media"
 msgstr "%s님이 새 미디어를 업로드했어요."
@@ -4829,27 +4538,27 @@ msgstr "%s님이 새 미디어를 업로드했어요."
 msgid "A member uploaded new media"
 msgstr "멤버가 새 미디어를 업로드했어요."
 
-#: includes/Integrations/BuddyPress/ActivitySyncIntegration.php:304
 #. translators: %s: group link
+#: includes/Integrations/BuddyPress/ActivitySyncIntegration.php:304
 #, php-format
 msgid " in the group %s"
 msgstr " 그룹 %s에서"
 
-#: includes/Integrations/BuddyPress/ActivitySyncIntegration.php:318
 #. translators: 1: user link, 2: media type, 3: album link
+#: includes/Integrations/BuddyPress/ActivitySyncIntegration.php:318
 #, php-format
 msgid "%1$s uploaded a new %2$s to album %3$s"
 msgstr "%1$s님이 %3$s 앨범에 새 %2$s 항목을 업로드했어요."
 
+#. translators: 1: the member who uploaded, 2: media type (photo, video, audio file).
 #: includes/Integrations/BuddyPress/ActivitySyncIntegration.php:329
 #: includes/Integrations/BuddyPress/ActivitySyncIntegration.php:470
-#. translators: 1: the member who uploaded, 2: media type (photo, video, audio file).
 #, php-format
 msgid "%1$s uploaded a new %2$s"
 msgstr "%1$s님이 새 %2$s 항목을 업로드했어요."
 
-#: includes/Integrations/BuddyPress/ActivitySyncIntegration.php:348
 #. translators: %s: linked user name.
+#: includes/Integrations/BuddyPress/ActivitySyncIntegration.php:348
 #, php-format
 msgid "%s commented on a media item"
 msgstr "%s님이 미디어 항목에 댓글을 남겼어요."
@@ -4864,22 +4573,22 @@ msgstr "멤버가 미디어 항목에 댓글을 남겼어요."
 msgid "Untitled"
 msgstr "제목 없음"
 
+#. translators: 1: the member who commented, 2: the media item.
 #: includes/Integrations/BuddyPress/ActivitySyncIntegration.php:354
 #: includes/Social/NotificationService.php:725
-#. translators: 1: the member who commented, 2: the media item.
 #, php-format
 msgid "%1$s commented on %2$s"
 msgstr "%1$s님이 %2$s에 댓글을 남겼어요."
 
-#: includes/Integrations/BuddyPress/ActivitySyncIntegration.php:1074
 #. translators: 1: album title, 2: total photo count
+#: includes/Integrations/BuddyPress/ActivitySyncIntegration.php:1074
 #, php-format
 msgid "View %2$d photo in album %1$s"
 msgid_plural "View all %2$d photos in album %1$s"
 msgstr[0] "%1$s 앨범의 사진 %2$d장 보기"
 
-#: includes/Integrations/BuddyPress/ActivitySyncIntegration.php:1090
 #. translators: 1: user link, 2: photo count, 3: album link
+#: includes/Integrations/BuddyPress/ActivitySyncIntegration.php:1090
 #, php-format
 msgid "%1$s uploaded %2$d photo to album %3$s"
 msgid_plural "%1$s uploaded %2$d photos to album %3$s"
@@ -4934,13 +4643,13 @@ msgstr "여기에 파일을 끌어다 놓거나 클릭해서 업로드하세요.
 msgid "Caption (optional)"
 msgstr "캡션 (선택 사항)"
 
+#. translators: %d: number of files uploaded.
 #: includes/Integrations/BuddyPress/BaseBPTabIntegration.php:538
 #: includes/Integrations/BuddyPress/BaseBPTabIntegration.php:540
 #: templates/partials/dashboard-content.php:258
 #: templates/partials/dashboard-content.php:260
 #: templates/partials/shared-ui-frame.php:111
 #: templates/partials/shared-ui-frame.php:113
-#. translators: %d: number of files uploaded.
 #, php-format
 msgid "%d file uploaded!"
 msgid_plural "%d files uploaded!"
@@ -5013,9 +4722,7 @@ msgstr "아직 그룹 앨범이 없어요."
 #: includes/Integrations/BuddyPress/GroupTabIntegration.php:203
 #: includes/Integrations/BuddyPress/ProfileTabIntegration.php:423
 #: templates/album.php:421
-msgid ""
-"This album is empty. Upload new media, or choose from media you have "
-"already shared."
+msgid "This album is empty. Upload new media, or choose from media you have already shared."
 msgstr "이 앨범은 비어 있어요. 새 미디어를 업로드하거나 이미 공유한 미디어에서 선택해 보세요."
 
 #: includes/Integrations/BuddyPress/MediaDisplayHelper.php:198
@@ -5094,12 +4801,10 @@ msgstr "이 다운로드에는 라이선스 키가 필요해요."
 msgid "Could not reach the store to activate the license. Please try again."
 msgstr "라이선스를 활성화하기 위해 스토어에 연결할 수 없어요. 다시 시도해 주세요."
 
-#: includes/Integrations/Companions/CompanionInstaller.php:136
 #. translators: %s: the store's activation error reason.
+#: includes/Integrations/Companions/CompanionInstaller.php:136
 #, php-format
-msgid ""
-"The store would not activate this free license for your site (reason: %s). "
-"This is a store-side license configuration issue, not a site error."
+msgid "The store would not activate this free license for your site (reason: %s). This is a store-side license configuration issue, not a site error."
 msgstr "스토어에서 이 사이트의 무료 라이선스를 활성화할 수 없어요 (사유: %s). 사이트 오류가 아니라 스토어 측 라이선스 설정 문제예요."
 
 #: includes/Integrations/Companions/CompanionInstaller.php:160
@@ -5115,19 +4820,13 @@ msgid "The store did not return a download for this plugin."
 msgstr "스토어에서 이 플러그인의 다운로드 파일을 찾지 못했어요."
 
 #: includes/Integrations/Companions/CompanionInstaller.php:195
-msgid ""
-"WordPress needs filesystem access to install plugins. Configure direct file "
-"access or install from the Plugins screen."
-msgstr ""
-"플러그인을 설치하려면 WordPress에 파일 시스템 접근 권한이 필요해요. 직접 파일 접근을 설정하거나 플러그인 화면에서 설치해 "
-"주세요."
+msgid "WordPress needs filesystem access to install plugins. Configure direct file access or install from the Plugins screen."
+msgstr "플러그인을 설치하려면 WordPress에 파일 시스템 접근 권한이 필요해요. 직접 파일 접근을 설정하거나 플러그인 화면에서 설치해 주세요."
 
-#: includes/Integrations/Companions/CompanionInstaller.php:215
 #. translators: 1: HTTP status, 2: store reason text.
+#: includes/Integrations/Companions/CompanionInstaller.php:215
 #, php-format
-msgid ""
-"The store rejected the download (HTTP %1$d: %2$s). This is a store-side "
-"license/entitlement issue."
+msgid "The store rejected the download (HTTP %1$d: %2$s). This is a store-side license/entitlement issue."
 msgstr "스토어에서 다운로드를 거부했어요 (HTTP %1$d: %2$s). 스토어 측 라이선스 또는 이용 권한 문제예요."
 
 #: includes/Integrations/Companions/CompanionInstaller.php:217
@@ -5139,9 +4838,7 @@ msgid "The plugin could not be installed."
 msgstr "플러그인을 설치할 수 없었어요."
 
 #: includes/Integrations/Companions/CompanionInstaller.php:243
-msgid ""
-"Installed, but the plugin could not be activated automatically. Activate it "
-"from the Plugins screen."
+msgid "Installed, but the plugin could not be activated automatically. Activate it from the Plugins screen."
 msgstr "설치는 되었지만 플러그인을 자동으로 활성화할 수 없었어요. 플러그인 화면에서 활성화해 주세요."
 
 #: includes/Integrations/Companions/CompanionRegistry.php:52
@@ -5209,34 +4906,22 @@ msgid "MediaVerse tries again once a day for a week."
 msgstr "MediaVerse가 일주일 동안 하루에 한 번씩 다시 시도해요."
 
 #: includes/Messaging/ChatFiles.php:354
-msgid ""
-"MediaVerse tried again every day for a week and has stopped; fix the reason "
-"and they move on the next deactivate and activate."
-msgstr ""
-"MediaVerse가 일주일 동안 매일 다시 시도했지만 중단됐어요. 원인을 해결하고 플러그인을 비활성화했다가 다시 활성화하면 파일이 "
-"이동돼요."
+msgid "MediaVerse tried again every day for a week and has stopped; fix the reason and they move on the next deactivate and activate."
+msgstr "MediaVerse가 일주일 동안 매일 다시 시도했지만 중단됐어요. 원인을 해결하고 플러그인을 비활성화했다가 다시 활성화하면 파일이 이동돼요."
 
-#: includes/Messaging/ChatFiles.php:358
 #. translators: %d: number of files.
+#: includes/Messaging/ChatFiles.php:358
 #, php-format
 msgid "%d chat file could not be moved to protected storage"
 msgid_plural "%d chat files could not be moved to protected storage"
 msgstr[0] "%d개의 채팅 파일을 보호된 저장소로 옮기지 못했어요."
 
 #: includes/Messaging/ChatFiles.php:366
-msgid ""
-"Chat files from before MediaVerse 2.6.2 (sent, or attached and never sent) "
-"are being moved so only the people in the conversation can open them. These "
-"could not be moved yet. They are hidden from every media list, but their "
-"old web address still works. The reason for each one is under Tools > "
-"MediaVerse Logs (messaging)."
-msgstr ""
-"MediaVerse 2.6.2 이전의 채팅 파일(전송되었거나 첨부만 되고 전송되지 않은 파일)은 대화 참여자만 열 수 있도록 이동하는 "
-"중이에요. 아직 이동하지 못한 파일도 있어요. 이런 파일은 모든 미디어 목록에서 숨겨졌지만, 기존 웹 주소로는 여전히 열 수 있어요. "
-"각 파일의 원인은 도구 > MediaVerse 로그(메시징)에서 확인할 수 있어요."
+msgid "Chat files from before MediaVerse 2.6.2 (sent, or attached and never sent) are being moved so only the people in the conversation can open them. These could not be moved yet. They are hidden from every media list, but their old web address still works. The reason for each one is under Tools > MediaVerse Logs (messaging)."
+msgstr "MediaVerse 2.6.2 이전의 채팅 파일(전송되었거나 첨부만 되고 전송되지 않은 파일)은 대화 참여자만 열 수 있도록 이동하는 중이에요. 아직 이동하지 못한 파일도 있어요. 이런 파일은 모든 미디어 목록에서 숨겨졌지만, 기존 웹 주소로는 여전히 열 수 있어요. 각 파일의 원인은 도구 > MediaVerse 로그(메시징)에서 확인할 수 있어요."
 
-#: includes/Messaging/MessagingController.php:108
 #. translators: %s: size limit, e.g. "10 MB".
+#: includes/Messaging/MessagingController.php:108
 #, php-format
 msgid "That file is too big to send in a message. The limit is %s."
 msgstr "이 파일은 메시지로 보내기에는 너무 커요. 제한 용량은 %s이에요."
@@ -5247,7 +4932,7 @@ msgstr "이 파일은 메시지로 보내기에는 너무 커요. 제한 용량�
 #: includes/REST/Controller/FavoriteController.php:358
 #: includes/REST/Controller/InterestsController.php:232
 #: includes/REST/Controller/ProfileController.php:155
-#: includes/REST/Controller/UserController.php:562
+#: includes/REST/Controller/UserController.php:584
 msgid "You must be logged in."
 msgstr "로그인해야 해요."
 
@@ -5307,15 +4992,15 @@ msgstr "이 파일은 보낼 수 없어요. 삭제되었거나 비공개로 전�
 msgid "This message could not be delivered."
 msgstr "메시지를 전달할 수 없었어요."
 
-#: includes/Messaging/MessagingService.php:1489
 #. translators: %d: number of other members added.
+#: includes/Messaging/MessagingService.php:1489
 #, php-format
 msgid "%d other"
 msgid_plural "%d others"
 msgstr[0] "외 %d명"
 
-#: includes/Messaging/MessagingService.php:1497
 #. translators: 1: member who added people, 2: the people added, as a list ("Ben, Carol and Dan").
+#: includes/Messaging/MessagingService.php:1497
 #, php-format
 msgid "%1$s added %2$s"
 msgstr "%1$s 님이 추가했어요: %2$s"
@@ -5467,8 +5152,8 @@ msgstr "DELETE를 정확히 입력해야 합니다."
 msgid "Confirm deletion by sending confirm=DELETE."
 msgstr "confirm=DELETE 값을 보내 삭제를 확인합니다."
 
-#: includes/REST/Controller/AccountController.php:179
 #. translators: %s: date the account will be deleted.
+#: includes/REST/Controller/AccountController.php:179
 #, php-format
 msgid "Your account will be permanently deleted on %s. You can cancel until then."
 msgstr "계정이 %s에 영구적으로 삭제됩니다. 그때까지는 취소할 수 있습니다."
@@ -5508,9 +5193,7 @@ msgid "You do not have permission to delete this album."
 msgstr "이 앨범을 삭제할 권한이 없습니다."
 
 #: includes/REST/Controller/AlbumController.php:798
-msgid ""
-"Include each album's viewable media ids (costly on large albums; the list "
-"carries media_count either way)."
+msgid "Include each album's viewable media ids (costly on large albums; the list carries media_count either way)."
 msgstr "각 앨범에서 볼 수 있는 미디어 ID를 포함합니다(앨범이 크면 부하가 큽니다. 목록에는 어느 경우든 media_count가 포함됩니다)."
 
 #: includes/REST/Controller/AuthController.php:78
@@ -5526,9 +5209,7 @@ msgid "Name shown beside this credential in your profile."
 msgstr "프로필에 이 인증 정보와 함께 표시되는 이름입니다."
 
 #: includes/REST/Controller/AuthController.php:95
-msgid ""
-"Stable per-install id, so a repeat login replaces the row instead of adding "
-"another."
+msgid "Stable per-install id, so a repeat login replaces the row instead of adding another."
 msgstr "설치마다 고정된 ID로, 같은 설치에서 다시 로그인하면 항목을 새로 추가하지 않고 기존 항목을 바꿉니다."
 
 #: includes/REST/Controller/AuthController.php:138
@@ -5548,9 +5229,7 @@ msgid "Maximum 100 items per bulk operation."
 msgstr "한 번의 일괄 작업에는 최대 100개 항목까지 가능합니다."
 
 #: includes/REST/Controller/BulkController.php:120
-msgid ""
-"Documents cannot be changed through media bulk actions. Use the document "
-"routes instead."
+msgid "Documents cannot be changed through media bulk actions. Use the document routes instead."
 msgstr "문서는 미디어 일괄 작업으로 변경할 수 없습니다. 대신 문서 전용 기능을 이용해 주세요."
 
 #: includes/REST/Controller/BulkController.php:134
@@ -5602,9 +5281,7 @@ msgid "Collection title is required."
 msgstr "컬렉션 제목을 입력해 주세요."
 
 #: includes/REST/Controller/CollectionController.php:396
-msgid ""
-"Your Favorites collection keeps its name and stays private. You can change "
-"its description."
+msgid "Your Favorites collection keeps its name and stays private. You can change its description."
 msgstr "즐겨찾기 컬렉션의 이름은 그대로 유지되며 항상 비공개입니다. 설명만 변경할 수 있습니다."
 
 #: includes/REST/Controller/CollectionController.php:441
@@ -5675,12 +5352,12 @@ msgstr "미디어 항목을 찾을 수 없어요."
 msgid "Comment content is required."
 msgstr "댓글 내용을 입력해 주세요."
 
+#. translators: %s: human-readable time difference, e.g. "2 days"
 #: includes/REST/Controller/CommentController.php:267
 #: includes/Social/CommentService.php:582
 #: includes/Social/CommentService.php:655
 #: includes/Social/NotificationService.php:602
 #: templates/admin/webhook-failures.php:41
-#. translators: %s: human-readable time difference, e.g. "2 days"
 #, php-format
 msgid "%s ago"
 msgstr "%s 전"
@@ -5689,8 +5366,8 @@ msgstr "%s 전"
 msgid "You can only edit your own comments."
 msgstr "자신의 댓글만 편집할 수 있어요."
 
-#: includes/REST/Controller/CommentController.php:340
 #. translators: %d: number of minutes in the edit window.
+#: includes/REST/Controller/CommentController.php:340
 #, php-format
 msgid "Comments can only be edited within %d minute of posting."
 msgid_plural "Comments can only be edited within %d minutes of posting."
@@ -5712,9 +5389,7 @@ msgid "You must be logged in to comment."
 msgstr "댓글을 작성하려면 로그인해야 해요."
 
 #: includes/REST/Controller/ConfigController.php:386
-msgid ""
-"Upload limits per door (media, chat, avatar): max_size in bytes, "
-"allowed_mimes, accept."
+msgid "Upload limits per door (media, chat, avatar): max_size in bytes, allowed_mimes, accept."
 msgstr "업로드 경로별 제한(미디어, 채팅, 아바타): 바이트 단위의 max_size, allowed_mimes, accept."
 
 #: includes/REST/Controller/FavoriteController.php:226
@@ -5726,9 +5401,7 @@ msgid "Unable to follow this user."
 msgstr "이 멤버를 팔로우할 수 없어요."
 
 #: includes/REST/Controller/MediaController.php:139
-msgid ""
-"Media title. Cannot be empty when supplied; omit the field to leave the "
-"title unchanged."
+msgid "Media title. Cannot be empty when supplied; omit the field to leave the title unchanged."
 msgstr "미디어 제목이에요. 값을 보내는 경우 비워 둘 수 없어요. 제목을 바꾸지 않으려면 이 필드를 생략하세요."
 
 #: includes/REST/Controller/MediaController.php:143
@@ -5740,15 +5413,8 @@ msgid "Explicit URL slug. Omit to keep the current slug."
 msgstr "직접 지정할 URL 슬러그예요. 현재 슬러그를 유지하려면 생략하세요."
 
 #: includes/REST/Controller/MediaController.php:151
-msgid ""
-"Privacy level (public, members, loggedin, friends, group, space, private, "
-"custom, or an extension-added level). \"space\" is honoured only when the "
-"media is on a Space drive (see the mvs_media_drive filter); on a personal "
-"drive it resolves to private."
-msgstr ""
-"공개 범위 수준이에요(public, members, loggedin, friends, group, space, private, "
-"custom 또는 확장 기능으로 추가된 수준). \"space\"는 미디어가 스페이스 드라이브에 있을 때만 적용되며, 개인 "
-"드라이브에서는 private으로 처리돼요(mvs_media_drive 필터 참고)."
+msgid "Privacy level (public, members, loggedin, friends, group, space, private, custom, or an extension-added level). \"space\" is honoured only when the media is on a Space drive (see the mvs_media_drive filter); on a personal drive it resolves to private."
+msgstr "공개 범위 수준이에요(public, members, loggedin, friends, group, space, private, custom 또는 확장 기능으로 추가된 수준). \"space\"는 미디어가 스페이스 드라이브에 있을 때만 적용되며, 개인 드라이브에서는 private으로 처리돼요(mvs_media_drive 필터 참고)."
 
 #: includes/REST/Controller/MediaController.php:155
 msgid "Whether viewers may download the original file."
@@ -5792,12 +5458,10 @@ msgstr "이 미디어는 스페이스에 속해 있지 않아서 스페이스 �
 msgid "Could not save categories for this media item."
 msgstr "이 미디어 항목의 카테고리를 저장하지 못했어요."
 
-#: includes/REST/Controller/MediaController.php:1268
 #. translators: 1: kind of the item, e.g. "Audio"; 2: kind of the picked file, e.g. "Photo".
+#: includes/REST/Controller/MediaController.php:1268
 #, php-format
-msgid ""
-"Replace this item with a file of the same kind (%1$s). To share this file "
-"(%2$s), upload it as new media."
+msgid "Replace this item with a file of the same kind (%1$s). To share this file (%2$s), upload it as new media."
 msgstr "이 항목은 같은 종류의 파일(%1$s)로만 교체할 수 있어요. %2$s 파일을 공유하려면 새 미디어로 업로드해 주세요."
 
 #: includes/REST/Controller/MediaController.php:1306
@@ -5829,17 +5493,11 @@ msgid "You do not have permission to delete this media item."
 msgstr "이 미디어 항목을 삭제할 권한이 없어요."
 
 #: includes/REST/Controller/MediaController.php:2622
-msgid ""
-"Resolve specific media IDs to full objects in one call (e.g. album items). "
-"Max 100, privacy-gated, order preserved."
-msgstr ""
-"특정 미디어 ID를 한 번의 호출로 전체 객체로 변환해요(예: 앨범 항목). 최대 100개이며, 공개 범위에 따라 접근이 제한되고 "
-"순서는 유지돼요."
+msgid "Resolve specific media IDs to full objects in one call (e.g. album items). Max 100, privacy-gated, order preserved."
+msgstr "특정 미디어 ID를 한 번의 호출로 전체 객체로 변환해요(예: 앨범 항목). 최대 100개이며, 공개 범위에 따라 접근이 제한되고 순서는 유지돼요."
 
 #: includes/REST/Controller/MediaController.php:2721
-msgid ""
-"Limit to one BuddyPress group's media. Group members also get items shared "
-"with the group."
+msgid "Limit to one BuddyPress group's media. Group members also get items shared with the group."
 msgstr "하나의 BuddyPress 그룹 미디어로만 제한해요. 그룹 멤버는 그룹에 공유된 항목도 볼 수 있어요."
 
 #: includes/REST/Controller/ModerationController.php:180
@@ -5885,8 +5543,8 @@ msgstr "이 사이트에서는 신고 기능을 사용할 수 없어요."
 
 #: includes/REST/Controller/ReportController.php:191
 #: includes/REST/Controller/UserController.php:235
-#: includes/REST/Controller/UserController.php:626
-#: includes/REST/Controller/UserController.php:647
+#: includes/REST/Controller/UserController.php:648
+#: includes/REST/Controller/UserController.php:669
 msgid "User not found."
 msgstr "사용자를 찾을 수 없어요."
 
@@ -5954,11 +5612,11 @@ msgstr "태그를 관리할 권한이 없어요."
 msgid "Limit in MB, 0 for no limit, or null to use the site limit."
 msgstr "MB 단위로 제한을 입력해 주세요. 제한 없음은 0, 사이트 제한을 사용하려면 null을 입력해 주세요."
 
-#: includes/REST/Controller/UserController.php:586
+#: includes/REST/Controller/UserController.php:608
 msgid "That is not a banner this site knows about."
 msgstr "이 사이트에 등록되지 않은 배너예요."
 
-#: includes/REST/Controller/UserController.php:603
+#: includes/REST/Controller/UserController.php:625
 msgid "You do not have permission to manage members."
 msgstr "멤버를 관리할 권한이 없어요."
 
@@ -5979,9 +5637,7 @@ msgid "Account not found."
 msgstr "계정을 찾을 수 없습니다."
 
 #: includes/Services/AccountDeletionService.php:138
-msgid ""
-"Administrators cannot delete their own account here. Ask another "
-"administrator, or remove your admin role first."
+msgid "Administrators cannot delete their own account here. Ask another administrator, or remove your admin role first."
 msgstr "관리자는 여기에서 자신의 계정을 삭제할 수 없어요. 다른 관리자에게 요청하거나, 먼저 관리자 권한을 제거해 주세요."
 
 #: includes/Services/AccountDeletionService.php:146
@@ -5992,12 +5648,10 @@ msgstr "비밀번호가 올바르지 않아요."
 msgid "Your account and content have been permanently deleted."
 msgstr "계정과 콘텐츠가 영구적으로 삭제되었어요."
 
-#: includes/Services/AccountDeletionService.php:199
 #. translators: %s: date the account will be deleted.
+#: includes/Services/AccountDeletionService.php:199
 #, php-format
-msgid ""
-"Your account will be permanently deleted on %s. Log in before then to "
-"cancel."
+msgid "Your account will be permanently deleted on %s. Log in before then to cancel."
 msgstr "계정이 %s에 영구적으로 삭제될 예정이에요. 그 전에 로그인하면 삭제를 취소할 수 있어요."
 
 #: includes/Services/AccountDeletionService.php:215
@@ -6045,15 +5699,11 @@ msgid "Cover image must be an image (not video or audio)."
 msgstr "커버 이미지는 사진이어야 해요. 동영상이나 오디오는 사용할 수 없어요."
 
 #: includes/Services/AlbumService.php:1162
-msgid ""
-"That photo is not public. Add it to the album first, or make it public, "
-"then choose it as the cover."
+msgid "That photo is not public. Add it to the album first, or make it public, then choose it as the cover."
 msgstr "이 사진은 공개되어 있지 않아요. 먼저 앨범에 추가하거나 공개 범위를 '공개'로 바꾼 뒤 커버로 선택해 주세요."
 
 #: includes/Services/AlbumService.php:1170
-msgid ""
-"Could not add the selected media to this album (the album type may not "
-"accept it)."
+msgid "Could not add the selected media to this album (the album type may not accept it)."
 msgstr "선택한 미디어를 이 앨범에 추가할 수 없어요. 앨범 유형에서 이 미디어를 허용하지 않을 수 있어요."
 
 #: includes/Services/EmailService.php:94
@@ -6077,9 +5727,7 @@ msgid "Report reviewed"
 msgstr "신고 검토 완료"
 
 #: includes/Services/EmailService.php:107
-msgid ""
-"A moderator resolved or dismissed a report the member filed. The email does "
-"not say what was decided."
+msgid "A moderator resolved or dismissed a report the member filed. The email does not say what was decided."
 msgstr "운영자가 멤버가 접수한 신고를 처리하거나 기각했어요. 이메일에는 결정 내용이 나와 있지 않아요."
 
 #: includes/Services/EmailService.php:112
@@ -6098,51 +5746,49 @@ msgstr "미디어에 달린 댓글"
 msgid "Someone commented on a photo, video or file the member posted."
 msgstr "누군가 멤버가 올린 사진, 동영상 또는 파일에 댓글을 달았어요."
 
-#: includes/Services/EmailService.php:272
 #. translators: %s: site name.
+#: includes/Services/EmailService.php:272
 #, php-format
 msgid "You have a photo battle invite on %s"
 msgstr "%s에서 사진 배틀 초대가 도착했어요."
 
-#: includes/Services/EmailService.php:276
 #. translators: %s: site name.
+#: includes/Services/EmailService.php:276
 #, php-format
 msgid "A document was shared with you on %s"
 msgstr "%s에서 문서가 공유되었어요."
 
-#: includes/Services/EmailService.php:280
 #. translators: %s: site name.
+#: includes/Services/EmailService.php:280
 #, php-format
 msgid "You have a new follower on %s"
 msgstr "%s에서 새 팔로워가 생겼어요."
 
-#: includes/Services/EmailService.php:284
 #. translators: %s: site name.
+#: includes/Services/EmailService.php:284
 #, php-format
 msgid "New comment on your media on %s"
 msgstr "%s에서 내 미디어에 새 댓글이 달렸어요."
 
-#: includes/Services/EmailService.php:288
 #. translators: %s: site name.
+#: includes/Services/EmailService.php:288
 #, php-format
 msgid "Your report on %s was reviewed"
 msgstr "%s에서 접수한 신고가 검토되었어요."
 
-#: includes/Services/EmailService.php:329
 #. translators: %s: site name.
+#: includes/Services/EmailService.php:329
 #, php-format
 msgid "Your %s account is scheduled for deletion"
 msgstr "%s 계정이 삭제 예정이에요."
 
-#: includes/Services/EmailService.php:332
 #. translators: 1: date the account will be deleted, 2: login URL.
+#: includes/Services/EmailService.php:332
 #, php-format
 msgid ""
-"Your account and everything you uploaded will be permanently deleted on "
-"%1$s.\n"
+"Your account and everything you uploaded will be permanently deleted on %1$s.\n"
 "\n"
-"If you did not ask for this, or you changed your mind, log in before then "
-"to cancel:\n"
+"If you did not ask for this, or you changed your mind, log in before then to cancel:\n"
 "%2$s"
 msgstr ""
 "계정과 업로드한 모든 내용이 %1$s에 영구적으로 삭제돼요.\n"
@@ -6150,8 +5796,8 @@ msgstr ""
 "요청하신 적이 없거나 마음이 바뀌셨다면, 그 전에 로그인해서 삭제를 취소해 주세요:\n"
 "%2$s"
 
-#: includes/Services/EmailService.php:379
 #. translators: %s: unsubscribe URL.
+#: includes/Services/EmailService.php:379
 #, php-format
 msgid "To stop these emails: %s"
 msgstr "이메일 수신을 중단하려면: %s"
@@ -6160,8 +5806,8 @@ msgstr "이메일 수신을 중단하려면: %s"
 msgid "This unsubscribe link is not valid."
 msgstr "이 수신 거부 링크는 유효하지 않아요."
 
-#: includes/Services/EmailService.php:467
 #. translators: %s: site name.
+#: includes/Services/EmailService.php:467
 #, php-format
 msgid "Stop getting activity emails from %s?"
 msgstr "%s에서 활동 이메일 받기를 중단할까요?"
@@ -6172,17 +5818,15 @@ msgid "Unsubscribe"
 msgstr "구독 취소"
 
 #: includes/Services/EmailService.php:478
-msgid ""
-"You will not get activity emails from this site any more. You can turn them "
-"back on in your profile settings."
+msgid "You will not get activity emails from this site any more. You can turn them back on in your profile settings."
 msgstr "이 사이트에서 더 이상 활동 이메일을 받지 않아요. 프로필 설정에서 다시 켤 수 있어요."
 
 #: includes/Services/EmailService.php:479
 msgid "Unsubscribed"
 msgstr "구독 취소됨"
 
-#: includes/Services/EmailService.php:496
 #. translators: %s: site name.
+#: includes/Services/EmailService.php:496
 #, php-format
 msgid "Go to %s"
 msgstr "바로 가기: %s"
@@ -6199,8 +5843,8 @@ msgstr "MediaVerse 미디어"
 msgid "MediaVerse Social Data"
 msgstr "MediaVerse 소셜 데이터"
 
-#: includes/Services/GDPRService.php:118
 #. translators: 1: data category, 2: why it is kept.
+#: includes/Services/GDPRService.php:118
 #, php-format
 msgid "%1$s was kept but anonymised. %2$s"
 msgstr "%1$s: 익명 처리되어 보관되었어요. %2$s"
@@ -6222,55 +5866,32 @@ msgid "Media ID"
 msgstr "미디어 ID"
 
 #: includes/Services/GDPRService.php:486
-msgid ""
-"When you upload media to this site using MediaVerse, we store the file and "
-"its details (title, description, tags, privacy setting). Images may be "
-"processed to remove EXIF data such as location."
-msgstr ""
-"MediaVerse로 이 사이트에 미디어를 업로드하면 파일과 세부 정보(제목, 설명, 태그, 공개 범위 설정)를 저장해요. 이미지는 "
-"위치 정보 등 EXIF 데이터를 제거하도록 처리될 수 있어요."
+msgid "When you upload media to this site using MediaVerse, we store the file and its details (title, description, tags, privacy setting). Images may be processed to remove EXIF data such as location."
+msgstr "MediaVerse로 이 사이트에 미디어를 업로드하면 파일과 세부 정보(제목, 설명, 태그, 공개 범위 설정)를 저장해요. 이미지는 위치 정보 등 EXIF 데이터를 제거하도록 처리될 수 있어요."
 
 #: includes/Services/GDPRService.php:487
-msgid ""
-"Reactions, comments, follows, favorites and mentions are stored in our "
-"database and linked to your account."
+msgid "Reactions, comments, follows, favorites and mentions are stored in our database and linked to your account."
 msgstr "반응, 댓글, 팔로우, 즐겨찾기, 멘션은 데이터베이스에 저장되고 회원님의 계정과 연결돼요."
 
 #: includes/Services/GDPRService.php:488
-msgid ""
-"Direct messages you send, and reactions on them, are stored in our database "
-"so the people in the conversation can read them."
+msgid "Direct messages you send, and reactions on them, are stored in our database so the people in the conversation can read them."
 msgstr "보내는 다이렉트 메시지와 그 메시지에 대한 반응은 대화에 참여한 사람들이 읽을 수 있도록 데이터베이스에 저장돼요."
 
 #: includes/Services/GDPRService.php:489
-msgid ""
-"When you are logged in and open a media item, we record that you viewed it. "
-"This is used for view counts."
+msgid "When you are logged in and open a media item, we record that you viewed it. This is used for view counts."
 msgstr "로그인한 상태에서 미디어 항목을 열면 조회 기록이 남아요. 이 기록은 조회수 집계에 사용돼요."
 
 #: includes/Services/GDPRService.php:490
-msgid ""
-"If the site owner turns on AI tagging or moderation, images you upload are "
-"sent to OpenAI for analysis."
+msgid "If the site owner turns on AI tagging or moderation, images you upload are sent to OpenAI for analysis."
 msgstr "사이트 관리자가 AI 태그 지정이나 검토 기능을 켜면, 업로드한 이미지는 분석을 위해 OpenAI로 전송돼요."
 
 #: includes/Services/GDPRService.php:491
-msgid ""
-"If you use the mobile app and allow notifications, we store your device's "
-"push token so the site can send you notifications."
+msgid "If you use the mobile app and allow notifications, we store your device's push token so the site can send you notifications."
 msgstr "모바일 앱을 사용하고 알림을 허용하면, 사이트에서 알림을 보낼 수 있도록 기기의 푸시 토큰을 저장해요."
 
 #: includes/Services/GDPRService.php:492
-msgid ""
-"When you ask for your data to be erased, your media, interactions, "
-"messages, view records, notifications and device tokens are deleted. A few "
-"records are kept with your name removed: reports you filed or that were "
-"filed about you (the moderation record), usage records the site owner may "
-"be required to keep, and conversations other members are still part of."
-msgstr ""
-"데이터 삭제를 요청하면 미디어, 상호작용, 메시지, 조회 기록, 알림, 기기 토큰이 삭제돼요. 일부 기록은 이름을 제거한 상태로 "
-"보관돼요. 여기에는 회원님이 접수했거나 회원님에 대해 접수된 신고(검토 기록), 사이트 관리자가 보관해야 할 수 있는 이용 기록, 다른 "
-"멤버가 여전히 참여 중인 대화가 포함돼요."
+msgid "When you ask for your data to be erased, your media, interactions, messages, view records, notifications and device tokens are deleted. A few records are kept with your name removed: reports you filed or that were filed about you (the moderation record), usage records the site owner may be required to keep, and conversations other members are still part of."
+msgstr "데이터 삭제를 요청하면 미디어, 상호작용, 메시지, 조회 기록, 알림, 기기 토큰이 삭제돼요. 일부 기록은 이름을 제거한 상태로 보관돼요. 여기에는 회원님이 접수했거나 회원님에 대해 접수된 신고(검토 기록), 사이트 관리자가 보관해야 할 수 있는 이용 기록, 다른 멤버가 여전히 참여 중인 대화가 포함돼요."
 
 #: includes/Services/GDPRService.php:579
 msgid "Why this is kept"
@@ -6305,19 +5926,17 @@ msgid "Your theme's MediaVerse templates are up to date"
 msgstr "테마의 MediaVerse 템플릿이 최신 상태예요"
 
 #: includes/Services/HealthCheckService.php:110
-msgid ""
-"Your theme does not override any MediaVerse template, or every copy it has "
-"matches the current version."
+msgid "Your theme does not override any MediaVerse template, or every copy it has matches the current version."
 msgstr "테마가 MediaVerse 템플릿을 재정의하지 않거나, 재정의한 모든 파일이 현재 버전과 일치해요."
 
-#: includes/Services/HealthCheckService.php:124
 #. translators: %s: current template version.
+#: includes/Services/HealthCheckService.php:124
 #, php-format
 msgid "your copy has no version (made before 2.6.0), current is %s"
 msgstr "복사본에 버전 정보가 없어요(2.6.0 이전에 만들어짐). 현재 버전: %s"
 
-#: includes/Services/HealthCheckService.php:126
 #. translators: 1: theme copy version, 2: current template version.
+#: includes/Services/HealthCheckService.php:126
 #, php-format
 msgid "your copy is version %1$s, current is %2$s"
 msgstr "복사본 버전: %1$s, 현재 버전: %2$s"
@@ -6327,22 +5946,12 @@ msgid "Your theme has outdated copies of MediaVerse templates"
 msgstr "테마에 오래된 MediaVerse 템플릿 복사본이 있어요"
 
 #: includes/Services/HealthCheckService.php:140
-msgid ""
-"Your theme replaces these MediaVerse templates with its own copies, and the "
-"copies are older than the templates in the plugin. They keep working, but "
-"they miss fixes and may not show new features correctly."
-msgstr ""
-"테마가 이 MediaVerse 템플릿을 자체 복사본으로 바꿔 쓰고 있고, 그 복사본은 플러그인의 템플릿보다 오래되었어요. 지금은 "
-"작동하지만, 최신 수정 사항이 빠져 있어 새 기능이 제대로 표시되지 않을 수 있어요."
+msgid "Your theme replaces these MediaVerse templates with its own copies, and the copies are older than the templates in the plugin. They keep working, but they miss fixes and may not show new features correctly."
+msgstr "테마가 이 MediaVerse 템플릿을 자체 복사본으로 바꿔 쓰고 있고, 그 복사본은 플러그인의 템플릿보다 오래되었어요. 지금은 작동하지만, 최신 수정 사항이 빠져 있어 새 기능이 제대로 표시되지 않을 수 있어요."
 
 #: includes/Services/HealthCheckService.php:142
-msgid ""
-"Ask your theme developer to update them: copy the current file from the "
-"plugin's templates folder over the theme's copy in its wpmediaverse folder, "
-"then re-apply the theme's changes."
-msgstr ""
-"테마 개발자에게 업데이트를 요청하세요. 플러그인의 templates 폴더에 있는 최신 파일을 테마의 wpmediaverse 폴더에 있는 "
-"복사본 위에 덮어쓴 다음, 테마에서 적용했던 변경 사항을 다시 적용하세요."
+msgid "Ask your theme developer to update them: copy the current file from the plugin's templates folder over the theme's copy in its wpmediaverse folder, then re-apply the theme's changes."
+msgstr "테마 개발자에게 업데이트를 요청하세요. 플러그인의 templates 폴더에 있는 최신 파일을 테마의 wpmediaverse 폴더에 있는 복사본 위에 덮어쓴 다음, 테마에서 적용했던 변경 사항을 다시 적용하세요."
 
 #: includes/Services/HealthCheckService.php:186
 msgid "MediaVerse database tables are present"
@@ -6414,48 +6023,30 @@ msgid "Performance"
 msgstr "성능"
 
 #: includes/Services/HealthCheckService.php:436
-msgid ""
-"Messages, documents and downloads are still checked by MediaVerse on every "
-"request, then handed to the web server to send, so no PHP worker is held "
-"for the transfer."
-msgstr ""
-"메시지, 문서, 다운로드 파일은 요청마다 MediaVerse가 권한을 확인한 뒤 웹 서버가 전송하므로, 전송 중에 PHP 작업자가 "
-"점유되지 않아요."
+msgid "Messages, documents and downloads are still checked by MediaVerse on every request, then handed to the web server to send, so no PHP worker is held for the transfer."
+msgstr "메시지, 문서, 다운로드 파일은 요청마다 MediaVerse가 권한을 확인한 뒤 웹 서버가 전송하므로, 전송 중에 PHP 작업자가 점유되지 않아요."
 
 #: includes/Services/HealthCheckService.php:447
 msgid "File streaming offload is configured but not working yet"
 msgstr "파일 스트리밍 오프로드가 설정되어 있지만 아직 작동하지 않아요"
 
-#: includes/Services/HealthCheckService.php:451
 #. translators: 1: offload mode, 2: HTTP status of the last probe.
+#: includes/Services/HealthCheckService.php:451
 #, php-format
-msgid ""
-"MVS_SERVE_OFFLOAD is set to %1$s, but the last check did not get the file "
-"back from the web server (HTTP %2$s). Files are streamed by PHP as before "
-"until it works."
-msgstr ""
-"MVS_SERVE_OFFLOAD 설정: %1$s. 하지만 마지막 확인에서 웹 서버가 파일을 돌려주지 않았어요(HTTP %2$s). "
-"해결될 때까지 파일은 이전처럼 PHP가 스트리밍해요."
+msgid "MVS_SERVE_OFFLOAD is set to %1$s, but the last check did not get the file back from the web server (HTTP %2$s). Files are streamed by PHP as before until it works."
+msgstr "MVS_SERVE_OFFLOAD 설정: %1$s. 하지만 마지막 확인에서 웹 서버가 파일을 돌려주지 않았어요(HTTP %2$s). 해결될 때까지 파일은 이전처럼 PHP가 스트리밍해요."
 
 #: includes/Services/HealthCheckService.php:457
 msgid "Add this to the site's nginx server block and reload nginx:"
 msgstr "사이트의 nginx 서버 블록에 다음 내용을 추가한 뒤 nginx를 다시 로드하세요:"
 
 #: includes/Services/HealthCheckService.php:458
-msgid ""
-"Enable mod_xsendfile and add \"XSendFile On\" and \"XSendFilePath\" for the "
-"uploads folder to the Apache configuration."
-msgstr ""
-"mod_xsendfile을 활성화하고, Apache 설정에 업로드 폴더용 \"XSendFile On\"과 "
-"\"XSendFilePath\"를 추가하세요."
+msgid "Enable mod_xsendfile and add \"XSendFile On\" and \"XSendFilePath\" for the uploads folder to the Apache configuration."
+msgstr "mod_xsendfile을 활성화하고, Apache 설정에 업로드 폴더용 \"XSendFile On\"과 \"XSendFilePath\"를 추가하세요."
 
 #: includes/Services/HealthCheckService.php:478
-msgid ""
-"Add this to the site's nginx configuration (replacing any older MediaVerse "
-"rule), then reload nginx:"
-msgstr ""
-"사이트의 nginx 설정에 다음 내용을 추가하세요(이전 MediaVerse 규칙이 있다면 교체). 그런 다음 nginx를 다시 "
-"로드하세요:"
+msgid "Add this to the site's nginx configuration (replacing any older MediaVerse rule), then reload nginx:"
+msgstr "사이트의 nginx 설정에 다음 내용을 추가하세요(이전 MediaVerse 규칙이 있다면 교체). 그런 다음 nginx를 다시 로드하세요:"
 
 #: includes/Services/HealthCheckService.php:482
 msgid "Media is private and served fast"
@@ -6466,30 +6057,16 @@ msgid "Security"
 msgstr "보안"
 
 #: includes/Services/HealthCheckService.php:490
-msgid ""
-"Photos, video and audio are sent straight by the web server. Each file has "
-"a long random name that cannot be guessed, and MediaVerse only gives the "
-"address to people allowed to see the item. When an item is made more "
-"private, its files get new names, so earlier addresses stop working. "
-"Messages, documents and downloads always go through a permission check."
-msgstr ""
-"사진, 동영상, 오디오는 웹 서버가 직접 전송해요. 각 파일에는 추측할 수 없는 긴 임의 이름이 붙고, MediaVerse는 해당 "
-"항목을 볼 수 있는 사람에게만 주소를 알려줘요. 항목의 공개 범위를 더 좁히면 파일에 새 이름이 붙으므로 이전 주소는 더 이상 작동하지 "
-"않아요. 메시지, 문서, 다운로드 파일은 항상 권한 확인을 거쳐요."
+msgid "Photos, video and audio are sent straight by the web server. Each file has a long random name that cannot be guessed, and MediaVerse only gives the address to people allowed to see the item. When an item is made more private, its files get new names, so earlier addresses stop working. Messages, documents and downloads always go through a permission check."
+msgstr "사진, 동영상, 오디오는 웹 서버가 직접 전송해요. 각 파일에는 추측할 수 없는 긴 임의 이름이 붙고, MediaVerse는 해당 항목을 볼 수 있는 사람에게만 주소를 알려줘요. 항목의 공개 범위를 더 좁히면 파일에 새 이름이 붙으므로 이전 주소는 더 이상 작동하지 않아요. 메시지, 문서, 다운로드 파일은 항상 권한 확인을 거쳐요."
 
 #: includes/Services/HealthCheckService.php:498
 msgid "Media privacy could not be confirmed"
 msgstr "미디어 공개 범위를 확인할 수 없어요"
 
 #: includes/Services/HealthCheckService.php:502
-msgid ""
-"MediaVerse could not reach this site over HTTP to check whether stored "
-"media is readable by anyone. This usually means loopback requests are "
-"blocked. The protection rules are in place, but on nginx they are ignored, "
-"so this is worth confirming by hand."
-msgstr ""
-"MediaVerse가 HTTP로 이 사이트에 접속해 저장된 미디어를 누구나 읽을 수 있는지 확인하지 못했어요. 보통 루프백 요청이 "
-"차단되었다는 뜻이에요. 보호 규칙은 설정되어 있지만 nginx에서는 무시되므로, 직접 확인해 보세요."
+msgid "MediaVerse could not reach this site over HTTP to check whether stored media is readable by anyone. This usually means loopback requests are blocked. The protection rules are in place, but on nginx they are ignored, so this is worth confirming by hand."
+msgstr "MediaVerse가 HTTP로 이 사이트에 접속해 저장된 미디어를 누구나 읽을 수 있는지 확인하지 못했어요. 보통 루프백 요청이 차단되었다는 뜻이에요. 보호 규칙은 설정되어 있지만 nginx에서는 무시되므로, 직접 확인해 보세요."
 
 #: includes/Services/HealthCheckService.php:513
 msgid "Optional extra protection for nginx:"
@@ -6499,78 +6076,44 @@ msgstr "nginx용 추가 보호(선택 사항):"
 msgid "Some media files can be downloaded by guessing their address"
 msgstr "일부 미디어 파일은 주소를 추측하면 다운로드할 수 있어요"
 
-#: includes/Services/HealthCheckService.php:529
 #. translators: %d: number of media items converted so far.
+#: includes/Services/HealthCheckService.php:529
 #, php-format
-msgid ""
-"MediaVerse is giving files saved before 2.6.1 under readable names (such as "
-"older video covers) random names in the background, newest first: %d items "
-"so far. Until it finishes, those files can be opened by anyone who guesses "
-"the address."
-msgstr ""
-"MediaVerse가 2.6.1 이전에 읽기 쉬운 이름(예: 이전 동영상 커버)으로 저장된 파일에 무작위 이름을 백그라운드에서 "
-"최신순으로 부여하고 있어요. 지금까지 %d개 항목을 변환했어요. 완료될 때까지는 주소를 추측하는 누구나 해당 파일을 열 수 있어요."
+msgid "MediaVerse is giving files saved before 2.6.1 under readable names (such as older video covers) random names in the background, newest first: %d items so far. Until it finishes, those files can be opened by anyone who guesses the address."
+msgstr "MediaVerse가 2.6.1 이전에 읽기 쉬운 이름(예: 이전 동영상 커버)으로 저장된 파일에 무작위 이름을 백그라운드에서 최신순으로 부여하고 있어요. 지금까지 %d개 항목을 변환했어요. 완료될 때까지는 주소를 추측하는 누구나 해당 파일을 열 수 있어요."
 
 #: includes/Services/HealthCheckService.php:530
-msgid ""
-"This site is set to save uploads under their original names (the "
-"mvs_filename_strategy option), so they can be opened by anyone who guesses "
-"the address, without a permission check."
-msgstr ""
-"이 사이트는 업로드 파일을 원래 이름 그대로 저장하도록 설정되어 있어요(mvs_filename_strategy 옵션). 그래서 권한 "
-"확인 없이 주소를 추측하는 누구나 파일을 열 수 있어요."
+msgid "This site is set to save uploads under their original names (the mvs_filename_strategy option), so they can be opened by anyone who guesses the address, without a permission check."
+msgstr "이 사이트는 업로드 파일을 원래 이름 그대로 저장하도록 설정되어 있어요(mvs_filename_strategy 옵션). 그래서 권한 확인 없이 주소를 추측하는 누구나 파일을 열 수 있어요."
 
 #: includes/Services/HealthCheckService.php:531
-msgid ""
-"The rules MediaVerse writes are only read by Apache and IIS. This server "
-"appears to be nginx, which ignores them, so the rule has to be added to the "
-"server configuration. It keeps fast delivery for files with random names."
-msgstr ""
-"MediaVerse가 작성한 규칙은 Apache와 IIS만 읽어요. 이 서버는 nginx로 보이는데, nginx는 이 규칙을 무시하므로 "
-"서버 설정에 규칙을 직접 추가해야 해요. 이렇게 하면 무작위 이름의 파일을 계속 빠르게 전송할 수 있어요."
+msgid "The rules MediaVerse writes are only read by Apache and IIS. This server appears to be nginx, which ignores them, so the rule has to be added to the server configuration. It keeps fast delivery for files with random names."
+msgstr "MediaVerse가 작성한 규칙은 Apache와 IIS만 읽어요. 이 서버는 nginx로 보이는데, nginx는 이 규칙을 무시하므로 서버 설정에 규칙을 직접 추가해야 해요. 이렇게 하면 무작위 이름의 파일을 계속 빠르게 전송할 수 있어요."
 
 #: includes/Services/HealthCheckService.php:538
 msgid "Media is private but sent through PHP, which is slower"
 msgstr "미디어는 비공개이지만 PHP를 거쳐 전송되므로 느려요"
 
 #: includes/Services/HealthCheckService.php:547
-msgid ""
-"Direct delivery is turned off by the mvs_direct_media_delivery filter, so "
-"every photo and video is sent through WordPress. This is safe but uses more "
-"server resources."
-msgstr ""
-"mvs_direct_media_delivery 필터로 직접 전송이 꺼져 있어서 모든 사진과 동영상이 WordPress를 거쳐 전송돼요. "
-"안전하지만 서버 리소스를 더 많이 사용해요."
+msgid "Direct delivery is turned off by the mvs_direct_media_delivery filter, so every photo and video is sent through WordPress. This is safe but uses more server resources."
+msgstr "mvs_direct_media_delivery 필터로 직접 전송이 꺼져 있어서 모든 사진과 동영상이 WordPress를 거쳐 전송돼요. 안전하지만 서버 리소스를 더 많이 사용해요."
 
 #: includes/Services/HealthCheckService.php:555
-msgid ""
-"Every photo and video is sent through WordPress, one PHP request per file. "
-"On busy pages this can use many PHP workers. Files are already given random "
-"names, so the web server can send them directly and safely."
-msgstr ""
-"모든 사진과 동영상이 파일마다 PHP 요청 하나씩 WordPress를 거쳐 전송돼요. 트래픽이 많은 페이지에서는 PHP 워커를 많이 "
-"사용할 수 있어요. 파일에 이미 무작위 이름이 부여되어 있으므로 웹 서버가 안전하게 직접 전송할 수 있어요."
+msgid "Every photo and video is sent through WordPress, one PHP request per file. On busy pages this can use many PHP workers. Files are already given random names, so the web server can send them directly and safely."
+msgstr "모든 사진과 동영상이 파일마다 PHP 요청 하나씩 WordPress를 거쳐 전송돼요. 트래픽이 많은 페이지에서는 PHP 워커를 많이 사용할 수 있어요. 파일에 이미 무작위 이름이 부여되어 있으므로 웹 서버가 안전하게 직접 전송할 수 있어요."
 
 #: includes/Services/HealthCheckService.php:556
-msgid ""
-"The web server refused a test file with a random name. This usually means "
-"an older rule denies the whole MediaVerse folder, such as the nginx rule "
-"MediaVerse used to recommend. Replace it with the rule below; files with "
-"readable names stay protected."
-msgstr ""
-"웹 서버가 무작위 이름의 테스트 파일을 거부했어요. 보통 MediaVerse 폴더 전체를 차단하는 이전 규칙(예: MediaVerse가 "
-"이전에 권장했던 nginx 규칙) 때문이에요. 아래 규칙으로 바꿔 주세요. 읽기 쉬운 이름의 파일은 계속 보호돼요."
+msgid "The web server refused a test file with a random name. This usually means an older rule denies the whole MediaVerse folder, such as the nginx rule MediaVerse used to recommend. Replace it with the rule below; files with readable names stay protected."
+msgstr "웹 서버가 무작위 이름의 테스트 파일을 거부했어요. 보통 MediaVerse 폴더 전체를 차단하는 이전 규칙(예: MediaVerse가 이전에 권장했던 nginx 규칙) 때문이에요. 아래 규칙으로 바꿔 주세요. 읽기 쉬운 이름의 파일은 계속 보호돼요."
 
-#: includes/Services/HealthCheckService.php:560
 #. translators: %d: HTTP status code the test file got.
+#: includes/Services/HealthCheckService.php:560
 #, php-format
 msgid "Last check: the test file got HTTP %d."
 msgstr "마지막 확인: 테스트 파일이 HTTP %d 응답을 받았어요."
 
 #: includes/Services/HealthCheckService.php:561
-msgid ""
-"Last check: the site could not fetch the test file from itself, so loopback "
-"requests may be blocked."
+msgid "Last check: the site could not fetch the test file from itself, so loopback requests may be blocked."
 msgstr "마지막 확인: 사이트가 자기 자신으로부터 테스트 파일을 가져오지 못했어요. 루프백 요청이 차단되었을 수 있어요."
 
 #: includes/Services/HealthCheckService.php:567
@@ -6578,22 +6121,15 @@ msgid "Replace the .htaccess file in uploads/wpmediaverse with this one:"
 msgstr "uploads/wpmediaverse 폴더의 .htaccess 파일을 아래 내용으로 바꿔 주세요:"
 
 #: includes/Services/HeicConverter.php:54
-msgid ""
-"This photo is in HEIC format, which this site cannot convert. On iPhone, "
-"set Settings > Camera > Formats to Most Compatible, or share the photo as "
-"JPEG."
-msgstr ""
-"이 사진은 HEIC 형식이라 이 사이트에서 변환할 수 없어요. iPhone에서는 설정 > 카메라 > 형식에서 호환성 우선을 선택하거나, "
-"사진을 JPEG 형식으로 공유해 주세요."
+msgid "This photo is in HEIC format, which this site cannot convert. On iPhone, set Settings > Camera > Formats to Most Compatible, or share the photo as JPEG."
+msgstr "이 사진은 HEIC 형식이라 이 사이트에서 변환할 수 없어요. iPhone에서는 설정 > 카메라 > 형식에서 호환성 우선을 선택하거나, 사진을 JPEG 형식으로 공유해 주세요."
 
 #: includes/Services/HeicConverter.php:63
 msgid "This HEIC photo could not be converted. Share it as JPEG and try again."
 msgstr "이 HEIC 사진은 변환할 수 없었어요. JPEG 형식으로 공유한 후 다시 시도해 주세요."
 
 #: includes/Services/ImageMetadataStripper.php:257
-msgid ""
-"This image could not be read. Save it again from a photo app and upload the "
-"copy."
+msgid "This image could not be read. Save it again from a photo app and upload the copy."
 msgstr "이 이미지를 읽을 수 없어요. 사진 앱에서 다시 저장한 후 그 사본을 업로드해 주세요."
 
 #: includes/Services/ProfileService.php:221
@@ -6610,9 +6146,7 @@ msgid "People who follow you"
 msgstr "회원님을 팔로우하는 사람"
 
 #: includes/Services/ProfileService.php:306
-msgid ""
-"People who follow you can message you. Anyone else can send a message "
-"request."
+msgid "People who follow you can message you. Anyone else can send a message request."
 msgstr "회원님을 팔로우하는 사람은 메시지를 보낼 수 있어요. 그 밖의 사람은 메시지 요청을 보낼 수 있어요."
 
 #: includes/Services/ProfileService.php:307
@@ -6621,9 +6155,7 @@ msgid "People you follow back"
 msgstr "회원님이 맞팔로우하는 사람"
 
 #: includes/Services/ProfileService.php:307
-msgid ""
-"People you follow back can message you. Your other followers can send a "
-"message request."
+msgid "People you follow back can message you. Your other followers can send a message request."
 msgstr "회원님이 맞팔로우하는 사람은 메시지를 보낼 수 있어요. 그 밖의 팔로워는 메시지 요청을 보낼 수 있어요."
 
 #: includes/Services/ProfileService.php:308
@@ -6640,20 +6172,20 @@ msgstr "아무도 회원님에게 메시지를 보낼 수 없고, 기존 채팅�
 msgid "Edit your community profile"
 msgstr "커뮤니티 프로필 편집"
 
-#: includes/Services/ProfileService.php:443
 #. translators: 1: file types, e.g. "JPEG, PNG", 2: size limit, e.g. "2 MB".
+#: includes/Services/ProfileService.php:443
 #, php-format
 msgid "%1$s. Max %2$s."
 msgstr "%1$s. 최대 %2$s."
 
-#: includes/Services/ProfileService.php:467
 #. translators: %s: the accepted types and size, e.g. "JPEG, PNG. Max 2 MB."
+#: includes/Services/ProfileService.php:467
 #, php-format
 msgid "This file cannot be an avatar. Use: %s"
 msgstr "이 파일은 아바타로 사용할 수 없어요. 허용 형식: %s"
 
-#: includes/Services/ProfileService.php:490
 #. translators: %s: maximum file size
+#: includes/Services/ProfileService.php:490
 #, php-format
 msgid "Avatar file is too large. Maximum size is %s."
 msgstr "아바타 파일이 너무 커요. 최대 %s까지 가능해요."
@@ -6662,8 +6194,8 @@ msgstr "아바타 파일이 너무 커요. 최대 %s까지 가능해요."
 msgid "Downloads are turned off for this item."
 msgstr "이 항목은 다운로드가 꺼져 있어요."
 
-#: includes/Services/StorageLimitService.php:138
 #. translators: 1: storage used, 2: storage limit, e.g. "48 MB".
+#: includes/Services/StorageLimitService.php:138
 #, php-format
 msgid "You have used %1$s of %2$s. Delete something to upload more."
 msgstr "사용 중인 저장 공간: %1$s / 한도: %2$s. 더 업로드하려면 파일을 삭제해 주세요."
@@ -6688,8 +6220,8 @@ msgstr "파일이 비어 있어요. 다시 선택해 보세요."
 msgid "This file extension is not allowed."
 msgstr "이 파일 확장자는 허용되지 않아요."
 
-#: includes/Services/UploadService.php:942
 #. translators: %s: the server's maximum upload size, e.g. 2 MB.
+#: includes/Services/UploadService.php:942
 #, php-format
 msgid "This file is larger than the server allows (%s). Choose a smaller file."
 msgstr "이 파일은 서버가 허용하는 크기(%s)보다 커요. 더 작은 파일을 선택해 주세요."
@@ -6712,33 +6244,23 @@ msgstr "지금은 업로드할 수 없어요."
 
 #: includes/Services/UploadService.php:1120
 #: includes/Services/UploadService.php:1129
-msgid ""
-"This image is not a normal photo file. Save it again from a photo editor "
-"and try again."
+msgid "This image is not a normal photo file. Save it again from a photo editor and try again."
 msgstr "이 이미지는 일반 사진 파일이 아니에요. 사진 편집기에서 다시 저장한 후 업로드해 주세요."
 
-#: includes/Services/UploadService.php:1157
 #. translators: 1: width, 2: height, 3: megapixels allowed
+#: includes/Services/UploadService.php:1157
 #, php-format
-msgid ""
-"This image is %1$d x %2$d pixels, which is too large to process. Resize it "
-"to under %3$d megapixels and try again."
+msgid "This image is %1$d x %2$d pixels, which is too large to process. Resize it to under %3$d megapixels and try again."
 msgstr "이미지 크기가 %1$d x %2$d 픽셀이라 처리하기에 너무 커요. %3$d 메가픽셀 미만으로 줄인 뒤 다시 시도해 주세요."
 
-#: includes/Services/UploadService.php:1164
 #. translators: 1: width, 2: height, 3: longest side allowed in pixels
+#: includes/Services/UploadService.php:1164
 #, php-format
-msgid ""
-"This image is %1$d x %2$d pixels, and its longest side is too long to "
-"process. Resize it to under %3$s pixels on a side and try again."
-msgstr ""
-"이미지 크기가 %1$d x %2$d 픽셀이고 가장 긴 변이 너무 길어서 처리할 수 없어요. 가장 긴 변을 %3$s 픽셀 미만으로 줄인 "
-"뒤 다시 시도해 주세요."
+msgid "This image is %1$d x %2$d pixels, and its longest side is too long to process. Resize it to under %3$s pixels on a side and try again."
+msgstr "이미지 크기가 %1$d x %2$d 픽셀이고 가장 긴 변이 너무 길어서 처리할 수 없어요. 가장 긴 변을 %3$s 픽셀 미만으로 줄인 뒤 다시 시도해 주세요."
 
 #: includes/Services/UploadService.php:1176
-msgid ""
-"This image contains data that is not allowed. Save it again from a photo "
-"editor and try again."
+msgid "This image contains data that is not allowed. Save it again from a photo editor and try again."
 msgstr "이미지에 허용되지 않는 데이터가 포함되어 있어요. 사진 편집기에서 다시 저장한 뒤 시도해 주세요."
 
 #: includes/Services/UploadService.php:1284
@@ -6749,8 +6271,8 @@ msgstr "PDF 파일은 미디어가 아닌 문서 라이브러리에 업로드돼
 msgid "This file type is not supported."
 msgstr "지원하지 않는 파일 형식이에요."
 
-#: includes/Services/UploadService.php:1333
 #. translators: %s: max size in MB
+#: includes/Services/UploadService.php:1333
 #, php-format
 msgid "File exceeds the maximum upload size of %s MB."
 msgstr "파일이 최대 업로드 용량 %s MB를 초과해요."
@@ -6860,9 +6382,7 @@ msgid "Saving..."
 msgstr "저장 중..."
 
 #: includes/Shortcodes/Shortcodes.php:946
-msgid ""
-"Documents are switched off in MediaVerse settings, so this page has nothing "
-"to list."
+msgid "Documents are switched off in MediaVerse settings, so this page has nothing to list."
 msgstr "MediaVerse 설정에서 문서 기능이 꺼져 있어서 이 페이지에 표시할 항목이 없어요."
 
 #: includes/Shortcodes/Shortcodes.php:947
@@ -6935,79 +6455,77 @@ msgstr "누군가 미디어 항목의 댓글에서 나를 언급했어요."
 msgid "Someone"
 msgstr "누군가"
 
-#: includes/Social/NotificationService.php:677
 #. translators: {actor} and {others} are placeholders the community bell fills in. Keep them as-is.
+#: includes/Social/NotificationService.php:677
 msgid "{actor} and {others}"
 msgstr "{actor} 외 {others}"
 
-#: includes/Social/NotificationService.php:712
 #. translators: %s: user name
+#: includes/Social/NotificationService.php:712
 #, php-format
 msgid "%s started following you"
 msgstr "%s님이 나를 팔로우하기 시작했어요."
 
-#: includes/Social/NotificationService.php:717
 #. translators: 1: user name, 2: media title
+#: includes/Social/NotificationService.php:717
 #, php-format
 msgid "%1$s reacted to %2$s"
 msgstr "%1$s님이 %2$s에 반응을 남겼어요."
 
-#: includes/Social/NotificationService.php:720
 #. translators: %s: user name
+#: includes/Social/NotificationService.php:720
 #, php-format
 msgid "%s reacted to your media"
 msgstr "%s님이 내 미디어에 반응을 남겼어요."
 
-#: includes/Social/NotificationService.php:728
 #. translators: %s: user name
+#: includes/Social/NotificationService.php:728
 #, php-format
 msgid "%s commented on your media"
 msgstr "%s님이 내 미디어에 댓글을 남겼어요."
 
-#: includes/Social/NotificationService.php:733
 #. translators: 1: the member who replied, 2: the media item.
+#: includes/Social/NotificationService.php:733
 #, php-format
 msgid "%1$s replied to your comment on %2$s"
 msgstr "%1$s님이 %2$s 미디어에 남긴 회원님의 댓글에 답글을 달았어요."
 
-#: includes/Social/NotificationService.php:736
 #. translators: %s: user name
+#: includes/Social/NotificationService.php:736
 #, php-format
 msgid "%s replied to your comment"
 msgstr "%s님이 회원님의 댓글에 답글을 달았어요."
 
-#: includes/Social/NotificationService.php:740
 #. translators: %s: user name
+#: includes/Social/NotificationService.php:740
 #, php-format
 msgid "%s mentioned you"
 msgstr "%s님이 나를 언급했어요."
 
-#: includes/Social/NotificationService.php:745
 #. translators: 1: user name, 2: media title
+#: includes/Social/NotificationService.php:745
 #, php-format
 msgid "%1$s favorited %2$s"
 msgstr "%1$s님이 “%2$s”에 좋아요를 눌렀습니다."
 
-#: includes/Social/NotificationService.php:748
 #. translators: %s: user name
+#: includes/Social/NotificationService.php:748
 #, php-format
 msgid "%s favorited your media"
 msgstr "%s님이 회원님의 미디어에 좋아요를 눌렀습니다."
 
-#: includes/Social/NotificationService.php:752
 #. translators: %s: user name
+#: includes/Social/NotificationService.php:752
 #, php-format
 msgid "%s sent you a message"
 msgstr "%s님이 메시지를 보냈습니다."
 
 #: includes/Social/NotificationService.php:755
-msgid ""
-"A moderator reviewed your report. Thank you for helping keep the community "
-"safe."
+msgid "A moderator reviewed your report. Thank you for helping keep the community safe."
 msgstr "운영자가 회원님의 신고를 검토했습니다. 커뮤니티를 안전하게 지켜 주셔서 감사합니다."
 
-#: includes/Social/NotificationService.php:759
 #. translators: %s: user name
+#: includes/Social/NotificationService.php:759
 #, php-format
 msgid "%s interacted with your content"
 msgstr "%s님이 회원님의 콘텐츠에 반응했습니다."
@@ -7040,43 +6558,43 @@ msgstr "잘못된 정보"
 msgid "Other"
 msgstr "기타"
 
-#: includes/Social/ReportService.php:277
 #. translators: %d: media ID.
+#: includes/Social/ReportService.php:277
 #, php-format
 msgid "Media #%d (deleted)"
 msgstr "삭제된 미디어 #%d"
 
-#: includes/Social/ReportService.php:287
 #. translators: %d: comment ID.
+#: includes/Social/ReportService.php:287
 #, php-format
 msgid "Comment #%d (deleted)"
 msgstr "삭제된 댓글 #%d"
 
-#: includes/Social/ReportService.php:287 includes/Social/ReportService.php:293
 #. translators: %d: comment ID.
+#: includes/Social/ReportService.php:287 includes/Social/ReportService.php:293
 msgid "Comment"
 msgstr "댓글"
 
-#: includes/Social/ReportService.php:291
 #. translators: 1: comment excerpt, 2: author name.
+#: includes/Social/ReportService.php:291
 #, php-format
 msgid "\"%1$s\" by %2$s"
 msgstr "%2$s님의 댓글 “%1$s”"
 
-#: includes/Social/ReportService.php:307
 #. translators: %d: message ID.
+#: includes/Social/ReportService.php:307
 #, php-format
 msgid "Message #%d (deleted)"
 msgstr "삭제된 메시지 #%d"
 
-#: includes/Social/ReportService.php:311
 #. translators: 1: message excerpt, 2: sender name.
+#: includes/Social/ReportService.php:311
 #, php-format
 msgid "\"%1$s\" from %2$s"
 msgstr "%2$s님이 보낸 메시지 “%1$s”"
 
-#: includes/Social/ReportService.php:322
 #. translators: %d: user ID.
+#: includes/Social/ReportService.php:322
 #, php-format
 msgid "Member #%d (deleted)"
 msgstr "삭제된 멤버 #%d"
@@ -7165,27 +6683,23 @@ msgstr "자주 사용하는 태그에서 선택해 주세요."
 msgid "No tags found."
 msgstr "태그가 없습니다."
 
-#: templates/404.php:44
 #. translators: %s: username.
+#: templates/404.php:44
 #, php-format
 msgid "We couldn't find @%s"
 msgstr "@%s 사용자를 찾을 수 없어요."
 
-#: templates/404.php:45
 #. translators: %s: username.
+#: templates/404.php:45
 msgid "Profile not found"
 msgstr "프로필을 찾을 수 없어요."
 
 #: templates/404.php:46
-msgid ""
-"The profile you're looking for doesn't exist or was removed. Browse the "
-"community instead."
+msgid "The profile you're looking for doesn't exist or was removed. Browse the community instead."
 msgstr "찾으시는 프로필이 없거나 삭제되었어요. 대신 커뮤니티를 둘러보세요."
 
 #: templates/404.php:50
-msgid ""
-"This album doesn't exist or has been removed. Keep exploring - there's "
-"plenty more to see."
+msgid "This album doesn't exist or has been removed. Keep exploring - there's plenty more to see."
 msgstr "이 앨범은 존재하지 않거나 삭제되었어요. 계속 둘러보세요 - 볼거리가 많아요."
 
 #: templates/404.php:53
@@ -7193,9 +6707,7 @@ msgid "Collection not found"
 msgstr "컬렉션을 찾을 수 없어요"
 
 #: templates/404.php:54
-msgid ""
-"This collection doesn't exist or has been removed. Keep exploring - there's "
-"plenty more to see."
+msgid "This collection doesn't exist or has been removed. Keep exploring - there's plenty more to see."
 msgstr "이 컬렉션은 존재하지 않거나 삭제되었어요. 계속 둘러보세요. 볼거리가 아주 많아요."
 
 #: templates/404.php:58
@@ -7203,9 +6715,7 @@ msgid "We couldn't find that media"
 msgstr "해당 미디어를 찾을 수 없어요"
 
 #: templates/404.php:59
-msgid ""
-"The item you're looking for doesn't exist, has been removed, or is set to "
-"private."
+msgid "The item you're looking for doesn't exist, has been removed, or is set to private."
 msgstr "찾으시는 항목이 없거나, 삭제되었거나, 비공개로 설정되어 있어요."
 
 #: templates/404.php:77 templates/explore.php:549 templates/explore.php:605
@@ -7216,8 +6726,8 @@ msgstr "모든 미디어 둘러보기"
 msgid "Or jump to a popular tag"
 msgstr "또는 인기 태그를 살펴보세요"
 
-#: templates/admin/ai-review.php:40
 #. translators: %d: media id
+#: templates/admin/ai-review.php:40
 #, php-format
 msgid "AI Review - Media #%d"
 msgstr "AI 검토 - 미디어 #%d"
@@ -7239,9 +6749,7 @@ msgid "Not reported"
 msgstr "보고되지 않음"
 
 #: templates/admin/ai-review.php:88
-msgid ""
-"AI is still processing this media. Reload this page in a moment to see the "
-"result."
+msgid "AI is still processing this media. Reload this page in a moment to see the result."
 msgstr "AI가 아직 이 미디어를 처리하고 있어요. 잠시 후 페이지를 새로고침하여 결과를 확인하세요."
 
 #: templates/admin/ai-review.php:92
@@ -7249,27 +6757,16 @@ msgid "The last AI run failed for this media. You can re-run it below."
 msgstr "이 미디어의 마지막 AI 실행이 실패했어요. 아래에서 다시 실행할 수 있어요."
 
 #: templates/admin/ai-review.php:97
-msgid ""
-"No AI description or tags are stored for this media yet. If you expected "
-"results, make sure an AI provider is configured under MediaVerse settings, "
-"then use Re-run AI below."
-msgstr ""
-"이 미디어에 저장된 AI 설명이나 태그가 아직 없어요. 결과가 나오기를 기대하셨다면 MediaVerse 설정에서 AI 제공자가 구성되어 "
-"있는지 확인한 다음, 아래의 'AI 다시 실행' 버튼을 사용하세요."
+msgid "No AI description or tags are stored for this media yet. If you expected results, make sure an AI provider is configured under MediaVerse settings, then use Re-run AI below."
+msgstr "이 미디어에 저장된 AI 설명이나 태그가 아직 없어요. 결과가 나오기를 기대하셨다면 MediaVerse 설정에서 AI 제공자가 구성되어 있는지 확인한 다음, 아래의 'AI 다시 실행' 버튼을 사용하세요."
 
 #: templates/admin/ai-review.php:101
 msgid "Edit & Accept"
 msgstr "편집 후 수락"
 
 #: templates/admin/ai-review.php:103
-msgid ""
-"Review the AI-generated description and tags. Editing here does not change "
-"the media until you click Accept. Accepting copies the description into the "
-"media and applies the tags. Rejecting clears the AI result so it will not "
-"be used as alt text."
-msgstr ""
-"AI가 생성한 설명과 태그를 검토하세요. 여기서 편집해도 수락을 클릭하기 전까지는 미디어가 변경되지 않아요. 수락하면 설명이 미디어에 "
-"복사되고 태그가 적용돼요. 거부하면 AI 결과가 지워져 대체 텍스트로 사용되지 않아요."
+msgid "Review the AI-generated description and tags. Editing here does not change the media until you click Accept. Accepting copies the description into the media and applies the tags. Rejecting clears the AI result so it will not be used as alt text."
+msgstr "AI가 생성한 설명과 태그를 검토하세요. 여기서 편집해도 수락을 클릭하기 전까지는 미디어가 변경되지 않아요. 수락하면 설명이 미디어에 복사되고 태그가 적용돼요. 거부하면 AI 결과가 지워져 대체 텍스트로 사용되지 않아요."
 
 #: templates/admin/ai-review.php:117
 msgid "AI description"
@@ -7292,9 +6789,7 @@ msgid "Accept & apply"
 msgstr "수락 후 적용"
 
 #: templates/admin/ai-review.php:137
-msgid ""
-"Reject and clear the AI description and tags for this media? It will no "
-"longer be used as alt text."
+msgid "Reject and clear the AI description and tags for this media? It will no longer be used as alt text."
 msgstr "이 미디어의 AI 설명과 태그를 거부하고 지울까요? 더 이상 대체 텍스트로 사용되지 않아요."
 
 #: templates/admin/ai-review.php:138
@@ -7310,9 +6805,7 @@ msgid "Back to Documents"
 msgstr "문서 목록으로 돌아가기"
 
 #: templates/admin/document-single.php:45
-msgid ""
-"This document is in the trash. It is not served to anyone, including its "
-"owner, until it is restored."
+msgid "This document is in the trash. It is not served to anyone, including its owner, until it is restored."
 msgstr "이 문서는 휴지통에 있어요. 복원하기 전까지는 소유자를 포함해 누구에게도 제공되지 않아요."
 
 #: templates/admin/document-single.php:64
@@ -7324,9 +6817,7 @@ msgid "What the member and everyone they share it with sees."
 msgstr "멤버와 이 문서를 공유한 모든 사람이 보는 내용이에요."
 
 #: templates/admin/document-single.php:83
-msgid ""
-"The address of the document. Changing it breaks links anybody already "
-"holds, so it is left alone unless you change it here."
+msgid "The address of the document. Changing it breaks links anybody already holds, so it is left alone unless you change it here."
 msgstr "문서의 주소예요. 변경하면 사람들이 이미 가지고 있는 링크가 깨지므로, 여기서 직접 바꾸지 않는 한 그대로 둬요."
 
 #: templates/admin/document-single.php:98
@@ -7334,9 +6825,7 @@ msgid "Separated by commas. Clearing the field removes every tag."
 msgstr "쉼표로 구분해요. 입력란을 비우면 모든 태그가 제거돼요."
 
 #: templates/admin/document-single.php:116
-msgid ""
-"People the owner shared it with directly keep their access whatever this "
-"says."
+msgid "People the owner shared it with directly keep their access whatever this says."
 msgstr "소유자가 직접 공유한 사람들은 여기서 어떻게 설정하든 계속 접근할 수 있어요."
 
 #: templates/admin/document-single.php:127
@@ -7365,9 +6854,7 @@ msgid "View on site"
 msgstr "사이트에서 보기"
 
 #: templates/admin/documents.php:63
-msgid ""
-"Every document members have uploaded. Open one to fix its title, slug or "
-"tags."
+msgid "Every document members have uploaded. Open one to fix its title, slug or tags."
 msgstr "멤버가 업로드한 모든 문서예요. 문서를 열어 제목, 슬러그 또는 태그를 수정하세요."
 
 #: templates/admin/documents.php:81 templates/documents.php:82
@@ -7410,8 +6897,8 @@ msgstr "일괄 작업"
 msgid "Move to trash"
 msgstr "휴지통으로 이동"
 
-#: templates/admin/documents.php:151 templates/documents.php:161
 #. translators: %s: number of documents.
+#: templates/admin/documents.php:151 templates/documents.php:161
 #, php-format
 msgid "%s document"
 msgid_plural "%s documents"
@@ -7422,8 +6909,8 @@ msgstr[0] "문서 %s개"
 msgid "Select all"
 msgstr "모두 선택"
 
-#: templates/admin/documents.php:188
 #. translators: %s: document title.
+#: templates/admin/documents.php:188
 #, php-format
 msgid "Select %s"
 msgstr "%s 선택"
@@ -7453,13 +6940,8 @@ msgid "Error"
 msgstr "오류"
 
 #: templates/admin/webhook-failures.php:52
-msgid ""
-"The 10 most recent failed attempts. Timeouts and server errors (5xx) are "
-"retried up to 3 times, so one event can appear more than once; other errors "
-"are not retried."
-msgstr ""
-"가장 최근에 실패한 10건을 보여줘요. 시간 초과와 서버 오류(5xx)는 최대 3번까지 재시도되므로 한 이벤트가 여러 번 표시될 수 "
-"있어요. 그 밖의 오류는 재시도되지 않아요."
+msgid "The 10 most recent failed attempts. Timeouts and server errors (5xx) are retried up to 3 times, so one event can appear more than once; other errors are not retried."
+msgstr "가장 최근에 실패한 10건을 보여줘요. 시간 초과와 서버 오류(5xx)는 최대 3번까지 재시도되므로 한 이벤트가 여러 번 표시될 수 있어요. 그 밖의 오류는 재시도되지 않아요."
 
 #: templates/album.php:126
 msgid "Playlist"
@@ -7541,8 +7023,8 @@ msgstr "모든 문서 둘러보기"
 msgid "Documents pagination"
 msgstr "문서 페이지 탐색"
 
-#: templates/documents.php:273
 #. translators: 1: current page, 2: total pages.
+#: templates/documents.php:273
 #, php-format
 msgid "Page %1$s of %2$s"
 msgstr "%2$s 중 %1$s 페이지"
@@ -7563,14 +7045,14 @@ msgstr "로그인"
 msgid "Register"
 msgstr "회원가입"
 
-#: templates/explore.php:83
 #. translators: %s: tag name
+#: templates/explore.php:83
 #, php-format
 msgid "Tag: %s"
 msgstr "태그: %s"
 
-#: templates/explore.php:90
 #. translators: %s: category name
+#: templates/explore.php:90
 #, php-format
 msgid "Category: %s"
 msgstr "카테고리: %s"
@@ -7597,9 +7079,9 @@ msgstr "사람 검색"
 msgid "People"
 msgstr "사람"
 
+#. translators: %d: number of selected items.
 #: templates/explore.php:416 templates/partials/dashboard-content.php:287
 #: templates/partials/dashboard-content.php:289
-#. translators: %d: number of selected items.
 #, php-format
 msgid "%d selected"
 msgstr "%d개 선택됨"
@@ -7628,8 +7110,8 @@ msgstr "앨범에 추가했어요."
 msgid "Bulk action failed."
 msgstr "일괄 작업에 실패했어요."
 
-#: templates/explore.php:425 templates/partials/dashboard-content.php:299
 #. translators: 1: number changed. 2: number selected. 3: number skipped.
+#: templates/explore.php:425 templates/partials/dashboard-content.php:299
 #, php-format
 msgid "%1$d of %2$d updated. %3$d were not yours to change."
 msgstr "%2$d개 중 %1$d개를 업데이트했어요. %3$d개는 본인의 미디어가 아니어서 변경하지 못했어요."
@@ -7662,14 +7144,14 @@ msgstr "선택 항목에 추가할 태그"
 msgid "Add tags"
 msgstr "태그 추가"
 
-#: templates/explore.php:558
 #. translators: %s: tag slug that could not be found.
+#: templates/explore.php:558
 #, php-format
 msgid "Tag \"%s\" not found"
 msgstr "\"%s\" 태그를 찾을 수 없어요."
 
-#: templates/explore.php:560
 #. translators: %s: category slug that could not be found.
+#: templates/explore.php:560
 #, php-format
 msgid "Category \"%s\" not found"
 msgstr "\"%s\" 카테고리를 찾을 수 없어요."
@@ -7678,8 +7160,8 @@ msgstr "\"%s\" 카테고리를 찾을 수 없어요."
 msgid "Browse all media, or pick a popular tag below."
 msgstr "모든 미디어를 둘러보거나 아래에서 인기 태그를 선택해 보세요."
 
-#: templates/explore.php:569
 #. translators: %s: search term entered by the user.
+#: templates/explore.php:569
 #, php-format
 msgid "No results for \"%s\""
 msgstr "\"%s\"에 대한 검색 결과가 없어요"
@@ -7688,22 +7170,20 @@ msgstr "\"%s\"에 대한 검색 결과가 없어요"
 msgid "Try a different keyword or browse by popular tag:"
 msgstr "다른 키워드를 입력하거나 인기 태그로 찾아보세요:"
 
-#: templates/explore.php:591
 #. translators: %s: tag name being filtered on.
+#: templates/explore.php:591
 #, php-format
 msgid "No media tagged \"%s\" yet"
 msgstr "\"%s\" 태그가 달린 미디어가 아직 없어요."
 
-#: templates/explore.php:593
 #. translators: %s: category name being filtered on.
+#: templates/explore.php:593
 #, php-format
 msgid "No media in \"%s\" yet"
 msgstr "\"%s\" 카테고리에 아직 미디어가 없어요."
 
 #: templates/explore.php:594
-msgid ""
-"Nothing matches this filter right now. Browse everything, or pick another "
-"filter."
+msgid "Nothing matches this filter right now. Browse everything, or pick another filter."
 msgstr "지금 이 필터에 맞는 항목이 없어요. 전체 미디어를 둘러보거나 다른 필터를 선택해 보세요."
 
 #: templates/explore.php:600
@@ -7722,14 +7202,14 @@ msgstr "아직 공유된 미디어가 없어요."
 msgid "Be the first to share something with the community!"
 msgstr "커뮤니티에 처음으로 글을 공유해 보세요!"
 
-#: templates/media-single.php:209
 #. translators: %s: author display name. Plain name (no badge HTML) for attribute context.
+#: templates/media-single.php:209
 #, php-format
 msgid "Follow %s"
 msgstr "%s 팔로우"
 
-#: templates/media-single.php:310
 #. translators: %s: folder name.
+#: templates/media-single.php:310
 #, php-format
 msgid "in %s"
 msgstr "%s 전"
@@ -7741,6 +7221,13 @@ msgstr "이 미디어는 멤버 전용이에요."
 #: templates/media-single.php:327
 msgid "Log in to view this media."
 msgstr "이 미디어를 보려면 로그인하세요."
+
+#. translators: 1: document type, 2: file size.
+#: templates/media-single.php:518
+#, php-format
+msgctxt "document card detail"
+msgid "%1$s document, %2$s"
+msgstr "%1$s 문서, %2$s"
 
 #: templates/media-single.php:707 templates/partials/shared-ui-frame.php:97
 #: templates/partials/shared-ui-frame.php:566
@@ -8058,106 +7545,94 @@ msgstr "이름은 커뮤니티 프로필에서 수정돼요."
 msgid "Recently saved"
 msgstr "최근 저장됨"
 
-#: templates/partials/dashboard-content.php:169
 #. translators: %s: the search the member typed.
+#: templates/partials/dashboard-content.php:169
 #, php-format
 msgid "No results for \"%s\"."
 msgstr "\"%s\"에 대한 검색 결과가 없어요."
 
-#: templates/partials/dashboard-content.php:192
 #. translators: %s: album name.
+#: templates/partials/dashboard-content.php:192
 #, php-format
 msgid "In: %s"
 msgstr "위치: %s"
 
-#: templates/partials/dashboard-content.php:194
 #. translators: %s: album name.
+#: templates/partials/dashboard-content.php:194
 #, php-format
 msgid "Moves from %s"
 msgstr "%s에서 이동"
 
+#. translators: 1: number of photos, 2: privacy level.
 #: templates/partials/dashboard-content.php:196
 #: templates/partials/dashboard-content.php:198
-#. translators: 1: number of photos, 2: privacy level.
 #, php-format
-msgid ""
-"%1$d item is set to be more private than \"%2$s\". While it is in this "
-"album, it will show as \"%2$s\"."
-msgid_plural ""
-"%1$d items are set to be more private than \"%2$s\". While they are in this "
-"album, they will show as \"%2$s\"."
-msgstr[0] ""
-"%1$d개 항목이 \"%2$s\"보다 더 비공개로 설정되어 있어요. 이 앨범에 있는 동안에는 공개 범위가 \"%2$s\"인 것처럼 "
-"표시돼요."
+msgid "%1$d item is set to be more private than \"%2$s\". While it is in this album, it will show as \"%2$s\"."
+msgid_plural "%1$d items are set to be more private than \"%2$s\". While they are in this album, they will show as \"%2$s\"."
+msgstr[0] "%1$d개 항목이 \"%2$s\"보다 더 비공개로 설정되어 있어요. 이 앨범에 있는 동안에는 공개 범위가 \"%2$s\"인 것처럼 표시돼요."
 
-#: templates/partials/dashboard-content.php:200
 #. translators: %s: album privacy, e.g. "Public".
+#: templates/partials/dashboard-content.php:200
 #, php-format
 msgid "Show them as \"%s\""
 msgstr "\"%s\" 공개 범위로 표시하기"
 
-#: templates/partials/dashboard-content.php:202
 #. translators: %s: quoted photo titles.
+#: templates/partials/dashboard-content.php:202
 #, php-format
 msgid "Photos: %s."
 msgstr "사진: %s."
 
-#: templates/partials/dashboard-content.php:204
 #. translators: %d: number of further photos.
+#: templates/partials/dashboard-content.php:204
 #, php-format
 msgid "and %d more"
 msgstr "외 %d개 더"
 
+#. translators: 1: number of photos, 2: album privacy, e.g. "Only me".
 #: templates/partials/dashboard-content.php:206
 #: templates/partials/dashboard-content.php:208
-#. translators: 1: number of photos, 2: album privacy, e.g. "Only me".
 #, php-format
-msgid ""
-"Changing this album to \"%2$s\" makes its %1$d item show as \"%2$s\" while "
-"it is in it."
-msgid_plural ""
-"Changing this album to \"%2$s\" makes its %1$d items show as \"%2$s\" while "
-"they are in it."
+msgid "Changing this album to \"%2$s\" makes its %1$d item show as \"%2$s\" while it is in it."
+msgid_plural "Changing this album to \"%2$s\" makes its %1$d items show as \"%2$s\" while they are in it."
 msgstr[0] "이 앨범을 \"%2$s\" 공개 범위로 바꾸면, 들어 있는 %1$d개 항목도 앨범에 있는 동안 \"%2$s\"인 것처럼 표시돼요."
 
 #: templates/partials/dashboard-content.php:209
 msgid "Change album privacy"
 msgstr "앨범 공개 범위 변경"
 
+#. translators: %d: number of photos.
 #: templates/partials/dashboard-content.php:211
 #: templates/partials/dashboard-content.php:213
-#. translators: %d: number of photos.
 #, php-format
 msgid "%d item is in an album and keeps its privacy until it leaves it."
 msgid_plural "%d items are in an album and keep its privacy until they leave it."
 msgstr[0] "%d개 항목은 앨범에 들어 있으며, 앨범에서 빠질 때까지 원래 공개 범위를 유지해요."
 
-#: templates/partials/dashboard-content.php:215
 #. translators: %s: privacy level, e.g. Members.
+#: templates/partials/dashboard-content.php:215
 #, php-format
 msgid "%s (album)"
 msgstr "%s (앨범)"
 
+#. translators: 1: album name, 2: privacy level.
 #: templates/partials/dashboard-content.php:217
 #: templates/partials/shared-ui-frame.php:134
-#. translators: 1: album name, 2: privacy level.
 #, php-format
-msgid ""
-"This photo follows album \"%1$s\" (%2$s). Change the album's privacy, or "
-"take the photo out of the album."
+msgid "This photo follows album \"%1$s\" (%2$s). Change the album's privacy, or take the photo out of the album."
 msgstr "이 사진은 앨범 \"%1$s\"의 공개 범위(%2$s)를 따르고 있어요. 앨범의 공개 범위를 바꾸거나 사진을 앨범에서 빼 보세요."
 
+#. translators: %d: number of photos.
 #: templates/partials/dashboard-content.php:219
 #: templates/partials/dashboard-content.php:221
-#. translators: %d: number of photos.
 #, php-format
 msgid "%d item moved from another album."
 msgid_plural "%d items moved from other albums."
 msgstr[0] "다른 앨범에서 %d개 항목이 옮겨졌어요."
 
+#. translators: %d: number of photos.
 #: templates/partials/dashboard-content.php:223
 #: templates/partials/dashboard-content.php:225
-#. translators: %d: number of photos.
 #, php-format
 msgid "%d item removed; it is back to its own privacy."
 msgid_plural "%d items removed; each is back to its own privacy."
@@ -8171,14 +7646,14 @@ msgstr "YYYY-MM-DD"
 msgid "Value"
 msgstr "값"
 
-#: templates/partials/dashboard-content.php:232
 #. translators: %d: number of items.
+#: templates/partials/dashboard-content.php:232
 #, php-format
 msgid "%d items"
 msgstr "항목 %d개"
 
-#: templates/partials/dashboard-content.php:244
 #. translators: 1: rejected file names, 2: supported extensions.
+#: templates/partials/dashboard-content.php:244
 #, php-format
 msgid "File type not allowed: %1$s. Supported: %2$s"
 msgstr "허용되지 않는 파일 형식이에요: %1$s. 지원 형식: %2$s"
@@ -8188,9 +7663,9 @@ msgstr "허용되지 않는 파일 형식이에요: %1$s. 지원 형식: %2$s"
 msgid "Upload failed."
 msgstr "업로드에 실패했어요."
 
+#. translators: %d: number of files picked for upload.
 #: templates/partials/dashboard-content.php:254
 #: templates/partials/dashboard-content.php:256
-#. translators: %d: number of files picked for upload.
 #, php-format
 msgid "Upload %d file"
 msgid_plural "Upload %d files"
@@ -8379,9 +7854,7 @@ msgid "No collections yet"
 msgstr "아직 컬렉션이 없어요"
 
 #: templates/partials/dashboard-content.php:1387
-msgid ""
-"Save media you like with the Save button, or create a smart collection that "
-"fills itself."
+msgid "Save media you like with the Save button, or create a smart collection that fills itself."
 msgstr "마음에 드는 미디어는 저장 버튼으로 저장하거나, 조건에 따라 자동으로 채워지는 스마트 컬렉션을 만들어 보세요."
 
 #: templates/partials/dashboard-content.php:1388
@@ -8389,9 +7862,7 @@ msgid "Create a smart collection that fills itself from rules you set."
 msgstr "직접 설정한 규칙에 따라 자동으로 채워지는 스마트 컬렉션을 만들어 보세요."
 
 #: templates/partials/dashboard-content.php:1434
-msgid ""
-"Your Favorites collection keeps its name and stays private: only you can "
-"see it. You can change its description."
+msgid "Your Favorites collection keeps its name and stays private: only you can see it. You can change its description."
 msgstr "즐겨찾기 컬렉션의 이름은 바꿀 수 없고 비공개로 유지돼요. 나만 볼 수 있어요. 설명은 바꿀 수 있어요."
 
 #: templates/partials/dashboard-content.php:1442
@@ -8407,15 +7878,11 @@ msgid "Public: anyone can see it"
 msgstr "공개: 누구나 볼 수 있어요"
 
 #: templates/partials/dashboard-content.php:1461
-msgid ""
-"Controls who can open the collection itself. Each item inside keeps its own "
-"privacy."
+msgid "Controls who can open the collection itself. Each item inside keeps its own privacy."
 msgstr "이 컬렉션을 열어볼 수 있는 사람을 설정해요. 컬렉션 안의 각 항목은 자체 공개 범위가 그대로 적용돼요."
 
 #: templates/partials/dashboard-content.php:1494
-msgid ""
-"Media that matches your rules appears automatically. Different fields must "
-"all match; several values of the same field match any of them."
+msgid "Media that matches your rules appears automatically. Different fields must all match; several values of the same field match any of them."
 msgstr "미디어는 규칙에 맞는 것이 자동으로 표시돼요. 서로 다른 조건은 모두 일치해야 하고, 같은 조건의 여러 값은 그중 하나만 일치해도 돼요."
 
 #: templates/partials/dashboard-content.php:1500
@@ -8440,9 +7907,7 @@ msgid "Album Media & Cover"
 msgstr "앨범 미디어 및 커버"
 
 #: templates/partials/dashboard-content.php:1623
-msgid ""
-"Click a thumbnail to toggle selection. Click \"Set Cover\" to choose the "
-"album cover."
+msgid "Click a thumbnail to toggle selection. Click \"Set Cover\" to choose the album cover."
 msgstr "썸네일을 클릭해 선택하거나 해제하세요. 앨범 커버로 쓸 항목은 “커버 설정”을 클릭해 고르세요."
 
 #: templates/partials/dashboard-content.php:1626
@@ -8461,8 +7926,8 @@ msgstr "미디어 더 보기"
 msgid "No tags on this member's media yet."
 msgstr "이 멤버의 미디어에는 아직 태그가 없어요."
 
-#: templates/partials/explore-tag-cloud.php:117
 #. translators: %d: total number of tags.
+#: templates/partials/explore-tag-cloud.php:117
 #, php-format
 msgid "More tags (%d)"
 msgstr "태그 더 보기 (%d)"
@@ -8481,9 +7946,7 @@ msgid "Title cannot be empty."
 msgstr "제목을 입력해 주세요."
 
 #: templates/partials/media-edit-form.php:41
-msgid ""
-"Tick to regenerate the URL slug from the new title. Off by default to keep "
-"inbound links stable."
+msgid "Tick to regenerate the URL slug from the new title. Off by default to keep inbound links stable."
 msgstr "새 제목으로 URL 슬러그를 다시 만들려면 체크하세요. 기존 링크가 계속 작동하도록 기본값은 꺼져 있어요."
 
 #: templates/partials/media-edit-form.php:45
@@ -8503,13 +7966,8 @@ msgid "Allow viewers to download this media"
 msgstr "시청자가 이 미디어를 다운로드할 수 있도록 허용"
 
 #: templates/partials/media-edit-form.php:106
-msgid ""
-"Uncheck to remove the Download button and the player's download option for "
-"this item. It cannot stop someone who can play or view it from saving or "
-"recording it. The site-wide download setting still applies."
-msgstr ""
-"체크를 해제하면 이 항목의 다운로드 버튼과 플레이어의 다운로드 옵션이 사라져요. 다만 재생하거나 볼 수 있는 사람이 미디어를 저장하거나 "
-"녹화하는 것까지는 막을 수 없어요. 사이트 전체 다운로드 설정은 여전히 적용돼요."
+msgid "Uncheck to remove the Download button and the player's download option for this item. It cannot stop someone who can play or view it from saving or recording it. The site-wide download setting still applies."
+msgstr "체크를 해제하면 이 항목의 다운로드 버튼과 플레이어의 다운로드 옵션이 사라져요. 다만 재생하거나 볼 수 있는 사람이 미디어를 저장하거나 녹화하는 것까지는 막을 수 없어요. 사이트 전체 다운로드 설정은 여전히 적용돼요."
 
 #: templates/partials/media-edit-form.php:115
 msgid "Allow comments on this media"
@@ -8573,13 +8031,13 @@ msgstr "저장하지 못했어요. 변경 내용은 그대로 있어요."
 msgid "Delete this comment?"
 msgstr "이 댓글을 삭제할까요?"
 
-#: templates/partials/shared-ui-frame.php:87
 #. translators: used when the comment has exactly one reply.
+#: templates/partials/shared-ui-frame.php:87
 msgid "Delete this comment and its reply?"
 msgstr "이 댓글과 답글을 삭제할까요?"
 
-#: templates/partials/shared-ui-frame.php:89
 #. translators: %d: number of replies (2 or more).
+#: templates/partials/shared-ui-frame.php:89
 #, php-format
 msgid "Delete this comment and its %d replies?"
 msgstr "이 댓글과 답글 %d개를 삭제할까요?"
@@ -8626,8 +8084,8 @@ msgstr "미디어 설정이 저장되었어요."
 msgid "Please select files to upload."
 msgstr "업로드할 파일을 선택해 주세요."
 
-#: templates/partials/shared-ui-frame.php:118
 #. translators: %s: album name.
+#: templates/partials/shared-ui-frame.php:118
 #, php-format
 msgid "Album \"%s\" created!"
 msgstr "\"%s\" 앨범이 만들어졌어요!"
@@ -8660,8 +8118,8 @@ msgstr "링크를 복사하지 못했어요. 열기 버튼을 눌러 새 탭에�
 msgid "This media is not available for download."
 msgstr "이 미디어는 다운로드할 수 없어요."
 
-#: templates/partials/shared-ui-frame.php:132
 #. translators: 1: album name, 2: privacy level.
+#: templates/partials/shared-ui-frame.php:132
 #, php-format
 msgid "Follows album \"%1$s\" (%2$s)"
 msgstr "팔로우 중: \"%1$s\" 앨범 (%2$s)"
@@ -8734,9 +8192,10 @@ msgstr "이 미디어를 기기에 다운로드"
 msgid "Open this media in a new tab"
 msgstr "이 미디어를 새 탭에서 열기"
 
+#. translators: Button verb: open this media item in a new tab (not "public").
 #: templates/partials/shared-ui-frame.php:617
 msgid "Open"
-msgstr "공개"
+msgstr "열기"
 
 #: templates/partials/shared-ui-frame.php:623
 msgid "Report this media for review"
@@ -8786,51 +8245,31 @@ msgstr "변경"
 msgid "Total"
 msgstr "합계"
 
-#: templates/partials/usage-history.php:83
 #. translators: 1: shown count, 2: total count
+#: templates/partials/usage-history.php:83
 #, php-format
 msgid "Showing %1$s of %2$s"
 msgstr "%2$s개 중 %1$s개 표시"
 
-#: wpmediaverse.php:66
 #. translators: 1: required PHP version, 2: PHP version this site runs.
+#: wpmediaverse.php:66
 #, php-format
-msgid ""
-"MediaVerse needs PHP %1$s or later, and this site is running PHP %2$s. The "
-"plugin has stopped itself rather than take the site down. Ask your host to "
-"update PHP. Your media and settings are untouched."
-msgstr ""
-"MediaVerse를 사용하려면 PHP %1$s 이상이 필요하지만, 이 사이트는 PHP %2$s 버전을 사용하고 있어요. 사이트 중단을 "
-"막기 위해 플러그인 실행을 멈췄어요. 호스팅 업체에 PHP 업데이트를 요청해 주세요. 미디어와 설정은 그대로 남아 있어요."
+msgid "MediaVerse needs PHP %1$s or later, and this site is running PHP %2$s. The plugin has stopped itself rather than take the site down. Ask your host to update PHP. Your media and settings are untouched."
+msgstr "MediaVerse를 사용하려면 PHP %1$s 이상이 필요하지만, 이 사이트는 PHP %2$s 버전을 사용하고 있어요. 사이트 중단을 막기 위해 플러그인 실행을 멈췄어요. 호스팅 업체에 PHP 업데이트를 요청해 주세요. 미디어와 설정은 그대로 남아 있어요."
 
 #: wpmediaverse.php:71
-msgid ""
-"MediaVerse could not load: part of the plugin is missing, which usually "
-"means an upload or update did not finish. Re-install the plugin from a "
-"complete copy. Nothing has been deleted. Your media, settings and members "
-"are untouched."
-msgstr ""
-"MediaVerse를 불러올 수 없어요: 플러그인의 일부 파일이 없어요. 보통 업로드나 업데이트가 완료되지 않았을 때 생기는 문제예요. "
-"완전한 사본에서 플러그인을 다시 설치해 주세요. 아무것도 삭제되지 않았어요. 미디어, 설정, 멤버는 그대로 있어요."
+msgid "MediaVerse could not load: part of the plugin is missing, which usually means an upload or update did not finish. Re-install the plugin from a complete copy. Nothing has been deleted. Your media, settings and members are untouched."
+msgstr "MediaVerse를 불러올 수 없어요: 플러그인의 일부 파일이 없어요. 보통 업로드나 업데이트가 완료되지 않았을 때 생기는 문제예요. 완전한 사본에서 플러그인을 다시 설치해 주세요. 아무것도 삭제되지 않았어요. 미디어, 설정, 멤버는 그대로 있어요."
 
 #: wpmediaverse.php:175
-msgid ""
-"MediaVerse: the bundled licensing and update SDK is incomplete, so "
-"automatic updates are turned off. Reinstall the plugin from a complete "
-"package to restore them. Every other feature works normally."
-msgstr ""
-"MediaVerse: 함께 포함된 라이선스 및 업데이트 SDK가 불완전해서 자동 업데이트가 꺼져 있어요. 완전한 패키지로 플러그인을 "
-"다시 설치하면 자동 업데이트가 복원돼요. 다른 모든 기능은 정상적으로 작동해요."
+msgid "MediaVerse: the bundled licensing and update SDK is incomplete, so automatic updates are turned off. Reinstall the plugin from a complete package to restore them. Every other feature works normally."
+msgstr "MediaVerse: 함께 포함된 라이선스 및 업데이트 SDK가 불완전해서 자동 업데이트가 꺼져 있어요. 완전한 패키지로 플러그인을 다시 설치하면 자동 업데이트가 복원돼요. 다른 모든 기능은 정상적으로 작동해요."
 
-#: wpmediaverse.php:290
 #. translators: 1: free version, 2: Pro version present, 3: required Pro version.
+#: wpmediaverse.php:290
 #, php-format
-msgid ""
-"MediaVerse %1$s works best with MediaVerse Pro %3$s or later (you have Pro "
-"%2$s). Please update MediaVerse Pro for full compatibility."
-msgstr ""
-"MediaVerse %1$s은(는) MediaVerse Pro %3$s 이상과 함께 사용할 때 가장 잘 작동해요(현재 Pro %2$s "
-"버전이 설치되어 있어요). 완전한 호환성을 위해 MediaVerse Pro를 업데이트해 주세요."
+msgid "MediaVerse %1$s works best with MediaVerse Pro %3$s or later (you have Pro %2$s). Please update MediaVerse Pro for full compatibility."
+msgstr "MediaVerse %1$s은(는) MediaVerse Pro %3$s 이상과 함께 사용할 때 가장 잘 작동해요(현재 Pro %2$s 버전이 설치되어 있어요). 완전한 호환성을 위해 MediaVerse Pro를 업데이트해 주세요."
 
 #: assets/js/admin/secret-fields.js:71
 msgid "Will be removed when you save"
@@ -8844,8 +8283,8 @@ msgstr "미디어 미리보기"
 msgid "Remove media"
 msgstr "미디어 삭제"
 
-#: assets/js/bp-activity-media.js:346 assets/js/bp-activity-media.js:384
 #. translators: %d: number of files being uploaded.
+#: assets/js/bp-activity-media.js:346 assets/js/bp-activity-media.js:384
 msgid "Uploading %d files..."
 msgstr "%d개 파일 업로드 중..."
 
@@ -9109,9 +8548,7 @@ msgid "Not found"
 msgstr "찾을 수 없음"
 
 #: build/blocks/album-viewer/index.js:1
-msgid ""
-"This album is not public. Only people allowed to see it will see it on this "
-"page; everyone else sees nothing."
+msgid "This album is not public. Only people allowed to see it will see it on this page; everyone else sees nothing."
 msgstr "이 앨범은 공개되지 않았어요. 이 페이지에서는 열람 권한이 있는 사람에게만 보이고, 다른 사람에게는 아무것도 보이지 않아요."
 
 #: build/blocks/album-viewer/index.js:1
@@ -9185,16 +8622,12 @@ msgid "Could not load a preview. The feed will still render on the published pag
 msgstr "미리보기를 불러올 수 없어요. 게시된 페이지에는 피드가 그대로 표시돼요."
 
 #: build/blocks/explore-feed/index.js:1
-msgid ""
-"No media to show yet. Upload media first - the published page shows "
-"whatever exists at the time."
+msgid "No media to show yet. Upload media first - the published page shows whatever exists at the time."
 msgstr "아직 표시할 미디어가 없어요. 먼저 미디어를 업로드해 주세요. 게시된 페이지에는 그 시점에 있는 미디어가 표시돼요."
 
-#: build/blocks/explore-feed/index.js:2
 #. translators: %d: items per page setting.
-msgid ""
-"Preview sample. Visitors filter and search this feed live; the published "
-"page shows up to %d items."
+#: build/blocks/explore-feed/index.js:2
+msgid "Preview sample. Visitors filter and search this feed live; the published page shows up to %d items."
 msgstr "미리보기 샘플이에요. 방문자는 이 피드를 실시간으로 필터링하고 검색할 수 있으며, 게시된 페이지에는 최대 %d개 항목이 표시돼요."
 
 #: build/blocks/media-grid/index.js:1
@@ -9270,27 +8703,21 @@ msgid "Could not load a preview. The grid will still render on the published pag
 msgstr "미리보기를 불러오지 못했어요. 그리드는 게시된 페이지에 그대로 표시돼요."
 
 #: build/blocks/media-grid/index.js:1
-msgid ""
-"No media matches these filters yet. Widen the filters, or upload media "
-"first - the published page will show whatever matches at the time."
-msgstr ""
-"아직 이 필터에 맞는 미디어가 없어요. 필터 조건을 넓히거나 먼저 미디어를 업로드해 주세요. 게시된 페이지에는 그 시점에 일치하는 "
-"항목이 표시돼요."
+msgid "No media matches these filters yet. Widen the filters, or upload media first - the published page will show whatever matches at the time."
+msgstr "아직 이 필터에 맞는 미디어가 없어요. 필터 조건을 넓히거나 먼저 미디어를 업로드해 주세요. 게시된 페이지에는 그 시점에 일치하는 항목이 표시돼요."
 
-#: build/blocks/media-grid/index.js:2
 #. translators: 1: number shown in the editor preview, 2: items per page setting.
-msgid ""
-"Previewing %1$d of up to %2$d items. Live counts update on the published "
-"page."
+#: build/blocks/media-grid/index.js:2
+msgid "Previewing %1$d of up to %2$d items. Live counts update on the published page."
 msgstr "최대 %2$d개 항목 중 %1$d개를 미리보기로 표시하고 있어요. 실시간 개수는 게시된 페이지에서 업데이트돼요."
 
-#: build/blocks/media-grid/index.js:3
 #. translators: %d: items per page setting.
+#: build/blocks/media-grid/index.js:3
 msgid "Preview sample. The published page shows up to %d items without page links."
 msgstr "미리보기 샘플이에요. 게시된 페이지에는 페이지 링크 없이 최대 %d개 항목이 표시돼요."
 
-#: build/blocks/media-grid/index.js:4
 #. translators: %d: items per page setting.
+#: build/blocks/media-grid/index.js:4
 msgid "Preview sample. The published page shows up to %d items with pagination."
 msgstr "미리보기 샘플이에요. 게시된 페이지에는 페이지 나누기와 함께 최대 %d개 항목이 표시돼요."
 
@@ -9375,12 +8802,8 @@ msgid "Drag & drop upload area will appear on the frontend."
 msgstr "끌어다 놓기 업로드 영역이 프런트엔드에 표시돼요."
 
 #: build/blocks/member-photos/index.js:1
-msgid ""
-"Specific user ID to show, or leave empty (0) to auto-detect: BuddyPress "
-"displayed member → post author → current user."
-msgstr ""
-"표시할 특정 사용자 ID를 입력하거나, 비워 두면(0) 다음 순서로 자동 감지해요: BuddyPress 표시 멤버 → 글 작성자 → "
-"현재 사용자."
+msgid "Specific user ID to show, or leave empty (0) to auto-detect: BuddyPress displayed member → post author → current user."
+msgstr "표시할 특정 사용자 ID를 입력하거나, 비워 두면(0) 다음 순서로 자동 감지해요: BuddyPress 표시 멤버 → 글 작성자 → 현재 사용자."
 
 #: build/blocks/member-photos/index.js:1
 msgid "Show member header"
@@ -9415,9 +8838,7 @@ msgid "Member photos load from this user's media on the frontend."
 msgstr "멤버 사진은 프런트엔드에서 이 멤버의 미디어를 불러와요."
 
 #: build/blocks/pdf-viewer/index.js:1
-msgid ""
-"Numeric ID of an MVS media item whose file is a PDF. Upload your PDF first "
-"via the Upload page or shortcode."
+msgid "Numeric ID of an MVS media item whose file is a PDF. Upload your PDF first via the Upload page or shortcode."
 msgstr "파일이 PDF인 MVS 미디어 항목의 숫자 ID예요. 먼저 업로드 페이지나 숏코드를 통해 PDF를 업로드해 주세요."
 
 #: build/blocks/pdf-viewer/index.js:1
@@ -9429,12 +8850,8 @@ msgid "Show browser PDF toolbar"
 msgstr "브라우저 PDF 도구 모음 표시"
 
 #: build/blocks/pdf-viewer/index.js:1
-msgid ""
-"Toggle the native PDF toolbar (page navigation, zoom, download). Browser "
-"support varies - Chrome and Firefox honor it, Safari ignores."
-msgstr ""
-"브라우저 기본 PDF 도구 모음(페이지 이동, 확대/축소, 다운로드)을 켜거나 끌 수 있어요. 브라우저마다 지원 여부가 달라요. "
-"Chrome과 Firefox에서는 적용되지만 Safari에서는 무시돼요."
+msgid "Toggle the native PDF toolbar (page navigation, zoom, download). Browser support varies - Chrome and Firefox honor it, Safari ignores."
+msgstr "브라우저 기본 PDF 도구 모음(페이지 이동, 확대/축소, 다운로드)을 켜거나 끌 수 있어요. 브라우저마다 지원 여부가 달라요. Chrome과 Firefox에서는 적용되지만 Safari에서는 무시돼요."
 
 #: build/blocks/pdf-viewer/index.js:1
 msgid "PDF Viewer"
@@ -9448,148 +8865,15 @@ msgstr "PDF가 프런트엔드에서 페이지 안에 직접 표시돼요."
 msgid "Set a Media ID in the sidebar - the file must be a PDF."
 msgstr "사이드바에서 미디어 ID를 설정해 주세요. 파일은 PDF여야 해요."
 
-#: templates/media-single.php:518
-#. translators: 1: document type, 2: file size.
-#, php-format
-msgctxt "document card detail"
-msgid "%1$s document, %2$s"
-msgstr "%1$s 문서, %2$s"
-
 #: build/blocks/album-viewer/block.json
 msgctxt "block title"
 msgid "Album Viewer"
 msgstr "앨범 뷰어"
 
-#: build/blocks/dashboard-view/block.json
-msgctxt "block title"
-msgid "MVS Dashboard View"
-msgstr "MVS 대시보드 보기"
-
-#: build/blocks/explore-feed/block.json
-msgctxt "block title"
-msgid "Explore Feed"
-msgstr "탐색 피드"
-
-#: build/blocks/explore-view/block.json
-msgctxt "block title"
-msgid "MVS Explore View"
-msgstr "MVS 탐색 보기"
-
-#: build/blocks/media-grid/block.json
-msgctxt "block title"
-msgid "Media Grid"
-msgstr "미디어 그리드"
-
-#: build/blocks/media-player/block.json
-msgctxt "block title"
-msgid "Media Player"
-msgstr "미디어 플레이어"
-
-#: build/blocks/media-social/block.json
-msgctxt "block title"
-msgid "MVS Media Social"
-msgstr "MVS 미디어 소셜"
-
-#: build/blocks/media-stats/block.json
-msgctxt "block title"
-msgid "Media Stats"
-msgstr "미디어 통계"
-
-#: build/blocks/media-upload/block.json
-msgctxt "block title"
-msgid "Media Upload"
-msgstr "미디어 업로드"
-
-#: build/blocks/member-photos/block.json
-msgctxt "block title"
-msgid "Member Photos"
-msgstr "멤버 사진"
-
-#: build/blocks/pdf-viewer/block.json
-msgctxt "block title"
-msgid "PDF Viewer"
-msgstr "PDF 뷰어"
-
-#: build/blocks/shared-ui/block.json
-msgctxt "block title"
-msgid "MVS Shared UI"
-msgstr "MVS 공용 UI"
-
 #: build/blocks/album-viewer/block.json
 msgctxt "block description"
 msgid "Display a MediaVerse album with its media items."
 msgstr "MediaVerse 앨범과 포함된 미디어 항목을 표시해요."
-
-#: build/blocks/dashboard-view/block.json
-msgctxt "block description"
-msgid ""
-"Internal dashboard store for My Media/Albums/Favorites. Not a user-facing "
-"block."
-msgstr "내 미디어, 앨범, 즐겨찾기를 위한 내부 대시보드 스토어예요. 사용자에게 보이는 블록이 아니에요."
-
-#: build/blocks/explore-feed/block.json
-msgctxt "block description"
-msgid "A discover/explore feed showing trending and recent MediaVerse media."
-msgstr "인기 및 최신 MediaVerse 미디어를 보여주는 탐색 피드예요."
-
-#: build/blocks/explore-view/block.json
-msgctxt "block description"
-msgid "Internal explore page tag cloud store. Not a user-facing block."
-msgstr "탐색 페이지의 태그 클라우드를 위한 내부 스토어예요. 사용자에게 보이는 블록이 아니에요."
-
-#: build/blocks/media-grid/block.json
-msgctxt "block description"
-msgid "Display a grid of media items from MediaVerse."
-msgstr "MediaVerse의 미디어 항목을 그리드로 표시해요."
-
-#: build/blocks/media-player/block.json
-msgctxt "block description"
-msgid "Video and audio player for MediaVerse media items."
-msgstr "MediaVerse 미디어 항목을 위한 동영상 및 오디오 플레이어예요."
-
-#: build/blocks/media-social/block.json
-msgctxt "block description"
-msgid ""
-"Internal social interactions store for single media/album pages. Not a "
-"user-facing block."
-msgstr "단일 미디어 및 앨범 페이지의 소셜 상호작용을 위한 내부 스토어예요. 사용자에게 보이는 블록이 아니에요."
-
-#: build/blocks/media-stats/block.json
-msgctxt "block description"
-msgid "Display media statistics dashboard for MediaVerse."
-msgstr "MediaVerse 미디어 통계 대시보드를 표시해요."
-
-#: build/blocks/media-upload/block.json
-msgctxt "block description"
-msgid "A drag-and-drop media upload form for MediaVerse."
-msgstr "MediaVerse용 드래그 앤 드롭 미디어 업로드 양식이에요."
-
-#: build/blocks/member-photos/block.json
-msgctxt "block description"
-msgid ""
-"Display a member's photos. Auto-detects the displayed BuddyPress member, "
-"the post author, or the current user - or pick a specific user. Drop into "
-"any sidebar, FSE template part, or BuddyPress profile area."
-msgstr ""
-"멤버의 사진을 표시해요. 현재 표시 중인 BuddyPress 멤버, 글 작성자 또는 현재 사용자를 자동으로 감지하며, 특정 사용자를 "
-"직접 선택할 수도 있어요. 사이드바, FSE 템플릿 파트 또는 BuddyPress 프로필 영역에 추가할 수 있어요."
-
-#: build/blocks/pdf-viewer/block.json
-msgctxt "block description"
-msgid ""
-"Embed a PDF document inline using the browser's native PDF viewer. Pick a "
-"media item that's already been uploaded; the viewer respects the same "
-"privacy + access rules as other media."
-msgstr ""
-"브라우저 기본 PDF 뷰어로 PDF 문서를 페이지에 직접 삽입해요. 이미 업로드된 미디어 항목을 선택해요. 뷰어는 다른 미디어와 같은 "
-"공개 범위 및 접근 규칙을 따라요."
-
-#: build/blocks/shared-ui/block.json
-msgctxt "block description"
-msgid ""
-"Internal shared UI store (toast, confirm, tag autocomplete). Not a "
-"user-facing block."
-msgstr "공용 UI 내부 스토어예요(토스트, 확인, 태그 자동완성). 사용자에게 보이는 블록이 아니에요."
 
 #: build/blocks/album-viewer/block.json
 msgctxt "block keyword"
@@ -9606,6 +8890,26 @@ msgstr "갤러리"
 msgctxt "block keyword"
 msgid "collection"
 msgstr "컬렉션"
+
+#: build/blocks/dashboard-view/block.json
+msgctxt "block title"
+msgid "MVS Dashboard View"
+msgstr "MVS 대시보드 보기"
+
+#: build/blocks/dashboard-view/block.json
+msgctxt "block description"
+msgid "Internal dashboard store for My Media/Albums/Favorites. Not a user-facing block."
+msgstr "내 미디어, 앨범, 즐겨찾기를 위한 내부 대시보드 스토어예요. 사용자에게 보이는 블록이 아니에요."
+
+#: build/blocks/explore-feed/block.json
+msgctxt "block title"
+msgid "Explore Feed"
+msgstr "탐색 피드"
+
+#: build/blocks/explore-feed/block.json
+msgctxt "block description"
+msgid "A discover/explore feed showing trending and recent MediaVerse media."
+msgstr "인기 및 최신 MediaVerse 미디어를 보여주는 탐색 피드예요."
 
 #: build/blocks/explore-feed/block.json
 msgctxt "block keyword"
@@ -9627,6 +8931,26 @@ msgctxt "block keyword"
 msgid "trending"
 msgstr "트렌딩"
 
+#: build/blocks/explore-view/block.json
+msgctxt "block title"
+msgid "MVS Explore View"
+msgstr "MVS 탐색 보기"
+
+#: build/blocks/explore-view/block.json
+msgctxt "block description"
+msgid "Internal explore page tag cloud store. Not a user-facing block."
+msgstr "탐색 페이지의 태그 클라우드를 위한 내부 스토어예요. 사용자에게 보이는 블록이 아니에요."
+
+#: build/blocks/media-grid/block.json
+msgctxt "block title"
+msgid "Media Grid"
+msgstr "미디어 그리드"
+
+#: build/blocks/media-grid/block.json
+msgctxt "block description"
+msgid "Display a grid of media items from MediaVerse."
+msgstr "MediaVerse의 미디어 항목을 그리드로 표시해요."
+
 #: build/blocks/media-grid/block.json
 msgctxt "block keyword"
 msgid "grid"
@@ -9644,6 +8968,16 @@ msgid "photos"
 msgstr "사진"
 
 #: build/blocks/media-player/block.json
+msgctxt "block title"
+msgid "Media Player"
+msgstr "미디어 플레이어"
+
+#: build/blocks/media-player/block.json
+msgctxt "block description"
+msgid "Video and audio player for MediaVerse media items."
+msgstr "MediaVerse 미디어 항목을 위한 동영상 및 오디오 플레이어예요."
+
+#: build/blocks/media-player/block.json
 msgctxt "block keyword"
 msgid "video"
 msgstr "동영상"
@@ -9657,6 +8991,26 @@ msgstr "오디오"
 msgctxt "block keyword"
 msgid "player"
 msgstr "플레이어"
+
+#: build/blocks/media-social/block.json
+msgctxt "block title"
+msgid "MVS Media Social"
+msgstr "MVS 미디어 소셜"
+
+#: build/blocks/media-social/block.json
+msgctxt "block description"
+msgid "Internal social interactions store for single media/album pages. Not a user-facing block."
+msgstr "단일 미디어 및 앨범 페이지의 소셜 상호작용을 위한 내부 스토어예요. 사용자에게 보이는 블록이 아니에요."
+
+#: build/blocks/media-stats/block.json
+msgctxt "block title"
+msgid "Media Stats"
+msgstr "미디어 통계"
+
+#: build/blocks/media-stats/block.json
+msgctxt "block description"
+msgid "Display media statistics dashboard for MediaVerse."
+msgstr "MediaVerse 미디어 통계 대시보드를 표시해요."
 
 #: build/blocks/media-stats/block.json
 msgctxt "block keyword"
@@ -9674,6 +9028,16 @@ msgid "dashboard"
 msgstr "대시보드"
 
 #: build/blocks/media-upload/block.json
+msgctxt "block title"
+msgid "Media Upload"
+msgstr "미디어 업로드"
+
+#: build/blocks/media-upload/block.json
+msgctxt "block description"
+msgid "A drag-and-drop media upload form for MediaVerse."
+msgstr "MediaVerse용 드래그 앤 드롭 미디어 업로드 양식이에요."
+
+#: build/blocks/media-upload/block.json
 msgctxt "block keyword"
 msgid "upload"
 msgstr "업로드"
@@ -9682,6 +9046,16 @@ msgstr "업로드"
 msgctxt "block keyword"
 msgid "file"
 msgstr "파일"
+
+#: build/blocks/member-photos/block.json
+msgctxt "block title"
+msgid "Member Photos"
+msgstr "멤버 사진"
+
+#: build/blocks/member-photos/block.json
+msgctxt "block description"
+msgid "Display a member's photos. Auto-detects the displayed BuddyPress member, the post author, or the current user - or pick a specific user. Drop into any sidebar, FSE template part, or BuddyPress profile area."
+msgstr "멤버의 사진을 표시해요. 현재 표시 중인 BuddyPress 멤버, 글 작성자 또는 현재 사용자를 자동으로 감지하며, 특정 사용자를 직접 선택할 수도 있어요. 사이드바, FSE 템플릿 파트 또는 BuddyPress 프로필 영역에 추가할 수 있어요."
 
 #: build/blocks/member-photos/block.json
 msgctxt "block keyword"
@@ -9710,6 +9084,16 @@ msgid "rtmedia"
 msgstr "rtmedia"
 
 #: build/blocks/pdf-viewer/block.json
+msgctxt "block title"
+msgid "PDF Viewer"
+msgstr "PDF 뷰어"
+
+#: build/blocks/pdf-viewer/block.json
+msgctxt "block description"
+msgid "Embed a PDF document inline using the browser's native PDF viewer. Pick a media item that's already been uploaded; the viewer respects the same privacy + access rules as other media."
+msgstr "브라우저 기본 PDF 뷰어로 PDF 문서를 페이지에 직접 삽입해요. 이미 업로드된 미디어 항목을 선택해요. 뷰어는 다른 미디어와 같은 공개 범위 및 접근 규칙을 따라요."
+
+#: build/blocks/pdf-viewer/block.json
 #, fuzzy
 msgctxt "block keyword"
 msgid "pdf"
@@ -9729,6 +9113,16 @@ msgstr "임베드"
 msgctxt "block keyword"
 msgid "viewer"
 msgstr "뷰어"
+
+#: build/blocks/shared-ui/block.json
+msgctxt "block title"
+msgid "MVS Shared UI"
+msgstr "MVS 공용 UI"
+
+#: build/blocks/shared-ui/block.json
+msgctxt "block description"
+msgid "Internal shared UI store (toast, confirm, tag autocomplete). Not a user-facing block."
+msgstr "공용 UI 내부 스토어예요(토스트, 확인, 태그 자동완성). 사용자에게 보이는 블록이 아니에요."
 
 #: theme.json
 msgctxt "Color name"

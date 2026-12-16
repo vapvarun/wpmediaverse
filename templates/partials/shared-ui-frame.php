@@ -614,7 +614,7 @@ wp_interactivity_state(
 					<?php endif; ?>
 					<a class="mvs-lightbox-action" data-wp-bind--href="state.lightboxPermalink" target="_blank" aria-label="<?php esc_attr_e( 'Open this media in a new tab', 'wpmediaverse' ); ?>">
 						<i data-lucide="external-link" aria-hidden="true"></i>
-						<span class="mvs-lightbox-action__label"><?php esc_html_e( 'Open', 'wpmediaverse' ); ?></span>
+						<span class="mvs-lightbox-action__label"><?php /* translators: Button verb: open this media item in a new tab (not "public"). */ esc_html_e( 'Open', 'wpmediaverse' ); ?></span>
 					</a>
 					<?php // Reporting is a Pro feature: Free has no queue/UI to read or resolve reports. ?>
 					<?php // Shown by default; site owners opt out in Settings -> Moderation. ?>
