@@ -108,7 +108,7 @@
     },
     "like": {
       "meaning": "to express approval of media (or that approval)",
-      "de_DE": "liken",
+      "de_DE": "Gefällt mir / liken",
       "fr_FR": "aimer",
       "es_ES": "me gusta",
       "it_IT": "mi piace",
@@ -172,7 +172,7 @@
       "zh_CN": "标签"
     },
     "filter": {
-      "meaning": "a visual effect or adjustment applied to media",
+      "meaning": "to narrow a list to matching items, or a visual effect applied to a photo",
       "de_DE": "Filter",
       "fr_FR": "filtre",
       "es_ES": "filtro",
@@ -182,7 +182,7 @@
       "ru_RU": "фильтр",
       "ja": "フィルター",
       "ko_KR": "필터",
-      "zh_CN": "滤镜"
+      "zh_CN": "筛选 / 滤镜"
     },
     "member": {
       "meaning": "a registered person using the media platform",
@@ -277,12 +277,12 @@
     },
     "download": {
       "meaning": "to save media to one's device",
-      "de_DE": "herunterladen",
+      "de_DE": "herunterladen / Download",
       "fr_FR": "télécharger",
       "es_ES": "descargar",
-      "it_IT": "scaricare",
+      "it_IT": "scaricare / download",
       "nl_NL": "downloaden",
-      "pt_BR": "baixar",
+      "pt_BR": "baixar / download",
       "ru_RU": "скачать",
       "ja": "ダウンロード",
       "ko_KR": "다운로드",
