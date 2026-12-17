@@ -146,6 +146,7 @@
 			setCover: loadMoreBtn.dataset.setCover || '',
 			tag: loadMoreBtn.dataset.tag || '',
 			category: loadMoreBtn.dataset.category || '',
+			mediaType: loadMoreBtn.dataset.mediaType || '',
 			search: loadMoreBtn.dataset.search || '',
 			scope: loadMoreBtn.dataset.scope || '',
 			author: loadMoreBtn.dataset.author || '',
@@ -213,8 +214,8 @@
 			url.searchParams.set( 'orderby', sortKey );
 			url.searchParams.set( 'order', 'asc' === pageQuery.get( 'order' ) ? 'asc' : 'desc' );
 		}
-		// And the type the toolbar filtered to.
-		var typeKey = pageQuery.get( 'mvs_type' );
+		// And the type: a gallery's fixed type first, else the one the toolbar filtered to.
+		var typeKey = config.mediaType || pageQuery.get( 'mvs_type' );
 		if ( 'media' === config.endpoint && [ 'image', 'video', 'audio' ].indexOf( typeKey ) !== -1 ) {
 			url.searchParams.set( 'media_type', typeKey );
 		}
