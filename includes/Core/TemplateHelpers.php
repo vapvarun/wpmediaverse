@@ -2401,9 +2401,11 @@ class TemplateHelpers implements TemplateHelpersInterface {
 	 *                                the current search, tag and category.
 	 * @param bool       $capped      $total_items came from count_up_to(): above
 	 *                                the cap it reads "1,000+ items". @since 2.8.0
+	 * @param bool       $type_filter Offer the Type select. False for a gallery
+	 *                                fixed to one type, where it would do nothing. @since 2.8.1
 	 * @return string Escaped HTML.
 	 */
-	public function render_explore_sort_toolbar( int $total_items, ?array $hidden = null, bool $capped = false ): string {
+	public function render_explore_sort_toolbar( int $total_items, ?array $hidden = null, bool $capped = false, bool $type_filter = true ): string {
 		// Nothing to sort. A Type filter that matched nothing keeps the bar, so
 		// the visitor can change it back.
 		if ( $total_items < 1 && '' === $this->explore_type() ) {
@@ -2435,7 +2437,7 @@ class TemplateHelpers implements TemplateHelpersInterface {
 						_n( '%s item', '%s items', $total_items, 'wpmediaverse' ),
 						number_format_i18n( $total_items )
 					),
-				'filters' => get_query_var( 'mvs_profile_user' ) ? array() : array(
+				'filters' => ( ! $type_filter || get_query_var( 'mvs_profile_user' ) ) ? array() : array(
 					array(
 						'name'    => 'mvs_type',
 						'label'   => __( 'Type', 'wpmediaverse' ),

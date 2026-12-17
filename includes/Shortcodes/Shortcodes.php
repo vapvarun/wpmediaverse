@@ -169,9 +169,11 @@ class Shortcodes {
 	 * "handled". An unknown slug falls through to the grid rather than erroring.
 	 *
 	 * An EMPTY layout is offered too, meaning "the site's layout", so a gallery
-	 * on any page follows the owner's feed layout. Only for an unscoped gallery:
-	 * the platform layouts draw the whole library and cannot honour an author or
-	 * type filter, so a profile gallery would otherwise list everyone's media.
+	 * on any page follows the owner's feed layout, a type-filtered one included
+	 * (the platform layouts honour an image/video/audio mediaType; any other type
+	 * keeps the grid). Not for an author-scoped gallery:
+	 * the platform layouts cannot honour an author filter, so a profile gallery
+	 * would otherwise list everyone's media.
 	 *
 	 * Called by the media-grid render, which [mvs_gallery] renders through, so
 	 * the block and the shortcode answer alike.
@@ -187,7 +189,8 @@ class Shortcodes {
 		if ( '' !== $layout && self::is_core_grid_layout( $layout ) ) {
 			return '';
 		}
-		if ( '' === $layout && ( ! empty( $args['userId'] ) || ! empty( $args['mediaType'] ) ) ) {
+		$mvs_type = (string) ( $args['mediaType'] ?? '' );
+		if ( '' === $layout && ( ! empty( $args['userId'] ) || ( '' !== $mvs_type && ! in_array( $mvs_type, \WPMediaVerse\Core\MediaTypes::MEDIA_LIBRARY, true ) ) ) ) {
 			return '';
 		}
 
