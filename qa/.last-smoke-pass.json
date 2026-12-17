@@ -1,20 +1,22 @@
 {
   "release_version": "2.8.1",
   "mode": "combo",
-  "ran_at": "2026-12-16T19:05:41Z",
+  "ran_at": "2026-12-17T08:53:42Z",
   "free_version": "2.8.1",
   "pro_version": "2.8.1",
   "commits": {
-    "free": "32e5ea21",
-    "pro": "7e9a6c7e",
-    "buddynext": "1.3.3 @ d874d56d0",
+    "free": "9c9d12d6",
+    "pro": "a5f509a7",
+    "buddynext": "1.3.3",
     "theme": "Reign 8.1.4"
   },
+  "scope": "Delta walk on the retag. Since the 2026-12-16 pass (Free 32e5ea21 / Pro 7e9a6c7e), the code changes are 9c9d12d6 (type-filtered gallery follows the feed layout), 903fa358 (feed layouts honour mediaType), b569fca7 (no Explore H1 in embedded galleries, Dribbble spacing) and a5f509a7 (gallery type in its own variable). Section C was re-run on the final HEADs, plus the D gallery/feed rows. Other sections carry forward from 2026-12-16.",
   "sections": {
     "A_fresh_install": {
       "pass": 2,
       "fail": 0,
-      "skipped": 3
+      "skipped": 3,
+      "note": "carried from 2026-12-16; MVS_VERSION and MVS_PRO_VERSION both 2.8.1, re-confirmed"
     },
     "B_upgrade": {
       "pass": 0,
@@ -22,19 +24,18 @@
       "skipped": 3
     },
     "C_core_flows": {
-      "pass": 21,
+      "pass": 16,
       "fail": 0,
-      "skipped": 4
+      "skipped": 0
     },
     "D_regression_guards": {
-      "pass": 39,
+      "pass": 9,
       "fail": 0,
-      "skipped": 8,
-      "known": 2,
-      "note": "49 rows walked 2026-12-16 UTC on Free 32e5ea21 / Pro 7e9a6c7e; skipped = BuddyPress-only, Space/bridge fixture, fresh-install i18n"
+      "skipped": 0,
+      "note": "gallery/feed rows on a5f509a7; the other 40 rows carried from 2026-12-16 (32e5ea21/7e9a6c7e), untouched by this diff"
     },
     "E_pro_smoke": {
-      "pass": 5,
+      "pass": 4,
       "fail": 0,
       "skipped": 0
     },
@@ -89,11 +90,6 @@
       "needs": "walk"
     },
     {
-      "id": "P1h.mailpit-option-1-negative-both-directions",
-      "reason": "Option 0: no email for battle 40 (Mailpit total unchanged at 188). Option 1: exactly one email to qa_r6_mv_b. Fully covered; listed only to record Mailpit totals.",
-      "needs": "none"
-    },
-    {
       "id": "C.collections.add-item",
       "reason": "/mvs/v1/collections/{id}/items is read-only (GET id,page,per_page); the walker's POST was the wrong call, not a missing route. Adding an item through the manual-collection UI was not walked.",
       "needs": "walk add-to-collection from the lightbox or My Media"
@@ -107,32 +103,29 @@
       "id": "D.space-drive-rows",
       "reason": "D.drive-access-media-vs-doc and the Space half of D.anon-doc-read-void need a Space and a drive-access bridge; none on this site",
       "needs": "BuddyNext Space with the MediaVerse drive bridge"
+    },
+    {
+      "id": "D.gallery-type-audio",
+      "reason": "no audio media on this site",
+      "needs": "an audio item to prove type=\"audio\" on a feed layout"
     }
   ],
   "coverage": {
-    "viewport_390": "run by Opus with device emulation: my-media, explore-media, tournaments, battles, challenges, album; no page overflow, the tab strips scroll on purpose",
     "viewport_1440": "run",
-    "dark": "not run this pass",
-    "rtl": "not run this pass",
+    "viewport_390": "run with device emulation and 390px frames: the four layout pages, the type gallery, video and document galleries; scrollWidth <= 390 on every one",
+    "dark": "not run",
+    "rtl": "not run",
     "multisite": "na",
-    "first_hour_fresh_install": "not run (A rows skipped on a live dev site)",
+    "first_hour_fresh_install": "not run",
     "concurrency": "not run"
   },
   "gates": {
-    "contract_audit": "3 errors, all false positives (constant-named hooks and option); 99 warnings, not triaged",
-    "wppqa_run_checks_full": "INCOMPLETE: phpunit rows need the WP test lib, crawl base_url 'auto' invalid, rest-api gate could not see MVS_PLUGIN_DIR via the wrapper; developer ran static, security and unit gates separately",
-    "jobs_audit": "35/35 scheduled hooks listed after 35fbb2fb (card 10613151681 Done); 0 MediaVerse AS queries on visitor requests"
+    "contract_audit": "not re-run (no hook or key changes in the delta)",
+    "wppqa_run_checks_full": "not re-run",
+    "debug_log": "baseline 1675746 bytes; the new lines are all from wp eval CLI probes, none from page or REST requests"
   },
   "layer1_delta": [
-    "Walker failure 1 (orphan mediaverse.comment_reply row): by design, hidden via mvs_community_notification_visible and the unread count drops; not a failure",
-    "Walker failure 4 (private file direct 200 for a guest): by design, random-named files are served directly on Apache and nginx, documented in privacy-access-control.md",
-    "Walker debug line 15:53:41 Deactivator deprecated arg: from Opus's rolled-back purge test, not the product",
-    "Walker could not reach 390px; Opus ran 390 with device emulation",
-    "Walker marked the search empty state untested (synthetic input); Opus typed it for real and found the pre-existing gap (card 10613903710)",
-    "Walker 'collections add-item no route': wrong method; the items route is GET-only",
-    "D walker: D.search-empty-state confirmed as known 10613903710",
-    "D walker failure D.type-filter-empty-dead-end re-verified by Opus in the browser (instagram layout, Type=Audio): bare message, selects kept, no Browse all; pre-existing since 2.6.1, card 10614094448",
-    "Runbook D rows with stale text (not regressions): blank-video-poster, public-media-cacheable-local, grid-render-n-plus-1, block-empty-state-silent, documents-privacy-vocabulary, touch-floor, lightbox-reactions-a11y, notification-hook-message-link"
+    "Found on 903fa358 and fixed in a5f509a7: the instagram feed-card partial overwrote $mvs_media_type, so Explore Load More carried the last card's type (media_type=image) and videos never loaded after page 1. Re-verified on a5f509a7: Explore on instagram and pinterest loads all 168/169, with 9 videos and no media_type in the page 2+ requests."
   ],
   "manual_required": [
     "F.firefox-desktop: manual",
@@ -144,269 +137,129 @@
   ],
   "rows": [
     {
-      "id": "A.version-option",
+      "id": "C.upload-persists",
       "result": "pass",
-      "evidence": "MVS_VERSION and MVS_PRO_VERSION both 2.8.1; Reign active; both plugins active"
+      "evidence": "Fresh member qa_fresh_1217 POST /media -> 201 (697 private, 698 public); both in My Media after reload, labelled Only me / Public"
     },
     {
-      "id": "A.pages-exist",
+      "id": "C.privacy.other-member",
       "result": "pass",
-      "evidence": "/my-media/, /explore-media/, /media/battles/, /media/challenges/, /media/tournaments/ all load"
+      "evidence": "qa_r6_mv_b GET /media/697 -> 404; profile Media tab of the owner hides 697 and shows 698"
     },
     {
-      "id": "A1-A5.fresh-install",
-      "result": "skipped",
-      "evidence": "live site, cannot run a fresh install"
-    },
-    {
-      "id": "B1-B3.upgrade",
-      "result": "skipped",
-      "evidence": "live site, no prior-version upgrade performed"
-    },
-    {
-      "id": "P1a.comments-off.modal-lightbox-rest",
+      "id": "C.privacy.guest",
       "result": "pass",
-      "evidence": "Amina edit modal unticked 'Allow comments': MV lightbox shows 'Comments are turned off for this item.' with 0 visible inputs; B POST /mvs/v1/media/677/comments -> 403 mvs_comments_off; re-enable saved (allow_comments=1, persists after reload), B POST -> 201; untick saved, B POST -> 403. Re-walked on Free 35fbb2fb / Pro 57902dab with the same results."
+      "evidence": "guest GET /media/697 -> 404, 698 -> 200"
     },
     {
-      "id": "P1a.comments-off.buddynext-lightbox",
+      "id": "C.owner-profile-media-only-me",
       "result": "pass",
-      "evidence": "BuddyNext 1.3.3 @ d874d56d0 lightbox (profile Media tab) shows 'Comments are turned off for this item.' and no comment input"
+      "evidence": "/members/qa_fresh_1217/media/ as the owner shows both the Only me and the public photo (card 10615928178 not reproduced)"
     },
     {
-      "id": "P1b.reply-notification-bell",
+      "id": "C.signed-url",
       "result": "pass",
-      "evidence": "BN /notifications/ for A: 'qa_r6_mv_b replied to your comment on qa a1 7'; wp_bn_notifications type mediaverse.comment_reply; mvs row comment_reply"
+      "evidence": "owner signed URL 200, forged mvs_sig 403, other member's signed-url request 404"
     },
     {
-      "id": "P1b.self-reply-notifies-nobody",
+      "id": "C.reaction",
       "result": "pass",
-      "evidence": "A replied to own comment (id 244): no new bn or mvs notification row"
+      "evidence": "B love on 698 -> 200, stats reactions 1, owner notification 'qa_r6_mv_b reacted to Morning ferry to the island'"
     },
     {
-      "id": "P1b.delete-reply-removes-bell-row",
+      "id": "C.favorite",
       "result": "pass",
-      "evidence": "UI row gone and unread 4 -> 3, mvs row removed; BUT bn row 27540 still in DB (see failure P1b.bell-row-orphan)"
+      "evidence": "POST /media/698/favorite 200, listed in /me/favorites"
     },
     {
-      "id": "P1c.explore-own-private-excluded",
+      "id": "C.follow",
       "result": "pass",
-      "evidence": "A: /explore-media/ DOM has no link to 676, REST /media?per_page=100 has 100 items without 676; ?author=16342 REST returns 676 for owner; B REST author=16342 returns 0 and /media/676 -> 404"
+      "evidence": "POST /users/16701/follow 200, follower listed; unfollow 200"
     },
     {
-      "id": "P1d.gallery-inherits-feed-layout",
+      "id": "C.comment",
       "result": "pass",
-      "evidence": "/qa-281-gallery/ ([mvs_gallery] no layout) as admin renders Instagram-style cards (author header, Follow, large image); site option mvs_pro_feed_layout=instagram"
+      "evidence": "B comment 201, visible to the owner"
     },
     {
-      "id": "P1d.gallery-layout-grid",
+      "id": "C.comments-off",
       "result": "pass",
-      "evidence": "temp page with [mvs_gallery layout=grid] renders .mvs-media-grid with 12 .mvs-grid-item and no Follow header (page deleted)"
+      "evidence": "owner allow_comments false -> 200; B POST -> 403 mvs_comments_off"
     },
     {
-      "id": "P1e.album-privacy-prompt-album-page",
+      "id": "C.refusals",
       "result": "pass",
-      "evidence": "/album/qa-a1-album-1794942303/ Edit Album -> Only me: dialog 'Changing this album to \"Only me\" makes its 2 items show as \"Only me\" while they are in it.' Cancel keeps public (DB), confirm saves private; restored public"
+      "evidence": "B edit 698 403, delete 698 403, comment or react on private 697 404"
     },
     {
-      "id": "P1e.album-privacy-prompt-my-media",
+      "id": "C.search",
       "result": "pass",
-      "evidence": "My Media > Albums > Edit -> Only me shows same dialog; Cancel leaves album public"
+      "evidence": "?s=ferry -> [698]; ?s=harbour does not list the private 697"
     },
     {
-      "id": "P1e.space-album-no-prompt",
+      "id": "C.album-lifecycle",
       "result": "pass",
-      "evidence": "City after dark (56464) Edit -> private: no prompt, saved; all 6 photos still privacy=public; restored public"
+      "evidence": "create 201, get 200, delete 204, get 404"
     },
     {
-      "id": "P1f.challenge-withdraw-reenter",
+      "id": "C.delete-own",
       "result": "pass",
-      "evidence": "Amina entered challenge 35 (Entries 1), Withdraw + confirm -> Entries 0 (DB 0), re-entered OK; B DELETE /mvs-pro/v1/challenges/35/entries/<amina entry> -> 403 mvs_challenge_entry_not_yours. Re-walked after the route declaration change with the same results. Entries cleaned."
+      "evidence": "owner DELETE 698 -> 204, GET 404"
     },
     {
-      "id": "P1g.tournament-unregister",
+      "id": "C.admin-pages",
       "result": "pass",
-      "evidence": "own tournament 39: register (players 1), Unregister -> confirm modal -> players 0, button back to 'Register for this tournament'"
+      "evidence": "9 mvs admin pages 200, no PHP notices in the HTML"
     },
     {
-      "id": "P1g.tournament-match-upload",
+      "id": "C.explore-load-more-all-types",
       "result": "pass",
-      "evidence": "after registration closed and mvs_start_registered_tournaments run, match panel 'Submit Photo for Match' shows 'Upload a new photo' with guidance; DataTransfer upload then Submit Photo created media 680 (public, owner Amina) stored as player_b_media_id on match 40; tournament deleted"
+      "evidence": "qa_r6_mv_a /explore-media/: instagram 168 unique, 9 videos, 0 media_type in 14 requests; pinterest 169, 9 videos; Type select present; own private 676 absent"
     },
     {
-      "id": "P1h.battle-invite-bell",
+      "id": "D.type-gallery-instagram",
       "result": "pass",
-      "evidence": "Amina Challenge Someone -> qa_r6_mv_a: bn row mediaverse.battle_invite 'Amina Diallo challenged you to a photo battle'"
+      "evidence": "[mvs_gallery type=\"image\"] on instagram: 48 cards over 4 pages, no video or private; requests carry media_type=image; ?mvs_type=video&sort=oldest keeps image and orderby=created_at asc"
     },
     {
-      "id": "P1h.battle-email-option-0-none",
+      "id": "D.type-gallery-pinterest",
       "result": "pass",
-      "evidence": "option 0: Mailpit total unchanged 188 after invite"
+      "evidence": "same page on pinterest: 36 over 3 pages, no leaks, no Type select, one H1"
     },
     {
-      "id": "P1h.battle-email-option-1-one",
+      "id": "D.type-gallery-video",
       "result": "pass",
-      "evidence": "option 1: invite to qa_r6_mv_b produced exactly 1 email 'Amina Diallo challenged you to a photo battle'; option restored to 0; battles 40/41 deleted"
+      "evidence": "type=\"video\": 9 public videos on pinterest and instagram, space video 388 excluded for guest and member"
     },
     {
-      "id": "P1i.locales-plugin-mo-10",
+      "id": "D.type-gallery-document-grid",
       "result": "pass",
-      "evidence": "all 10 .mo (Free and Pro) translate 'Explore Media' and 'Tournaments'; switch_to_locale confirmed de/fr/ja; other 7 lack core packs (env)"
+      "evidence": "type=\"document\" falls back to the Free grid (mvs-media-grid-block) with the 'No media yet' state"
     },
     {
-      "id": "P1i.fr-front-and-admin",
+      "id": "D.author-gallery-grid",
       "result": "pass",
-      "evidence": "WPLANG fr_FR: My Media (Amina) html lang fr-FR, 'Rechercher dans vos medias', 'Plus recents'; admin Settings French 'Parametres', 'votre site', 'Lancer l assistant'. One informal 'tu' string from BuddyNext pack. WPLANG restored to empty."
+      "evidence": "user_id gallery stays on the Free grid"
     },
     {
-      "id": "P1.my-media-rail-client-nav-1440",
+      "id": "D.embedded-one-h1",
       "result": "pass",
-      "evidence": "Media/Albums/Collections/Documents tabs navigate with window marker preserved (no reload) and no console errors, on Free 35fbb2fb"
+      "evidence": "/mv-type-gallery-{pinterest,flickr,dribbble,instagram}/: exactly one H1, the page title; /explore-media/ on pinterest keeps H1 'Explore'"
     },
     {
-      "id": "P1.my-media-rail-client-nav-390",
+      "id": "D.embedded-spacing",
       "result": "pass",
-      "evidence": "same at 500px effective width (headless floor): all four tabs client-nav, scrollWidth 500 == innerWidth 500"
+      "evidence": "toolbar to first card 26px on pinterest, flickr and dribbble at 1440 and 390; instagram 12px (unchanged)"
     },
     {
-      "id": "C.member.upload-public",
+      "id": "D.no-overflow-390",
       "result": "pass",
-      "evidence": "DataTransfer upload via My Media modal created media 681 'Harbour at dusk' (UI badge 'Only me' when set private), moderation approved"
+      "evidence": "scrollWidth within 390 on all six gallery pages"
     },
     {
-      "id": "C.member.upload-privacy-matrix",
+      "id": "D.gallery-privacy-parity",
       "result": "pass",
-      "evidence": "REST for B and guest: public 200/200, members 200/404, friends 404/404 (not friends), private 404/404"
-    },
-    {
-      "id": "C.member.signed-url",
-      "result": "pass",
-      "evidence": "owner file_url /mvs/v1/serve?... -> 200 image/jpeg private max-age; forged signature 403; other member 404 on media metadata"
-    },
-    {
-      "id": "C.member.delete-own",
-      "result": "pass",
-      "evidence": "REST DELETE /media/680 and /681 as owner -> 204, rows gone from mvs_media_index"
-    },
-    {
-      "id": "C.member.lightbox",
-      "result": "pass",
-      "evidence": "lightbox opens from My Media, Next moves City after dark 6 -> 5, no overflow at 500px"
-    },
-    {
-      "id": "C.member.lightbox-edit-modal",
-      "result": "pass",
-      "evidence": "edit modal save persisted across reload for allow_comments (DB allow_comments=1/0)"
-    },
-    {
-      "id": "C.member.reactions-favorites",
-      "result": "pass",
-      "evidence": "B love reaction 200 counts love=1, DELETE 204; favorite added then removed (count 1 -> 0)"
-    },
-    {
-      "id": "C.member.follow",
-      "result": "pass",
-      "evidence": "B POST /users/563/follow -> following true followers 3, appears in followers; DELETE unfollow -> 2"
-    },
-    {
-      "id": "C.member.albums-lifecycle",
-      "result": "pass",
-      "evidence": "REST create 201, add item {media_ids:[681]} 200, cover 200, rename 200, delete 204 then 404"
-    },
-    {
-      "id": "C.member.collections",
-      "result": "pass",
-      "evidence": "REST create 201 and delete 204; add-item route not identified (see untested)"
-    },
-    {
-      "id": "C.anon.search-empty-state",
-      "result": "pass",
-      "evidence": "REST /media?s=zzznoresults999 -> 200, 0 results, x-wp-total 0; UI empty state not exercised"
-    },
-    {
-      "id": "C.notifications.hook-contract",
-      "result": "pass",
-      "evidence": "BN rows carry data.message, data.url, subtype, notification_id (e.g. 'Amina Diallo challenged you to a photo battle', /media/battles/40/)"
-    },
-    {
-      "id": "C.member.comments",
-      "result": "pass",
-      "evidence": "B comment POST 201 on 677 when allowed, listed in lightbox"
-    },
-    {
-      "id": "C.admin.plugin-pages",
-      "result": "pass",
-      "evidence": "admin fetch status 200 and 0 PHP Notice/Warning/Fatal for mvs-media, documents, albums, collections, tags, stories, moderation, stats, competitions, settings, setup, mvs-logs"
-    },
-    {
-      "id": "C.admin.settings-readers",
-      "result": "pass",
-      "evidence": "Settings page renders sections General..Competitions at 200 with 0 notices"
-    },
-    {
-      "id": "C.overflow-390",
-      "result": "pass",
-      "evidence": "at 500px (floor): my-media, explore-media, tournaments, battles, lightbox scrollWidth == innerWidth"
-    },
-    {
-      "id": "C.anon.single-media",
-      "result": "skipped",
-      "evidence": "env: BuddyNext host owns this surface"
-    },
-    {
-      "id": "C.anon.user-profile",
-      "result": "skipped",
-      "evidence": "env: BuddyNext host owns this surface"
-    },
-    {
-      "id": "C.member.dm-send-receive",
-      "result": "untested",
-      "evidence": "not walked"
-    },
-    {
-      "id": "C.member.documents-drive",
-      "result": "untested",
-      "evidence": "tab loads via client nav only"
-    },
-    {
-      "id": "E.compete-hub",
-      "result": "pass",
-      "evidence": "challenges, battles, tournaments pages load for a member with cards, tabs and actions"
-    },
-    {
-      "id": "E.challenges",
-      "result": "pass",
-      "evidence": "enter, withdraw, re-enter, 403 on another member's entry"
-    },
-    {
-      "id": "E.battles",
-      "result": "pass",
-      "evidence": "Challenge Someone creates pending battle, bell row, email per option"
-    },
-    {
-      "id": "E.tournaments",
-      "result": "pass",
-      "evidence": "create via admin REST 201, register x4, unregister, bracket generated, match upload"
-    },
-    {
-      "id": "E.tournaments.unregister",
-      "result": "pass",
-      "evidence": "see P1g"
-    },
-    {
-      "id": "F.chromium",
-      "result": "pass",
-      "evidence": "all walks in headless Chromium via chrome-devtools MCP"
-    },
-    {
-      "id": "F.firefox-desktop",
-      "result": "skipped",
-      "evidence": "manual_required"
-    },
-    {
-      "id": "F.safari-ios",
-      "result": "skipped",
-      "evidence": "manual_required"
+      "evidence": "guest 160 / B 159 image items, which matches Explore's image subset; REST image pages are all image + public"
     }
   ]
 }
