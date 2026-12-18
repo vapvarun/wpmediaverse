@@ -52,6 +52,68 @@ class CommentService {
 	public static function register_query_guard(): void {
 		add_action( 'pre_get_comments', array( __CLASS__, 'exclude_media_comments_from_foreign_queries' ) );
 		add_action( 'delete_comment', array( __CLASS__, 'delete_replies_with_comment' ), 10, 2 );
+		// Keep the card's comment count right however a comment leaves or returns:
+		// wp-admin, moderation, trash, spam, GDPR erase, user deletion.
+		add_action( 'transition_comment_status', array( __CLASS__, 'resync_on_status_change' ), 10, 3 );
+		add_action( 'delete_comment', array( __CLASS__, 'remember_media_before_delete' ), 5, 2 );
+		add_action( 'deleted_comment', array( __CLASS__, 'resync_after_delete' ), 10, 1 );
+	}
+
+	/**
+	 * Media of comments being deleted, read while their meta still exists.
+	 *
+	 * @var array<int, int>
+	 */
+	private static $deleting = array();
+
+	/**
+	 * Recount a media item's comments when one of them changes status.
+	 *
+	 * @since 2.8.1
+	 *
+	 * @param string      $new_status New status.
+	 * @param string      $old_status Old status.
+	 * @param \WP_Comment $comment    The comment.
+	 * @return void
+	 */
+	public static function resync_on_status_change( $new_status, $old_status, $comment ): void {
+		if ( $comment instanceof \WP_Comment && self::COMMENT_TYPE === $comment->comment_type ) {
+			$media_id = self::comment_media_id( (int) $comment->comment_ID );
+			if ( $media_id ) {
+				self::sync_stats( $media_id );
+			}
+		}
+	}
+
+	/**
+	 * Note which media a comment belongs to before WordPress deletes its meta.
+	 *
+	 * @since 2.8.1
+	 *
+	 * @param int         $comment_id Comment being deleted.
+	 * @param \WP_Comment $comment    The comment.
+	 * @return void
+	 */
+	public static function remember_media_before_delete( $comment_id, $comment ): void {
+		if ( $comment instanceof \WP_Comment && self::COMMENT_TYPE === $comment->comment_type ) {
+			self::$deleting[ (int) $comment_id ] = self::comment_media_id( (int) $comment_id );
+		}
+	}
+
+	/**
+	 * Recount a media item's comments once one of them is gone.
+	 *
+	 * @since 2.8.1
+	 *
+	 * @param int $comment_id Deleted comment.
+	 * @return void
+	 */
+	public static function resync_after_delete( $comment_id ): void {
+		$media_id = self::$deleting[ (int) $comment_id ] ?? 0;
+		unset( self::$deleting[ (int) $comment_id ] );
+		if ( $media_id ) {
+			self::sync_stats( $media_id );
+		}
 	}
 
 	/**
@@ -140,7 +202,7 @@ class CommentService {
 	 * @param int $media_id Media id.
 	 * @return array<string,mixed>
 	 */
-	private function media_scope_args( int $media_id ): array {
+	private static function media_scope_args( int $media_id ): array {
 		return array(
 			'type'       => self::COMMENT_TYPE,
 			'status'     => 'approve',
@@ -350,7 +412,7 @@ class CommentService {
 
 		add_comment_meta( (int) $comment_id, self::MEDIA_META_KEY, $media_id );
 
-		$this->sync_stats( $media_id );
+		self::sync_stats( $media_id );
 
 		/**
 		 * Fires after a media comment is created.
@@ -393,7 +455,7 @@ class CommentService {
 		// Count total top-level comments.
 		$total = (int) get_comments(
 			array_merge(
-				$this->media_scope_args( $media_id ),
+				self::media_scope_args( $media_id ),
 				array(
 					'parent' => 0,
 					'count'  => true,
@@ -404,7 +466,7 @@ class CommentService {
 		// Fetch top-level comments for the current page.
 		$top_level = get_comments(
 			array_merge(
-				$this->media_scope_args( $media_id ),
+				self::media_scope_args( $media_id ),
 				array(
 					'parent'  => 0,
 					'number'  => $per_page,
@@ -422,7 +484,7 @@ class CommentService {
 		if ( $top_level ) {
 			$replies_raw = get_comments(
 				array_merge(
-					$this->media_scope_args( $media_id ),
+					self::media_scope_args( $media_id ),
 					array(
 						'parent__in' => array_map( static fn( $c ) => (int) $c->comment_ID, $top_level ),
 						'orderby'    => 'comment_date_gmt',
@@ -519,9 +581,7 @@ class CommentService {
 			return new WP_Error( 'mvs_forbidden', __( 'You cannot delete this comment.', 'wpmediaverse' ), array( 'status' => 403 ) );
 		}
 
-		$media_id = self::comment_media_id( (int) $comment_id );
-		wp_delete_comment( $comment_id, true );
-		$this->sync_stats( $media_id );
+		wp_delete_comment( $comment_id, true ); // deleted_comment recounts the media.
 
 		return true;
 	}
@@ -673,10 +733,10 @@ class CommentService {
 	 *
 	 * @param int $media_id Media post ID.
 	 */
-	private function sync_stats( int $media_id ): void {
+	private static function sync_stats( int $media_id ): void {
 		$total = (int) get_comments(
 			array_merge(
-				$this->media_scope_args( $media_id ),
+				self::media_scope_args( $media_id ),
 				array( 'count' => true )
 			)
 		);
