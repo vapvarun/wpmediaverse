@@ -155,9 +155,11 @@ final class RestGate {
 				'methods' => array( 'DELETE' ),
 				'mode'    => 'exempt',
 			),
+			// DELETE only: editing a comment publishes new text, so it is a write like any other and a suspended
+			// member may not do it (the same call the owner made for blocked members, in CommentController).
 			array(
 				'pattern' => '#^/mvs/v1/media/\d+/comments/\d+$#',
-				'methods' => array( 'PUT', 'PATCH', 'DELETE' ),
+				'methods' => array( 'DELETE' ),
 				'mode'    => 'exempt',
 			),
 			array(
