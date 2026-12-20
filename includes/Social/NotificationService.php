@@ -154,7 +154,7 @@ class NotificationService {
 		 * @param int      $user_id Recipient.
 		 */
 		if ( in_array( $type, (array) apply_filters( 'mvs_host_owned_notification_types', array(), $user_id ), true ) ) {
-			$rendered = $this->build_message_and_link( $type, $actor_id, $media_id, $comment_id );
+			$rendered = $this->render_for( $user_id, $type, $actor_id, $media_id, $comment_id );
 			\WPMediaVerse\Core\Plugin::container()->get( 'push' )->dispatch( 0, $user_id, $type, $actor_id, $media_id, $rendered['message'], $rendered['link'], $comment_id );
 			return false;
 		}
@@ -196,7 +196,7 @@ class NotificationService {
 		if ( $notification_id ) {
 			wp_cache_delete( 'mvs_notif_count_' . $user_id, 'mvs' );
 
-			$rendered = $this->build_message_and_link( $type, $actor_id, $media_id, $comment_id );
+			$rendered = $this->render_for( $user_id, $type, $actor_id, $media_id, $comment_id );
 			/**
 			 * Fires after a notification is created.
 			 *
@@ -633,6 +633,33 @@ class NotificationService {
 			// created_at is UTC; the label is relative, so no timezone guess in the browser.
 			'date_human' => sprintf( /* translators: %s: human-readable time difference, e.g. "2 days" */ __( '%s ago', 'wpmediaverse' ), human_time_diff( (int) strtotime( $row->created_at . ' UTC' ), time() ) ),
 		);
+	}
+
+	/**
+	 * Render a notification the way its recipient reads it: in their language, with the
+	 * title kept out of an item they can no longer see.
+	 *
+	 * Every outbound copy (push, the mvs_notification_created mirror, email) goes
+	 * through this, so the text never arrives in the language of whoever acted.
+	 *
+	 * @since 2.8.2
+	 *
+	 * @param int    $user_id   Recipient.
+	 * @param string $type      Notification type.
+	 * @param int    $actor_id  User who triggered it.
+	 * @param int    $media_id  Related media ID (0 if none).
+	 * @param int    $object_id The row's comment_id slot.
+	 * @return array{message:string,link:string,message_grouped:string}
+	 */
+	public function render_for( int $user_id, string $type, int $actor_id, int $media_id, int $object_id = 0 ): array {
+		$switched = $user_id > 0 && switch_to_user_locale( $user_id );
+		try {
+			return $this->build_message_and_link( $type, $actor_id, $media_id, $object_id, $user_id );
+		} finally {
+			if ( $switched ) {
+				restore_previous_locale();
+			}
+		}
 	}
 
 	/**
