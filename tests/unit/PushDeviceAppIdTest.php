@@ -145,4 +145,28 @@ class PushDeviceAppIdTest extends WP_UnitTestCase {
 		$this->push->register_token( $this->member, 'ios', 'ExponentPushToken[ours]', PushService::APP_ID );
 		$this->assertTrue( apply_filters( 'mediaverse_app_reaches_user', false, $this->member ) ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- the host's hook.
 	}
+
+	public function test_a_dm_on_a_buddynext_site_still_pushes_to_the_mediaverse_app_with_no_bell_row(): void {
+		global $wpdb;
+		$this->push->register_token( $this->member, 'ios', 'ExponentPushToken[ours]', PushService::APP_ID );
+		$sender   = self::factory()->user->create();
+		$owned    = static fn() => array( 'new_message' );
+		$sent     = null;
+		$grab     = static function ( $user_id, $tokens, $payload ) use ( &$sent ) {
+			$sent = $payload;
+		};
+		$listener = new \WPMediaVerse\Messaging\NotificationListener( new \WPMediaVerse\Messaging\MessagingService() );
+		add_filter( 'mvs_buddynext_active', '__return_true' );
+		add_filter( 'mvs_host_owned_notification_types', $owned );
+		add_action( 'mvs_push_send', $grab, 10, 3 );
+
+		$listener->on_message_sent( 901, 88, $sender, array( $this->member ) );
+
+		remove_filter( 'mvs_buddynext_active', '__return_true' );
+		remove_filter( 'mvs_host_owned_notification_types', $owned );
+		remove_action( 'mvs_push_send', $grab, 10 );
+		$this->assertNotNull( $sent, 'BuddyNext active must not stop the push to the MediaVerse app' );
+		$this->assertSame( 88, $sent['conversation_id'] );
+		$this->assertSame( 0, (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM {$wpdb->prefix}mvs_notifications WHERE user_id = %d", $this->member ) ) );
+	}
 }

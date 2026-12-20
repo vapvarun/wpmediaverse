@@ -69,14 +69,6 @@ class NotificationListener {
 				continue;
 			}
 
-			// When BuddyNext is active it owns notification routing and its own coalescing.
-			// Still clear the MVS unread cache so the BuddyNext nav badge can read it.
-			/** This filter is documented in includes/Core/Plugin.php */
-			if ( apply_filters( 'mvs_buddynext_active', false ) ) {
-				delete_transient( 'mvs_dm_unread_' . $recipient_id );
-				continue;
-			}
-
 			// Coalesce: one MVS notification per conversation per 30 seconds.
 			$coalesce_key = "mvs_dm_notif_{$conversation_id}_{$recipient_id}";
 			if ( get_transient( $coalesce_key ) ) {
@@ -87,7 +79,8 @@ class NotificationListener {
 			// Invalidate unread cache.
 			delete_transient( 'mvs_dm_unread_' . $recipient_id );
 
-			// Create notification via free plugin's NotificationService if available.
+			// Always through create(): on a BuddyNext site new_message is host-owned there, so it stores no bell row
+			// or email of its own but still pushes to the member's MediaVerse app (owner decision 8, 2.8.2).
 			$notif_service = \WPMediaVerse\Core\Plugin::container()->get( 'notifications' );
 			if ( $notif_service && method_exists( $notif_service, 'create' ) ) {
 				// The conversation rides in the row's object slot, so a push can open the thread (2.8.2).
