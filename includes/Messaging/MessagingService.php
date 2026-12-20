@@ -929,6 +929,13 @@ class MessagingService {
 			return null;
 		}
 
+		// Leaving or being removed from a GROUP ends membership: unlike a direct thread (where 'left' is
+		// "delete for me" and the next message brings it back), a group is never revived, so a former
+		// member must not keep reading what is posted after they went. Every thread route gates here.
+		if ( 'group' === ( $conv->type ?? '' ) && 'active' !== ( $conv->participant_status ?? 'active' ) ) {
+			return null;
+		}
+
 		$conv->participants         = $this->mask_blocked_presence( $this->get_participants( $conversation_id ), $user_id );
 		$conv->unread_count         = $this->get_conversation_unread_count( $conversation_id, $user_id );
 		$conv->created_at_gmt       = self::to_iso8601( (string) ( $conv->created_at ?? '' ) );
