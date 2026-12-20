@@ -51,6 +51,7 @@ Every hook Free and Pro fire, generated from the code (`php bin/hooks-reference.
 | `mvs_app_connect_bridge` | filter | Free | 2.3.0 |
 | `mvs_app_connect_schemes` | filter | Free | 2.3.0 |
 | `mvs_app_credential_issued` | action | Free | 2.3.0 |
+| `mvs_app_enabled` | filter | Free | 2.8.2 |
 | `mvs_app_interests_cache_ttl` | filter | Free | 1.9.0 |
 | `mvs_app_page_ids` | filter | Free | 2.0.0 |
 | `mvs_app_password_login_enabled` | filter | Free | 2.3.0 |
@@ -232,6 +233,7 @@ Every hook Free and Pro fire, generated from the code (`php bin/hooks-reference.
 | `mvs_has_custom_avatar` | filter | Free | 2.4.0 |
 | `mvs_hide_submenu_slugs` | filter | Free | 1.1.3 |
 | `mvs_hold_uploads_for_moderation` | filter | Free | 1.6.0 |
+| `mvs_host_owned_notification_types` | filter | Free | 2.8.2 |
 | `mvs_layout_assets` | action | Pro | 1.0.0 |
 | `mvs_layout_choices` | filter | Free | 2.6.0 |
 | `mvs_layout_config` | filter | Pro | 1.0.0 |
@@ -277,6 +279,7 @@ Every hook Free and Pro fire, generated from the code (`php bin/hooks-reference.
 | `mvs_media_privacy_clamped_by_album` | action | Free | 2.3.0 |
 | `mvs_media_replaced` | action | Free | 1.8.0 |
 | `mvs_media_response` | filter | Free | 1.0.0 |
+| `mvs_media_restore_status` | filter | Free | 2.8.2 |
 | `mvs_media_restored` | action | Free | 2.4.0 |
 | `mvs_media_row_actions` | filter | Free | 2.8.0 |
 | `mvs_media_shared` | action | Free | 1.0.0 |
@@ -303,6 +306,7 @@ Every hook Free and Pro fire, generated from the code (`php bin/hooks-reference.
 | `mvs_messaging_enabled` | filter | Free | 2.6.0 |
 | `mvs_messaging_poll_intervals` | filter | Free | 1.0.0 |
 | `mvs_messaging_transport` | filter | Free | 1.0.0 |
+| `mvs_min_app_version` | filter | Free | 2.8.2 |
 | `mvs_moderation_changed` | action | Free | 1.0.0 |
 | `mvs_moderation_hide_sets_private` | filter | Free | 2.6.0 |
 | `mvs_moderation_tabs` | filter | Free | 1.1.0 |
@@ -385,6 +389,8 @@ Every hook Free and Pro fire, generated from the code (`php bin/hooks-reference.
 | `mvs_rest_gate_resolve_targets` | filter | Free | 2.1.0 |
 | `mvs_rest_gate_unresolved` | action | Free | 2.1.0 |
 | `mvs_rest_gated_route_prefixes` | filter | Free | 2.2.0 |
+| `mvs_rest_media_create_args` | filter | Free | 2.8.2 |
+| `mvs_rest_media_created` | filter | Free | 2.8.2 |
 | `mvs_rest_pagination_max` | filter | Free + Pro | 1.0.0 |
 | `mvs_rest_require_auth` | filter | Free + Pro | 2.2.0 |
 | `mvs_rest_timestamp_keys` | filter | Free | 2.1.0 |
@@ -422,6 +428,7 @@ Every hook Free and Pro fire, generated from the code (`php bin/hooks-reference.
 | `mvs_story_duration_hours` | filter | Free | 2.6.4 |
 | `mvs_story_expired` | action | Pro | 1.9.0 |
 | `mvs_story_keep_item` | filter | Pro | 2.6.4 |
+| `mvs_story_status_viewable` | filter | Free | 2.8.2 |
 | `mvs_streak_milestone` | action | Pro | 1.0.0 |
 | `mvs_strip_dead_bp_links` | filter | Free | 1.8.0 |
 | `mvs_suggestions_cache_ttl` | filter | Free | 1.9.0 |

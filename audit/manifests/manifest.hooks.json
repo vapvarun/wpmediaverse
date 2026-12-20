@@ -1933,6 +1933,19 @@
       ]
     },
     {
+      "name": "mvs_media_restore_status",
+      "type": "filter",
+      "args_count": 2,
+      "args_signature": [
+        "string $status",
+        "int $media_id"
+      ],
+      "where": "includes/Repository/MediaRepository.php:7518",
+      "consumed_by": [
+        "wpmediaverse-pro: StoryService::restore_status"
+      ]
+    },
+    {
       "name": "mvs_media_restored",
       "type": "action",
       "args_count": 3,
@@ -2886,6 +2899,33 @@
       "added": "2.2.0"
     },
     {
+      "name": "mvs_rest_media_create_args",
+      "type": "filter",
+      "args_count": 2,
+      "args_signature": [
+        "array|WP_Error $args",
+        "WP_REST_Request $request"
+      ],
+      "where": "includes/REST/Controller/MediaController.php:957",
+      "consumed_by": [
+        "wpmediaverse-pro: StoryService::upload_args"
+      ]
+    },
+    {
+      "name": "mvs_rest_media_created",
+      "type": "filter",
+      "args_count": 3,
+      "args_signature": [
+        "null|WP_Error $refusal",
+        "int $media_id",
+        "WP_REST_Request $request"
+      ],
+      "where": "includes/REST/Controller/MediaController.php:983",
+      "consumed_by": [
+        "wpmediaverse-pro: StoryService::upload_created"
+      ]
+    },
+    {
       "name": "mvs_rest_pagination_max",
       "type": "filter",
       "args_count": 1,
@@ -3225,6 +3265,20 @@
       ],
       "where": "includes/Core/TemplateHelpers.php:905",
       "consumed_by": []
+    },
+    {
+      "name": "mvs_story_status_viewable",
+      "type": "filter",
+      "args_count": 3,
+      "args_signature": [
+        "bool $viewable",
+        "int $media_id",
+        "int $viewer_id"
+      ],
+      "where": "includes/Services/PrivacyService.php:770",
+      "consumed_by": [
+        "wpmediaverse-pro: StoryService::status_viewable"
+      ]
     },
     {
       "name": "mvs_strip_dead_bp_links",

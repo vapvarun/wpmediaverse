@@ -72,7 +72,7 @@ class MediaIntegrityRepository {
 		$index_table = $wpdb->prefix . 'mvs_media_index';
 
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
-		return (int) $wpdb->get_var( "SELECT COUNT(*) FROM {$index_table} WHERE status IN ('publish','draft') AND LEFT(file_path,1) = '/'" );
+		return (int) $wpdb->get_var( "SELECT COUNT(*) FROM {$index_table} WHERE status IN ('publish','draft','story') AND LEFT(file_path,1) = '/'" );
 	}
 
 	/**
@@ -102,7 +102,7 @@ class MediaIntegrityRepository {
 		$sql = "SELECT i.media_id
 		          FROM {$index_table} i
 		          JOIN {$meta} m ON m.media_id = i.media_id AND m.meta_key IN ({$keys})
-		         WHERE i.status IN ('publish','draft')
+		         WHERE i.status IN ('publish','draft','story')
 		           AND i.privacy = 'public'
 		           AND LEFT(i.file_path,1) != '/'
 		           AND i.file_url != ''
@@ -145,7 +145,7 @@ class MediaIntegrityRepository {
 			$ids = $wpdb->get_col(
 				$wpdb->prepare(
 					"SELECT media_id FROM {$index_table}
-					  WHERE status IN ('publish','draft') AND media_id > %d AND LEFT(file_path,1) = '/'
+					  WHERE status IN ('publish','draft','story') AND media_id > %d AND LEFT(file_path,1) = '/'
 					  ORDER BY media_id ASC LIMIT %d",
 					$cursor,
 					$limit
@@ -160,7 +160,7 @@ class MediaIntegrityRepository {
 		$sql = "SELECT DISTINCT i.media_id
 		          FROM {$index_table} i
 		     LEFT JOIN {$meta} m ON m.media_id = i.media_id AND m.meta_key IN ({$keys})
-		         WHERE i.status IN ('publish','draft')
+		         WHERE i.status IN ('publish','draft','story')
 		           AND i.media_id > %d
 		           AND (
 		                LEFT(i.file_path,1) = '/'

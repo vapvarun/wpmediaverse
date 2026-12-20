@@ -415,7 +415,7 @@ class UploadService {
 		// Determine status. MediaVerse is a community/engagement platform: any
 		// logged-in member's upload publishes immediately by default.
 		$status = 'publish';
-		if ( ! empty( $args['status'] ) && in_array( $args['status'], array( 'draft', 'publish' ), true ) ) {
+		if ( ! empty( $args['status'] ) && in_array( $args['status'], array( 'draft', 'publish', 'story' ), true ) ) {
 			$status = $args['status'];
 		}
 
@@ -440,7 +440,7 @@ class UploadService {
 		$held_for_moderation = (bool) apply_filters( 'mvs_hold_uploads_for_moderation', false, $user_id );
 		$moderation_status   = 'approved';
 		if ( $held_for_moderation ) {
-			$status            = 'draft';
+			$status            = 'story' === $status ? 'story' : 'draft'; // A held story stays out of listings as a story.
 			$moderation_status = 'pending';
 		}
 

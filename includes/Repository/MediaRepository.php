@@ -1071,6 +1071,7 @@ class MediaRepository implements MediaRepositoryInterface {
 	 *     @type array $types     media_type allowlist. Default the media library.
 	 *     @type int   $per_page  1-100. Default 20.
 	 *     @type int   $page      1-based. Default 1.
+	 *     @type string[] $statuses Row statuses to list. Default array( 'publish' ).
 	 * }
 	 * @return array{items: array<int, array<string, mixed>>, total: int}
 	 */
@@ -1095,8 +1096,10 @@ class MediaRepository implements MediaRepositoryInterface {
 
 		$joins = array();
 		// Published AND approved: a flagged, rejected or pending story is not listed (stories bar, REST, block).
-		$where   = array( "idx.status = 'publish'", "idx.moderation_status = 'approved'" );
-		$params  = array();
+		$statuses = array_values( array_intersect( (array) ( $args['statuses'] ?? array( 'publish' ) ), array( 'publish', 'story' ) ) );
+		$statuses = $statuses ? $statuses : array( 'publish' );
+		$where    = array( "idx.status IN ('" . implode( "','", $statuses ) . "')", "idx.moderation_status = 'approved'" );
+		$params   = array();
 		$selects = array( 'idx.media_id', 'idx.post_author', 'idx.title', 'idx.media_type', 'idx.privacy', 'idx.created_at' );
 
 		foreach ( array_values( $meta_args ) as $i => $condition ) {
@@ -5314,7 +5317,7 @@ class MediaRepository implements MediaRepositoryInterface {
 	 * @param array $args {
 	 *     @type string $search   Title/description LIKE.
 	 *     @type string $type     One known media type; '' means the media library.
-	 *     @type string $status   Exact status; '' means everything except trash.
+	 *     @type string $status   Exact status; '' means everything except trash and stories.
 	 *     @type string $privacy  Exact privacy level; '' means any.
 	 *     @type int    $per_page Page size.
 	 *     @type int    $offset   Offset.
@@ -5360,7 +5363,7 @@ class MediaRepository implements MediaRepositoryInterface {
 			$where[]  = 'status = %s';
 			$params[] = $status;
 		} else {
-			$where[] = "status != 'trash'";
+			$where[] = "status NOT IN ( 'trash', 'story' )"; // Stories have their own tab.
 		}
 
 		// Chat files live only in their conversation, never in a media list.
@@ -5578,7 +5581,7 @@ class MediaRepository implements MediaRepositoryInterface {
 			return null;
 		}
 
-		$sql  = "SELECT media_id FROM {$wpdb->prefix}mvs_media_index WHERE file_hash = %s AND NOT ( status = 'draft' AND moderation_status <> 'pending' )";
+		$sql  = "SELECT media_id FROM {$wpdb->prefix}mvs_media_index WHERE file_hash = %s AND status <> 'story' AND NOT ( status = 'draft' AND moderation_status <> 'pending' )";
 		$args = array( $hash );
 		if ( $author_id > 0 ) {
 			$sql   .= ' AND post_author = %d';
@@ -5642,7 +5645,9 @@ class MediaRepository implements MediaRepositoryInterface {
 	 * `user` drive that named the old author now names the new one; team drives
 	 * keep their drive. DM attachments are left out: they live inside the
 	 * sender's messages, which are erased with the account, so the caller
-	 * deletes them with those messages (owner decision 2026-09-27).
+	 * deletes them with those messages (owner decision 2026-09-27). Stories are
+	 * left out too: they are the departing member's own 24 hour posts, so the
+	 * author cascade deletes them.
 	 *
 	 * @since 2.6.0
 	 *
@@ -5659,15 +5664,15 @@ class MediaRepository implements MediaRepositoryInterface {
 
 		$table = $wpdb->prefix . 'mvs_media_index';
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
-		$ids = array_map( 'intval', (array) $wpdb->get_col( $wpdb->prepare( "SELECT media_id FROM {$table} WHERE post_author = %d AND privacy <> 'dm'", $from ) ) );
+		$ids = array_map( 'intval', (array) $wpdb->get_col( $wpdb->prepare( "SELECT media_id FROM {$table} WHERE post_author = %d AND privacy <> 'dm' AND status <> 'story'", $from ) ) );
 
 		if ( ! $ids ) {
 			return array();
 		}
 
 		// phpcs:disable WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
-		$wpdb->query( $wpdb->prepare( "UPDATE {$table} SET drive_id = %d WHERE post_author = %d AND privacy <> 'dm' AND drive_type = 'user' AND drive_id = %d", $to, $from, $from ) );
-		$wpdb->query( $wpdb->prepare( "UPDATE {$table} SET post_author = %d, updated_at = %s WHERE post_author = %d AND privacy <> 'dm'", $to, current_time( 'mysql', true ), $from ) );
+		$wpdb->query( $wpdb->prepare( "UPDATE {$table} SET drive_id = %d WHERE post_author = %d AND privacy <> 'dm' AND status <> 'story' AND drive_type = 'user' AND drive_id = %d", $to, $from, $from ) );
+		$wpdb->query( $wpdb->prepare( "UPDATE {$table} SET post_author = %d, updated_at = %s WHERE post_author = %d AND privacy <> 'dm' AND status <> 'story'", $to, current_time( 'mysql', true ), $from ) );
 		// phpcs:enable
 
 		foreach ( $ids as $id ) {
@@ -7500,7 +7505,18 @@ class MediaRepository implements MediaRepositoryInterface {
 	 * @return bool True on success.
 	 */
 	public function restore( int $media_id ): bool {
-		if ( ! $this->write_status( $media_id, 'publish' ) ) {
+		/**
+		 * Filters the status a trashed media item is restored to.
+		 *
+		 * A live story-only item goes back to 'story' so listings keep hiding it.
+		 *
+		 * @since 2.8.2
+		 *
+		 * @param string $status   Target status. Default 'publish'.
+		 * @param int    $media_id The media being restored.
+		 */
+		$status = (string) apply_filters( 'mvs_media_restore_status', 'publish', $media_id );
+		if ( ! $this->write_status( $media_id, in_array( $status, array( 'publish', 'story' ), true ) ? $status : 'publish' ) ) {
 			return false;
 		}
 
@@ -7880,7 +7896,7 @@ class MediaRepository implements MediaRepositoryInterface {
 					COALESCE(SUM(s.shares), 0) as total_shares
 				FROM {$wpdb->prefix}mvs_media_index i
 				INNER JOIN {$wpdb->prefix}mvs_media_stats s ON i.media_id = s.media_id
-				WHERE i.post_author = %d AND {$type_sql}", // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+				WHERE i.post_author = %d AND i.status <> 'story' AND {$type_sql}", // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
 				$user_id,
 				...$type_params
 			),

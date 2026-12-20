@@ -426,7 +426,7 @@ class AdminAggregatesService {
 		);
 
 		$out       = array();
-		$base      = "status IN ('publish','draft') AND file_path IS NOT NULL AND file_path != ''";
+		$base      = "status IN ('publish','draft','story') AND file_path IS NOT NULL AND file_path != ''";
 		$accounted = array(); // collect non-local patterns to derive `other`.
 
 		foreach ( $services as $slug => $svc ) {

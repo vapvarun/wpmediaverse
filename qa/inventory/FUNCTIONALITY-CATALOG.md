@@ -2531,6 +2531,17 @@ Free frontend, then Free admin, settings, tools and REST, then Pro.
 - **Settings that change it:** Settings > Display > Stories > Story length (see MV-PRO-STORY-LENGTH).
 - **Edge cases:** Check: audio files still need the Free upload to allow them.
 
+#### MV-PRO-STORY-ONLY - A story-only upload is never a normal post
+- **Edition:** Pro (Free holds the `story` status and the read rule)
+- **Who:** A member who can post stories; their followers; a guest; an admin.
+- **Where:** `POST /mvs/v1/media` with `story=1` (optional `duration_hours`); `POST /mvs-pro/v1/media/{id}/story` with `story_only`; every media list, feed, grid and search; `GET /mvs/v1/media/{id}`; MediaVerse > All Media.
+- **Setup:** Pro active, Stories enabled. Member A (public privacy) followed by member B; member C who does not follow A.
+- **Steps:** 1. As A, upload a photo with `story=1`. 2. As B, check Home/Following, Explore, search, A's profile grid and `GET /mvs/v1/media`. 3. As B, open the story from the stories bar and `GET /mvs/v1/media/{id}`. 4. As a guest and as C, `GET /mvs/v1/media/{id}`. 5. After the story expires, repeat step 3 as B and step 4 as a guest. 6. In All Media, open the Story tab. 7. Try to favorite the story or add it to a collection or album.
+- **Expected:** The item is created at status `story` in one call and shows in no list, feed, grid or search at any point. No activity entry, BuddyPress activity, `media.uploaded` webhook, mention notification, transcription or connector export is made for it; it counts once toward storage, the usage ledger and streaks. B sees it in the stories bar and by id while it is live; after expiry B and a guest get 404 (the author still gets it). All Media lists it under Story, not All. Favorite returns 404; collections and albums refuse it. When it expires it is deleted (unless a BuddyNext post kept it, which returns it to `publish`). `story=1` with Stories off answers 400 "Stories are not available on this site." and stores nothing; a document with `story=1` is refused and stores nothing.
+- **UX expectation:** The story never flashes up as a post anywhere, even for a second.
+- **Settings that change it:** Stories enable toggle; Story length (MV-PRO-STORY-LENGTH) caps `duration_hours`.
+- **Edge cases:** Upgrade: on update, live story-only items still at `publish` (made with the old two-call flow) move to `story`; expired ones are deleted by the normal cleanup. A client sending `status=story` itself is stored as `publish`. A story held for moderation keeps `story` (pending) and approval does not publish it. Restoring a trashed live story brings it back as a story. Check: the old two-call flow still works, but activity or webhooks sent before the story call are not withdrawn.
+
 #### MV-PRO-STORY-LENGTH - Owner sets how long stories last
 - **Edition:** Pro
 - **Who:** Site administrator (setting); any member posting a story.

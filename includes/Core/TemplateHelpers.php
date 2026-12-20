@@ -785,7 +785,11 @@ class TemplateHelpers implements TemplateHelpersInterface {
 			);
 		}
 
-		$label = 'trash' === $status ? __( 'Not visible: in trash', 'wpmediaverse' ) : __( 'Not visible: draft', 'wpmediaverse' );
+		$labels = array(
+			'trash' => __( 'Not visible: in trash', 'wpmediaverse' ),
+			'story' => __( 'Story: only in the stories bar', 'wpmediaverse' ),
+		);
+		$label  = $labels[ $status ] ?? __( 'Not visible: draft', 'wpmediaverse' );
 
 		return array(
 			'label'    => $label,

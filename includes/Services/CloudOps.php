@@ -55,7 +55,7 @@ class CloudOps {
 			array(
 				'media_ids'   => array( $media_id ),
 				'status'      => '',
-				'status_in'   => $with_trashed ? array( 'publish', 'draft', 'trash' ) : array( 'publish', 'draft' ),
+				'status_in'   => $with_trashed ? array( 'publish', 'draft', 'story', 'trash' ) : array( 'publish', 'draft', 'story' ),
 				'has_file'    => true,
 				// No type predicate: storage is a property of the file. Not
 				// `MediaTypes::ALL`, which omits `legacy_document` and would
@@ -677,7 +677,7 @@ class CloudOps {
 		// driver, so counting them in the total made the tiles fall short of it.
 		$base = array(
 			'status'             => '',
-			'status_in'          => array( 'publish', 'draft' ),
+			'status_in'          => array( 'publish', 'draft', 'story' ),
 			'has_file'           => true,
 			'media_types'        => null,
 			'exclude_local_only' => true,

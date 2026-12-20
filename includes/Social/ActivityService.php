@@ -263,6 +263,11 @@ class ActivityService {
 			return;
 		}
 
+		// A story lives in the stories bar only, never in the activity feed.
+		if ( 'story' === (string) \WPMediaVerse\Core\Plugin::container()->get( 'media_repository' )->get( $media_id, 'status' ) ) {
+			return;
+		}
+
 		$author = \WPMediaVerse\Core\Plugin::container()->get( 'media_repository' )->get_author( $media_id );
 		if ( $author ) {
 			$this->record( $author, 'media_upload', $media_id );

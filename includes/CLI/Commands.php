@@ -58,7 +58,7 @@ class Commands {
 		return array_merge(
 			array(
 				'status'      => '',
-				'status_in'   => array( 'publish', 'draft' ),
+				'status_in'   => array( 'publish', 'draft', 'story' ),
 				'has_file'    => true,
 				// NO type predicate, and this is load-bearing rather than lazy.
 				// Storage is a property of the FILE, not of what kind of media

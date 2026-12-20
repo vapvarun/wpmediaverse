@@ -880,6 +880,11 @@ class AlbumService {
 				continue;
 			}
 
+			// A story is a 24 hour post, never filed in an album.
+			if ( 'story' === (string) $repo->get( $media_id, 'status' ) ) {
+				continue;
+			}
+
 			// Playlist albums only accept audio media.
 			if ( $is_playlist ) {
 				$file_type = $repo->get( $media_id, 'file_type' );

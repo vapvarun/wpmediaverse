@@ -771,8 +771,9 @@ class MediaController extends WP_REST_Controller {
 			return new WP_Error( 'mvs_not_found', __( 'Media item not found.', 'wpmediaverse' ), array( 'status' => 404 ) );
 		}
 
-		$privacy = \WPMediaVerse\Core\Plugin::container()->get( 'media_repository' )->get( $media_id, 'privacy' );
-		if ( 'public' !== $privacy ) {
+		$repo = \WPMediaVerse\Core\Plugin::container()->get( 'media_repository' );
+		// Only a published public item skips the check; a story or draft answers to can_view.
+		if ( 'public' !== $repo->get( $media_id, 'privacy' ) || 'publish' !== $repo->get( $media_id, 'status' ) ) {
 			$viewer_id = get_current_user_id();
 			if ( ! $this->privacy->can_view( $media_id, $viewer_id ) ) {
 				// Hidden looks exactly like missing: a 403 here told the caller a private item exists.
@@ -912,7 +913,8 @@ class MediaController extends WP_REST_Controller {
 		$args           = array(
 			'title'       => sanitize_text_field( $request->get_param( 'title' ) ?? '' ),
 			'description' => wp_kses_post( $request->get_param( 'description' ) ?? '' ),
-			'status'      => sanitize_text_field( $request->get_param( 'status' ) ?? 'publish' ),
+			// A client picks draft or publish only; any other status comes from the create-args filter.
+			'status'      => 'draft' === $request->get_param( 'status' ) ? 'draft' : 'publish',
 		);
 
 		// Only set privacy if explicitly provided; otherwise UploadService uses the default option.
@@ -940,10 +942,48 @@ class MediaController extends WP_REST_Controller {
 			$args['group_position'] = absint( $request->get_param( 'group_position' ) );
 		}
 
+		/**
+		 * Filters the insert arguments of POST mvs/v1/media before the file is stored.
+		 *
+		 * Lets an extension act on a request parameter of its own, for example by
+		 * setting a status the client may not pick itself. Return a WP_Error to
+		 * refuse the upload before anything is stored.
+		 *
+		 * @since 2.8.2
+		 *
+		 * @param array<string,mixed> $args    Arguments for UploadService::handle().
+		 * @param WP_REST_Request     $request The create request.
+		 */
+		$args = apply_filters( 'mvs_rest_media_create_args', $args, $request );
+		if ( is_wp_error( $args ) ) {
+			return $args;
+		}
+		if ( rest_sanitize_boolean( $request->get_param( 'story' ) ) && 'story' !== ( $args['status'] ?? '' ) ) {
+			return new WP_Error( 'mvs_stories_unavailable', __( 'Stories are not available on this site.', 'wpmediaverse' ), array( 'status' => 400 ) );
+		}
+
 		$media_id = $upload_service->handle( $file, get_current_user_id(), $args );
 
 		if ( is_wp_error( $media_id ) ) {
 			return $media_id;
+		}
+
+		/**
+		 * Filters the outcome of POST mvs/v1/media once the item exists.
+		 *
+		 * Return a WP_Error to refuse the upload: the new item is deleted through
+		 * the repository's delete path and the error is the response.
+		 *
+		 * @since 2.8.2
+		 *
+		 * @param null|WP_Error   $refusal  Null to keep the item.
+		 * @param int             $media_id The new media id.
+		 * @param WP_REST_Request $request  The create request.
+		 */
+		$refusal = apply_filters( 'mvs_rest_media_created', null, $media_id, $request );
+		if ( is_wp_error( $refusal ) ) {
+			Plugin::container()->get( 'media_repository' )->delete_all( $media_id );
+			return $refusal;
 		}
 
 		Plugin::container()->get( 'upload' )->apply_client_poster( $media_id, $files );

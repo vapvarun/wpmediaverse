@@ -752,6 +752,23 @@ class PrivacyService {
 			if ( ! $refuses && ( $args['check_status'] ?? true ) ) {
 				$status  = (string) ( $args['status'] ?? $repo->get( $media_id, 'status' ) );
 				$refuses = '' !== $status && 'publish' !== $status;
+				if ( 'story' === $status ) {
+					/**
+					 * Filters whether a story-status item is viewable right now.
+					 *
+					 * A story-only upload is stored with status 'story' so every
+					 * listing that reads 'publish' hides it. The plugin that owns
+					 * stories answers true while the story is live; privacy rules
+					 * still apply after this. Owners and moderators never reach it.
+					 *
+					 * @since 2.8.2
+					 *
+					 * @param bool $viewable  Whether the story is viewable. Default false.
+					 * @param int  $media_id  Item id.
+					 * @param int  $viewer_id Viewer, 0 for a visitor.
+					 */
+					$refuses = ! apply_filters( 'mvs_story_status_viewable', false, $media_id, $user_id );
+				}
 			}
 		}
 

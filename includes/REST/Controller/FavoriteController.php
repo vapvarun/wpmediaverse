@@ -186,8 +186,9 @@ class FavoriteController extends WP_REST_Controller {
 
 		// Favorite only media you can view (permission check is login-only). An
 		// existing favourite can always be REMOVED: the toggle then only takes it
-		// back, which a blocked member must be able to do.
-		if ( ! \WPMediaVerse\Core\Plugin::container()->get( 'privacy' )->can_view( (int) $media_id, get_current_user_id() )
+		// back, which a blocked member must be able to do. A story is never kept.
+		if ( ( ! \WPMediaVerse\Core\Plugin::container()->get( 'privacy' )->can_view( (int) $media_id, get_current_user_id() )
+			|| 'story' === (string) \WPMediaVerse\Core\Plugin::container()->get( 'media_repository' )->get( (int) $media_id, 'status' ) )
 			&& ! $this->favorites->is_favorited( (int) $media_id, get_current_user_id() ) ) {
 			return new WP_Error( 'mvs_not_found', __( 'Media item not found.', 'wpmediaverse' ), array( 'status' => 404 ) );
 		}
