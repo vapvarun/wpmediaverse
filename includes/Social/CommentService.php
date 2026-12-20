@@ -729,6 +729,120 @@ class CommentService {
 	}
 
 	/**
+	 * Background job that repairs stored comment counts, one batch per run.
+	 *
+	 * @since 2.8.2
+	 */
+	public const RECOUNT_HOOK = 'mvs_recount_media_comments';
+
+	/**
+	 * Media rows checked per batch. One grouped count query per batch.
+	 *
+	 * @since 2.8.2
+	 */
+	public const RECOUNT_BATCH = 500;
+
+	/**
+	 * Start the comment-count repair: one queued job, or inline batches when no scheduler takes it.
+	 *
+	 * Before 2.8.2 only a REST delete recounted, so sites carry counts that a wp-admin delete, trash, spam or
+	 * unapprove left behind (the app showed "1 comment" over an empty list). Migration v50 calls this once;
+	 * `wp mvs recount-comments` runs the same batches by hand.
+	 *
+	 * @since 2.8.2
+	 */
+	public static function queue_recount(): void {
+		if ( \WPMediaVerse\Core\Jobs::is_queued( self::RECOUNT_HOOK ) ) {
+			return;
+		}
+		if ( ! \WPMediaVerse\Core\Jobs::async_once( self::RECOUNT_HOOK, array( 0 ) ) ) {
+			self::recount_job( 0 );
+		}
+	}
+
+	/**
+	 * Job: repair one batch, then queue the next while batches come back full. Without a scheduler the rest runs
+	 * inline, which is bounded: one count query and at most RECOUNT_BATCH updates per batch.
+	 *
+	 * @since 2.8.2
+	 *
+	 * @param int $after_media_id Media id to continue after.
+	 */
+	public static function recount_job( $after_media_id = 0 ): void {
+		$batch = self::recount_batch( (int) $after_media_id );
+		while ( self::RECOUNT_BATCH === $batch['scanned'] ) {
+			if ( \WPMediaVerse\Core\Jobs::async( self::RECOUNT_HOOK, array( $batch['last_id'] ) ) ) {
+				return;
+			}
+			$batch = self::recount_batch( $batch['last_id'] );
+		}
+	}
+
+	/**
+	 * Recount the stored comment count of the next batch of media, writing only rows that are wrong.
+	 *
+	 * Counts what the thread shows: approved media comments, replies included (the same scope as sync_stats()).
+	 *
+	 * @since 2.8.2
+	 *
+	 * @param int $after_media_id Media id to continue after.
+	 * @param int $limit          Batch size.
+	 * @return array{scanned:int, fixed:int, last_id:int}
+	 */
+	public static function recount_batch( int $after_media_id, int $limit = self::RECOUNT_BATCH ): array {
+		global $wpdb;
+		$stats = $wpdb->prefix . 'mvs_media_stats';
+
+		// phpcs:disable WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+		$rows = $wpdb->get_results(
+			$wpdb->prepare(
+				"SELECT media_id, comments FROM {$stats} WHERE media_id > %d ORDER BY media_id ASC LIMIT %d",
+				$after_media_id,
+				$limit
+			)
+		);
+		if ( ! $rows ) {
+			return array(
+				'scanned' => 0,
+				'fixed'   => 0,
+				'last_id' => $after_media_id,
+			);
+		}
+
+		$ids          = array_map( static fn( $r ) => (int) $r->media_id, $rows );
+		$placeholders = implode( ',', array_fill( 0, count( $ids ), '%s' ) );
+		$actual       = $wpdb->get_results(
+			$wpdb->prepare(
+				"SELECT cm.meta_value AS media_id, COUNT(*) AS total
+				 FROM {$wpdb->commentmeta} cm
+				 INNER JOIN {$wpdb->comments} c ON c.comment_ID = cm.comment_id
+				 WHERE cm.meta_key = %s AND cm.meta_value IN ( {$placeholders} )
+				   AND c.comment_type = %s AND c.comment_approved = '1'
+				 GROUP BY cm.meta_value",
+				array_merge( array( self::MEDIA_META_KEY ), array_map( 'strval', $ids ), array( self::COMMENT_TYPE ) )
+			),
+			OBJECT_K
+		);
+
+		$fixed = 0;
+		foreach ( $rows as $row ) {
+			$total = isset( $actual[ (string) $row->media_id ] ) ? (int) $actual[ (string) $row->media_id ]->total : 0;
+			if ( (int) $row->comments !== $total ) {
+				// Only stale rows are written; on a healthy site this loop writes nothing.
+				$wpdb->update( $stats, array( 'comments' => $total ), array( 'media_id' => (int) $row->media_id ), array( '%d' ), array( '%d' ) );
+				++$fixed;
+			}
+		}
+		// phpcs:enable
+
+		return array(
+			'scanned' => count( $rows ),
+			'fixed'   => $fixed,
+			'last_id' => (int) end( $rows )->media_id,
+		);
+	}
+
+	/**
 	 * Sync the comment count in the stats table.
 	 *
 	 * @param int $media_id Media post ID.

@@ -6075,6 +6075,12 @@
       "hook": "wpmediaverse_activate_preset_key",
       "interval": "single (WP-Cron), licence preset",
       "file": "includes/Core/PresetActivation.php:150"
+    },
+    {
+      "hook": "mvs_recount_media_comments",
+      "interval": "one-off chain (Jobs::async), queued by migration v50",
+      "handler": "Social\\CommentService::recount_job",
+      "file": "includes/Core/Plugin.php:1172 (handler); includes/Core/Migrator.php migrate_to_50 (queue)"
     }
   ],
   "wp_cli": [
@@ -6195,6 +6201,12 @@
       "handler": "Commands::faststart",
       "file": "includes/CLI/Commands.php",
       "note": "Moves the moov index to the front of existing MP4/MOV/M4A files (Services\\Mp4Faststart, pure PHP, no ffmpeg) so they start playing before fully downloading where Range never reaches PHP. New uploads and replacements get it automatically. Local files only; safe to re-run. Flags: --dry-run, --batch=<n>."
+    },
+    {
+      "command": "wp mvs recount-comments",
+      "handler": "Commands::recount_comments",
+      "file": "includes/CLI/Commands.php:278",
+      "note": "Repairs stored media comment counts in batches (2.8.2, MVA-PF-06)."
     }
   ],
   "storage_drivers": [

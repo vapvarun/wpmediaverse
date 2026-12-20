@@ -52,6 +52,7 @@ class Deactivator {
 		'mvs_user_deletion_purge',
 		'mvs_tag_merge_batch',
 		'mvs_close_orphan_reports',
+		\WPMediaVerse\Social\CommentService::RECOUNT_HOOK,
 		\WPMediaVerse\Messaging\ChatFiles::HOOK,
 		\WPMediaVerse\Taxonomies\MediaTag::FORGET_HOOK,
 		\WPMediaVerse\Services\MediaFileRotator::HOOK,

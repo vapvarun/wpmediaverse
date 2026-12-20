@@ -1169,6 +1169,7 @@ class Plugin {
 		// A deleted item cannot be acted on, so its pending reports stop counting in the moderation queue.
 		add_action( 'mvs_media_deleted', array( new \WPMediaVerse\Repository\ReportRepository(), 'on_media_deleted' ) );
 		add_action( \WPMediaVerse\Repository\ReportRepository::SWEEP_HOOK, array( \WPMediaVerse\Repository\ReportRepository::class, 'sweep_orphans' ) );
+		add_action( \WPMediaVerse\Social\CommentService::RECOUNT_HOOK, array( \WPMediaVerse\Social\CommentService::class, 'recount_job' ) );
 		// Registered on every request: the queue runs from WP-Cron and the async runner, where the Tags
 		// screen (built in admin_menu) never exists, so a hook added there left every large merge "no callbacks".
 		add_action(

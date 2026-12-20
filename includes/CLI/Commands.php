@@ -259,6 +259,39 @@ class Commands {
 	}
 
 	/**
+	 * Recount every media item's stored comment count and fix the ones that are wrong.
+	 *
+	 * Counts what the comment thread shows (approved comments and replies). Writes only rows that differ, so it is
+	 * safe to run again. The 2.8.2 upgrade runs the same batches in the background.
+	 *
+	 * ## OPTIONS
+	 *
+	 * [--batch-size=<size>]
+	 * : Media rows per batch. Default 500.
+	 *
+	 * ## EXAMPLES
+	 *
+	 *     wp mvs recount-comments
+	 *
+	 * @subcommand recount-comments
+	 */
+	public function recount_comments( $args, $assoc_args ) {
+		$size    = max( 1, (int) Utils\get_flag_value( $assoc_args, 'batch-size', \WPMediaVerse\Social\CommentService::RECOUNT_BATCH ) );
+		$last_id = 0;
+		$scanned = 0;
+		$fixed   = 0;
+
+		do {
+			$batch    = \WPMediaVerse\Social\CommentService::recount_batch( $last_id, $size );
+			$scanned += $batch['scanned'];
+			$fixed   += $batch['fixed'];
+			$last_id  = $batch['last_id'];
+		} while ( $size === $batch['scanned'] );
+
+		WP_CLI::success( sprintf( 'Checked %d media items, fixed %d comment counts.', $scanned, $fixed ) );
+	}
+
+	/**
 	 * Ensure every mvs_media_index row has a corresponding mvs_media_stats row.
 	 *
 	 * ## OPTIONS

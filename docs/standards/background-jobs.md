@@ -212,6 +212,7 @@ All Action Scheduler jobs are in group `mvs`. Retention is the rule in 3.8.
 | `mvs_tag_merge_batch` | large tag merge in admin | 1, continues per batch | `[ source, target, offset ]` |
 | `mvs_tag_forget_batch` | tag deleted | 1 per `FORGET_BATCH` items (first runs inline) | `[ name, ids ]` (exception 3.2) |
 | `mvs_close_orphan_reports` | migration v46 | 1, continues per 500 reports | `[ cursor ]` |
+| `mvs_recount_media_comments` | migration v50; rerun by hand with `wp mvs recount-comments` | 1, continues per 500 media | `[ cursor ]` |
 | `mvs_move_chat_attachments` | upgrade / chat-files repair | 1, continues per 25 | none |
 | `mvs_repair_storage_paths` | post-update storage repair | 1, continues per 25 | `[ cursor ]` |
 | `mvs_rotate_media_files` | file-name rotation | 1 per 100 ids | `{ ids }` |

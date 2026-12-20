@@ -19,7 +19,7 @@ class Migrator {
 	 */
 	const LOCK_NAME = 'mvs_migrator';
 
-	const CURRENT_VERSION = 49;
+	const CURRENT_VERSION = 50;
 
 	/**
 	 * Tables older versions created that no current version does. Uninstall
@@ -351,6 +351,17 @@ class Migrator {
 		if ( self::PRE_280_FILE_TYPES === get_option( 'mvs_allowed_file_types' ) ) {
 			update_option( 'mvs_allowed_file_types', SettingsHelper::DEFAULT_ALLOWED_FILE_TYPES );
 		}
+	}
+
+	/**
+	 * Migration v50 - repair stored media comment counts left stale before 2.8.2.
+	 *
+	 * Data only, batched in the background (CommentService::recount_job); a re-run writes only rows still wrong.
+	 *
+	 * @since 2.8.2
+	 */
+	private function migrate_to_50(): void {
+		Jobs::when_ready( array( \WPMediaVerse\Social\CommentService::class, 'queue_recount' ) );
 	}
 
 	/**

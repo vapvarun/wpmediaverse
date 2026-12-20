@@ -10,6 +10,7 @@ namespace WPMediaVerse\Tests\Unit;
 
 use WP_UnitTestCase;
 use WPMediaVerse\Core\Plugin;
+use WPMediaVerse\Social\CommentService;
 
 class CommentCountResyncTest extends WP_UnitTestCase {
 
@@ -33,7 +34,13 @@ class CommentCountResyncTest extends WP_UnitTestCase {
 		);
 		// The stats row is created by the first view; seed it as a viewed item has it.
 		global $wpdb;
-		$wpdb->insert( $wpdb->prefix . 'mvs_media_stats', array( 'media_id' => $this->media, 'views' => 1 ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+		$wpdb->insert(
+			$wpdb->prefix . 'mvs_media_stats',
+			array(
+				'media_id' => $this->media,
+				'views'    => 1,
+			)
+		); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
 	}
 
 	private function stats_count(): int {
@@ -66,5 +73,73 @@ class CommentCountResyncTest extends WP_UnitTestCase {
 
 		wp_set_comment_status( $d, 'approve' );
 		$this->assertSame( 3, $this->stats_count(), 'Approve again' );
+	}
+
+	private function set_stored( int $media_id, int $count ): void {
+		global $wpdb;
+		$wpdb->update( $wpdb->prefix . 'mvs_media_stats', array( 'comments' => $count ), array( 'media_id' => $media_id ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+	}
+
+	private function stored( int $media_id ): int {
+		global $wpdb;
+		return (int) $wpdb->get_var( $wpdb->prepare( "SELECT comments FROM {$wpdb->prefix}mvs_media_stats WHERE media_id = %d", $media_id ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+	}
+
+	public function test_the_repair_fixes_counts_left_stale_before_the_fix_across_batches(): void {
+		$comments = Plugin::container()->get( 'comments' );
+		$parent   = $comments->add( $this->media, $this->member, 'Top' );
+		$comments->add( $this->media, $this->member, 'Reply', $parent );
+		$held = $comments->add( $this->media, $this->member, 'Held' );
+		wp_set_comment_status( $held, 'hold' );
+
+		// A second item with no comments, after the first in id order.
+		$other = (int) Plugin::container()->get( 'media_repository' )->insert(
+			array(
+				'media_type'  => 'image',
+				'post_author' => $this->member,
+				'title'       => 'Empty',
+				'slug'        => 'empty-' . wp_rand(),
+				'file_url'    => 'https://example.com/e.jpg',
+				'file_type'   => 'image/jpeg',
+				'file_size'   => 10,
+				'privacy'     => 'public',
+			)
+		);
+		global $wpdb;
+		$wpdb->insert(
+			$wpdb->prefix . 'mvs_media_stats',
+			array(
+				'media_id' => $other,
+				'views'    => 1,
+			)
+		); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+
+		// What a site carries from before 2.8.2: counts no recount touched.
+		$this->set_stored( $this->media, 7 );
+		$this->set_stored( $other, 1 );
+
+		// Batch size 1 proves the cursor carries across batches.
+		$cursor = $this->media - 1;
+		$fixed  = 0;
+		do {
+			$batch  = CommentService::recount_batch( $cursor, 1 );
+			$fixed += $batch['fixed'];
+			$cursor = $batch['last_id'];
+		} while ( $cursor < $other && 1 === $batch['scanned'] );
+
+		$this->assertSame( 2, $this->stored( $this->media ), 'Approved top-level comment plus reply; the held one is not counted.' );
+		$this->assertSame( 0, $this->stored( $other ), 'The empty-list item no longer says 1 comment.' );
+		$this->assertSame( 2, $fixed );
+
+		$again = CommentService::recount_batch( $this->media - 1, 2 );
+		$this->assertSame( 0, $again['fixed'], 'A re-run writes nothing on healthy rows.' );
+	}
+
+	public function test_the_job_repairs_every_batch_when_run(): void {
+		$this->set_stored( $this->media, 9 );
+
+		CommentService::recount_job( $this->media - 1 );
+
+		$this->assertSame( 0, $this->stored( $this->media ) );
 	}
 }
