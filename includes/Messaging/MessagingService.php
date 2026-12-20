@@ -3650,8 +3650,17 @@ class MessagingService {
 	 * @return array|null
 	 */
 	private function get_media_share_data( int $media_id, int $viewer_id ) {
-		$repo = \WPMediaVerse\Core\Plugin::container()->get( 'media_repository' );
+		$container = \WPMediaVerse\Core\Plugin::container();
+		$repo      = $container->get( 'media_repository' );
 		if ( ! $repo->exists( $media_id ) ) {
+			return null;
+		}
+
+		// A viewer who may not see the media learns nothing about it, not even its title: any member can
+		// put any media id in a message. The owner's own share is visible to the thread (PrivacyService).
+		$su   = $container->get( 'signed_urls' );
+		$view = $su ? $su->generate( $media_id, $viewer_id ) : false;
+		if ( $su ? ! is_string( $view ) : ! $container->get( 'privacy' )->can_view( $media_id, $viewer_id ) ) {
 			return null;
 		}
 
@@ -3663,10 +3672,8 @@ class MessagingService {
 			'allow_download' => $allow_download,
 		);
 
-		$su = \WPMediaVerse\Core\Plugin::container()->get( 'signed_urls' );
 		if ( $su ) {
 			$thumb                = $su->generate_thumbnail( $media_id, $viewer_id );
-			$view                 = $su->generate( $media_id, $viewer_id );
 			$download             = $allow_download ? $su->generate( $media_id, $viewer_id, 0, true ) : '';
 			$data['thumbnail']    = is_string( $thumb ) ? $thumb : '';
 			$data['url']          = is_string( $view ) ? $view : '';
