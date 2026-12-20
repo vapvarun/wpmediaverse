@@ -141,6 +141,9 @@ class ProfileService {
 		// web form and an app render the same honest choices.
 		$profile['dm_access']               = self::effective_dm_access( $user_id );
 		$profile['dm_access_choices']       = self::dm_access_choices();
+		// 2.8.2: the words for those choices (label, and the one-line hint under the picker), so an app shows
+		// the website's own copy instead of inventing its own.
+		$profile['dm_access_options']       = self::dm_access_texts();
 		$profile['email_activity_available'] = \WPMediaVerse\Services\EmailService::any_type_enabled();
 
 		/**
