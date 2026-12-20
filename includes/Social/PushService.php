@@ -47,6 +47,8 @@ class PushService {
 	 */
 	public function register(): void {
 		add_action( 'mvs_notification_created', array( $this, 'dispatch' ), 10, 8 );
+		// Decision 8: the host (BuddyNext names this source `mediaverse`) asks whether our app reaches the member.
+		add_filter( 'mediaverse_app_reaches_user', fn( $reaches, $user_id ) => (bool) $reaches || $this->member_has_app( (int) $user_id ), 10, 2 );
 	}
 
 	/**

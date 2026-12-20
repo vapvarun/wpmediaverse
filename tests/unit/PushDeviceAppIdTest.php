@@ -139,4 +139,10 @@ class PushDeviceAppIdTest extends WP_UnitTestCase {
 		remove_action( 'mvs_push_send', $grab );
 		$this->assertFalse( $sent );
 	}
+
+	public function test_the_host_filter_answers_whether_the_mediaverse_app_reaches_the_member(): void {
+		$this->assertFalse( apply_filters( 'mediaverse_app_reaches_user', false, $this->member ) ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- the host's hook.
+		$this->push->register_token( $this->member, 'ios', 'ExponentPushToken[ours]', PushService::APP_ID );
+		$this->assertTrue( apply_filters( 'mediaverse_app_reaches_user', false, $this->member ) ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- the host's hook.
+	}
 }

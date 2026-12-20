@@ -3915,6 +3915,19 @@
       "consumed_by": [
         "buddynext (planned 1.3.5)"
       ]
+    },
+    {
+      "name": "mediaverse_app_reaches_user",
+      "type": "filter",
+      "args_count": 2,
+      "args_signature": [
+        "bool $reaches",
+        "int $user_id"
+      ],
+      "where": "includes/Social/PushService.php (answered, not applied: the host applies it)",
+      "consumed_by": [
+        "buddynext (planned 1.3.5)"
+      ]
     }
   ],
   "generated": {
