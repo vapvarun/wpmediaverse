@@ -135,6 +135,9 @@ final class CommunityNotificationContract {
 				'id'   => $media_id,
 			) : array(),
 			'notification_id' => $notification_id,
+			// Decision 8 (2.8.2): true when the member has the MediaVerse app, which MediaVerse pushes this event to
+			// itself; the host then sends no push of its own, so the member never gets it twice.
+			'product_app'     => \WPMediaVerse\Core\Plugin::container()->get( 'push' )->member_has_app( $user_id ),
 		);
 
 		// The event is a comment inside the media row: the host asks about it per

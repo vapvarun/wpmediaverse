@@ -367,9 +367,9 @@ class Migrator {
 	/**
 	 * v51 — the device-token table gains a nullable `app_id` (owner yes, 2026-12-20).
 	 *
-	 * The per-install id the app already sends at sign-in. With it, a phone whose push token rotates replaces its
-	 * own row instead of leaving the old token behind, and each install of a white-label app is told apart. Existing
-	 * rows keep NULL and keep receiving pushes, so no token is lost. dbDelta only adds the column and key.
+	 * The name of the app the device belongs to (`mediaverse`, `buddynext`, ...), so a member with two of our apps
+	 * is never pushed the same event twice (owner decision 8). Existing rows keep NULL and keep receiving pushes,
+	 * so no token is lost. dbDelta only adds the column and key.
 	 *
 	 * @since 2.8.2
 	 */

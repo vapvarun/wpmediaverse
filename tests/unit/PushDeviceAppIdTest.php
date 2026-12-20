@@ -1,6 +1,7 @@
 <?php
 /**
- * PF-07: one push row per app install, and a push says where it leads and which community sent it.
+ * PF-07 and decision 8: each device row names its app, only the MediaVerse app is pushed by MediaVerse, and a push
+ * says where it leads and which community sent it.
  *
  * @package WPMediaVerse\Tests\Unit
  */
@@ -25,33 +26,47 @@ class PushDeviceAppIdTest extends WP_UnitTestCase {
 		return wp_list_pluck( $this->push->tokens_for( $this->member ), 'token' );
 	}
 
-	public function test_a_rotated_token_from_the_same_install_replaces_the_old_row(): void {
-		$install = wp_generate_uuid4();
+	public function test_a_second_phone_with_the_same_app_keeps_the_first(): void {
+		$this->push->register_token( $this->member, 'ios', 'ExponentPushToken[phone]', PushService::APP_ID );
+		$this->push->register_token( $this->member, 'android', 'ExponentPushToken[tablet]', PushService::APP_ID );
 
-		$this->assertTrue( $this->push->register_token( $this->member, 'ios', 'ExponentPushToken[old]', $install ) );
-		$this->assertTrue( $this->push->register_token( $this->member, 'ios', 'ExponentPushToken[new]', $install ) );
-
-		$this->assertSame( array( 'ExponentPushToken[new]' ), $this->tokens() );
+		$this->assertEqualsCanonicalizing( array( 'ExponentPushToken[phone]', 'ExponentPushToken[tablet]' ), $this->tokens() );
 	}
 
-	public function test_other_installs_and_rows_without_an_app_id_are_kept(): void {
+	public function test_only_the_mediaverse_app_is_pushed_and_old_rows_still_are(): void {
 		$this->push->register_token( $this->member, 'ios', 'ExponentPushToken[legacy]' );
-		$this->push->register_token( $this->member, 'android', 'ExponentPushToken[tablet]', wp_generate_uuid4() );
-		$this->push->register_token( $this->member, 'ios', 'ExponentPushToken[phone]', wp_generate_uuid4() );
+		$this->push->register_token( $this->member, 'ios', 'ExponentPushToken[ours]', PushService::APP_ID );
+		$this->push->register_token( $this->member, 'ios', 'ExponentPushToken[host]', 'buddynext' );
 
-		$this->assertEqualsCanonicalizing(
-			array( 'ExponentPushToken[legacy]', 'ExponentPushToken[tablet]', 'ExponentPushToken[phone]' ),
-			$this->tokens()
-		);
+		$this->assertEqualsCanonicalizing( array( 'ExponentPushToken[legacy]', 'ExponentPushToken[ours]' ), $this->tokens() );
 	}
 
-	public function test_a_value_that_is_not_a_uuid_is_ignored_not_stored(): void {
+	public function test_a_member_with_only_another_apps_device_has_no_mediaverse_app(): void {
+		$this->push->register_token( $this->member, 'ios', 'ExponentPushToken[host-only]', 'buddynext' );
+		$this->assertFalse( $this->push->member_has_app( $this->member ) );
+
+		$this->push->register_token( $this->member, 'ios', 'ExponentPushToken[ours]', PushService::APP_ID );
+		$this->assertTrue( $this->push->member_has_app( $this->member ) );
+	}
+
+	public function test_the_contract_tells_the_host_whether_mediaverse_pushes_it_itself(): void {
+		$without = \WPMediaVerse\Social\CommunityNotificationContract::payload( 1, $this->member, 'media_reaction', 1, 5, 'Liked', 'https://example.test/m/5' );
+		$this->push->register_token( $this->member, 'ios', 'ExponentPushToken[ours]', PushService::APP_ID );
+		$with = \WPMediaVerse\Social\CommunityNotificationContract::payload( 2, $this->member, 'media_reaction', 1, 5, 'Liked', 'https://example.test/m/5' );
+
+		if ( array() === $without ) {
+			$this->markTestSkipped( 'media_reaction is not a declared contract type on this setup.' );
+		}
+		$this->assertFalse( $without['product_app'] );
+		$this->assertTrue( $with['product_app'] );
+	}
+
+	public function test_an_app_id_that_is_not_a_slug_is_cleaned_not_stored_raw(): void {
 		global $wpdb;
 		$this->push->register_token( $this->member, 'ios', 'ExponentPushToken[x]', "x' OR 1=1 --" );
 
-		$this->assertNull(
-			$wpdb->get_var( $wpdb->prepare( "SELECT app_id FROM {$wpdb->prefix}mvs_device_tokens WHERE token = %s", 'ExponentPushToken[x]' ) )
-		);
+		$stored = $wpdb->get_var( $wpdb->prepare( "SELECT app_id FROM {$wpdb->prefix}mvs_device_tokens WHERE token = %s", 'ExponentPushToken[x]' ) );
+		$this->assertSame( 'xor11--', $stored );
 	}
 
 	public function test_a_message_push_carries_the_conversation_the_url_and_the_site(): void {

@@ -32,6 +32,14 @@ class PushService {
 	private const PLATFORMS = array( 'ios', 'android', 'web' );
 
 	/**
+	 * The `app_id` the MediaVerse app registers with (owner decisions 1 and 8, 2026-12-20). A device row names
+	 * the app it belongs to, so a member with two of our apps is never pushed the same event twice.
+	 *
+	 * @since 2.8.2
+	 */
+	public const APP_ID = 'mediaverse';
+
+	/**
 	 * Hook the dispatch onto notification creation.
 	 *
 	 * @since 2.4.0
@@ -70,8 +78,8 @@ class PushService {
 	 * changes hands is issued a fresh OS token, so this never blocks a real
 	 * re-registration. The same member re-registering just refreshes the row.
 	 *
-	 * One row per install: when `$app_id` (the app's per-install UUID) is sent, any other token this member
-	 * registered from the same install is dropped first, so a rotated OS token never leaves a stale row behind.
+	 * `$app_id` names the app the device belongs to (`mediaverse` for ours); a member keeps one row per device,
+	 * so registering a second phone never removes the first.
 	 *
 	 * @since 2.4.0
 	 * @since 2.8.2 Added $app_id.
@@ -79,7 +87,7 @@ class PushService {
 	 * @param int    $user_id  Owner.
 	 * @param string $platform ios|android|web.
 	 * @param string $token    Opaque device token.
-	 * @param string $app_id   Optional per-install UUID; anything else is ignored.
+	 * @param string $app_id   The app's name, a slug of at most 36 characters; anything else is stored as unknown.
 	 * @return bool True on success.
 	 */
 	public function register_token( int $user_id, string $platform, string $token, string $app_id = '' ): bool {
@@ -103,18 +111,8 @@ class PushService {
 			return false;
 		}
 
-		$app_id = wp_is_uuid( $app_id ) ? strtolower( $app_id ) : null;
-		if ( null !== $app_id ) {
-			// phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.NotPrepared -- table name is code-controlled; values are prepared.
-			$wpdb->query(
-				$wpdb->prepare(
-					'DELETE FROM ' . $this->table() . ' WHERE user_id = %d AND app_id = %s AND token <> %s',
-					$user_id,
-					$app_id,
-					$token
-				)
-			);
-		}
+		$app_id = sanitize_key( $app_id );
+		$app_id = strlen( $app_id ) <= 36 ? $app_id : '';
 
 		$now = current_time( 'mysql', true );
 		// A register without an app id keeps the row's existing one.
@@ -170,12 +168,29 @@ class PushService {
 	}
 
 	/**
-	 * Every device token registered to a member.
+	 * Whether the member has the MediaVerse app registered on any device (decision 8, 2026-12-20).
 	 *
-	 * @since 2.4.0
+	 * When true, MediaVerse pushes the event to that app and a host (BuddyNext) must not push it to its own app as
+	 * well; when false the host's app is the one to reach. The contract payload carries the same answer as
+	 * `product_app`.
+	 *
+	 * @since 2.8.2
 	 *
 	 * @param int $user_id Member.
-	 * @return array<int, array{platform:string, token:string}>
+	 * @return bool
+	 */
+	public function member_has_app( int $user_id ): bool {
+		return array() !== $this->tokens_for( $user_id );
+	}
+
+	/**
+	 * The member's MediaVerse app devices (platform + token).
+	 *
+	 * @since 2.4.0
+	 * @since 2.8.2 Only devices of the MediaVerse app itself.
+	 *
+	 * @param int $user_id Member.
+	 * @return array<int,array{platform:string,token:string}>
 	 */
 	public function tokens_for( int $user_id ): array {
 		global $wpdb;
@@ -186,7 +201,8 @@ class PushService {
 
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.NotPrepared -- table name is code-controlled; value is prepared.
 		$rows = $wpdb->get_results(
-			$wpdb->prepare( 'SELECT platform, token FROM ' . $this->table() . ' WHERE user_id = %d', $user_id ),
+			// Only this product's own app: a row without an app id predates 2.8.2, when only our app registered here.
+			$wpdb->prepare( 'SELECT platform, token FROM ' . $this->table() . ' WHERE user_id = %d AND ( app_id IS NULL OR app_id = %s )', $user_id, self::APP_ID ),
 			ARRAY_A
 		);
 

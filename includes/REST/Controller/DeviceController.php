@@ -77,8 +77,9 @@ class DeviceController extends WP_REST_Controller {
 						'app_id'   => array(
 							'type'              => 'string',
 							'required'          => false,
-							'sanitize_callback' => 'sanitize_text_field',
-							'description'       => __( 'The app\'s per-install id, so a rotated token replaces this install\'s old one.', 'wpmediaverse' ),
+							'sanitize_callback' => 'sanitize_key',
+							'maxLength'         => 36,
+							'description'       => __( 'The name of the app the device belongs to, such as mediaverse.', 'wpmediaverse' ),
 						),
 					),
 				),
