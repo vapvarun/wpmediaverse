@@ -366,6 +366,10 @@ class CommentController extends WP_REST_Controller {
 			return new WP_Error( 'mvs_update_failed', __( 'Failed to update comment.', 'wpmediaverse' ), array( 'status' => 500 ) );
 		}
 
+		if ( $result > 0 ) {
+			update_comment_meta( $comment_id, CommentService::EDITED_META, gmdate( 'Y-m-d H:i:s' ) );
+		}
+
 		$updated = get_comment( $comment_id );
 
 		return rest_ensure_response(
@@ -377,7 +381,6 @@ class CommentController extends WP_REST_Controller {
 					'content'     => $updated->comment_content,
 					'parent'      => (int) $updated->comment_parent,
 					'date'        => $updated->comment_date_gmt,
-					'edited'      => 0 !== $result,
 				),
 				(int) $updated->comment_ID
 			)

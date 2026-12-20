@@ -131,6 +131,20 @@ class ReportController extends WP_REST_Controller {
 				'methods'             => WP_REST_Server::READABLE,
 				'callback'            => array( $this, 'get_blocked' ),
 				'permission_callback' => $auth,
+				'args'                => array(
+					'page'     => array(
+						'type'    => 'integer',
+						'default' => 1,
+						'minimum' => 1,
+					),
+					// 100 by default, so an app that sends no paging still gets everyone it got before.
+					'per_page' => array(
+						'type'    => 'integer',
+						'default' => 100,
+						'minimum' => 1,
+						'maximum' => 100,
+					),
+				),
 			)
 		);
 	}
@@ -332,7 +346,12 @@ class ReportController extends WP_REST_Controller {
 	 * @return WP_REST_Response
 	 */
 	public function get_blocked( $request ) {
-		$blocked_ids = $this->reports->get_blocked_ids( get_current_user_id() );
+		$per_page    = (int) $request->get_param( 'per_page' );
+		$found       = $this->reports->get_blocked_page( get_current_user_id(), (int) $request->get_param( 'page' ), $per_page );
+		$blocked_ids = $found['ids'];
+		if ( $blocked_ids ) {
+			cache_users( $blocked_ids );
+		}
 
 		$users = array();
 		foreach ( $blocked_ids as $uid ) {
@@ -347,6 +366,10 @@ class ReportController extends WP_REST_Controller {
 			}
 		}
 
-		return rest_ensure_response( $users );
+		$response = rest_ensure_response( $users );
+		$response->header( 'X-WP-Total', (string) $found['total'] );
+		$response->header( 'X-WP-TotalPages', (string) (int) ceil( $found['total'] / $per_page ) );
+
+		return $response;
 	}
 }

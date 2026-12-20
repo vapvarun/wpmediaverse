@@ -543,7 +543,7 @@ class CommentService {
 				'status'                    => 'approve',
 				'orderby'                   => 'comment__in',
 				'number'                    => 0,
-				'update_comment_meta_cache' => false,
+				'update_comment_meta_cache' => true, // One batched query: filter_response() reads the edited mark.
 			)
 		);
 
@@ -678,6 +678,13 @@ class CommentService {
 	 * @return array<string, mixed>
 	 */
 	public static function filter_response( array $data, int $comment_id ): array {
+		// Every comment shape says whether its text was changed after posting, and when (UTC).
+		$edited_gmt = (string) get_comment_meta( $comment_id, self::EDITED_META, true );
+		$data      += array(
+			'edited'     => '' !== $edited_gmt,
+			'edited_gmt' => $edited_gmt,
+		);
+
 		/**
 		 * Filter a comment's REST response data, such as to add an author badge.
 		 *
@@ -727,6 +734,13 @@ class CommentService {
 
 		return $data;
 	}
+
+	/**
+	 * Comment meta holding the UTC time a member last changed a comment's text.
+	 *
+	 * @since 2.8.2
+	 */
+	public const EDITED_META = '_mvs_edited_gmt';
 
 	/**
 	 * Background job that repairs stored comment counts, one batch per run.

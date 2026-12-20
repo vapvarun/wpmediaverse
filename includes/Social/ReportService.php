@@ -670,6 +670,36 @@ class ReportService {
 	}
 
 	/**
+	 * One page of the members this user blocked, newest block first, and how many there are.
+	 *
+	 * @since 2.8.2
+	 *
+	 * @param int $user_id  User ID.
+	 * @param int $page     Page, from 1.
+	 * @param int $per_page Rows per page.
+	 * @return array{ids: int[], total: int}
+	 */
+	public function get_blocked_page( int $user_id, int $page, int $per_page ): array {
+		global $wpdb;
+
+		$table = $wpdb->prefix . 'mvs_blocks';
+		$total = (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM {$table} WHERE blocker_id = %d", $user_id ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+		$ids   = $wpdb->get_col( // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+			$wpdb->prepare(
+				"SELECT blocked_id FROM {$table} WHERE blocker_id = %d ORDER BY id DESC LIMIT %d OFFSET %d", // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+				$user_id,
+				$per_page,
+				( max( 1, $page ) - 1 ) * $per_page
+			)
+		);
+
+		return array(
+			'ids'   => array_map( 'intval', $ids ),
+			'total' => $total,
+		);
+	}
+
+	/**
 	 * Everyone on the other side of a block with this user, in either direction.
 	 *
 	 * A block hides both members from each other. Lists that only excluded the
