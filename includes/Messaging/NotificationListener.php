@@ -90,7 +90,8 @@ class NotificationListener {
 			// Create notification via free plugin's NotificationService if available.
 			$notif_service = \WPMediaVerse\Core\Plugin::container()->get( 'notifications' );
 			if ( $notif_service && method_exists( $notif_service, 'create' ) ) {
-				$notif_service->create( $recipient_id, 'new_message', $sender_id, 0, 0 );
+				// The conversation rides in the row's object slot, so a push can open the thread (2.8.2).
+				$notif_service->create( $recipient_id, 'new_message', $sender_id, 0, (int) $conversation_id );
 			}
 		}
 	}

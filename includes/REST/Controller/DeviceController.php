@@ -74,6 +74,12 @@ class DeviceController extends WP_REST_Controller {
 							'sanitize_callback' => 'sanitize_text_field',
 							'maxLength'         => 255,
 						),
+						'app_id'   => array(
+							'type'              => 'string',
+							'required'          => false,
+							'sanitize_callback' => 'sanitize_text_field',
+							'description'       => __( 'The app\'s per-install id, so a rotated token replaces this install\'s old one.', 'wpmediaverse' ),
+						),
 					),
 				),
 				array(
@@ -105,7 +111,8 @@ class DeviceController extends WP_REST_Controller {
 		$ok = $this->push->register_token(
 			get_current_user_id(),
 			(string) $request->get_param( 'platform' ),
-			(string) $request->get_param( 'token' )
+			(string) $request->get_param( 'token' ),
+			(string) $request->get_param( 'app_id' )
 		);
 
 		return rest_ensure_response( array( 'registered' => $ok ) );

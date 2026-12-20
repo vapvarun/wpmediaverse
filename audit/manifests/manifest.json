@@ -2233,7 +2233,7 @@
     },
     {
       "name": "{prefix}mvs_device_tokens",
-      "purpose": "Registered push-notification device tokens per user",
+      "purpose": "Registered push-notification device tokens per user; app_id (2.8.2, v51) holds the app install id so a rotated token replaces its own row",
       "file": "includes/Core/Migrator.php:2148"
     },
     {
@@ -7236,7 +7236,8 @@
       ],
       "note": "No new hook, route, response field, setting or table. Output identical (REST JSON compared before/after on mv271)."
     },
-    "delta_2026_12_16_v281": "2.8.1 targeted delta, code-verified against v2.8.0..HEAD (deterministic generator not run). New filters (in manifest.hooks.json): mvs_follow_is_requested, mvs_album_inherit_privacy. REST: PATCH /mvs/v1/media/{id} takes allow_comments (args now built in MediaController::update_item_args); user responses say when the viewer's follow waits as a request. Privacy: one member/explore privacy clause in MediaRepository; a member's own non-public media stays out of Explore; Only me also hides the item's community posts. Gallery shortcode with no layout draws the Pro feed layout (Shortcodes::gallery_layout_html). HEIC: HeicConverter::unsupported() is the one refusal, also used when no editor can size a HEIC. Jobs: mvs_purge_edge_copy listed in Deactivator JOB_HOOKS + STATE_JOB_HOOKS (tests/unit/ScheduledHooksListedTest guards every scheduled hook). No new REST route, AJAX action, admin page, table, option, block, shortcode or CLI command."
+    "delta_2026_12_16_v281": "2.8.1 targeted delta, code-verified against v2.8.0..HEAD (deterministic generator not run). New filters (in manifest.hooks.json): mvs_follow_is_requested, mvs_album_inherit_privacy. REST: PATCH /mvs/v1/media/{id} takes allow_comments (args now built in MediaController::update_item_args); user responses say when the viewer's follow waits as a request. Privacy: one member/explore privacy clause in MediaRepository; a member's own non-public media stays out of Explore; Only me also hides the item's community posts. Gallery shortcode with no layout draws the Pro feed layout (Shortcodes::gallery_layout_html). HEIC: HeicConverter::unsupported() is the one refusal, also used when no editor can size a HEIC. Jobs: mvs_purge_edge_copy listed in Deactivator JOB_HOOKS + STATE_JOB_HOOKS (tests/unit/ScheduledHooksListedTest guards every scheduled hook). No new REST route, AJAX action, admin page, table, option, block, shortcode or CLI command.",
+    "delta_2026_12_20_pf07": "2.8.2 targeted delta (PF-07, owner yes 2026-12-20). Migrator CURRENT_VERSION 50 -> 51: mvs_device_tokens gains nullable app_id varchar(36) and KEY user_app (user_id, app_id); existing rows keep NULL. PushService::register_token() takes an optional $app_id (UUID only) and drops the member's other token from the same install. POST /mvs/v1/me/devices takes app_id. mvs_push_send payload gains url, site (home_url()) and, for new_message, conversation_id; PushService::dispatch() now accepts the 8th mvs_notification_created arg. A new_message notification stores the conversation id in the row's object (comment_id) slot. No new route, option, table, hook or CLI command."
   },
   "category_sources": {
     "rest": [

@@ -19,7 +19,7 @@ class Migrator {
 	 */
 	const LOCK_NAME = 'mvs_migrator';
 
-	const CURRENT_VERSION = 50;
+	const CURRENT_VERSION = 51;
 
 	/**
 	 * Tables older versions created that no current version does. Uninstall
@@ -362,6 +362,40 @@ class Migrator {
 	 */
 	private function migrate_to_50(): void {
 		Jobs::when_ready( array( \WPMediaVerse\Social\CommentService::class, 'queue_recount' ) );
+	}
+
+	/**
+	 * v51 — the device-token table gains a nullable `app_id` (owner yes, 2026-12-20).
+	 *
+	 * The per-install id the app already sends at sign-in. With it, a phone whose push token rotates replaces its
+	 * own row instead of leaving the old token behind, and each install of a white-label app is told apart. Existing
+	 * rows keep NULL and keep receiving pushes, so no token is lost. dbDelta only adds the column and key.
+	 *
+	 * @since 2.8.2
+	 */
+	private function migrate_to_51(): void {
+		global $wpdb;
+
+		$prefix          = $wpdb->prefix;
+		$charset_collate = $wpdb->get_charset_collate();
+
+		require_once ABSPATH . 'wp-admin/includes/upgrade.php';
+
+		dbDelta(
+			"CREATE TABLE {$prefix}mvs_device_tokens (
+				id bigint(20) unsigned NOT NULL AUTO_INCREMENT,
+				user_id bigint(20) unsigned NOT NULL,
+				platform varchar(20) NOT NULL,
+				token varchar(255) NOT NULL,
+				app_id varchar(36) DEFAULT NULL,
+				created_at datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
+				updated_at datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
+				PRIMARY KEY  (id),
+				UNIQUE KEY token (token),
+				KEY user_id (user_id),
+				KEY user_app (user_id,app_id)
+			) {$charset_collate};"
+		);
 	}
 
 	/**

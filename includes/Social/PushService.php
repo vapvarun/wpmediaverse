@@ -38,7 +38,7 @@ class PushService {
 	 * @return void
 	 */
 	public function register(): void {
-		add_action( 'mvs_notification_created', array( $this, 'dispatch' ), 10, 7 );
+		add_action( 'mvs_notification_created', array( $this, 'dispatch' ), 10, 8 );
 	}
 
 	/**
@@ -70,14 +70,19 @@ class PushService {
 	 * changes hands is issued a fresh OS token, so this never blocks a real
 	 * re-registration. The same member re-registering just refreshes the row.
 	 *
+	 * One row per install: when `$app_id` (the app's per-install UUID) is sent, any other token this member
+	 * registered from the same install is dropped first, so a rotated OS token never leaves a stale row behind.
+	 *
 	 * @since 2.4.0
+	 * @since 2.8.2 Added $app_id.
 	 *
 	 * @param int    $user_id  Owner.
 	 * @param string $platform ios|android|web.
 	 * @param string $token    Opaque device token.
+	 * @param string $app_id   Optional per-install UUID; anything else is ignored.
 	 * @return bool True on success.
 	 */
-	public function register_token( int $user_id, string $platform, string $token ): bool {
+	public function register_token( int $user_id, string $platform, string $token, string $app_id = '' ): bool {
 		global $wpdb;
 
 		$platform = in_array( $platform, self::PLATFORMS, true ) ? $platform : '';
@@ -98,17 +103,33 @@ class PushService {
 			return false;
 		}
 
+		$app_id = wp_is_uuid( $app_id ) ? strtolower( $app_id ) : null;
+		if ( null !== $app_id ) {
+			// phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.NotPrepared -- table name is code-controlled; values are prepared.
+			$wpdb->query(
+				$wpdb->prepare(
+					'DELETE FROM ' . $this->table() . ' WHERE user_id = %d AND app_id = %s AND token <> %s',
+					$user_id,
+					$app_id,
+					$token
+				)
+			);
+		}
+
+		$now = current_time( 'mysql', true );
+		// A register without an app id keeps the row's existing one.
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.NotPrepared -- table name is code-controlled; values are prepared.
 		$ok = $wpdb->query(
 			$wpdb->prepare(
-				'INSERT INTO ' . $this->table() . ' (user_id, platform, token, created_at, updated_at)
-				 VALUES (%d, %s, %s, %s, %s)
-				 ON DUPLICATE KEY UPDATE platform = VALUES(platform), updated_at = VALUES(updated_at)',
+				'INSERT INTO ' . $this->table() . ' (user_id, platform, token, app_id, created_at, updated_at)
+				 VALUES (%d, %s, %s, NULLIF(%s, \'\'), %s, %s)
+				 ON DUPLICATE KEY UPDATE platform = VALUES(platform), app_id = COALESCE(VALUES(app_id), app_id), updated_at = VALUES(updated_at)',
 				$user_id,
 				$platform,
 				$token,
-				current_time( 'mysql', true ),
-				current_time( 'mysql', true )
+				(string) $app_id,
+				$now,
+				$now
 			)
 		);
 
@@ -189,9 +210,10 @@ class PushService {
 	 * @param int    $media_id        Related media, if any.
 	 * @param string $message         Rendered message.
 	 * @param string $link            Deep link.
+	 * @param int    $object_id       The row's object slot: the conversation for new_message (2.8.2).
 	 * @return void
 	 */
-	public function dispatch( $notification_id, $user_id, $type, $actor_id, $media_id, $message, $link ): void {
+	public function dispatch( $notification_id, $user_id, $type, $actor_id, $media_id, $message, $link, $object_id = 0 ): void {
 		$user_id = (int) $user_id;
 		$type    = (string) $type;
 
@@ -224,7 +246,14 @@ class PushService {
 			'link'            => (string) $link,
 			'media_id'        => (int) $media_id,
 			'actor_id'        => (int) $actor_id,
+			// 2.8.2: where the push leads on the website, and which community sent it (a member can be signed in
+			// to several), so the app opens the right site and screen.
+			'url'             => (string) $link,
+			'site'            => home_url(),
 		);
+		if ( 'new_message' === $type && (int) $object_id > 0 ) {
+			$payload['conversation_id'] = (int) $object_id;
+		}
 
 		/**
 		 * Deliver a push to a member's devices.
