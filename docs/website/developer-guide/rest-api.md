@@ -22,6 +22,8 @@ All routes below use the `mvs/v1` namespace (the messaging routes share the same
 
 **Rate limiting.** Many routes are throttled per user/IP (the limit is noted where it is unusually tight). Exceeding a limit returns `429 Too Many Requests` with the code `mvs_rate_limited`, a `retry_after` field (seconds) in `data`, and the standard headers `Retry-After` (seconds), `X-RateLimit-Limit` (requests allowed per window) and `X-RateLimit-Remaining` (`0`). Wait `Retry-After` seconds before trying again.
 
+**Retries (2.8.2).** `POST /media`, `POST /media/{id}/comments` and `POST /conversations/{id}/messages` take an optional idempotency key: send `client_request_id` (8 to 64 letters, digits, `-` or `_`; a UUID works) or the same value in an `Idempotency-Key` header. The first success answers `201`. A repeat with the same key from the same member within 24 hours answers `200` with the same item instead of creating a second one. A repeat that arrives while the first is still saving answers `409` with code `mvs_request_in_progress`; retry after a moment. A header in the wrong shape answers `400`. If the first item was deleted in the meantime, the repeat creates it again. No key: nothing changes.
+
 ---
 
 ## Media

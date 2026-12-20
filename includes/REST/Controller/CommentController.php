@@ -14,6 +14,7 @@ use WP_REST_Controller;
 use WP_REST_Request;
 use WP_REST_Response;
 use WP_REST_Server;
+use WPMediaVerse\REST\Idempotency;
 use WPMediaVerse\REST\RateLimiter;
 use WPMediaVerse\Social\CommentService;
 
@@ -113,7 +114,7 @@ class CommentController extends WP_REST_Controller {
 							'default'           => 0,
 							'sanitize_callback' => 'absint',
 						),
-					),
+					) + Idempotency::args(),
 				),
 			)
 		);
@@ -205,6 +206,57 @@ class CommentController extends WP_REST_Controller {
 	 * @return WP_REST_Response|WP_Error
 	 */
 	public function create_item( $request ) {
+		$media_id = (int) $request->get_param( 'media_id' );
+		return Idempotency::run(
+			'comment:' . $media_id,
+			$request,
+			fn() => $this->create_item_once( $request ),
+			function ( int $comment_id ) use ( $media_id ) {
+				$comment = get_comment( $comment_id );
+				return $comment && get_current_user_id() === (int) $comment->user_id && CommentService::comment_media_id( (int) $comment->comment_ID ) === $media_id
+					? $this->created_comment_data( $comment )
+					: null;
+			}
+		);
+	}
+
+	/**
+	 * The comment as the create route returns it.
+	 *
+	 * @since 2.8.2 Split out of create_item() for the idempotent replay.
+	 *
+	 * @param \WP_Comment $comment Comment.
+	 * @return array<string, mixed>
+	 */
+	private function created_comment_data( \WP_Comment $comment ): array {
+		$cmt_author_id = (int) $comment->user_id;
+		$comment_ts    = strtotime( $comment->comment_date_gmt );
+		return CommentService::filter_response(
+			array(
+				'id'            => (int) $comment->comment_ID,
+				'author'        => $cmt_author_id,
+				'author_name'   => $comment->comment_author,
+				'author_avatar' => $cmt_author_id ? (string) get_avatar_url( $cmt_author_id, array( 'size' => 96 ) ) : '',
+				'author_url'    => $cmt_author_id ? \WPMediaVerse\Core\Plugin::container()->get( 'template_helpers' )->get_user_profile_url( $cmt_author_id ) : '',
+				'content'       => $comment->comment_content,
+				'parent'        => (int) $comment->comment_parent,
+				'date'          => $comment->comment_date_gmt,
+				/* translators: %s: human-readable time difference, e.g. "2 days" */
+				'date_human'    => $comment_ts ? sprintf( __( '%s ago', 'wpmediaverse' ), human_time_diff( $comment_ts, time() ) ) : '',
+			),
+			(int) $comment->comment_ID
+		);
+	}
+
+	/**
+	 * Create one comment (create_item() runs it once per idempotency key).
+	 *
+	 * @since 2.8.2 Split out of create_item().
+	 *
+	 * @param WP_REST_Request $request Request.
+	 * @return WP_REST_Response|WP_Error
+	 */
+	private function create_item_once( $request ) {
 		$rate_check = RateLimiter::check( 'comment_create', 30, 60 );
 		if ( is_wp_error( $rate_check ) ) {
 			return $rate_check;
@@ -249,26 +301,7 @@ class CommentController extends WP_REST_Controller {
 			return $comment_id;
 		}
 
-		$comment       = get_comment( $comment_id );
-		$cmt_author_id = (int) $comment->user_id;
-		$comment_ts    = strtotime( $comment->comment_date_gmt );
-		$response      = rest_ensure_response(
-			CommentService::filter_response(
-				array(
-					'id'            => (int) $comment->comment_ID,
-					'author'        => $cmt_author_id,
-					'author_name'   => $comment->comment_author,
-					'author_avatar' => $cmt_author_id ? (string) get_avatar_url( $cmt_author_id, array( 'size' => 96 ) ) : '',
-					'author_url'    => $cmt_author_id ? \WPMediaVerse\Core\Plugin::container()->get( 'template_helpers' )->get_user_profile_url( $cmt_author_id ) : '',
-					'content'       => $comment->comment_content,
-					'parent'        => (int) $comment->comment_parent,
-					'date'          => $comment->comment_date_gmt,
-					/* translators: %s: human-readable time difference, e.g. "2 days" */
-					'date_human'    => $comment_ts ? sprintf( __( '%s ago', 'wpmediaverse' ), human_time_diff( $comment_ts, time() ) ) : '',
-				),
-				(int) $comment->comment_ID
-			)
-		);
+		$response = rest_ensure_response( $this->created_comment_data( get_comment( $comment_id ) ) );
 		$response->set_status( 201 );
 
 		return $response;

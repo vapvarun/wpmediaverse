@@ -286,7 +286,7 @@ class MessagingController extends WP_REST_Controller {
 					'media_id'      => array( 'type' => 'integer' ),
 					'parent_id'     => array( 'type' => 'integer' ),
 					'metadata'      => array( 'type' => 'object' ),
-				),
+				) + \WPMediaVerse\REST\Idempotency::args(),
 			)
 		);
 
@@ -701,8 +701,48 @@ class MessagingController extends WP_REST_Controller {
 
 	/**
 	 * POST /conversations/{id}/messages
+	 *
+	 * A retry with the same idempotency key returns the first message, not a second one (2.8.2).
+	 *
+	 * @param WP_REST_Request $request Request.
+	 * @return WP_REST_Response|WP_Error
 	 */
-	public function send_message( WP_REST_Request $request ): WP_REST_Response {
+	public function send_message( WP_REST_Request $request ) {
+		$conv_id = (int) $request['id'];
+		return \WPMediaVerse\REST\Idempotency::run(
+			'message:' . $conv_id,
+			$request,
+			fn() => $this->send_message_once( $request ),
+			function ( int $message_id ) use ( $conv_id ) {
+				$message = $this->sent_message( $conv_id, get_current_user_id(), $message_id );
+				return $message && get_current_user_id() === (int) $message->sender_id ? $message : null;
+			}
+		);
+	}
+
+	/**
+	 * One message of a conversation, shaped for this viewer, or null.
+	 *
+	 * @since 2.8.2
+	 *
+	 * @param int $conv_id    Conversation id.
+	 * @param int $user_id    Viewer.
+	 * @param int $message_id Message id.
+	 * @return object|null
+	 */
+	private function sent_message( int $conv_id, int $user_id, int $message_id ): ?object {
+		$rows    = $this->service->get_messages( $conv_id, $user_id, $message_id + 1, 1 );
+		$message = $rows ? end( $rows ) : null;
+		return $message && (int) $message->id === $message_id ? $message : null;
+	}
+
+	/**
+	 * Send one message (send_message() runs it once per idempotency key).
+	 *
+	 * @param WP_REST_Request $request Request.
+	 * @return WP_REST_Response
+	 */
+	private function send_message_once( WP_REST_Request $request ): WP_REST_Response {
 		$user_id = get_current_user_id();
 		$conv_id = (int) $request['id'];
 
@@ -764,11 +804,8 @@ class MessagingController extends WP_REST_Controller {
 			);
 		}
 
-		// Return the full message.
-		$messages = $this->service->get_messages( $conv_id, $user_id, 0, 1 );
-		$message  = ! empty( $messages ) ? end( $messages ) : null;
-
-		return new WP_REST_Response( $message, 201 );
+		// The message just sent, not the conversation's newest: another member may have posted in between.
+		return new WP_REST_Response( $this->sent_message( $conv_id, $user_id, (int) ( $result['message_id'] ?? 0 ) ), 201 );
 	}
 
 	/**

@@ -17,6 +17,7 @@ use WP_REST_Request;
 use WP_REST_Response;
 use WP_REST_Server;
 use WPMediaVerse\Core\Plugin;
+use WPMediaVerse\REST\Idempotency;
 use WPMediaVerse\REST\RateLimiter;
 use WPMediaVerse\Services\PrivacyService;
 
@@ -152,6 +153,7 @@ class MediaController extends WP_REST_Controller {
 					'methods'             => WP_REST_Server::CREATABLE,
 					'callback'            => array( $this, 'create_item' ),
 					'permission_callback' => array( $this, 'create_item_permissions_check' ),
+					'args'                => Idempotency::args(),
 				),
 				'schema' => array( $this, 'get_public_item_schema' ),
 			)
@@ -872,6 +874,28 @@ class MediaController extends WP_REST_Controller {
 	 * @return WP_REST_Response|WP_Error
 	 */
 	public function create_item( $request ) {
+		return Idempotency::run(
+			'media',
+			$request,
+			fn() => $this->create_item_once( $request ),
+			function ( int $media_id ) use ( $request ) {
+				$repo = Plugin::container()->get( 'media_repository' );
+				return $repo->exists( $media_id ) && get_current_user_id() === (int) $repo->get_author( $media_id )
+					? $this->prepare_item_for_response( $media_id, $request )
+					: null;
+			}
+		);
+	}
+
+	/**
+	 * Create one media item from the uploaded file (create_item() runs it once per idempotency key).
+	 *
+	 * @since 2.8.2 Split out of create_item().
+	 *
+	 * @param WP_REST_Request $request Request.
+	 * @return WP_REST_Response|WP_Error
+	 */
+	private function create_item_once( $request ) {
 		$rate_check = RateLimiter::check( 'media_create', 30, 60 );
 		if ( is_wp_error( $rate_check ) ) {
 			return $rate_check;
