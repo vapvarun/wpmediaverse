@@ -557,6 +557,7 @@ Besides the profile fields, the response carries what a client needs to render t
 | `dm_access` | "Who can message you" as the site enforces it: the member's choice, or the site setting when that is stricter |
 | `dm_access_choices` | The values the member may pick: the site setting and everything stricter, least to most restrictive |
 | `email_activity_available` | `false` when the owner has no member email type switched on; hide the activity-email switch then |
+| `can_create_group` | Whether this member may start a group conversation (Pro; the `mvs_can_create_group` filter, which a membership plan can use). Show New group only when this and `features.groups` are both `true` (2.8.2) |
 
 Show the messaging and online-status controls only when `features.messaging` in `GET /app/config` is `true`.
 
