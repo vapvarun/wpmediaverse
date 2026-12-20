@@ -3095,7 +3095,7 @@
       "args_signature": [
         "array $config"
       ],
-      "where": "includes/REST/Controller/ConfigController.php:189",
+      "where": "includes/REST/Controller/ConfigController.php:281",
       "consumed_by": [],
       "note": "Extension point Pro fills with the `documents` block, so a client never hardcodes the format list, size ceiling or preview tiers. P4.4."
     },
@@ -5792,6 +5792,30 @@
       "args_count": 0,
       "where": "includes/Integrations/Companions/CompanionRegistry.php:46",
       "consumed_by": []
+    },
+    {
+      "name": "mvs_app_enabled",
+      "type": "filter",
+      "args_count": 1,
+      "args_signature": [
+        "bool $enabled"
+      ],
+      "where": "includes/REST/Controller/ConfigController.php:183",
+      "consumed_by": [
+        "wpmediaverse-pro includes/Core/Plugin.php (License::is_valid)"
+      ],
+      "note": "App access: true only while Pro is active with an active licence. Free answers false; the config sends app_enabled only on a strict true. 2.8.2 (MVA-PF-01, MVA-PP-01)."
+    },
+    {
+      "name": "mvs_min_app_version",
+      "type": "filter",
+      "args_count": 1,
+      "args_signature": [
+        "string $version"
+      ],
+      "where": "includes/REST/Controller/ConfigController.php:207",
+      "consumed_by": [],
+      "note": "Lowest supported app version (semver) in /app/config; empty means none, and the app fails open on junk. 2.8.2 (MVA-PF-01)."
     }
   ],
   "buddypress_integration": {

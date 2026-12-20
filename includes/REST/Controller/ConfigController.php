@@ -32,6 +32,15 @@ use WP_REST_Server;
 final class ConfigController extends WP_REST_Controller {
 
 	/**
+	 * App contract version. Raise it only when a field the app reads changes
+	 * meaning or moves; new fields are additive and keep it.
+	 *
+	 * @since 2.8.2
+	 * @var int
+	 */
+	public const CONTRACT_VERSION = 1;
+
+	/**
 	 * REST namespace.
 	 *
 	 * @var string
@@ -160,7 +169,66 @@ final class ConfigController extends WP_REST_Controller {
 		 */
 		$layout = (string) apply_filters( 'mvs_app_config_layout', 'grid' );
 
+		/**
+		 * May the MediaVerse app connect to this site?
+		 *
+		 * Fails closed: Free alone answers false, and the app opens only on
+		 * `=== true`. Pro answers true while its licence is active (app-access
+		 * rule, owner 2026-12-20; the licence still gates no plugin feature).
+		 *
+		 * @since 2.8.2
+		 *
+		 * @param bool $enabled Whether the app may connect.
+		 */
+		$app_enabled = true === apply_filters( 'mvs_app_enabled', false );
+
 		$config = array(
+			// The app contract (the same shape every Wbcom app reads). `app`
+			// names the product so a member who types another product's site
+			// gets "not a MediaVerse site", not a half-working app.
+			'app'               => 'mediaverse',
+			'contract_version'  => self::CONTRACT_VERSION,
+			'app_enabled'       => $app_enabled,
+			// Why the app is off, in the words members see. Null while it is on.
+			'disabled'          => $app_enabled ? null : array(
+				'code'    => 'app_not_enabled',
+				'message' => __( 'This community has not turned on the app.', 'wpmediaverse' ),
+			),
+
+			/**
+			 * Lowest app version this site supports, as semver. Empty means no
+			 * floor. The app fails OPEN on an empty or malformed value, so a typo
+			 * never walls every member out.
+			 *
+			 * @since 2.8.2
+			 *
+			 * @param string $version Minimum app version.
+			 */
+			'min_app_version'   => (string) apply_filters( 'mvs_min_app_version', '' ),
+
+			// Reactions the site accepts, with the labels the web shows.
+			'reaction_types'    => array_map(
+				static fn( $type ) => array(
+					'value' => $type,
+					'label' => \WPMediaVerse\Core\TemplateHelpers::reaction_labels()[ $type ] ?? $type,
+				),
+				\WPMediaVerse\Social\ReactionService::TYPES
+			),
+
+			// The site's clock, so the app shows times the way the web does. No
+			// server timestamp here: it would change the ETag every second.
+			'time'              => array(
+				'site_timezone' => (string) get_option( 'timezone_string', '' ),
+				'gmt_offset'    => (float) get_option( 'gmt_offset', 0 ),
+			),
+
+			// Website pages the app hands off to, so it never guesses a path.
+			// `account` is core's profile URL, which BuddyPress and BuddyNext
+			// already point at their own account settings.
+			'links'             => array(
+				'account' => get_edit_profile_url( get_current_user_id() ),
+			),
+
 			'accent_color'      => $branding['accent_color'] ?? null,
 			'logo_url'          => $branding['logo_url'] ?? null,
 			'login_bg_url'      => $branding['login_bg_url'] ?? null,
@@ -212,6 +280,10 @@ final class ConfigController extends WP_REST_Controller {
 		 */
 		$config = (array) apply_filters( 'mvs_app_config', $config );
 
+		// Changes whenever anything the app would receive changes, including a
+		// filter's answer, so the app can tell "same config" without a diff.
+		$config['config_version'] = md5( (string) wp_json_encode( $config ) );
+
 		return $this->respond_with_etag( $config, $request );
 	}
 
@@ -222,7 +294,7 @@ final class ConfigController extends WP_REST_Controller {
 	 * @return array<string, array{max_size:int, allowed_mimes:string[], accept:string}>
 	 */
 	private static function uploads_block( int $user_id ): array {
-		$door  = static fn( int $max, array $mimes ) => array(
+		$door = static fn( int $max, array $mimes ) => array(
 			'max_size'      => $max,
 			'allowed_mimes' => \WPMediaVerse\Services\UploadService::client_mimes( $mimes ),
 			'accept'        => \WPMediaVerse\Services\UploadService::accept_attribute( $mimes ),
@@ -372,6 +444,70 @@ final class ConfigController extends WP_REST_Controller {
 				'dark_mode_default' => array(
 					'type'    => 'boolean',
 					'context' => array( 'view' ),
+				),
+				'app'               => array(
+					'description' => __( 'Which app this site serves.', 'wpmediaverse' ),
+					'type'        => 'string',
+					'enum'        => array( 'mediaverse' ),
+					'context'     => array( 'view' ),
+				),
+				'contract_version'  => array(
+					'description' => __( 'App contract version.', 'wpmediaverse' ),
+					'type'        => 'integer',
+					'context'     => array( 'view' ),
+				),
+				'app_enabled'       => array(
+					'description' => __( 'Whether the app may connect: Pro active with an active licence.', 'wpmediaverse' ),
+					'type'        => 'boolean',
+					'context'     => array( 'view' ),
+				),
+				'disabled'          => array(
+					'description' => __( 'Why the app is not turned on (code and member-facing message); null when it is.', 'wpmediaverse' ),
+					'type'        => array( 'object', 'null' ),
+					'context'     => array( 'view' ),
+					'properties'  => array(
+						'code'    => array( 'type' => 'string' ),
+						'message' => array( 'type' => 'string' ),
+					),
+				),
+				'min_app_version'   => array(
+					'description' => __( 'Lowest supported app version (semver); empty for none.', 'wpmediaverse' ),
+					'type'        => 'string',
+					'context'     => array( 'view' ),
+				),
+				'config_version'    => array(
+					'description' => __( 'Changes whenever the config changes.', 'wpmediaverse' ),
+					'type'        => 'string',
+					'context'     => array( 'view' ),
+				),
+				'reaction_types'    => array(
+					'type'    => 'array',
+					'context' => array( 'view' ),
+					'items'   => array(
+						'type'       => 'object',
+						'properties' => array(
+							'value' => array( 'type' => 'string' ),
+							'label' => array( 'type' => 'string' ),
+						),
+					),
+				),
+				'time'              => array(
+					'type'       => 'object',
+					'context'    => array( 'view' ),
+					'properties' => array(
+						'site_timezone' => array( 'type' => 'string' ),
+						'gmt_offset'    => array( 'type' => 'number' ),
+					),
+				),
+				'links'             => array(
+					'type'       => 'object',
+					'context'    => array( 'view' ),
+					'properties' => array(
+						'account' => array(
+							'type'   => 'string',
+							'format' => 'uri',
+						),
+					),
 				),
 				'pro_active'        => array(
 					'type'    => 'boolean',
