@@ -137,4 +137,37 @@ class DeltaCursorETagTest extends WP_UnitTestCase {
 	public function test_a_route_outside_the_list_gets_no_etag(): void {
 		$this->assertArrayNotHasKey( 'ETag', $this->get( '/mvs/v1/me/notifications/count' )->get_headers() );
 	}
+
+	public function test_a_cursor_on_a_row_the_viewer_cannot_see_lends_no_time(): void {
+		global $wpdb;
+		$early = $this->activity( '2026-01-03 10:00:00' );
+		// A row about media the viewer cannot see (no such item), created earliest.
+		$wpdb->insert(
+			$wpdb->prefix . 'mvs_activity',
+			array(
+				'user_id'    => $this->member,
+				'type'       => 'media_upload',
+				'media_id'   => 999999,
+				'album_id'   => 0,
+				'content'    => '',
+				'created_at' => '2026-01-01 10:00:00',
+			)
+		);
+		$hidden = (int) $wpdb->insert_id;
+		$this->activity( '2026-01-02 10:00:00' );
+
+		// Its time would give an empty page; id order gives the earlier-id visible row.
+		$this->assertSame(
+			array( $early ),
+			$this->ids(
+				$this->get(
+					'/mvs/v1/feed',
+					array(
+						'scope' => 'public',
+						'after' => $hidden,
+					)
+				)
+			)
+		);
+	}
 }

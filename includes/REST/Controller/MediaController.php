@@ -655,7 +655,8 @@ class MediaController extends WP_REST_Controller {
 			}
 			$offset = 0;
 		}
-		$cursor_row                       = $delta['after'] > 0 ? \WPMediaVerse\Core\Plugin::container()->get( 'media_repository' )->get_all( $delta['after'] ) : array();
+		// Only an item this viewer may see lends its time; any other cursor falls back to id order, so it reveals nothing.
+		$cursor_row                       = $delta['after'] > 0 && $this->privacy->can_view( $delta['after'], get_current_user_id() ) ? \WPMediaVerse\Core\Plugin::container()->get( 'media_repository' )->get_all( $delta['after'] ) : array();
 		list( $delta_sql, $delta_params ) = \WPMediaVerse\REST\Delta::where( 'i.created_at', 'i.media_id', $delta['since'], $delta['after'], (string) ( $cursor_row['created_at'] ?? '' ) );
 		$where                            = array_merge( $where, $delta_sql );
 		$params                           = array_merge( $params, $delta_params );

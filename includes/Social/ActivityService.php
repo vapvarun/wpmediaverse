@@ -145,8 +145,15 @@ class ActivityService {
 		}
 
 		// `since` / `after` (2.8.2): newer items only, or the page after a cursor row.
-		$after                            = isset( $args['after'] ) ? (int) $args['after'] : 0;
-		$cursor_at                        = $after > 0 ? (string) $wpdb->get_var( $wpdb->prepare( "SELECT created_at FROM {$wpdb->prefix}mvs_activity WHERE id = %d", $after ) ) : ''; // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+		$after     = isset( $args['after'] ) ? (int) $args['after'] : 0;
+		$cursor_at = '';
+		if ( $after > 0 ) {
+			$cursor = $wpdb->get_row( $wpdb->prepare( "SELECT created_at, user_id, media_id FROM {$wpdb->prefix}mvs_activity WHERE id = %d", $after ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+			// Only a row this viewer may see lends its time; any other cursor falls back to id order, so it reveals nothing.
+			$visible   = $cursor && ! in_array( (int) $cursor->user_id, array_map( 'intval', $blocked ), true )
+				&& ( ! $cursor->media_id || \WPMediaVerse\Core\Plugin::container()->get( 'privacy' )->can_view( (int) $cursor->media_id, $viewer_id ) );
+			$cursor_at = $visible ? (string) $cursor->created_at : '';
+		}
 		list( $delta_sql, $delta_params ) = \WPMediaVerse\REST\Delta::where( 'a.created_at', 'a.id', isset( $args['since'] ) ? (string) $args['since'] : '', $after, $cursor_at );
 		foreach ( $delta_sql as $fragment ) {
 			$where .= ' AND ' . $fragment;
