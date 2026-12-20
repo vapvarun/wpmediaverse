@@ -779,7 +779,7 @@ class CommentService {
 	}
 
 	/**
-	 * Recount the stored comment count of the next batch of media, writing only rows that are wrong.
+	 * Recount the stored comment count of the next batch of media, writing only counts that are wrong.
 	 *
 	 * Counts what the thread shows: approved media comments, replies included (the same scope as sync_stats()).
 	 *
@@ -794,9 +794,12 @@ class CommentService {
 		$stats = $wpdb->prefix . 'mvs_media_stats';
 
 		// phpcs:disable WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+		// Every media item, not only those with a stats row: a never-viewed item with comments has none.
 		$rows = $wpdb->get_results(
 			$wpdb->prepare(
-				"SELECT media_id, comments FROM {$stats} WHERE media_id > %d ORDER BY media_id ASC LIMIT %d",
+				"SELECT i.media_id, s.comments FROM {$wpdb->prefix}mvs_media_index i
+				 LEFT JOIN {$stats} s ON s.media_id = i.media_id
+				 WHERE i.media_id > %d ORDER BY i.media_id ASC LIMIT %d",
 				$after_media_id,
 				$limit
 			)
@@ -827,9 +830,10 @@ class CommentService {
 		$fixed = 0;
 		foreach ( $rows as $row ) {
 			$total = isset( $actual[ (string) $row->media_id ] ) ? (int) $actual[ (string) $row->media_id ]->total : 0;
+			// A missing row reads as 0, so it needs writing only when the item has comments. Only wrong rows are
+			// written; on a healthy site this loop writes nothing.
 			if ( (int) $row->comments !== $total ) {
-				// Only stale rows are written; on a healthy site this loop writes nothing.
-				$wpdb->update( $stats, array( 'comments' => $total ), array( 'media_id' => (int) $row->media_id ), array( '%d' ), array( '%d' ) );
+				self::store_count( (int) $row->media_id, $total );
 				++$fixed;
 			}
 		}
@@ -855,16 +859,28 @@ class CommentService {
 			)
 		);
 
+		self::store_count( $media_id, $total );
+	}
+
+	/**
+	 * Write a media item's comment count, creating its stats row when the item was never viewed, downloaded or
+	 * shared (only those created one, so a never-viewed item with comments read 0).
+	 *
+	 * @since 2.8.2
+	 *
+	 * @param int $media_id Media id.
+	 * @param int $total    Approved comment count.
+	 */
+	private static function store_count( int $media_id, int $total ): void {
 		global $wpdb;
-		$wpdb->update( // phpcs:ignore WordPress.DB.DirectDatabaseQuery
-			$wpdb->prefix . 'mvs_media_stats',
-			array(
-				'comments'   => $total,
-				'updated_at' => current_time( 'mysql', true ),
-			),
-			array( 'media_id' => $media_id ),
-			array( '%d', '%s' ),
-			array( '%d' )
+		$wpdb->query( // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+			$wpdb->prepare(
+				"INSERT INTO {$wpdb->prefix}mvs_media_stats (media_id, comments, updated_at) VALUES (%d, %d, %s)
+				ON DUPLICATE KEY UPDATE comments = VALUES(comments), updated_at = VALUES(updated_at)",
+				$media_id,
+				$total,
+				current_time( 'mysql', true )
+			)
 		);
 	}
 }

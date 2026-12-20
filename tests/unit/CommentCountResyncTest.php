@@ -142,4 +142,27 @@ class CommentCountResyncTest extends WP_UnitTestCase {
 
 		$this->assertSame( 0, $this->stored( $this->media ) );
 	}
+
+	public function test_a_never_viewed_item_gets_its_count_on_the_first_comment(): void {
+		global $wpdb;
+		$wpdb->delete( $wpdb->prefix . 'mvs_media_stats', array( 'media_id' => $this->media ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+
+		Plugin::container()->get( 'comments' )->add( $this->media, $this->member, 'First' );
+
+		$this->assertSame( 1, $this->stored( $this->media ) );
+	}
+
+	public function test_the_repair_creates_the_missing_row_of_a_never_viewed_item_with_comments(): void {
+		$comments = Plugin::container()->get( 'comments' );
+		$comments->add( $this->media, $this->member, 'One' );
+		$comments->add( $this->media, $this->member, 'Two' );
+		global $wpdb;
+		// What a site carries from before 2.8.2: comments, but no stats row.
+		$wpdb->delete( $wpdb->prefix . 'mvs_media_stats', array( 'media_id' => $this->media ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+
+		$batch = CommentService::recount_batch( $this->media - 1, 1 );
+
+		$this->assertSame( 1, $batch['fixed'] );
+		$this->assertSame( 2, $this->stored( $this->media ) );
+	}
 }
