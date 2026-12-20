@@ -18,8 +18,10 @@
  *  5. `POST /auth/app-password` mints a working Basic credential for a good
  *     password, refuses a wrong one with the uniform 401, and refuses a
  *     SUSPENDED member (mvs_suspended meta) even with a correct password.
- *  6. Reconnect replaces, on EVERY door: two core-API mints with one app_id
- *     leave one row; a hand-made row (no app_id) is never touched.
+ *  6. Reconnect replaces, on OUR doors only: the exchange above already left
+ *     one row for its app_id; a mint our authorize-screen door marked replaces
+ *     it; a third-party mint with a repeated app_id keeps the older row; a
+ *     hand-made row (no app_id) is never touched.
  *
  * RUN:   wp eval-file wp-content/plugins/wpmediaverse/tests/cli/app-auth-contract.php
  * EXIT:  non-zero if any case fails (CI-friendly).
@@ -218,7 +220,41 @@ if ( is_wp_error( $user_id ) ) {
 	$check( 'exchange.suspended-refused', 403 === $status && 'mvs_account_suspended' === ( $body['code'] ?? '' ), "status {$status} code " . ( $body['code'] ?? '-' ) );
 	delete_user_meta( $user_id, 'mvs_suspended' );
 
-	// ── 6. Reconnect replaces, on EVERY door ─────────────────────────────
+	// ── 6. Reconnect replaces, on OUR doors only ─────────────────────────
+	// Only MediaVerse's listener is under test: sibling plugins on a combined site hook the same action, and one
+	// that still prunes unmarked mints would fail these rows for a bug that is not ours. They are named, then
+	// detached for this section and restored after.
+	$detached = array();
+	foreach ( ( $GLOBALS['wp_filter']['wp_create_application_password']->callbacks ?? array() ) as $priority => $callbacks ) {
+		foreach ( $callbacks as $cb ) {
+			$fn    = $cb['function'];
+			$class = is_array( $fn ) ? ( is_object( $fn[0] ) ? get_class( $fn[0] ) : (string) $fn[0] ) : '';
+			if ( '' !== $class && 0 !== strpos( $class, 'WPMediaVerse\\' ) ) {
+				$detached[] = array( $fn, $priority, (int) $cb['accepted_args'] );
+				echo '  NOTE  other listener on wp_create_application_password: ' . $class . '::' . $fn[1] . "\n";
+			}
+		}
+	}
+	foreach ( $detached as $d ) {
+		remove_action( 'wp_create_application_password', $d[0], $d[1] );
+	}
+	$count_for = static fn( $id ) => count(
+		array_filter(
+			\WP_Application_Passwords::get_user_application_passwords( $user_id ),
+			static fn( $row ) => ( $row['app_id'] ?? '' ) === $id
+		)
+	);
+	$check( 'replace.exchange-one-row', 1 === $count_for( $app_id ), $count_for( $app_id ) . ' rows after the exchange' );
+
+	// Core's authorize screen opened with success_url on our scheme marks the mint.
+	\WPMediaVerse\Auth\AppConnect::note_core_connect(
+		new \WP_Error(),
+		array(
+			'app_id'      => $app_id,
+			'success_url' => \WPMediaVerse\Auth\AppConnect::schemes()[0] . '://auth',
+		),
+		get_userdata( $user_id )
+	);
 	\WP_Application_Passwords::create_new_application_password(
 		$user_id,
 		array(
@@ -226,22 +262,28 @@ if ( is_wp_error( $user_id ) ) {
 			'app_id' => $app_id,
 		)
 	);
-	$rows = array_filter(
-		\WP_Application_Passwords::get_user_application_passwords( $user_id ),
-		static fn( $row ) => ( $row['app_id'] ?? '' ) === $app_id
-	);
-	$check( 'replace.one-row-per-install', 1 === count( $rows ), count( $rows ) . ' rows for one app_id' );
+	$check( 'replace.marked-mint-one-row', 1 === $count_for( $app_id ), $count_for( $app_id ) . ' rows for one app_id' );
+
+	// Another app sending one fixed app_id from two devices keeps both.
+	$other_id = wp_generate_uuid4();
+	foreach ( array( 'phone', 'tablet' ) as $device ) {
+		\WP_Application_Passwords::create_new_application_password(
+			$user_id,
+			array(
+				'name'   => "Other app ({$device})",
+				'app_id' => $other_id,
+			)
+		);
+	}
+	$check( 'replace.third-party-untouched', 2 === $count_for( $other_id ), $count_for( $other_id ) . ' rows (want 2)' );
 
 	\WP_Application_Passwords::create_new_application_password( $user_id, array( 'name' => 'Hand-made' ) );
-	\WP_Application_Passwords::create_new_application_password(
-		$user_id,
-		array(
-			'name'   => 'MediaVerse',
-			'app_id' => $app_id,
-		)
-	);
 	$all = \WP_Application_Passwords::get_user_application_passwords( $user_id );
-	$check( 'replace.handmade-untouched', 2 === count( $all ), count( $all ) . ' rows total (want hand-made + one app row)' );
+	$check( 'replace.handmade-untouched', 4 === count( $all ), count( $all ) . ' rows total (want our 1, theirs 2, hand-made 1)' );
+
+	foreach ( $detached as $d ) {
+		add_action( 'wp_create_application_password', $d[0], $d[1], $d[2] );
+	}
 
 	wp_delete_user( $user_id );
 }
