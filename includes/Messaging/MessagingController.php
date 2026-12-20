@@ -114,6 +114,7 @@ class MessagingController extends WP_REST_Controller {
 	 * Register routes.
 	 */
 	public function register_routes(): void {
+		add_filter( 'rest_exposed_cors_headers', array( $this, 'expose_cursor_headers' ) );
 
 		// GET /me/conversations
 		register_rest_route(
@@ -213,6 +214,18 @@ class MessagingController extends WP_REST_Controller {
 						'type'    => 'integer',
 						'default' => 0,
 					),
+					'after'    => array(
+						'description' => 'Messages newer than this message id (the X-MVS-Newer-Cursor of a page).',
+						'type'        => 'integer',
+						'default'     => 0,
+						'minimum'     => 0,
+					),
+					'around'   => array(
+						'description' => 'A page centred on this message id, for jumping to a search hit.',
+						'type'        => 'integer',
+						'default'     => 0,
+						'minimum'     => 0,
+					),
 					'per_page' => array(
 						'type'    => 'integer',
 						'default' => 30,
@@ -236,6 +249,12 @@ class MessagingController extends WP_REST_Controller {
 						'type'     => 'string',
 						'required' => true,
 					),
+					'before'   => array(
+						'description' => 'Matches older than this message id (the X-MVS-Next-Cursor of the previous page).',
+						'type'        => 'integer',
+						'default'     => 0,
+						'minimum'     => 0,
+					),
 					'per_page' => array(
 						'type'    => 'integer',
 						'default' => 50,
@@ -255,6 +274,12 @@ class MessagingController extends WP_REST_Controller {
 				'callback'            => array( $this, 'list_conversation_media' ),
 				'permission_callback' => array( $this, 'check_auth' ),
 				'args'                => array(
+					'before'   => array(
+						'description' => 'Items older than this message id (the X-MVS-Next-Cursor of the previous page).',
+						'type'        => 'integer',
+						'default'     => 0,
+						'minimum'     => 0,
+					),
 					'per_page' => array(
 						'type'    => 'integer',
 						'default' => 60,
@@ -640,14 +665,69 @@ class MessagingController extends WP_REST_Controller {
 			return new WP_REST_Response( array( 'error' => 'not_found' ), 404 );
 		}
 
+		$per_page = (int) $request->get_param( 'per_page' );
+		$after    = (int) $request->get_param( 'after' );
+		$around   = (int) $request->get_param( 'around' );
+
+		if ( $around > 0 ) {
+			// The message and the older half (before = around + 1 includes it), then the newer half.
+			$older_n  = (int) ceil( $per_page / 2 );
+			$newer_n  = $per_page - $older_n;
+			$older    = $this->service->get_messages( $conv_id, $user_id, $around + 1, $older_n );
+			$newer    = $newer_n > 0 ? $this->service->get_messages( $conv_id, $user_id, 0, $newer_n, $around ) : array();
+			$response = new WP_REST_Response( array_merge( $older, $newer ), 200 );
+			$this->set_cursor_headers( $response, $older, $older_n, $newer, $newer_n );
+			return $response;
+		}
+
 		$messages = $this->service->get_messages(
 			$conv_id,
 			$user_id,
 			(int) $request->get_param( 'before' ),
-			(int) $request->get_param( 'per_page' )
+			$per_page,
+			$after
 		);
 
-		return new WP_REST_Response( $messages, 200 );
+		$response = new WP_REST_Response( $messages, 200 );
+		$this->set_cursor_headers( $response, $messages, $per_page, $after > 0 ? $messages : null, $per_page );
+		return $response;
+	}
+
+	/**
+	 * Cursor headers for a thread page (oldest first, as get_messages returns it). X-MVS-Next-Cursor is the `before` for older messages,
+	 * empty on the oldest page; X-MVS-Newer-Cursor (pages read with after or around) is the `after` for newer
+	 * ones, empty once the newest is reached. Message ids only grow, so a new message mid-scroll never shifts a page.
+	 *
+	 * @param WP_REST_Response        $response Response.
+	 * @param array<int, object>      $older    The page's older part (all of it for a plain page).
+	 * @param int                     $older_n  How many were asked for in that part.
+	 * @param array<int, object>|null $newer    The newer part, or null when the page was not read forward.
+	 * @param int                     $newer_n  How many were asked for in that part.
+	 */
+	private function set_cursor_headers( WP_REST_Response $response, array $older, int $older_n, ?array $newer, int $newer_n ): void {
+		$older_full = $older_n > 0 && count( $older ) === $older_n;
+		$response->header( 'X-MVS-Next-Cursor', $older_full ? (string) (int) reset( $older )->id : '' );
+		if ( null !== $newer ) {
+			$newer_full = $newer_n > 0 && count( $newer ) === $newer_n;
+			$response->header( 'X-MVS-Newer-Cursor', $newer_full ? (string) (int) end( $newer )->id : '' );
+		}
+	}
+
+	/**
+	 * Lets apps on another origin read the cursor headers.
+	 *
+	 * @param mixed $headers Exposed headers.
+	 * @return array<int, string>
+	 */
+	public function expose_cursor_headers( $headers ): array {
+		$headers = is_array( $headers ) ? $headers : array();
+		$have    = array_map( 'strtolower', $headers );
+		foreach ( array( 'X-MVS-Next-Cursor', 'X-MVS-Newer-Cursor' ) as $name ) {
+			if ( ! in_array( strtolower( $name ), $have, true ) ) {
+				$headers[] = $name;
+			}
+		}
+		return $headers;
 	}
 
 	/**
@@ -663,14 +743,19 @@ class MessagingController extends WP_REST_Controller {
 			return new WP_REST_Response( array( 'error' => 'not_found' ), 404 );
 		}
 
+		$next    = 0;
 		$results = $this->service->search_messages(
 			$conv_id,
 			$user_id,
 			(string) $request->get_param( 'q' ),
-			(int) $request->get_param( 'per_page' )
+			(int) $request->get_param( 'per_page' ),
+			(int) $request->get_param( 'before' ),
+			$next
 		);
 
-		return new WP_REST_Response( array( 'results' => $results ), 200 );
+		$response = new WP_REST_Response( array( 'results' => $results ), 200 );
+		$response->header( 'X-MVS-Next-Cursor', $next ? (string) $next : '' );
+		return $response;
 	}
 
 	/**
@@ -690,13 +775,18 @@ class MessagingController extends WP_REST_Controller {
 			return new WP_REST_Response( array( 'error' => 'not_found' ), 404 );
 		}
 
+		$next    = 0;
 		$results = $this->service->get_conversation_media(
 			$conv_id,
 			$user_id,
-			(int) $request->get_param( 'per_page' )
+			(int) $request->get_param( 'per_page' ),
+			(int) $request->get_param( 'before' ),
+			$next
 		);
 
-		return new WP_REST_Response( array( 'results' => $results ), 200 );
+		$response = new WP_REST_Response( array( 'results' => $results ), 200 );
+		$response->header( 'X-MVS-Next-Cursor', $next ? (string) $next : '' );
+		return $response;
 	}
 
 	/**

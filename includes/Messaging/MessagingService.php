@@ -2195,10 +2195,13 @@ class MessagingService {
 	 * @param int    $user_id         User requesting.
 	 * @param string $query           Search term.
 	 * @param int    $limit           Max results (1-100).
+	 * @param int    $before          Only messages older than this message id (the previous page's cursor); 0 = newest.
+	 * @param int    $next_cursor     Set to the message id to pass as `before` for the next page, or 0 on the last page.
 	 * @return array
 	 */
-	public function search_messages( int $conversation_id, int $user_id, string $query, int $limit = 50 ): array {
-		$query = trim( $query );
+	public function search_messages( int $conversation_id, int $user_id, string $query, int $limit = 50, int $before = 0, int &$next_cursor = 0 ): array {
+		$next_cursor = 0;
+		$query       = trim( $query );
 		if ( '' === $query ) {
 			return array();
 		}
@@ -2214,6 +2217,10 @@ class MessagingService {
 		$params        = array( $conversation_id, $like );
 		if ( $cleared_up_to > 0 ) {
 			$params[] = $cleared_up_to;
+		}
+		if ( $before > 0 ) {
+			$cleared_sql .= ' AND m.id < %d';
+			$params[]     = $before;
 		}
 		$params[] = $limit;
 
@@ -2236,6 +2243,9 @@ class MessagingService {
 		$rows = is_array( $rows ) ? $rows : array();
 		if ( empty( $rows ) ) {
 			return array();
+		}
+		if ( count( $rows ) === $limit ) {
+			$next_cursor = (int) end( $rows )->id;
 		}
 
 		// Prime the user cache once for all distinct senders (results cap at 100),
@@ -2276,12 +2286,15 @@ class MessagingService {
 	 * @param int $conversation_id Conversation ID.
 	 * @param int $user_id         Requesting participant (for media-share access).
 	 * @param int $limit           Max items (1-200).
+	 * @param int $before          Only messages older than this message id (the previous page's cursor); 0 = newest.
+	 * @param int $next_cursor     Set to the message id to pass as `before` for the next page, or 0 on the last page.
 	 * @return array<int,array<string,mixed>> Newest-first shared-media items.
 	 */
-	public function get_conversation_media( int $conversation_id, int $user_id, int $limit = 60 ): array {
+	public function get_conversation_media( int $conversation_id, int $user_id, int $limit = 60, int $before = 0, int &$next_cursor = 0 ): array {
 		global $wpdb;
-		$msg_table = $wpdb->prefix . 'mvs_messages';
-		$limit     = max( 1, min( 200, $limit ) );
+		$next_cursor = 0;
+		$msg_table   = $wpdb->prefix . 'mvs_messages';
+		$limit       = max( 1, min( 200, $limit ) );
 
 		// History this user deleted stays deleted (per-user clear watermark).
 		$cleared_up_to = $this->get_cleared_up_to( $conversation_id, $user_id );
@@ -2289,6 +2302,10 @@ class MessagingService {
 		$params        = array( $conversation_id );
 		if ( $cleared_up_to > 0 ) {
 			$params[] = $cleared_up_to;
+		}
+		if ( $before > 0 ) {
+			$cleared_sql .= ' AND m.id < %d';
+			$params[]     = $before;
 		}
 		$params[] = $limit;
 
@@ -2310,6 +2327,10 @@ class MessagingService {
 
 		if ( ! is_array( $rows ) || empty( $rows ) ) {
 			return array();
+		}
+		// From the last row read, not the last item kept: a row whose file is gone is skipped below.
+		if ( count( $rows ) === $limit ) {
+			$next_cursor = (int) end( $rows )->id;
 		}
 
 		$items = array();
@@ -2369,9 +2390,10 @@ class MessagingService {
 	 * @param int $user_id         User requesting.
 	 * @param int $before          Message ID to get messages before (cursor).
 	 * @param int $per_page        Items per page.
+	 * @param int $after           Only messages newer than this id, the nearest first (served newest first).
 	 * @return array
 	 */
-	public function get_messages( int $conversation_id, int $user_id, int $before = 0, int $per_page = 30 ): array {
+	public function get_messages( int $conversation_id, int $user_id, int $before = 0, int $per_page = 30, int $after = 0 ): array {
 		global $wpdb;
 
 		// phpcs:disable WordPress.DB.DirectDatabaseQuery
@@ -2403,12 +2425,24 @@ class MessagingService {
 			$params[] = $before;
 		}
 
+		// Newer than a message: read the nearest ones, so a page after an old message has no gap.
+		// Flipped back below, so every page comes out in the same chronological order.
+		$order = 'DESC';
+		if ( $after > 0 ) {
+			$where   .= ' AND m.id > %d';
+			$params[] = $after;
+			$order    = 'ASC';
+		}
+
 		$messages = $wpdb->get_results(
 			$wpdb->prepare(
-				"SELECT m.* FROM {$msg_table} m WHERE {$where} ORDER BY m.id DESC LIMIT %d",
+				"SELECT m.* FROM {$msg_table} m WHERE {$where} ORDER BY m.id {$order} LIMIT %d",
 				array_merge( $params, array( $per_page ) )
 			)
 		);
+		if ( 'ASC' === $order && is_array( $messages ) ) {
+			$messages = array_reverse( $messages );
+		}
 
 		// phpcs:enable
 

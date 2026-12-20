@@ -1137,12 +1137,16 @@ Leave (soft-delete) the conversation for the current user.
 
 ### GET /conversations/{id}/messages
 
-List messages in a conversation (newest-first).
+List messages in a conversation. A page holds the newest messages that match, returned oldest first (chat order).
 
 | Parameter | Type | Default | Description |
 |-----------|------|---------|-------------|
 | `per_page` | int | `30` | Messages per page (max: 100) |
 | `before` | int | `0` | Return messages with ID less than this (cursor pagination) |
+| `after` | int | `0` | Return the messages right after this ID, for reading forward from an older page (2.8.2) |
+| `around` | int | `0` | Return a page centred on this message ID: the message, about half older and half newer. Used to jump to a search hit (2.8.2) |
+
+**Cursors (2.8.2).** `X-MVS-Next-Cursor` is the `before` value for the next older page, and is empty on the oldest page. Pages read with `after` or `around` also send `X-MVS-Newer-Cursor`, the `after` value for the next newer page, empty once the newest message is reached. Both headers are readable from another origin. Cursors are message IDs, so a message that arrives while a member scrolls never shifts or repeats a page. A call with only `per_page` and `before` answers as before.
 
 ### POST /conversations/{id}/messages
 
@@ -1355,6 +1359,9 @@ Every media attachment shared in one conversation, newest first. This is what ba
 | Parameter | Type | Default | Range | Description |
 |-----------|------|---------|-------|-------------|
 | `per_page` | integer | `60` | 1-200 | Attachments per page. |
+| `before` | integer | `0` | - | Attachments from messages older than this message ID: the `X-MVS-Next-Cursor` of the previous page (2.8.2). |
+
+The response carries `X-MVS-Next-Cursor`, empty on the last page.
 
 ### GET /conversations/{id}/messages/search
 
@@ -1366,5 +1373,8 @@ Full-text search within a single conversation.
 |-----------|------|----------|---------|-------|-------------|
 | `q` | string | yes | - | - | Search term. |
 | `per_page` | integer | no | `50` | 1-100 | Results per page. |
+| `before` | integer | no | `0` | - | Matches older than this message ID: the `X-MVS-Next-Cursor` of the previous page (2.8.2). |
+
+Results are newest first, and each carries the message `id`. Open the hit in the thread with `GET /conversations/{id}/messages?around={id}`. The response carries `X-MVS-Next-Cursor`, empty on the last page.
 
 Search is scoped to the one conversation in the path. There is no cross-conversation search endpoint.
