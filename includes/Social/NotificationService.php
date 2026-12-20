@@ -251,9 +251,10 @@ class NotificationService {
 	 * @param int    $per_page Results per page.
 	 * @param int    $page     Page number.
 	 * @param string $filter   'all', 'unread', or a specific type.
+	 * @param array  $delta    Optional `since` / `after` from \WPMediaVerse\REST\Delta::from_request().
 	 * @return array { notifications: array, total: int }
 	 */
-	public function get_notifications( int $user_id, int $per_page = 20, int $page = 1, string $filter = 'all' ): array {
+	public function get_notifications( int $user_id, int $per_page = 20, int $page = 1, string $filter = 'all', array $delta = array() ): array {
 		global $wpdb;
 
 		$offset = ( $page - 1 ) * $per_page;
@@ -270,6 +271,18 @@ class NotificationService {
 		list( $block_sql, $block_params ) = $this->block_clause( $user_id );
 		$where                           .= $block_sql;
 		$params                           = array_merge( $params, $block_params );
+
+		// `since` / `after` (2.8.2): newer items only, or the page after a cursor row.
+		$after                            = (int) ( $delta['after'] ?? 0 );
+		$cursor_at                        = $after > 0 ? (string) $wpdb->get_var( $wpdb->prepare( "SELECT created_at FROM {$wpdb->prefix}mvs_notifications WHERE id = %d AND user_id = %d", $after, $user_id ) ) : ''; // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+		list( $delta_sql, $delta_params ) = \WPMediaVerse\REST\Delta::where( 'created_at', 'id', (string) ( $delta['since'] ?? '' ), $after, $cursor_at );
+		foreach ( $delta_sql as $fragment ) {
+			$where .= ' AND ' . $fragment;
+		}
+		$params = array_merge( $params, $delta_params );
+		if ( $after > 0 ) {
+			$offset = 0;
+		}
 
 		$total = (int) $wpdb->get_var( // phpcs:ignore WordPress.DB.DirectDatabaseQuery
 			$wpdb->prepare(

@@ -61,7 +61,7 @@ class ActivityController extends WP_REST_Controller {
 				'methods'             => WP_REST_Server::READABLE,
 				'callback'            => array( $this, 'get_feed' ),
 				'permission_callback' => '__return_true',
-				'args'                => array(
+				'args'                => \WPMediaVerse\REST\Delta::args() + array(
 					'scope'    => array(
 						'type'    => 'string',
 						'default' => 'public',
@@ -132,7 +132,7 @@ class ActivityController extends WP_REST_Controller {
 				'user_id'  => get_current_user_id(),
 				'per_page' => \WPMediaVerse\REST\Pagination::resolve_per_page( $request ),
 				'page'     => \WPMediaVerse\REST\Pagination::resolve_page( $request ),
-			)
+			) + \WPMediaVerse\REST\Delta::from_request( $request )
 		);
 
 		$activities = $this->enrich_activity_media( $data['activities'], $request );

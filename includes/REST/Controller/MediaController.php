@@ -528,8 +528,8 @@ class MediaController extends WP_REST_Controller {
 		// activity feed share, so the three cannot drift apart again.
 		list( $mvs_priv_sql, $mvs_priv_params ) = \WPMediaVerse\Core\Plugin::container()->get( 'media_repository' )->explore_privacy_clause( '', (int) $user_id, (int) $author );
 		list( $mvs_priv_sql, $mvs_priv_params ) = \WPMediaVerse\Core\Plugin::container()->get( 'media_repository' )->group_scope_clause( 'i', absint( $request->get_param( 'group' ) ), (int) $user_id, $mvs_priv_sql, $mvs_priv_params );
-		$where[] = $mvs_priv_sql;
-		$params  = array_merge( $params, $mvs_priv_params );
+		$where[]                                = $mvs_priv_sql;
+		$params                                 = array_merge( $params, $mvs_priv_params );
 
 		if ( $author ) {
 			$where[]  = 'post_author = %d';
@@ -636,8 +636,8 @@ class MediaController extends WP_REST_Controller {
 				implode( ' AND ', $where ),
 				$params
 			);
-			$where[] = $mvs_gallery_sql;
-			$params  = array_merge( $params, $mvs_gallery_params );
+			$where[]                                      = $mvs_gallery_sql;
+			$params                                       = array_merge( $params, $mvs_gallery_params );
 		}
 
 		// Filter by specific media group ID.
@@ -646,6 +646,19 @@ class MediaController extends WP_REST_Controller {
 			$where[]  = "i.media_id IN (SELECT media_id FROM {$wpdb->prefix}mvs_media_meta WHERE meta_key = 'media_group' AND meta_value = %s)";
 			$params[] = $media_group_param;
 		}
+
+		// `since` / `after` (2.8.2). A cursor only means something in date order, newest first.
+		$delta = \WPMediaVerse\REST\Delta::from_request( $request );
+		if ( $delta['after'] > 0 ) {
+			if ( ! in_array( $request->get_param( 'orderby' ), array( 'date', 'created_at' ), true ) || 'asc' === $request->get_param( 'order' ) ) {
+				return new \WP_Error( 'rest_invalid_param', __( 'The after cursor needs the newest-first date order.', 'wpmediaverse' ), array( 'status' => 400 ) );
+			}
+			$offset = 0;
+		}
+		$cursor_row                       = $delta['after'] > 0 ? \WPMediaVerse\Core\Plugin::container()->get( 'media_repository' )->get_all( $delta['after'] ) : array();
+		list( $delta_sql, $delta_params ) = \WPMediaVerse\REST\Delta::where( 'i.created_at', 'i.media_id', $delta['since'], $delta['after'], (string) ( $cursor_row['created_at'] ?? '' ) );
+		$where                            = array_merge( $where, $delta_sql );
+		$params                           = array_merge( $params, $delta_params );
 
 		$where_sql = implode( ' AND ', $where );
 
@@ -2236,7 +2249,7 @@ class MediaController extends WP_REST_Controller {
 		// one stats query and one user lookup per tile (2.6.0, big-site pass).
 		self::$stats_map = array();
 		self::prime_stats( $media_ids );
-		$repo    = Plugin::container()->get( 'media_repository' );
+		$repo = Plugin::container()->get( 'media_repository' );
 		$repo->gallery_tile_counts( $media_ids ); // One batch for every tile's group_count.
 		$authors = array();
 		foreach ( $media_ids as $mid ) {
@@ -2623,7 +2636,7 @@ class MediaController extends WP_REST_Controller {
 	 * @return array
 	 */
 	public function get_collection_params() {
-		return array(
+		return \WPMediaVerse\REST\Delta::args() + array(
 			'include'      => array(
 				'type'        => 'array',
 				'items'       => array( 'type' => 'integer' ),
@@ -2631,9 +2644,9 @@ class MediaController extends WP_REST_Controller {
 				'description' => __( 'Resolve specific media IDs to full objects in one call (e.g. album items). Max 100, privacy-gated, order preserved.', 'wpmediaverse' ),
 			),
 			'per_page'     => array(
-				'type'              => 'integer',
-				'default'           => 20,
-				'minimum'           => 1,
+				'type'    => 'integer',
+				'default' => 20,
+				'minimum' => 1,
 				/**
 				 * Filters the maximum items per page for media feed REST requests.
 				 *
@@ -2641,12 +2654,12 @@ class MediaController extends WP_REST_Controller {
 				 *
 				 * @param int $maximum Maximum per_page value.
 				 */
-				'maximum'           => apply_filters( 'mvs_rest_pagination_max', 100 ),
+				'maximum' => apply_filters( 'mvs_rest_pagination_max', 100 ),
 			),
 			'page'         => array(
-				'type'              => 'integer',
-				'default'           => 1,
-				'minimum'           => 1,
+				'type'    => 'integer',
+				'default' => 1,
+				'minimum' => 1,
 			),
 			// `document` stays in the enum on purpose. Dropping it would make WP
 			// answer a document request with a generic rest_invalid_param before

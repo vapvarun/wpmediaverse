@@ -60,7 +60,7 @@ class NotificationController extends WP_REST_Controller {
 				'methods'             => WP_REST_Server::READABLE,
 				'callback'            => array( $this, 'get_notifications' ),
 				'permission_callback' => $auth,
-				'args'                => array(
+				'args'                => \WPMediaVerse\REST\Delta::args() + array(
 					'per_page' => array(
 						'type'    => 'integer',
 						'default' => 20,
@@ -122,6 +122,17 @@ class NotificationController extends WP_REST_Controller {
 			)
 		);
 
+		// GET /me/counts - every badge in one call (2.8.2).
+		register_rest_route(
+			$this->namespace,
+			'/me/counts',
+			array(
+				'methods'             => WP_REST_Server::READABLE,
+				'callback'            => array( $this, 'get_counts' ),
+				'permission_callback' => $auth,
+			)
+		);
+
 		// GET /me/notifications/count.
 		register_rest_route(
 			$this->namespace,
@@ -145,7 +156,8 @@ class NotificationController extends WP_REST_Controller {
 			get_current_user_id(),
 			\WPMediaVerse\REST\Pagination::resolve_per_page( $request ),
 			\WPMediaVerse\REST\Pagination::resolve_page( $request ),
-			sanitize_text_field( $request->get_param( 'filter' ) )
+			sanitize_text_field( $request->get_param( 'filter' ) ),
+			\WPMediaVerse\REST\Delta::from_request( $request )
 		);
 
 		$response = rest_ensure_response( $data['notifications'] );
@@ -235,6 +247,30 @@ class NotificationController extends WP_REST_Controller {
 		$updated = $this->notifications->mark_read( get_current_user_id(), $ids );
 
 		return rest_ensure_response( array( 'marked' => $updated ) );
+	}
+
+	/**
+	 * Every badge in one call: unread notifications, unread messages and pending
+	 * message requests. Replaces /me/notifications/count plus
+	 * /me/messages/unread-count, which both stay for older apps.
+	 *
+	 * @since 2.8.2
+	 *
+	 * @param WP_REST_Request $request Request.
+	 * @return WP_REST_Response
+	 */
+	public function get_counts( $request ) {
+		$user_id   = get_current_user_id();
+		$container = \WPMediaVerse\Core\Plugin::container();
+		$messaging = $container->has( 'messaging' ) ? $container->get( 'messaging' ) : null;
+
+		return rest_ensure_response(
+			array(
+				'notifications' => $this->notifications->get_unread_count( $user_id ),
+				'messages'      => $messaging ? (int) $messaging->get_total_unread( $user_id ) : 0,
+				'requests'      => $messaging ? (int) $messaging->count_conversations( $user_id, 'requests' ) : 0,
+			)
+		);
 	}
 
 	/**

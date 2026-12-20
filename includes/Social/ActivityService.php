@@ -144,6 +144,18 @@ class ActivityService {
 			}
 		}
 
+		// `since` / `after` (2.8.2): newer items only, or the page after a cursor row.
+		$after                            = isset( $args['after'] ) ? (int) $args['after'] : 0;
+		$cursor_at                        = $after > 0 ? (string) $wpdb->get_var( $wpdb->prepare( "SELECT created_at FROM {$wpdb->prefix}mvs_activity WHERE id = %d", $after ) ) : ''; // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+		list( $delta_sql, $delta_params ) = \WPMediaVerse\REST\Delta::where( 'a.created_at', 'a.id', isset( $args['since'] ) ? (string) $args['since'] : '', $after, $cursor_at );
+		foreach ( $delta_sql as $fragment ) {
+			$where .= ' AND ' . $fragment;
+		}
+		$params = array_merge( $params, $delta_params );
+		if ( $after > 0 ) {
+			$offset = 0;
+		}
+
 		// Privacy gate: a media-referencing activity must not surface a private
 		// or members-only item (title, thumbnail, permalink) to a viewer who
 		// can't see that media (audit 2026-06-04). Non-media activities

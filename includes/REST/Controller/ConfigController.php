@@ -274,7 +274,7 @@ final class ConfigController extends WP_REST_Controller {
 		// filter's answer, so the app can tell "same config" without a diff.
 		$config['config_version'] = md5( (string) wp_json_encode( $config ) );
 
-		return $this->respond_with_etag( $config, $request );
+		return \WPMediaVerse\REST\ETag::respond( rest_ensure_response( $config ), $request );
 	}
 
 	/**
@@ -294,55 +294,6 @@ final class ConfigController extends WP_REST_Controller {
 			'chat'   => $door( \WPMediaVerse\Messaging\MessagingController::max_attachment_size(), \WPMediaVerse\Messaging\MessagingController::allowed_attachment_types() ),
 			'avatar' => $door( \WPMediaVerse\Services\ProfileService::avatar_max_size( $user_id ), \WPMediaVerse\Services\ProfileService::avatar_types( $user_id ) ),
 		);
-	}
-
-	/**
-	 * Send the config with an ETag, answering 304 when nothing changed.
-	 *
-	 * The app fetches this on every cold start. It is a handful of options and a
-	 * few filters, so the cost is not the query — it is the payload crossing a
-	 * mobile connection to say nothing new. An ETag turns that into an empty 304.
-	 *
-	 * The tag is derived from the RESPONSE ITSELF rather than from a version
-	 * constant or a timestamp, so it changes exactly when what the client would
-	 * receive changes — including when a filter somewhere alters it. A tag keyed
-	 * on anything else eventually claims "unchanged" about a payload that did.
-	 *
-	 * @since 2.4.0
-	 *
-	 * @param array           $config  Config payload.
-	 * @param WP_REST_Request $request Request.
-	 * @return WP_REST_Response
-	 */
-	private function respond_with_etag( array $config, WP_REST_Request $request ) {
-		$etag = '"' . md5( (string) wp_json_encode( $config ) ) . '"';
-
-		// The route always hands us a WP_REST_Request, so no defensive branch.
-		$candidates = (string) $request->get_header( 'if_none_match' );
-
-		// A client may send several tags, and some proxies weaken them with a
-		// `W/` prefix. Compare each candidate rather than the raw header.
-		foreach ( array_map( 'trim', explode( ',', $candidates ) ) as $candidate ) {
-			if ( '' === $candidate ) {
-				continue;
-			}
-
-			if ( ltrim( $candidate, 'W/' ) === ltrim( $etag, 'W/' ) ) {
-				$response = new \WP_REST_Response( null, 304 );
-				$response->header( 'ETag', $etag );
-				$response->header( 'Cache-Control', 'private, must-revalidate' );
-
-				return $response;
-			}
-		}
-
-		$response = rest_ensure_response( $config );
-		$response->header( 'ETag', $etag );
-		// must-revalidate, not a max-age: a config the client keeps for an hour
-		// is a config an owner cannot turn off for an hour.
-		$response->header( 'Cache-Control', 'private, must-revalidate' );
-
-		return $response;
 	}
 
 	/**

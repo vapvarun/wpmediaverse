@@ -298,6 +298,9 @@ class Plugin {
 		// Retry-After and X-RateLimit-* headers on every 429 from RateLimiter.
 		\WPMediaVerse\REST\RateLimiter::register();
 
+		// ETag and 304 on the app's read routes (2.8.2).
+		\WPMediaVerse\REST\ETag::register();
+
 		// One seam for app-facing timestamps: at dispatch, add an ISO-8601
 		// `<key>_gmt` sibling to every whitelisted timestamp field in mvs
 		// responses, so no controller emits it by hand and future endpoints
