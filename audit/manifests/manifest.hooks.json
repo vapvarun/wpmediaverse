@@ -3902,6 +3902,19 @@
       ],
       "where": "includes/Admin/MediaListPage.php:1203",
       "consumed_by": []
+    },
+    {
+      "name": "mvs_host_owned_notification_types",
+      "type": "filter",
+      "args_count": 2,
+      "args_signature": [
+        "string[] $types",
+        "int $user_id"
+      ],
+      "where": "includes/Social/NotificationService.php:156",
+      "consumed_by": [
+        "buddynext (planned 1.3.5)"
+      ]
     }
   ],
   "generated": {

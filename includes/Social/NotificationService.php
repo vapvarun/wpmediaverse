@@ -141,6 +141,25 @@ class NotificationService {
 		}
 
 		/**
+		 * Filters the notification types a host community plugin (BuddyNext) shows in its own bell and email.
+		 *
+		 * For these MediaVerse stores no row of its own, but it still pushes the event to the member's MediaVerse
+		 * app, because the push to a product's own app is that product's (owner decision 8, 2026-12-20). The host
+		 * reads `PushService::member_has_app()` and skips its own push when it is true, so nothing arrives twice.
+		 * Checked after `mvs_should_send_notification`, so a block or a mute still stops the push.
+		 *
+		 * @since 2.8.2
+		 *
+		 * @param string[] $types   Types the host owns. Default none.
+		 * @param int      $user_id Recipient.
+		 */
+		if ( in_array( $type, (array) apply_filters( 'mvs_host_owned_notification_types', array(), $user_id ), true ) ) {
+			$rendered = $this->build_message_and_link( $type, $actor_id, $media_id, $comment_id );
+			\WPMediaVerse\Core\Plugin::container()->get( 'push' )->dispatch( 0, $user_id, $type, $actor_id, $media_id, $rendered['message'], $rendered['link'], $comment_id );
+			return false;
+		}
+
+		/**
 		 * Filters the notification data before it is stored.
 		 *
 		 * @since 1.0.0

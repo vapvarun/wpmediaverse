@@ -99,4 +99,44 @@ class PushDeviceAppIdTest extends WP_UnitTestCase {
 		$this->assertArrayNotHasKey( 'conversation_id', $sent );
 		$this->assertSame( 5, $sent['media_id'] );
 	}
+
+	public function test_a_host_owned_type_still_pushes_to_the_mediaverse_app_with_no_bell_row(): void {
+		global $wpdb;
+		$this->push->register_token( $this->member, 'ios', 'ExponentPushToken[ours]', PushService::APP_ID );
+		$actor = self::factory()->user->create();
+		$owned = static fn() => array( 'new_message' );
+		$sent  = null;
+		$grab  = static function ( $user_id, $tokens, $payload ) use ( &$sent ) {
+			$sent = $payload;
+		};
+		add_filter( 'mvs_host_owned_notification_types', $owned );
+		add_action( 'mvs_push_send', $grab, 10, 3 );
+
+		$created = \WPMediaVerse\Core\Plugin::container()->get( 'notifications' )->create( $this->member, 'new_message', $actor, 0, 77 );
+
+		remove_filter( 'mvs_host_owned_notification_types', $owned );
+		remove_action( 'mvs_push_send', $grab, 10 );
+		$this->assertFalse( $created );
+		$this->assertSame( 0, (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM {$wpdb->prefix}mvs_notifications WHERE user_id = %d", $this->member ) ) );
+		$this->assertSame( 77, $sent['conversation_id'] );
+	}
+
+	public function test_a_blocked_or_muted_send_never_pushes_even_for_a_host_owned_type(): void {
+		$this->push->register_token( $this->member, 'ios', 'ExponentPushToken[ours]', PushService::APP_ID );
+		$owned = static fn() => array( 'new_message' );
+		$sent  = false;
+		$grab  = static function () use ( &$sent ) {
+			$sent = true;
+		};
+		add_filter( 'mvs_host_owned_notification_types', $owned );
+		add_filter( 'mvs_should_send_notification', '__return_false' );
+		add_action( 'mvs_push_send', $grab );
+
+		\WPMediaVerse\Core\Plugin::container()->get( 'notifications' )->create( $this->member, 'new_message', self::factory()->user->create(), 0, 77 );
+
+		remove_filter( 'mvs_host_owned_notification_types', $owned );
+		remove_filter( 'mvs_should_send_notification', '__return_false' );
+		remove_action( 'mvs_push_send', $grab );
+		$this->assertFalse( $sent );
+	}
 }
