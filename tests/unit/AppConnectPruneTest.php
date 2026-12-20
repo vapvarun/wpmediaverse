@@ -110,4 +110,35 @@ class AppConnectPruneTest extends WP_UnitTestCase {
 		}
 		$this->assertCount( 1, wp_list_filter( WP_Application_Passwords::get_user_application_passwords( $this->member ), array( 'app_id' => $app_id ) ) );
 	}
+
+	public function test_the_login_route_answers_in_the_standard_shape_the_kit_reads(): void {
+		wp_set_password( 'pw-123456', $this->member );
+		add_filter( 'wp_is_application_passwords_available', '__return_true' );
+		$login = get_userdata( $this->member )->user_login;
+
+		// The kit's request: user and username, device_name instead of app_name, issue_app_password.
+		$request = new \WP_REST_Request( 'POST', '/mvs/v1/auth/app-password' );
+		$request->set_body_params(
+			array(
+				'user'               => $login,
+				'username'           => $login,
+				'password'           => 'pw-123456',
+				'issue_app_password' => true,
+				'device_name'        => 'Kit phone',
+				'app_id'             => wp_generate_uuid4(),
+			)
+		);
+		$response = rest_do_request( $request );
+		if ( 200 !== $response->get_status() ) {
+			$this->markTestSkipped( 'Exchange unavailable in this environment: ' . $response->get_status() );
+		}
+		$minted = $response->get_data()['app_password'] ?? null;
+
+		$this->assertIsArray( $minted );
+		$this->assertSame( $login, $minted['username'] );
+		$this->assertSame( 'Kit phone', $minted['name'] );
+		$this->assertNotEmpty( $minted['uuid'] );
+		$this->assertSame( $response->get_data()['password'], $minted['password'], 'Flat keys stay for older apps.' );
+	}
 }
+

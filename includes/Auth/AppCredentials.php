@@ -97,7 +97,7 @@ class AppCredentials {
 	 * @param string $app_name Label shown in the member's profile.
 	 * @param string $app_id   Stable per-install id; `AppConnect`'s pruner
 	 *                         keys reconnect-replacement on it.
-	 * @return array{user_login:string,password:string,app_id:string}|WP_Error
+	 * @return array{user_login:string,password:string,app_id:string,app_password:array{password:string,uuid:string,name:string,username:string}}|WP_Error
 	 */
 	public static function exchange( string $username, string $password, string $app_name, string $app_id ) {
 		if ( ! self::is_enabled() ) {
@@ -186,9 +186,17 @@ class AppCredentials {
 		do_action( 'mvs_app_credential_issued', $user->ID, $app_id, $app_name );
 
 		return array(
-			'user_login' => $user->user_login,
-			'password'   => $created[0],
-			'app_id'     => $app_id,
+			'user_login'   => $user->user_login,
+			'password'     => $created[0],
+			'app_id'       => $app_id,
+			// The standard shape (wp-app-auth §2), which the shared kit login reads; the flat keys above stay for
+			// apps built before it.
+			'app_password' => array(
+				'password' => $created[0],
+				'uuid'     => (string) ( $created[1]['uuid'] ?? '' ),
+				'name'     => $app_name,
+				'username' => $user->user_login,
+			),
 		);
 	}
 

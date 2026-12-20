@@ -71,28 +71,34 @@ class AuthController extends WP_REST_Controller {
 				'callback'            => array( $this, 'issue_app_password' ),
 				'permission_callback' => '__return_true',
 				'args'                => array(
-					'username' => array(
+					'username'    => array(
 						'required'          => true,
 						'type'              => 'string',
 						'sanitize_callback' => 'sanitize_text_field',
 						'description'       => __( 'Your email address or username.', 'wpmediaverse' ),
 					),
-					'password' => array(
+					'password'    => array(
 						'required'    => true,
 						'type'        => 'string',
 						'description' => __( 'Your account password.', 'wpmediaverse' ),
 					),
-					'app_name' => array(
+					'app_name'    => array(
 						'required'          => false,
 						'type'              => 'string',
 						'sanitize_callback' => 'sanitize_text_field',
 						'description'       => __( 'Name shown beside this credential in your profile.', 'wpmediaverse' ),
 					),
-					'app_id'   => array(
+					'app_id'      => array(
 						'required'          => false,
 						'type'              => 'string',
 						'sanitize_callback' => 'sanitize_text_field',
 						'description'       => __( 'Stable per-install id, so a repeat login replaces the row instead of adding another.', 'wpmediaverse' ),
+					),
+					'device_name' => array(
+						'required'          => false,
+						'type'              => 'string',
+						'sanitize_callback' => 'sanitize_text_field',
+						'description'       => __( 'Label for the credential when app_name is not sent (the shared app login sends this).', 'wpmediaverse' ),
 					),
 				),
 			)
@@ -152,7 +158,10 @@ class AuthController extends WP_REST_Controller {
 		}
 
 		$app_name = (string) $request->get_param( 'app_name' );
-		$app_id   = (string) $request->get_param( 'app_id' );
+		if ( '' === $app_name ) {
+			$app_name = (string) $request->get_param( 'device_name' );
+		}
+		$app_id = (string) $request->get_param( 'app_id' );
 
 		$result = AppCredentials::exchange(
 			$username,
