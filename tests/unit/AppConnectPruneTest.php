@@ -8,6 +8,7 @@
 namespace WPMediaVerse\Tests\Unit;
 
 use WPMediaVerse\Auth\AppConnect;
+use WPMediaVerse\Auth\AppCredentials;
 use WP_Application_Passwords;
 use WP_Error;
 use WP_UnitTestCase;
@@ -102,6 +103,7 @@ class AppConnectPruneTest extends WP_UnitTestCase {
 		$user = get_userdata( $this->member );
 		wp_set_password( 'pw-123456', $this->member );
 		add_filter( 'wp_is_application_passwords_available', '__return_true' );
+		add_filter( 'mvs_app_enabled', '__return_true' );
 
 		$result = \WPMediaVerse\Auth\AppCredentials::exchange( $user->user_login, 'pw-123456', 'MediaVerse', $app_id );
 
@@ -114,6 +116,7 @@ class AppConnectPruneTest extends WP_UnitTestCase {
 	public function test_the_login_route_answers_in_the_standard_shape_the_kit_reads(): void {
 		wp_set_password( 'pw-123456', $this->member );
 		add_filter( 'wp_is_application_passwords_available', '__return_true' );
+		add_filter( 'mvs_app_enabled', '__return_true' );
 		$login = get_userdata( $this->member )->user_login;
 
 		// The kit's request: user and username, device_name instead of app_name, issue_app_password.
@@ -140,5 +143,19 @@ class AppConnectPruneTest extends WP_UnitTestCase {
 		$this->assertNotEmpty( $minted['uuid'] );
 		$this->assertSame( $response->get_data()['password'], $minted['password'], 'Flat keys stay for older apps.' );
 	}
-}
 
+	public function test_sign_in_is_refused_where_the_app_is_not_turned_on(): void {
+		wp_set_password( 'pw-123456', $this->member );
+		add_filter( 'wp_is_application_passwords_available', '__return_true' );
+		remove_all_filters( 'mvs_app_enabled' ); // Free alone: no Pro licence answering true.
+		$login  = get_userdata( $this->member )->user_login;
+		$before = count( \WP_Application_Passwords::get_user_application_passwords( $this->member ) );
+
+		$result = AppCredentials::exchange( $login, 'pw-123456', 'Phone', wp_generate_uuid4() );
+
+		$this->assertWPError( $result );
+		$this->assertSame( 'mvs_app_not_enabled', $result->get_error_code() );
+		$this->assertSame( 403, $result->get_error_data()['status'] );
+		$this->assertCount( $before, \WP_Application_Passwords::get_user_application_passwords( $this->member ), 'No credential issued.' );
+	}
+}

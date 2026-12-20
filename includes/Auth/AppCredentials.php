@@ -70,6 +70,28 @@ class AppCredentials {
 	);
 
 	/**
+	 * May the MediaVerse app connect to this site at all?
+	 *
+	 * Every app is Pro-only (owner rule, 2026-12-20). This fails closed: Free alone answers false, and Pro answers
+	 * true while its licence is valid, with no grace period. `/app/config` reports it as `app_enabled`, and
+	 * exchange() refuses sign-in when it is false.
+	 *
+	 * @since 2.8.2
+	 */
+	public static function app_enabled(): bool {
+		/**
+		 * May the MediaVerse app connect to this site?
+		 *
+		 * Fails closed: the app opens only on `=== true`.
+		 *
+		 * @since 2.8.2
+		 *
+		 * @param bool $enabled Whether the app may connect.
+		 */
+		return true === apply_filters( 'mvs_app_enabled', false );
+	}
+
+	/**
 	 * Is the credentials exchange available on this site?
 	 *
 	 * Owner switch, default ON. An owner running 2FA will want every member
@@ -100,6 +122,14 @@ class AppCredentials {
 	 * @return array{user_login:string,password:string,app_id:string,app_password:array{password:string,uuid:string,name:string,username:string}}|WP_Error
 	 */
 	public static function exchange( string $username, string $password, string $app_name, string $app_id ) {
+		if ( ! self::app_enabled() ) {
+			return new WP_Error(
+				'mvs_app_not_enabled',
+				__( 'The app is not turned on for this community. Ask the site owner.', 'wpmediaverse' ),
+				array( 'status' => 403 )
+			);
+		}
+
 		if ( ! self::is_enabled() ) {
 			return new WP_Error(
 				'mvs_app_passwords_off',

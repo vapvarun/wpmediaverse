@@ -169,18 +169,8 @@ final class ConfigController extends WP_REST_Controller {
 		 */
 		$layout = (string) apply_filters( 'mvs_app_config_layout', 'grid' );
 
-		/**
-		 * May the MediaVerse app connect to this site?
-		 *
-		 * Fails closed: Free alone answers false, and the app opens only on
-		 * `=== true`. Pro answers true while its licence is active (app-access
-		 * rule, owner 2026-12-20; the licence still gates no plugin feature).
-		 *
-		 * @since 2.8.2
-		 *
-		 * @param bool $enabled Whether the app may connect.
-		 */
-		$app_enabled = true === apply_filters( 'mvs_app_enabled', false );
+		// The app is Pro-only: one answer for this config and for sign-in.
+		$app_enabled = \WPMediaVerse\Auth\AppCredentials::app_enabled();
 
 		$config = array(
 			// The app contract (the same shape every Wbcom app reads). `app`
