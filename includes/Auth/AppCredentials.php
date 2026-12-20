@@ -149,7 +149,12 @@ class AppCredentials {
 			);
 		}
 
+		// The field takes the account password only, as on wp-login.php. Inside a REST request core
+		// would also accept an application password here, so a leaked key could mint a new one that
+		// outlives its own revoke.
+		add_filter( 'application_password_is_api_request', '__return_false', PHP_INT_MAX );
 		$user = wp_authenticate( $username, $password );
+		remove_filter( 'application_password_is_api_request', '__return_false', PHP_INT_MAX );
 
 		if ( is_wp_error( $user ) ) {
 			return self::translate_auth_error( $user );
