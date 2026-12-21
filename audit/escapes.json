@@ -144,6 +144,14 @@
       "guard": "phpunit:GroupLeaverAccessTest",
       "added": "2026-12-22",
       "proof": "fails on f8952404 (leaver and removed member in the recipients)"
+    },
+    {
+      "card": "10627519570",
+      "title": "[Free] Member search shows blocked, suspended and spam accounts",
+      "class": 1,
+      "guard": "phpunit:UserSearchPagingTest",
+      "added": "2026-12-22",
+      "proof": "fails on f8952404 (hidden accounts in the list)"
     }
   ],
   "_unguarded": [

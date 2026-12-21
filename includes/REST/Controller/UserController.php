@@ -375,8 +375,23 @@ class UserController extends WP_REST_Controller {
 			return rest_ensure_response( array() );
 		}
 
+		$current_id = get_current_user_id();
+		// Spam accounts (BuddyPress and multisite mark them on the users row) have no WP_User_Query argument.
+		$no_spam = static function ( $q ) {
+			global $wpdb;
+			$q->query_where .= " AND {$wpdb->users}.user_status = 0" . ( is_multisite() ? " AND {$wpdb->users}.spam = 0" : '' );
+		};
+		add_action( 'pre_user_query', $no_spam );
 		$user_query = new \WP_User_Query(
 			array(
+				// In the query, so the pages and the total agree.
+				'exclude'        => $current_id ? \WPMediaVerse\Core\Plugin::container()->get( 'reports' )->get_blocked_either_way_ids( $current_id ) : array(),
+				'meta_query'     => array( // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_query -- one NOT EXISTS on an indexed key.
+					array(
+						'key'     => 'mvs_suspended',
+						'compare' => 'NOT EXISTS',
+					),
+				),
 				'search'         => '*' . $query . '*',
 				// Never user_login: a public search that matches it confirms login
 				// names. user_nicename is already public (profile URLs).
@@ -388,9 +403,9 @@ class UserController extends WP_REST_Controller {
 			)
 		);
 
-		$total = (int) $user_query->get_total();
+		remove_action( 'pre_user_query', $no_spam );
 
-		$current_id = get_current_user_id();
+		$total      = (int) $user_query->get_total();
 		$result_ids = array_map( 'intval', $user_query->get_results() );
 
 		// Batch load follow status.
