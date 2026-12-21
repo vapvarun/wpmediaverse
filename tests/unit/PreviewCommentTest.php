@@ -75,8 +75,12 @@ class PreviewCommentTest extends WP_UnitTestCase {
 		$this->assertSame( 'Friend', $got[ $with ]['author_name'], 'The blocked member is skipped for the next newest.' );
 		$this->assertLessThanOrEqual( 141, mb_strlen( $got[ $with ]['content'] ), 'Trimmed to 140 plus the ellipsis.' );
 
+		// The block hides both ways: the blocked member does not see the blocker's comment either.
+		$comments->add( $with, $viewer, 'From the blocker' );
+		$this->assertNotSame( 'From the blocker', $this->previews( $blocked, $author )[ $with ]['content'] ?? null );
+
 		// Someone who did not block anyone sees the newest one.
 		$other = self::factory()->user->create( array( 'role' => 'author' ) );
-		$this->assertSame( 'From a blocked member', $this->previews( $other, $author )[ $with ]['content'] );
+		$this->assertSame( 'From the blocker', $this->previews( $other, $author )[ $with ]['content'] );
 	}
 }
