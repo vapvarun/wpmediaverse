@@ -185,6 +185,11 @@ class UserController extends WP_REST_Controller {
 						'minimum' => 1,
 						'maximum' => 50,
 					),
+					'page'     => array(
+						'type'    => 'integer',
+						'default' => 1,
+						'minimum' => 1,
+					),
 				),
 			)
 		);
@@ -377,10 +382,13 @@ class UserController extends WP_REST_Controller {
 				// names. user_nicename is already public (profile URLs).
 				'search_columns' => array( 'user_nicename', 'display_name' ),
 				'number'         => $per_page,
+				'paged'          => \WPMediaVerse\REST\Pagination::resolve_page( $request ),
 				'orderby'        => 'display_name',
 				'fields'         => 'ID',
 			)
 		);
+
+		$total = (int) $user_query->get_total();
 
 		$current_id = get_current_user_id();
 		$result_ids = array_map( 'intval', $user_query->get_results() );
@@ -430,7 +438,10 @@ class UserController extends WP_REST_Controller {
 			);
 		}
 
-		return rest_ensure_response( $results );
+		$response = rest_ensure_response( $results );
+		$response->header( 'X-WP-Total', (string) $total );
+		$response->header( 'X-WP-TotalPages', (string) (int) ceil( $total / max( 1, $per_page ) ) );
+		return $response;
 	}
 
 	/**
