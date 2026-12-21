@@ -2135,7 +2135,8 @@ class MessagingService {
 		$recipient_ids = array();
 		$participants  = $this->get_participants( $conversation_id );
 		foreach ( $participants as $p ) {
-			if ( $p['id'] !== $sender_id ) {
+			// Whoever left or was removed cannot read the thread, so is not told about it. A pending request is.
+			if ( $p['id'] !== $sender_id && in_array( $p['status'], array( 'active', 'request_pending' ), true ) ) {
 				$recipient_ids[] = $p['id'];
 			}
 		}
@@ -2152,7 +2153,7 @@ class MessagingService {
 		 * @param int    $message_id      Message ID.
 		 * @param int    $conversation_id Conversation ID.
 		 * @param int    $sender_id       Sender user ID.
-		 * @param int[]  $recipient_ids   Recipient user IDs.
+		 * @param int[]  $recipient_ids   Recipient user IDs; since 2.8.2 never someone who left or was removed.
 		 * @param string $message_type    text, media_share, image, video, audio, voice, file or system (since 2.8.0).
 		 */
 		do_action( 'mvs_message_sent', $message_id, $conversation_id, $sender_id, $recipient_ids, $message_type );

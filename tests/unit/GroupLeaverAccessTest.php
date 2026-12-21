@@ -41,4 +41,37 @@ class GroupLeaverAccessTest extends WP_UnitTestCase {
 
 		$this->assertNotNull( $this->service->get_conversation( $conv, $me ) );
 	}
+
+	public function test_only_people_still_in_the_group_are_told_about_a_message_and_a_request_still_is(): void {
+		$messaging = \WPMediaVerse\Core\Plugin::container()->get( 'messaging' );
+		list( $ann, $bob, $left, $removed ) = self::factory()->user->create_many( 4 );
+		$told = array();
+		$grab = static function ( $message_id, $conversation_id, $sender_id, $recipient_ids, $type = 'text' ) use ( &$told ) {
+			if ( 'system' !== $type ) {
+				$told = $recipient_ids;
+			}
+		};
+		add_action( 'mvs_message_sent', $grab, 10, 5 );
+
+		$group = $messaging->create_group_conversation( $ann, array( $bob, $left, $removed ), 'Trip' );
+		$messaging->send_message( $group, $ann, array( 'content' => 'Hi all' ) );
+		$this->assertEqualsCanonicalizing( array( $bob, $left, $removed ), $told );
+
+		$messaging->leave_conversation( $group, $left );
+		$messaging->remove_participant( $group, $removed );
+		$messaging->send_message( $group, $ann, array( 'content' => 'Just us' ) );
+		$this->assertSame( array( $bob ), $told );
+
+		// A direct thread the other side deleted reopens for them; a pending request is announced too.
+		$direct = (int) $messaging->find_or_create_conversation( $ann, $bob )['conversation_id'];
+		$messaging->leave_conversation( $direct, $bob );
+		$messaging->send_message( $direct, $ann, array( 'content' => 'Still there?' ) );
+		$this->assertSame( array( $bob ), $told );
+
+		global $wpdb;
+		$wpdb->update( $wpdb->prefix . 'mvs_conversation_participants', array( 'status' => 'request_pending' ), array( 'conversation_id' => $direct, 'user_id' => $bob ) );
+		$messaging->send_message( $direct, $ann, array( 'content' => 'A request' ) );
+		remove_action( 'mvs_message_sent', $grab, 10 );
+		$this->assertSame( array( $bob ), $told );
+	}
 }

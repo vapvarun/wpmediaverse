@@ -1779,7 +1779,7 @@ Fires after a message is stored, for every row in a conversation. That includes 
 | `$message_id` | int | New message ID |
 | `$conversation_id` | int | Conversation the message belongs to |
 | `$sender_id` | int | Sending user ID (for a system line, the member who made the change) |
-| `$recipient_ids` | int[] | Array of recipient user IDs |
+| `$recipient_ids` | int[] | Recipient user IDs: members still in the conversation and anyone with a pending message request. Since 2.8.2 it never includes someone who left or was removed. |
 | `$message_type` | string | `text`, `media_share`, `image`, `video`, `audio`, `voice`, `file` or `system`. Added in 2.8.0. |
 
 A system line is not counted as unread and MediaVerse sends no notification for it. If your listener notifies members, awards points or counts messages, check `$message_type` and skip `system`. A listener registered with 4 arguments keeps working, but it cannot tell a system line from a message. Push it to open chats if you show messages live.
