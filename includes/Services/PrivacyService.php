@@ -1014,12 +1014,24 @@ class PrivacyService {
 			return false;
 		}
 
-		$allowed_users = \WPMediaVerse\Core\Plugin::container()->get( 'media_repository' )->get( $media_id, 'custom_access' );
-		if ( ! is_array( $allowed_users ) ) {
-			return false;
-		}
+		return in_array( $user_id, self::custom_access_ids( $media_id ), true );
+	}
 
-		return in_array( $user_id, array_map( 'intval', $allowed_users ), true );
+	/**
+	 * The people a "Specific People" item is shared with.
+	 *
+	 * Stored as JSON meta: read back from the database it is a string, from the same
+	 * request's cache an array. Every reader goes through here so both read the same.
+	 *
+	 * @since 2.8.2
+	 *
+	 * @param int $media_id Media ID.
+	 * @return int[] User IDs.
+	 */
+	public static function custom_access_ids( int $media_id ): array {
+		$raw = \WPMediaVerse\Core\Plugin::container()->get( 'media_repository' )->get( $media_id, 'custom_access' );
+		$ids = is_string( $raw ) ? json_decode( $raw, true ) : $raw;
+		return is_array( $ids ) ? array_values( array_filter( array_map( 'intval', $ids ) ) ) : array();
 	}
 
 	/**
