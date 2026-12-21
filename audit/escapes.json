@@ -128,6 +128,14 @@
       "guard": "phpunit:ScheduledHooksListedTest",
       "added": "2026-12-16",
       "proof": "fails on 586328f2 (mvs_purge_edge_copy in neither list)"
+    },
+    {
+      "card": "10623286663",
+      "title": "[Free] [High] Pinning a conversation past the limit crashes instead of answering",
+      "class": 7,
+      "guard": "phpunit:ConversationPinLimitTest",
+      "added": "2026-12-22",
+      "proof": "fails on f8952404 (TypeError: Return value must be of type WP_REST_Response)"
     }
   ],
   "_unguarded": [

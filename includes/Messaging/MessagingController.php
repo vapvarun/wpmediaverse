@@ -581,7 +581,7 @@ class MessagingController extends WP_REST_Controller {
 	/**
 	 * PATCH /conversations/{id}
 	 */
-	public function update_conversation( WP_REST_Request $request ): WP_REST_Response {
+	public function update_conversation( WP_REST_Request $request ): WP_REST_Response|WP_Error {
 		$user_id = get_current_user_id();
 		$conv_id = (int) $request['id'];
 
