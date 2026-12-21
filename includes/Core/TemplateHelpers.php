@@ -2377,6 +2377,125 @@ class TemplateHelpers implements TemplateHelpersInterface {
 	}
 
 	/**
+	 * The empty Explore feed, saying why it is empty: an unknown tag or category, a search with no
+	 * results, a filter or type that matched nothing, or a site with no media yet. Each way out
+	 * ("Browse all media", popular tags, Upload) comes with it.
+	 *
+	 * One panel for Free's Explore grid and every Pro feed layout, so a member never meets a bare
+	 * "No media items found." on one layout and the full panel on another.
+	 *
+	 * @since 2.8.2
+	 *
+	 * @param array $args {
+	 *     @type string $archive_url Explore URL "Browse all media" returns to. Required.
+	 *     @type string $search      Search term. Default the request's (explore_search()).
+	 *     @type string $filter_tag  Resolved tag slug filtered on.
+	 *     @type string $filter_cat  Resolved category slug filtered on.
+	 *     @type string $invalid_tag Tag slug that does not exist.
+	 *     @type string $invalid_cat Category slug that does not exist.
+	 * }
+	 * @return string Escaped HTML.
+	 */
+	public function render_explore_empty_state( array $args ): string {
+		$args        = wp_parse_args(
+			$args,
+			array(
+				'archive_url' => '',
+				'search'      => $this->explore_search(),
+				'filter_tag'  => '',
+				'filter_cat'  => '',
+				'invalid_tag' => '',
+				'invalid_cat' => '',
+			)
+		);
+		$archive_url = (string) $args['archive_url'];
+		$browse_all  = array(
+			array(
+				'url'   => $archive_url,
+				'label' => __( 'Browse all media', 'wpmediaverse' ),
+			),
+		);
+		$suggest     = false;
+		if ( '' !== $args['invalid_tag'] || '' !== $args['invalid_cat'] ) {
+			$state   = array(
+				'icon'    => 'search-x',
+				'title'   => '' !== $args['invalid_tag']
+					/* translators: %s: tag slug that could not be found. */
+					? sprintf( __( 'Tag "%s" not found', 'wpmediaverse' ), $args['invalid_tag'] )
+					/* translators: %s: category slug that could not be found. */
+					: sprintf( __( 'Category "%s" not found', 'wpmediaverse' ), $args['invalid_cat'] ),
+				'message' => __( 'Browse all media, or pick a popular tag below.', 'wpmediaverse' ),
+				'actions' => $browse_all,
+			);
+			$suggest = true;
+		} elseif ( '' !== $args['search'] ) {
+			$state   = array(
+				'icon'    => 'search-x',
+				/* translators: %s: search term entered by the user. */
+				'title'   => sprintf( __( 'No results for "%s"', 'wpmediaverse' ), $args['search'] ),
+				'message' => __( 'Try a different keyword or browse by popular tag:', 'wpmediaverse' ),
+				'actions' => $browse_all,
+			);
+			$suggest = true;
+		} elseif ( '' !== $args['filter_tag'] || '' !== $args['filter_cat'] ) {
+			// A filter that resolved but matched nothing: never "No media has been shared yet" on a busy site.
+			$term  = '' !== $args['filter_tag'] ? get_term_by( 'slug', $args['filter_tag'], 'mvs_tag' ) : get_term_by( 'slug', $args['filter_cat'], 'mvs_category' );
+			$name  = $term ? $term->name : ( '' !== $args['filter_tag'] ? $args['filter_tag'] : $args['filter_cat'] );
+			$state = array(
+				'icon'    => 'search-x',
+				'title'   => '' !== $args['filter_tag']
+					/* translators: %s: tag name being filtered on. */
+					? sprintf( __( 'No media tagged "%s" yet', 'wpmediaverse' ), $name )
+					/* translators: %s: category name being filtered on. */
+					: sprintf( __( 'No media in "%s" yet', 'wpmediaverse' ), $name ),
+				'message' => __( 'Nothing matches this filter right now. Browse everything, or pick another filter.', 'wpmediaverse' ),
+				'actions' => $browse_all,
+			);
+		} elseif ( '' !== $this->explore_type() ) {
+			$state = array(
+				'icon'    => 'search-x',
+				'title'   => __( 'Nothing of this type yet', 'wpmediaverse' ),
+				'message' => __( 'Choose another type above, or browse everything.', 'wpmediaverse' ),
+				'actions' => array(
+					array(
+						'url'   => remove_query_arg( 'mvs_type' ),
+						'label' => __( 'Browse all media', 'wpmediaverse' ),
+					),
+				),
+			);
+		} else {
+			$upload_page_id = (int) get_option( 'mvs_page_upload', 0 );
+			$state          = array(
+				'icon'    => 'image-off',
+				'title'   => __( 'No media has been shared yet', 'wpmediaverse' ),
+				'message' => __( 'Be the first to share something with the community!', 'wpmediaverse' ),
+				'actions' => is_user_logged_in() && $upload_page_id
+					? array(
+						array(
+							'url'   => (string) get_permalink( $upload_page_id ),
+							'label' => __( 'Upload Media', 'wpmediaverse' ),
+						),
+					)
+					: array(),
+			);
+		}
+
+		if ( $suggest ) {
+			// The tag cloud's own source: counted against the media index, so a suggested tag has media behind it.
+			$tags = \WPMediaVerse\Core\Plugin::container()->get( 'cache' )->tag_cloud( 5 );
+			if ( ! empty( $tags ) ) {
+				$state['after'] = '<div class="mvs-tag-cloud mvs-empty-state-tags">';
+				foreach ( $tags as $tag ) {
+					$state['after'] .= '<a href="' . esc_url( add_query_arg( 'mvs_tag', $tag->slug, $archive_url ) ) . '" class="mvs-tag-cloud-item">' . esc_html( $tag->name ) . '</a>';
+				}
+				$state['after'] .= '</div>';
+			}
+		}
+
+		return $this->render_block_empty_state( $state );
+	}
+
+	/**
 	 * Media type the visitor filtered Explore to (?mvs_type=), or '' for all.
 	 *
 	 * @since 2.6.1
