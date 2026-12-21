@@ -160,6 +160,14 @@
       "guard": "phpunit:PushDeviceAppIdTest",
       "added": "2026-12-22",
       "proof": "fails on f8952404 (push dispatched with the app off)"
+    },
+    {
+      "card": "10627519299",
+      "title": "[Free] Retry-safe requests always fail where the database refuses named locks",
+      "class": 7,
+      "guard": "phpunit:IdempotencyKeyTest",
+      "added": "2026-12-22",
+      "proof": "fails on f8952404 (409 instead of 201)"
     }
   ],
   "_unguarded": [

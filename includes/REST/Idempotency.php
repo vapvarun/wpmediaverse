@@ -84,7 +84,10 @@ final class Idempotency {
 		$transient = 'mvs_idem_' . $hash;
 		$lock      = 'mvs_idem_' . md5( $wpdb->prefix . $hash );
 
-		if ( 1 !== (int) $wpdb->get_var( $wpdb->prepare( 'SELECT GET_LOCK(%s, 0)', $lock ) ) ) { // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+		$got = $wpdb->get_var( $wpdb->prepare( 'SELECT GET_LOCK(%s, 0)', $lock ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+		// '0': another request holds it. NULL: the server refused named locks (some clusters and proxies do); then run
+		// unlocked, the stored key still catching a later retry, rather than answer 409 forever.
+		if ( '0' === (string) $got ) {
 			return new WP_Error(
 				'mvs_request_in_progress',
 				__( 'This request is still being processed. Try again in a moment.', 'wpmediaverse' ),
@@ -113,7 +116,9 @@ final class Idempotency {
 			}
 			return $result;
 		} finally {
-			$wpdb->query( $wpdb->prepare( 'SELECT RELEASE_LOCK(%s)', $lock ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+			if ( null !== $got ) {
+				$wpdb->query( $wpdb->prepare( 'SELECT RELEASE_LOCK(%s)', $lock ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+			}
 		}
 	}
 }

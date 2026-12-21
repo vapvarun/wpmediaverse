@@ -67,6 +67,26 @@ class IdempotencyKeyTest extends WP_UnitTestCase {
 		return (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM {$wpdb->commentmeta} WHERE meta_key = 'mvs_media_id' AND meta_value = %d", $this->media ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
 	}
 
+	public function test_a_server_that_refuses_named_locks_still_creates_and_replays(): void {
+		// NULL is what such a server answers. A lock another request holds ('0') is still refused.
+		$answer = static fn( string $value ) => static fn( $sql ) => str_contains( $sql, 'GET_LOCK(' ) ? "SELECT $value" : $sql;
+		$null   = $answer( 'NULL' );
+		add_filter( 'query', $null );
+		$first  = $this->comment( 'no-locks-here-1' );
+		$second = $this->comment( 'no-locks-here-1' );
+		remove_filter( 'query', $null );
+		$this->assertSame( 201, $first->get_status() );
+		$this->assertSame( 200, $second->get_status() );
+		$this->assertSame( 1, $this->comment_count() );
+
+		$busy = $answer( '0' );
+		add_filter( 'query', $busy );
+		$refused = $this->comment( 'someone-holds-it' );
+		remove_filter( 'query', $busy );
+		$this->assertSame( 409, $refused->get_status() );
+		$this->assertSame( 1, $this->comment_count() );
+	}
+
 	public function test_a_repeated_comment_is_stored_once_and_returns_the_first(): void {
 		$first  = $this->comment( 'retry-key-0001' );
 		$second = $this->comment( 'retry-key-0001' );
