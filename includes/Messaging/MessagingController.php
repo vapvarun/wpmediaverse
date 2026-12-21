@@ -114,8 +114,6 @@ class MessagingController extends WP_REST_Controller {
 	 * Register routes.
 	 */
 	public function register_routes(): void {
-		add_filter( 'rest_exposed_cors_headers', array( $this, 'expose_cursor_headers' ) );
-
 		// GET /me/conversations
 		register_rest_route(
 			$this->namespace,
@@ -711,23 +709,6 @@ class MessagingController extends WP_REST_Controller {
 			$newer_full = $newer_n > 0 && count( $newer ) === $newer_n;
 			$response->header( 'X-MVS-Newer-Cursor', $newer_full ? (string) (int) end( $newer )->id : '' );
 		}
-	}
-
-	/**
-	 * Lets apps on another origin read the cursor headers.
-	 *
-	 * @param mixed $headers Exposed headers.
-	 * @return array<int, string>
-	 */
-	public function expose_cursor_headers( $headers ): array {
-		$headers = is_array( $headers ) ? $headers : array();
-		$have    = array_map( 'strtolower', $headers );
-		foreach ( array( 'X-MVS-Next-Cursor', 'X-MVS-Newer-Cursor' ) as $name ) {
-			if ( ! in_array( strtolower( $name ), $have, true ) ) {
-				$headers[] = $name;
-			}
-		}
-		return $headers;
 	}
 
 	/**

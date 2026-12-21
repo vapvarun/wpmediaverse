@@ -301,6 +301,9 @@ class Plugin {
 		// ETag and 304 on the app's read routes (2.8.2).
 		\WPMediaVerse\REST\ETag::register();
 
+		// Let browser clients on another origin send and read those headers (2.8.2).
+		\WPMediaVerse\REST\Cors::register();
+
 		// One seam for app-facing timestamps: at dispatch, add an ISO-8601
 		// `<key>_gmt` sibling to every whitelisted timestamp field in mvs
 		// responses, so no controller emits it by hand and future endpoints
