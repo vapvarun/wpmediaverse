@@ -152,6 +152,14 @@
       "guard": "phpunit:UserSearchPagingTest",
       "added": "2026-12-22",
       "proof": "fails on f8952404 (hidden accounts in the list)"
+    },
+    {
+      "card": "10627518580",
+      "title": "[Free] App turned off still signs in through the browser and still counts as reaching the member",
+      "class": 1,
+      "guard": "phpunit:PushDeviceAppIdTest",
+      "added": "2026-12-22",
+      "proof": "fails on f8952404 (push dispatched with the app off)"
     }
   ],
   "_unguarded": [

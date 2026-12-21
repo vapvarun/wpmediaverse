@@ -170,7 +170,8 @@ class PushService {
 	}
 
 	/**
-	 * Whether the member has the MediaVerse app registered on any device (decision 8, 2026-12-20).
+	 * Whether MediaVerse pushes to the member's MediaVerse app: the app is on, something delivers, and a device is
+	 * registered (decision 8, 2026-12-20).
 	 *
 	 * When true, MediaVerse pushes the event to that app and a host (BuddyNext) must not push it to its own app as
 	 * well; when false the host's app is the one to reach. The contract payload carries the same answer as
@@ -182,7 +183,8 @@ class PushService {
 	 * @return bool
 	 */
 	public function member_has_app( int $user_id ): bool {
-		return array() !== $this->tokens_for( $user_id );
+		// Off, or with nothing delivering (Pro gone, old device rows left), the app reaches nobody: the host must push.
+		return \WPMediaVerse\Auth\AppCredentials::app_enabled() && has_action( 'mvs_push_send' ) && array() !== $this->tokens_for( $user_id );
 	}
 
 	/**
@@ -232,6 +234,10 @@ class PushService {
 	 * @return void
 	 */
 	public function dispatch( $notification_id, $user_id, $type, $actor_id, $media_id, $message, $link, $object_id = 0 ): void {
+		if ( ! \WPMediaVerse\Auth\AppCredentials::app_enabled() ) {
+			return;
+		}
+
 		$user_id = (int) $user_id;
 		$type    = (string) $type;
 

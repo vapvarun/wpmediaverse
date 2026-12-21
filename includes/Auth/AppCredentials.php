@@ -92,6 +92,15 @@ class AppCredentials {
 	}
 
 	/**
+	 * What every sign-in door says while the app is off.
+	 *
+	 * @since 2.8.2
+	 */
+	public static function not_enabled_message(): string {
+		return __( 'The app is not turned on for this community. Ask the site owner.', 'wpmediaverse' );
+	}
+
+	/**
 	 * Is the credentials exchange available on this site?
 	 *
 	 * Owner switch, default ON. An owner running 2FA will want every member
@@ -125,7 +134,7 @@ class AppCredentials {
 		if ( ! self::app_enabled() ) {
 			return new WP_Error(
 				'mvs_app_not_enabled',
-				__( 'The app is not turned on for this community. Ask the site owner.', 'wpmediaverse' ),
+				self::not_enabled_message(),
 				array( 'status' => 403 )
 			);
 		}

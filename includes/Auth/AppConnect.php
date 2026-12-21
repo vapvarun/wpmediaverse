@@ -68,7 +68,10 @@ class AppConnect {
 	 * @return array
 	 */
 	public static function join_buddynext_allowlist( $schemes ): array {
-		$schemes   = is_array( $schemes ) ? $schemes : array();
+		$schemes = is_array( $schemes ) ? $schemes : array();
+		if ( ! AppCredentials::app_enabled() ) {
+			return array_values( $schemes );
+		}
 		$schemes[] = AppAuthorizeAccess::app_scheme();
 
 		return array_values( array_unique( array_filter( $schemes ) ) );
@@ -186,7 +189,8 @@ class AppConnect {
 	}
 
 	/**
-	 * Core's authorize screen: mark the mint when it will hand the credential to one of our app schemes.
+	 * Core's authorize screen: mark the mint when it will hand the credential to one of our app schemes, or refuse it
+	 * while the app is off.
 	 *
 	 * @since 2.8.2
 	 *
@@ -200,6 +204,12 @@ class AppConnect {
 		}
 		$scheme = (string) wp_parse_url( (string) ( $request['success_url'] ?? '' ), PHP_URL_SCHEME );
 		if ( '' !== $scheme && in_array( strtolower( $scheme ), array_map( 'strtolower', self::schemes() ), true ) ) {
+			if ( ! AppCredentials::app_enabled() ) {
+				if ( $error instanceof \WP_Error ) {
+					$error->add( 'mvs_app_not_enabled', AppCredentials::not_enabled_message() );
+				}
+				return;
+			}
 			self::note_own_connect( (int) $user->ID, (string) ( $request['app_id'] ?? '' ) );
 		}
 	}

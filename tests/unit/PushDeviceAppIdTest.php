@@ -20,6 +20,29 @@ class PushDeviceAppIdTest extends WP_UnitTestCase {
 		parent::set_up();
 		$this->push   = new PushService();
 		$this->member = self::factory()->user->create();
+		add_filter( 'mvs_app_enabled', '__return_true', 99 );
+		add_action( 'mvs_push_send', '__return_null' ); // Something delivers.
+	}
+
+	public function test_the_app_reaches_nobody_while_it_is_off_or_nothing_delivers(): void {
+		$this->push->register_token( $this->member, 'ios', 'ExponentPushToken[ours]', PushService::APP_ID );
+		$sent = 0;
+		$grab = static function () use ( &$sent ) {
+			++$sent;
+		};
+		add_action( 'mvs_push_send', $grab );
+		$this->push->dispatch( 1, $this->member, 'reaction', 1, 5, 'Liked', 'https://example.test/m/5' );
+		$this->assertSame( 1, $sent );
+		$this->assertTrue( $this->push->member_has_app( $this->member ) );
+
+		add_filter( 'mvs_app_enabled', '__return_false', 100 );
+		$this->push->dispatch( 2, $this->member, 'reaction', 1, 5, 'Liked', 'https://example.test/m/5' );
+		$this->assertSame( 1, $sent, 'App off: nothing is pushed.' );
+		$this->assertFalse( $this->push->member_has_app( $this->member ), 'App off: the host pushes instead.' );
+
+		remove_filter( 'mvs_app_enabled', '__return_false', 100 );
+		remove_all_actions( 'mvs_push_send' );
+		$this->assertFalse( $this->push->member_has_app( $this->member ), 'Pro gone, old device rows left: the host pushes instead.' );
 	}
 
 	private function tokens(): array {

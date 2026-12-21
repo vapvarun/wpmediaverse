@@ -40,6 +40,29 @@ class AppConnectPruneTest extends WP_UnitTestCase {
 		return array_column( WP_Application_Passwords::get_user_application_passwords( $this->member ), 'uuid' );
 	}
 
+	public function test_core_s_authorize_screen_and_buddynext_refuse_our_app_while_it_is_off(): void {
+		$ask = function ( string $url ): WP_Error {
+			$error   = new WP_Error();
+			$request = array(
+				'app_name'    => 'App',
+				'app_id'      => wp_generate_uuid4(),
+				'success_url' => $url,
+			);
+			AppConnect::note_core_connect( $error, $request, get_userdata( $this->member ) );
+			return $error;
+		};
+		$ours = \WPMediaVerse\Auth\AppAuthorizeAccess::app_scheme();
+
+		add_filter( 'mvs_app_enabled', '__return_false', 100 );
+		$this->assertSame( 'mvs_app_not_enabled', $ask( $ours . '://connected' )->get_error_code() );
+		$this->assertFalse( $ask( 'https://other.example/done' )->has_errors(), 'Another app is not ours to refuse.' );
+		$this->assertNotContains( $ours, AppConnect::join_buddynext_allowlist( array( 'buddynextapp' ) ) );
+
+		add_filter( 'mvs_app_enabled', '__return_true', 101 );
+		$this->assertFalse( $ask( $ours . '://connected' )->has_errors() );
+		$this->assertSame( array( 'buddynextapp', $ours ), AppConnect::join_buddynext_allowlist( array( 'buddynextapp' ) ) );
+	}
+
 	public function test_a_third_party_mint_with_a_repeated_app_id_keeps_the_older_row(): void {
 		$app_id = wp_generate_uuid4();
 		$phone  = $this->mint( $app_id, 'Other app (phone)' );
@@ -65,6 +88,7 @@ class AppConnectPruneTest extends WP_UnitTestCase {
 	}
 
 	public function test_core_authorize_screen_marks_only_our_schemes(): void {
+		add_filter( 'mvs_app_enabled', '__return_true', 99 );
 		$user   = get_userdata( $this->member );
 		$ours   = wp_generate_uuid4();
 		$theirs = wp_generate_uuid4();
