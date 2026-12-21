@@ -97,10 +97,29 @@ class Deactivator {
 		delete_option( 'rewrite_rules' );
 
 		self::clear_scheduled( false );
+		self::unhook_bundled_queue_runner();
 
 		global $wpdb;
 		$wpdb->query( $wpdb->prepare( "DELETE FROM {$wpdb->options} WHERE option_name LIKE %s", $wpdb->esc_like( '_transient_mvs_' ) . '%' ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
 		$wpdb->query( $wpdb->prepare( "DELETE FROM {$wpdb->options} WHERE option_name LIKE %s", $wpdb->esc_like( '_transient_timeout_mvs_' ) . '%' ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+	}
+
+	/**
+	 * Stop our bundled Action Scheduler from dispatching on shutdown of this request.
+	 *
+	 * `wp plugin uninstall --deactivate` deactivates and deletes the files in one process; the
+	 * queue runner's shutdown callback then loaded a class from the deleted libs/ folder (a PHP
+	 * fatal in the log). Only our own copy is unhooked: another plugin's Action Scheduler keeps
+	 * its files and its shutdown work.
+	 */
+	private static function unhook_bundled_queue_runner(): void {
+		if ( ! class_exists( 'ActionScheduler_QueueRunner', false ) ) {
+			return;
+		}
+		$file = wp_normalize_path( (string) ( new \ReflectionClass( 'ActionScheduler_QueueRunner' ) )->getFileName() );
+		if ( str_starts_with( $file, wp_normalize_path( MVS_PLUGIN_DIR . 'libs/' ) ) ) {
+			\ActionScheduler_QueueRunner::instance()->unhook_dispatch_async_request();
+		}
 	}
 
 	/**
