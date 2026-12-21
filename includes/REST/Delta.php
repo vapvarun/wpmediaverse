@@ -2,8 +2,9 @@
 /**
  * Delta and cursor arguments for the newest-first list routes.
  *
- * `since` returns only items created after a time, so an app refreshing a list
- * it already holds fetches only what is new. `after` is a keyset cursor: the id
+ * `since` returns the items created at or after a time, so an app refreshing a list
+ * it already holds fetches only what is new. Times are whole seconds, so the second
+ * itself is included (another row may land in it) and the client merges by id. `after` is a keyset cursor: the id
  * of the last item the app shows; the next page is the items that follow it in
  * the list's own order. It replaces `page`, so a new item arriving at the top
  * never shifts the next page and repeats a row, as OFFSET does.
@@ -33,7 +34,7 @@ final class Delta {
 	public static function args(): array {
 		return array(
 			'since' => array(
-				'description' => __( 'Only items created after this time (ISO 8601).', 'wpmediaverse' ),
+				'description' => __( 'Only items created at or after this time (ISO 8601). Merge by id: the item the time came from is returned again.', 'wpmediaverse' ),
 				'type'        => 'string',
 				'format'      => 'date-time',
 			),
@@ -76,7 +77,7 @@ final class Delta {
 		$params = array();
 
 		if ( '' !== $since ) {
-			$sql[]    = "{$date_col} > %s";
+			$sql[]    = "{$date_col} >= %s";
 			$params[] = $since;
 		}
 

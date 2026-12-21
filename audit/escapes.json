@@ -168,6 +168,14 @@
       "guard": "phpunit:IdempotencyKeyTest",
       "added": "2026-12-22",
       "proof": "fails on f8952404 (409 instead of 201)"
+    },
+    {
+      "card": "10627519002",
+      "title": "[Free] since skips rows created in the same second",
+      "class": 7,
+      "guard": "phpunit:DeltaCursorETagTest",
+      "added": "2026-12-22",
+      "proof": "fails on f8952404 (same-second row missing)"
     }
   ],
   "_unguarded": [

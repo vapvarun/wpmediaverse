@@ -66,13 +66,15 @@ class DeltaCursorETagTest extends WP_UnitTestCase {
 		return array_map( 'intval', wp_list_pluck( $r->get_data(), 'id' ) );
 	}
 
-	public function test_feed_since_returns_only_newer_and_after_continues_past_the_cursor(): void {
+	public function test_feed_since_includes_its_own_second_and_after_continues_past_the_cursor(): void {
 		$old = $this->activity( '2026-01-01 10:00:00' );
 		$mid = $this->activity( '2026-01-02 10:00:00' );
 		$new = $this->activity( '2026-01-03 10:00:00' );
 
+		// A second row in the same second, stored after the app's last fetch, must arrive.
+		$late = $this->activity( '2026-01-02 10:00:00' );
 		$this->assertSame(
-			array( $new ),
+			array( $new, $late, $mid ),
 			$this->ids(
 				$this->get(
 					'/mvs/v1/feed',
@@ -102,7 +104,9 @@ class DeltaCursorETagTest extends WP_UnitTestCase {
 		$mid = $this->notification( '2026-01-02 10:00:00' );
 		$new = $this->notification( '2026-01-03 10:00:00' );
 
-		$this->assertSame( array( $new ), $this->ids( $this->get( '/mvs/v1/me/notifications', array( 'since' => '2026-01-02T10:00:00Z' ) ) ) );
+		$late = $this->notification( '2026-01-02 10:00:00' );
+		$this->assertSame( array( $new, $late, $mid ), $this->ids( $this->get( '/mvs/v1/me/notifications', array( 'since' => '2026-01-02T10:00:00Z' ) ) ) );
+		$this->assertSame( array( $new ), $this->ids( $this->get( '/mvs/v1/me/notifications', array( 'since' => '2026-01-02T10:00:01Z' ) ) ) );
 		$this->assertSame( array( $old ), $this->ids( $this->get( '/mvs/v1/me/notifications', array( 'after' => $mid ) ) ) );
 	}
 
