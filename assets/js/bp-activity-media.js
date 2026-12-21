@@ -48,7 +48,7 @@
 	function syncGroupPrivacy() {
 		var sel = document.getElementById( 'mvs-activity-privacy' );
 		var note = document.getElementById( 'mvs-activity-group-note' );
-		if ( ! sel || ! note || '1' !== sel.dataset.mvsRevealed ) { return; }
+		if ( ! sel || ! note ) { return; }
 		var group = inGroup();
 		sel.style.display = group ? 'none' : '';
 		note.style.display = group ? '' : 'none';
@@ -57,6 +57,12 @@
 	document.addEventListener( 'change', function( e ) {
 		if ( e.target && 'whats-new-post-in' === e.target.id ) { syncGroupPrivacy(); }
 	} );
+	// The audience shows from the first paint, text posts included; match it to the post's target now.
+	if ( document.readyState === 'loading' ) {
+		document.addEventListener( 'DOMContentLoaded', syncGroupPrivacy );
+	} else {
+		syncGroupPrivacy();
+	}
 
 	function releaseThumb( item ) {
 		if ( item && 'string' === typeof item.thumbUrl && 0 === item.thumbUrl.indexOf( 'blob:' ) ) {
@@ -324,14 +330,6 @@
 		btn.disabled = true;
 		btn.style.opacity = '0.5';
 
-		// Reveal the privacy selector (if admin enabled it) now that the user
-		// has chosen files — it stays hidden until there is something to apply
-		// the privacy level to.
-		var privacySel = document.getElementById( 'mvs-activity-privacy' );
-		if ( privacySel ) {
-			privacySel.dataset.mvsRevealed = '1';
-		}
-		syncGroupPrivacy();
 		// Reveal the tags field too — applied to the attached media at post
 		// time.
 		var tagsField = document.getElementById( 'mvs-activity-tags' );
