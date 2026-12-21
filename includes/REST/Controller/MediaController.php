@@ -740,6 +740,7 @@ class MediaController extends WP_REST_Controller {
 
 		// Viewer favourites/reactions for the page in 2 queries, so prepare stays bounded.
 		self::prime_viewer_state( $int_ids, get_current_user_id() );
+		self::prime_preview_comments( $int_ids, get_current_user_id() ); // Home's feed shows one comment under each post.
 		$repo->gallery_tile_counts( $int_ids, null, $this->gallery_filter( $request ) ); // Badges count under this feed's filter.
 
 		$items = array();
@@ -2254,6 +2255,13 @@ class MediaController extends WP_REST_Controller {
 	private static ?int $viewer_state_primed_for = null;
 
 	/**
+	 * media_id => preview comment, filled by prime_preview_comments(); null when this listing did not ask for one.
+	 *
+	 * @var array<int, array<string, mixed>>|null
+	 */
+	private static ?array $preview_comment_map = null;
+
+	/**
 	 * Engagement stats per media id, filled by prime_stats().
 	 *
 	 * @var array<int, array|null>
@@ -2306,6 +2314,7 @@ class MediaController extends WP_REST_Controller {
 	 */
 	public static function prime_viewer_state( array $media_ids, int $viewer_id ): void {
 		self::$viewer_state_primed_for = $viewer_id;
+		self::$preview_comment_map     = null; // Only the feeds that call prime_preview_comments() carry the field.
 		self::$viewer_fav_set          = array();
 		self::$viewer_reaction_map     = array();
 
@@ -2336,6 +2345,43 @@ class MediaController extends WP_REST_Controller {
 
 		self::$viewer_fav_set      = Plugin::container()->get( 'favorites' )->get_favorited_set( $viewer_id, $media_ids );
 		self::$viewer_reaction_map = Plugin::container()->get( 'reactions' )->get_user_reactions_map( $viewer_id, $media_ids );
+	}
+
+	/**
+	 * One preview comment per media for a feed page: the newest top-level comment the viewer may see.
+	 *
+	 * Approved and top-level only (CommentService::get_previews_for_media()), with any author the viewer
+	 * blocked, or who blocked the viewer, skipped. A fixed handful of queries for the whole page. Call it
+	 * after prime_viewer_state(); prepare_item_for_response() then adds `preview_comment` (null when none).
+	 *
+	 * @since 2.8.2
+	 *
+	 * @param int[] $media_ids Media IDs on this page.
+	 * @param int   $viewer_id Current user ID (0 = anonymous).
+	 */
+	public static function prime_preview_comments( array $media_ids, int $viewer_id ): void {
+		self::$preview_comment_map = array();
+		$container                 = Plugin::container();
+		// Three per media, so a preview survives the newest one or two being from a blocked member.
+		$previews = $container->get( 'comments' )->get_previews_for_media( $media_ids, 3 );
+		if ( ! $previews ) {
+			return;
+		}
+		$hidden = $viewer_id > 0 ? array_flip( $container->get( 'reports' )->get_blocked_either_way_ids( $viewer_id ) ) : array();
+		foreach ( $previews as $media_id => $comments ) {
+			foreach ( $comments as $comment ) {
+				if ( isset( $hidden[ (int) $comment['author'] ] ) ) {
+					continue;
+				}
+				self::$preview_comment_map[ (int) $media_id ] = array(
+					'id'            => (int) $comment['id'],
+					'author_name'   => (string) $comment['author_name'],
+					'author_avatar' => (string) $comment['author_avatar'],
+					'content'       => wp_html_excerpt( wp_strip_all_tags( (string) $comment['content'] ), 140, '…' ),
+				);
+				break;
+			}
+		}
 	}
 
 	/**
@@ -2665,6 +2711,10 @@ class MediaController extends WP_REST_Controller {
 			);
 
 		$data['stats'] = self::item_stats( (array) $stats_row );
+
+		if ( null !== self::$preview_comment_map ) {
+			$data['preview_comment'] = self::$preview_comment_map[ $media_id ] ?? null;
+		}
 
 		/**
 		 * Filter the media item REST response data.

@@ -195,6 +195,7 @@ class ActivityController extends WP_REST_Controller {
 
 		\WPMediaVerse\Core\Plugin::container()->get( 'media_repository' )->prefetch( $media_ids );
 		MediaController::prime_viewer_state( $media_ids, get_current_user_id() );
+		MediaController::prime_preview_comments( $media_ids, get_current_user_id() ); // The app's Following feed.
 		$media_ctrl = new MediaController( \WPMediaVerse\Core\Plugin::container()->get( 'privacy' ) );
 
 		foreach ( $activities as $index => $activity ) {
