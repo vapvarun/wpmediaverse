@@ -117,16 +117,27 @@ class GalleryLayoutSeamTest extends WP_UnitTestCase {
 	}
 
 	/**
-	 * A gallery scoped to an author or a type is never handed to a layout that
-	 * would draw the whole library instead.
+	 * A gallery scoped to an author is never handed to a layout that would draw
+	 * the whole library instead.
 	 */
-	public function test_a_scoped_gallery_is_not_offered_for_the_site_layout(): void {
+	public function test_a_profile_gallery_is_not_offered_for_the_site_layout(): void {
 		$user = self::factory()->user->create();
 
 		do_shortcode( '[mvs_gallery user_id="' . $user . '"]' );
+
+		$this->assertSame( array(), $this->calls, 'A profile gallery would have listed everything.' );
+	}
+
+	/**
+	 * A type gallery follows the site layout and carries its type, which every Pro
+	 * feed layout applies (Free 9c9d12d6, Pro 903fa358, 2.8.2).
+	 */
+	public function test_a_type_gallery_is_offered_with_its_type(): void {
 		do_shortcode( '[mvs_gallery type="video"]' );
 
-		$this->assertSame( array(), $this->calls, 'A profile or type gallery would have listed everything.' );
+		$this->assertCount( 1, $this->calls );
+		$this->assertSame( '', $this->calls[0]['layout'] );
+		$this->assertSame( 'video', $this->calls[0]['args']['mediaType'] );
 	}
 
 	/**
