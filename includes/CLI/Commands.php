@@ -282,7 +282,10 @@ class Commands {
 		$fixed   = 0;
 
 		do {
-			$batch    = \WPMediaVerse\Social\CommentService::recount_batch( $last_id, $size );
+			$batch = \WPMediaVerse\Social\CommentService::recount_batch( $last_id, $size );
+			if ( isset( $batch['error'] ) ) {
+				WP_CLI::error( sprintf( 'Stopped after media %d (%d checked, %d fixed): %s', $last_id, $scanned, $fixed, $batch['error'] ) );
+			}
 			$scanned += $batch['scanned'];
 			$fixed   += $batch['fixed'];
 			$last_id  = $batch['last_id'];

@@ -1339,6 +1339,9 @@ Major release. Automatic image optimization, modern WebP and AVIF formats, cloud
 
 == Upgrade Notice ==
 
+= 2.8.2 =
+Comment counts are repaired in the background after the update; if a count still looks wrong, run `wp mvs recount-comments`. Update together with WPMediaVerse Pro 2.8.2.
+
 = 2.8.1 =
 All ten languages translated, comments can be turned off per item, and private photos stay out of shared feeds. Update together with WPMediaVerse Pro 2.8.1.
 

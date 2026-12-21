@@ -165,4 +165,24 @@ class CommentCountResyncTest extends WP_UnitTestCase {
 		$this->assertSame( 1, $batch['fixed'] );
 		$this->assertSame( 2, $this->stored( $this->media ) );
 	}
+
+	public function test_a_failed_query_writes_nothing_and_says_so(): void {
+		global $wpdb;
+		$wpdb->replace( $wpdb->prefix . 'mvs_media_stats', array( 'media_id' => $this->media, 'comments' => 7 ) );
+		$stored = fn() => (int) $wpdb->get_var( $wpdb->prepare( "SELECT comments FROM {$wpdb->prefix}mvs_media_stats WHERE media_id = %d", $this->media ) );
+		$break  = static fn( $sql ) => str_contains( $sql, 'COUNT(*) AS total' ) ? 'SELECT nope FROM mvs_no_such_table' : $sql;
+
+		$quiet = $wpdb->suppress_errors();
+		add_filter( 'query', $break );
+		$batch = CommentService::recount_batch( $this->media - 1, 1 );
+		remove_filter( 'query', $break );
+		$wpdb->suppress_errors( $quiet );
+
+		$this->assertNotEmpty( $batch['error'] );
+		$this->assertSame( 7, $stored(), 'A failed count must not be stored as 0.' );
+		$this->assertContains( CommentService::RECOUNT_HOOK, \WPMediaVerse\Core\Deactivator::STATE_JOB_HOOKS, 'The one-time repair must survive a deactivate.' );
+
+		CommentService::recount_batch( $this->media - 1, 1 );
+		$this->assertNotSame( 7, $stored(), 'With the database back, the count is repaired.' );
+	}
 }

@@ -329,6 +329,7 @@ The last column says what repairs a job if it is lost anyway.
 | `mvs_deliver_webhook` | the event body as it was when the event happened lives only here | **none** |
 | `mvs_backfill_drive_columns` | a cancelled run leaves the backfill half done and nothing queues it again | **none**: the drive listing keeps its slower path |
 | `mvs_close_orphan_reports` | a cancelled sweep stops at its cursor and nothing queues it again | close by hand; the reports stay visible to moderators |
+| `mvs_recount_media_comments` | the 2.8.2 comment-count repair runs once; cancelled, it stops at its cursor and nothing queues it again | `wp mvs recount-comments` |
 | `mvs_adopt_pending_jobs` | carries the hook list of an upgrade move; cancelled, the rest stays in the old group | **none**: those rows still run, lookups are group-agnostic |
 | `mvs_pro_transcribe_media` (Pro) | a member asked for captions | delete the captions, then generate again |
 | `mvs_cloud_repatriate_media` | finishes a privacy change already made | manual `wp mvs migrate-storage --from=<cloud> --to=local --include-non-public --media-id=<id>`; nothing finds which |

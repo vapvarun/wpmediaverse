@@ -176,6 +176,14 @@
       "guard": "phpunit:DeltaCursorETagTest",
       "added": "2026-12-22",
       "proof": "fails on f8952404 (same-second row missing)"
+    },
+    {
+      "card": "10627519892",
+      "title": "[Free+Pro] Version pair and the one-time comment recount",
+      "class": 8,
+      "guard": "phpunit:CommentCountResyncTest",
+      "added": "2026-12-22",
+      "proof": "fails on f8952404 (failed count stored as 0, no error reported)"
     }
   ],
   "_unguarded": [

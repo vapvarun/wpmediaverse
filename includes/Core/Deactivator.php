@@ -78,6 +78,7 @@ class Deactivator {
 		'mvs_tag_merge_batch',
 		'mvs_user_deletion_cascade',
 		'mvs_user_deletion_purge',
+		\WPMediaVerse\Social\CommentService::RECOUNT_HOOK,
 		\WPMediaVerse\Taxonomies\MediaTag::FORGET_HOOK,
 		\WPMediaVerse\Services\MediaFileRotator::HOOK,
 		\WPMediaVerse\Services\StorageService::PURGE_HOOK,

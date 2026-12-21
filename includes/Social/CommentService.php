@@ -801,7 +801,7 @@ class CommentService {
 	 *
 	 * @param int $after_media_id Media id to continue after.
 	 * @param int $limit          Batch size.
-	 * @return array{scanned:int, fixed:int, last_id:int}
+	 * @return array{scanned:int, fixed:int, last_id:int, error?:string} `error` when a query failed; nothing was written.
 	 */
 	public static function recount_batch( int $after_media_id, int $limit = self::RECOUNT_BATCH ): array {
 		global $wpdb;
@@ -818,12 +818,16 @@ class CommentService {
 				$limit
 			)
 		);
+		$stopped = array(
+			'scanned' => 0,
+			'fixed'   => 0,
+			'last_id' => $after_media_id,
+		);
+		if ( '' !== $wpdb->last_error ) {
+			return self::recount_stopped( $stopped );
+		}
 		if ( ! $rows ) {
-			return array(
-				'scanned' => 0,
-				'fixed'   => 0,
-				'last_id' => $after_media_id,
-			);
+			return $stopped;
 		}
 
 		$ids          = array_map( static fn( $r ) => (int) $r->media_id, $rows );
@@ -840,6 +844,10 @@ class CommentService {
 			),
 			OBJECT_K
 		);
+		// A failed count is not "no comments": writing it would set the whole batch to 0.
+		if ( '' !== $wpdb->last_error ) {
+			return self::recount_stopped( $stopped );
+		}
 
 		$fixed = 0;
 		foreach ( $rows as $row ) {
@@ -858,6 +866,26 @@ class CommentService {
 			'fixed'   => $fixed,
 			'last_id' => (int) end( $rows )->media_id,
 		);
+	}
+
+	/**
+	 * Log that a database error ended the recount, so the owner can finish it by hand.
+	 *
+	 * @param array{scanned:int, fixed:int, last_id:int} $stopped The batch result.
+	 * @return array{scanned:int, fixed:int, last_id:int, error:string}
+	 */
+	private static function recount_stopped( array $stopped ): array {
+		global $wpdb;
+		$stopped['error'] = (string) $wpdb->last_error;
+		\WPMediaVerse\Services\LoggerService::error(
+			'social',
+			'Comment count repair stopped on a database error. Run "wp mvs recount-comments" to finish it.',
+			array(
+				'after_media_id' => $stopped['last_id'],
+				'error'          => $stopped['error'],
+			)
+		);
+		return $stopped;
 	}
 
 	/**
