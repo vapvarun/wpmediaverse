@@ -613,6 +613,9 @@ class MessagingController extends WP_REST_Controller {
 
 		$result = $this->service->update_participant( $conv_id, $user_id, $data );
 
+		if ( is_wp_error( $result ) ) {
+			return $result;
+		}
 		if ( ! $result ) {
 			return new WP_REST_Response( array( 'error' => 'update_failed' ), 400 );
 		}

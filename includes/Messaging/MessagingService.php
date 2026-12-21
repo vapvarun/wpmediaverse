@@ -1236,9 +1236,9 @@ class MessagingService {
 	 * @param int   $conversation_id Conversation ID.
 	 * @param int   $user_id         User ID.
 	 * @param array $data            Fields to update.
-	 * @return bool
+	 * @return bool|\WP_Error False when nothing was saved; mvs_pin_limit when the member already has MAX_PINNED pinned.
 	 */
-	public function update_participant( int $conversation_id, int $user_id, array $data ): bool {
+	public function update_participant( int $conversation_id, int $user_id, array $data ) {
 		global $wpdb;
 
 		$part_table = $wpdb->prefix . 'mvs_conversation_participants';
@@ -1255,12 +1255,22 @@ class MessagingService {
 				// Check pin limit.
 				$pinned_count = (int) $wpdb->get_var( // phpcs:ignore WordPress.DB.DirectDatabaseQuery
 					$wpdb->prepare(
-						"SELECT COUNT(*) FROM {$part_table} WHERE user_id = %d AND is_pinned = 1",
-						$user_id
+						// This conversation is left out: pinning one already pinned is not a new pin.
+						"SELECT COUNT(*) FROM {$part_table} WHERE user_id = %d AND is_pinned = 1 AND conversation_id != %d",
+						$user_id,
+						$conversation_id
 					)
 				);
 				if ( $pinned_count >= self::MAX_PINNED ) {
-					return false;
+					return new \WP_Error(
+						'mvs_pin_limit',
+						/* translators: %d: how many conversations a member may pin */
+						sprintf( _n( 'You can pin up to %d conversation. Unpin one first.', 'You can pin up to %d conversations. Unpin one first.', self::MAX_PINNED, 'wpmediaverse' ), self::MAX_PINNED ),
+						array(
+							'status'     => 400,
+							'max_pinned' => self::MAX_PINNED,
+						)
+					);
 				}
 			}
 

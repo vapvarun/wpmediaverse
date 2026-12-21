@@ -253,6 +253,11 @@ final class ConfigController extends WP_REST_Controller {
 				\WPMediaVerse\Core\TemplateHelpers::privacy_choices()
 			),
 			'default_privacy'   => \WPMediaVerse\Core\SettingsHelper::get_default_privacy(),
+
+			// Limits a client shows before the server refuses (a refused pin answers mvs_pin_limit with the same number).
+			'messaging'         => array(
+				'max_pinned' => \WPMediaVerse\Messaging\MessagingService::MAX_PINNED,
+			),
 		);
 
 		/**
@@ -458,6 +463,14 @@ final class ConfigController extends WP_REST_Controller {
 					'type'                 => 'object',
 					'context'              => array( 'view' ),
 					'additionalProperties' => array( 'type' => 'boolean' ),
+				),
+				'messaging'         => array(
+					'description' => __( 'Messaging limits: max_pinned, how many conversations a member may pin.', 'wpmediaverse' ),
+					'type'        => 'object',
+					'context'     => array( 'view' ),
+					'properties'  => array(
+						'max_pinned' => array( 'type' => 'integer' ),
+					),
 				),
 				'uploads'           => array(
 					'description'          => __( 'Upload limits per door (media, chat, avatar): max_size in bytes, allowed_mimes, accept.', 'wpmediaverse' ),
