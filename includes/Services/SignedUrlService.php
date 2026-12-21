@@ -366,6 +366,13 @@ class SignedUrlService {
 		// back to the signed viewer id.
 		$privacy        = (string) \WPMediaVerse\Core\Plugin::container()->get( 'media_repository' )->get_raw( $media_id, 'privacy' );
 		$session_uid    = (int) get_current_user_id();
+		if ( 0 === $session_uid && $expired ) {
+			// A REST <img> fetch carries the login cookie but no nonce, so the user reads as 0. For an
+			// expired link only, read the cookie itself: the stale tab of someone who may still see the
+			// item keeps working (can_view below decides), while the link stops being a pass for anyone else.
+			// GET-only and never writes, so the nonce's CSRF guard has nothing to protect here.
+			$session_uid = (int) wp_validate_auth_cookie( '', 'logged_in' );
+		}
 		$token_uid      = (int) ( $params[ self::PARAM_USER ] ?? 0 );
 		$viewer_user_id = $session_uid > 0 ? $session_uid : $token_uid;
 
@@ -383,7 +390,8 @@ class SignedUrlService {
 			 */
 			$serve_expired_public = apply_filters( 'mvs_serve_expired_public_urls', true, $media_id );
 
-			if ( 'public' !== $privacy || ! $serve_expired_public ) {
+			// Non-public: only for a signed-in viewer, checked by can_view() below as themselves.
+			if ( 'public' === $privacy ? ! $serve_expired_public : $session_uid <= 0 ) {
 				$this->refuse( 403, 'Invalid or expired signed URL.' );
 			}
 		}
