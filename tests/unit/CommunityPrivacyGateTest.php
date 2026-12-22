@@ -564,6 +564,17 @@ class CommunityPrivacyGateTest extends WP_UnitTestCase {
 			)
 		);
 		wp_trash_post( $trashed );
+		$deleted = $make( 'members', 'wiped-album' );
+		wp_delete_post( $deleted, true );
+		// An attachment that took the renamed album's old slug, and a static front page, must not stand in for it.
+		self::factory()->attachment->create(
+			array(
+				'post_name'  => 'old-name',
+				'post_title' => 'Old name image',
+			)
+		);
+		update_option( 'show_on_front', 'page' );
+		update_option( 'page_on_front', self::factory()->post->create( array( 'post_type' => 'page' ) ) );
 		\WPMediaVerse\Core\Plugin::container()->get( 'privacy' )->flush_cache();
 		$card  = '<blockquote>Saved name</blockquote>';
 		$draw  = static function ( string $url ) use ( $card ): string {
@@ -580,6 +591,8 @@ class CommunityPrivacyGateTest extends WP_UnitTestCase {
 		$this->assertStringNotContainsString( 'Saved name', $draw( $upper ), 'A www. or upper-case host is the same site.' );
 		$this->assertStringNotContainsString( 'Saved name', $draw( home_url( '/album/old-name/' ) ), 'A renamed album\'s old address shows no saved name.' );
 		$this->assertStringNotContainsString( 'Saved name', $draw( home_url( '/?mvs_album=gone-album' ) ), 'A trashed album\'s address shows no saved name.' );
+		$this->assertStringNotContainsString( 'Saved name', $draw( home_url( '/?mvs_album=old-name' ) ), 'An attachment with the old slug does not stand in for the album.' );
+		$this->assertStringNotContainsString( 'Saved name', $draw( home_url( '/?p=' . $deleted ) ), 'A deleted album\'s address shows no saved name.' );
 		$this->assertSame( $card, $draw( home_url( '/some-other-page/' ) ), 'Another page of the site keeps its card.' );
 		$this->assertSame( $card, $draw( 'https://www.youtube.com/watch?v=abc' ), 'Another site keeps its card.' );
 	}

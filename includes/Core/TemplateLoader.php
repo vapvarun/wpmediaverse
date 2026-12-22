@@ -568,12 +568,13 @@ class TemplateLoader {
 			// Look the address up on the site's own host: url_to_postid() compares hosts case-sensitively, and does
 			// not read an album's own ?mvs_album= form, so an album or collection address is read by its slug.
 			$site_root        = (string) preg_replace( '#^(https?://[^/]+).*$#i', '$1', home_url() );
-			$post_ids[ $url ] = url_to_postid( $site_root . ( $parts['path'] ?? '/' ) . ( isset( $parts['query'] ) ? '?' . $parts['query'] : '' ) )
-				?: self::space_from_address( $parts );
+			$space            = self::space_from_address( $parts ); // An album's own form wins over core's guess.
+			$post_ids[ $url ] = 0 !== $space ? $space : url_to_postid( $site_root . ( $parts['path'] ?? '/' ) . ( isset( $parts['query'] ) ? '?' . $parts['query'] : '' ) );
 		}
 		// Only the ID is cached: privacy can change mid-request. An album or collection address that matches no item
 		// (renamed, trashed) may still carry a saved name, so it gets the plain link too.
-		$hidden = $post_ids[ $url ] > 0 ? self::is_hidden_space( $post_ids[ $url ], true ) : -1 === $post_ids[ $url ];
+		$id     = $post_ids[ $url ];
+		$hidden = $id > 0 ? ( ! get_post( $id ) || self::is_hidden_space( $id, true ) ) : -1 === $id; // A deleted item's card names it too.
 		return $hidden ? sprintf( '<a href="%1$s">%1$s</a>', esc_url( $url ) ) : $html;
 	}
 
@@ -603,8 +604,9 @@ class TemplateLoader {
 				$slug = trim( substr( $path, strlen( $prefix ) ), '/' );
 			}
 			if ( null !== $slug ) {
-				$post = '' !== $slug ? get_page_by_path( $slug, OBJECT, $type ) : null;
-				return $post ? (int) $post->ID : -1;
+				// An array, or core adds attachments to the lookup.
+				$post = '' !== $slug ? get_page_by_path( $slug, OBJECT, array( $type ) ) : null;
+				return $post instanceof \WP_Post && $type === $post->post_type ? (int) $post->ID : -1;
 			}
 		}
 		return 0;
