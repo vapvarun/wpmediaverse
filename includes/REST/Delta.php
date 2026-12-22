@@ -47,6 +47,19 @@ final class Delta {
 	}
 
 	/**
+	 * Send the `after` cursor for the next page in X-MVS-Next-Cursor, empty at the end of the list.
+	 *
+	 * A plugin without the cursor sends no header at all, so a client follows `after` only when the
+	 * header is present and keeps `page` otherwise.
+	 *
+	 * @param \WP_REST_Response $response Response.
+	 * @param int               $next     Id of the last row read, or 0 when nothing follows.
+	 */
+	public static function next_header( $response, int $next ): void {
+		$response->header( 'X-MVS-Next-Cursor', $next > 0 ? (string) $next : '' );
+	}
+
+	/**
 	 * Read the two arguments from a request.
 	 *
 	 * @param \WP_REST_Request $request Request.

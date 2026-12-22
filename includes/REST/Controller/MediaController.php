@@ -651,8 +651,9 @@ class MediaController extends WP_REST_Controller {
 
 		// `since` / `after` (2.8.2). A cursor only means something in date order, newest first.
 		$delta = \WPMediaVerse\REST\Delta::from_request( $request );
+		$cursor_order = in_array( $request->get_param( 'orderby' ), array( 'date', 'created_at' ), true ) && 'asc' !== $request->get_param( 'order' );
 		if ( $delta['after'] > 0 ) {
-			if ( ! in_array( $request->get_param( 'orderby' ), array( 'date', 'created_at' ), true ) || 'asc' === $request->get_param( 'order' ) ) {
+			if ( ! $cursor_order ) {
 				return new \WP_Error( 'rest_invalid_param', __( 'The after cursor needs the newest-first date order.', 'wpmediaverse' ), array( 'status' => 400 ) );
 			}
 			$offset = 0;
@@ -716,6 +717,7 @@ class MediaController extends WP_REST_Controller {
 
 		$total   = $feed_page['total'];
 		$int_ids = $feed_page['ids'];
+		$sql_ids = $int_ids;
 
 		/**
 		 * Filter the final list of media IDs returned by the feed query.
@@ -754,6 +756,11 @@ class MediaController extends WP_REST_Controller {
 		$response = rest_ensure_response( $items );
 		$response->header( 'X-WP-Total', $total );
 		$response->header( 'X-WP-TotalPages', (int) ceil( $total / $per_page ) );
+		// Only the newest-first date order takes `after`. The cursor is the last id the query read, before
+		// `mvs_feed_media_ids` (a boost can add an older item) or prepare (an item can drop out) changed the page.
+		if ( $cursor_order ) {
+			\WPMediaVerse\REST\Delta::next_header( $response, $feed_page['has_more'] && $sql_ids ? (int) end( $sql_ids ) : 0 );
+		}
 
 		return $response;
 	}

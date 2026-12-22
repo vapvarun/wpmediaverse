@@ -162,6 +162,7 @@ class NotificationController extends WP_REST_Controller {
 
 		$response = rest_ensure_response( $data['notifications'] );
 		$response->header( 'X-WP-Total', $data['total'] );
+		\WPMediaVerse\REST\Delta::next_header( $response, (int) ( $data['next'] ?? 0 ) );
 
 		return $response;
 	}

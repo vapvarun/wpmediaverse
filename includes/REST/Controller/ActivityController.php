@@ -140,6 +140,8 @@ class ActivityController extends WP_REST_Controller {
 		$response = rest_ensure_response( $activities );
 		$response->header( 'X-WP-Total', $data['total'] );
 		$response->header( 'X-WP-TotalPages', (string) (int) ceil( $data['total'] / max( 1, \WPMediaVerse\REST\Pagination::resolve_per_page( $request ) ) ) );
+		// From the rows the query read, so a row enrich_activity_media() leaves out never moves the cursor.
+		\WPMediaVerse\REST\Delta::next_header( $response, (int) ( $data['next'] ?? 0 ) );
 
 		return $response;
 	}

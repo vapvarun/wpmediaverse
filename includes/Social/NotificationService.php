@@ -336,6 +336,8 @@ class NotificationService {
 		return array(
 			'notifications' => $notifications,
 			'total'         => $total,
+			// The `after` cursor for the next page: the last row read, in the query's own order. 0 at the end.
+			'next'          => $rows && $offset + count( $rows ) < $total ? (int) end( $rows )->id : 0,
 		);
 	}
 
