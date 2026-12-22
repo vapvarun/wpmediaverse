@@ -189,6 +189,7 @@ defined( 'ABSPATH' ) || exit;
 				data-wp-on--click="actions.toggleReaction"
 				data-wp-bind--title="context.item.reactedByLabel"
 				data-wp-bind--aria-pressed="context.item.mine"
+				data-wp-bind--aria-label="context.item.ariaLabel"
 				type="button"
 			>
 				<img class="mvs-chat-msg__reaction-icon" data-wp-bind--src="context.item.icon" data-wp-bind--hidden="context.item.noIcon" alt="" width="16" height="16" />

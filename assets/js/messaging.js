@@ -28,6 +28,14 @@ const REST   = config.restBase || '/wp-json/mvs/v1';
 // like media reactions on every platform. Anything else stays text.
 const REACTION_PICTURES = [ 'like', 'love', 'haha', 'wow', 'sad', 'angry' ];
 const emojiIcon = ( name ) => ( REACTION_PICTURES.includes( name ) && config.emojiBase ) ? config.emojiBase + name + '.svg' : '';
+// A reaction's name as the picker says it; an emoji with no name is read as itself, an add-on's own as "Reaction".
+const REACTION_NAMES = config.reactionNames || {};
+const reactionName = ( name ) => {
+	if ( Object.prototype.hasOwnProperty.call( REACTION_NAMES, name ) ) {
+		return REACTION_NAMES[ name ];
+	}
+	return /^[\p{L}\p{N}_-]+$/u.test( name ) ? __( 'Reaction' ) : name;
+};
 const NONCE  = config.nonce || '';
 const ME     = config.currentUser || {};
 const TRANSPORT = config.transport || { type: 'polling', intervals: { active: 3000, list: 10000, background: 30000 } };
@@ -230,6 +238,43 @@ function listRow( conv ) {
 	return conv;
 }
 
+/**
+ * Set my one reaction on a message (null takes it off), then show it at once:
+ * the backend keeps one reaction per member, so adding drops me from any other.
+ *
+ * @param {number|string} msgId Message id.
+ * @param {string|null}   emoji Reaction name, or null to remove.
+ */
+function* setMyReaction( msgId, emoji ) {
+	const isMe = ( id ) => String( id ) === String( ME.id );
+	try {
+		yield apiFetch( '/messages/' + msgId + '/reactions', emoji
+			? { method: 'POST', body: JSON.stringify( { emoji } ) }
+			: { method: 'DELETE' }
+		);
+
+		state.messages = state.messages.map( m => {
+			if ( String( m.id ) !== String( msgId ) ) return m;
+			const reactions = ( m.reactions || [] ).map( r => {
+				const others = r.user_ids.filter( id => ! isMe( id ) );
+				return { ...r, user_ids: others, count: r.count - ( r.user_ids.length - others.length ) };
+			} );
+			if ( emoji ) {
+				const hit = reactions.find( r => r.emoji === emoji );
+				if ( hit ) {
+					hit.user_ids = [ ...hit.user_ids, ME.id ];
+					hit.count   += 1;
+				} else {
+					reactions.push( { emoji, count: 1, user_ids: [ ME.id ] } );
+				}
+			}
+			return enrichMessage( { ...m, reactions: reactions.filter( r => r.count > 0 ) } );
+		} );
+	} catch ( e ) {
+		// Silently fail: the next poll reconciles server truth.
+	}
+}
+
 function enrichMessage( msg ) {
 	// Interactivity API does NOT track underscore-prefixed properties on
 	// context.item inside data-wp-each. Use plain camelCase names instead.
@@ -300,7 +345,16 @@ function enrichMessage( msg ) {
 			// not the message — can resolve its own message. Plain camelCase: the
 			// Interactivity each does not track underscore-prefixed props.
 			const icon = emojiIcon( r.emoji );
-			return { ...r, mine, notMine: ! mine, reactedByLabel: label, messageId: msg.id, icon, noIcon: ! icon };
+
+			/* translators: 1: reaction name, e.g. Haha, 2: how many reacted. */
+			const mineFormat = __( '%1$s, %2$s, your reaction' );
+			/* translators: 1: reaction name, e.g. Haha, 2: how many reacted. */
+			const otherFormat = __( '%1$s, %2$s' );
+			// What a screen reader says: the reaction's name (the picker's names), its count, and whether it is mine.
+			const ariaLabel = ( mine ? mineFormat : otherFormat )
+				.replace( '%1$s', reactionName( r.emoji ) )
+				.replace( '%2$s', String( r.count ) );
+			return { ...r, mine, notMine: ! mine, reactedByLabel: label, ariaLabel, messageId: msg.id, icon, noIcon: ! icon };
 		} );
 	}
 	msg.notText    = msg.message_type !== 'text';
@@ -1917,123 +1971,28 @@ const { state, actions } = store( 'mvs/messaging', {
 			state.contextMenuMessageId = null;
 		},
 
+		// The message menu: the reaction you already gave takes it off, another one replaces it.
 		*addReaction() {
-			const ctx = getContext();
+			const ctx   = getContext();
 			const msgId = ctx.messageId || state.contextMenuMessageId;
 			const emoji = ctx.emoji;
-			if ( ! msgId || ! emoji ) return;
-
-			try {
-				yield apiFetch( '/messages/' + msgId + '/reactions', {
-					method: 'POST',
-					body: JSON.stringify( { emoji } ),
-				} );
-
-				// Optimistic update.
-				state.messages = state.messages.map( m => {
-					if ( String( m.id ) !== String( msgId ) ) return m;
-					const reactions = [ ...( m.reactions || [] ) ];
-					const existing = reactions.findIndex( r => r.emoji === emoji );
-					if ( existing >= 0 ) {
-						if ( ! reactions[ existing ].user_ids.includes( ME.id ) ) {
-							reactions[ existing ] = {
-								...reactions[ existing ],
-								count: reactions[ existing ].count + 1,
-								user_ids: [ ...reactions[ existing ].user_ids, ME.id ],
-							};
-						}
-					} else {
-						reactions.push( { emoji, count: 1, user_ids: [ ME.id ] } );
-					}
-					return enrichMessage( { ...m, reactions } );
-				} );
-			} catch ( e ) {
-				// Silently fail.
-			}
 			state.contextMenuMessageId = null;
 			state.messages.forEach( m => { m.showMenu = false; m.noMenu = true; } );
-		},
-
-		// Tapping an existing reaction pill toggles MY reaction: remove it if it
-		// is already mine, otherwise add it. The pill's context.item IS the
-		// reaction (it sits inside data-wp-each="reactions"), so the message id
-		// comes from the reaction's carried messageId, not ctx.messageId (which
-		// is only set while the context menu is open). Backend allows one reaction
-		// per user per message, so adding also clears my reaction on any other
-		// emoji to keep the optimistic view honest until the next poll.
-		*toggleReaction() {
-			const ctx      = getContext();
-			const reaction = ctx.item || {};
-			const msgId    = reaction.messageId;
-			const emoji    = reaction.emoji;
 			if ( ! msgId || ! emoji ) return;
-			const removing = !! reaction.mine;
-
-			try {
-				yield apiFetch( '/messages/' + msgId + '/reactions', removing
-					? { method: 'DELETE' }
-					: { method: 'POST', body: JSON.stringify( { emoji } ) }
-				);
-
-				state.messages = state.messages.map( m => {
-					if ( String( m.id ) !== String( msgId ) ) return m;
-					let reactions = ( m.reactions || [] ).map( r => ( { ...r } ) );
-
-					if ( removing ) {
-						const idx = reactions.findIndex( r => r.emoji === emoji );
-						if ( idx >= 0 ) {
-							reactions[ idx ].user_ids = reactions[ idx ].user_ids.filter( id => String( id ) !== String( ME.id ) );
-							reactions[ idx ].count    = reactions[ idx ].user_ids.length;
-						}
-					} else {
-						// One reaction per user: drop me from every other emoji first.
-						reactions.forEach( r => {
-							if ( r.emoji !== emoji && r.user_ids.some( id => String( id ) === String( ME.id ) ) ) {
-								r.user_ids = r.user_ids.filter( id => String( id ) !== String( ME.id ) );
-								r.count    = r.user_ids.length;
-							}
-						} );
-						const idx = reactions.findIndex( r => r.emoji === emoji );
-						if ( idx >= 0 ) {
-							if ( ! reactions[ idx ].user_ids.some( id => String( id ) === String( ME.id ) ) ) {
-								reactions[ idx ].user_ids = [ ...reactions[ idx ].user_ids, ME.id ];
-								reactions[ idx ].count    = reactions[ idx ].user_ids.length;
-							}
-						} else {
-							reactions.push( { emoji, count: 1, user_ids: [ ME.id ] } );
-						}
-					}
-
-					reactions = reactions.filter( r => r.count > 0 );
-					return enrichMessage( { ...m, reactions } );
-				} );
-			} catch ( e ) {
-				// Silently fail — the next poll reconciles server truth.
-			}
+			const msg  = state.messages.find( m => String( m.id ) === String( msgId ) );
+			const mine = ( msg?.reactions || [] ).find( r => r.user_ids.some( id => String( id ) === String( ME.id ) ) );
+			yield* setMyReaction( msgId, mine && mine.emoji === emoji ? null : emoji );
 		},
 
-		*removeReaction() {
-			const ctx = getContext();
-			const msgId = ctx.messageId;
-			if ( ! msgId ) return;
-
-			try {
-				yield apiFetch( '/messages/' + msgId + '/reactions', { method: 'DELETE' } );
-
-				state.messages = state.messages.map( m => {
-					if ( String( m.id ) !== String( msgId ) ) return m;
-					const reactions = ( m.reactions || [] )
-						.map( r => ( {
-							...r,
-							count: r.user_ids.includes( ME.id ) ? r.count - 1 : r.count,
-							user_ids: r.user_ids.filter( id => id !== ME.id ),
-						} ) )
-						.filter( r => r.count > 0 );
-					return { ...m, reactions };
-				} );
-			} catch ( e ) {
-				// Silently fail.
-			}
+		// Tapping a reaction pill toggles MY reaction: remove it if it is already
+		// mine, otherwise add it. The pill's context.item IS the reaction (it sits
+		// inside data-wp-each="reactions"), so the message id comes from the
+		// reaction's carried messageId, not ctx.messageId (which is only set while
+		// the context menu is open).
+		*toggleReaction() {
+			const reaction = getContext().item || {};
+			if ( ! reaction.messageId || ! reaction.emoji ) return;
+			yield* setMyReaction( reaction.messageId, reaction.mine ? null : reaction.emoji );
 		},
 
 		// ---- Reply ----

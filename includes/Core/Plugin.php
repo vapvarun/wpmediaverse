@@ -2997,6 +2997,8 @@ class Plugin {
 			// Fluent emoji folder: known reaction characters render as the same
 			// SVGs as media reactions (messaging.js EMOJI_FILES).
 			'emojiBase'          => \WPMediaVerse\Core\TemplateHelpers::emoji_base_url(),
+			// The reaction names the picker uses, for the chips' screen-reader labels.
+			'reactionNames'      => \WPMediaVerse\Core\TemplateHelpers::reaction_labels(),
 			// Group DM management (create/rename/add/remove/leave) lives in Pro's
 			// GroupController. Free renders group threads on its own (title,
 			// roster, sender names via /mvs/v1/me/conversations), but only Pro
@@ -3039,6 +3041,11 @@ class Plugin {
 				'Microphone access denied'             => __( 'Microphone access denied', 'wpmediaverse' ),
 				'You reacted. Tap to remove.'          => __( 'You reacted. Tap to remove.', 'wpmediaverse' ),
 				'Reacted'                              => __( 'Reacted', 'wpmediaverse' ),
+				/* translators: 1: reaction name, e.g. Haha, 2: how many reacted. */
+				'%1$s, %2$s'                           => __( '%1$s, %2$s', 'wpmediaverse' ),
+				/* translators: 1: reaction name, e.g. Haha, 2: how many reacted. */
+				'%1$s, %2$s, your reaction'            => __( '%1$s, %2$s, your reaction', 'wpmediaverse' ),
+				'Reaction'                             => __( 'Reaction', 'wpmediaverse' ),
 				// Sidebar preview placeholders for attachment-only messages —
 				// mirror MessagingService::build_message_preview().
 				'Voice message'                        => __( 'Voice message', 'wpmediaverse' ),
