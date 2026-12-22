@@ -554,20 +554,60 @@ class TemplateLoader {
 	 * @return string|false
 	 */
 	public function hide_saved_private_embed( $html, $url ) {
-		static $site_host = null;
-		static $post_ids  = array();
+		static $post_ids = array();
 
-		$site_host = $site_host ?? strtolower( (string) wp_parse_url( home_url(), PHP_URL_HOST ) );
-		if ( ! is_string( $url ) || strtolower( (string) wp_parse_url( $url, PHP_URL_HOST ) ) !== $site_host ) {
+		// Same host test as core's own embeds: any letter case, a leading www. optional.
+		$host = static function ( $address ): string {
+			return (string) preg_replace( '/^www\./', '', strtolower( (string) wp_parse_url( (string) $address, PHP_URL_HOST ) ) );
+		};
+		if ( ! is_string( $url ) || '' === $host( $url ) || $host( $url ) !== $host( home_url() ) ) {
 			return $html; // Other sites (YouTube and the like) cost nothing.
 		}
+		$parts = wp_parse_url( $url );
 		if ( ! isset( $post_ids[ $url ] ) ) {
-			$post_ids[ $url ] = url_to_postid( $url );
+			// Look the address up on the site's own host: url_to_postid() compares hosts case-sensitively, and does
+			// not read an album's own ?mvs_album= form, so an album or collection address is read by its slug.
+			$site_root        = (string) preg_replace( '#^(https?://[^/]+).*$#i', '$1', home_url() );
+			$post_ids[ $url ] = url_to_postid( $site_root . ( $parts['path'] ?? '/' ) . ( isset( $parts['query'] ) ? '?' . $parts['query'] : '' ) )
+				?: self::space_from_address( $parts );
 		}
-		if ( ! self::is_hidden_space( $post_ids[ $url ], true ) ) {
-			return $html;
+		// Only the ID is cached: privacy can change mid-request. An album or collection address that matches no item
+		// (renamed, trashed) may still carry a saved name, so it gets the plain link too.
+		$hidden = $post_ids[ $url ] > 0 ? self::is_hidden_space( $post_ids[ $url ], true ) : -1 === $post_ids[ $url ];
+		return $hidden ? sprintf( '<a href="%1$s">%1$s</a>', esc_url( $url ) ) : $html;
+	}
+
+	/**
+	 * Find the album or collection an address names, by its ?mvs_album= / ?mvs_collection= form or its permalink base.
+	 *
+	 * @param array<string, string>|false $parts The address, split by wp_parse_url().
+	 * @return int The post ID; -1 for an album or collection address that matches no item; 0 for any other address.
+	 */
+	private static function space_from_address( $parts ): int {
+		if ( ! is_array( $parts ) ) {
+			return 0;
 		}
-		return sprintf( '<a href="%1$s">%1$s</a>', esc_url( $url ) );
+		$home_path = trailingslashit( (string) wp_parse_url( home_url(), PHP_URL_PATH ) );
+		$path      = (string) ( $parts['path'] ?? '' );
+		wp_parse_str( (string) ( $parts['query'] ?? '' ), $query );
+		foreach ( array( 'mvs_album', 'mvs_collection' ) as $type ) {
+			$object = get_post_type_object( $type );
+			if ( ! $object ) {
+				continue;
+			}
+			$slug   = null;
+			$prefix = is_array( $object->rewrite ) ? $home_path . trim( (string) $object->rewrite['slug'], '/' ) . '/' : '';
+			if ( is_string( $object->query_var ) && isset( $query[ $object->query_var ] ) ) {
+				$slug = (string) $query[ $object->query_var ];
+			} elseif ( '' !== $prefix && 0 === stripos( $path, $prefix ) ) {
+				$slug = trim( substr( $path, strlen( $prefix ) ), '/' );
+			}
+			if ( null !== $slug ) {
+				$post = '' !== $slug ? get_page_by_path( $slug, OBJECT, $type ) : null;
+				return $post ? (int) $post->ID : -1;
+			}
+		}
+		return 0;
 	}
 
 	/**

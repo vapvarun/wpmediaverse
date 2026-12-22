@@ -532,4 +532,55 @@ class CommunityPrivacyGateTest extends WP_UnitTestCase {
 		$this->assertStringContainsString( 'Harbour lights picks', $read(), 'Public again: the card comes back.' );
 		unset( $GLOBALS['post'] );
 	}
+
+	/**
+	 * A saved card is checked whatever form its address takes: www. or upper-case host, or a pretty address that
+	 * no longer resolves because the album was renamed or trashed. Other sites and other pages are left alone.
+	 *
+	 * @return void
+	 */
+	public function test_saved_card_check_covers_every_address_form(): void {
+		$owner = self::factory()->user->create();
+		$make  = static function ( string $privacy, string $slug ) use ( $owner ): int {
+			$id = self::factory()->post->create(
+				array(
+					'post_type'   => 'mvs_album',
+					'post_author' => $owner,
+					'post_status' => 'publish',
+					'post_name'   => $slug,
+				)
+			);
+			update_post_meta( $id, '_mvs_privacy', $privacy );
+			return $id;
+		};
+		$make( 'public', 'sunny-pier' );
+		$hidden  = $make( 'members', 'quiet-cove' );
+		$renamed = $make( 'members', 'old-name' );
+		$trashed = $make( 'members', 'gone-album' );
+		wp_update_post(
+			array(
+				'ID'        => $renamed,
+				'post_name' => 'new-name',
+			)
+		);
+		wp_trash_post( $trashed );
+		\WPMediaVerse\Core\Plugin::container()->get( 'privacy' )->flush_cache();
+		$card  = '<blockquote>Saved name</blockquote>';
+		$draw  = static function ( string $url ) use ( $card ): string {
+			return (string) apply_filters( 'embed_oembed_html', $card, $url, array(), 0 ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- core's hook.
+		};
+		$host  = (string) wp_parse_url( home_url(), PHP_URL_HOST );
+		$upper = str_replace( '://' . $host, '://WWW.' . strtoupper( $host ), home_url( '/?mvs_album=quiet-cove' ) );
+
+		wp_set_current_user( 0 );
+		$this->assertSame( $card, $draw( home_url( '/?mvs_album=sunny-pier' ) ), 'Positive control: a public album keeps its card.' );
+		$this->assertSame( $card, $draw( home_url( '/album/sunny-pier/' ) ), 'Positive control: also by its pretty address.' );
+		$this->assertStringNotContainsString( 'Saved name', $draw( home_url( '/?mvs_album=quiet-cove' ) ), 'The album\'s own address is checked.' );
+		$this->assertStringNotContainsString( 'Saved name', $draw( home_url( '/album/quiet-cove/' ) ), 'Its pretty address too.' );
+		$this->assertStringNotContainsString( 'Saved name', $draw( $upper ), 'A www. or upper-case host is the same site.' );
+		$this->assertStringNotContainsString( 'Saved name', $draw( home_url( '/album/old-name/' ) ), 'A renamed album\'s old address shows no saved name.' );
+		$this->assertStringNotContainsString( 'Saved name', $draw( home_url( '/?mvs_album=gone-album' ) ), 'A trashed album\'s address shows no saved name.' );
+		$this->assertSame( $card, $draw( home_url( '/some-other-page/' ) ), 'Another page of the site keeps its card.' );
+		$this->assertSame( $card, $draw( 'https://www.youtube.com/watch?v=abc' ), 'Another site keeps its card.' );
+	}
 }
