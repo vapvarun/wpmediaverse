@@ -505,12 +505,22 @@ class TemplateLoader {
 	 * redirect /media/{slug}/ to the raw file URL. This filter cancels
 	 * that redirect when our custom query vars are active.
 	 *
+	 * The short address of an album or collection (/?p=ID) is a 404 that WordPress
+	 * sends on to the page with the name in it. A visitor who may not open the item
+	 * gets no redirect, so the name stays hidden, as on the page itself.
+	 *
 	 * @param string $redirect_url The canonical URL WordPress wants to redirect to.
 	 * @param string $requested_url The original requested URL.
 	 * @return string|false The redirect URL, or false to cancel.
 	 */
 	public function prevent_attachment_redirect( $redirect_url, $requested_url ) {
 		if ( self::is_virtual_route() ) {
+			return false;
+		}
+		$post_id = (int) max( get_query_var( 'p' ), get_query_var( 'page_id' ), get_query_var( 'attachment_id' ) );
+		if ( $post_id && in_array( get_post_type( $post_id ), array( 'mvs_album', 'mvs_collection' ), true )
+			&& ( \WPMediaVerse\REST\CommunityPrivacyGate::is_closed_to_visitor()
+				|| ! Plugin::container()->get( 'privacy' )->can_view( $post_id, get_current_user_id(), \WPMediaVerse\Services\PrivacyService::SPACE_CPT ) ) ) {
 			return false;
 		}
 		return $redirect_url;

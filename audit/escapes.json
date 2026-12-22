@@ -184,6 +184,14 @@
       "guard": "phpunit:CommentCountResyncTest",
       "added": "2026-12-22",
       "proof": "fails on f8952404 (failed count stored as 0, no error reported)"
+    },
+    {
+      "card": "10629530786",
+      "title": "[Free] A visitor learns the name of a hidden album or collection from its short address",
+      "class": 3,
+      "guard": "phpunit:CommunityPrivacyGateTest",
+      "added": "2026-12-22",
+      "proof": "fails on 1c250831 (guest redirected to the address with the album name)"
     }
   ],
   "_unguarded": [

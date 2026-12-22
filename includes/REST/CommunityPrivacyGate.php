@@ -155,6 +155,21 @@ class CommunityPrivacyGate {
 	}
 
 	/**
+	 * Is the whole community private, and this visitor not let in?
+	 *
+	 * @return bool
+	 */
+	public static function is_closed_to_visitor(): bool {
+		// Default false: standalone MediaVerse has no community-wide privacy gate.
+		/** This filter is documented in includes/REST/CommunityPrivacyGate.php */
+		if ( ! apply_filters( 'mvs_rest_require_auth', false, null ) ) {
+			return false;
+		}
+		/** This filter is documented in includes/REST/CommunityPrivacyGate.php */
+		return ! apply_filters( 'mvs_rest_can_access', is_user_logged_in(), null );
+	}
+
+	/**
 	 * Should the current front-end request be redirected to login?
 	 *
 	 * Same two community filters as the REST gate; scope is MediaVerse's own
@@ -168,13 +183,7 @@ class CommunityPrivacyGate {
 	 * @return bool
 	 */
 	public static function page_needs_login(): bool {
-		// Default false: standalone MediaVerse has no community-wide privacy gate.
-		/** This filter is documented in includes/REST/CommunityPrivacyGate.php */
-		if ( ! apply_filters( 'mvs_rest_require_auth', false, null ) ) {
-			return false;
-		}
-		/** This filter is documented in includes/REST/CommunityPrivacyGate.php */
-		if ( (bool) apply_filters( 'mvs_rest_can_access', is_user_logged_in(), null ) ) {
+		if ( ! self::is_closed_to_visitor() ) {
 			return false;
 		}
 

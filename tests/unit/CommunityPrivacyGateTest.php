@@ -373,4 +373,37 @@ class CommunityPrivacyGateTest extends WP_UnitTestCase {
 			'The signed serve route must stay exempt whatever the case.'
 		);
 	}
+
+	/**
+	 * The short address (/?p=ID) of a hidden album does not send a visitor to the address with its name.
+	 *
+	 * @return void
+	 */
+	public function test_short_address_gives_no_hidden_name_away(): void {
+		$owner   = self::factory()->user->create();
+		$make    = function ( string $privacy ) use ( $owner ): int {
+			$id = self::factory()->post->create( array( 'post_type' => 'mvs_album', 'post_author' => $owner, 'post_status' => 'publish' ) );
+			update_post_meta( $id, '_mvs_privacy', $privacy );
+			return $id;
+		};
+		$open    = $make( 'public' );
+		$members = $make( 'members' );
+		$ask     = static function ( int $id ) {
+			set_query_var( 'p', $id );
+			$to = apply_filters( 'redirect_canonical', 'https://example.org/album/name/', 'https://example.org/?p=' . $id );
+			set_query_var( 'p', '' );
+			return $to;
+		};
+
+		wp_set_current_user( 0 );
+		$this->assertNotFalse( $ask( $open ), 'Positive control: a public album keeps its short address.' );
+		$this->assertFalse( $ask( $members ), 'A guest is not told the name of a members-only album.' );
+
+		wp_set_current_user( $owner );
+		$this->assertNotFalse( $ask( $members ), 'Its owner still gets there.' );
+
+		wp_set_current_user( 0 );
+		add_filter( 'mvs_rest_require_auth', '__return_true' );
+		$this->assertFalse( $ask( $open ), 'On a private community no album name is given to a guest.' );
+	}
 }
