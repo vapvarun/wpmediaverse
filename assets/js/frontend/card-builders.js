@@ -612,7 +612,8 @@
 	function pinterest( item ) {
 		var mediaId  = getId( item );
 		var title    = item.title || '';
-		var desc     = item.description || '';
+		// Saved as filtered HTML: show it as text, so "&" is not "&amp;" (plain-text.js does the same for the blocks).
+		var desc     = item.description ? new DOMParser().parseFromString( String( item.description ), 'text/html' ).body.textContent : '';
 		var stats    = item.stats || {};
 		var author   = item.author_data || {};
 

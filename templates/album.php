@@ -136,7 +136,10 @@ $mvs_archive_url = \WPMediaVerse\Core\Plugin::container()->get( 'template_helper
 
 				<?php if ( $mvs_can_remove_album ) : ?>
 					<?php
-					$mvs_album_ctx = array(
+					// The edit window gets the title and description as typed: both are saved as filtered HTML, so "&" is stored "&amp;".
+					$mvs_edit_title = html_entity_decode( (string) get_post()->post_title, ENT_QUOTES | ENT_HTML5, 'UTF-8' ); // decode-ok: JSON context for an input value, never printed as HTML.
+					$mvs_edit_desc  = html_entity_decode( (string) get_post()->post_content, ENT_QUOTES | ENT_HTML5, 'UTF-8' ); // decode-ok: JSON context for a textarea value, never printed as HTML.
+					$mvs_album_ctx  = array(
 						'mediaId'            => get_the_ID(),
 						'restUrl'            => esc_url_raw( rest_url( 'mvs/v1/' ) ),
 						'nonce'              => wp_create_nonce( 'wp_rest' ),
@@ -144,8 +147,8 @@ $mvs_archive_url = \WPMediaVerse\Core\Plugin::container()->get( 'template_helper
 						'isOwner'            => $mvs_is_album_owner,
 						'type'               => 'album',
 						'archiveUrl'         => esc_url( $mvs_archive_url ),
-						'initialTitle'       => get_the_title(),
-						'initialDesc'        => get_the_content(),
+						'initialTitle'       => $mvs_edit_title,
+						'initialDesc'        => $mvs_edit_desc,
 						'initialPrivacy'     => $album_privacy,
 						'initialTags'        => array(),
 						'reactions'          => array(),
@@ -155,8 +158,8 @@ $mvs_archive_url = \WPMediaVerse\Core\Plugin::container()->get( 'template_helper
 						'commentText'        => '',
 						'viewCount'          => '',
 						'editVisible'        => false,
-						'editTitle'          => get_the_title(),
-						'editDesc'           => get_the_content(),
+						'editTitle'          => $mvs_edit_title,
+						'editDesc'           => $mvs_edit_desc,
 						'editPrivacy'        => $album_privacy,
 						'privacyConfirmed'   => false,
 						'editTags'           => array(),

@@ -15,6 +15,10 @@
 
 import { store, getContext, getElement } from '@wordpress/interactivity';
 import { syncEvents } from '../../../assets/js/frontend/sync-events.js';
+import {
+	plainText,
+	editableText,
+} from '../../../assets/js/frontend/plain-text.js';
 import { neighbourTile, groupStart, orderLikeGrid } from './lightbox-steps.js';
 
 // i18n: this is a script MODULE, so window.wp.i18n.__() is English-locked here
@@ -483,13 +487,13 @@ const { state, actions } = store( 'mvs/shared-ui', {
 			const album = state.editModalAlbum;
 			return album
 				? ( state.i18n?.editFollowsAlbum || 'This photo follows album "%1$s" (%2$s). Change the album\'s privacy, or take the photo out of the album.' )
-					.replace( '%1$s', album.title || '' )
+					.replace( '%1$s', plainText( album.title ) )
 					.replace( '%2$s', state.privacyShortLabel( album.privacy || 'public' ) )
 				: '';
 		},
 		followsAlbumText( album ) {
 			return ( state.i18n?.followsAlbum || 'Follows album "%1$s" (%2$s)' )
-				.replace( '%1$s', album.title || '' )
+				.replace( '%1$s', plainText( album.title ) )
 				.replace( '%2$s', state.privacyShortLabel( album.privacy || 'public' ) );
 		},
 		get editModalOverlayVisible() {
@@ -791,7 +795,7 @@ const { state, actions } = store( 'mvs/shared-ui', {
 			return state.lightboxMediaData?.alt || state.lightboxMediaData?.title || '';
 		},
 		get lightboxDescription() {
-			return state.lightboxMediaData?.description || '';
+			return plainText( state.lightboxMediaData?.description );
 		},
 		// Each tag links to Explore filtered by it, like the single media page.
 		get lightboxTags() {
@@ -1224,7 +1228,7 @@ const { state, actions } = store( 'mvs/shared-ui', {
 				if ( ! res.ok ) throw new Error( 'fetch_failed' );
 				const data = res.data;
 				state.editModalTitle = data.title || '';
-				state.editModalDescription = data.description || '';
+				state.editModalDescription = editableText( data.description );
 				state.editModalPrivacy = data.privacy || 'public';
 				state.editModalAlbum = data.album || null;
 				state.editModalAllowDownload = data.allow_download !== false;
@@ -1637,7 +1641,11 @@ const { state, actions } = store( 'mvs/shared-ui', {
 				const rows = Array.isArray( res.data ) ? res.data : [];
 				state.userAlbums = rows
 					.filter( ( a ) => a && ( a.can_edit || a.is_owner ) )
-					.map( ( a ) => ( { id: a.id, title: a.title || 'Untitled', privacy: a.privacy || 'public' } ) );
+					.map( ( a ) => ( {
+						id: a.id,
+						title: plainText( a.title ) || 'Untitled',
+						privacy: a.privacy || 'public',
+					} ) );
 			} catch {
 				state.userAlbums = [];
 			}

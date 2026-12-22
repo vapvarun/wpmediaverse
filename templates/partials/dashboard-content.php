@@ -1350,8 +1350,8 @@ wp_interactivity_state(
 						<a class="mvs-dashboard-card-title" data-wp-bind--href="context.item.link"
 							data-wp-text="state.itemTitle"></a>
 						<div class="mvs-dashboard-card-meta" data-wp-text="state.collectionItemCount"></div>
-						<div class="mvs-dashboard-card-meta" data-wp-text="context.item.description"
-							data-wp-bind--hidden="!context.item.description"></div>
+						<div class="mvs-dashboard-card-meta" data-wp-text="state.itemDescription"
+							data-wp-bind--hidden="!state.itemDescription"></div>
 						<div class="mvs-collection-rules-preview" data-wp-bind--hidden="!state.isSmartCollection">
 							<template data-wp-each--rule="context.item.rules">
 								<span class="mvs-rule-pill" data-wp-text="state.rulePillText"></span>

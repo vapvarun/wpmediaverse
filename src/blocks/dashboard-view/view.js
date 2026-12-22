@@ -8,6 +8,10 @@
 
 import { store, getContext, getElement, withScope } from '@wordpress/interactivity';
 import { syncEvents } from '../../../assets/js/frontend/sync-events.js';
+import {
+	plainText,
+	editableText,
+} from '../../../assets/js/frontend/plain-text.js';
 
 /**
  * Modal focus. The Create/Edit Album, Collection and Edit Media modals opened
@@ -528,7 +532,14 @@ const { state, actions } = store( 'mvs/dashboard', {
 			return !! getContext().item?.cover_url;
 		},
 		get itemTitle() {
-			return getContext().item?.title || ( state.i18n?.untitled || '(Untitled)' );
+			return (
+				plainText( getContext().item?.title ) ||
+				state.i18n?.untitled ||
+				'(Untitled)'
+			);
+		},
+		get itemDescription() {
+			return plainText( getContext().item?.description );
 		},
 		get albumModalPrivacyUnlisted() {
 			return state.privacyUnlisted( state.albumModal.privacy );
@@ -576,7 +587,7 @@ const { state, actions } = store( 'mvs/dashboard', {
 			}
 			const selected = state.albumModal.selectedIds.includes( item.id );
 			const tpl = selected ? ( state.i18n?.willMove || 'Moves from %s' ) : ( state.i18n?.inAlbum || 'In: %s' );
-			return tpl.replace( '%s', album.title || '' );
+			return tpl.replace( '%s', plainText( album.title ) );
 		},
 
 		get itemPrivacy() {
@@ -1554,8 +1565,8 @@ const { state, actions } = store( 'mvs/dashboard', {
 			state.albumModal.visible = true;
 			state.albumModal.isEdit = !! album;
 			state.albumModal.albumId = album?.id || 0;
-			state.albumModal.title = album?.title || '';
-			state.albumModal.description = album?.description || '';
+			state.albumModal.title = editableText( album?.title );
+			state.albumModal.description = editableText( album?.description );
 			state.albumModal.privacy = album?.privacy || 'public';
 			state.albumModal.selectedIds = album?.items ? [ ...album.items ] : [];
 			state.albumModal.originalItems = album?.items ? [ ...album.items ] : [];
@@ -2054,8 +2065,10 @@ const { state, actions } = store( 'mvs/dashboard', {
 			state.collectionModal.isEdit = true;
 			state.collectionModal.collectionId = id;
 			state.collectionModal.isFavorites = !! item.is_favorites;
-			state.collectionModal.title = item.title || '';
-			state.collectionModal.description = item.description || '';
+			state.collectionModal.title = editableText( item.title );
+			state.collectionModal.description = editableText(
+				item.description
+			);
 			state.collectionModal.privacy = item.privacy || 'public';
 			state.collectionModal.collectionType = item.type || 'manual';
 			state.collectionModal.rules = ( item.rules || [] ).map( ( r, i ) => ( { ...r, index: i } ) );
