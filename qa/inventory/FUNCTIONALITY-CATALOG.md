@@ -1332,13 +1332,13 @@ Free frontend, then Free admin, settings, tools and REST, then Pro.
 #### MV-MSG-008 — Unsend vs. delete a message
 - **Edition:** Free
 - **Who:** Message sender (own messages)
-- **Where:** Message bubble's own actions. `DELETE /messages/{id}` (delete for me) vs. `DELETE /messages/{id}/unsend` (unsend for everyone).
+- **Where:** Message bubble's own actions. `DELETE /messages/{id}` (Delete for everyone, any age) vs. `DELETE /messages/{id}/unsend` (Unsend, within 15 minutes).
 - **Setup:** A message you sent.
 - **Steps:** 1. Use "Delete" on your own message. 2. Send another, then use "Unsend".
-- **Expected:** Delete removes the message from YOUR view only (the other participant still sees it). Unsend removes it for everyone in the conversation.
+- **Expected:** Both actions are the sender's only (anyone else gets 403 `not_sender`). Delete leaves a "This message was deleted" placeholder in place for every participant (`is_deleted`). Unsend, within 15 minutes of sending, removes the message from the thread for everyone (`deleted_for_all`); after 15 minutes only Delete is offered. There is no delete-for-me (owner decision, 2026-12-22).
 - **UX expectation:** These two actions must be visibly distinct in the UI (different labels/icons) — a tester should be able to tell which one they're about to trigger. Unsend likely benefits from the shared confirm dialog given its everyone-facing effect — verify in the browser whether it's gated by a confirm.
 - **Settings that change it:** none.
-- **Edge cases:** none beyond the visibility distinction.
+- **Edge cases:** a recipient's Delete is refused (403). Unsend after 15 minutes is refused. A placeholder opens no menu and takes no reactions.
 
 #### MV-MSG-009 — Mark conversation read / unread badge
 - **Edition:** Free
