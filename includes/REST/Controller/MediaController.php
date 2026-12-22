@@ -989,6 +989,12 @@ class MediaController extends WP_REST_Controller {
 
 		Plugin::container()->get( 'upload' )->apply_client_poster( $media_id, $files );
 
+		// Comments and downloads chosen at upload, with the same rules as an edit.
+		$switches = $this->item_switches( $request, (int) $media_id );
+		if ( $switches ) {
+			Plugin::container()->get( 'media_repository' )->set_many( (int) $media_id, $switches );
+		}
+
 		// Apply tags and categories if provided.
 		$tags = $request->get_param( 'tags' );
 		if ( $tags ) {
@@ -1049,6 +1055,37 @@ class MediaController extends WP_REST_Controller {
 		$response->set_status( 201 );
 
 		return $response;
+	}
+
+
+	/**
+	 * The item's comments and downloads switches, as sent on upload or edit; a field left out is not returned.
+	 *
+	 * @since 2.8.2 Shared by create_item_once() and update_item().
+	 *
+	 * @param WP_REST_Request $request  Request.
+	 * @param int             $media_id Media ID.
+	 * @return array<string,string> allow_download and/or allow_comments, as '1' or '0'.
+	 */
+	private function item_switches( $request, int $media_id ): array {
+		$switches = array();
+
+		// Per-item download flag from any body encoding; null is "absent", false stores '0'. Ignored while the site
+		// switch is off: responses then report false for every item, and a client saving back what it read (the
+		// edit modal does) would otherwise lock the item's downloads once the switch is back on. Never written for a
+		// document: documents follow their own switch, not a per-item flag.
+		$allow_download_param = $request->get_param( 'allow_download' );
+		$is_document          = in_array( (string) \WPMediaVerse\Core\Plugin::container()->get( 'media_repository' )->get( $media_id, 'media_type' ), MediaTypes::DOCUMENTS, true );
+		if ( null !== $allow_download_param && ! $is_document && (bool) get_option( 'mvs_allow_downloads', true ) ) {
+			$switches['allow_download'] = rest_sanitize_boolean( is_bool( $allow_download_param ) ? $allow_download_param : (string) $allow_download_param ) ? '1' : '0';
+		}
+
+		$allow_comments_param = $request->get_param( 'allow_comments' );
+		if ( null !== $allow_comments_param ) {
+			$switches['allow_comments'] = rest_sanitize_boolean( is_bool( $allow_comments_param ) ? $allow_comments_param : (string) $allow_comments_param ) ? '1' : '0';
+		}
+
+		return $switches;
 	}
 
 	/**
@@ -1203,20 +1240,7 @@ class MediaController extends WP_REST_Controller {
 		$json_params = $request->get_json_params();
 		$json_params = is_array( $json_params ) ? $json_params : array();
 
-		// Per-item download flag from any body encoding; null is "absent", false stores '0'. Ignored while the site
-		// switch is off: responses then report false for every item, and a client saving back what it read (the
-		// edit modal does) would otherwise lock the item's downloads once the switch is back on. Never written for a
-		// document: documents follow their own switch, not a per-item flag.
-		$allow_download_param = $request->get_param( 'allow_download' );
-		$is_document          = in_array( (string) \WPMediaVerse\Core\Plugin::container()->get( 'media_repository' )->get( $media_id, 'media_type' ), MediaTypes::DOCUMENTS, true );
-		if ( null !== $allow_download_param && ! $is_document && (bool) get_option( 'mvs_allow_downloads', true ) ) {
-			$update_data['allow_download'] = rest_sanitize_boolean( $allow_download_param ) ? '1' : '0';
-		}
-
-		$allow_comments_param = $request->get_param( 'allow_comments' );
-		if ( null !== $allow_comments_param ) {
-			$update_data['allow_comments'] = rest_sanitize_boolean( is_bool( $allow_comments_param ) ? $allow_comments_param : (string) $allow_comments_param ) ? '1' : '0';
-		}
+		$update_data = array_merge( $update_data, $this->item_switches( $request, $media_id ) );
 
 		// Every refusal above ran before any write; from here on the edit lands.
 		$before = \WPMediaVerse\Core\Plugin::container()->get( 'media_repository' )->edit_snapshot( $media_id );
