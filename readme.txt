@@ -3,7 +3,7 @@ Contributors: vapvarun, wbcomdesigns
 Tags: media, gallery, buddypress, social media, albums
 Requires at least: 6.5
 Tested up to: 7.2
-Stable tag: 2.8.1
+Stable tag: 2.8.2
 Requires PHP: 8.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
@@ -124,6 +124,39 @@ The importers ship in MediaVerse Pro. With Pro active, run `wp mvs import-rtmedi
 Reaction emoji are Microsoft Fluent Emoji (https://github.com/microsoft/fluentui-emoji), licensed CC BY 4.0.
 
 == Changelog ==
+
+= 2.8.2 - December 2026 =
+
+Specific People privacy works, comment counts stay right, messages handle reactions and deletions properly, and the app contract is complete for sign-in, push and offline sync. Lockstep with WPMediaVerse Pro 2.8.2 - install and test both together.
+
+* New      - The comments and downloads switches can be set while uploading, not only after.
+* New      - Every block has a Typography panel, and the Media Grid's style settings apply on the Pro feed layouts too.
+* New      - The BuddyPress composer's "Who can see this post" shows from the start and also applies to a text-only update.
+* Improve  - Every empty Explore feed shows one panel that says why it is empty: unknown tag or category, no search results, nothing of that type, or no media yet.
+* Improve  - Member search leaves out people blocked either way, suspended members and spam accounts.
+* Improve  - An expired signed link to members-only, followers or private media still opens for a signed-in member who may see it.
+* Improve  - Push and notification text arrive in the recipient's language.
+* Improve  - Picking your own message reaction again takes it off, and reaction chips have a name for screen readers.
+* Fix      - Specific People privacy now opens an item to the people listed; before, nobody on the list could see it.
+* Fix      - Media comment counts stay right on every delete, unapprove, spam and trash, and a background recount repairs counts the old code left wrong.
+* Fix      - A short address (/?p=ID) of an album or collection no longer shows its name to a visitor who may not open it.
+* Fix      - A deleted message leaves no words in a reply that quoted it.
+* Fix      - A member who left or was removed from a group chat can no longer read it or get its notifications.
+* Fix      - Pinning more conversations than allowed says so instead of failing with an error.
+* Fix      - A suspended member may delete their own comment but not edit it.
+* Fix      - Uninstalling with --deactivate no longer logs a fatal error from the bundled Action Scheduler.
+* Security - The app sign-in password field accepts the account password only.
+* Dev      - GET /mvs/v1/app/config carries the app contract: app, contract_version, app_enabled, links and messaging.max_pinned. The app connects only when a plugin answers mvs_app_enabled with true; Pro does while its licence is active.
+* Dev      - App sign-in answers in the standard shape, refuses where the app is turned off, and a reconnect replaces only our own app's older credentials.
+* Dev      - Push keeps one device row per app install, names the app with app_id, and answers the host's mediaverse_app_reaches_user filter.
+* Dev      - List routes take since and after cursors, send ETag and 304 on the app's reads, and there is one counts route; messages page by message id.
+* Dev      - An Idempotency-Key makes a retried upload, comment or message return the first result.
+* Dev      - Member search pages with X-WP-Total and X-WP-TotalPages, feed items carry preview_comment, comments carry their edit time and the blocked list pages.
+* Dev      - A standalone site's REST CORS lets browser clients send Idempotency-Key, If-None-Match, If-Modified-Since and Range, and read ETag and the message cursors.
+* Dev      - New TemplateHelpers::render_explore_empty_state() draws the empty Explore panel for every feed layout.
+* Dev      - New wp mvs recount-comments repairs stored comment counts on demand.
+* Dev      - Templates updated (2.8.2): explore.php, partials/chat-message.php.
+* Compat   - Requires WPMediaVerse Pro 2.8.2 when Pro is active. Install both updates together.
 
 = 2.8.1 - December 2026 =
 
