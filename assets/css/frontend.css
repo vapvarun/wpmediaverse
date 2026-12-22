@@ -8786,6 +8786,24 @@ button.mvs-follows-open,
 	border-block-end: 0;
 }
 
+/* The date column grows to the longest date in the list (Basecamp 10631714705): 7rem cut "December 22, 2026"
+ * to "December 22, 202". The list owns the tracks and every row takes them through subgrid, so the columns
+ * still line up down the list. Browsers without subgrid keep the fixed tracks above. Desktop only: under
+ * 640px the row is a wrapping flex run. */
+@media (min-width: 641px) {
+	@supports (grid-template-columns: subgrid) {
+		.mvs-documents__list {
+			display: grid;
+			grid-template-columns: auto minmax(0, 1fr) 6.5rem 6rem 4.5rem minmax(7rem, max-content);
+		}
+
+		.mvs-documents__row {
+			grid-column: 1 / -1;
+			grid-template-columns: subgrid;
+		}
+	}
+}
+
 .mvs-documents__icon {
 	display: inline-flex;
 	color: var(--mvs-text-muted, #646970);
