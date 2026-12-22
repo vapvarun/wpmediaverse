@@ -209,6 +209,8 @@ class TemplateLoader {
 
 		// A hidden album or collection has no oEmbed card: core's embed route and the editor's Embed block ask this.
 		add_filter( 'oembed_request_post_id', array( $this, 'hide_private_embed' ) );
+		// An embed WordPress saved before the album went hidden: core keeps serving that copy, so check it when drawn.
+		add_filter( 'embed_oembed_html', array( $this, 'hide_saved_private_embed' ), 10, 2 );
 
 		// Stop core soft-404ing our virtual routes before we render them.
 		add_filter( 'pre_handle_404', array( $this, 'prevent_virtual_route_404' ), 10, 2 );
@@ -538,6 +540,34 @@ class TemplateLoader {
 	 */
 	public function hide_private_embed( $post_id ) {
 		return self::is_hidden_space( (int) $post_id, true ) ? 0 : $post_id;
+	}
+
+	/**
+	 * Draw a plain link instead of a saved or fresh embed card of a hidden album or collection on this site.
+	 *
+	 * WordPress serves an embed it saved with a post for as long as the post is not re-saved, and keeps that copy
+	 * even when a new answer fails. Checking at draw time hides an old card at once and changes no stored row, so
+	 * the card comes back if the item is made public again.
+	 *
+	 * @param string|false $html The embed HTML.
+	 * @param string       $url  The embedded address.
+	 * @return string|false
+	 */
+	public function hide_saved_private_embed( $html, $url ) {
+		static $site_host = null;
+		static $post_ids  = array();
+
+		$site_host = $site_host ?? strtolower( (string) wp_parse_url( home_url(), PHP_URL_HOST ) );
+		if ( ! is_string( $url ) || strtolower( (string) wp_parse_url( $url, PHP_URL_HOST ) ) !== $site_host ) {
+			return $html; // Other sites (YouTube and the like) cost nothing.
+		}
+		if ( ! isset( $post_ids[ $url ] ) ) {
+			$post_ids[ $url ] = url_to_postid( $url );
+		}
+		if ( ! self::is_hidden_space( $post_ids[ $url ], true ) ) {
+			return $html;
+		}
+		return sprintf( '<a href="%1$s">%1$s</a>', esc_url( $url ) );
 	}
 
 	/**

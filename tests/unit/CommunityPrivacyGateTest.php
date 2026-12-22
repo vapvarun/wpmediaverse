@@ -468,4 +468,68 @@ class CommunityPrivacyGateTest extends WP_UnitTestCase {
 		add_filter( 'mvs_rest_require_auth', '__return_true' );
 		$this->assertSame( 404, $embed( $open ), 'On a private community no album has a card.' );
 	}
+
+	/**
+	 * A card WordPress saved while the collection was public stops showing once it is hidden, for every reader,
+	 * and comes back when it is public again: the saved copy is checked when drawn, never deleted.
+	 *
+	 * @return void
+	 */
+	public function test_saved_embed_card_hides_and_comes_back(): void {
+		$owner  = self::factory()->user->create();
+		$member = self::factory()->user->create();
+		$admin  = self::factory()->user->create( array( 'role' => 'administrator' ) );
+		$list   = self::factory()->post->create(
+			array(
+				'post_type'   => 'mvs_collection',
+				'post_author' => $owner,
+				'post_status' => 'publish',
+				'post_title'  => 'Harbour lights picks',
+			)
+		);
+		update_post_meta( $list, '_mvs_privacy', 'public' );
+		$url     = home_url( '/?p=' . $list );
+		$post    = self::factory()->post->create(
+			array(
+				'post_author'  => $admin,
+				'post_content' => "Have a look:\n\n" . $url . "\n",
+			)
+		);
+		$read    = static function () use ( $post ): string {
+			$GLOBALS['post'] = get_post( $post ); // phpcs:ignore WordPress.WP.GlobalVariablesOverride.Prohibited -- the_content draws for the global post.
+			setup_postdata( $GLOBALS['post'] );
+			$html = (string) apply_filters( 'the_content', get_post_field( 'post_content', $post ) ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- core's hook.
+			wp_reset_postdata();
+			return $html;
+		};
+		$saved   = static function () use ( $post ): string {
+			return implode( ' ', array_map( 'maybe_serialize', get_post_meta( $post ) ) );
+		};
+		$privacy = \WPMediaVerse\Core\Plugin::container()->get( 'privacy' );
+
+		wp_set_current_user( $admin );
+		$this->assertStringContainsString( 'Harbour lights picks', $read(), 'Positive control: a public collection draws its card.' );
+		$this->assertStringContainsString( 'Harbour lights picks', $saved(), 'WordPress saved the card with the post.' );
+
+		update_post_meta( $list, '_mvs_privacy', 'members' );
+		$privacy->flush_cache();
+		$readers = array(
+			'guest'  => 0,
+			'owner'  => $owner,
+			'member' => $member,
+		);
+		foreach ( $readers as $who => $user ) {
+			wp_set_current_user( $user );
+			$html = $read();
+			$this->assertStringNotContainsString( 'Harbour lights picks', $html, "The {$who} sees no hidden name." );
+			$this->assertStringContainsString( 'href="' . esc_url( $url ) . '"', $html, "The {$who} gets a plain link." );
+		}
+		$this->assertStringContainsString( 'Harbour lights picks', $saved(), 'The saved copy was not deleted.' );
+
+		update_post_meta( $list, '_mvs_privacy', 'public' );
+		$privacy->flush_cache();
+		wp_set_current_user( 0 );
+		$this->assertStringContainsString( 'Harbour lights picks', $read(), 'Public again: the card comes back.' );
+		unset( $GLOBALS['post'] );
+	}
 }
