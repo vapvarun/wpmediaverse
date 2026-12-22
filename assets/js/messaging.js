@@ -24,10 +24,10 @@ const I18N = config.i18n || {};
 const __ = ( str ) => ( Object.prototype.hasOwnProperty.call( I18N, str ) ? I18N[ str ] : str );
 
 const REST   = config.restBase || '/wp-json/mvs/v1';
-// Known reaction characters -> vendored Fluent emoji files, so chat reactions
-// look like media reactions on every platform. Anything else stays text.
-const EMOJI_FILES = { '\u{1F44D}': 'like', '\u{2764}\u{FE0F}': 'love', '\u{2764}': 'love', '\u{1F602}': 'haha', '\u{1F62E}': 'wow', '\u{1F622}': 'sad', '\u{1F621}': 'angry' };
-const emojiIcon = ( ch ) => ( EMOJI_FILES[ ch ] && config.emojiBase ) ? config.emojiBase + EMOJI_FILES[ ch ] + '.svg' : '';
+// The server returns a reaction by name; these have a vendored Fluent picture, so chat reactions look
+// like media reactions on every platform. Anything else stays text.
+const REACTION_PICTURES = [ 'like', 'love', 'haha', 'wow', 'sad', 'angry' ];
+const emojiIcon = ( name ) => ( REACTION_PICTURES.includes( name ) && config.emojiBase ) ? config.emojiBase + name + '.svg' : '';
 const NONCE  = config.nonce || '';
 const ME     = config.currentUser || {};
 const TRANSPORT = config.transport || { type: 'polling', intervals: { active: 3000, list: 10000, background: 30000 } };

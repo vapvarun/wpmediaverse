@@ -354,8 +354,10 @@ Return the total number of unread messages across all conversations for the curr
 Add or change a reaction on a message.
 
 ```json
-{ "emoji": "❤️" }
+{ "emoji": "love" }
 ```
+
+Send the reaction's name: `like`, `love`, `haha`, `wow`, `sad` or `angry`. The matching emoji is accepted too and is saved as its name, so messages always return the name. An emoji without a name is saved as it is.
 
 To remove a reaction, call `DELETE /messages/{id}/reactions`.
 

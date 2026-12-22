@@ -3092,11 +3092,66 @@ class MessagingService {
 	}
 
 	/**
+	 * The name a reaction is stored and returned under.
+	 *
+	 * Clients have sent both the emoji and its name for the same reaction. The name wins, because an
+	 * add-on's own reaction has no emoji. Anything unknown is kept as it came.
+	 *
+	 * @since 2.8.2
+	 *
+	 * @param string $emoji Emoji character or reaction name.
+	 * @return string Reaction name, or the value itself when it has none.
+	 */
+	private static function reaction_name( string $emoji ): string {
+		$emoji = sanitize_text_field( $emoji );
+		$names = array(
+			"\u{1F44D}" => 'like',
+			"\u{2764}"  => 'love',
+			"\u{1F602}" => 'haha',
+			"\u{1F62E}" => 'wow',
+			"\u{1F622}" => 'sad',
+			"\u{1F621}" => 'angry',
+		);
+		// The heart arrives with and without U+FE0F, the "draw it in colour" mark.
+		return $names[ str_replace( "\u{FE0F}", '', $emoji ) ] ?? $emoji;
+	}
+
+	/**
+	 * Grouped reaction rows as the API returns them, with old emoji rows added to their name's row.
+	 *
+	 * @since 2.8.2
+	 *
+	 * @param object[] $rows Rows with emoji, user_ids, count and reacted_at, all for one message.
+	 * @return array<int,array{emoji:string,count:int,user_ids:int[],reacted_at:string}>
+	 */
+	private static function shape_reactions( array $rows ): array {
+		$reactions = array();
+		foreach ( $rows as $row ) {
+			$name = self::reaction_name( (string) $row->emoji );
+			$seen = $reactions[ $name ] ?? array(
+				'emoji'      => $name,
+				'count'      => 0,
+				'user_ids'   => array(),
+				'reacted_at' => '',
+			);
+
+			$seen['count']     += (int) $row->count;
+			$seen['user_ids']   = array_merge( $seen['user_ids'], array_map( 'intval', explode( ',', (string) $row->user_ids ) ) );
+			// Latest reaction of this kind (UTC); normalizer adds reacted_at_gmt.
+			$seen['reacted_at'] = max( $seen['reacted_at'], (string) $row->reacted_at );
+
+			$reactions[ $name ] = $seen;
+		}
+
+		return array_values( $reactions );
+	}
+
+	/**
 	 * Add or replace a reaction on a message.
 	 *
 	 * @param int    $message_id Message ID.
 	 * @param int    $user_id    User ID.
-	 * @param string $emoji      Emoji character.
+	 * @param string $emoji      Emoji character or reaction name.
 	 * @return bool
 	 */
 	public function add_reaction( int $message_id, int $user_id, string $emoji ): bool {
@@ -3106,6 +3161,7 @@ class MessagingService {
 			return false;
 		}
 
+		$emoji       = self::reaction_name( $emoji );
 		$react_table = $wpdb->prefix . 'mvs_message_reactions';
 
 		// Remove existing reaction from this user.
@@ -3125,7 +3181,7 @@ class MessagingService {
 			array(
 				'message_id' => $message_id,
 				'user_id'    => $user_id,
-				'emoji'      => sanitize_text_field( $emoji ),
+				'emoji'      => $emoji,
 				'created_at' => current_time( 'mysql', true ),
 			),
 			array( '%d', '%d', '%s', '%s' )
@@ -3137,10 +3193,11 @@ class MessagingService {
 			 * Fires after a member reacts to a message.
 			 *
 			 * @since 1.0.0
+			 * @since 2.8.2 $emoji is the reaction's name (like, love), whatever the client sent.
 			 *
 			 * @param int    $message_id Message ID.
 			 * @param int    $user_id    Member who reacted.
-			 * @param string $emoji      Emoji character.
+			 * @param string $emoji      Reaction name, or the emoji itself when it has no name.
 			 */
 			do_action( 'mvs_message_reaction_added', $message_id, $user_id, $emoji );
 		}
@@ -3229,18 +3286,7 @@ class MessagingService {
 			)
 		);
 
-		$reactions = array();
-		foreach ( $rows as $row ) {
-			$reactions[] = array(
-				'emoji'      => $row->emoji,
-				'count'      => (int) $row->count,
-				'user_ids'   => array_map( 'intval', explode( ',', $row->user_ids ) ),
-				// Latest reaction of this emoji (UTC); normalizer adds reacted_at_gmt.
-				'reacted_at' => (string) $row->reacted_at,
-			);
-		}
-
-		return $reactions;
+		return self::shape_reactions( (array) $rows );
 	}
 
 	/**
@@ -3277,15 +3323,10 @@ class MessagingService {
 
 		$by_message = array();
 		foreach ( (array) $rows as $row ) {
-			$by_message[ (int) $row->message_id ][] = array(
-				'emoji'      => $row->emoji,
-				'count'      => (int) $row->count,
-				'user_ids'   => array_map( 'intval', explode( ',', $row->user_ids ) ),
-				'reacted_at' => (string) $row->reacted_at,
-			);
+			$by_message[ (int) $row->message_id ][] = $row;
 		}
 
-		return $by_message;
+		return array_map( array( self::class, 'shape_reactions' ), $by_message );
 	}
 
 	// -------------------------------------------------------------------------
