@@ -57,7 +57,7 @@ if ( ! $user_id ) {
 		aria-label="<?php esc_attr_e( 'Messages', 'wpmediaverse' ); ?>"
 	>
 		<!-- List View -->
-		<div data-wp-bind--hidden="!state.isViewList">
+		<div class="mvs-chat-panel__view" data-wp-bind--hidden="!state.isViewList">
 			<?php require __DIR__ . '/chat-list.php'; ?>
 		</div>
 
