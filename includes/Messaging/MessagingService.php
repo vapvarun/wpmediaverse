@@ -2480,7 +2480,7 @@ class MessagingService {
 		foreach ( $messages as &$msg ) {
 			// Hide content for deleted messages (unsent for everyone, or
 			// soft-deleted rows still served to their sender).
-			$is_hidden = $msg->deleted_for_all || $msg->is_deleted;
+			$is_hidden = self::is_hidden( $msg );
 
 			if ( $is_hidden ) {
 				$msg->content  = '';
@@ -2543,7 +2543,7 @@ class MessagingService {
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery
 		$msg = $wpdb->get_row(
 			$wpdb->prepare(
-				"SELECT id, conversation_id, sender_id, content, message_type, deleted_for_all FROM {$msg_table} WHERE id = %d",
+				"SELECT id, conversation_id, sender_id, content, message_type, is_deleted, deleted_for_all FROM {$msg_table} WHERE id = %d",
 				$message_id
 			)
 		);
@@ -2553,27 +2553,71 @@ class MessagingService {
 			return null;
 		}
 
-		if ( $msg->deleted_for_all ) {
-			// Same keys as a live preview: without sender_id, reporting an unsent
-			// message warned and skipped the "your own message" check.
+		if ( self::is_hidden( $msg ) ) {
+			// Deleted or unsent: a quote of it must not carry its words. Same keys
+			// as a live preview: the report route's own-message check reads sender_id.
 			return array(
-				'id'        => (int) $msg->id,
-				'content'   => 'This message was deleted',
-				'sender'    => '',
-				'sender_id' => (int) $msg->sender_id,
-				'type'      => 'text',
+				'id'         => (int) $msg->id,
+				'content'    => __( 'This message was deleted', 'wpmediaverse' ),
+				'sender'     => '',
+				'sender_id'  => (int) $msg->sender_id,
+				'type'       => 'text',
+				'is_deleted' => true,
 			);
 		}
 
 		$sender = get_userdata( (int) $msg->sender_id );
 
 		return array(
-			'id'        => (int) $msg->id,
-			'content'   => mb_substr( wp_strip_all_tags( $msg->content ), 0, 100 ),
-			'sender'    => $sender ? $sender->display_name : '',
-			'sender_id' => (int) $msg->sender_id,
-			'type'      => $msg->message_type,
+			'id'         => (int) $msg->id,
+			'content'    => mb_substr( wp_strip_all_tags( $msg->content ), 0, 100 ),
+			'sender'     => $sender ? $sender->display_name : '',
+			'sender_id'  => (int) $msg->sender_id,
+			'type'       => $msg->message_type,
+			'is_deleted' => false,
 		);
+	}
+
+	/**
+	 * A reported message as moderators see it: its stored words even after the
+	 * sender deleted or unsent it, so deleting cannot remove the evidence.
+	 * Moderation surfaces only; members read get_message_preview().
+	 *
+	 * @since 2.8.2
+	 *
+	 * @param int $message_id Message ID.
+	 * @return array{content:string,sender:string,deleted:bool}|null
+	 */
+	public function get_message_for_moderation( int $message_id ): ?array {
+		global $wpdb;
+
+		$msg_table = $wpdb->prefix . 'mvs_messages';
+
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery
+		$msg = $wpdb->get_row(
+			$wpdb->prepare( "SELECT sender_id, content, is_deleted, deleted_for_all FROM {$msg_table} WHERE id = %d", $message_id )
+		);
+		if ( ! $msg ) {
+			return null;
+		}
+		$sender = get_userdata( (int) $msg->sender_id );
+
+		return array(
+			'content' => mb_substr( wp_strip_all_tags( (string) $msg->content ), 0, 100 ),
+			'sender'  => $sender ? $sender->display_name : '',
+			'deleted' => self::is_hidden( $msg ),
+		);
+	}
+
+	/**
+	 * The one rule for a message nobody may read any more: deleted by its
+	 * sender (is_deleted) or unsent for everyone (deleted_for_all). Columns
+	 * may arrive as strings.
+	 *
+	 * @param object $msg Row with is_deleted and deleted_for_all.
+	 */
+	private static function is_hidden( object $msg ): bool {
+		return 1 === (int) ( $msg->deleted_for_all ?? 0 ) || 1 === (int) ( $msg->is_deleted ?? 0 );
 	}
 
 	/**
@@ -2644,6 +2688,9 @@ class MessagingService {
 		}
 
 		if ( $result > 0 ) {
+			// Open threads learn of a delete through the poll's changed rows (any age).
+			$this->touch_message( $message_id );
+
 			// Keep the conversation's stored last-message preview honest: if the
 			// just-deleted message was the conversation's last, recompute it from
 			// the newest still-visible message (or clear it). Without this the
@@ -3462,7 +3509,6 @@ class MessagingService {
 				FROM {$msg_table} m
 				INNER JOIN {$part_table} p ON p.conversation_id = m.conversation_id AND p.user_id = %d
 				WHERE p.status IN ('active', 'request_pending')
-				AND m.is_deleted = 0
 				AND m.id > p.cleared_up_to
 				AND (
 					( m.deleted_for_all = 0 AND m.created_at > %s )
@@ -3482,7 +3528,8 @@ class MessagingService {
 		foreach ( $new_messages as &$msg ) {
 			// Same blanking as get_messages(): an unsent message must never
 			// ship its original content/metadata to other participants.
-			if ( $msg->deleted_for_all ) {
+			$hidden = self::is_hidden( $msg );
+			if ( $hidden ) {
 				$msg->content  = '';
 				$msg->metadata = null;
 			}
@@ -3499,10 +3546,10 @@ class MessagingService {
 			$msg->created_at_gmt = self::to_iso8601( (string) $msg->created_at );
 			$msg->reactions      = $this->get_message_reactions( (int) $msg->id );
 			// Don't ship attachment/media data for unsent messages either.
-			if ( $msg->attachment_id && ! $msg->deleted_for_all ) {
+			if ( $msg->attachment_id && ! $hidden ) {
 				$msg->attachment = $this->get_attachment_data( (int) $msg->attachment_id );
 			}
-			if ( $msg->media_id && ! $msg->deleted_for_all ) {
+			if ( $msg->media_id && ! $hidden ) {
 				$msg->media_share = $this->get_media_share_data( (int) $msg->media_id, $user_id );
 				$this->attach_from_media( $msg );
 			}
@@ -3530,7 +3577,7 @@ class MessagingService {
 	 *
 	 * @param int    $user_id Viewer.
 	 * @param string $since   Client's last-poll time (any strtotime-able string).
-	 * @return array<int,array{id:int,conversation_id:int,reactions:array}>
+	 * @return array<int,array{id:int,conversation_id:int,reactions:array,deleted:bool}>
 	 */
 	public function poll_reaction_updates( int $user_id, string $since ): array {
 		global $wpdb;
@@ -3564,12 +3611,10 @@ class MessagingService {
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
 		$rows = $wpdb->get_results(
 			$wpdb->prepare(
-				"SELECT m.id, m.conversation_id
+				"SELECT m.id, m.conversation_id, m.is_deleted, m.deleted_for_all
 				FROM {$msg_table} m
 				INNER JOIN {$part_table} p ON p.conversation_id = m.conversation_id AND p.user_id = %d
 				WHERE p.status IN ('active', 'request_pending')
-				AND m.is_deleted = 0
-				AND m.deleted_for_all = 0
 				AND m.id > p.cleared_up_to
 				AND m.updated_at > %s
 				AND m.created_at <= %s
@@ -3583,10 +3628,12 @@ class MessagingService {
 
 		$updates = array();
 		foreach ( (array) $rows as $row ) {
+			$deleted   = self::is_hidden( $row );
 			$updates[] = array(
 				'id'              => (int) $row->id,
 				'conversation_id' => (int) $row->conversation_id,
-				'reactions'       => $this->get_message_reactions( (int) $row->id ),
+				'reactions'       => $deleted ? array() : $this->get_message_reactions( (int) $row->id ),
+				'deleted'         => $deleted,
 			);
 		}
 

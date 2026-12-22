@@ -339,6 +339,24 @@ function enrichMessage( msg ) {
 	return msg;
 }
 
+/**
+ * A deleted or unsent message leaves the thread everywhere at once: its own
+ * bubble becomes the tombstone, and every reply that quotes it loses the
+ * quoted words. `flag` is the server column that changed.
+ */
+function hideMessage( messages, msgId, flag = 'is_deleted' ) {
+	const id = String( msgId );
+	return messages.map( ( m ) => {
+		if ( String( m.id ) === id ) {
+			return m.isDeleted ? m : enrichMessage( { ...m, [ flag ]: 1, content: '', message_type: 'text', metadata: null } );
+		}
+		if ( m.parent_preview && String( m.parent_preview.id ) === id && ! m.parent_preview.is_deleted ) {
+			return { ...m, parent_preview: { ...m.parent_preview, content: __( 'This message was deleted' ), sender: '', is_deleted: true } };
+		}
+		return m;
+	} );
+}
+
 const { state, actions } = store( 'mvs/messaging', {
 	state: {
 		conversations: [],
@@ -1490,11 +1508,7 @@ const { state, actions } = store( 'mvs/messaging', {
 				// participants. Filtering the row out instead meant one action had
 				// two different outcomes depending on whether you reloaded: the
 				// bubble vanished, then came back as "This message was deleted".
-				state.messages = state.messages.map( m =>
-					String( m.id ) === String( msgId )
-						? enrichMessage( { ...m, is_deleted: 1, content: '', message_type: 'text' } )
-						: m
-				);
+				state.messages = hideMessage( state.messages, msgId, 'is_deleted' );
 
 				// Recompute the conversation's last-message preview so the sidebar
 				// stops showing the now-deleted message. Frontend state only — the
@@ -1529,11 +1543,7 @@ const { state, actions } = store( 'mvs/messaging', {
 
 			try {
 				yield apiFetch( '/messages/' + msgId + '/unsend', { method: 'DELETE' } );
-				state.messages = state.messages.map( m =>
-					String( m.id ) === String( msgId )
-						? enrichMessage( { ...m, deleted_for_all: 1, content: '', message_type: 'text' } )
-						: m
-				);
+				state.messages = hideMessage( state.messages, msgId, 'deleted_for_all' );
 			} catch ( e ) {
 				actions.showToast( e.message );
 			}
@@ -2183,17 +2193,9 @@ const { state, actions } = store( 'mvs/messaging', {
 								changed = true;
 							}
 							if ( inActive ) {
-								const existing = state.messages.find( m => String( m.id ) === String( msg.id ) );
-								// Update the rendered bubble in place — same shape
-								// as the local unsendMessage() transform. Never ADD
-								// a deleted message that isn't in the DOM.
-								if ( existing && existing.notDeleted ) {
-									state.messages = state.messages.map( m =>
-										String( m.id ) === String( msg.id )
-											? enrichMessage( { ...rawMsg, content: '', message_type: 'text', metadata: null } )
-											: m
-									);
-								}
+								// Update the rendered bubble and any quote of it in place.
+								// Never ADD a deleted message that isn't in the DOM.
+								state.messages = hideMessage( state.messages, msg.id, 'deleted_for_all' );
 							}
 						} else if ( inActive ) {
 							const exists = state.messages.some( m => String( m.id ) === String( msg.id ) );
@@ -2227,6 +2229,10 @@ const { state, actions } = store( 'mvs/messaging', {
 				if ( Array.isArray( data.reaction_updates ) && data.reaction_updates.length > 0 ) {
 					for ( const u of data.reaction_updates ) {
 						if ( String( u.conversation_id ) !== String( state.activeConversationId ) ) {
+							continue;
+						}
+						if ( u.deleted ) {
+							state.messages = hideMessage( state.messages, u.id, 'is_deleted' );
 							continue;
 						}
 						state.messages = state.messages.map( m =>
