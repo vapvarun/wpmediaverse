@@ -233,7 +233,7 @@ class NotificationService {
 				$rendered['message'],
 				$rendered['link'],
 				$comment_id,
-				CommunityNotificationContract::payload( $notification_id, $user_id, $type, $actor_id, $media_id, $rendered['message'], $rendered['link'], $rendered['message_grouped'], (int) $comment_id )
+				CommunityNotificationContract::payload( $notification_id, $user_id, $type, $actor_id, $media_id, $rendered['message'], $rendered['link'], $rendered['message_grouped'], (int) $comment_id, $rendered['message_single'] )
 			);
 
 			return $notification_id;
@@ -649,7 +649,7 @@ class NotificationService {
 	 * @param int    $actor_id  User who triggered it.
 	 * @param int    $media_id  Related media ID (0 if none).
 	 * @param int    $object_id The row's comment_id slot.
-	 * @return array{message:string,link:string,message_grouped:string}
+	 * @return array{message:string,link:string,message_grouped:string,message_single:string}
 	 */
 	public function render_for( int $user_id, string $type, int $actor_id, int $media_id, int $object_id = 0 ): array {
 		$switched = $user_id > 0 && switch_to_user_locale( $user_id );
@@ -681,7 +681,7 @@ class NotificationService {
 	 *                          id of whatever a custom type is about.
 	 * @param int    $recipient Member reading it (0 = not known). When set, an
 	 *                          item they may no longer see keeps its title out.
-	 * @return array{message:string,link:string,message_grouped:string}
+	 * @return array{message:string,link:string,message_grouped:string,message_single:string}
 	 */
 	public function build_message_and_link( string $type, int $actor_id, int $media_id, int $object_id = 0, int $recipient = 0 ): array {
 		$actor       = get_userdata( $actor_id );
@@ -736,6 +736,8 @@ class NotificationService {
 				__( '{actor} and {others}', 'wpmediaverse' ),
 				$media_title
 			) : '',
+			// And with one person, for a merged row that is left with only one of them.
+			'message_single'  => $media_id ? $this->build_notification_message( $type, '{actor}', $media_title ) : '',
 		);
 	}
 

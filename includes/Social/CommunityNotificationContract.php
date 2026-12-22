@@ -89,9 +89,10 @@ final class CommunityNotificationContract {
 	 * @param string $link            Rendered deep link (same builder).
 	 * @param string $message_grouped The same message with the actor as "{actor} and {others}".
 	 * @param int    $comment_id      The comment this event is (a reply, a mention), 0 for none.
+	 * @param string $message_single  The same message with the actor as "{actor}".
 	 * @return array<string,mixed>
 	 */
-	public static function payload( int $notification_id, int $user_id, string $type, int $actor_id, int $media_id, string $message, string $link, string $message_grouped = '', int $comment_id = 0 ): array {
+	public static function payload( int $notification_id, int $user_id, string $type, int $actor_id, int $media_id, string $message, string $link, string $message_grouped = '', int $comment_id = 0, string $message_single = '' ): array {
 		if ( $user_id <= 0 || $actor_id <= 0 || $actor_id === $user_id ) {
 			return array();
 		}
@@ -153,6 +154,7 @@ final class CommunityNotificationContract {
 		if ( $media_id > 0 && '' !== trim( $message_grouped ) ) {
 			$payload['group_key']       = $type . '_' . $media_id;
 			$payload['message_grouped'] = trim( wp_strip_all_tags( $message_grouped ) );
+			$payload['message_single']  = trim( wp_strip_all_tags( $message_single ) );
 		}
 
 		return $payload;
