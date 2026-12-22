@@ -406,4 +406,66 @@ class CommunityPrivacyGateTest extends WP_UnitTestCase {
 		add_filter( 'mvs_rest_require_auth', '__return_true' );
 		$this->assertFalse( $ask( $open ), 'On a private community no album name is given to a guest.' );
 	}
+
+	/**
+	 * The oEmbed card of an album or collection is answered for a signed-out visitor, whoever asks.
+	 *
+	 * WordPress saves an embed with the post that links to it and shows that copy to every reader, so an
+	 * owner's or admin's answer would give the hidden name to all of them.
+	 *
+	 * @return void
+	 */
+	public function test_embed_card_never_names_a_hidden_space(): void {
+		$owner   = self::factory()->user->create();
+		$admin   = self::factory()->user->create( array( 'role' => 'administrator' ) );
+		$make    = function ( string $type, string $privacy, string $title ) use ( $owner ): int {
+			$id = self::factory()->post->create(
+				array(
+					'post_type'   => $type,
+					'post_author' => $owner,
+					'post_status' => 'publish',
+					'post_title'  => $title,
+				)
+			);
+			update_post_meta( $id, '_mvs_privacy', $privacy );
+			return $id;
+		};
+		$open    = $make( 'mvs_album', 'public', 'Open harbour walk' );
+		$private = $make( 'mvs_album', 'private', 'Secret family album' );
+		$members = $make( 'mvs_collection', 'members', 'Members picks list' );
+		$embed   = static function ( int $id ): int {
+			$request = new WP_REST_Request( 'GET', '/oembed/1.0/embed' );
+			$request->set_param( 'url', home_url( '/?p=' . $id ) );
+			return rest_do_request( $request )->get_status();
+		};
+
+		wp_set_current_user( 0 );
+		$this->assertSame( 200, $embed( $open ), 'Positive control: a public album still embeds.' );
+		$this->assertSame( 404, $embed( $private ), 'A guest gets no card for a private album.' );
+		$this->assertSame( 404, $embed( $members ), 'A guest gets no card for a members-only collection.' );
+
+		wp_set_current_user( $owner );
+		$this->assertSame( 404, $embed( $private ), 'Not even its owner: the card is answered as a visitor.' );
+
+		// An admin draws a post with a bare link to the collection: the saved copy must not name it.
+		wp_set_current_user( $admin );
+		$blocked = static function () {
+			return new \WP_Error( 'http_request_failed', 'No network in tests.' );
+		};
+		add_filter( 'pre_http_request', $blocked );
+		$post            = self::factory()->post->create( array( 'post_author' => $admin ) );
+		$GLOBALS['post'] = get_post( $post ); // phpcs:ignore WordPress.WP.GlobalVariablesOverride.Prohibited -- WP_Embed caches against the global post.
+		$html            = $GLOBALS['wp_embed']->autoembed( home_url( '/?p=' . $members ) );
+		$saved           = implode( ' ', array_map( 'maybe_serialize', get_post_meta( $post ) ) );
+		$pre             = apply_filters( 'pre_oembed_result', null, home_url( '/?p=' . $members ), array() ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- core's hook, asked as the editor's Embed block does.
+		remove_filter( 'pre_http_request', $blocked );
+		unset( $GLOBALS['post'] );
+		$this->assertStringNotContainsString( 'Members picks list', $html, 'The drawn post shows no hidden name.' );
+		$this->assertStringNotContainsString( 'Members picks list', $saved, 'The saved embed copy holds no hidden name.' );
+		$this->assertNull( $pre, 'The editor Embed block gets no card for it either.' );
+
+		wp_set_current_user( 0 );
+		add_filter( 'mvs_rest_require_auth', '__return_true' );
+		$this->assertSame( 404, $embed( $open ), 'On a private community no album has a card.' );
+	}
 }

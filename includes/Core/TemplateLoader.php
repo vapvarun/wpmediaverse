@@ -207,6 +207,9 @@ class TemplateLoader {
 		// attachment file URLs when slug matches a WP attachment post.
 		add_filter( 'redirect_canonical', array( $this, 'prevent_attachment_redirect' ), 10, 2 );
 
+		// A hidden album or collection has no oEmbed card: core's embed route and the editor's Embed block ask this.
+		add_filter( 'oembed_request_post_id', array( $this, 'hide_private_embed' ) );
+
 		// Stop core soft-404ing our virtual routes before we render them.
 		add_filter( 'pre_handle_404', array( $this, 'prevent_virtual_route_404' ), 10, 2 );
 
@@ -518,12 +521,42 @@ class TemplateLoader {
 			return false;
 		}
 		$post_id = (int) max( get_query_var( 'p' ), get_query_var( 'page_id' ), get_query_var( 'attachment_id' ) );
-		if ( $post_id && in_array( get_post_type( $post_id ), array( 'mvs_album', 'mvs_collection' ), true )
-			&& ( \WPMediaVerse\REST\CommunityPrivacyGate::is_closed_to_visitor()
-				|| ! Plugin::container()->get( 'privacy' )->can_view( $post_id, get_current_user_id(), \WPMediaVerse\Services\PrivacyService::SPACE_CPT ) ) ) {
+		if ( self::is_hidden_space( $post_id, false ) ) {
 			return false;
 		}
 		return $redirect_url;
+	}
+
+	/**
+	 * Give core's oEmbed no post for an album or collection a signed-out visitor may not see, so it answers 404.
+	 *
+	 * Asked as a visitor, never as the current user: WordPress saves an embed's HTML with the post that links to
+	 * it and shows that copy to every reader, so an owner's or admin's answer would leak the name to all of them.
+	 *
+	 * @param int $post_id The post core resolved from the embed URL.
+	 * @return int The post ID, or 0 when it is hidden.
+	 */
+	public function hide_private_embed( $post_id ) {
+		return self::is_hidden_space( (int) $post_id, true ) ? 0 : $post_id;
+	}
+
+	/**
+	 * Is this an album or collection that must not be shown?
+	 *
+	 * @param int  $post_id    Post ID.
+	 * @param bool $as_visitor Answer for a signed-out visitor instead of the current user.
+	 * @return bool
+	 */
+	private static function is_hidden_space( int $post_id, bool $as_visitor ): bool {
+		if ( ! $post_id || ! in_array( get_post_type( $post_id ), array( 'mvs_album', 'mvs_collection' ), true ) ) {
+			return false;
+		}
+		// A private community lets no signed-out visitor in; its own can_access answer is about the current user.
+		$community_closed = $as_visitor
+			? (bool) apply_filters( 'mvs_rest_require_auth', false, null )
+			: \WPMediaVerse\REST\CommunityPrivacyGate::is_closed_to_visitor();
+		return $community_closed
+			|| ! Plugin::container()->get( 'privacy' )->can_view( $post_id, $as_visitor ? 0 : get_current_user_id(), \WPMediaVerse\Services\PrivacyService::SPACE_CPT );
 	}
 
 	/**
