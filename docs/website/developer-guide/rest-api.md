@@ -913,7 +913,7 @@ Added in 1.9.0 to support a native mobile/headless client: a public pre-login co
 
 **Auth:** Public.
 
-Single call a client makes before theming itself and deciding which feature surfaces to mount. Returns only what the core `/wp-json/` index cannot express (branding + feature flags) - site name, description, icon, and auth come from the core index, never restated here.
+Single call a client makes before theming itself and deciding which feature surfaces to mount. Returns branding and feature flags. The `branding` block is the shape every Wbcom app reads on sign-in (Jetonomy and BuddyNext send the same one): `app_name` (the site title unless `mvs_app_config_branding` sets one), `accent_color`, `logo_url`, `login_bg_url` (empty string when unset) and `color_scheme_default` (`auto` or `dark`). The top-level `accent_color`, `logo_url`, `login_bg_url` and `dark_mode_default` carry the same values for older readers.
 
 **Response:**
 
@@ -923,6 +923,13 @@ Single call a client makes before theming itself and deciding which feature surf
   "logo_url": null,
   "login_bg_url": null,
   "dark_mode_default": false,
+  "branding": {
+    "app_name": "Shutterbugs",
+    "accent_color": "",
+    "logo_url": "",
+    "login_bg_url": "",
+    "color_scheme_default": "auto"
+  },
   "layout": "grid",
   "pro_active": true,
   "features": {

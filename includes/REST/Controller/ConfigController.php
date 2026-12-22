@@ -140,8 +140,8 @@ final class ConfigController extends WP_REST_Controller {
 		 * White-label branding exposed to clients via /app/config.
 		 *
 		 * No Free settings drive this yet; Pro or a white-label add-on supplies
-		 * values. Do NOT add site name/description/icon — those come from the
-		 * core `/wp-json/` index.
+		 * values. An `app_name` set here names the app on sign-in; without one
+		 * the site title is used.
 		 *
 		 * @since 1.9.0
 		 *
@@ -223,6 +223,16 @@ final class ConfigController extends WP_REST_Controller {
 			'logo_url'          => $branding['logo_url'] ?? null,
 			'login_bg_url'      => $branding['login_bg_url'] ?? null,
 			'dark_mode_default' => (bool) ( $branding['dark_mode_default'] ?? false ),
+
+			// The shared app-config shape every Wbcom app reads on sign-in (Jetonomy and
+			// BuddyNext send the same block). The top-level keys above stay for older readers.
+			'branding'          => array(
+				'app_name'             => (string) ( $branding['app_name'] ?? get_bloginfo( 'name' ) ),
+				'accent_color'         => (string) ( $branding['accent_color'] ?? '' ),
+				'logo_url'             => (string) ( $branding['logo_url'] ?? '' ),
+				'login_bg_url'         => (string) ( $branding['login_bg_url'] ?? '' ),
+				'color_scheme_default' => empty( $branding['dark_mode_default'] ) ? 'auto' : 'dark',
+			),
 			'layout'            => $layout,
 			'pro_active'        => \WPMediaVerse\Core\Plugin::is_pro_active(),
 			'features'          => array_map( 'boolval', $features ),
@@ -390,6 +400,11 @@ final class ConfigController extends WP_REST_Controller {
 				'dark_mode_default' => array(
 					'type'    => 'boolean',
 					'context' => array( 'view' ),
+				),
+				'branding'          => array(
+					'description' => __( 'Name, logo and colours the app shows on sign-in, in the shape every Wbcom app reads.', 'wpmediaverse' ),
+					'type'        => 'object',
+					'context'     => array( 'view' ),
 				),
 				'app'               => array(
 					'description' => __( 'Which app this site serves.', 'wpmediaverse' ),

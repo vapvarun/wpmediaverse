@@ -1128,7 +1128,7 @@ add_filter( 'mvs_app_config_features', function( array $features ) : array {
 
 #### `mvs_app_config_branding`
 
-Filters the white-label branding array returned by `GET /app/config`. No Free setting drives this - Pro's Mobile App Branding settings (accent color, logo, login background, dark-mode default) populate it. Do not add site name/description/icon here; those come from the core `/wp-json/` index.
+Filters the white-label branding array returned by `GET /app/config`. No Free setting drives this - Pro's Mobile App Branding settings (accent color, logo, login background, dark-mode default) populate it. An `app_name` key names the app on the sign-in screen; without one the site title is used.
 
 **Parameters:**
 

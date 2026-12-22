@@ -52,6 +52,29 @@ class AppConfigContractTest extends WP_UnitTestCase {
 		$this->assertArrayHasKey( 'messaging', $data['features'] );
 	}
 
+	/**
+	 * The shared branding block the app's sign-in reads, filled from the same values as the top-level keys.
+	 */
+	public function test_branding_block_matches_the_shared_shape(): void {
+		$data = $this->config()->get_data();
+
+		$this->assertSame( array( 'app_name', 'accent_color', 'logo_url', 'login_bg_url', 'color_scheme_default' ), array_keys( $data['branding'] ) );
+		$this->assertSame( get_bloginfo( 'name' ), $data['branding']['app_name'], 'No app name set: the site title.' );
+		$this->assertSame( '', $data['branding']['logo_url'] );
+		$this->assertSame( 'auto', $data['branding']['color_scheme_default'] );
+
+		$set = static fn( $b ) => array_merge( $b, array( 'logo_url' => 'https://example.test/logo.png', 'accent_color' => '#7c3aed', 'dark_mode_default' => true, 'app_name' => 'Shutterbugs' ) );
+		add_filter( 'mvs_app_config_branding', $set );
+		$data = $this->config()->get_data();
+		remove_filter( 'mvs_app_config_branding', $set );
+
+		$this->assertSame( 'https://example.test/logo.png', $data['branding']['logo_url'] );
+		$this->assertSame( '#7c3aed', $data['branding']['accent_color'] );
+		$this->assertSame( 'dark', $data['branding']['color_scheme_default'] );
+		$this->assertSame( 'Shutterbugs', $data['branding']['app_name'] );
+		$this->assertSame( 'https://example.test/logo.png', $data['logo_url'], 'The top-level key stays for older readers.' );
+	}
+
 	public function test_free_alone_answers_app_disabled_with_a_reason(): void {
 		$data = $this->config()->get_data();
 
