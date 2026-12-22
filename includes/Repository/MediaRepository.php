@@ -4754,6 +4754,11 @@ class MediaRepository implements MediaRepositoryInterface {
 				// counts with it so its tiles add up to its total.
 				'exclude_local_only'       => false,
 				'authors_in'               => array(),
+				// Authors to leave out (a host's hidden members). Filtered in SQL, so the list, query_count() and
+				// count_up_to() agree and paging stays exact. Empty adds no clause.
+				'authors_not_in'           => array(),
+				// TRUE: a search also finds items carrying the tag of that name (whole phrase, as the tag chips).
+				'search_tags'              => false,
 				'privacy_in'               => array(),
 				'mime_like_in'             => array(),
 				'tax_terms'                => array(),
@@ -4860,7 +4865,15 @@ class MediaRepository implements MediaRepositoryInterface {
 		}
 
 		$search = trim( (string) $args['search'] );
-		if ( '' !== $search ) {
+		$tag    = '' !== $search && ! empty( $args['search_tags'] ) ? get_term_by( 'slug', sanitize_title( $search ), 'mvs_tag' ) : false;
+		if ( $tag instanceof \WP_Term ) {
+			// Words or the tag. A JOIN on the UNION keeps the FULLTEXT index and the term_taxonomy_id index; an OR of
+			// the two in the WHERE loses the FULLTEXT index and runs MATCH on every row. The UNION counts each item once.
+			list( $hit_sql, $hit_params ) = $this->search_clause( $search, 's' );
+			$join                        .= " INNER JOIN ( SELECT s.media_id FROM {$wpdb->prefix}mvs_media_index s WHERE {$hit_sql}"
+				. " UNION SELECT trs.object_id FROM {$wpdb->term_relationships} trs WHERE trs.term_taxonomy_id = %d ) mvs_hits ON mvs_hits.media_id = m.media_id";
+			$join_params                  = array_merge( $join_params, $hit_params, array( (int) $tag->term_taxonomy_id ) );
+		} elseif ( '' !== $search ) {
 			// The same search rule as the REST feed, so Load More continues page 1.
 			list( $search_sql, $search_params ) = $this->search_clause( $search, 'm' );
 			$where[]                            = $search_sql;
@@ -4894,6 +4907,13 @@ class MediaRepository implements MediaRepositoryInterface {
 		if ( '' !== $or_where ) {
 			$where[] = $or_where;
 			$params  = array_merge( $params, $or_params );
+		}
+
+		$mvs_not_authors = array_values( array_unique( array_filter( array_map( 'intval', (array) $args['authors_not_in'] ), static fn( int $id ): bool => $id > 0 ) ) );
+		if ( $mvs_not_authors ) {
+			// A row filter on what the driving index finds; post_author's own key cannot serve an exclusion.
+			$where[] = 'm.post_author NOT IN (' . implode( ', ', array_fill( 0, count( $mvs_not_authors ), '%d' ) ) . ')';
+			$params  = array_merge( $params, $mvs_not_authors );
 		}
 
 		// ── Maintenance-walk predicates ───────────────────────────────────────
