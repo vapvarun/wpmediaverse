@@ -540,8 +540,8 @@ class CommunityPrivacyGateTest extends WP_UnitTestCase {
 	 * @return void
 	 */
 	public function test_saved_card_check_covers_every_address_form(): void {
-		$owner = self::factory()->user->create();
-		$make  = static function ( string $privacy, string $slug ) use ( $owner ): int {
+		$owner   = self::factory()->user->create();
+		$make    = static function ( string $privacy, string $slug ) use ( $owner ): int {
 			$id = self::factory()->post->create(
 				array(
 					'post_type'   => 'mvs_album',
@@ -553,7 +553,7 @@ class CommunityPrivacyGateTest extends WP_UnitTestCase {
 			update_post_meta( $id, '_mvs_privacy', $privacy );
 			return $id;
 		};
-		$make( 'public', 'sunny-pier' );
+		$open    = $make( 'public', 'sunny-pier' );
 		$hidden  = $make( 'members', 'quiet-cove' );
 		$renamed = $make( 'members', 'old-name' );
 		$trashed = $make( 'members', 'gone-album' );
@@ -593,6 +593,9 @@ class CommunityPrivacyGateTest extends WP_UnitTestCase {
 		$this->assertStringNotContainsString( 'Saved name', $draw( home_url( '/?mvs_album=gone-album' ) ), 'A trashed album\'s address shows no saved name.' );
 		$this->assertStringNotContainsString( 'Saved name', $draw( home_url( '/?mvs_album=old-name' ) ), 'An attachment with the old slug does not stand in for the album.' );
 		$this->assertStringNotContainsString( 'Saved name', $draw( home_url( '/?p=' . $deleted ) ), 'A deleted album\'s address shows no saved name.' );
+		$this->assertStringNotContainsString( 'Saved name', $draw( home_url( '/?p=' . $hidden . '&mvs_album=sunny-pier' ) ), 'A public album named beside a hidden one does not open the card.' );
+		$this->assertStringNotContainsString( 'Saved name', $draw( home_url( '/album/quiet-cove/?mvs_album=sunny-pier' ) ), 'Neither does a public album in the query of a hidden one\'s address.' );
+		$this->assertSame( $card, $draw( home_url( '/?p=' . $open ) ), 'Positive control: a public album by ?p= keeps its card.' );
 		$this->assertSame( $card, $draw( home_url( '/some-other-page/' ) ), 'Another page of the site keeps its card.' );
 		$this->assertSame( $card, $draw( 'https://www.youtube.com/watch?v=abc' ), 'Another site keeps its card.' );
 	}

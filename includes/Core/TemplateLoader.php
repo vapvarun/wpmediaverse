@@ -565,51 +565,61 @@ class TemplateLoader {
 		}
 		$parts = wp_parse_url( $url );
 		if ( ! isset( $post_ids[ $url ] ) ) {
-			// Look the address up on the site's own host: url_to_postid() compares hosts case-sensitively, and does
-			// not read an album's own ?mvs_album= form, so an album or collection address is read by its slug.
+			// Every item the address names: an album or collection form (read by slug, which url_to_postid() cannot
+			// do) and core's own lookup on the site's host (url_to_postid() compares hosts case-sensitively). An
+			// address can name several, so each is checked and none overrides another.
 			$site_root        = (string) preg_replace( '#^(https?://[^/]+).*$#i', '$1', home_url() );
-			$space            = self::space_from_address( $parts ); // An album's own form wins over core's guess.
-			$post_ids[ $url ] = 0 !== $space ? $space : url_to_postid( $site_root . ( $parts['path'] ?? '/' ) . ( isset( $parts['query'] ) ? '?' . $parts['query'] : '' ) );
+			$post_ids[ $url ] = array_merge(
+				self::spaces_from_address( $parts ),
+				array( url_to_postid( $site_root . ( $parts['path'] ?? '/' ) . ( isset( $parts['query'] ) ? '?' . $parts['query'] : '' ) ) )
+			);
 		}
-		// Only the ID is cached: privacy can change mid-request. An album or collection address that matches no item
-		// (renamed, trashed) may still carry a saved name, so it gets the plain link too.
-		$id     = $post_ids[ $url ];
-		$hidden = $id > 0 ? ( ! get_post( $id ) || self::is_hidden_space( $id, true ) ) : -1 === $id; // A deleted item's card names it too.
+		// Only IDs are cached: privacy can change mid-request. An album or collection reference that matches no item
+		// (renamed, trashed) and an ID whose post was deleted may still carry a saved name.
+		$hidden = false;
+		foreach ( $post_ids[ $url ] as $id ) {
+			if ( -1 === $id || ( $id > 0 && ( ! get_post( $id ) || self::is_hidden_space( $id, true ) ) ) ) {
+				$hidden = true;
+				break;
+			}
+		}
 		return $hidden ? sprintf( '<a href="%1$s">%1$s</a>', esc_url( $url ) ) : $html;
 	}
 
 	/**
-	 * Find the album or collection an address names, by its ?mvs_album= / ?mvs_collection= form or its permalink base.
+	 * Every album and collection an address names, by ?mvs_album= / ?mvs_collection= or by the permalink base.
 	 *
 	 * @param array<string, string>|false $parts The address, split by wp_parse_url().
-	 * @return int The post ID; -1 for an album or collection address that matches no item; 0 for any other address.
+	 * @return int[] Post IDs, with -1 for each reference that matches no item; empty for any other address.
 	 */
-	private static function space_from_address( $parts ): int {
+	private static function spaces_from_address( $parts ): array {
 		if ( ! is_array( $parts ) ) {
-			return 0;
+			return array();
 		}
 		$home_path = trailingslashit( (string) wp_parse_url( home_url(), PHP_URL_PATH ) );
 		$path      = (string) ( $parts['path'] ?? '' );
 		wp_parse_str( (string) ( $parts['query'] ?? '' ), $query );
+		$ids = array();
 		foreach ( array( 'mvs_album', 'mvs_collection' ) as $type ) {
 			$object = get_post_type_object( $type );
 			if ( ! $object ) {
 				continue;
 			}
-			$slug   = null;
+			$slugs  = array();
 			$prefix = is_array( $object->rewrite ) ? $home_path . trim( (string) $object->rewrite['slug'], '/' ) . '/' : '';
 			if ( is_string( $object->query_var ) && isset( $query[ $object->query_var ] ) ) {
-				$slug = (string) $query[ $object->query_var ];
-			} elseif ( '' !== $prefix && 0 === stripos( $path, $prefix ) ) {
-				$slug = trim( substr( $path, strlen( $prefix ) ), '/' );
+				$slugs[] = is_scalar( $query[ $object->query_var ] ) ? (string) $query[ $object->query_var ] : '';
 			}
-			if ( null !== $slug ) {
+			if ( '' !== $prefix && 0 === stripos( $path, $prefix ) ) {
+				$slugs[] = trim( substr( $path, strlen( $prefix ) ), '/' );
+			}
+			foreach ( $slugs as $slug ) {
 				// An array, or core adds attachments to the lookup.
-				$post = '' !== $slug ? get_page_by_path( $slug, OBJECT, array( $type ) ) : null;
-				return $post instanceof \WP_Post && $type === $post->post_type ? (int) $post->ID : -1;
+				$post  = '' !== $slug ? get_page_by_path( $slug, OBJECT, array( $type ) ) : null;
+				$ids[] = $post instanceof \WP_Post && $type === $post->post_type ? (int) $post->ID : -1;
 			}
 		}
-		return 0;
+		return $ids;
 	}
 
 	/**
