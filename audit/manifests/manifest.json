@@ -588,7 +588,7 @@
         ],
         "handler": "FollowController::get_my_followers",
         "permission": "closure (logged-in check)",
-        "purpose": "List current user's followers",
+        "purpose": "List current user's followers (rows carry is_following and follow_requested)",
         "file": "includes/REST/Controller/FollowController.php:138"
       },
       {
@@ -598,7 +598,7 @@
         ],
         "handler": "FollowController::get_my_following",
         "permission": "closure (logged-in check)",
-        "purpose": "List who current user follows",
+        "purpose": "List who current user follows (rows carry is_following and follow_requested)",
         "file": "includes/REST/Controller/FollowController.php:124"
       },
       {
@@ -628,7 +628,7 @@
         ],
         "handler": "FollowController::get_followers",
         "permission": "__return_true",
-        "purpose": "List a user's followers",
+        "purpose": "List a user's followers (rows carry is_following and follow_requested)",
         "file": "includes/REST/Controller/FollowController.php:101"
       },
       {
@@ -638,7 +638,7 @@
         ],
         "handler": "FollowController::get_following",
         "permission": "__return_true",
-        "purpose": "List who a user follows",
+        "purpose": "List who a user follows (rows carry is_following and follow_requested)",
         "file": "includes/REST/Controller/FollowController.php:112"
       },
       {

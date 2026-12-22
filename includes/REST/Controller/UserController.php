@@ -275,7 +275,7 @@ class UserController extends WP_REST_Controller {
 			'following'    => $counts['following'],
 			'is_following' => $current_id ? $follows->is_following( $current_id, $user_id ) : false,
 		);
-		$profile['follow_requested'] = $this->follow_requested( $current_id, (int) $user_id, $profile['is_following'] );
+		$profile['follow_requested'] = self::follow_requested( $current_id, (int) $user_id, $profile['is_following'] );
 
 		if ( $is_self_or_admin ) {
 			$profile['username']   = $user->user_login;
@@ -449,7 +449,7 @@ class UserController extends WP_REST_Controller {
 				'avatar'       => get_avatar_url( $uid, array( 'size' => 48 ) ),
 				'profile_url'  => \WPMediaVerse\Core\Plugin::container()->get( 'template_helpers' )->get_user_profile_url( $uid ),
 				'is_following'     => isset( $following_map[ $uid ] ),
-				'follow_requested' => $this->follow_requested( get_current_user_id(), $uid, isset( $following_map[ $uid ] ) ),
+				'follow_requested' => self::follow_requested( get_current_user_id(), $uid, isset( $following_map[ $uid ] ) ),
 			);
 		}
 
@@ -470,7 +470,7 @@ class UserController extends WP_REST_Controller {
 	 * @param bool $following Whether the viewer already follows the member.
 	 * @return bool
 	 */
-	private function follow_requested( int $viewer, int $member, bool $following ): bool {
+	public static function follow_requested( int $viewer, int $member, bool $following ): bool {
 		if ( ! $viewer || $following || $viewer === $member ) {
 			return false;
 		}
@@ -526,7 +526,7 @@ class UserController extends WP_REST_Controller {
 				'profile_url'    => (string) $tpl->get_user_profile_url( $uid ),
 				'follower_count' => (int) $s['follower_count'],
 				'is_following'     => false,
-				'follow_requested' => $this->follow_requested( get_current_user_id(), $uid, false ),
+				'follow_requested' => self::follow_requested( get_current_user_id(), $uid, false ),
 				'sample_media'     => $this->sample_media_thumbs( $uid, 3, $tpl ),
 			);
 		}

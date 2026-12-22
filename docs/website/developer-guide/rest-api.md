@@ -598,7 +598,7 @@ Remove the custom avatar and revert to Gravatar.
 
 **Auth:** Public. Rate-limited to 60/min.
 
-Get a user's public profile: bio, avatar URL, follower/following counts, and public media count, plus `is_following` and `follow_requested` for the signed-in viewer. `follow_requested` is true while the viewer's follow waits as a request; a community plugin answers it through the `mvs_follow_is_requested` filter, and without one it is always false. `/users/search` and `/users/suggested` rows carry the same two fields. `user_login` / `user_registered` are returned only to the user themselves or to admins (enumeration hardening).
+Get a user's public profile: bio, avatar URL, follower/following counts, and public media count, plus `is_following` and `follow_requested` for the signed-in viewer. `follow_requested` is true while the viewer's follow waits as a request; a community plugin answers it through the `mvs_follow_is_requested` filter, and without one it is always false. `/users/search`, `/users/suggested` and the followers and following lists carry the same two fields on each row. `user_login` / `user_registered` are returned only to the user themselves or to admins (enumeration hardening).
 
 ### GET /users/{id}/media
 

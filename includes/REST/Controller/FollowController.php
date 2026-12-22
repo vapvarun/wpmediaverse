@@ -314,11 +314,13 @@ class FollowController extends WP_REST_Controller {
 		foreach ( $user_query->get_results() as $user ) {
 			$uid     = (int) $user->ID;
 			$users[] = array(
-				'id'           => $uid,
-				'name'         => $user->display_name,
-				'avatar'       => get_avatar_url( $uid, array( 'size' => 96 ) ),
-				'profile_url'  => \WPMediaVerse\Core\Plugin::container()->get( 'template_helpers' )->get_user_profile_url( $uid ),
-				'is_following' => isset( $following_map[ $uid ] ),
+				'id'               => $uid,
+				'name'             => $user->display_name,
+				'avatar'           => get_avatar_url( $uid, array( 'size' => 96 ) ),
+				'profile_url'      => \WPMediaVerse\Core\Plugin::container()->get( 'template_helpers' )->get_user_profile_url( $uid ),
+				'is_following'     => isset( $following_map[ $uid ] ),
+				// A follow waiting for approval, so a reloaded list shows Requested, not Follow.
+				'follow_requested' => UserController::follow_requested( $current_user, $uid, isset( $following_map[ $uid ] ) ),
 			);
 		}
 		return $users;
