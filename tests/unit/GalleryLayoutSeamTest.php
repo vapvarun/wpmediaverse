@@ -87,7 +87,8 @@ class GalleryLayoutSeamTest extends WP_UnitTestCase {
 		$out = do_shortcode( '[mvs_gallery layout="flickr"]' );
 
 		$this->assertStringContainsString( 'rendered-by-an-extension', $out );
-		$this->assertStringNotContainsString( 'mvs-media-grid', $out, "Free's grid rendered as well as the extension's." );
+		// The grid element itself; the block wrapper (mvs-media-grid-block) stays round the extension's markup.
+		$this->assertDoesNotMatchRegularExpression( '/class="mvs-media-grid[\s"]/', $out, "Free's grid rendered as well as the extension's." );
 	}
 
 	/**
@@ -150,5 +151,42 @@ class GalleryLayoutSeamTest extends WP_UnitTestCase {
 
 		$this->assertCount( 1, $this->calls );
 		$this->assertStringContainsString( 'rendered-by-an-extension', $out );
+	}
+	/**
+	 * A layout drawn by an extension still carries the block's own style
+	 * settings. The hand-off used to return before the wrapper and the CSS, so
+	 * on a site whose feed layout is a Pro one, Spacing, Border, Typography,
+	 * Shadow and Visibility did nothing.
+	 */
+	public function test_the_block_style_settings_apply_to_an_extension_layout(): void {
+		$this->answer = '<div id="rendered-by-an-extension"></div>';
+
+		$out = do_blocks( '<!-- wp:mvs/media-grid {"uniqueId":"seam1","fontSize":22,"textTransform":"uppercase","hideOnMobile":true} /-->' );
+
+		$this->assertMatchesRegularExpression( '/<div [^>]*class="[^"]*\bmvs-block-seam1\b[^"]*"[^>]*>\s*<div id="rendered-by-an-extension">/', $out, 'The extension markup sits inside the block wrapper.' );
+		$this->assertStringContainsString( 'mvs-hide-mobile', $out, 'Visibility classes reach the wrapper.' );
+
+		\WPMediaVerse\Blocks\MVS_CSS::output();
+		$css = implode( "\n", (array) wp_styles()->get_data( 'mvs-block-styles', 'after' ) );
+		$this->assertStringContainsString( '.mvs-block-seam1', $css );
+		$this->assertStringContainsString( 'font-size: 22px;', $css );
+		$this->assertStringContainsString( 'text-transform: uppercase;', $css );
+	}
+	/**
+	 * On an extension layout only what the owner set applies: an untouched
+	 * block adds no CSS (no 24px default padding, no 0 radius), so a page
+	 * nobody edited looks as before; a set padding is applied as set.
+	 */
+	public function test_an_extension_layout_gets_only_the_style_settings_the_owner_set(): void {
+		$this->answer = '<div id="rendered-by-an-extension"></div>';
+
+		do_blocks( '<!-- wp:mvs/media-grid {"uniqueId":"seam2"} /-->' );
+		do_blocks( '<!-- wp:mvs/media-grid {"uniqueId":"seam3","padding":{"top":40,"right":40,"bottom":40,"left":40}} /-->' );
+
+		\WPMediaVerse\Blocks\MVS_CSS::output();
+		$css = implode( "\n", (array) wp_styles()->get_data( 'mvs-block-styles', 'after' ) );
+		$this->assertStringNotContainsString( '.mvs-block-seam2', $css, 'An untouched block adds no rules on an extension layout.' );
+		$this->assertMatchesRegularExpression( '/\.mvs-block-seam3 \{[^}]*padding: 40px 40px 40px 40px;/', $css );
+		$this->assertDoesNotMatchRegularExpression( '/\.mvs-block-seam3 \{[^}]*(margin|border-radius):/', $css, 'Defaults the owner never set stay out.' );
 	}
 }
