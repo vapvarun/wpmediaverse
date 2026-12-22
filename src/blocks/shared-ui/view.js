@@ -43,6 +43,21 @@ const inSiteZone = ( tz, opts = {} ) => {
 	}
 };
 
+/**
+ * The MediaVerse REST root, ending in a slash. It comes from rest_url() in PHP, so a site in a subfolder
+ * (example.com/site/) or on plain permalinks (?rest_route=) gets the right address; the page's origin would not.
+ *
+ * @return {string} The REST root URL.
+ */
+function restRoot() {
+	return (
+		window.mvsBpActions?.restUrl ||
+		`${ String(
+			window.mvsRestConfig?.restBase || '/wp-json/mvs/v1'
+		).replace( /\/+$/, '' ) }/`
+	);
+}
+
 function gmtToMs( s ) {
 	s = String( s || '' );
 	const base = /[tT]/.test( s ) ? s : s.replace( ' ', 'T' );
@@ -1138,8 +1153,7 @@ const { state, actions } = store( 'mvs/shared-ui', {
 			if ( state.popularTagsLoaded ) return;
 			state.popularTagsLoaded = true; // race-guard before the await.
 			try {
-				const restUrl = window.mvsBpActions?.restUrl
-					|| ( window.location.origin + '/wp-json/mvs/v1/' );
+				const restUrl = restRoot();
 				const res = await window.mvsRest.restFetch( `${ restUrl }tags/cloud?limit=8`, {
 					headers: { Accept: 'application/json' },
 				} );
@@ -1205,8 +1219,7 @@ const { state, actions } = store( 'mvs/shared-ui', {
 			state.editModalError = '';
 
 			try {
-				const restUrl = window.mvsBpActions?.restUrl
-					|| ( window.location.origin + '/wp-json/mvs/v1/' );
+				const restUrl = restRoot();
 				const res = await window.mvsRest.restFetch( `${ restUrl }media/${ id }` );
 				if ( ! res.ok ) throw new Error( 'fetch_failed' );
 				const data = res.data;
@@ -1277,8 +1290,7 @@ const { state, actions } = store( 'mvs/shared-ui', {
 		},
 		async updateEditTagInput() {
 			state.editModalTagInput = getElement().ref?.value || '';
-			const restUrl = window.mvsBpActions?.restUrl
-				|| ( window.location.origin + '/wp-json/mvs/v1/' );
+			const restUrl = restRoot();
 			await actions.searchTags( state.editModalTagInput, restUrl );
 			state.editModalTagResults = ( state.tagResults || [] )
 				.filter( ( t ) => ! state.editModalTagList.includes( t ) );
@@ -1334,8 +1346,7 @@ const { state, actions } = store( 'mvs/shared-ui', {
 			state.editModalReplaceProgress = '0%';
 			let item = null;
 			try {
-				const restUrl = window.mvsBpActions?.restUrl
-					|| ( window.location.origin + '/wp-json/mvs/v1/' );
+				const restUrl = restRoot();
 				// A replacement video can be large: show how much has been sent.
 				const res = await window.mvsRest.uploadMedia( `${ restUrl }media/${ id }/replace`, file, {}, ( loaded, total ) => {
 					state.editModalReplaceProgress = Math.min( 100, Math.round( ( loaded / total ) * 100 ) ) + '%';
@@ -1380,8 +1391,7 @@ const { state, actions } = store( 'mvs/shared-ui', {
 			state.editModalCanRetry = false;
 
 			try {
-				const restUrl = window.mvsBpActions?.restUrl
-					|| ( window.location.origin + '/wp-json/mvs/v1/' );
+				const restUrl = restRoot();
 				const body = {
 					title: state.editModalTitle,
 					description: state.editModalDescription,
@@ -1600,7 +1610,7 @@ const { state, actions } = store( 'mvs/shared-ui', {
 			// Suggest tags for the word being typed, as pills under the field
 			// Same search the edit modal uses.
 			const typing = state.uploadModalTags.split( ',' ).pop().trim();
-			actions.searchTags( typing, window.mvsBpActions?.restUrl || ( window.location.origin + '/wp-json/mvs/v1/' ) );
+			actions.searchTags( typing, restRoot() );
 		},
 		updateUploadPrivacy( event ) {
 			state.uploadModalPrivacy = event.target.value;
@@ -1905,7 +1915,7 @@ const { state, actions } = store( 'mvs/shared-ui', {
 			document.body.style.overflow = 'hidden';
 
 			// Find REST URL + nonce from any existing Interactivity context on the page.
-			let restUrl = '/wp-json/mvs/v1/';
+			let restUrl = restRoot();
 			let nonce = '';
 			let isLoggedIn = false;
 			const ctxEl = document.querySelector( '[data-wp-interactive="mvs/shared-ui"][data-wp-context]' );
@@ -2136,7 +2146,7 @@ const { state, actions } = store( 'mvs/shared-ui', {
 					lastSaved = e.detail;
 					const id = e.detail?.mediaId;
 					if ( ! id || id !== state.lightboxMediaId ) return;
-					const restUrl = window.mvsBpActions?.restUrl || ( window.location.origin + '/wp-json/mvs/v1/' );
+					const restUrl = restRoot();
 					try {
 						const f = await window.mvsRest.restFetch( restUrl + 'media/' + id + '/favorite' );
 						if ( f.ok ) state.lightboxIsFavorited = !! f.data.favorited;
@@ -2360,8 +2370,7 @@ const { state, actions } = store( 'mvs/shared-ui', {
 			// cancel the native picker, didn't fail clipboard).
 			if ( shared && data?.id ) {
 				try {
-					const restUrl = window.mvsBpActions?.restUrl
-						|| ( window.location.origin + '/wp-json/mvs/v1/' );
+					const restUrl = restRoot();
 					await window.mvsRest.restFetch( `${ restUrl }media/${ data.id }/share`, {
 						method: 'POST',
 					} );
@@ -2378,8 +2387,7 @@ const { state, actions } = store( 'mvs/shared-ui', {
 			// form and nothing would be reported.
 			const id = state.lightboxMediaData?.id;
 			if ( id ) {
-				const restUrl = window.mvsBpActions?.restUrl
-					|| ( window.location.origin + '/wp-json/mvs/v1/' );
+				const restUrl = restRoot();
 				actions.promptReport( `${ restUrl }media/${ id }/report` );
 			}
 		},
@@ -2408,8 +2416,7 @@ const { state, actions } = store( 'mvs/shared-ui', {
 
 			// Best-effort stat increment — non-blocking.
 			try {
-				const restUrl = window.mvsBpActions?.restUrl
-					|| ( window.location.origin + '/wp-json/mvs/v1/' );
+				const restUrl = restRoot();
 				await window.mvsRest.restFetch( `${ restUrl }media/${ data.id }/download`, {
 					method: 'POST',
 				} );
