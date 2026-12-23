@@ -10,10 +10,25 @@
  * @package WPMediaVerse
  * @since   1.1.0
  */
+/* global DOMParser */
 ( function () {
 	'use strict';
 
 	/* ── Helpers ─────────────────────────────────────────────────────────── */
+
+	/**
+	 * A saved title, alt or description as the member typed it: titles keep "<" as "&lt;" and filtered HTML keeps
+	 * "&" as "&amp;". Parsed into an inert document, so nothing in it runs (plain-text.js does the same for the blocks).
+	 *
+	 * @param {string} saved Value as REST returns it.
+	 * @return {string} The text with tags dropped and entities decoded.
+	 */
+	function plain( saved ) {
+		return saved
+			? new DOMParser().parseFromString( String( saved ), 'text/html' )
+					.body.textContent
+			: '';
+	}
 
 	/**
 	 * Shorthand for createElement.
@@ -262,7 +277,7 @@
 
 	function buildMediaThumbnail( item, opts ) {
 		opts = opts || {};
-		var alt       = opts.alt || item.alt || item.title || '';
+		var alt       = plain( opts.alt || item.alt || item.title );
 		var showPlay  = opts.showPlay !== false;
 		var mediaType = item.media_type || '';
 		var thumbUrl  = item.thumbnail_url || '';
@@ -455,7 +470,7 @@
 	 */
 	function grid( item, container ) {
 		var mediaId   = getId( item );
-		var title     = item.title || '';
+		var title     = plain( item.title );
 		var thumbUrl  = item.thumbnail_url || '';
 		var link      = item.link || '#';
 		var mediaType = item.media_type || 'image';
@@ -512,7 +527,7 @@
 
 		// Thumbnail — delegated to buildMediaThumbnail so every JS surface
 		// renders identical markup (img / <video> preview / placeholder).
-		buildMediaThumbnail( item, { alt: item.alt || title } ).forEach( function ( node ) {
+		buildMediaThumbnail( item, { alt: item.alt || item.title } ).forEach( function ( node ) {
 			anchor.appendChild( node );
 		} );
 		appendReviewBadge( anchor, item );
@@ -611,9 +626,8 @@
 	 */
 	function pinterest( item ) {
 		var mediaId  = getId( item );
-		var title    = item.title || '';
-		// Saved as filtered HTML: show it as text, so "&" is not "&amp;" (plain-text.js does the same for the blocks).
-		var desc     = item.description ? new DOMParser().parseFromString( String( item.description ), 'text/html' ).body.textContent : '';
+		var title    = plain( item.title );
+		var desc     = plain( item.description );
 		var stats    = item.stats || {};
 		var author   = item.author_data || {};
 
@@ -630,7 +644,7 @@
 			href: item.link || item.permalink || '#',
 			'aria-label': title || ( window.mvsCardBuildersI18n && window.mvsCardBuildersI18n.viewMedia ) || 'View media',
 		} );
-		buildMediaThumbnail( item, { alt: item.alt || title } ).forEach( function ( node ) {
+		buildMediaThumbnail( item, { alt: item.alt || item.title } ).forEach( function ( node ) {
 			imgWrap.appendChild( node );
 		} );
 		appendReviewBadge( imgWrap, item );
@@ -726,7 +740,7 @@
 	 */
 	function flickr( item ) {
 		var mediaId   = getId( item );
-		var title     = item.title || '';
+		var title     = plain( item.title );
 		var link      = item.link || '#';
 		var mediaType = item.media_type || 'image';
 		var stats     = item.stats || {};
@@ -747,7 +761,7 @@
 		// first-frame <video> preview, matching flickr/feed-body.php
 		// (media_thumbnail), so load-more pages match page 1 for poster-less
 		// videos.
-		buildMediaThumbnail( item, { alt: item.alt || title, showPlay: false } ).forEach( function ( node ) {
+		buildMediaThumbnail( item, { alt: item.alt || item.title, showPlay: false } ).forEach( function ( node ) {
 			root.appendChild( node );
 		} );
 		appendReviewBadge( root, item );
@@ -828,7 +842,7 @@
 	 */
 	function dribbble( item ) {
 		var mediaId   = getId( item );
-		var title     = item.title || '';
+		var title     = plain( item.title );
 		var link      = item.link || '#';
 		var stats     = item.stats || {};
 		var author    = item.author_data || {};
@@ -847,7 +861,7 @@
 		// first-frame <video> preview (with the play icon the builder adds),
 		// matching dribbble/feed-body.php (media_thumbnail). Load-more pages now
 		// match page 1 for poster-less videos.
-		buildMediaThumbnail( item, { alt: item.alt || title } ).forEach( function ( node ) {
+		buildMediaThumbnail( item, { alt: item.alt || item.title } ).forEach( function ( node ) {
 			imageLink.appendChild( node );
 		} );
 		appendReviewBadge( imageLink, item );

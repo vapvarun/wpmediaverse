@@ -541,6 +541,11 @@ const { state, actions } = store( 'mvs/dashboard', {
 		get itemDescription() {
 			return plainText( getContext().item?.description );
 		},
+		// Same alt as the grid card: the alt text, else the title.
+		get itemAlt() {
+			const item = getContext().item;
+			return plainText( item?.alt || item?.title );
+		},
 		get albumModalPrivacyUnlisted() {
 			return state.privacyUnlisted( state.albumModal.privacy );
 		},
@@ -577,7 +582,11 @@ const { state, actions } = store( 'mvs/dashboard', {
 		// A picker tile's name: its title, else its kind. Read out for every tile; shown on tiles with no picture.
 		get pickerItemName() {
 			const item = getContext().item || {};
-			return item.title || state.i18n?.kinds?.[ item.media_type ] || '';
+			return (
+				plainText( item.title ) ||
+				state.i18n?.kinds?.[ item.media_type ] ||
+				''
+			);
 		},
 		get pickerItemAlbumLabel() {
 			const { item } = getContext();
@@ -1672,7 +1681,7 @@ const { state, actions } = store( 'mvs/dashboard', {
 				.forEach( ( item ) => {
 					if ( state.privacyLevel( item.privacy ) > next ) {
 						count += 1;
-						names.push( item.title || ( state.i18n?.untitled || 'Untitled' ) );
+						names.push( plainText( item.title ) || ( state.i18n?.untitled || 'Untitled' ) );
 					}
 				} );
 
@@ -2267,7 +2276,7 @@ const { state, actions } = store( 'mvs/dashboard', {
 					state.notifications.items = Array.isArray( data )
 						? data.map( ( n ) => ( {
 							id: n.id,
-							message: n.message || '',
+							message: plainText( n.message ),
 							url: n.url || '',
 							date: n.date_human || '',
 							read: !! n.is_read,

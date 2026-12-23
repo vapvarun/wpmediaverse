@@ -18,6 +18,7 @@ import { syncEvents } from '../../../assets/js/frontend/sync-events.js';
 import {
 	plainText,
 	editableText,
+	tagSlug,
 } from '../../../assets/js/frontend/plain-text.js';
 import { neighbourTile, groupStart, orderLikeGrid } from './lightbox-steps.js';
 
@@ -285,7 +286,9 @@ function mapLightboxComment( c ) {
 		author_url: c.author_url || '',
 		date: c.date,
 		date_human: c.date_human || new Date( c.date ).toLocaleDateString( document.documentElement.lang || undefined, inSiteZone( state.timeZone ) ),
-		content: c.content,
+		// Shown as text; the saved form stays in raw for the edit field.
+		content: plainText( c.content ),
+		raw: c.content,
 		// Kept so the delete confirm can say how many replies go with it.
 		replies: Array.isArray( c.replies ) ? c.replies : [],
 		canEdit: !! ( isOwn && age < editWindow ),
@@ -788,11 +791,11 @@ const { state, actions } = store( 'mvs/shared-ui', {
 			return state.lightboxMediaData?.file_type || '';
 		},
 		get lightboxTitle() {
-			return state.lightboxMediaData?.title || '';
+			return plainText( state.lightboxMediaData?.title );
 		},
 		// Same alt as the grid card.
 		get lightboxAlt() {
-			return state.lightboxMediaData?.alt || state.lightboxMediaData?.title || '';
+			return plainText( state.lightboxMediaData?.alt || state.lightboxMediaData?.title );
 		},
 		get lightboxDescription() {
 			return plainText( state.lightboxMediaData?.description );
@@ -802,7 +805,7 @@ const { state, actions } = store( 'mvs/shared-ui', {
 			const base = state.exploreUrl || '';
 			return ( state.lightboxMediaData?.tags || [] ).map( ( name ) => ( {
 				name,
-				url: base ? `${ base }${ base.includes( '?' ) ? '&' : '?' }mvs_tag=${ encodeURIComponent( name ) }` : '',
+				url: base ? `${ base }${ base.includes( '?' ) ? '&' : '?' }mvs_tag=${ encodeURIComponent( tagSlug( name ) ) }` : '',
 			} ) );
 		},
 		get lightboxHasTags() {
@@ -1227,7 +1230,7 @@ const { state, actions } = store( 'mvs/shared-ui', {
 				const res = await window.mvsRest.restFetch( `${ restUrl }media/${ id }` );
 				if ( ! res.ok ) throw new Error( 'fetch_failed' );
 				const data = res.data;
-				state.editModalTitle = data.title || '';
+				state.editModalTitle = editableText( data.title );
 				state.editModalDescription = editableText( data.description );
 				state.editModalPrivacy = data.privacy || 'public';
 				state.editModalAlbum = data.album || null;
@@ -2211,7 +2214,7 @@ const { state, actions } = store( 'mvs/shared-ui', {
 		startEditLightboxComment() {
 			const item = getContext().item;
 			if ( ! item ) return;
-			item.editText = item.content;
+			item.editText = editableText( item.raw );
 			item.editing = true;
 		},
 		updateLightboxEditText( event ) {
@@ -2242,7 +2245,8 @@ const { state, actions } = store( 'mvs/shared-ui', {
 					body: { content: item.editText.trim() },
 				} );
 				if ( res.ok && res.data ) {
-					item.content = res.data.content;
+					item.raw = res.data.content;
+					item.content = plainText( res.data.content );
 					item.editing = false;
 					item.editText = '';
 					actions.showToast( ( state.i18n?.commentUpdated || 'Comment updated.' ), 'success' );
@@ -2416,7 +2420,7 @@ const { state, actions } = store( 'mvs/shared-ui', {
 			// download attr value.
 			const a = document.createElement( 'a' );
 			a.href = data.file_url;
-			a.download = data.title || 'media';
+			a.download = plainText( data.title ) || 'media';
 			a.rel = 'noopener';
 			document.body.appendChild( a );
 			a.click();

@@ -24,3 +24,19 @@ export function editableText( html ) {
 	area.innerHTML = String( html );
 	return area.value;
 }
+
+/**
+ * The form of a tag name that Explore's ?mvs_tag= finds.
+ *
+ * WordPress turns a space in a tag query var into "+" (its "all of these tags" form), so "lake district" was
+ * looked up as "lake+district" and found nothing. Spaces become dashes, as in the slug WordPress made from the
+ * name; the server's slug lookup sanitizes the rest (case, accents, punctuation) the same way it did then.
+ *
+ * @param {string} name Tag name as REST returns it.
+ * @return {string} Slug form for the ?mvs_tag= filter.
+ */
+export function tagSlug( name ) {
+	return String( name || '' )
+		.trim()
+		.replace( /\s+/g, '-' );
+}

@@ -6,7 +6,7 @@
  * Expects $mvs_dash_ctx (array) to be set before inclusion.
  *
  * @package WPMediaVerse
- * @version 2.8.1
+ * @version 2.8.2
  */
 
 defined( 'ABSPATH' ) || exit;
@@ -909,7 +909,7 @@ wp_interactivity_state(
 				<select class="mvs-bulk-album" data-wp-on--change="actions.setBulkAlbum" data-wp-on--focus="actions.ensureBulkAlbums">
 					<option value="0"><?php esc_html_e( 'Add to album…', 'wpmediaverse' ); ?></option>
 					<template data-wp-each="state.albums.items">
-						<option data-wp-bind--value="context.item.id" data-wp-text="context.item.title"></option>
+						<option data-wp-bind--value="context.item.id" data-wp-text="state.itemTitle"></option>
 					</template>
 				</select>
 			</label>
@@ -942,7 +942,7 @@ wp_interactivity_state(
 					</button>
 					<a class="mvs-dashboard-card-thumb" data-wp-bind--href="context.item.link"
 						data-wp-on--click="actions.openMediaLightbox">
-						<img data-wp-bind--hidden="!state.showMediaImage" data-wp-bind--src="state.mediaThumbUrl" alt="" data-wp-bind--alt="context.item.alt" loading="lazy" />
+						<img data-wp-bind--hidden="!state.showMediaImage" data-wp-bind--src="state.mediaThumbUrl" alt="" data-wp-bind--alt="state.itemAlt" loading="lazy" />
 						<video class="mvs-grid-video-preview" preload="metadata" muted playsinline disablepictureinpicture aria-hidden="true"
 							data-wp-bind--hidden="!state.showMediaVideoPreview"
 							data-wp-bind--poster="state.mediaThumbUrl"
@@ -1092,7 +1092,7 @@ wp_interactivity_state(
 			<template data-wp-each="state.albums.items">
 				<div class="mvs-dashboard-card" data-wp-bind--data-album-id="context.item.id">
 					<a class="mvs-dashboard-card-thumb" data-wp-bind--href="context.item.link">
-						<img data-wp-bind--hidden="!state.hasAlbumCover" data-wp-bind--src="context.item.cover_url" alt="" data-wp-bind--alt="context.item.title" loading="lazy" />
+						<img data-wp-bind--hidden="!state.hasAlbumCover" data-wp-bind--src="context.item.cover_url" alt="" data-wp-bind--alt="state.itemTitle" loading="lazy" />
 						<div class="mvs-grid-item-placeholder mvs-grid-item-placeholder--album"
 							data-wp-bind--hidden="state.hasAlbumCover">
 							<span class="mvs-grid-album-icon" aria-hidden="true"><i data-lucide="folder"></i></span>
@@ -1197,7 +1197,7 @@ wp_interactivity_state(
 				<div class="mvs-dashboard-card" data-wp-bind--data-fav-id="context.item.media_id">
 					<a class="mvs-dashboard-card-thumb" data-wp-bind--href="context.item.link" data-wp-bind--data-media-id="context.item.media_id"
 						data-wp-on--click="actions.openFavLightbox">
-						<img data-wp-bind--hidden="!state.showFavImage" data-wp-bind--src="state.favThumbUrl" alt="" data-wp-bind--alt="context.item.alt" loading="lazy" />
+						<img data-wp-bind--hidden="!state.showFavImage" data-wp-bind--src="state.favThumbUrl" alt="" data-wp-bind--alt="state.itemAlt" loading="lazy" />
 						<video class="mvs-grid-video-preview" preload="metadata" muted playsinline disablepictureinpicture aria-hidden="true"
 							data-wp-bind--hidden="!state.showFavVideoPreview"
 							data-wp-bind--poster="state.favThumbUrl"
@@ -1636,7 +1636,7 @@ wp_interactivity_state(
 									aria-pressed="false" data-wp-bind--aria-pressed="state.isPickerSelected"
 									data-wp-bind--aria-label="state.pickerItemName"
 									data-wp-on--click="actions.togglePickerItem"></button>
-								<img data-wp-bind--hidden="!state.showPickerImage" data-wp-bind--src="state.pickerThumbUrl" alt="" data-wp-bind--alt="context.item.alt" loading="lazy" />
+								<img data-wp-bind--hidden="!state.showPickerImage" data-wp-bind--src="state.pickerThumbUrl" alt="" data-wp-bind--alt="state.itemAlt" loading="lazy" />
 								<video class="mvs-grid-video-preview" preload="metadata" muted playsinline disablepictureinpicture aria-hidden="true"
 									data-wp-bind--hidden="!state.showPickerVideoPreview"
 									data-wp-bind--poster="state.pickerThumbUrl"

@@ -8,7 +8,7 @@
  * Override by copying to your-theme/wpmediaverse/album.php
  *
  * @package WPMediaVerse
- * @version 2.8.1
+ * @version 2.8.2
  */
 
 defined( 'ABSPATH' ) || exit;
@@ -137,8 +137,8 @@ $mvs_archive_url = \WPMediaVerse\Core\Plugin::container()->get( 'template_helper
 				<?php if ( $mvs_can_remove_album ) : ?>
 					<?php
 					// The edit window gets the title and description as typed: both are saved as filtered HTML, so "&" is stored "&amp;".
-					$mvs_edit_title = html_entity_decode( (string) get_post()->post_title, ENT_QUOTES | ENT_HTML5, 'UTF-8' ); // decode-ok: JSON context for an input value, never printed as HTML.
-					$mvs_edit_desc  = html_entity_decode( (string) get_post()->post_content, ENT_QUOTES | ENT_HTML5, 'UTF-8' ); // decode-ok: JSON context for a textarea value, never printed as HTML.
+					$mvs_edit_title = \WPMediaVerse\Core\TemplateHelpers::as_typed( (string) get_post()->post_title );
+					$mvs_edit_desc  = \WPMediaVerse\Core\TemplateHelpers::as_typed( (string) get_post()->post_content );
 					$mvs_album_ctx  = array(
 						'mediaId'            => get_the_ID(),
 						'restUrl'            => esc_url_raw( rest_url( 'mvs/v1/' ) ),
@@ -295,7 +295,8 @@ $mvs_archive_url = \WPMediaVerse\Core\Plugin::container()->get( 'template_helper
 					}
 					$tracks[] = array(
 						'id'         => $track_media_id,
-						'title'      => $item_row['title'] ?? '',
+						// album-playlist.js shows it with textContent, which has no entity step.
+						'title'      => \WPMediaVerse\Core\TemplateHelpers::as_typed( (string) ( $item_row['title'] ?? '' ) ),
 						'artist'     => $track_art ? $track_art : '',
 						'url'        => $alb_su ? $alb_su->generate( $track_media_id, $alb_uid ) : '',
 						'type'       => $item_row['file_type'] ?? '',

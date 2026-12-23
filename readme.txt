@@ -153,6 +153,10 @@ Specific People privacy works, comment counts stay right, messages handle reacti
 * Fix      - Uninstalling with --deactivate no longer logs a fatal error from the bundled Action Scheduler.
 * Fix      - A message or photo caption keeps the line breaks you typed.
 * Fix      - Descriptions and album and collection titles show "&" as typed.
+* Fix      - Comments show "&" and "<" as typed, in the lightbox and on the media page, and saving one unchanged keeps it as it was.
+* Fix      - Media titles show "&" and "<" as typed in the lightbox, the Edit media window, My Media and on cards loaded by Load more.
+* Fix      - Notifications, album names and image descriptions for screen readers in My Media show "&" and "<" as typed.
+* Fix      - A tag of two words in the lightbox, such as "lake district", opens its Explore page instead of "not found".
 * Fix      - Edit, tags, replace, share, report and download work on a site installed in a subfolder.
 * Security - The app sign-in password field accepts the account password only.
 * Security - A private or members-only album or collection has no embed card for anyone, and a card saved before it went hidden stops showing.
@@ -168,7 +172,8 @@ Specific People privacy works, comment counts stay right, messages handle reacti
 * Dev      - New wp mvs recount-comments repairs stored comment counts on demand.
 * Dev      - /feed, /me/notifications and /media send the next page's cursor in X-MVS-Next-Cursor, and media queries take authors_not_in and search_tags.
 * Dev      - /mvs/v1/app/config carries report_reasons and the shared branding block, and follower and following lists carry follow_requested.
-* Dev      - Templates updated (2.8.2): explore.php, partials/chat-message.php.
+* Dev      - New TemplateHelpers::as_typed() gives a saved title, description or comment back as typed, for scripts and edit fields.
+* Dev      - Templates updated (2.8.2): album.php, explore.php, partials/chat-message.php, partials/dashboard-content.php.
 * Compat   - Requires WPMediaVerse Pro 2.8.2 when Pro is active. Install both updates together.
 
 = 2.8.1 - December 2026 =

@@ -989,6 +989,24 @@ class TemplateHelpers implements TemplateHelpersInterface {
 		return \WPMediaVerse\Core\Plugin::is_pro_active() && '1' === get_option( 'mvs_stories_enabled', '0' );
 	}
 
+	/**
+	 * A saved title, description or comment as the member typed it, for an edit field or a script that shows it
+	 * as text (JSON, textContent).
+	 *
+	 * Titles are saved through sanitize_text_field(), which keeps a typed "<" as "&lt;"; descriptions, album and
+	 * collection titles and comments through wp_kses_post(), which keeps "&" as "&amp;". Printed with esc_html() or
+	 * esc_attr() the saved form already reads right, because those never encode an entity twice; JSON and edit
+	 * fields have no such step, so the member saw "&amp;". Never print the result as HTML: escape it first.
+	 *
+	 * @since 2.8.2
+	 *
+	 * @param string $saved The value as stored.
+	 * @return string The value with its entities decoded.
+	 */
+	public static function as_typed( string $saved ): string {
+		return html_entity_decode( $saved, ENT_QUOTES | ENT_HTML5, 'UTF-8' ); // decode-ok: for JSON and edit fields; callers escape before printing.
+	}
+
 	public static function privacy_options( string $selected = '' ): void {
 		$choices = self::privacy_choices();
 

@@ -6,6 +6,7 @@
 
 import { store, getContext } from '@wordpress/interactivity';
 import { syncEvents } from '../../../assets/js/frontend/sync-events.js';
+import { plainText } from '../../../assets/js/frontend/plain-text.js';
 
 // i18n: this is a script MODULE, so window.wp.i18n.__() is English-locked here
 // (no getLocaleData for the domain). Strings are PHP-translated and injected into
@@ -31,14 +32,14 @@ import { syncEvents } from '../../../assets/js/frontend/sync-events.js';
 function buildThumbnailNodes( item ) {
 	const builders = window.mvsCardBuilders;
 	if ( builders && typeof builders.buildThumbnail === 'function' ) {
-		return builders.buildThumbnail( item, { alt: item.alt || item.title || '' } );
+		return builders.buildThumbnail( item, { alt: item.alt || item.title } );
 	}
 
 	// Fallback mirror of TemplateHelpers::media_thumbnail() type handling.
 	const mediaType = item.media_type || '';
 	const thumbUrl = item.thumbnail_url || '';
 	const fileUrl = item.file_url || '';
-	const alt = item.alt || item.title || '';
+	const alt = plainText( item.alt || item.title );
 	const nodes = [];
 
 	// Video-first, mirroring PHP media_thumbnail() / card-builders
@@ -178,7 +179,7 @@ const { state } = store( 'mvs/explore-feed', {
 
 					ctx.suggestions = data.slice( 0, 8 ).map( ( item ) => ( {
 						id: item.id || 0,
-						title: item.title || ( state.i18n?.untitled || '(untitled)' ),
+						title: plainText( item.title ) || ( state.i18n?.untitled || '(untitled)' ),
 						thumb: item.thumbnail_url || '',
 						url: item.link || '',
 					} ) );
@@ -302,7 +303,7 @@ const { state } = store( 'mvs/explore-feed', {
 						overlay.className = 'mvs-grid-item-overlay';
 						const title = document.createElement( 'span' );
 						title.className = 'mvs-grid-item-title';
-						title.textContent = item.title || '';
+						title.textContent = plainText( item.title );
 						overlay.appendChild( title );
 						div.appendChild( overlay );
 
