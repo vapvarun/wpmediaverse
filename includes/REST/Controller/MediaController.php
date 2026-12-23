@@ -815,7 +815,14 @@ class MediaController extends WP_REST_Controller {
 			}
 		}
 
-		return rest_ensure_response( $this->prepare_item_for_response( $media_id, $request ) );
+		$data = $this->prepare_item_for_response( $media_id, $request );
+		// A signed link that saves the file (Content-Disposition: attachment), for the app on the web, where a link
+		// to another site cannot save. Same rule as POST /media/{id}/download: signed in, may view, downloads allowed.
+		if ( is_array( $data ) && ! empty( $data['allow_download'] ) && is_user_logged_in() ) {
+			$download             = \WPMediaVerse\Core\Plugin::container()->get( 'signed_urls' )->generate( $media_id, get_current_user_id(), 0, true );
+			$data['download_url'] = is_string( $download ) ? $download : '';
+		}
+		return rest_ensure_response( $data );
 	}
 
 	/**
