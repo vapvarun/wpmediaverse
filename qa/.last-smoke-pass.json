@@ -1,7 +1,7 @@
 {
   "release_version": "2.8.2",
   "mode": "combo",
-  "ran_at": "2026-12-23T07:07:48Z",
+  "ran_at": "2026-12-23T07:45:53Z",
   "free_version": "2.8.2",
   "pro_version": "2.8.2",
   "commits": {
@@ -717,6 +717,26 @@
       "id": "R.admin.documents-bulk-empty-selection",
       "result": "pass",
       "evidence": "Move to trash with nothing ticked: red notice 'Select at least one document first.'; one ticked: success notice '1 document moved to trash.' (restored afterwards)"
+    },
+    {
+      "id": "R.explore.empty-state-echo",
+      "result": "pass",
+      "evidence": "Grid, Pinterest and Instagram empty states show one panel with the expected heading and links, no raw HTML; Instagram unknown tag re-checked on Pro 72a700c5"
+    },
+    {
+      "id": "R.pro.instagram-unknown-tag-and-category",
+      "result": "pass",
+      "evidence": "'Tag \"no-such-tag\" not found' and 'Category \"no-such-cat\" not found', one panel each with Browse all media and the lake district / uk chips"
+    },
+    {
+      "id": "R.pro.layouts-block-theme-header",
+      "result": "pass",
+      "evidence": "instagram, pinterest, dribbble, flickr on /explore-media/ and /media/@journey_author/: 200, one doctype/html/body, site title 'MediaVerse lab' and 8 nav links; debug.log stayed at 24 lines (logging proven afterwards)"
+    },
+    {
+      "id": "R.pro.instagram-feed-390-header",
+      "result": "pass",
+      "evidence": "390px: site title, menu button opens the theme navigation, 6 cards, scrollWidth 390"
     }
   ],
   "verdict": "WARN",
@@ -725,7 +745,7 @@
     "Two owner-deferred known issues remain (search empty state, Pro type-filter empty state)",
     "Many C/D/E rows still not walked"
   ],
-  "free_sha": "1c720dff",
-  "pro_sha": "a548ad37",
+  "free_sha": "ad24aa84",
+  "pro_sha": "72a700c5",
   "scope_note": "Re-walk on 2026-12-23 of every earlier failure plus the code moved by the coding-rules split, per the owner's rule to re-check only what changed; other rows are as walked earlier today."
 }
