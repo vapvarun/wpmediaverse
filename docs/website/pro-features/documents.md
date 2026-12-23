@@ -99,6 +99,8 @@ Opened straight in the browser (a link or a bookmark), a refusal shows a plain p
 
 The **Who has access** list in a document's menu shows the people it is shared with by name, and links while links are switched on. It does not repeat the privacy level: a document set to **All site members** with no named shares says "No one by name", because its privacy setting already lets members in. "Only you" appears only on a private document.
 
+**Who may remove a share:** anyone who can edit the document, its uploader, the space's owner and a documents admin can remove any share. Anyone else who may share the document can remove only the shares they gave; the others show no **Remove**. Shares made before 2.8.2 do not record who gave them, so they count as given by somebody else.
+
 ## One File, Several Spaces
 
 A file can be linked into more than one space without being uploaded again. MediaVerse has no screen for this; BuddyNext's Files tab offers it, and apps can use the API. The file stays

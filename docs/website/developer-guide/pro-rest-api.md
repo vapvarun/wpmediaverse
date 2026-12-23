@@ -1299,6 +1299,8 @@ List the grants on a document.
 
 **Auth:** Whoever may manage sharing for the document.
 
+Each grant carries `can_remove` (since 2.8.2): whether the signed-in member may take it away. Show a Remove control only where it is `true`.
+
 ---
 
 ### POST /documents/{id}/permissions
@@ -1335,7 +1337,7 @@ Mint an anonymous share link for a document.
 
 Revoke a grant.
 
-**Auth:** Whoever may revoke this grant. **Not** write-gated - see the licence note above.
+**Auth:** Whoever may manage sharing for the document, and then (since 2.8.2) only for a share they may take away: someone who can edit the document, its uploader, the drive's owner (a Space owner) or a documents admin may remove any share; anyone else only a share they gave. Otherwise `403 mvs_grant_not_yours`. **Not** write-gated - see the licence note above.
 
 ---
 
@@ -1356,6 +1358,7 @@ These codes are frozen: a client may branch on them, and their meanings do not c
 | `mvs_document_type_not_allowed` | 400 | This site refuses that type; `data.doc_type` carries it |
 | `mvs_document_too_large` | 400 | Over the limit |
 | `mvs_link_sharing_disabled` | 403 | Anonymous links are off on this site. Hide the option rather than offering it |
+| `mvs_grant_not_yours` | 403 | Somebody else gave this share and you cannot edit the document. Hide its Remove control (`can_remove` is `false`) |
 | `mvs_document_scan_failed` | 400 | The site scanner rejected the file. Not a type problem - do not suggest another format |
 
 Any other document refusal should be treated as "the request was refused, show the message" rather than branched on.
