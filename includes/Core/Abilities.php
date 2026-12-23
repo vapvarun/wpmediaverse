@@ -1106,7 +1106,7 @@ class Abilities {
 				'reporter'    => $reporter ? $reporter->display_name : '',
 				'reporter_id' => (int) $row->reporter_id,
 				'reason'      => \WPMediaVerse\Social\ReportService::reason_label( (string) $row->reason ),
-				'details'     => (string) $row->details,
+				'details'     => TemplateHelpers::as_typed( (string) $row->details ),
 				'status'      => (string) $row->status,
 				'created_at'  => (string) $row->created_at,
 			);

@@ -284,7 +284,7 @@ class CommentService {
 			return 0;
 		}
 
-		$normalised = trim( $content );
+		$normalised = trim( wp_kses_post( $content ) ); // As add() stores it.
 		if ( '' === $normalised ) {
 			return 0;
 		}
@@ -436,8 +436,8 @@ class CommentService {
 			array(
 				'comment_post_ID'  => 0,
 				'user_id'          => $user_id,
-				'comment_author'   => $user->display_name,
-				'comment_content'  => wp_kses_post( $content ),
+				'comment_author'   => wp_slash( $user->display_name ), // Both are unslashed when saved.
+				'comment_content'  => wp_slash( wp_kses_post( $content ) ),
 				'comment_type'     => self::COMMENT_TYPE,
 				'comment_parent'   => $parent_id,
 				'comment_approved' => 1,

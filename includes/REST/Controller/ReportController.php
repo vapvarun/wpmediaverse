@@ -293,7 +293,7 @@ class ReportController extends WP_REST_Controller {
 			$type,
 			$id,
 			sanitize_text_field( $request->get_param( 'reason' ) ),
-			sanitize_textarea_field( $request->get_param( 'details' ) )
+			\WPMediaVerse\Core\TemplateHelpers::plain_text_to_save( (string) $request->get_param( 'details' ) )
 		);
 
 		if ( false === $result ) {
