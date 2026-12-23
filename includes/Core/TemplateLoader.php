@@ -1937,25 +1937,18 @@ class TemplateLoader {
 	private static function find_single_media( string $slug ): ?array {
 		$repo = Plugin::container()->get( 'media_repository' );
 
-		// Look up by slug first, then by numeric ID.
-		if ( Text::is_digits( $slug ) ) {
-			$media = $repo->get_batch( array( (int) $slug ) )[ (int) $slug ] ?? null;
+		// The link name first, then the media number (MediaRepository::find_by_link, shared with REST).
+		$media = $repo->find_by_link( $slug );
 
-			// `get_batch()` does not filter status, and this route must not serve
-			// a trashed item as a public page.
-			if ( $media && 'publish' !== (string) ( $media['status'] ?? '' ) && ! self::is_held( $media ) ) {
-				$media = null;
+		// An upload held for review has a page for those who may see it (its
+		// author and moderators), so its tile is not a dead link. can_view_media()
+		// decides who; everyone else gets the missing-item 404.
+		if ( ! $media ) {
+			$held = $repo->get_by_slug( $slug, 'draft' );
+			if ( ! $held && Text::is_digits( $slug ) ) {
+				$held = $repo->get_batch( array( (int) $slug ) )[ (int) $slug ] ?? null;
 			}
-		} else {
-			$media = $repo->get_by_slug( $slug );
-
-			// An upload held for review has a page for those who may see it (its
-			// author and moderators), so its tile is not a dead link. can_view_media()
-			// below decides who; everyone else gets the missing-item 404.
-			if ( ! $media ) {
-				$held  = $repo->get_by_slug( $slug, 'draft' );
-				$media = $held && self::is_held( $held ) ? $held : null;
-			}
+			$media = $held && self::is_held( (array) $held ) ? $held : null;
 		}
 
 		return $media ? (array) $media : null;

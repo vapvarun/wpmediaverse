@@ -198,6 +198,14 @@ interface MediaRepositoryInterface {
 	public function get_by_slug( string $slug, string $status = 'publish' ): ?array;
 
 	/**
+	 * The published item a /media/{name}/ link names: link name first, then a media number.
+	 *
+	 * @param string $name Link name or media number.
+	 * @return array<string, mixed>|null
+	 */
+	public function find_by_link( string $name ): ?array;
+
+	/**
 	 * Bulk-load media rows.
 	 *
 	 * @param array $media_ids Media IDs.

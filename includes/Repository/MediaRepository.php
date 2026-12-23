@@ -3605,6 +3605,24 @@ class MediaRepository implements MediaRepositoryInterface {
 	}
 
 	/**
+	 * The published item a /media/{name}/ link names: its link name first, then, for a name of only digits
+	 * that no item uses, the media number. Pages, REST ?slug= and permalink resolution share this one rule.
+	 *
+	 * @param string $name Link name or media number.
+	 * @return array<string, mixed>|null
+	 */
+	public function find_by_link( string $name ): ?array {
+		$row = $this->get_by_slug( $name );
+		if ( ! $row && \WPMediaVerse\Core\Text::is_digits( $name ) ) {
+			$row = $this->get_batch( array( (int) $name ) )[ (int) $name ] ?? null;
+			if ( $row && 'publish' !== (string) ( $row['status'] ?? '' ) ) {
+				$row = null;
+			}
+		}
+		return $row ? (array) $row : null;
+	}
+
+	/**
 	 * Look up a media item by its slug.
 	 *
 	 * @param string $slug   Media slug.
@@ -7184,11 +7202,10 @@ class MediaRepository implements MediaRepositoryInterface {
 		if ( '' !== $path && 0 === strpos( trailingslashit( $path ), $base ) ) {
 			$rest = rawurldecode( trim( substr( $path, strlen( $base ) ), '/' ) );
 			if ( '' !== $rest && false === strpos( $rest, '/' ) && '@' !== $rest[0] ) {
-				if ( \WPMediaVerse\Core\Text::is_digits( $rest ) && $this->exists( (int) $rest ) ) {
-					$id = (int) $rest;
-				} else {
-					$row = $this->get_by_slug( $rest );
-					$id  = $row ? (int) ( $row['media_id'] ?? 0 ) : 0;
+				$row = $this->find_by_link( $rest );
+				$id  = $row ? (int) ( $row['media_id'] ?? 0 ) : 0;
+				if ( ! $id && \WPMediaVerse\Core\Text::is_digits( $rest ) && $this->exists( (int) $rest ) ) {
+					$id = (int) $rest; // An item that is not published still resolves to its own number, as before.
 				}
 			}
 		}
@@ -7360,6 +7377,10 @@ class MediaRepository implements MediaRepositoryInterface {
 		$base = sanitize_title( $title );
 		if ( empty( $base ) ) {
 			return 'media-' . strtolower( wp_generate_password( 8, false ) );
+		}
+		// A link name of only digits (camera files such as 1000136963.jpg) reads as a media number in /media/{x}/.
+		if ( \WPMediaVerse\Core\Text::is_digits( $base ) ) {
+			$base = 'media-' . $base;
 		}
 
 		// At most two queries: the plain slug, then -1 to -4 together. Past that

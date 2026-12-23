@@ -407,7 +407,7 @@ class MediaController extends WP_REST_Controller {
 		if ( is_string( $slug ) && '' !== trim( $slug ) ) {
 			$mvs_by_slug = \WPMediaVerse\Core\Plugin::container()
 				->get( 'media_repository' )
-				->get_by_slug( sanitize_title( $slug ) );
+				->find_by_link( sanitize_title( $slug ) );
 
 			$found_id = $mvs_by_slug['media_id'] ?? 0;
 			// Same gate as the id route and the include branch below: a slug

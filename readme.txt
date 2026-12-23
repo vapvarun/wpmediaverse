@@ -137,6 +137,7 @@ Specific People privacy works, comment counts stay right, messages handle reacti
 * Improve  - An expired signed link to members-only, followers or private media still opens for a signed-in member who may see it.
 * Improve  - Push and notification text arrive in the recipient's language.
 * Improve  - Picking your own message reaction again takes it off, and reaction chips have a name for screen readers.
+* Fix      - A media link whose name is only digits (camera files such as 1000136963.jpg) opens that item, not a missing page or another item; new uploads get a name such as media-1000136963.
 * Fix      - Hide on Desktop, Tablet and Mobile now works on every block; a block already set to hide starts hiding after the update.
 * Fix      - Specific People privacy now opens an item to the people listed; before, nobody on the list could see it.
 * Fix      - Media comment counts stay right on every delete, unapprove, spam and trash, and a background recount repairs counts the old code left wrong.
