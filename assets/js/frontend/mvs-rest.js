@@ -916,7 +916,20 @@
 
 	window.mvsEmit = mvsEmit;
 
+	/**
+	 * A saved title or name as the member typed it ("a&lt;b" is "a<b"), read in an inert document: nothing in it runs.
+	 *
+	 * @param {string} saved Value as REST returns it.
+	 * @return {string} Text for textContent or an attribute, never for innerHTML.
+	 */
+	function plainText( saved ) {
+		return saved
+			? new DOMParser().parseFromString( String( saved ), 'text/html' ).body.textContent
+			: '';
+	}
+
 	window.mvsRest = {
+		plainText: plainText,
 		duplicateNote: duplicateNote,
 		pickedItems: pickedItems,
 		removePicked: removePicked,

@@ -403,7 +403,7 @@ class AlbumService {
 	 *                      failure or DB error.
 	 */
 	public function create( int $author_id, array $args ) {
-		$title = isset( $args['title'] ) ? sanitize_text_field( $args['title'] ) : '';
+		$title = isset( $args['title'] ) ? \WPMediaVerse\Core\TemplateHelpers::title_to_save( $args['title'] ) : '';
 		if ( '' === $title ) {
 			return new \WP_Error( 'mvs_missing_title', __( 'Album title is required.', 'wpmediaverse' ), array( 'status' => 400 ) );
 		}
@@ -412,7 +412,7 @@ class AlbumService {
 			array(
 				'post_type'     => 'mvs_album',
 				'post_title'    => $title,
-				'post_content'  => isset( $args['description'] ) ? wp_kses_post( $args['description'] ) : '',
+				'post_content'  => isset( $args['description'] ) ? \WPMediaVerse\Core\TemplateHelpers::description_to_save( $args['description'] ) : '',
 				'post_status'   => 'publish',
 				'post_author'   => $author_id,
 				// WordPress derives post_date from this; '' is its own default, meaning now.
@@ -500,11 +500,11 @@ class AlbumService {
 		// purpose -- tightening it is a separate change, not a side effect of
 		// moving the write into the service.
 		if ( array_key_exists( 'title', $args ) ) {
-			$update['post_title'] = sanitize_text_field( (string) $args['title'] );
+			$update['post_title'] = \WPMediaVerse\Core\TemplateHelpers::title_to_save( $args['title'] );
 		}
 
 		if ( array_key_exists( 'description', $args ) ) {
-			$update['post_content'] = wp_kses_post( (string) $args['description'] );
+			$update['post_content'] = \WPMediaVerse\Core\TemplateHelpers::description_to_save( $args['description'] );
 		}
 
 		if ( 1 === count( $update ) ) {

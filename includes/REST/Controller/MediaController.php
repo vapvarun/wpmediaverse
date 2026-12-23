@@ -952,8 +952,8 @@ class MediaController extends WP_REST_Controller {
 
 		$upload_service = Plugin::container()->get( 'upload' );
 		$args           = array(
-			'title'       => sanitize_text_field( $request->get_param( 'title' ) ?? '' ),
-			'description' => wp_kses_post( $request->get_param( 'description' ) ?? '' ),
+			'title'       => \WPMediaVerse\Core\TemplateHelpers::title_to_save( $request->get_param( 'title' ) ),
+			'description' => \WPMediaVerse\Core\TemplateHelpers::description_to_save( $request->get_param( 'description' ) ),
 			// A client picks draft or publish only; any other status comes from the create-args filter.
 			'status'      => 'draft' === $request->get_param( 'status' ) ? 'draft' : 'publish',
 		);
@@ -1150,7 +1150,7 @@ class MediaController extends WP_REST_Controller {
 
 		$title = $request->get_param( 'title' );
 		if ( null !== $title ) {
-			$clean_title = sanitize_text_field( $title );
+			$clean_title = \WPMediaVerse\Core\TemplateHelpers::title_to_save( $title );
 
 			// An explicitly-sent empty title is a mistake, not "leave it
 			// alone" — silently ignoring it would let the edit modal appear
@@ -1191,7 +1191,7 @@ class MediaController extends WP_REST_Controller {
 
 		$description = $request->get_param( 'description' );
 		if ( null !== $description ) {
-			$update_data['description'] = wp_kses_post( $description );
+			$update_data['description'] = \WPMediaVerse\Core\TemplateHelpers::description_to_save( $description );
 		}
 
 		// Update privacy.

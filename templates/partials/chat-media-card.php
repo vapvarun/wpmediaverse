@@ -22,11 +22,11 @@ defined( 'ABSPATH' ) || exit;
 		class="mvs-chat-msg__media-card-thumb"
 		data-wp-bind--src="context.item.media_share.thumbnail"
 		data-wp-bind--hidden="!context.item.media_share.thumbnail"
-		alt="" data-wp-bind--alt="context.item.media_share.title"
+		alt="" data-wp-bind--alt="context.item.mediaTitle"
 		loading="lazy"
 	/>
 	<div class="mvs-chat-msg__media-card-body">
-		<div class="mvs-chat-msg__media-card-title" data-wp-text="context.item.media_share.title"></div>
+		<div class="mvs-chat-msg__media-card-title" data-wp-text="context.item.mediaTitle"></div>
 		<div class="mvs-chat-msg__media-card-type" data-wp-text="context.item.media_share.type"></div>
 	</div>
 </a>
