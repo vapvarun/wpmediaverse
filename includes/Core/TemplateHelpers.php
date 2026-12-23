@@ -992,22 +992,28 @@ class TemplateHelpers implements TemplateHelpersInterface {
 	/**
 	 * An album or collection description as its page shows it.
 	 *
-	 * The description goes through the_content like any post, but a shortcode a
-	 * member typed in it stays text: "[" is written as "&#x5B;", which shows as
-	 * "[" and is never read as a shortcode. An author trusted with unfiltered
-	 * HTML keeps working shortcodes (same rule as WP Career Board).
+	 * A password-protected one shows the password form, as the_content() does.
+	 * An author trusted with unfiltered HTML gets the full the_content filter,
+	 * shortcodes and blocks included (same rule as WP Career Board). Anyone else
+	 * wrote plain text: it never runs shortcodes or blocks. Block comments are
+	 * removed, "[" is written as "&#x5B;" (shown as "[", never read as a
+	 * shortcode), and paragraphs are kept.
 	 *
 	 * @since 2.8.3
 	 *
 	 * @param \WP_Post $post Album or collection.
-	 * @return string Description HTML, filtered by the_content.
+	 * @return string Description HTML.
 	 */
 	public static function description_html( \WP_Post $post ): string {
-		$content = (string) $post->post_content;
-		if ( ! user_can( (int) $post->post_author, 'unfiltered_html' ) ) { // phpcs:ignore WordPress.WP.Capabilities -- a property of the author, not a gate for the viewer.
-			$content = str_replace( '[', '&#x5B;', $content );
+		if ( post_password_required( $post ) ) {
+			return get_the_password_form( $post );
 		}
-		return (string) apply_filters( 'the_content', $content ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- core filter.
+		$content = (string) $post->post_content;
+		if ( user_can( (int) $post->post_author, 'unfiltered_html' ) ) { // phpcs:ignore WordPress.WP.Capabilities -- a property of the author, not a gate for the viewer.
+			return (string) apply_filters( 'the_content', $content ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- core filter.
+		}
+		$content = (string) preg_replace( '#<!--\s*/?wp:.*?-->#s', '', $content );
+		return wp_kses_post( wpautop( str_replace( '[', '&#x5B;', $content ) ) );
 	}
 
 	/**

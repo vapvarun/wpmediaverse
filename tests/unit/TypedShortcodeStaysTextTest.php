@@ -55,4 +55,21 @@ class TypedShortcodeStaysTextTest extends WP_UnitTestCase {
 		$album = self::factory()->post->create_and_get( array( 'post_author' => $admin, 'post_content' => 'Beach trip [probe] photos' ) );
 		$this->assertStringContainsString( 'PROBE-RAN', TemplateHelpers::description_html( $album ) );
 	}
+
+	public function test_member_description_never_renders_a_block(): void {
+		$member = self::factory()->user->create( array( 'role' => 'subscriber' ) );
+		$album  = self::factory()->post->create_and_get( array( 'post_author' => $member, 'post_content' => 'Beach <!-- wp:shortcode -->[probe]<!-- /wp:shortcode --> trip' ) );
+		$html   = TemplateHelpers::description_html( $album );
+		$this->assertStringNotContainsString( 'PROBE-RAN', $html );
+		$this->assertStringNotContainsString( 'wp:', $html );
+		$this->assertStringContainsString( '&#x5B;probe]', $html );
+	}
+
+	public function test_password_protected_description_shows_the_form(): void {
+		$member = self::factory()->user->create( array( 'role' => 'subscriber' ) );
+		$album  = self::factory()->post->create_and_get( array( 'post_author' => $member, 'post_content' => 'Secret beach', 'post_password' => 'sand' ) );
+		$html   = TemplateHelpers::description_html( $album );
+		$this->assertStringNotContainsString( 'Secret beach', $html );
+		$this->assertStringContainsString( 'post_password', $html );
+	}
 }
