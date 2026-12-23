@@ -237,7 +237,7 @@ class AppCredentials {
 			// apps built before it.
 			'app_password' => array(
 				'password' => $created[0],
-				'uuid'     => (string) ( $created[1]['uuid'] ?? '' ),
+				'uuid'     => (string) $created[1]['uuid'],
 				'name'     => $app_name,
 				'username' => $user->user_login,
 			),

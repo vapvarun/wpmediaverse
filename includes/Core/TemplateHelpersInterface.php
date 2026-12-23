@@ -225,7 +225,7 @@ interface TemplateHelpersInterface {
 	 *
 	 * @since 2.8.2
 	 *
-	 * @param array $args archive_url, search, filter_tag, filter_cat, invalid_tag, invalid_cat.
+	 * @param array<string,mixed> $args archive_url, search, filter_tag, filter_cat, invalid_tag, invalid_cat.
 	 * @return string Escaped HTML.
 	 */
 	public function render_explore_empty_state( array $args ): string;

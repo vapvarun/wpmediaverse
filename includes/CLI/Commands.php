@@ -274,8 +274,11 @@ class Commands {
 	 *     wp mvs recount-comments
 	 *
 	 * @subcommand recount-comments
+	 *
+	 * @param array<int,string>    $args       Positional arguments (none).
+	 * @param array<string,string> $assoc_args Flags.
 	 */
-	public function recount_comments( $args, $assoc_args ) {
+	public function recount_comments( array $args, array $assoc_args ): void {
 		$size    = max( 1, (int) Utils\get_flag_value( $assoc_args, 'batch-size', \WPMediaVerse\Social\CommentService::RECOUNT_BATCH ) );
 		$last_id = 0;
 		$scanned = 0;

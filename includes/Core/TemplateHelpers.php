@@ -2386,7 +2386,7 @@ class TemplateHelpers implements TemplateHelpersInterface {
 	 *
 	 * @since 2.8.2
 	 *
-	 * @param array $args {
+	 * @param array<string,mixed> $args {
 	 *     @type string $archive_url Explore URL "Browse all media" returns to. Required.
 	 *     @type string $search      Search term. Default the request's (explore_search()).
 	 *     @type string $filter_tag  Resolved tag slug filtered on.

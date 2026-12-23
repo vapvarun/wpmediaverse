@@ -959,7 +959,7 @@ class MediaController extends WP_REST_Controller {
 		 *
 		 * @since 2.8.2
 		 *
-		 * @param array<string,mixed> $args    Arguments for UploadService::handle().
+		 * @param array<string,mixed>|WP_Error $args Arguments for UploadService::handle(); a WP_Error refuses.
 		 * @param WP_REST_Request     $request The create request.
 		 */
 		$args = apply_filters( 'mvs_rest_media_create_args', $args, $request );

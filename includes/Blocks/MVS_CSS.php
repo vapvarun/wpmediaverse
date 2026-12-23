@@ -56,6 +56,12 @@ class MVS_CSS {
 		'hideOnMobile'  => '(max-width: 767px)',
 	);
 
+	/**
+	 * A CSS unit the owner picked, or $default when it is not a string.
+	 *
+	 * @param mixed  $raw     Stored unit.
+	 * @param string $default Unit to fall back to.
+	 */
 	private static function unit( $raw, string $default = 'px' ): string {
 		$mvs_unit = is_string( $raw ) ? strtolower( trim( $raw ) ) : '';
 

@@ -823,7 +823,7 @@ class CommentService {
 			'fixed'   => 0,
 			'last_id' => $after_media_id,
 		);
-		if ( '' !== $wpdb->last_error ) {
+		if ( self::query_failed() ) {
 			return self::recount_stopped( $stopped );
 		}
 		if ( ! $rows ) {
@@ -845,7 +845,7 @@ class CommentService {
 			OBJECT_K
 		);
 		// A failed count is not "no comments": writing it would set the whole batch to 0.
-		if ( '' !== $wpdb->last_error ) {
+		if ( self::query_failed() ) {
 			return self::recount_stopped( $stopped );
 		}
 
@@ -866,6 +866,16 @@ class CommentService {
 			'fixed'   => $fixed,
 			'last_id' => (int) end( $rows )->media_id,
 		);
+	}
+
+	/**
+	 * Whether the last database query failed. Read fresh each time: a failed count is not "no comments".
+	 *
+	 * @phpstan-impure
+	 */
+	private static function query_failed(): bool {
+		global $wpdb;
+		return '' !== (string) $wpdb->last_error;
 	}
 
 	/**

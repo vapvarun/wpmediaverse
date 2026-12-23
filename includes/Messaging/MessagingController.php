@@ -879,7 +879,7 @@ class MessagingController extends WP_REST_Controller {
 		}
 
 		// The message just sent, not the conversation's newest: another member may have posted in between.
-		return new WP_REST_Response( $this->sent_message( $conv_id, $user_id, (int) ( $result['message_id'] ?? 0 ) ), 201 );
+		return new WP_REST_Response( $this->sent_message( $conv_id, $user_id, (int) $result['message_id'] ), 201 );
 	}
 
 	/**

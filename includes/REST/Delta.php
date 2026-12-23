@@ -83,7 +83,7 @@ final class Delta {
 	 * @param string $since     UTC MySQL datetime, or ''.
 	 * @param int    $after     Cursor id, or 0.
 	 * @param string $cursor_at The cursor row's creation time, or '' when it no longer exists.
-	 * @return array{0:string[],1:array} Fragments to AND together, and their params.
+	 * @return array{0:string[],1:array<int,string|int>} Fragments to AND together, and their params.
 	 */
 	public static function where( string $date_col, string $id_col, string $since, int $after, string $cursor_at ): array {
 		$sql    = array();

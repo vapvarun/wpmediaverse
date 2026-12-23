@@ -3797,12 +3797,12 @@ class MessagingService {
 	public static function moderation_text( string $html ): string {
 		$parts = array( wp_strip_all_tags( (string) preg_replace( '/<br\s*\/?>/i', "\n", $html ) ) );
 		$tags  = new \WP_HTML_Tag_Processor( $html );
-		while ( $tags->next_tag( 'a' ) ) {
+		while ( $tags->next_tag( array( 'tag_name' => 'a' ) ) ) {
 			$parts[] = (string) $tags->get_attribute( 'href' ); // The processor decodes entities in attribute values.
 			$parts[] = (string) $tags->get_attribute( 'title' );
 		}
 		$parts[0] = html_entity_decode( $parts[0], ENT_QUOTES | ENT_HTML5, 'UTF-8' ); // decode-ok: handed to moderation filters as text, never output.
-		return trim( implode( ' ', array_filter( $parts, 'strlen' ) ) );
+		return trim( implode( ' ', array_filter( $parts, static fn( string $part ): bool => '' !== $part ) ) );
 	}
 
 	/**
@@ -3918,7 +3918,7 @@ class MessagingService {
 
 		// A viewer who may not see the media learns nothing about it, not even its title: any member can
 		// put any media id in a message. The owner's own share is visible to the thread (PrivacyService).
-		$su   = $container->get( 'signed_urls' );
+		$su   = $container->has( 'signed_urls' ) ? $container->get( 'signed_urls' ) : null;
 		$view = $su ? $su->generate( $media_id, $viewer_id ) : false;
 		if ( $su ? ! is_string( $view ) : ! $container->get( 'privacy' )->can_view( $media_id, $viewer_id ) ) {
 			return null;

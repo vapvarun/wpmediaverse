@@ -251,7 +251,7 @@ class NotificationService {
 	 * @param int    $per_page Results per page.
 	 * @param int    $page     Page number.
 	 * @param string $filter   'all', 'unread', or a specific type.
-	 * @param array  $delta    Optional `since` / `after` from \WPMediaVerse\REST\Delta::from_request().
+	 * @param array<string,mixed> $delta Optional `since` / `after` from \WPMediaVerse\REST\Delta::from_request().
 	 * @return array { notifications: array, total: int }
 	 */
 	public function get_notifications( int $user_id, int $per_page = 20, int $page = 1, string $filter = 'all', array $delta = array() ): array {
