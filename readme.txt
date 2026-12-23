@@ -158,6 +158,9 @@ Specific People privacy works, comment counts stay right, messages handle reacti
 * Fix      - Notifications, album names and image descriptions for screen readers in My Media show "&" and "<" as typed.
 * Fix      - Editing a Followers album shows its real privacy and offers every level the site allows.
 * Fix      - A tag of two words in the lightbox, such as "lake district", opens its Explore page instead of "not found".
+* Fix      - A photo caption typed on several lines keeps its lines in the lightbox, as on the media page.
+* Fix      - Short Explore tag chips such as "All" have their label centred.
+* Fix      - My Media no longer scrolls sideways on a phone when the notification bell shows an unread count.
 * Fix      - Edit, tags, replace, share, report and download work on a site installed in a subfolder.
 * Security - The app sign-in password field accepts the account password only.
 * Security - A private or members-only album or collection has no embed card for anyone, and a card saved before it went hidden stops showing.

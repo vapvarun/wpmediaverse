@@ -4108,6 +4108,8 @@ a.mvs-dashboard-card-title:hover {
     display: inline-block;
     min-width: 44px;
     text-align: center;
+    /* The tap-target rule makes the chip a flex box, where text-align does not centre a short label. */
+    justify-content: center;
     padding: 4px 14px;
     background: var(--mvs-surface-2);
     border-radius: 16px;
@@ -5548,8 +5550,9 @@ a.mvs-dashboard-card-title:hover {
 
 .mvs-notification-badge {
     position: absolute;
-    top: -6px;
-    inset-inline-end: -8px;
+    /* Inside the 44px button: hung outside it, the badge widened a phone page when the bell ends the row. */
+    inset-block-start: 0;
+    inset-inline-end: 0;
     background: var(--mvs-danger);
     color: var(--mvs-bg);
     font-size: 11px;
@@ -8000,6 +8003,11 @@ a.mvs-dashboard-card-thumb:focus-visible {
 
 .mvs-lightbox-desc strong {
     margin-inline-end: 6px;
+}
+
+/* A caption typed on several lines keeps them, as the media page does. */
+.mvs-lightbox-desc span {
+    white-space: pre-line;
 }
 
 .mvs-lightbox-comments {
