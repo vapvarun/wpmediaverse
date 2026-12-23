@@ -51,6 +51,7 @@ Every hook Free and Pro fire, generated from the code (`php bin/hooks-reference.
 | `mvs_app_connect_bridge` | filter | Free | 2.3.0 |
 | `mvs_app_connect_schemes` | filter | Free | 2.3.0 |
 | `mvs_app_credential_issued` | action | Free | 2.3.0 |
+| `mvs_app_enabled` | filter | Free | 2.8.2 |
 | `mvs_app_interests_cache_ttl` | filter | Free | 1.9.0 |
 | `mvs_app_page_ids` | filter | Free | 2.0.0 |
 | `mvs_app_password_login_enabled` | filter | Free | 2.3.0 |
@@ -232,6 +233,7 @@ Every hook Free and Pro fire, generated from the code (`php bin/hooks-reference.
 | `mvs_has_custom_avatar` | filter | Free | 2.4.0 |
 | `mvs_hide_submenu_slugs` | filter | Free | 1.1.3 |
 | `mvs_hold_uploads_for_moderation` | filter | Free | 1.6.0 |
+| `mvs_host_owned_notification_types` | filter | Free | 2.8.2 |
 | `mvs_layout_assets` | action | Pro | 1.0.0 |
 | `mvs_layout_choices` | filter | Free | 2.6.0 |
 | `mvs_layout_config` | filter | Pro | 1.0.0 |
@@ -277,6 +279,7 @@ Every hook Free and Pro fire, generated from the code (`php bin/hooks-reference.
 | `mvs_media_privacy_clamped_by_album` | action | Free | 2.3.0 |
 | `mvs_media_replaced` | action | Free | 1.8.0 |
 | `mvs_media_response` | filter | Free | 1.0.0 |
+| `mvs_media_restore_status` | filter | Free | 2.8.2 |
 | `mvs_media_restored` | action | Free | 2.4.0 |
 | `mvs_media_row_actions` | filter | Free | 2.8.0 |
 | `mvs_media_shared` | action | Free | 1.0.0 |
@@ -303,6 +306,7 @@ Every hook Free and Pro fire, generated from the code (`php bin/hooks-reference.
 | `mvs_messaging_enabled` | filter | Free | 2.6.0 |
 | `mvs_messaging_poll_intervals` | filter | Free | 1.0.0 |
 | `mvs_messaging_transport` | filter | Free | 1.0.0 |
+| `mvs_min_app_version` | filter | Free | 2.8.2 |
 | `mvs_moderation_changed` | action | Free | 1.0.0 |
 | `mvs_moderation_hide_sets_private` | filter | Free | 2.6.0 |
 | `mvs_moderation_tabs` | filter | Free | 1.1.0 |
@@ -385,6 +389,8 @@ Every hook Free and Pro fire, generated from the code (`php bin/hooks-reference.
 | `mvs_rest_gate_resolve_targets` | filter | Free | 2.1.0 |
 | `mvs_rest_gate_unresolved` | action | Free | 2.1.0 |
 | `mvs_rest_gated_route_prefixes` | filter | Free | 2.2.0 |
+| `mvs_rest_media_create_args` | filter | Free | 2.8.2 |
+| `mvs_rest_media_created` | filter | Free | 2.8.2 |
 | `mvs_rest_pagination_max` | filter | Free + Pro | 1.0.0 |
 | `mvs_rest_require_auth` | filter | Free + Pro | 2.2.0 |
 | `mvs_rest_timestamp_keys` | filter | Free | 2.1.0 |
@@ -422,6 +428,7 @@ Every hook Free and Pro fire, generated from the code (`php bin/hooks-reference.
 | `mvs_story_duration_hours` | filter | Free | 2.6.4 |
 | `mvs_story_expired` | action | Pro | 1.9.0 |
 | `mvs_story_keep_item` | filter | Pro | 2.6.4 |
+| `mvs_story_status_viewable` | filter | Free | 2.8.2 |
 | `mvs_streak_milestone` | action | Pro | 1.0.0 |
 | `mvs_strip_dead_bp_links` | filter | Free | 1.8.0 |
 | `mvs_suggestions_cache_ttl` | filter | Free | 1.9.0 |
@@ -1121,7 +1128,7 @@ add_filter( 'mvs_app_config_features', function( array $features ) : array {
 
 #### `mvs_app_config_branding`
 
-Filters the white-label branding array returned by `GET /app/config`. No Free setting drives this - Pro's Mobile App Branding settings (accent color, logo, login background, dark-mode default) populate it. Do not add site name/description/icon here; those come from the core `/wp-json/` index.
+Filters the white-label branding array returned by `GET /app/config`. No Free setting drives this - Pro's Mobile App Branding settings (accent color, logo, login background, dark-mode default) populate it. An `app_name` key names the app on the sign-in screen; without one the site title is used.
 
 **Parameters:**
 
@@ -1772,7 +1779,7 @@ Fires after a message is stored, for every row in a conversation. That includes 
 | `$message_id` | int | New message ID |
 | `$conversation_id` | int | Conversation the message belongs to |
 | `$sender_id` | int | Sending user ID (for a system line, the member who made the change) |
-| `$recipient_ids` | int[] | Array of recipient user IDs |
+| `$recipient_ids` | int[] | Recipient user IDs: members still in the conversation and anyone with a pending message request. Since 2.8.2 it never includes someone who left or was removed. |
 | `$message_type` | string | `text`, `media_share`, `image`, `video`, `audio`, `voice`, `file` or `system`. Added in 2.8.0. |
 
 A system line is not counted as unread and MediaVerse sends no notification for it. If your listener notifies members, awards points or counts messages, check `$message_type` and skip `system`. A listener registered with 4 arguments keeps working, but it cannot tell a system line from a message. Push it to open chats if you show messages live.

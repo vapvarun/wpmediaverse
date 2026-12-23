@@ -15,6 +15,11 @@
 
 import { store, getContext, getElement } from '@wordpress/interactivity';
 import { syncEvents } from '../../../assets/js/frontend/sync-events.js';
+import {
+	plainText,
+	editableText,
+	tagSlug,
+} from '../../../assets/js/frontend/plain-text.js';
 import { neighbourTile, groupStart, orderLikeGrid } from './lightbox-steps.js';
 
 // i18n: this is a script MODULE, so window.wp.i18n.__() is English-locked here
@@ -42,6 +47,21 @@ const inSiteZone = ( tz, opts = {} ) => {
 		return opts;
 	}
 };
+
+/**
+ * The MediaVerse REST root, ending in a slash. It comes from rest_url() in PHP, so a site in a subfolder
+ * (example.com/site/) or on plain permalinks (?rest_route=) gets the right address; the page's origin would not.
+ *
+ * @return {string} The REST root URL.
+ */
+function restRoot() {
+	return (
+		window.mvsBpActions?.restUrl ||
+		`${ String(
+			window.mvsRestConfig?.restBase || '/wp-json/mvs/v1'
+		).replace( /\/+$/, '' ) }/`
+	);
+}
 
 function gmtToMs( s ) {
 	s = String( s || '' );
@@ -266,7 +286,9 @@ function mapLightboxComment( c ) {
 		author_url: c.author_url || '',
 		date: c.date,
 		date_human: c.date_human || new Date( c.date ).toLocaleDateString( document.documentElement.lang || undefined, inSiteZone( state.timeZone ) ),
-		content: c.content,
+		// Shown as text; the saved form stays in raw for the edit field.
+		content: plainText( c.content ),
+		raw: c.content,
 		// Kept so the delete confirm can say how many replies go with it.
 		replies: Array.isArray( c.replies ) ? c.replies : [],
 		canEdit: !! ( isOwn && age < editWindow ),
@@ -468,13 +490,13 @@ const { state, actions } = store( 'mvs/shared-ui', {
 			const album = state.editModalAlbum;
 			return album
 				? ( state.i18n?.editFollowsAlbum || 'This photo follows album "%1$s" (%2$s). Change the album\'s privacy, or take the photo out of the album.' )
-					.replace( '%1$s', album.title || '' )
+					.replace( '%1$s', plainText( album.title ) )
 					.replace( '%2$s', state.privacyShortLabel( album.privacy || 'public' ) )
 				: '';
 		},
 		followsAlbumText( album ) {
 			return ( state.i18n?.followsAlbum || 'Follows album "%1$s" (%2$s)' )
-				.replace( '%1$s', album.title || '' )
+				.replace( '%1$s', plainText( album.title ) )
 				.replace( '%2$s', state.privacyShortLabel( album.privacy || 'public' ) );
 		},
 		get editModalOverlayVisible() {
@@ -769,21 +791,21 @@ const { state, actions } = store( 'mvs/shared-ui', {
 			return state.lightboxMediaData?.file_type || '';
 		},
 		get lightboxTitle() {
-			return state.lightboxMediaData?.title || '';
+			return plainText( state.lightboxMediaData?.title );
 		},
 		// Same alt as the grid card.
 		get lightboxAlt() {
-			return state.lightboxMediaData?.alt || state.lightboxMediaData?.title || '';
+			return plainText( state.lightboxMediaData?.alt || state.lightboxMediaData?.title );
 		},
 		get lightboxDescription() {
-			return state.lightboxMediaData?.description || '';
+			return plainText( state.lightboxMediaData?.description );
 		},
 		// Each tag links to Explore filtered by it, like the single media page.
 		get lightboxTags() {
 			const base = state.exploreUrl || '';
 			return ( state.lightboxMediaData?.tags || [] ).map( ( name ) => ( {
 				name,
-				url: base ? `${ base }${ base.includes( '?' ) ? '&' : '?' }mvs_tag=${ encodeURIComponent( name ) }` : '',
+				url: base ? `${ base }${ base.includes( '?' ) ? '&' : '?' }mvs_tag=${ encodeURIComponent( tagSlug( name ) ) }` : '',
 			} ) );
 		},
 		get lightboxHasTags() {
@@ -1138,8 +1160,7 @@ const { state, actions } = store( 'mvs/shared-ui', {
 			if ( state.popularTagsLoaded ) return;
 			state.popularTagsLoaded = true; // race-guard before the await.
 			try {
-				const restUrl = window.mvsBpActions?.restUrl
-					|| ( window.location.origin + '/wp-json/mvs/v1/' );
+				const restUrl = restRoot();
 				const res = await window.mvsRest.restFetch( `${ restUrl }tags/cloud?limit=8`, {
 					headers: { Accept: 'application/json' },
 				} );
@@ -1205,13 +1226,12 @@ const { state, actions } = store( 'mvs/shared-ui', {
 			state.editModalError = '';
 
 			try {
-				const restUrl = window.mvsBpActions?.restUrl
-					|| ( window.location.origin + '/wp-json/mvs/v1/' );
+				const restUrl = restRoot();
 				const res = await window.mvsRest.restFetch( `${ restUrl }media/${ id }` );
 				if ( ! res.ok ) throw new Error( 'fetch_failed' );
 				const data = res.data;
-				state.editModalTitle = data.title || '';
-				state.editModalDescription = data.description || '';
+				state.editModalTitle = editableText( data.title );
+				state.editModalDescription = editableText( data.description );
 				state.editModalPrivacy = data.privacy || 'public';
 				state.editModalAlbum = data.album || null;
 				state.editModalAllowDownload = data.allow_download !== false;
@@ -1277,8 +1297,7 @@ const { state, actions } = store( 'mvs/shared-ui', {
 		},
 		async updateEditTagInput() {
 			state.editModalTagInput = getElement().ref?.value || '';
-			const restUrl = window.mvsBpActions?.restUrl
-				|| ( window.location.origin + '/wp-json/mvs/v1/' );
+			const restUrl = restRoot();
 			await actions.searchTags( state.editModalTagInput, restUrl );
 			state.editModalTagResults = ( state.tagResults || [] )
 				.filter( ( t ) => ! state.editModalTagList.includes( t ) );
@@ -1334,8 +1353,7 @@ const { state, actions } = store( 'mvs/shared-ui', {
 			state.editModalReplaceProgress = '0%';
 			let item = null;
 			try {
-				const restUrl = window.mvsBpActions?.restUrl
-					|| ( window.location.origin + '/wp-json/mvs/v1/' );
+				const restUrl = restRoot();
 				// A replacement video can be large: show how much has been sent.
 				const res = await window.mvsRest.uploadMedia( `${ restUrl }media/${ id }/replace`, file, {}, ( loaded, total ) => {
 					state.editModalReplaceProgress = Math.min( 100, Math.round( ( loaded / total ) * 100 ) ) + '%';
@@ -1380,8 +1398,7 @@ const { state, actions } = store( 'mvs/shared-ui', {
 			state.editModalCanRetry = false;
 
 			try {
-				const restUrl = window.mvsBpActions?.restUrl
-					|| ( window.location.origin + '/wp-json/mvs/v1/' );
+				const restUrl = restRoot();
 				const body = {
 					title: state.editModalTitle,
 					description: state.editModalDescription,
@@ -1600,7 +1617,7 @@ const { state, actions } = store( 'mvs/shared-ui', {
 			// Suggest tags for the word being typed, as pills under the field
 			// Same search the edit modal uses.
 			const typing = state.uploadModalTags.split( ',' ).pop().trim();
-			actions.searchTags( typing, window.mvsBpActions?.restUrl || ( window.location.origin + '/wp-json/mvs/v1/' ) );
+			actions.searchTags( typing, restRoot() );
 		},
 		updateUploadPrivacy( event ) {
 			state.uploadModalPrivacy = event.target.value;
@@ -1627,7 +1644,11 @@ const { state, actions } = store( 'mvs/shared-ui', {
 				const rows = Array.isArray( res.data ) ? res.data : [];
 				state.userAlbums = rows
 					.filter( ( a ) => a && ( a.can_edit || a.is_owner ) )
-					.map( ( a ) => ( { id: a.id, title: a.title || 'Untitled', privacy: a.privacy || 'public' } ) );
+					.map( ( a ) => ( {
+						id: a.id,
+						title: plainText( a.title ) || 'Untitled',
+						privacy: a.privacy || 'public',
+					} ) );
 			} catch {
 				state.userAlbums = [];
 			}
@@ -1905,7 +1926,7 @@ const { state, actions } = store( 'mvs/shared-ui', {
 			document.body.style.overflow = 'hidden';
 
 			// Find REST URL + nonce from any existing Interactivity context on the page.
-			let restUrl = '/wp-json/mvs/v1/';
+			let restUrl = restRoot();
 			let nonce = '';
 			let isLoggedIn = false;
 			const ctxEl = document.querySelector( '[data-wp-interactive="mvs/shared-ui"][data-wp-context]' );
@@ -2136,7 +2157,7 @@ const { state, actions } = store( 'mvs/shared-ui', {
 					lastSaved = e.detail;
 					const id = e.detail?.mediaId;
 					if ( ! id || id !== state.lightboxMediaId ) return;
-					const restUrl = window.mvsBpActions?.restUrl || ( window.location.origin + '/wp-json/mvs/v1/' );
+					const restUrl = restRoot();
 					try {
 						const f = await window.mvsRest.restFetch( restUrl + 'media/' + id + '/favorite' );
 						if ( f.ok ) state.lightboxIsFavorited = !! f.data.favorited;
@@ -2193,7 +2214,7 @@ const { state, actions } = store( 'mvs/shared-ui', {
 		startEditLightboxComment() {
 			const item = getContext().item;
 			if ( ! item ) return;
-			item.editText = item.content;
+			item.editText = editableText( item.raw );
 			item.editing = true;
 		},
 		updateLightboxEditText( event ) {
@@ -2224,7 +2245,8 @@ const { state, actions } = store( 'mvs/shared-ui', {
 					body: { content: item.editText.trim() },
 				} );
 				if ( res.ok && res.data ) {
-					item.content = res.data.content;
+					item.raw = res.data.content;
+					item.content = plainText( res.data.content );
 					item.editing = false;
 					item.editText = '';
 					actions.showToast( ( state.i18n?.commentUpdated || 'Comment updated.' ), 'success' );
@@ -2360,8 +2382,7 @@ const { state, actions } = store( 'mvs/shared-ui', {
 			// cancel the native picker, didn't fail clipboard).
 			if ( shared && data?.id ) {
 				try {
-					const restUrl = window.mvsBpActions?.restUrl
-						|| ( window.location.origin + '/wp-json/mvs/v1/' );
+					const restUrl = restRoot();
 					await window.mvsRest.restFetch( `${ restUrl }media/${ data.id }/share`, {
 						method: 'POST',
 					} );
@@ -2378,8 +2399,7 @@ const { state, actions } = store( 'mvs/shared-ui', {
 			// form and nothing would be reported.
 			const id = state.lightboxMediaData?.id;
 			if ( id ) {
-				const restUrl = window.mvsBpActions?.restUrl
-					|| ( window.location.origin + '/wp-json/mvs/v1/' );
+				const restUrl = restRoot();
 				actions.promptReport( `${ restUrl }media/${ id }/report` );
 			}
 		},
@@ -2400,7 +2420,7 @@ const { state, actions } = store( 'mvs/shared-ui', {
 			// download attr value.
 			const a = document.createElement( 'a' );
 			a.href = data.file_url;
-			a.download = data.title || 'media';
+			a.download = plainText( data.title ) || 'media';
 			a.rel = 'noopener';
 			document.body.appendChild( a );
 			a.click();
@@ -2408,8 +2428,7 @@ const { state, actions } = store( 'mvs/shared-ui', {
 
 			// Best-effort stat increment — non-blocking.
 			try {
-				const restUrl = window.mvsBpActions?.restUrl
-					|| ( window.location.origin + '/wp-json/mvs/v1/' );
+				const restUrl = restRoot();
 				await window.mvsRest.restFetch( `${ restUrl }media/${ data.id }/download`, {
 					method: 'POST',
 				} );

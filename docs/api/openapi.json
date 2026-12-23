@@ -2,7 +2,7 @@
     "openapi": "3.1.0",
     "info": {
         "title": "WPMediaVerse REST API",
-        "version": "2.8.1",
+        "version": "2.8.2",
         "description": "REST API for WPMediaVerse (Free + Pro). Free routes live under `mvs/v1` and Pro routes under `mvs-pro/v1`; this one document covers both. BuddyNext and the mobile app use this same contract.\n\nThis document is generated from the live route registrations with every route-gating feature switched on, scoped to the MediaVerse namespaces only, so it never includes routes from other plugins on the same install.",
         "contact": {
             "name": "WPMediaVerse",
@@ -5730,7 +5730,7 @@
                     }
                 },
                 "requestBody": {
-                    "required": true,
+                    "required": false,
                     "content": {
                         "application/json": {
                             "schema": {
@@ -5739,14 +5739,17 @@
                                     "collection_id": {
                                         "type": "integer"
                                     },
+                                    "collection_ids": {
+                                        "type": "array",
+                                        "items": {
+                                            "type": "integer"
+                                        }
+                                    },
                                     "member": {
                                         "type": "boolean",
                                         "default": true
                                     }
-                                },
-                                "required": [
-                                    "collection_id"
-                                ]
+                                }
                             }
                         }
                     }
@@ -5940,6 +5943,11 @@
                                             "android",
                                             "web"
                                         ]
+                                    },
+                                    "app_id": {
+                                        "type": "string",
+                                        "maxLength": 36,
+                                        "description": "The name of the app the device belongs to, such as mediaverse."
                                     }
                                 },
                                 "required": [
@@ -7697,6 +7705,10 @@
                                     "app_id": {
                                         "type": "string",
                                         "description": "Stable per-install id, so a repeat login replaces the row instead of adding another."
+                                    },
+                                    "device_name": {
+                                        "type": "string",
+                                        "description": "Label for the credential when app_name is not sent (the shared app login sends this)."
                                     }
                                 },
                                 "required": [
@@ -8731,6 +8743,17 @@
                         "description": ""
                     },
                     {
+                        "name": "before",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "default": 0
+                        },
+                        "description": "Items older than this message id (the X-MVS-Next-Cursor of the previous page)."
+                    },
+                    {
                         "name": "per_page",
                         "in": "query",
                         "required": false,
@@ -8792,6 +8815,28 @@
                             "default": 0
                         },
                         "description": ""
+                    },
+                    {
+                        "name": "after",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "default": 0
+                        },
+                        "description": "Messages newer than this message id (the X-MVS-Newer-Cursor of a page)."
+                    },
+                    {
+                        "name": "around",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "default": 0
+                        },
+                        "description": "A page centred on this message id, for jumping to a search hit."
                     },
                     {
                         "name": "per_page",
@@ -8885,6 +8930,11 @@
                                     },
                                     "metadata": {
                                         "type": "object"
+                                    },
+                                    "client_request_id": {
+                                        "type": "string",
+                                        "pattern": "^[A-Za-z0-9_-]{8,64}$",
+                                        "description": "Client-generated id; a repeat with the same id returns the first result instead of creating again."
                                     }
                                 }
                             }
@@ -8925,6 +8975,17 @@
                             "type": "string"
                         },
                         "description": ""
+                    },
+                    {
+                        "name": "before",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "default": 0
+                        },
+                        "description": "Matches older than this message id (the X-MVS-Next-Cursor of the previous page)."
                     },
                     {
                         "name": "per_page",
@@ -9045,6 +9106,26 @@
                 "operationId": "get_mvs_v1_feed",
                 "security": [],
                 "parameters": [
+                    {
+                        "name": "since",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "string",
+                            "format": "date-time"
+                        },
+                        "description": "Only items created at or after this time (ISO 8601). Merge by id: the item the time came from is returned again."
+                    },
+                    {
+                        "name": "after",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "minimum": 1
+                        },
+                        "description": "Cursor: the id of the last item already shown. Returns the items that follow it, and replaces page."
+                    },
                     {
                         "name": "scope",
                         "in": "query",
@@ -9221,6 +9302,31 @@
                         "cookieNonce": []
                     }
                 ],
+                "parameters": [
+                    {
+                        "name": "page",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "minimum": 1,
+                            "default": 1
+                        },
+                        "description": ""
+                    },
+                    {
+                        "name": "per_page",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "minimum": 1,
+                            "maximum": 100,
+                            "default": 100
+                        },
+                        "description": ""
+                    }
+                ],
                 "responses": {
                     "200": {
                         "description": "Success"
@@ -9290,6 +9396,36 @@
                             "default": 1
                         },
                         "description": ""
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Success"
+                    },
+                    "401": {
+                        "description": "Authentication required or invalid."
+                    },
+                    "403": {
+                        "description": "Not permitted."
+                    },
+                    "404": {
+                        "description": "Not found."
+                    }
+                }
+            }
+        },
+        "/mvs/v1/me/counts": {
+            "get": {
+                "tags": [
+                    "Current member"
+                ],
+                "operationId": "get_mvs_v1_me_counts",
+                "security": [
+                    {
+                        "appPassword": []
+                    },
+                    {
+                        "cookieNonce": []
                     }
                 ],
                 "responses": {
@@ -9412,6 +9548,11 @@
                                     "token": {
                                         "type": "string",
                                         "maxLength": 255
+                                    },
+                                    "app_id": {
+                                        "type": "string",
+                                        "maxLength": 36,
+                                        "description": "The name of the app the device belongs to, such as mediaverse."
                                     }
                                 },
                                 "required": [
@@ -9820,6 +9961,26 @@
                 ],
                 "parameters": [
                     {
+                        "name": "since",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "string",
+                            "format": "date-time"
+                        },
+                        "description": "Only items created at or after this time (ISO 8601). Merge by id: the item the time came from is returned again."
+                    },
+                    {
+                        "name": "after",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "minimum": 1
+                        },
+                        "description": "Cursor: the id of the last item already shown. Returns the items that follow it, and replaces page."
+                    },
+                    {
                         "name": "include",
                         "in": "query",
                         "required": false,
@@ -10100,6 +10261,26 @@
                     }
                 ],
                 "parameters": [
+                    {
+                        "name": "since",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "string",
+                            "format": "date-time"
+                        },
+                        "description": "Only items created at or after this time (ISO 8601). Merge by id: the item the time came from is returned again."
+                    },
+                    {
+                        "name": "after",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "minimum": 1
+                        },
+                        "description": "Cursor: the id of the last item already shown. Returns the items that follow it, and replaces page."
+                    },
                     {
                         "name": "per_page",
                         "in": "query",
@@ -10638,6 +10819,26 @@
                 "security": [],
                 "parameters": [
                     {
+                        "name": "since",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "string",
+                            "format": "date-time"
+                        },
+                        "description": "Only items created at or after this time (ISO 8601). Merge by id: the item the time came from is returned again."
+                    },
+                    {
+                        "name": "after",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "minimum": 1
+                        },
+                        "description": "Cursor: the id of the last item already shown. Returns the items that follow it, and replaces page."
+                    },
+                    {
                         "name": "include",
                         "in": "query",
                         "required": false,
@@ -10842,6 +11043,23 @@
                     },
                     "404": {
                         "description": "Not found."
+                    }
+                },
+                "requestBody": {
+                    "required": false,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "properties": {
+                                    "client_request_id": {
+                                        "type": "string",
+                                        "pattern": "^[A-Za-z0-9_-]{8,64}$",
+                                        "description": "Client-generated id; a repeat with the same id returns the first result instead of creating again."
+                                    }
+                                }
+                            }
+                        }
                     }
                 }
             }
@@ -11749,6 +11967,11 @@
                                     "from_activity": {
                                         "type": "integer",
                                         "default": 0
+                                    },
+                                    "client_request_id": {
+                                        "type": "string",
+                                        "pattern": "^[A-Za-z0-9_-]{8,64}$",
+                                        "description": "Client-generated id; a repeat with the same id returns the first result instead of creating again."
                                     }
                                 },
                                 "required": [
@@ -13497,6 +13720,17 @@
                             "minimum": 1,
                             "maximum": 50,
                             "default": 10
+                        },
+                        "description": ""
+                    },
+                    {
+                        "name": "page",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "minimum": 1,
+                            "default": 1
                         },
                         "description": ""
                     }

@@ -70,6 +70,37 @@ class AppCredentials {
 	);
 
 	/**
+	 * May the MediaVerse app connect to this site at all?
+	 *
+	 * Every app is Pro-only (owner rule, 2026-12-20). This fails closed: Free alone answers false, and Pro answers
+	 * true while its licence is valid, with no grace period. `/app/config` reports it as `app_enabled`, and
+	 * exchange() refuses sign-in when it is false.
+	 *
+	 * @since 2.8.2
+	 */
+	public static function app_enabled(): bool {
+		/**
+		 * May the MediaVerse app connect to this site?
+		 *
+		 * Fails closed: the app opens only on `=== true`.
+		 *
+		 * @since 2.8.2
+		 *
+		 * @param bool $enabled Whether the app may connect.
+		 */
+		return true === apply_filters( 'mvs_app_enabled', false );
+	}
+
+	/**
+	 * What every sign-in door says while the app is off.
+	 *
+	 * @since 2.8.2
+	 */
+	public static function not_enabled_message(): string {
+		return __( 'The app is not turned on for this community. Ask the site owner.', 'wpmediaverse' );
+	}
+
+	/**
 	 * Is the credentials exchange available on this site?
 	 *
 	 * Owner switch, default ON. An owner running 2FA will want every member
@@ -97,9 +128,17 @@ class AppCredentials {
 	 * @param string $app_name Label shown in the member's profile.
 	 * @param string $app_id   Stable per-install id; `AppConnect`'s pruner
 	 *                         keys reconnect-replacement on it.
-	 * @return array{user_login:string,password:string,app_id:string}|WP_Error
+	 * @return array{user_login:string,password:string,app_id:string,app_password:array{password:string,uuid:string,name:string,username:string}}|WP_Error
 	 */
 	public static function exchange( string $username, string $password, string $app_name, string $app_id ) {
+		if ( ! self::app_enabled() ) {
+			return new WP_Error(
+				'mvs_app_not_enabled',
+				self::not_enabled_message(),
+				array( 'status' => 403 )
+			);
+		}
+
 		if ( ! self::is_enabled() ) {
 			return new WP_Error(
 				'mvs_app_passwords_off',
@@ -119,7 +158,12 @@ class AppCredentials {
 			);
 		}
 
+		// The field takes the account password only, as on wp-login.php. Inside a REST request core
+		// would also accept an application password here, so a leaked key could mint a new one that
+		// outlives its own revoke.
+		add_filter( 'application_password_is_api_request', '__return_false', PHP_INT_MAX );
 		$user = wp_authenticate( $username, $password );
+		remove_filter( 'application_password_is_api_request', '__return_false', PHP_INT_MAX );
 
 		if ( is_wp_error( $user ) ) {
 			return self::translate_auth_error( $user );
@@ -154,9 +198,9 @@ class AppCredentials {
 			);
 		}
 
-		// No pre-prune needed: AppConnect::forget_older_installs() runs on
-		// core's wp_create_application_password action and replaces older
-		// rows for this app_id, whichever door minted the new one.
+		// This door is ours, so the mint replaces the install's older rows:
+		// AppConnect::forget_older_installs() acts only on a marked mint.
+		AppConnect::note_own_connect( (int) $user->ID, $app_id );
 		$created = \WP_Application_Passwords::create_new_application_password(
 			$user->ID,
 			array(
@@ -186,9 +230,17 @@ class AppCredentials {
 		do_action( 'mvs_app_credential_issued', $user->ID, $app_id, $app_name );
 
 		return array(
-			'user_login' => $user->user_login,
-			'password'   => $created[0],
-			'app_id'     => $app_id,
+			'user_login'   => $user->user_login,
+			'password'     => $created[0],
+			'app_id'       => $app_id,
+			// The standard shape (wp-app-auth §2), which the shared kit login reads; the flat keys above stay for
+			// apps built before it.
+			'app_password' => array(
+				'password' => $created[0],
+				'uuid'     => (string) $created[1]['uuid'],
+				'name'     => $app_name,
+				'username' => $user->user_login,
+			),
 		);
 	}
 

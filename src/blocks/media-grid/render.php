@@ -51,6 +51,23 @@ $mvs_show_pagination = ! isset( $attributes['showPagination'] ) || ! empty( $att
 $gap            = isset( $attributes['gap'] ) ? absint( $attributes['gap'] ) : 8;
 $mvs_user_id    = isset( $attributes['userId'] ) ? absint( $attributes['userId'] ) : 0; // 0 = no filter; > 0 scopes to post_author.
 
+// The block's own style settings (spacing, border, typography, shadow,
+// visibility) apply whichever layout draws it, so the wrapper comes first.
+$mvs_block_uid = ! empty( $attributes['uniqueId'] ) ? $attributes['uniqueId'] : '';
+$mvs_classes = trim(
+	implode(
+		' ',
+		array_filter(
+			array(
+				'mvs-media-grid-block',
+				$mvs_block_uid ? 'mvs-block-' . sanitize_html_class( $mvs_block_uid ) : '',
+				\WPMediaVerse\Blocks\StandardAttributes::visibility_classes( $attributes ),
+			)
+		)
+	)
+);
+$wrapper       = empty( $mvs_shortcode_context ) ? get_block_wrapper_attributes( array( 'class' => $mvs_classes ) ) : 'class="' . esc_attr( $mvs_classes ) . '"';
+
 // A layout this grid cannot draw (a Pro platform layout, or the site's feed
 // layout when none is set) is drawn by whoever can.
 $mvs_layout_html = \WPMediaVerse\Shortcodes\Shortcodes::gallery_layout_html(
@@ -66,8 +83,19 @@ $mvs_layout_html = \WPMediaVerse\Shortcodes\Shortcodes::gallery_layout_html(
 	)
 );
 if ( '' !== $mvs_layout_html ) {
-	echo $mvs_layout_html; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped field by field by the renderer.
+	// Only what the owner set: a saved block leaves out attributes still at their
+	// default, so a page nobody edited looks as before (no 24px default padding,
+	// no 0 radius over the layout's own corners).
+	if ( empty( $mvs_shortcode_context ) && isset( $block ) && $block instanceof \WP_Block ) {
+		\WPMediaVerse\Blocks\MVS_CSS::add( $mvs_block_uid, (array) ( $block->parsed_block['attrs'] ?? array() ) );
+	}
+	// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- wrapper from get_block_wrapper_attributes()/esc_attr(); the layout is escaped field by field by its renderer.
+	echo '<div ' . $wrapper . '>' . $mvs_layout_html . '</div>';
 	return;
+}
+
+if ( empty( $mvs_shortcode_context ) ) {
+	\WPMediaVerse\Blocks\MVS_CSS::add( $mvs_block_uid, $attributes );
 }
 
 // Pagination support -- static front pages use 'page', archive pages use 'paged'.
@@ -230,23 +258,6 @@ $mvs_grid_group_counts   = \WPMediaVerse\Core\Plugin::container()->get( 'media_r
 $mvs_grid_group_kinds    = \WPMediaVerse\Core\Plugin::container()->get( 'media_repository' )->gallery_tile_kinds( $mvs_page_ids, null, $mvs_grid_gallery_filter );
 
 $max_num_pages = $mvs_per_page > 0 ? (int) ceil( $found_posts / $mvs_per_page ) : 1;
-$mvs_block_uid = ! empty( $attributes['uniqueId'] ) ? $attributes['uniqueId'] : '';
-if ( empty( $mvs_shortcode_context ) ) {
-	\WPMediaVerse\Blocks\MVS_CSS::add( $mvs_block_uid, $attributes );
-}
-$mvs_classes = trim(
-	implode(
-		' ',
-		array_filter(
-			array(
-				'mvs-media-grid-block',
-				$mvs_block_uid ? 'mvs-block-' . sanitize_html_class( $mvs_block_uid ) : '',
-				\WPMediaVerse\Blocks\StandardAttributes::visibility_classes( $attributes ),
-			)
-		)
-	)
-);
-$wrapper       = empty( $mvs_shortcode_context ) ? get_block_wrapper_attributes( array( 'class' => $mvs_classes ) ) : 'class="' . esc_attr( $mvs_classes ) . '"';
 
 // Show lightbox: a tile click opens the shared-ui lightbox (load-more.js handles clicks inside
 // [data-mvs-grid-container]) instead of going to the media page. Off, the tile is a plain link.

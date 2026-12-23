@@ -173,6 +173,9 @@ class ProfileController extends WP_REST_Controller {
 		// Surface onboarding state so the app shows the activation flow only once.
 		if ( is_array( $profile ) ) {
 			$profile['onboarded'] = (bool) get_user_meta( get_current_user_id(), 'mvs_onboarded', true );
+			// Whether this member may start a group (filter mvs_can_create_group, e.g. a membership plan): the app
+			// hides New group when not, as the website does with canCreateGroup.
+			$profile['can_create_group'] = \WPMediaVerse\Messaging\MessagingController::can_create_group( get_current_user_id() );
 		}
 
 		return rest_ensure_response( $profile );

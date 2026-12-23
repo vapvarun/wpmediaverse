@@ -32,13 +32,23 @@ class PushService {
 	private const PLATFORMS = array( 'ios', 'android', 'web' );
 
 	/**
+	 * The `app_id` the MediaVerse app registers with (owner decisions 1 and 8, 2026-12-20). A device row names
+	 * the app it belongs to, so a member with two of our apps is never pushed the same event twice.
+	 *
+	 * @since 2.8.2
+	 */
+	public const APP_ID = 'mediaverse';
+
+	/**
 	 * Hook the dispatch onto notification creation.
 	 *
 	 * @since 2.4.0
 	 * @return void
 	 */
 	public function register(): void {
-		add_action( 'mvs_notification_created', array( $this, 'dispatch' ), 10, 7 );
+		add_action( 'mvs_notification_created', array( $this, 'dispatch' ), 10, 8 );
+		// Decision 8: the host (BuddyNext names this source `mediaverse`) asks whether our app reaches the member.
+		add_filter( 'mediaverse_app_reaches_user', fn( $reaches, $user_id ) => (bool) $reaches || $this->member_has_app( (int) $user_id ), 10, 2 );
 	}
 
 	/**
@@ -70,14 +80,19 @@ class PushService {
 	 * changes hands is issued a fresh OS token, so this never blocks a real
 	 * re-registration. The same member re-registering just refreshes the row.
 	 *
+	 * `$app_id` names the app the device belongs to (`mediaverse` for ours); a member keeps one row per device,
+	 * so registering a second phone never removes the first.
+	 *
 	 * @since 2.4.0
+	 * @since 2.8.2 Added $app_id.
 	 *
 	 * @param int    $user_id  Owner.
 	 * @param string $platform ios|android|web.
 	 * @param string $token    Opaque device token.
+	 * @param string $app_id   The app's name, a slug of at most 36 characters; anything else is stored as unknown.
 	 * @return bool True on success.
 	 */
-	public function register_token( int $user_id, string $platform, string $token ): bool {
+	public function register_token( int $user_id, string $platform, string $token, string $app_id = '' ): bool {
 		global $wpdb;
 
 		$platform = in_array( $platform, self::PLATFORMS, true ) ? $platform : '';
@@ -98,17 +113,23 @@ class PushService {
 			return false;
 		}
 
+		$app_id = sanitize_key( $app_id );
+		$app_id = strlen( $app_id ) <= 36 ? $app_id : '';
+
+		$now = current_time( 'mysql', true );
+		// A register without an app id keeps the row's existing one.
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.NotPrepared -- table name is code-controlled; values are prepared.
 		$ok = $wpdb->query(
 			$wpdb->prepare(
-				'INSERT INTO ' . $this->table() . ' (user_id, platform, token, created_at, updated_at)
-				 VALUES (%d, %s, %s, %s, %s)
-				 ON DUPLICATE KEY UPDATE platform = VALUES(platform), updated_at = VALUES(updated_at)',
+				'INSERT INTO ' . $this->table() . ' (user_id, platform, token, app_id, created_at, updated_at)
+				 VALUES (%d, %s, %s, NULLIF(%s, \'\'), %s, %s)
+				 ON DUPLICATE KEY UPDATE platform = VALUES(platform), app_id = COALESCE(VALUES(app_id), app_id), updated_at = VALUES(updated_at)',
 				$user_id,
 				$platform,
 				$token,
-				current_time( 'mysql', true ),
-				current_time( 'mysql', true )
+				(string) $app_id,
+				$now,
+				$now
 			)
 		);
 
@@ -149,12 +170,31 @@ class PushService {
 	}
 
 	/**
-	 * Every device token registered to a member.
+	 * Whether MediaVerse pushes to the member's MediaVerse app: the app is on, something delivers, and a device is
+	 * registered (decision 8, 2026-12-20).
 	 *
-	 * @since 2.4.0
+	 * When true, MediaVerse pushes the event to that app and a host (BuddyNext) must not push it to its own app as
+	 * well; when false the host's app is the one to reach. The contract payload carries the same answer as
+	 * `product_app`.
+	 *
+	 * @since 2.8.2
 	 *
 	 * @param int $user_id Member.
-	 * @return array<int, array{platform:string, token:string}>
+	 * @return bool
+	 */
+	public function member_has_app( int $user_id ): bool {
+		// Off, or with nothing delivering (Pro gone, old device rows left), the app reaches nobody: the host must push.
+		return \WPMediaVerse\Auth\AppCredentials::app_enabled() && has_action( 'mvs_push_send' ) && array() !== $this->tokens_for( $user_id );
+	}
+
+	/**
+	 * The member's MediaVerse app devices (platform + token).
+	 *
+	 * @since 2.4.0
+	 * @since 2.8.2 Only devices of the MediaVerse app itself.
+	 *
+	 * @param int $user_id Member.
+	 * @return array<int,array{platform:string,token:string}>
 	 */
 	public function tokens_for( int $user_id ): array {
 		global $wpdb;
@@ -165,7 +205,8 @@ class PushService {
 
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.NotPrepared -- table name is code-controlled; value is prepared.
 		$rows = $wpdb->get_results(
-			$wpdb->prepare( 'SELECT platform, token FROM ' . $this->table() . ' WHERE user_id = %d', $user_id ),
+			// Only this product's own app: a row without an app id predates 2.8.2, when only our app registered here.
+			$wpdb->prepare( 'SELECT platform, token FROM ' . $this->table() . ' WHERE user_id = %d AND ( app_id IS NULL OR app_id = %s )', $user_id, self::APP_ID ),
 			ARRAY_A
 		);
 
@@ -189,9 +230,14 @@ class PushService {
 	 * @param int    $media_id        Related media, if any.
 	 * @param string $message         Rendered message.
 	 * @param string $link            Deep link.
+	 * @param int    $object_id       The row's object slot: the conversation for new_message (2.8.2).
 	 * @return void
 	 */
-	public function dispatch( $notification_id, $user_id, $type, $actor_id, $media_id, $message, $link ): void {
+	public function dispatch( $notification_id, $user_id, $type, $actor_id, $media_id, $message, $link, $object_id = 0 ): void {
+		if ( ! \WPMediaVerse\Auth\AppCredentials::app_enabled() ) {
+			return;
+		}
+
 		$user_id = (int) $user_id;
 		$type    = (string) $type;
 
@@ -224,7 +270,14 @@ class PushService {
 			'link'            => (string) $link,
 			'media_id'        => (int) $media_id,
 			'actor_id'        => (int) $actor_id,
+			// 2.8.2: where the push leads on the website, and which community sent it (a member can be signed in
+			// to several), so the app opens the right site and screen.
+			'url'             => (string) $link,
+			'site'            => home_url(),
 		);
+		if ( 'new_message' === $type && (int) $object_id > 0 ) {
+			$payload['conversation_id'] = (int) $object_id;
+		}
 
 		/**
 		 * Deliver a push to a member's devices.

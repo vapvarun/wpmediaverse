@@ -32,6 +32,15 @@ use WP_REST_Server;
 final class ConfigController extends WP_REST_Controller {
 
 	/**
+	 * App contract version. Raise it only when a field the app reads changes
+	 * meaning or moves; new fields are additive and keep it.
+	 *
+	 * @since 2.8.2
+	 * @var int
+	 */
+	public const CONTRACT_VERSION = 1;
+
+	/**
 	 * REST namespace.
 	 *
 	 * @var string
@@ -131,8 +140,8 @@ final class ConfigController extends WP_REST_Controller {
 		 * White-label branding exposed to clients via /app/config.
 		 *
 		 * No Free settings drive this yet; Pro or a white-label add-on supplies
-		 * values. Do NOT add site name/description/icon — those come from the
-		 * core `/wp-json/` index.
+		 * values. An `app_name` set here names the app on sign-in; without one
+		 * the site title is used.
 		 *
 		 * @since 1.9.0
 		 *
@@ -160,11 +169,21 @@ final class ConfigController extends WP_REST_Controller {
 		 */
 		$layout = (string) apply_filters( 'mvs_app_config_layout', 'grid' );
 
-		$config = array(
+		$config = self::app_contract() + array(
 			'accent_color'      => $branding['accent_color'] ?? null,
 			'logo_url'          => $branding['logo_url'] ?? null,
 			'login_bg_url'      => $branding['login_bg_url'] ?? null,
 			'dark_mode_default' => (bool) ( $branding['dark_mode_default'] ?? false ),
+
+			// The shared app-config shape every Wbcom app reads on sign-in (Jetonomy and
+			// BuddyNext send the same block). The top-level keys above stay for older readers.
+			'branding'          => array(
+				'app_name'             => (string) ( $branding['app_name'] ?? get_bloginfo( 'name' ) ),
+				'accent_color'         => (string) ( $branding['accent_color'] ?? '' ),
+				'logo_url'             => (string) ( $branding['logo_url'] ?? '' ),
+				'login_bg_url'         => (string) ( $branding['login_bg_url'] ?? '' ),
+				'color_scheme_default' => empty( $branding['dark_mode_default'] ) ? 'auto' : 'dark',
+			),
 			'layout'            => $layout,
 			'pro_active'        => \WPMediaVerse\Core\Plugin::is_pro_active(),
 			'features'          => array_map( 'boolval', $features ),
@@ -195,6 +214,11 @@ final class ConfigController extends WP_REST_Controller {
 				\WPMediaVerse\Core\TemplateHelpers::privacy_choices()
 			),
 			'default_privacy'   => \WPMediaVerse\Core\SettingsHelper::get_default_privacy(),
+
+			// Limits a client shows before the server refuses (a refused pin answers mvs_pin_limit with the same number).
+			'messaging'         => array(
+				'max_pinned' => \WPMediaVerse\Messaging\MessagingService::MAX_PINNED,
+			),
 		);
 
 		/**
@@ -212,7 +236,76 @@ final class ConfigController extends WP_REST_Controller {
 		 */
 		$config = (array) apply_filters( 'mvs_app_config', $config );
 
-		return $this->respond_with_etag( $config, $request );
+		// Changes whenever anything the app would receive changes, including a
+		// filter's answer, so the app can tell "same config" without a diff.
+		$config['config_version'] = md5( (string) wp_json_encode( $config ) );
+
+		return \WPMediaVerse\REST\ETag::respond( rest_ensure_response( $config ), $request );
+	}
+
+	/**
+	 * The app contract every Wbcom app reads first: which product this is, whether the app is on, the lowest
+	 * supported app version, and the site's reactions, report reasons, clock and hand-off links.
+	 *
+	 * @since 2.8.2
+	 *
+	 * @return array<string, mixed>
+	 */
+	private static function app_contract(): array {
+		// The app is Pro-only: one answer for this config and for sign-in.
+		$app_enabled = \WPMediaVerse\Auth\AppCredentials::app_enabled();
+
+		return array(
+			// The app contract (the same shape every Wbcom app reads). `app`
+			// names the product so a member who types another product's site
+			// gets "not a MediaVerse site", not a half-working app.
+			'app'              => 'mediaverse',
+			'contract_version' => self::CONTRACT_VERSION,
+			'app_enabled'      => $app_enabled,
+			// Why the app is off, in the words members see. Null while it is on.
+			'disabled'         => $app_enabled ? null : array(
+				'code'    => 'app_not_enabled',
+				'message' => __( 'This community has not turned on the app.', 'wpmediaverse' ),
+			),
+
+			/**
+			 * Lowest app version this site supports, as semver. Empty means no
+			 * floor. The app fails OPEN on an empty or malformed value, so a typo
+			 * never walls every member out.
+			 *
+			 * @since 2.8.2
+			 *
+			 * @param string $version Minimum app version.
+			 */
+			'min_app_version'  => (string) apply_filters( 'mvs_min_app_version', '' ),
+
+			// Reactions the site accepts, with the labels the web shows.
+			'reaction_types'   => array_map(
+				static fn( $type ) => array(
+					'value' => $type,
+					'label' => \WPMediaVerse\Core\TemplateHelpers::reaction_labels()[ $type ] ?? $type,
+				),
+				\WPMediaVerse\Social\ReactionService::TYPES
+			),
+
+			// Report reasons the site accepts (POST /media|comments|users|messages/{id}/report), with the labels the
+			// web shows, so the app's picker never offers a reason the server rejects.
+			'report_reasons'   => \WPMediaVerse\Social\ReportService::reason_labels(),
+
+			// The site's clock, so the app shows times the way the web does. No
+			// server timestamp here: it would change the ETag every second.
+			'time'             => array(
+				'site_timezone' => (string) get_option( 'timezone_string', '' ),
+				'gmt_offset'    => (float) get_option( 'gmt_offset', 0 ),
+			),
+
+			// Website pages the app hands off to, so it never guesses a path.
+			// `account` is core's profile URL, which BuddyPress and BuddyNext
+			// already point at their own account settings.
+			'links'            => array(
+				'account' => get_edit_profile_url( get_current_user_id() ),
+			),
+		);
 	}
 
 	/**
@@ -222,7 +315,7 @@ final class ConfigController extends WP_REST_Controller {
 	 * @return array<string, array{max_size:int, allowed_mimes:string[], accept:string}>
 	 */
 	private static function uploads_block( int $user_id ): array {
-		$door  = static fn( int $max, array $mimes ) => array(
+		$door = static fn( int $max, array $mimes ) => array(
 			'max_size'      => $max,
 			'allowed_mimes' => \WPMediaVerse\Services\UploadService::client_mimes( $mimes ),
 			'accept'        => \WPMediaVerse\Services\UploadService::accept_attribute( $mimes ),
@@ -232,55 +325,6 @@ final class ConfigController extends WP_REST_Controller {
 			'chat'   => $door( \WPMediaVerse\Messaging\MessagingController::max_attachment_size(), \WPMediaVerse\Messaging\MessagingController::allowed_attachment_types() ),
 			'avatar' => $door( \WPMediaVerse\Services\ProfileService::avatar_max_size( $user_id ), \WPMediaVerse\Services\ProfileService::avatar_types( $user_id ) ),
 		);
-	}
-
-	/**
-	 * Send the config with an ETag, answering 304 when nothing changed.
-	 *
-	 * The app fetches this on every cold start. It is a handful of options and a
-	 * few filters, so the cost is not the query — it is the payload crossing a
-	 * mobile connection to say nothing new. An ETag turns that into an empty 304.
-	 *
-	 * The tag is derived from the RESPONSE ITSELF rather than from a version
-	 * constant or a timestamp, so it changes exactly when what the client would
-	 * receive changes — including when a filter somewhere alters it. A tag keyed
-	 * on anything else eventually claims "unchanged" about a payload that did.
-	 *
-	 * @since 2.4.0
-	 *
-	 * @param array           $config  Config payload.
-	 * @param WP_REST_Request $request Request.
-	 * @return WP_REST_Response
-	 */
-	private function respond_with_etag( array $config, WP_REST_Request $request ) {
-		$etag = '"' . md5( (string) wp_json_encode( $config ) ) . '"';
-
-		// The route always hands us a WP_REST_Request, so no defensive branch.
-		$candidates = (string) $request->get_header( 'if_none_match' );
-
-		// A client may send several tags, and some proxies weaken them with a
-		// `W/` prefix. Compare each candidate rather than the raw header.
-		foreach ( array_map( 'trim', explode( ',', $candidates ) ) as $candidate ) {
-			if ( '' === $candidate ) {
-				continue;
-			}
-
-			if ( ltrim( $candidate, 'W/' ) === ltrim( $etag, 'W/' ) ) {
-				$response = new \WP_REST_Response( null, 304 );
-				$response->header( 'ETag', $etag );
-				$response->header( 'Cache-Control', 'private, must-revalidate' );
-
-				return $response;
-			}
-		}
-
-		$response = rest_ensure_response( $config );
-		$response->header( 'ETag', $etag );
-		// must-revalidate, not a max-age: a config the client keeps for an hour
-		// is a config an owner cannot turn off for an hour.
-		$response->header( 'Cache-Control', 'private, must-revalidate' );
-
-		return $response;
 	}
 
 	/**
@@ -373,6 +417,86 @@ final class ConfigController extends WP_REST_Controller {
 					'type'    => 'boolean',
 					'context' => array( 'view' ),
 				),
+				'branding'          => array(
+					'description' => __( 'Name, logo and colours the app shows on sign-in, in the shape every Wbcom app reads.', 'wpmediaverse' ),
+					'type'        => 'object',
+					'context'     => array( 'view' ),
+				),
+				'app'               => array(
+					'description' => __( 'Which app this site serves.', 'wpmediaverse' ),
+					'type'        => 'string',
+					'enum'        => array( 'mediaverse' ),
+					'context'     => array( 'view' ),
+				),
+				'contract_version'  => array(
+					'description' => __( 'App contract version.', 'wpmediaverse' ),
+					'type'        => 'integer',
+					'context'     => array( 'view' ),
+				),
+				'app_enabled'       => array(
+					'description' => __( 'Whether the app may connect: Pro active with an active licence.', 'wpmediaverse' ),
+					'type'        => 'boolean',
+					'context'     => array( 'view' ),
+				),
+				'disabled'          => array(
+					'description' => __( 'Why the app is not turned on (code and member-facing message); null when it is.', 'wpmediaverse' ),
+					'type'        => array( 'object', 'null' ),
+					'context'     => array( 'view' ),
+					'properties'  => array(
+						'code'    => array( 'type' => 'string' ),
+						'message' => array( 'type' => 'string' ),
+					),
+				),
+				'min_app_version'   => array(
+					'description' => __( 'Lowest supported app version (semver); empty for none.', 'wpmediaverse' ),
+					'type'        => 'string',
+					'context'     => array( 'view' ),
+				),
+				'config_version'    => array(
+					'description' => __( 'Changes whenever the config changes.', 'wpmediaverse' ),
+					'type'        => 'string',
+					'context'     => array( 'view' ),
+				),
+				'reaction_types'    => array(
+					'type'    => 'array',
+					'context' => array( 'view' ),
+					'items'   => array(
+						'type'       => 'object',
+						'properties' => array(
+							'value' => array( 'type' => 'string' ),
+							'label' => array( 'type' => 'string' ),
+						),
+					),
+				),
+				'report_reasons'    => array(
+					'type'    => 'array',
+					'context' => array( 'view' ),
+					'items'   => array(
+						'type'       => 'object',
+						'properties' => array(
+							'value' => array( 'type' => 'string' ),
+							'label' => array( 'type' => 'string' ),
+						),
+					),
+				),
+				'time'              => array(
+					'type'       => 'object',
+					'context'    => array( 'view' ),
+					'properties' => array(
+						'site_timezone' => array( 'type' => 'string' ),
+						'gmt_offset'    => array( 'type' => 'number' ),
+					),
+				),
+				'links'             => array(
+					'type'       => 'object',
+					'context'    => array( 'view' ),
+					'properties' => array(
+						'account' => array(
+							'type'   => 'string',
+							'format' => 'uri',
+						),
+					),
+				),
 				'pro_active'        => array(
 					'type'    => 'boolean',
 					'context' => array( 'view' ),
@@ -381,6 +505,14 @@ final class ConfigController extends WP_REST_Controller {
 					'type'                 => 'object',
 					'context'              => array( 'view' ),
 					'additionalProperties' => array( 'type' => 'boolean' ),
+				),
+				'messaging'         => array(
+					'description' => __( 'Messaging limits: max_pinned, how many conversations a member may pin.', 'wpmediaverse' ),
+					'type'        => 'object',
+					'context'     => array( 'view' ),
+					'properties'  => array(
+						'max_pinned' => array( 'type' => 'integer' ),
+					),
 				),
 				'uploads'           => array(
 					'description'          => __( 'Upload limits per door (media, chat, avatar): max_size in bytes, allowed_mimes, accept.', 'wpmediaverse' ),

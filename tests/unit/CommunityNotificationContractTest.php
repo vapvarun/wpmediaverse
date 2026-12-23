@@ -109,6 +109,7 @@ class CommunityNotificationContractTest extends WP_UnitTestCase {
 		// Repeats on the same media merge into one bell row.
 		$this->assertSame( 'media_reaction_' . $media, $seen['group_key'] );
 		$this->assertStringStartsWith( '{actor} and {others}', $seen['message_grouped'] );
+		$this->assertMatchesRegularExpression( '/^\{actor\} (?!and )/', $seen['message_single'], 'A merged row left with one person has its own words.' );
 	}
 
 	/**

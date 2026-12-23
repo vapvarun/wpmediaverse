@@ -94,7 +94,7 @@ class CliCommandHelpersTest extends WP_UnitTestCase {
 	public function test_the_storage_walk_covers_drafts(): void {
 		$args = $this->call( 'storage_walk_args' );
 
-		$this->assertSame( array( 'publish', 'draft' ), $args['status_in'] );
+		$this->assertSame( array( 'publish', 'draft', 'story' ), $args['status_in'] );
 		$this->assertSame( '', $args['status'], 'The single-status default must be cleared, or it narrows the set back to publish.' );
 	}
 

@@ -109,4 +109,25 @@ class FollowRequestedStateTest extends WP_UnitTestCase {
 		wp_set_current_user( 0 );
 		$this->assertFalse( $read()['follow_requested'], 'A guest has no request.' );
 	}
+
+	/**
+	 * Follower and following lists carry it per row too, so the app's row button shows Requested after a reload.
+	 */
+	public function test_follow_lists_report_a_pending_request(): void {
+		$third = self::factory()->user->create();
+		Plugin::container()->get( 'follows' )->follow( $this->member, $third ); // The member appears in $third's followers.
+		$row = function () use ( $third ) {
+			$rows = rest_do_request( new \WP_REST_Request( 'GET', '/mvs/v1/users/' . $third . '/followers' ) )->get_data();
+			return array_values( array_filter( $rows, fn( $r ) => $r['id'] === $this->member ) )[0];
+		};
+
+		$this->assertFalse( $row()['follow_requested'], 'Nothing pending: false.' );
+
+		add_filter( 'mvs_follow_is_requested', '__return_true' );
+		$this->assertTrue( $row()['follow_requested'], 'The community plugin answers the same filter.' );
+
+		Plugin::container()->get( 'follows' )->follow( $this->viewer, $this->member );
+		$this->assertFalse( $row()['follow_requested'], 'An active follow is not a request.' );
+		$this->assertTrue( $row()['is_following'] );
+	}
 }

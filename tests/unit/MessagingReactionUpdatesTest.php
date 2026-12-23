@@ -195,4 +195,66 @@ class MessagingReactionUpdatesTest extends WP_UnitTestCase {
 			'An outsider must not receive reaction updates for a conversation they are not in.'
 		);
 	}
+
+	/**
+	 * The emoji and the name of one reaction are the same reaction: one from an app and one from the
+	 * website count as 2, in the thread and in the live poll. The emoji row is written straight to the
+	 * table, as sites have it from before 2.8.2.
+	 *
+	 * @return void
+	 */
+	public function test_an_emoji_and_its_name_are_one_reaction(): void {
+		global $wpdb;
+		$since = gmdate( 'Y-m-d H:i:s' );
+		$this->service->add_reaction( $this->message_id, $this->reactor, 'like' );
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery
+		$wpdb->insert(
+			$wpdb->prefix . 'mvs_message_reactions',
+			array(
+				'message_id' => $this->message_id,
+				'user_id'    => $this->author,
+				'emoji'      => "\u{1F44D}",
+				'created_at' => $since,
+			)
+		);
+
+		$conversation = $this->service->find_or_create_conversation( $this->author, $this->reactor );
+		$messages     = $this->service->get_messages( (int) $conversation['conversation_id'], $this->author );
+		$updates      = $this->service->poll_reaction_updates( $this->author, $since );
+
+		foreach ( array( $messages[0]->reactions, $updates[0]['reactions'] ) as $reactions ) {
+			$this->assertCount( 1, $reactions );
+			$this->assertSame( 'like', $reactions[0]['emoji'] );
+			$this->assertSame( 2, $reactions[0]['count'] );
+			$this->assertEqualsCanonicalizing( array( $this->author, $this->reactor ), $reactions[0]['user_ids'] );
+		}
+	}
+
+	/**
+	 * What a client may send, and what every client gets back.
+	 *
+	 * @dataProvider reactions_sent
+	 *
+	 * @param string $sent     Value from the client.
+	 * @param string $expected Value returned.
+	 * @return void
+	 */
+	public function test_a_reaction_comes_back_by_name( string $sent, string $expected ): void {
+		$this->assertTrue( $this->service->add_reaction( $this->message_id, $this->reactor, $sent ) );
+		$this->assertSame( $expected, $this->service->get_message_reactions( $this->message_id )[0]['emoji'] );
+	}
+
+	/**
+	 * @return array<string,array{string,string}>
+	 */
+	public static function reactions_sent(): array {
+		return array(
+			'heart'                 => array( "\u{2764}\u{FE0F}", 'love' ),
+			'heart without variant' => array( "\u{2764}", 'love' ),
+			'angry'                 => array( "\u{1F621}", 'angry' ),
+			'a name'                => array( 'haha', 'haha' ),
+			'an add-on reaction'    => array( 'celebrate', 'celebrate' ),
+			'an emoji with no name' => array( "\u{1F64F}", "\u{1F64F}" ),
+		);
+	}
 }

@@ -207,6 +207,11 @@ class TemplateLoader {
 		// attachment file URLs when slug matches a WP attachment post.
 		add_filter( 'redirect_canonical', array( $this, 'prevent_attachment_redirect' ), 10, 2 );
 
+		// A hidden album or collection has no oEmbed card: core's embed route and the editor's Embed block ask this.
+		add_filter( 'oembed_request_post_id', array( $this, 'hide_private_embed' ) );
+		// An embed WordPress saved before the album went hidden: core keeps serving that copy, so check it when drawn.
+		add_filter( 'embed_oembed_html', array( $this, 'hide_saved_private_embed' ), 10, 2 );
+
 		// Stop core soft-404ing our virtual routes before we render them.
 		add_filter( 'pre_handle_404', array( $this, 'prevent_virtual_route_404' ), 10, 2 );
 
@@ -505,6 +510,10 @@ class TemplateLoader {
 	 * redirect /media/{slug}/ to the raw file URL. This filter cancels
 	 * that redirect when our custom query vars are active.
 	 *
+	 * The short address of an album or collection (/?p=ID) is a 404 that WordPress
+	 * sends on to the page with the name in it. A visitor who may not open the item
+	 * gets no redirect, so the name stays hidden, as on the page itself.
+	 *
 	 * @param string $redirect_url The canonical URL WordPress wants to redirect to.
 	 * @param string $requested_url The original requested URL.
 	 * @return string|false The redirect URL, or false to cancel.
@@ -513,7 +522,124 @@ class TemplateLoader {
 		if ( self::is_virtual_route() ) {
 			return false;
 		}
+		$post_id = (int) max( get_query_var( 'p' ), get_query_var( 'page_id' ), get_query_var( 'attachment_id' ) );
+		if ( self::is_hidden_space( $post_id, false ) ) {
+			return false;
+		}
 		return $redirect_url;
+	}
+
+	/**
+	 * Give core's oEmbed no post for an album or collection a signed-out visitor may not see, so it answers 404.
+	 *
+	 * Asked as a visitor, never as the current user: WordPress saves an embed's HTML with the post that links to
+	 * it and shows that copy to every reader, so an owner's or admin's answer would leak the name to all of them.
+	 *
+	 * @param int $post_id The post core resolved from the embed URL.
+	 * @return int The post ID, or 0 when it is hidden.
+	 */
+	public function hide_private_embed( $post_id ) {
+		return self::is_hidden_space( (int) $post_id, true ) ? 0 : $post_id;
+	}
+
+	/**
+	 * Draw a plain link instead of a saved or fresh embed card of a hidden album or collection on this site.
+	 *
+	 * WordPress serves an embed it saved with a post for as long as the post is not re-saved, and keeps that copy
+	 * even when a new answer fails. Checking at draw time hides an old card at once and changes no stored row, so
+	 * the card comes back if the item is made public again.
+	 *
+	 * @param string|false $html The embed HTML.
+	 * @param string       $url  The embedded address.
+	 * @return string|false
+	 */
+	public function hide_saved_private_embed( $html, $url ) {
+		static $post_ids = array();
+
+		// Same host test as core's own embeds: any letter case, a leading www. optional.
+		$host = static function ( $address ): string {
+			return (string) preg_replace( '/^www\./', '', strtolower( (string) wp_parse_url( (string) $address, PHP_URL_HOST ) ) );
+		};
+		if ( ! is_string( $url ) || '' === $host( $url ) || $host( $url ) !== $host( home_url() ) ) {
+			return $html; // Other sites (YouTube and the like) cost nothing.
+		}
+		$parts = wp_parse_url( $url );
+		if ( ! isset( $post_ids[ $url ] ) ) {
+			// Every item the address names: an album or collection form (read by slug, which url_to_postid() cannot
+			// do) and core's own lookup on the site's host (url_to_postid() compares hosts case-sensitively). An
+			// address can name several, so each is checked and none overrides another.
+			$site_root        = (string) preg_replace( '#^(https?://[^/]+).*$#i', '$1', home_url() );
+			$post_ids[ $url ] = array_merge(
+				self::spaces_from_address( $parts ),
+				array( url_to_postid( $site_root . ( $parts['path'] ?? '/' ) . ( isset( $parts['query'] ) ? '?' . $parts['query'] : '' ) ) )
+			);
+		}
+		// Only IDs are cached: privacy can change mid-request. An album or collection reference that matches no item
+		// (renamed, trashed) and an ID whose post was deleted may still carry a saved name.
+		$hidden = false;
+		foreach ( $post_ids[ $url ] as $id ) {
+			if ( -1 === $id || ( $id > 0 && ( ! get_post( $id ) || self::is_hidden_space( $id, true ) ) ) ) {
+				$hidden = true;
+				break;
+			}
+		}
+		return $hidden ? sprintf( '<a href="%1$s">%1$s</a>', esc_url( $url ) ) : $html;
+	}
+
+	/**
+	 * Every album and collection an address names, by ?mvs_album= / ?mvs_collection= or by the permalink base.
+	 *
+	 * @param array<string, string>|false $parts The address, split by wp_parse_url().
+	 * @return int[] Post IDs, with -1 for each reference that matches no item; empty for any other address.
+	 */
+	private static function spaces_from_address( $parts ): array {
+		if ( ! is_array( $parts ) ) {
+			return array();
+		}
+		$home_path = trailingslashit( (string) wp_parse_url( home_url(), PHP_URL_PATH ) );
+		$path      = (string) ( $parts['path'] ?? '' );
+		wp_parse_str( (string) ( $parts['query'] ?? '' ), $query );
+		$ids = array();
+		foreach ( array( 'mvs_album', 'mvs_collection' ) as $type ) {
+			$object = get_post_type_object( $type );
+			if ( ! $object ) {
+				continue;
+			}
+			$slugs  = array();
+			$prefix = is_array( $object->rewrite ) ? $home_path . trim( (string) $object->rewrite['slug'], '/' ) . '/' : '';
+			if ( is_string( $object->query_var ) && isset( $query[ $object->query_var ] ) ) {
+				$slugs[] = is_scalar( $query[ $object->query_var ] ) ? (string) $query[ $object->query_var ] : '';
+			}
+			if ( '' !== $prefix && 0 === stripos( $path, $prefix ) ) {
+				$slugs[] = trim( substr( $path, strlen( $prefix ) ), '/' );
+			}
+			foreach ( $slugs as $slug ) {
+				// An array, or core adds attachments to the lookup.
+				$post  = '' !== $slug ? get_page_by_path( $slug, OBJECT, array( $type ) ) : null;
+				$ids[] = $post instanceof \WP_Post && $type === $post->post_type ? (int) $post->ID : -1;
+			}
+		}
+		return $ids;
+	}
+
+	/**
+	 * Is this an album or collection that must not be shown?
+	 *
+	 * @param int  $post_id    Post ID.
+	 * @param bool $as_visitor Answer for a signed-out visitor instead of the current user.
+	 * @return bool
+	 */
+	private static function is_hidden_space( int $post_id, bool $as_visitor ): bool {
+		if ( ! $post_id || ! in_array( get_post_type( $post_id ), array( 'mvs_album', 'mvs_collection' ), true ) ) {
+			return false;
+		}
+		// A private community lets no signed-out visitor in; its own can_access answer is about the current user.
+		$community_closed = $as_visitor
+			/** This filter is documented in includes/REST/CommunityPrivacyGate.php */
+			? (bool) apply_filters( 'mvs_rest_require_auth', false, null )
+			: \WPMediaVerse\REST\CommunityPrivacyGate::is_closed_to_visitor();
+		return $community_closed
+			|| ! Plugin::container()->get( 'privacy' )->can_view( $post_id, $as_visitor ? 0 : get_current_user_id(), \WPMediaVerse\Services\PrivacyService::SPACE_CPT );
 	}
 
 	/**
@@ -1812,25 +1938,18 @@ class TemplateLoader {
 	private static function find_single_media( string $slug ): ?array {
 		$repo = Plugin::container()->get( 'media_repository' );
 
-		// Look up by slug first, then by numeric ID.
-		if ( Text::is_digits( $slug ) ) {
-			$media = $repo->get_batch( array( (int) $slug ) )[ (int) $slug ] ?? null;
+		// The link name first, then the media number (MediaRepository::find_by_link, shared with REST).
+		$media = $repo->find_by_link( $slug );
 
-			// `get_batch()` does not filter status, and this route must not serve
-			// a trashed item as a public page.
-			if ( $media && 'publish' !== (string) ( $media['status'] ?? '' ) && ! self::is_held( $media ) ) {
-				$media = null;
+		// An upload held for review has a page for those who may see it (its
+		// author and moderators), so its tile is not a dead link. can_view_media()
+		// decides who; everyone else gets the missing-item 404.
+		if ( ! $media ) {
+			$held = $repo->get_by_slug( $slug, 'draft' );
+			if ( ! $held && Text::is_digits( $slug ) ) {
+				$held = $repo->get_batch( array( (int) $slug ) )[ (int) $slug ] ?? null;
 			}
-		} else {
-			$media = $repo->get_by_slug( $slug );
-
-			// An upload held for review has a page for those who may see it (its
-			// author and moderators), so its tile is not a dead link. can_view_media()
-			// below decides who; everyone else gets the missing-item 404.
-			if ( ! $media ) {
-				$held  = $repo->get_by_slug( $slug, 'draft' );
-				$media = $held && self::is_held( $held ) ? $held : null;
-			}
+			$media = $held && self::is_held( (array) $held ) ? $held : null;
 		}
 
 		return $media ? (array) $media : null;

@@ -24,10 +24,18 @@ const I18N = config.i18n || {};
 const __ = ( str ) => ( Object.prototype.hasOwnProperty.call( I18N, str ) ? I18N[ str ] : str );
 
 const REST   = config.restBase || '/wp-json/mvs/v1';
-// Known reaction characters -> vendored Fluent emoji files, so chat reactions
-// look like media reactions on every platform. Anything else stays text.
-const EMOJI_FILES = { '\u{1F44D}': 'like', '\u{2764}\u{FE0F}': 'love', '\u{2764}': 'love', '\u{1F602}': 'haha', '\u{1F62E}': 'wow', '\u{1F622}': 'sad', '\u{1F621}': 'angry' };
-const emojiIcon = ( ch ) => ( EMOJI_FILES[ ch ] && config.emojiBase ) ? config.emojiBase + EMOJI_FILES[ ch ] + '.svg' : '';
+// The server returns a reaction by name; these have a vendored Fluent picture, so chat reactions look
+// like media reactions on every platform. Anything else stays text.
+const REACTION_PICTURES = [ 'like', 'love', 'haha', 'wow', 'sad', 'angry' ];
+const emojiIcon = ( name ) => ( REACTION_PICTURES.includes( name ) && config.emojiBase ) ? config.emojiBase + name + '.svg' : '';
+// A reaction's name as the picker says it; an emoji with no name is read as itself, an add-on's own as "Reaction".
+const REACTION_NAMES = config.reactionNames || {};
+const reactionName = ( name ) => {
+	if ( Object.prototype.hasOwnProperty.call( REACTION_NAMES, name ) ) {
+		return REACTION_NAMES[ name ];
+	}
+	return /^[\p{L}\p{N}_-]+$/u.test( name ) ? __( 'Reaction' ) : name;
+};
 const NONCE  = config.nonce || '';
 const ME     = config.currentUser || {};
 const TRANSPORT = config.transport || { type: 'polling', intervals: { active: 3000, list: 10000, background: 30000 } };
@@ -148,12 +156,25 @@ let tempIdCounter = 0;
 // upload detect that it was cancelled and drop its stale response.
 let attachmentRequestId = 0;
 
+// What a member typed, as the HTML the messages route reads. Sent raw, "a<b then c" is an
+// unfinished tag there and everything after the "<" is dropped.
+function typedHtml( text ) {
+	return String( text ).replace( /&/g, '&amp;' ).replace( /</g, '&lt;' ).replace( />/g, '&gt;' );
+}
+
+// A stored message as the text a reader sees ("R&amp;D" is "R&D"). The parsed document is
+// inert: no script runs and nothing loads.
+function messageText( html ) {
+	const source = String( html == null ? '' : html ).replace( /<br\s*\/?>\n?/gi, '\n' );
+	return /[<&]/.test( source ) ? new DOMParser().parseFromString( source, 'text/html' ).body.textContent : source;
+}
+
 // Derive the sidebar preview string for a single message, mirroring the
 // server's MessagingService::send_message() preview rules so the frontend
 // recompute (after a delete) matches what the API would have stored.
 function messagePreview( msg ) {
 	if ( ! msg ) return '';
-	const content = ( msg.content || '' ).trim();
+	const content = messageText( msg.content ).trim();
 	if ( content ) return content.slice( 0, 100 );
 	switch ( msg.message_type ) {
 		case 'voice':
@@ -227,7 +248,46 @@ function listRow( conv ) {
 	}
 	conv.hasUnread = !! conv.unread_count;
 	conv.isRequest = 'request_pending' === conv.participant_status;
+	// The server's preview is the stored HTML with tags stripped, so "&lt;" is still an entity.
+	conv.last_message_preview = messageText( conv.last_message_preview );
 	return conv;
+}
+
+/**
+ * Set my one reaction on a message (null takes it off), then show it at once:
+ * the backend keeps one reaction per member, so adding drops me from any other.
+ *
+ * @param {number|string} msgId Message id.
+ * @param {string|null}   emoji Reaction name, or null to remove.
+ */
+function* setMyReaction( msgId, emoji ) {
+	const isMe = ( id ) => String( id ) === String( ME.id );
+	try {
+		yield apiFetch( '/messages/' + msgId + '/reactions', emoji
+			? { method: 'POST', body: JSON.stringify( { emoji } ) }
+			: { method: 'DELETE' }
+		);
+
+		state.messages = state.messages.map( m => {
+			if ( String( m.id ) !== String( msgId ) ) return m;
+			const reactions = ( m.reactions || [] ).map( r => {
+				const others = r.user_ids.filter( id => ! isMe( id ) );
+				return { ...r, user_ids: others, count: r.count - ( r.user_ids.length - others.length ) };
+			} );
+			if ( emoji ) {
+				const hit = reactions.find( r => r.emoji === emoji );
+				if ( hit ) {
+					hit.user_ids = [ ...hit.user_ids, ME.id ];
+					hit.count   += 1;
+				} else {
+					reactions.push( { emoji, count: 1, user_ids: [ ME.id ] } );
+				}
+			}
+			return enrichMessage( { ...m, reactions: reactions.filter( r => r.count > 0 ) } );
+		} );
+	} catch ( e ) {
+		// Silently fail: the next poll reconciles server truth.
+	}
 }
 
 function enrichMessage( msg ) {
@@ -300,7 +360,16 @@ function enrichMessage( msg ) {
 			// not the message — can resolve its own message. Plain camelCase: the
 			// Interactivity each does not track underscore-prefixed props.
 			const icon = emojiIcon( r.emoji );
-			return { ...r, mine, notMine: ! mine, reactedByLabel: label, messageId: msg.id, icon, noIcon: ! icon };
+
+			/* translators: 1: reaction name, e.g. Haha, 2: how many reacted. */
+			const mineFormat = __( '%1$s, %2$s, your reaction' );
+			/* translators: 1: reaction name, e.g. Haha, 2: how many reacted. */
+			const otherFormat = __( '%1$s, %2$s' );
+			// What a screen reader says: the reaction's name (the picker's names), its count, and whether it is mine.
+			const ariaLabel = ( mine ? mineFormat : otherFormat )
+				.replace( '%1$s', reactionName( r.emoji ) )
+				.replace( '%2$s', String( r.count ) );
+			return { ...r, mine, notMine: ! mine, reactedByLabel: label, ariaLabel, messageId: msg.id, icon, noIcon: ! icon };
 		} );
 	}
 	msg.notText    = msg.message_type !== 'text';
@@ -317,7 +386,9 @@ function enrichMessage( msg ) {
 	msg.moreOnHover  = msg.notImage && msg.notVideo;
 
 	// Show text content alongside attachments when both are present.
-	msg.hasTextContent = !! ( msg.content && msg.content.trim() );
+	// The shown text is its own field: content stays the stored HTML, so a re-enrich never decodes twice.
+	msg.text           = messageText( msg.content );
+	msg.hasTextContent = !! msg.text.trim();
 	msg.noTextContent  = ! msg.hasTextContent;
 
 	// Parse metadata if it's a JSON string.
@@ -336,7 +407,26 @@ function enrichMessage( msg ) {
 	if ( ! msg.parent_preview ) {
 		msg.parent_preview = { sender: '', content: '' };
 	}
+	msg.parentText = messageText( msg.parent_preview.content );
 	return msg;
+}
+
+/**
+ * A deleted or unsent message leaves the thread everywhere at once: its own
+ * bubble becomes the tombstone, and every reply that quotes it loses the
+ * quoted words. `flag` is the server column that changed.
+ */
+function hideMessage( messages, msgId, flag = 'is_deleted' ) {
+	const id = String( msgId );
+	return messages.map( ( m ) => {
+		if ( String( m.id ) === id ) {
+			return m.isDeleted ? m : enrichMessage( { ...m, [ flag ]: 1, content: '', message_type: 'text', metadata: null } );
+		}
+		if ( m.parent_preview && String( m.parent_preview.id ) === id && ! m.parent_preview.is_deleted ) {
+			return enrichMessage( { ...m, parent_preview: { ...m.parent_preview, content: __( 'This message was deleted' ), sender: '', is_deleted: true } } );
+		}
+		return m;
+	} );
 }
 
 const { state, actions } = store( 'mvs/messaging', {
@@ -727,7 +817,7 @@ const { state, actions } = store( 'mvs/messaging', {
 
 		// Reply preview.
 		get replyToName() { return state.replyingTo?.sender_name || ''; },
-		get replyToContent() { return state.replyingTo?.content || ''; },
+		get replyToContent() { return state.replyingTo?.text || ''; },
 		get hasReplyTo() { return !! state.replyingTo; },
 
 		// Search state.
@@ -1371,7 +1461,7 @@ const { state, actions } = store( 'mvs/messaging', {
 			if ( ! state.canSend || ! state.activeConversationId ) return;
 
 			state.sendingMessage = true;
-			const content = state.composerText.trim();
+			const content = typedHtml( state.composerText.trim() );
 			const parentId = state.replyingTo?.id || null;
 
 			// Build message data.
@@ -1490,11 +1580,7 @@ const { state, actions } = store( 'mvs/messaging', {
 				// participants. Filtering the row out instead meant one action had
 				// two different outcomes depending on whether you reloaded: the
 				// bubble vanished, then came back as "This message was deleted".
-				state.messages = state.messages.map( m =>
-					String( m.id ) === String( msgId )
-						? enrichMessage( { ...m, is_deleted: 1, content: '', message_type: 'text' } )
-						: m
-				);
+				state.messages = hideMessage( state.messages, msgId, 'is_deleted' );
 
 				// Recompute the conversation's last-message preview so the sidebar
 				// stops showing the now-deleted message. Frontend state only — the
@@ -1529,11 +1615,7 @@ const { state, actions } = store( 'mvs/messaging', {
 
 			try {
 				yield apiFetch( '/messages/' + msgId + '/unsend', { method: 'DELETE' } );
-				state.messages = state.messages.map( m =>
-					String( m.id ) === String( msgId )
-						? enrichMessage( { ...m, deleted_for_all: 1, content: '', message_type: 'text' } )
-						: m
-				);
+				state.messages = hideMessage( state.messages, msgId, 'deleted_for_all' );
 			} catch ( e ) {
 				actions.showToast( e.message );
 			}
@@ -1907,123 +1989,28 @@ const { state, actions } = store( 'mvs/messaging', {
 			state.contextMenuMessageId = null;
 		},
 
+		// The message menu: the reaction you already gave takes it off, another one replaces it.
 		*addReaction() {
-			const ctx = getContext();
+			const ctx   = getContext();
 			const msgId = ctx.messageId || state.contextMenuMessageId;
 			const emoji = ctx.emoji;
-			if ( ! msgId || ! emoji ) return;
-
-			try {
-				yield apiFetch( '/messages/' + msgId + '/reactions', {
-					method: 'POST',
-					body: JSON.stringify( { emoji } ),
-				} );
-
-				// Optimistic update.
-				state.messages = state.messages.map( m => {
-					if ( String( m.id ) !== String( msgId ) ) return m;
-					const reactions = [ ...( m.reactions || [] ) ];
-					const existing = reactions.findIndex( r => r.emoji === emoji );
-					if ( existing >= 0 ) {
-						if ( ! reactions[ existing ].user_ids.includes( ME.id ) ) {
-							reactions[ existing ] = {
-								...reactions[ existing ],
-								count: reactions[ existing ].count + 1,
-								user_ids: [ ...reactions[ existing ].user_ids, ME.id ],
-							};
-						}
-					} else {
-						reactions.push( { emoji, count: 1, user_ids: [ ME.id ] } );
-					}
-					return enrichMessage( { ...m, reactions } );
-				} );
-			} catch ( e ) {
-				// Silently fail.
-			}
 			state.contextMenuMessageId = null;
 			state.messages.forEach( m => { m.showMenu = false; m.noMenu = true; } );
-		},
-
-		// Tapping an existing reaction pill toggles MY reaction: remove it if it
-		// is already mine, otherwise add it. The pill's context.item IS the
-		// reaction (it sits inside data-wp-each="reactions"), so the message id
-		// comes from the reaction's carried messageId, not ctx.messageId (which
-		// is only set while the context menu is open). Backend allows one reaction
-		// per user per message, so adding also clears my reaction on any other
-		// emoji to keep the optimistic view honest until the next poll.
-		*toggleReaction() {
-			const ctx      = getContext();
-			const reaction = ctx.item || {};
-			const msgId    = reaction.messageId;
-			const emoji    = reaction.emoji;
 			if ( ! msgId || ! emoji ) return;
-			const removing = !! reaction.mine;
-
-			try {
-				yield apiFetch( '/messages/' + msgId + '/reactions', removing
-					? { method: 'DELETE' }
-					: { method: 'POST', body: JSON.stringify( { emoji } ) }
-				);
-
-				state.messages = state.messages.map( m => {
-					if ( String( m.id ) !== String( msgId ) ) return m;
-					let reactions = ( m.reactions || [] ).map( r => ( { ...r } ) );
-
-					if ( removing ) {
-						const idx = reactions.findIndex( r => r.emoji === emoji );
-						if ( idx >= 0 ) {
-							reactions[ idx ].user_ids = reactions[ idx ].user_ids.filter( id => String( id ) !== String( ME.id ) );
-							reactions[ idx ].count    = reactions[ idx ].user_ids.length;
-						}
-					} else {
-						// One reaction per user: drop me from every other emoji first.
-						reactions.forEach( r => {
-							if ( r.emoji !== emoji && r.user_ids.some( id => String( id ) === String( ME.id ) ) ) {
-								r.user_ids = r.user_ids.filter( id => String( id ) !== String( ME.id ) );
-								r.count    = r.user_ids.length;
-							}
-						} );
-						const idx = reactions.findIndex( r => r.emoji === emoji );
-						if ( idx >= 0 ) {
-							if ( ! reactions[ idx ].user_ids.some( id => String( id ) === String( ME.id ) ) ) {
-								reactions[ idx ].user_ids = [ ...reactions[ idx ].user_ids, ME.id ];
-								reactions[ idx ].count    = reactions[ idx ].user_ids.length;
-							}
-						} else {
-							reactions.push( { emoji, count: 1, user_ids: [ ME.id ] } );
-						}
-					}
-
-					reactions = reactions.filter( r => r.count > 0 );
-					return enrichMessage( { ...m, reactions } );
-				} );
-			} catch ( e ) {
-				// Silently fail — the next poll reconciles server truth.
-			}
+			const msg  = state.messages.find( m => String( m.id ) === String( msgId ) );
+			const mine = ( msg?.reactions || [] ).find( r => r.user_ids.some( id => String( id ) === String( ME.id ) ) );
+			yield* setMyReaction( msgId, mine && mine.emoji === emoji ? null : emoji );
 		},
 
-		*removeReaction() {
-			const ctx = getContext();
-			const msgId = ctx.messageId;
-			if ( ! msgId ) return;
-
-			try {
-				yield apiFetch( '/messages/' + msgId + '/reactions', { method: 'DELETE' } );
-
-				state.messages = state.messages.map( m => {
-					if ( String( m.id ) !== String( msgId ) ) return m;
-					const reactions = ( m.reactions || [] )
-						.map( r => ( {
-							...r,
-							count: r.user_ids.includes( ME.id ) ? r.count - 1 : r.count,
-							user_ids: r.user_ids.filter( id => id !== ME.id ),
-						} ) )
-						.filter( r => r.count > 0 );
-					return { ...m, reactions };
-				} );
-			} catch ( e ) {
-				// Silently fail.
-			}
+		// Tapping a reaction pill toggles MY reaction: remove it if it is already
+		// mine, otherwise add it. The pill's context.item IS the reaction (it sits
+		// inside data-wp-each="reactions"), so the message id comes from the
+		// reaction's carried messageId, not ctx.messageId (which is only set while
+		// the context menu is open).
+		*toggleReaction() {
+			const reaction = getContext().item || {};
+			if ( ! reaction.messageId || ! reaction.emoji ) return;
+			yield* setMyReaction( reaction.messageId, reaction.mine ? null : reaction.emoji );
 		},
 
 		// ---- Reply ----
@@ -2183,17 +2170,9 @@ const { state, actions } = store( 'mvs/messaging', {
 								changed = true;
 							}
 							if ( inActive ) {
-								const existing = state.messages.find( m => String( m.id ) === String( msg.id ) );
-								// Update the rendered bubble in place — same shape
-								// as the local unsendMessage() transform. Never ADD
-								// a deleted message that isn't in the DOM.
-								if ( existing && existing.notDeleted ) {
-									state.messages = state.messages.map( m =>
-										String( m.id ) === String( msg.id )
-											? enrichMessage( { ...rawMsg, content: '', message_type: 'text', metadata: null } )
-											: m
-									);
-								}
+								// Update the rendered bubble and any quote of it in place.
+								// Never ADD a deleted message that isn't in the DOM.
+								state.messages = hideMessage( state.messages, msg.id, 'deleted_for_all' );
 							}
 						} else if ( inActive ) {
 							const exists = state.messages.some( m => String( m.id ) === String( msg.id ) );
@@ -2227,6 +2206,10 @@ const { state, actions } = store( 'mvs/messaging', {
 				if ( Array.isArray( data.reaction_updates ) && data.reaction_updates.length > 0 ) {
 					for ( const u of data.reaction_updates ) {
 						if ( String( u.conversation_id ) !== String( state.activeConversationId ) ) {
+							continue;
+						}
+						if ( u.deleted ) {
+							state.messages = hideMessage( state.messages, u.id, 'is_deleted' );
 							continue;
 						}
 						state.messages = state.messages.map( m =>

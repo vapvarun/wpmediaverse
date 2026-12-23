@@ -299,19 +299,19 @@ class ReportService {
 			// link into a private conversation.
 			// Reports outlive the Messages switch: with it off there is no
 			// `messaging` service, but the stored message still has to be read.
-			$container = \WPMediaVerse\Core\Plugin::container();
-			$messaging = $container->has( 'messaging' ) ? $container->get( 'messaging' ) : new \WPMediaVerse\Messaging\MessagingService();
-			$preview   = $messaging->get_message_preview( $id );
+			$messaging = \WPMediaVerse\Core\Plugin::messaging_service();
+			// The stored words, even after the sender deleted it: a delete must not remove the evidence.
+			$preview = $messaging->get_message_for_moderation( $id );
 			if ( ! $preview ) {
 				/* translators: %d: message ID. */
 				return array( sprintf( __( 'Message #%d (deleted)', 'wpmediaverse' ), $id ), '', __( 'Message', 'wpmediaverse' ) );
 			}
-			return array(
+			$label = $preview['deleted']
 				/* translators: 1: message excerpt, 2: sender name. */
-				sprintf( __( '"%1$s" from %2$s', 'wpmediaverse' ), $preview['content'], $preview['sender'] ),
-				'',
-				__( 'Message', 'wpmediaverse' ),
-			);
+				? __( '"%1$s" from %2$s (deleted by the sender)', 'wpmediaverse' )
+				/* translators: 1: message excerpt, 2: sender name. */
+				: __( '"%1$s" from %2$s', 'wpmediaverse' );
+			return array( sprintf( $label, $preview['content'], $preview['sender'] ), '', __( 'Message', 'wpmediaverse' ) );
 		}
 
 		$user = get_userdata( $id );
@@ -667,6 +667,20 @@ class ReportService {
 		);
 
 		return array_map( 'intval', $ids );
+	}
+
+	/**
+	 * One page of the members this user blocked, newest block first, and how many there are.
+	 *
+	 * @since 2.8.2
+	 *
+	 * @param int $user_id  User ID.
+	 * @param int $page     Page, from 1.
+	 * @param int $per_page Rows per page.
+	 * @return array{ids: int[], total: int}
+	 */
+	public function get_blocked_page( int $user_id, int $page, int $per_page ): array {
+		return ( new \WPMediaVerse\Repository\BlockRepository() )->blocked_page( $user_id, $page, $per_page );
 	}
 
 	/**

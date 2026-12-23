@@ -61,7 +61,7 @@ class ActivityController extends WP_REST_Controller {
 				'methods'             => WP_REST_Server::READABLE,
 				'callback'            => array( $this, 'get_feed' ),
 				'permission_callback' => '__return_true',
-				'args'                => array(
+				'args'                => \WPMediaVerse\REST\Delta::args() + array(
 					'scope'    => array(
 						'type'    => 'string',
 						'default' => 'public',
@@ -132,7 +132,7 @@ class ActivityController extends WP_REST_Controller {
 				'user_id'  => get_current_user_id(),
 				'per_page' => \WPMediaVerse\REST\Pagination::resolve_per_page( $request ),
 				'page'     => \WPMediaVerse\REST\Pagination::resolve_page( $request ),
-			)
+			) + \WPMediaVerse\REST\Delta::from_request( $request )
 		);
 
 		$activities = $this->enrich_activity_media( $data['activities'], $request );
@@ -140,6 +140,8 @@ class ActivityController extends WP_REST_Controller {
 		$response = rest_ensure_response( $activities );
 		$response->header( 'X-WP-Total', $data['total'] );
 		$response->header( 'X-WP-TotalPages', (string) (int) ceil( $data['total'] / max( 1, \WPMediaVerse\REST\Pagination::resolve_per_page( $request ) ) ) );
+		// From the rows the query read, so a row enrich_activity_media() leaves out never moves the cursor.
+		\WPMediaVerse\REST\Delta::next_header( $response, (int) ( $data['next'] ?? 0 ) );
 
 		return $response;
 	}
@@ -195,6 +197,7 @@ class ActivityController extends WP_REST_Controller {
 
 		\WPMediaVerse\Core\Plugin::container()->get( 'media_repository' )->prefetch( $media_ids );
 		MediaController::prime_viewer_state( $media_ids, get_current_user_id() );
+		MediaController::prime_preview_comments( $media_ids, get_current_user_id() ); // The app's Following feed.
 		$media_ctrl = new MediaController( \WPMediaVerse\Core\Plugin::container()->get( 'privacy' ) );
 
 		foreach ( $activities as $index => $activity ) {

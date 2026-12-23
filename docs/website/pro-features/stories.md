@@ -75,6 +75,7 @@ List active stories - defaults to the viewer's network (people they follow, plus
     "media_id": 42,
     "media_type": "image",
     "thumbnail_url": "https://example.com/wp-content/uploads/wpmediaverse/2026/07/42-medium.jpg",
+    "image_url": "https://example.com/wp-content/uploads/wpmediaverse/2026/07/42-large.jpg",
     "expires_at": "2026-07-10T09:00:00Z",
     "viewed": false,
     "author": {
@@ -86,6 +87,8 @@ List active stories - defaults to the viewer's network (people they follow, plus
   }
 ]
 ```
+
+`thumbnail_url` is the small picture for the row of stories. `image_url` is the large size for the full-screen viewer, signed the same way for a private photo. It is empty for a video.
 
 ### POST /media/{id}/story
 

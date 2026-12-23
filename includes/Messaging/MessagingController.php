@@ -114,7 +114,15 @@ class MessagingController extends WP_REST_Controller {
 	 * Register routes.
 	 */
 	public function register_routes(): void {
+		$this->register_conversation_routes();
+		$this->register_thread_routes();
+		$this->register_message_action_routes();
+	}
 
+	/**
+	 * Conversation routes: list, create, read, update and delete a conversation.
+	 */
+	private function register_conversation_routes(): void {
 		// GET /me/conversations
 		register_rest_route(
 			$this->namespace,
@@ -199,7 +207,12 @@ class MessagingController extends WP_REST_Controller {
 				'permission_callback' => array( $this, 'check_auth' ),
 			)
 		);
+	}
 
+	/**
+	 * A conversation's messages: the history, search, shared media and sending.
+	 */
+	private function register_thread_routes(): void {
 		// GET /conversations/{id}/messages
 		register_rest_route(
 			$this->namespace,
@@ -212,6 +225,18 @@ class MessagingController extends WP_REST_Controller {
 					'before'   => array(
 						'type'    => 'integer',
 						'default' => 0,
+					),
+					'after'    => array(
+						'description' => 'Messages newer than this message id (the X-MVS-Newer-Cursor of a page).',
+						'type'        => 'integer',
+						'default'     => 0,
+						'minimum'     => 0,
+					),
+					'around'   => array(
+						'description' => 'A page centred on this message id, for jumping to a search hit.',
+						'type'        => 'integer',
+						'default'     => 0,
+						'minimum'     => 0,
 					),
 					'per_page' => array(
 						'type'    => 'integer',
@@ -236,6 +261,12 @@ class MessagingController extends WP_REST_Controller {
 						'type'     => 'string',
 						'required' => true,
 					),
+					'before'   => array(
+						'description' => 'Matches older than this message id (the X-MVS-Next-Cursor of the previous page).',
+						'type'        => 'integer',
+						'default'     => 0,
+						'minimum'     => 0,
+					),
 					'per_page' => array(
 						'type'    => 'integer',
 						'default' => 50,
@@ -255,6 +286,12 @@ class MessagingController extends WP_REST_Controller {
 				'callback'            => array( $this, 'list_conversation_media' ),
 				'permission_callback' => array( $this, 'check_auth' ),
 				'args'                => array(
+					'before'   => array(
+						'description' => 'Items older than this message id (the X-MVS-Next-Cursor of the previous page).',
+						'type'        => 'integer',
+						'default'     => 0,
+						'minimum'     => 0,
+					),
 					'per_page' => array(
 						'type'    => 'integer',
 						'default' => 60,
@@ -286,10 +323,16 @@ class MessagingController extends WP_REST_Controller {
 					'media_id'      => array( 'type' => 'integer' ),
 					'parent_id'     => array( 'type' => 'integer' ),
 					'metadata'      => array( 'type' => 'object' ),
-				),
+				) + \WPMediaVerse\REST\Idempotency::args(),
 			)
 		);
+	}
 
+	/**
+	 * What a member does with messages and threads: delete, unsend, read, typing, reactions, the poll, unread
+	 * count, message requests and attachment upload.
+	 */
+	private function register_message_action_routes(): void {
 		// DELETE /messages/{id}
 		register_rest_route(
 			$this->namespace,
@@ -558,7 +601,7 @@ class MessagingController extends WP_REST_Controller {
 	/**
 	 * PATCH /conversations/{id}
 	 */
-	public function update_conversation( WP_REST_Request $request ): WP_REST_Response {
+	public function update_conversation( WP_REST_Request $request ): WP_REST_Response|WP_Error {
 		$user_id = get_current_user_id();
 		$conv_id = (int) $request['id'];
 
@@ -590,6 +633,9 @@ class MessagingController extends WP_REST_Controller {
 
 		$result = $this->service->update_participant( $conv_id, $user_id, $data );
 
+		if ( is_wp_error( $result ) ) {
+			return $result;
+		}
 		if ( ! $result ) {
 			return new WP_REST_Response( array( 'error' => 'update_failed' ), 400 );
 		}
@@ -640,14 +686,52 @@ class MessagingController extends WP_REST_Controller {
 			return new WP_REST_Response( array( 'error' => 'not_found' ), 404 );
 		}
 
+		$per_page = (int) $request->get_param( 'per_page' );
+		$after    = (int) $request->get_param( 'after' );
+		$around   = (int) $request->get_param( 'around' );
+
+		if ( $around > 0 ) {
+			// The message and the older half (before = around + 1 includes it), then the newer half.
+			$older_n  = (int) ceil( $per_page / 2 );
+			$newer_n  = $per_page - $older_n;
+			$older    = $this->service->get_messages( $conv_id, $user_id, $around + 1, $older_n );
+			$newer    = $newer_n > 0 ? $this->service->get_messages( $conv_id, $user_id, 0, $newer_n, $around ) : array();
+			$response = new WP_REST_Response( array_merge( $older, $newer ), 200 );
+			$this->set_cursor_headers( $response, $older, $older_n, $newer, $newer_n );
+			return $response;
+		}
+
 		$messages = $this->service->get_messages(
 			$conv_id,
 			$user_id,
 			(int) $request->get_param( 'before' ),
-			(int) $request->get_param( 'per_page' )
+			$per_page,
+			$after
 		);
 
-		return new WP_REST_Response( $messages, 200 );
+		$response = new WP_REST_Response( $messages, 200 );
+		$this->set_cursor_headers( $response, $messages, $per_page, $after > 0 ? $messages : null, $per_page );
+		return $response;
+	}
+
+	/**
+	 * Cursor headers for a thread page (oldest first, as get_messages returns it). X-MVS-Next-Cursor is the `before` for older messages,
+	 * empty on the oldest page; X-MVS-Newer-Cursor (pages read with after or around) is the `after` for newer
+	 * ones, empty once the newest is reached. Message ids only grow, so a new message mid-scroll never shifts a page.
+	 *
+	 * @param WP_REST_Response        $response Response.
+	 * @param array<int, object>      $older    The page's older part (all of it for a plain page).
+	 * @param int                     $older_n  How many were asked for in that part.
+	 * @param array<int, object>|null $newer    The newer part, or null when the page was not read forward.
+	 * @param int                     $newer_n  How many were asked for in that part.
+	 */
+	private function set_cursor_headers( WP_REST_Response $response, array $older, int $older_n, ?array $newer, int $newer_n ): void {
+		$older_full = $older_n > 0 && count( $older ) === $older_n;
+		$response->header( 'X-MVS-Next-Cursor', $older_full ? (string) (int) reset( $older )->id : '' );
+		if ( null !== $newer ) {
+			$newer_full = $newer_n > 0 && count( $newer ) === $newer_n;
+			$response->header( 'X-MVS-Newer-Cursor', $newer_full ? (string) (int) end( $newer )->id : '' );
+		}
 	}
 
 	/**
@@ -663,14 +747,19 @@ class MessagingController extends WP_REST_Controller {
 			return new WP_REST_Response( array( 'error' => 'not_found' ), 404 );
 		}
 
+		$next    = 0;
 		$results = $this->service->search_messages(
 			$conv_id,
 			$user_id,
 			(string) $request->get_param( 'q' ),
-			(int) $request->get_param( 'per_page' )
+			(int) $request->get_param( 'per_page' ),
+			(int) $request->get_param( 'before' ),
+			$next
 		);
 
-		return new WP_REST_Response( array( 'results' => $results ), 200 );
+		$response = new WP_REST_Response( array( 'results' => $results ), 200 );
+		$response->header( 'X-MVS-Next-Cursor', $next ? (string) $next : '' );
+		return $response;
 	}
 
 	/**
@@ -690,19 +779,64 @@ class MessagingController extends WP_REST_Controller {
 			return new WP_REST_Response( array( 'error' => 'not_found' ), 404 );
 		}
 
+		$next    = 0;
 		$results = $this->service->get_conversation_media(
 			$conv_id,
 			$user_id,
-			(int) $request->get_param( 'per_page' )
+			(int) $request->get_param( 'per_page' ),
+			(int) $request->get_param( 'before' ),
+			$next
 		);
 
-		return new WP_REST_Response( array( 'results' => $results ), 200 );
+		$response = new WP_REST_Response( array( 'results' => $results ), 200 );
+		$response->header( 'X-MVS-Next-Cursor', $next ? (string) $next : '' );
+		return $response;
 	}
 
 	/**
 	 * POST /conversations/{id}/messages
+	 *
+	 * A retry with the same idempotency key returns the first message, not a second one (2.8.2).
+	 *
+	 * @param WP_REST_Request $request Request.
+	 * @return WP_REST_Response|WP_Error
 	 */
-	public function send_message( WP_REST_Request $request ): WP_REST_Response {
+	public function send_message( WP_REST_Request $request ) {
+		$conv_id = (int) $request['id'];
+		return \WPMediaVerse\REST\Idempotency::run(
+			'message:' . $conv_id,
+			$request,
+			fn() => $this->send_message_once( $request ),
+			function ( int $message_id ) use ( $conv_id ) {
+				$message = $this->sent_message( $conv_id, get_current_user_id(), $message_id );
+				return $message && get_current_user_id() === (int) $message->sender_id ? $message : null;
+			}
+		);
+	}
+
+	/**
+	 * One message of a conversation, shaped for this viewer, or null.
+	 *
+	 * @since 2.8.2
+	 *
+	 * @param int $conv_id    Conversation id.
+	 * @param int $user_id    Viewer.
+	 * @param int $message_id Message id.
+	 * @return object|null
+	 */
+	private function sent_message( int $conv_id, int $user_id, int $message_id ): ?object {
+		$rows    = $this->service->get_messages( $conv_id, $user_id, $message_id + 1, 1 );
+		$message = $rows ? end( $rows ) : null;
+		return $message && (int) $message->id === $message_id ? $message : null;
+	}
+
+	/**
+	 * Send one message (send_message() runs it once per idempotency key).
+	 *
+	 * @param WP_REST_Request $request Request.
+	 * @return WP_REST_Response
+	 */
+	private function send_message_once( WP_REST_Request $request ): WP_REST_Response {
 		$user_id = get_current_user_id();
 		$conv_id = (int) $request['id'];
 
@@ -764,11 +898,8 @@ class MessagingController extends WP_REST_Controller {
 			);
 		}
 
-		// Return the full message.
-		$messages = $this->service->get_messages( $conv_id, $user_id, 0, 1 );
-		$message  = ! empty( $messages ) ? end( $messages ) : null;
-
-		return new WP_REST_Response( $message, 201 );
+		// The message just sent, not the conversation's newest: another member may have posted in between.
+		return new WP_REST_Response( $this->sent_message( $conv_id, $user_id, (int) $result['message_id'] ), 201 );
 	}
 
 	/**

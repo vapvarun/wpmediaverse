@@ -929,6 +929,18 @@ class MessagingService {
 			return null;
 		}
 
+		// Leaving or being removed from a GROUP ends membership: unlike a direct thread (where 'left' is
+		// "delete for me" and the next message brings it back), a group is never revived, so a former
+		// member must not keep reading what is posted after they went. Every thread route gates here.
+		if ( 'group' === ( $conv->type ?? '' ) && 'active' !== ( $conv->participant_status ?? 'active' ) ) {
+			return null;
+		}
+
+		// A group left without an admin (before 2.8.2 nothing replaced one) gets one the first time it is opened.
+		if ( 'group' === ( $conv->type ?? '' ) ) {
+			$this->ensure_group_admin( $conversation_id );
+		}
+
 		$conv->participants         = $this->mask_blocked_presence( $this->get_participants( $conversation_id ), $user_id );
 		$conv->unread_count         = $this->get_conversation_unread_count( $conversation_id, $user_id );
 		$conv->created_at_gmt       = self::to_iso8601( (string) ( $conv->created_at ?? '' ) );
@@ -1229,9 +1241,9 @@ class MessagingService {
 	 * @param int   $conversation_id Conversation ID.
 	 * @param int   $user_id         User ID.
 	 * @param array $data            Fields to update.
-	 * @return bool
+	 * @return bool|\WP_Error False when nothing was saved; mvs_pin_limit when the member already has MAX_PINNED pinned.
 	 */
-	public function update_participant( int $conversation_id, int $user_id, array $data ): bool {
+	public function update_participant( int $conversation_id, int $user_id, array $data ) {
 		global $wpdb;
 
 		$part_table = $wpdb->prefix . 'mvs_conversation_participants';
@@ -1248,12 +1260,22 @@ class MessagingService {
 				// Check pin limit.
 				$pinned_count = (int) $wpdb->get_var( // phpcs:ignore WordPress.DB.DirectDatabaseQuery
 					$wpdb->prepare(
-						"SELECT COUNT(*) FROM {$part_table} WHERE user_id = %d AND is_pinned = 1",
-						$user_id
+						// This conversation is left out: pinning one already pinned is not a new pin.
+						"SELECT COUNT(*) FROM {$part_table} WHERE user_id = %d AND is_pinned = 1 AND conversation_id != %d",
+						$user_id,
+						$conversation_id
 					)
 				);
 				if ( $pinned_count >= self::MAX_PINNED ) {
-					return false;
+					return new \WP_Error(
+						'mvs_pin_limit',
+						/* translators: %d: how many conversations a member may pin */
+						sprintf( _n( 'You can pin up to %d conversation. Unpin one first.', 'You can pin up to %d conversations. Unpin one first.', self::MAX_PINNED, 'wpmediaverse' ), self::MAX_PINNED ),
+						array(
+							'status'     => 400,
+							'max_pinned' => self::MAX_PINNED,
+						)
+					);
 				}
 			}
 
@@ -1364,6 +1386,10 @@ class MessagingService {
 			array( '%d', '%d' )
 		);
 
+		// After the save, so two admins leaving together cannot each count the other as still there.
+		if ( false !== $result ) {
+			$this->ensure_group_admin( $conversation_id );
+		}
 		return false !== $result;
 	}
 
@@ -1576,15 +1602,21 @@ class MessagingService {
 		}
 
 		if ( $existing ) {
+			// A member who comes back gets the role asked for, never the one they had before they left or were
+			// removed. An active member added again keeps theirs: that is not a role change.
+			$data = $joining ? array(
+				'status' => 'active',
+				'role'   => $role,
+			) : array( 'status' => 'active' );
 			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
 			$ok = false !== $wpdb->update(
 				$part_table,
-				array( 'status' => 'active' ),
+				$data,
 				array(
 					'conversation_id' => $conversation_id,
 					'user_id'         => $user_id,
 				),
-				array( '%s' ),
+				array_fill( 0, count( $data ), '%s' ),
 				array( '%d', '%d' )
 			);
 		} else {
@@ -1645,6 +1677,7 @@ class MessagingService {
 			 * @param int $user_id         Removed user.
 			 */
 			do_action( 'mvs_participant_removed', $conversation_id, $user_id );
+			$this->ensure_group_admin( $conversation_id );
 		}
 		return false !== $result;
 	}
@@ -1673,7 +1706,60 @@ class MessagingService {
 			array( '%s' ),
 			array( '%d', '%d' )
 		);
+		if ( false !== $result ) {
+			$this->ensure_group_admin( $conversation_id );
+		}
 		return false !== $result;
+	}
+
+	/**
+	 * Whether this member is the group's only active admin (the Pro role route refuses to demote them).
+	 *
+	 * @since 2.8.2
+	 *
+	 * @param int $conversation_id Conversation id.
+	 * @param int $user_id         Member.
+	 * @return bool
+	 */
+	public function is_last_group_admin( int $conversation_id, int $user_id ): bool {
+		$admins = \WPMediaVerse\Core\Plugin::container()->get( 'message_repository' )->active_admin_ids( $conversation_id );
+		return array( (string) $user_id ) === array_map( 'strval', $admins );
+	}
+
+	/**
+	 * Groups in which this member is an active admin. The deletion and erasure paths read it before the member's
+	 * rows go, then hand each id to ensure_group_admin().
+	 *
+	 * @since 2.8.2
+	 *
+	 * @param int $user_id Member.
+	 * @return int[]
+	 */
+	public function admin_group_ids( int $user_id ): array {
+		return \WPMediaVerse\Core\Plugin::container()->get( 'message_repository' )->admin_group_ids( $user_id );
+	}
+
+	/**
+	 * A group with active members always has an admin: when none is left, the member who joined first (row id
+	 * breaks a tie) becomes one. Direct chats are never touched, and a group that has an admin costs one indexed
+	 * read and no write. Nothing is announced: the chat has no line for role changes.
+	 *
+	 * Concurrent leaves are safe: each caller runs this after its own write, the last one sees no admin, and the
+	 * pick is deterministic, so two callers can only promote the same person.
+	 *
+	 * @since 2.8.2
+	 *
+	 * @param int $conversation_id Conversation id.
+	 */
+	public function ensure_group_admin( int $conversation_id ): void {
+		$repo = \WPMediaVerse\Core\Plugin::container()->get( 'message_repository' );
+		if ( ! $repo->is_headless_group( $conversation_id ) ) {
+			return;
+		}
+		$pick = $repo->first_active_participant_row( $conversation_id );
+		if ( $pick > 0 ) {
+			$repo->make_admin( $pick );
+		}
 	}
 
 	/**
@@ -1951,11 +2037,11 @@ class MessagingService {
 			 * @since 1.9.0
 			 *
 			 * @param true|\WP_Error $result          Default true.
-			 * @param string         $content         Message text.
+			 * @param string         $content         Message text as a reader sees it (tags removed, entities decoded), then each link's address and title.
 			 * @param int            $sender_id       Sender user ID.
 			 * @param int            $conversation_id Conversation ID.
 			 */
-			$moderation = apply_filters( 'mvs_message_content_check', true, $content, $sender_id, $conversation_id );
+			$moderation = apply_filters( 'mvs_message_content_check', true, self::moderation_text( $content ), $sender_id, $conversation_id );
 			if ( is_wp_error( $moderation ) ) {
 				return array(
 					'success'    => false,
@@ -2118,7 +2204,8 @@ class MessagingService {
 		$recipient_ids = array();
 		$participants  = $this->get_participants( $conversation_id );
 		foreach ( $participants as $p ) {
-			if ( $p['id'] !== $sender_id ) {
+			// Whoever left or was removed cannot read the thread, so is not told about it. A pending request is.
+			if ( $p['id'] !== $sender_id && in_array( $p['status'], array( 'active', 'request_pending' ), true ) ) {
 				$recipient_ids[] = $p['id'];
 			}
 		}
@@ -2135,7 +2222,7 @@ class MessagingService {
 		 * @param int    $message_id      Message ID.
 		 * @param int    $conversation_id Conversation ID.
 		 * @param int    $sender_id       Sender user ID.
-		 * @param int[]  $recipient_ids   Recipient user IDs.
+		 * @param int[]  $recipient_ids   Recipient user IDs; since 2.8.2 never someone who left or was removed.
 		 * @param string $message_type    text, media_share, image, video, audio, voice, file or system (since 2.8.0).
 		 */
 		do_action( 'mvs_message_sent', $message_id, $conversation_id, $sender_id, $recipient_ids, $message_type );
@@ -2195,10 +2282,13 @@ class MessagingService {
 	 * @param int    $user_id         User requesting.
 	 * @param string $query           Search term.
 	 * @param int    $limit           Max results (1-100).
+	 * @param int    $before          Only messages older than this message id (the previous page's cursor); 0 = newest.
+	 * @param int    $next_cursor     Set to the message id to pass as `before` for the next page, or 0 on the last page.
 	 * @return array
 	 */
-	public function search_messages( int $conversation_id, int $user_id, string $query, int $limit = 50 ): array {
-		$query = trim( $query );
+	public function search_messages( int $conversation_id, int $user_id, string $query, int $limit = 50, int $before = 0, int &$next_cursor = 0 ): array {
+		$next_cursor = 0;
+		$query       = trim( $query );
 		if ( '' === $query ) {
 			return array();
 		}
@@ -2214,6 +2304,10 @@ class MessagingService {
 		$params        = array( $conversation_id, $like );
 		if ( $cleared_up_to > 0 ) {
 			$params[] = $cleared_up_to;
+		}
+		if ( $before > 0 ) {
+			$cleared_sql .= ' AND m.id < %d';
+			$params[]     = $before;
 		}
 		$params[] = $limit;
 
@@ -2236,6 +2330,9 @@ class MessagingService {
 		$rows = is_array( $rows ) ? $rows : array();
 		if ( empty( $rows ) ) {
 			return array();
+		}
+		if ( count( $rows ) === $limit ) {
+			$next_cursor = (int) end( $rows )->id;
 		}
 
 		// Prime the user cache once for all distinct senders (results cap at 100),
@@ -2276,12 +2373,15 @@ class MessagingService {
 	 * @param int $conversation_id Conversation ID.
 	 * @param int $user_id         Requesting participant (for media-share access).
 	 * @param int $limit           Max items (1-200).
+	 * @param int $before          Only messages older than this message id (the previous page's cursor); 0 = newest.
+	 * @param int $next_cursor     Set to the message id to pass as `before` for the next page, or 0 on the last page.
 	 * @return array<int,array<string,mixed>> Newest-first shared-media items.
 	 */
-	public function get_conversation_media( int $conversation_id, int $user_id, int $limit = 60 ): array {
+	public function get_conversation_media( int $conversation_id, int $user_id, int $limit = 60, int $before = 0, int &$next_cursor = 0 ): array {
 		global $wpdb;
-		$msg_table = $wpdb->prefix . 'mvs_messages';
-		$limit     = max( 1, min( 200, $limit ) );
+		$next_cursor = 0;
+		$msg_table   = $wpdb->prefix . 'mvs_messages';
+		$limit       = max( 1, min( 200, $limit ) );
 
 		// History this user deleted stays deleted (per-user clear watermark).
 		$cleared_up_to = $this->get_cleared_up_to( $conversation_id, $user_id );
@@ -2289,6 +2389,10 @@ class MessagingService {
 		$params        = array( $conversation_id );
 		if ( $cleared_up_to > 0 ) {
 			$params[] = $cleared_up_to;
+		}
+		if ( $before > 0 ) {
+			$cleared_sql .= ' AND m.id < %d';
+			$params[]     = $before;
 		}
 		$params[] = $limit;
 
@@ -2310,6 +2414,10 @@ class MessagingService {
 
 		if ( ! is_array( $rows ) || empty( $rows ) ) {
 			return array();
+		}
+		// From the last row read, not the last item kept: a row whose file is gone is skipped below.
+		if ( count( $rows ) === $limit ) {
+			$next_cursor = (int) end( $rows )->id;
 		}
 
 		$items = array();
@@ -2369,9 +2477,10 @@ class MessagingService {
 	 * @param int $user_id         User requesting.
 	 * @param int $before          Message ID to get messages before (cursor).
 	 * @param int $per_page        Items per page.
+	 * @param int $after           Only messages newer than this id, the nearest first (served newest first).
 	 * @return array
 	 */
-	public function get_messages( int $conversation_id, int $user_id, int $before = 0, int $per_page = 30 ): array {
+	public function get_messages( int $conversation_id, int $user_id, int $before = 0, int $per_page = 30, int $after = 0 ): array {
 		global $wpdb;
 
 		// phpcs:disable WordPress.DB.DirectDatabaseQuery
@@ -2403,12 +2512,24 @@ class MessagingService {
 			$params[] = $before;
 		}
 
+		// Newer than a message: read the nearest ones, so a page after an old message has no gap.
+		// Flipped back below, so every page comes out in the same chronological order.
+		$order = 'DESC';
+		if ( $after > 0 ) {
+			$where   .= ' AND m.id > %d';
+			$params[] = $after;
+			$order    = 'ASC';
+		}
+
 		$messages = $wpdb->get_results(
 			$wpdb->prepare(
-				"SELECT m.* FROM {$msg_table} m WHERE {$where} ORDER BY m.id DESC LIMIT %d",
+				"SELECT m.* FROM {$msg_table} m WHERE {$where} ORDER BY m.id {$order} LIMIT %d",
 				array_merge( $params, array( $per_page ) )
 			)
 		);
+		if ( 'ASC' === $order && is_array( $messages ) ) {
+			$messages = array_reverse( $messages );
+		}
 
 		// phpcs:enable
 
@@ -2428,7 +2549,7 @@ class MessagingService {
 		foreach ( $messages as &$msg ) {
 			// Hide content for deleted messages (unsent for everyone, or
 			// soft-deleted rows still served to their sender).
-			$is_hidden = $msg->deleted_for_all || $msg->is_deleted;
+			$is_hidden = self::is_hidden( $msg );
 
 			if ( $is_hidden ) {
 				$msg->content  = '';
@@ -2491,7 +2612,7 @@ class MessagingService {
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery
 		$msg = $wpdb->get_row(
 			$wpdb->prepare(
-				"SELECT id, conversation_id, sender_id, content, message_type, deleted_for_all FROM {$msg_table} WHERE id = %d",
+				"SELECT id, conversation_id, sender_id, content, message_type, is_deleted, deleted_for_all FROM {$msg_table} WHERE id = %d",
 				$message_id
 			)
 		);
@@ -2501,27 +2622,64 @@ class MessagingService {
 			return null;
 		}
 
-		if ( $msg->deleted_for_all ) {
-			// Same keys as a live preview: without sender_id, reporting an unsent
-			// message warned and skipped the "your own message" check.
+		if ( self::is_hidden( $msg ) ) {
+			// Deleted or unsent: a quote of it must not carry its words. Same keys
+			// as a live preview: the report route's own-message check reads sender_id.
 			return array(
-				'id'        => (int) $msg->id,
-				'content'   => 'This message was deleted',
-				'sender'    => '',
-				'sender_id' => (int) $msg->sender_id,
-				'type'      => 'text',
+				'id'         => (int) $msg->id,
+				'content'    => __( 'This message was deleted', 'wpmediaverse' ),
+				'sender'     => '',
+				'sender_id'  => (int) $msg->sender_id,
+				'type'       => 'text',
+				'is_deleted' => true,
 			);
 		}
 
 		$sender = get_userdata( (int) $msg->sender_id );
 
 		return array(
-			'id'        => (int) $msg->id,
-			'content'   => mb_substr( wp_strip_all_tags( $msg->content ), 0, 100 ),
-			'sender'    => $sender ? $sender->display_name : '',
-			'sender_id' => (int) $msg->sender_id,
-			'type'      => $msg->message_type,
+			'id'         => (int) $msg->id,
+			'content'    => mb_substr( wp_strip_all_tags( $msg->content ), 0, 100 ),
+			'sender'     => $sender ? $sender->display_name : '',
+			'sender_id'  => (int) $msg->sender_id,
+			'type'       => $msg->message_type,
+			'is_deleted' => false,
 		);
+	}
+
+	/**
+	 * A reported message as moderators see it: its stored words even after the
+	 * sender deleted or unsent it, so deleting cannot remove the evidence.
+	 * Moderation surfaces only; members read get_message_preview().
+	 *
+	 * @since 2.8.2
+	 *
+	 * @param int $message_id Message ID.
+	 * @return array{content:string,sender:string,deleted:bool}|null
+	 */
+	public function get_message_for_moderation( int $message_id ): ?array {
+		$msg = \WPMediaVerse\Core\Plugin::container()->get( 'message_repository' )->moderation_row( $message_id );
+		if ( ! $msg ) {
+			return null;
+		}
+		$sender = get_userdata( (int) $msg->sender_id );
+
+		return array(
+			'content' => mb_substr( wp_strip_all_tags( (string) $msg->content ), 0, 100 ),
+			'sender'  => $sender ? $sender->display_name : '',
+			'deleted' => self::is_hidden( $msg ),
+		);
+	}
+
+	/**
+	 * The one rule for a message nobody may read any more: deleted by its
+	 * sender (is_deleted) or unsent for everyone (deleted_for_all). Columns
+	 * may arrive as strings.
+	 *
+	 * @param object $msg Row with is_deleted and deleted_for_all.
+	 */
+	private static function is_hidden( object $msg ): bool {
+		return 1 === (int) ( $msg->deleted_for_all ?? 0 ) || 1 === (int) ( $msg->is_deleted ?? 0 );
 	}
 
 	/**
@@ -2592,6 +2750,9 @@ class MessagingService {
 		}
 
 		if ( $result > 0 ) {
+			// Open threads learn of a delete through the poll's changed rows (any age).
+			$this->touch_message( $message_id );
+
 			// Keep the conversation's stored last-message preview honest: if the
 			// just-deleted message was the conversation's last, recompute it from
 			// the newest still-visible message (or clear it). Without this the
@@ -2993,11 +3154,66 @@ class MessagingService {
 	}
 
 	/**
+	 * The name a reaction is stored and returned under.
+	 *
+	 * Clients have sent both the emoji and its name for the same reaction. The name wins, because an
+	 * add-on's own reaction has no emoji. Anything unknown is kept as it came.
+	 *
+	 * @since 2.8.2
+	 *
+	 * @param string $emoji Emoji character or reaction name.
+	 * @return string Reaction name, or the value itself when it has none.
+	 */
+	private static function reaction_name( string $emoji ): string {
+		$emoji = sanitize_text_field( $emoji );
+		$names = array(
+			"\u{1F44D}" => 'like',
+			"\u{2764}"  => 'love',
+			"\u{1F602}" => 'haha',
+			"\u{1F62E}" => 'wow',
+			"\u{1F622}" => 'sad',
+			"\u{1F621}" => 'angry',
+		);
+		// The heart arrives with and without U+FE0F, the "draw it in colour" mark.
+		return $names[ str_replace( "\u{FE0F}", '', $emoji ) ] ?? $emoji;
+	}
+
+	/**
+	 * Grouped reaction rows as the API returns them, with old emoji rows added to their name's row.
+	 *
+	 * @since 2.8.2
+	 *
+	 * @param object[] $rows Rows with emoji, user_ids, count and reacted_at, all for one message.
+	 * @return array<int,array{emoji:string,count:int,user_ids:int[],reacted_at:string}>
+	 */
+	private static function shape_reactions( array $rows ): array {
+		$reactions = array();
+		foreach ( $rows as $row ) {
+			$name = self::reaction_name( (string) $row->emoji );
+			$seen = $reactions[ $name ] ?? array(
+				'emoji'      => $name,
+				'count'      => 0,
+				'user_ids'   => array(),
+				'reacted_at' => '',
+			);
+
+			$seen['count']     += (int) $row->count;
+			$seen['user_ids']   = array_merge( $seen['user_ids'], array_map( 'intval', explode( ',', (string) $row->user_ids ) ) );
+			// Latest reaction of this kind (UTC); normalizer adds reacted_at_gmt.
+			$seen['reacted_at'] = max( $seen['reacted_at'], (string) $row->reacted_at );
+
+			$reactions[ $name ] = $seen;
+		}
+
+		return array_values( $reactions );
+	}
+
+	/**
 	 * Add or replace a reaction on a message.
 	 *
 	 * @param int    $message_id Message ID.
 	 * @param int    $user_id    User ID.
-	 * @param string $emoji      Emoji character.
+	 * @param string $emoji      Emoji character or reaction name.
 	 * @return bool
 	 */
 	public function add_reaction( int $message_id, int $user_id, string $emoji ): bool {
@@ -3007,6 +3223,7 @@ class MessagingService {
 			return false;
 		}
 
+		$emoji       = self::reaction_name( $emoji );
 		$react_table = $wpdb->prefix . 'mvs_message_reactions';
 
 		// Remove existing reaction from this user.
@@ -3026,7 +3243,7 @@ class MessagingService {
 			array(
 				'message_id' => $message_id,
 				'user_id'    => $user_id,
-				'emoji'      => sanitize_text_field( $emoji ),
+				'emoji'      => $emoji,
 				'created_at' => current_time( 'mysql', true ),
 			),
 			array( '%d', '%d', '%s', '%s' )
@@ -3038,10 +3255,11 @@ class MessagingService {
 			 * Fires after a member reacts to a message.
 			 *
 			 * @since 1.0.0
+			 * @since 2.8.2 $emoji is the reaction's name (like, love), whatever the client sent.
 			 *
 			 * @param int    $message_id Message ID.
 			 * @param int    $user_id    Member who reacted.
-			 * @param string $emoji      Emoji character.
+			 * @param string $emoji      Reaction name, or the emoji itself when it has no name.
 			 */
 			do_action( 'mvs_message_reaction_added', $message_id, $user_id, $emoji );
 		}
@@ -3130,18 +3348,7 @@ class MessagingService {
 			)
 		);
 
-		$reactions = array();
-		foreach ( $rows as $row ) {
-			$reactions[] = array(
-				'emoji'      => $row->emoji,
-				'count'      => (int) $row->count,
-				'user_ids'   => array_map( 'intval', explode( ',', $row->user_ids ) ),
-				// Latest reaction of this emoji (UTC); normalizer adds reacted_at_gmt.
-				'reacted_at' => (string) $row->reacted_at,
-			);
-		}
-
-		return $reactions;
+		return self::shape_reactions( (array) $rows );
 	}
 
 	/**
@@ -3178,15 +3385,10 @@ class MessagingService {
 
 		$by_message = array();
 		foreach ( (array) $rows as $row ) {
-			$by_message[ (int) $row->message_id ][] = array(
-				'emoji'      => $row->emoji,
-				'count'      => (int) $row->count,
-				'user_ids'   => array_map( 'intval', explode( ',', $row->user_ids ) ),
-				'reacted_at' => (string) $row->reacted_at,
-			);
+			$by_message[ (int) $row->message_id ][] = $row;
 		}
 
-		return $by_message;
+		return array_map( array( self::class, 'shape_reactions' ), $by_message );
 	}
 
 	// -------------------------------------------------------------------------
@@ -3410,7 +3612,6 @@ class MessagingService {
 				FROM {$msg_table} m
 				INNER JOIN {$part_table} p ON p.conversation_id = m.conversation_id AND p.user_id = %d
 				WHERE p.status IN ('active', 'request_pending')
-				AND m.is_deleted = 0
 				AND m.id > p.cleared_up_to
 				AND (
 					( m.deleted_for_all = 0 AND m.created_at > %s )
@@ -3430,7 +3631,8 @@ class MessagingService {
 		foreach ( $new_messages as &$msg ) {
 			// Same blanking as get_messages(): an unsent message must never
 			// ship its original content/metadata to other participants.
-			if ( $msg->deleted_for_all ) {
+			$hidden = self::is_hidden( $msg );
+			if ( $hidden ) {
 				$msg->content  = '';
 				$msg->metadata = null;
 			}
@@ -3447,10 +3649,10 @@ class MessagingService {
 			$msg->created_at_gmt = self::to_iso8601( (string) $msg->created_at );
 			$msg->reactions      = $this->get_message_reactions( (int) $msg->id );
 			// Don't ship attachment/media data for unsent messages either.
-			if ( $msg->attachment_id && ! $msg->deleted_for_all ) {
+			if ( $msg->attachment_id && ! $hidden ) {
 				$msg->attachment = $this->get_attachment_data( (int) $msg->attachment_id );
 			}
-			if ( $msg->media_id && ! $msg->deleted_for_all ) {
+			if ( $msg->media_id && ! $hidden ) {
 				$msg->media_share = $this->get_media_share_data( (int) $msg->media_id, $user_id );
 				$this->attach_from_media( $msg );
 			}
@@ -3478,7 +3680,7 @@ class MessagingService {
 	 *
 	 * @param int    $user_id Viewer.
 	 * @param string $since   Client's last-poll time (any strtotime-able string).
-	 * @return array<int,array{id:int,conversation_id:int,reactions:array}>
+	 * @return array<int,array{id:int,conversation_id:int,reactions:array,deleted:bool}>
 	 */
 	public function poll_reaction_updates( int $user_id, string $since ): array {
 		global $wpdb;
@@ -3512,12 +3714,10 @@ class MessagingService {
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
 		$rows = $wpdb->get_results(
 			$wpdb->prepare(
-				"SELECT m.id, m.conversation_id
+				"SELECT m.id, m.conversation_id, m.is_deleted, m.deleted_for_all
 				FROM {$msg_table} m
 				INNER JOIN {$part_table} p ON p.conversation_id = m.conversation_id AND p.user_id = %d
 				WHERE p.status IN ('active', 'request_pending')
-				AND m.is_deleted = 0
-				AND m.deleted_for_all = 0
 				AND m.id > p.cleared_up_to
 				AND m.updated_at > %s
 				AND m.created_at <= %s
@@ -3531,10 +3731,12 @@ class MessagingService {
 
 		$updates = array();
 		foreach ( (array) $rows as $row ) {
+			$deleted   = self::is_hidden( $row );
 			$updates[] = array(
 				'id'              => (int) $row->id,
 				'conversation_id' => (int) $row->conversation_id,
-				'reactions'       => $this->get_message_reactions( (int) $row->id ),
+				'reactions'       => $deleted ? array() : $this->get_message_reactions( (int) $row->id ),
+				'deleted'         => $deleted,
 			);
 		}
 
@@ -3544,6 +3746,25 @@ class MessagingService {
 	// -------------------------------------------------------------------------
 	// Helpers
 	// -------------------------------------------------------------------------
+
+	/**
+	 * A stored message as moderation must read it: the text a reader sees (the page and the app show
+	 * it this way, so "b&#97;d" is "bad"), then every link's address and title, which a reader never
+	 * sees but a link can still carry.
+	 *
+	 * @param string $html Message HTML.
+	 * @return string Plain text.
+	 */
+	public static function moderation_text( string $html ): string {
+		$parts = array( wp_strip_all_tags( (string) preg_replace( '/<br\s*\/?>/i', "\n", $html ) ) );
+		$tags  = new \WP_HTML_Tag_Processor( $html );
+		while ( $tags->next_tag( array( 'tag_name' => 'a' ) ) ) {
+			$parts[] = (string) $tags->get_attribute( 'href' ); // The processor decodes entities in attribute values.
+			$parts[] = (string) $tags->get_attribute( 'title' );
+		}
+		$parts[0] = html_entity_decode( $parts[0], ENT_QUOTES | ENT_HTML5, 'UTF-8' ); // decode-ok: handed to moderation filters as text, never output.
+		return trim( implode( ' ', array_filter( $parts, static fn( string $part ): bool => '' !== $part ) ) );
+	}
 
 	/**
 	 * Sanitize message content.
@@ -3650,8 +3871,17 @@ class MessagingService {
 	 * @return array|null
 	 */
 	private function get_media_share_data( int $media_id, int $viewer_id ) {
-		$repo = \WPMediaVerse\Core\Plugin::container()->get( 'media_repository' );
+		$container = \WPMediaVerse\Core\Plugin::container();
+		$repo      = $container->get( 'media_repository' );
 		if ( ! $repo->exists( $media_id ) ) {
+			return null;
+		}
+
+		// A viewer who may not see the media learns nothing about it, not even its title: any member can
+		// put any media id in a message. The owner's own share is visible to the thread (PrivacyService).
+		$su   = $container->has( 'signed_urls' ) ? $container->get( 'signed_urls' ) : null;
+		$view = $su ? $su->generate( $media_id, $viewer_id ) : false;
+		if ( $su ? ! is_string( $view ) : ! $container->get( 'privacy' )->can_view( $media_id, $viewer_id ) ) {
 			return null;
 		}
 
@@ -3663,10 +3893,8 @@ class MessagingService {
 			'allow_download' => $allow_download,
 		);
 
-		$su = \WPMediaVerse\Core\Plugin::container()->get( 'signed_urls' );
 		if ( $su ) {
 			$thumb                = $su->generate_thumbnail( $media_id, $viewer_id );
-			$view                 = $su->generate( $media_id, $viewer_id );
 			$download             = $allow_download ? $su->generate( $media_id, $viewer_id, 0, true ) : '';
 			$data['thumbnail']    = is_string( $thumb ) ? $thumb : '';
 			$data['url']          = is_string( $view ) ? $view : '';

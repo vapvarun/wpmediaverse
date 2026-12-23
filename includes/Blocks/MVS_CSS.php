@@ -33,6 +33,15 @@ class MVS_CSS {
 	private static $styles = array();
 
 	/**
+	 * Hide-on toggle => the screen widths it hides the block at (desktop from 1025, tablet 768 to 1024, mobile to 767).
+	 */
+	private const HIDE_RANGES = array(
+		'hideOnDesktop' => '(min-width: 1025px)',
+		'hideOnTablet'  => '(min-width: 768px) and (max-width: 1024px)',
+		'hideOnMobile'  => '(max-width: 767px)',
+	);
+
+	/**
 	 * A CSS length unit from block attributes, or the default.
 	 *
 	 * Block attributes are author-controlled strings that land inside a <style>
@@ -280,7 +289,19 @@ class MVS_CSS {
 			$desktop[] = sprintf( 'text-transform: %s;', $mvs_text_transform );
 		}
 
-		// Build CSS.
+		return self::rules( $selector, $desktop, $tablet, $mobile ) . self::hide_rules( $selector, $attrs );
+	}
+
+	/**
+	 * Write the collected declarations as CSS: desktop first, then the tablet and mobile media queries.
+	 *
+	 * @param string   $selector Block selector.
+	 * @param string[] $desktop  Desktop declarations.
+	 * @param string[] $tablet   Tablet declarations.
+	 * @param string[] $mobile   Mobile declarations.
+	 * @return string
+	 */
+	private static function rules( string $selector, array $desktop, array $tablet, array $mobile ): string {
 		$css = '';
 
 		if ( ! empty( $desktop ) ) {
@@ -293,6 +314,27 @@ class MVS_CSS {
 
 		if ( ! empty( $mobile ) ) {
 			$css .= "@media (max-width: 767px) {\n  " . $selector . " {\n    " . implode( "\n    ", $mobile ) . "\n  }\n}\n";
+		}
+
+		return $css;
+	}
+
+	/**
+	 * The block's Hide on Desktop / Tablet / Mobile toggles as CSS.
+	 *
+	 * @param string               $selector Block selector.
+	 * @param array<string, mixed> $attrs    Block attributes.
+	 * @return string
+	 */
+	private static function hide_rules( string $selector, $attrs ): string {
+		$css = '';
+
+		// Hide on Desktop / Tablet / Mobile, at the same three ranges as the spacing above. Written here, for this
+		// block only, so every Free and Pro block that writes its CSS through MVS_CSS honours the toggle.
+		foreach ( self::HIDE_RANGES as $flag => $media ) {
+			if ( ! empty( $attrs[ $flag ] ) ) {
+				$css .= '@media ' . $media . " {\n  " . $selector . " {\n    display: none !important;\n  }\n}\n";
+			}
 		}
 
 		return $css;

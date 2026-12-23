@@ -2,7 +2,7 @@
  * Standard inspector panels for every WPMediaVerse block.
  *
  * Mounts the canonical Wbcom block-standard controls (Spacing, Border,
- * Shadow, Visibility) in the standard inspector order so every block
+ * Typography, Shadow, Visibility) in the standard inspector order so every block
  * gets a uniform sidebar without each edit.js having to repeat the
  * 60-line mount block.
  *
@@ -33,6 +33,7 @@ import SpacingControl from './SpacingControl';
 import BorderRadiusControl from './BorderRadiusControl';
 import BoxShadowControl from './BoxShadowControl';
 import DeviceVisibility from './DeviceVisibility';
+import TypographyControl from './TypographyControl';
 
 export default function StandardInspectorPanels( { attributes, setAttributes } ) {
 	const {
@@ -79,6 +80,10 @@ export default function StandardInspectorPanels( { attributes, setAttributes } )
 					onChange={ ( value ) => setAttributes( { borderRadius: value } ) }
 					onUnitChange={ ( value ) => setAttributes( { borderRadiusUnit: value } ) }
 				/>
+			</PanelBody>
+
+			<PanelBody title={ __( 'Typography', 'wpmediaverse' ) } initialOpen={ false }>
+				<TypographyControl attributes={ attributes } setAttributes={ setAttributes } />
 			</PanelBody>
 
 			<PanelBody title={ __( 'Shadow', 'wpmediaverse' ) } initialOpen={ false }>

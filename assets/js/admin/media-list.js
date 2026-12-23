@@ -52,15 +52,20 @@
 		var form = bulkForm.closest( 'form' );
 		form.addEventListener( 'submit', function ( event ) {
 			var sel = document.getElementById( 'mvs-bulk-action' );
-			if ( ! sel || sel.value !== 'bulk_delete' ) {
+			if ( ! sel || ! sel.value ) {
 				return;
 			}
-			event.preventDefault();
+			// Any bulk action with nothing ticked says so, as core list tables do, instead of a silent reload.
 			var checked = document.querySelectorAll( rowSelector + ':checked' );
 			if ( checked.length === 0 ) {
+				event.preventDefault();
 				notify( i18n.noMedia || '' );
 				return;
 			}
+			if ( sel.value !== 'bulk_delete' ) {
+				return;
+			}
+			event.preventDefault();
 			var msg = i18n.confirmDelete || '';
 			// mvsConfirm is a hard dependency; fail closed when absent.
 			if ( typeof window.mvsConfirm !== 'function' ) {

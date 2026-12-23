@@ -76,13 +76,18 @@ class ActivityFormIntegration {
 					'private'   => __( 'Only me: hidden from everyone else', 'wpmediaverse' ),
 				);
 				?>
-				<select id="mvs-activity-privacy" class="mvs-activity-privacy" name="mvs_activity_privacy" style="display:none" aria-label="<?php esc_attr_e( 'Who can see this post', 'wpmediaverse' ); ?>">
+				<?php
+				// Shown on every post, text included (2.8.2): the audience is the member's to pick, as on
+				// every network. On a group page the group line stands in for it from the first paint.
+				$mvs_on_group = function_exists( 'bp_is_group' ) && bp_is_group();
+				?>
+				<select id="mvs-activity-privacy" class="mvs-activity-privacy" name="mvs_activity_privacy"<?php echo $mvs_on_group ? ' style="display:none"' : ''; ?> aria-label="<?php esc_attr_e( 'Who can see this post', 'wpmediaverse' ); ?>">
 					<?php foreach ( self::privacy_levels() as $mvs_level => $mvs_label ) : ?>
 						<option value="<?php echo esc_attr( $mvs_level ); ?>" <?php selected( $default_privacy, $mvs_level ); ?>><?php echo esc_html( $mvs_descriptions[ $mvs_level ] ?? $mvs_label ); ?></option>
 					<?php endforeach; ?>
 				</select>
 				<?php // A post in a group is a group post: the dropdown is swapped for this line while a group is the target. ?>
-				<p id="mvs-activity-group-note" class="mvs-activity-privacy-note" style="display:none"><?php esc_html_e( 'Visible to members of this group', 'wpmediaverse' ); ?></p>
+				<p id="mvs-activity-group-note" class="mvs-activity-privacy-note"<?php echo $mvs_on_group ? '' : ' style="display:none"'; ?>><?php esc_html_e( 'Visible to members of this group', 'wpmediaverse' ); ?></p>
 			<?php endif; ?>
 			<?php
 			// Tags for the attached media. Hidden until files are chosen (the JS
@@ -183,6 +188,7 @@ class ActivityFormIntegration {
 		// phpcs:ignore WordPress.Security.NonceVerification.Missing -- hooked into bp_activity_posted_update; BuddyPress verifies its own nonce before this callback fires.
 		$raw_ids = isset( $_POST['mvs_activity_media_ids'] ) ? sanitize_text_field( wp_unslash( $_POST['mvs_activity_media_ids'] ) ) : '';
 		if ( ! $raw_ids ) {
+			$this->apply_text_post_privacy( (int) $activity_id, $forced_privacy );
 			return;
 		}
 
@@ -331,6 +337,33 @@ class ActivityFormIntegration {
 			$media_ids = array_filter( array_map( 'absint', explode( ',', (string) $raw_ids ) ) );
 			foreach ( $media_ids as $media_id ) {
 				\WPMediaVerse\Core\Plugin::container()->get( 'media_repository' )->set( $media_id, 'group_id', $group_id );
+			}
+		}
+	}
+
+	/**
+	 * "Who can see this post" for an update with no media: the audience the member picked,
+	 * which ActivityPrivacyFilter then enforces on every stream and on the post's own page.
+	 *
+	 * @since 2.8.2
+	 *
+	 * @param int    $activity_id    Activity ID.
+	 * @param string $forced_privacy 'group' for a group post, '' for a profile post.
+	 */
+	private function apply_text_post_privacy( int $activity_id, string $forced_privacy ): void {
+		// A group post is the group's audience already; public needs no row (no level reads as public).
+		$chosen = '' === $forced_privacy ? $this->resolve_chosen_privacy() : '';
+		if ( $activity_id <= 0 || '' === $chosen || 'public' === $chosen ) {
+			return;
+		}
+		bp_activity_update_meta( $activity_id, '_mvs_activity_privacy', $chosen );
+		bp_activity_update_meta( $activity_id, '_mvs_activity_privacy_level', (string) ActivitySyncIntegration::privacy_to_level( $chosen ) );
+		// As the media path: "Only me" also leaves the sitewide stream.
+		if ( ActivitySyncIntegration::privacy_to_hide_sitewide( $chosen ) ) {
+			$activity = new \BP_Activity_Activity( $activity_id );
+			if ( $activity->id && ! $activity->hide_sitewide ) {
+				$activity->hide_sitewide = 1;
+				$activity->save();
 			}
 		}
 	}

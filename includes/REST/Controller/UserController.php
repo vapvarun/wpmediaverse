@@ -38,6 +38,14 @@ class UserController extends WP_REST_Controller {
 	 * @since 1.1.0
 	 */
 	public function register_routes(): void {
+		$this->register_own_routes();
+		$this->register_profile_routes();
+	}
+
+	/**
+	 * The member's own settings: banner dismissals and storage (a site admin also reads and sets anyone's).
+	 */
+	private function register_own_routes(): void {
 		// POST /me/dismiss — remember that this member closed a banner.
 		//
 		// SERVER-SIDE, because localStorage cannot stop a banner rendering. The
@@ -104,7 +112,12 @@ class UserController extends WP_REST_Controller {
 				),
 			)
 		);
+	}
 
+	/**
+	 * Member profiles and the directory: a profile, a member's media, search and suggestions.
+	 */
+	private function register_profile_routes(): void {
 		// GET /users/{id} — public profile.
 		// PUBLIC_OK: returns display name, bio, avatar, follower/following/
 		// public-media counts to anonymous viewers. The `username`
@@ -184,6 +197,11 @@ class UserController extends WP_REST_Controller {
 						'default' => 10,
 						'minimum' => 1,
 						'maximum' => 50,
+					),
+					'page'     => array(
+						'type'    => 'integer',
+						'default' => 1,
+						'minimum' => 1,
 					),
 				),
 			)
@@ -270,7 +288,7 @@ class UserController extends WP_REST_Controller {
 			'following'    => $counts['following'],
 			'is_following' => $current_id ? $follows->is_following( $current_id, $user_id ) : false,
 		);
-		$profile['follow_requested'] = $this->follow_requested( $current_id, (int) $user_id, $profile['is_following'] );
+		$profile['follow_requested'] = self::follow_requested( $current_id, (int) $user_id, $profile['is_following'] );
 
 		if ( $is_self_or_admin ) {
 			$profile['username']   = $user->user_login;
@@ -370,19 +388,37 @@ class UserController extends WP_REST_Controller {
 			return rest_ensure_response( array() );
 		}
 
+		$current_id = get_current_user_id();
+		// Spam accounts (BuddyPress and multisite mark them on the users row) have no WP_User_Query argument.
+		$no_spam = static function ( $q ) {
+			global $wpdb;
+			$q->query_where .= " AND {$wpdb->users}.user_status = 0" . ( is_multisite() ? " AND {$wpdb->users}.spam = 0" : '' );
+		};
+		add_action( 'pre_user_query', $no_spam );
 		$user_query = new \WP_User_Query(
 			array(
+				// In the query, so the pages and the total agree.
+				'exclude'        => $current_id ? \WPMediaVerse\Core\Plugin::container()->get( 'reports' )->get_blocked_either_way_ids( $current_id ) : array(),
+				'meta_query'     => array( // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_query -- one NOT EXISTS on an indexed key.
+					array(
+						'key'     => 'mvs_suspended',
+						'compare' => 'NOT EXISTS',
+					),
+				),
 				'search'         => '*' . $query . '*',
 				// Never user_login: a public search that matches it confirms login
 				// names. user_nicename is already public (profile URLs).
 				'search_columns' => array( 'user_nicename', 'display_name' ),
 				'number'         => $per_page,
+				'paged'          => \WPMediaVerse\REST\Pagination::resolve_page( $request ),
 				'orderby'        => 'display_name',
 				'fields'         => 'ID',
 			)
 		);
 
-		$current_id = get_current_user_id();
+		remove_action( 'pre_user_query', $no_spam );
+
+		$total      = (int) $user_query->get_total();
 		$result_ids = array_map( 'intval', $user_query->get_results() );
 
 		// Batch load follow status.
@@ -426,11 +462,14 @@ class UserController extends WP_REST_Controller {
 				'avatar'       => get_avatar_url( $uid, array( 'size' => 48 ) ),
 				'profile_url'  => \WPMediaVerse\Core\Plugin::container()->get( 'template_helpers' )->get_user_profile_url( $uid ),
 				'is_following'     => isset( $following_map[ $uid ] ),
-				'follow_requested' => $this->follow_requested( get_current_user_id(), $uid, isset( $following_map[ $uid ] ) ),
+				'follow_requested' => self::follow_requested( get_current_user_id(), $uid, isset( $following_map[ $uid ] ) ),
 			);
 		}
 
-		return rest_ensure_response( $results );
+		$response = rest_ensure_response( $results );
+		$response->header( 'X-WP-Total', (string) $total );
+		$response->header( 'X-WP-TotalPages', (string) (int) ceil( $total / max( 1, $per_page ) ) );
+		return $response;
 	}
 
 	/**
@@ -444,7 +483,7 @@ class UserController extends WP_REST_Controller {
 	 * @param bool $following Whether the viewer already follows the member.
 	 * @return bool
 	 */
-	private function follow_requested( int $viewer, int $member, bool $following ): bool {
+	public static function follow_requested( int $viewer, int $member, bool $following ): bool {
 		if ( ! $viewer || $following || $viewer === $member ) {
 			return false;
 		}
@@ -500,7 +539,7 @@ class UserController extends WP_REST_Controller {
 				'profile_url'    => (string) $tpl->get_user_profile_url( $uid ),
 				'follower_count' => (int) $s['follower_count'],
 				'is_following'     => false,
-				'follow_requested' => $this->follow_requested( get_current_user_id(), $uid, false ),
+				'follow_requested' => self::follow_requested( get_current_user_id(), $uid, false ),
 				'sample_media'     => $this->sample_media_thumbs( $uid, 3, $tpl ),
 			);
 		}

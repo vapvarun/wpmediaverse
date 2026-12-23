@@ -298,7 +298,7 @@ class MediaListPage {
 	private static function render_status_tabs( $status_counts, string $current, string $base_url ): void {
 		$all_count = 0;
 		foreach ( $status_counts as $mvs_status => $mvs_count ) {
-			if ( 'trash' !== $mvs_status ) {
+			if ( 'trash' !== $mvs_status && 'story' !== $mvs_status ) {
 				$all_count += (int) $mvs_count;
 			}
 		}
@@ -308,6 +308,7 @@ class MediaListPage {
 			'publish' => array( self::status_label( 'publish' ), (int) ( $status_counts['publish'] ?? 0 ), 'mvs-stat-card--success' ),
 			'pending' => array( self::status_label( 'pending' ), (int) ( $status_counts['pending'] ?? 0 ), 'mvs-stat-card--warning' ),
 			'draft'   => array( self::status_label( 'draft' ), (int) ( $status_counts['draft'] ?? 0 ), '' ),
+			'story'   => array( self::status_label( 'story' ), (int) ( $status_counts['story'] ?? 0 ), '' ),
 			'trash'   => array( self::status_label( 'trash' ), (int) ( $status_counts['trash'] ?? 0 ), 'mvs-stat-card--danger' ),
 		);
 		?>
@@ -1756,6 +1757,7 @@ class MediaListPage {
 			'pending' => __( 'Pending', 'wpmediaverse' ),
 			'draft'   => __( 'Draft', 'wpmediaverse' ),
 			'trash'   => __( 'Trash', 'wpmediaverse' ),
+			'story'   => __( 'Story', 'wpmediaverse' ),
 		);
 		return $labels[ $status ] ?? ucfirst( $status );
 	}

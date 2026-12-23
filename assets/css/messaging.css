@@ -691,6 +691,11 @@ body:has(.mvs-chat-root--left) .mvs-fab-container {
 	position: relative;
 }
 
+/* A typed line break (Shift+Enter) is in the text; draw it, and still wrap long lines. */
+.mvs-chat-msg__text {
+	white-space: pre-line;
+}
+
 .mvs-chat-msg--sent .mvs-chat-msg__bubble {
 	background: var(--mvs-chat-bubble-sent);
 	color: var(--mvs-chat-bubble-sent-text);

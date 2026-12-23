@@ -3,7 +3,7 @@ Contributors: vapvarun, wbcomdesigns
 Tags: media, gallery, buddypress, social media, albums
 Requires at least: 6.5
 Tested up to: 7.2
-Stable tag: 2.8.1
+Stable tag: 2.8.2
 Requires PHP: 8.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
@@ -125,6 +125,62 @@ Reaction emoji are Microsoft Fluent Emoji (https://github.com/microsoft/fluentui
 
 == Changelog ==
 
+= 2.8.2 - December 2026 =
+
+Specific People privacy works, comment counts stay right, messages handle reactions and deletions properly, and the app contract is complete for sign-in, push and offline sync. Lockstep with WPMediaVerse Pro 2.8.2 - install and test both together.
+
+* New      - Every block has a Typography panel, and the Media Grid's style settings apply on the Pro feed layouts too.
+* New      - The BuddyPress composer's "Who can see this post" shows from the start and also applies to a text-only update.
+* Improve  - Every empty Explore feed shows one panel that says why it is empty: unknown tag or category, no search results, nothing of that type, or no media yet.
+* Improve  - Member search leaves out people blocked either way, suspended members and spam accounts.
+* Improve  - An expired signed link to members-only, followers or private media still opens for a signed-in member who may see it.
+* Improve  - Push and notification text arrive in the recipient's language.
+* Improve  - Picking your own message reaction again takes it off, and reaction chips have a name for screen readers.
+* Improve  - Document lists show the whole date, however long it is.
+* Improve  - On a phone, the chat panel's conversation list scrolls inside the panel.
+* Fix      - A media link whose name is only digits (camera files such as 1000136963.jpg) opens that item, not a missing page or another item; new uploads get a name such as media-1000136963.
+* Fix      - Hide on Desktop, Tablet and Mobile now works on every block; a block already set to hide starts hiding after the update.
+* Fix      - Specific People privacy now opens an item to the people listed; before, nobody on the list could see it.
+* Fix      - Media comment counts stay right on every delete, unapprove, spam and trash, and a background recount repairs counts the old code left wrong.
+* Fix      - A short address (/?p=ID) of an album or collection no longer shows its name to a visitor who may not open it.
+* Fix      - A deleted message leaves no words in a reply that quoted it.
+* Fix      - A member who left or was removed from a group chat can no longer read it or get its notifications.
+* Fix      - A group chat always keeps an admin: when the last admin leaves or their account is deleted, the longest-standing member takes over.
+* Fix      - A message with "<" or "&" in it, such as "if a<b", now arrives whole instead of stopping at the "<".
+* Fix      - Pinning more conversations than allowed says so instead of failing with an error.
+* Fix      - A suspended member may delete their own comment but not edit it.
+* Fix      - Uninstalling with --deactivate no longer logs a fatal error from the bundled Action Scheduler.
+* Fix      - A message or photo caption keeps the line breaks you typed.
+* Fix      - Descriptions and album and collection titles show "&" as typed.
+* Fix      - Comments show "&" and "<" as typed, in the lightbox and on the media page, and saving one unchanged keeps it as it was.
+* Fix      - Media titles show "&" and "<" as typed in the lightbox, the Edit media window, My Media and on cards loaded by Load more.
+* Fix      - Notifications, album names and image descriptions for screen readers in My Media show "&" and "<" as typed.
+* Fix      - Editing a Followers album shows its real privacy and offers every level the site allows.
+* Fix      - A tag of two words in the lightbox, such as "lake district", opens its Explore page instead of "not found".
+* Fix      - A photo caption typed on several lines keeps its lines in the lightbox, as on the media page.
+* Fix      - Short Explore tag chips such as "All" have their label centred.
+* Fix      - My Media no longer scrolls sideways on a phone when the notification bell shows an unread count.
+* Fix      - Edit, tags, replace, share, report and download work on a site installed in a subfolder.
+* Fix      - All Media and Documents say so when a bulk action is applied with nothing selected, instead of reloading with no message.
+* Security - The app sign-in password field accepts the account password only.
+* Security - A private or members-only album or collection has no embed card for anyone, and a card saved before it went hidden stops showing.
+* Security - Message moderation reads the text as the reader sees it, link addresses and titles included, so a coded word or a hidden link cannot pass the word filter.
+* Dev      - GET /mvs/v1/app/config carries the app contract: app, contract_version, app_enabled, links and messaging.max_pinned. The app connects only when a plugin answers mvs_app_enabled with true; Pro does while its licence is active.
+* Dev      - App sign-in answers in the standard shape, refuses where the app is turned off, and a reconnect replaces only our own app's older credentials.
+* Dev      - Push keeps one device row per app install, names the app with app_id, and answers the host's mediaverse_app_reaches_user filter.
+* Dev      - List routes take since and after cursors, send ETag and 304 on the app's reads, and there is one counts route; messages page by message id.
+* Dev      - An Idempotency-Key makes a retried upload, comment or message return the first result.
+* Dev      - POST /mvs/v1/media takes allow_comments and allow_download, so an app sets both switches at upload; on the site they stay in the Edit media window.
+* Dev      - Member search pages with X-WP-Total and X-WP-TotalPages, feed items carry preview_comment, comments carry their edit time and the blocked list pages.
+* Dev      - A standalone site's REST CORS lets browser clients send Idempotency-Key, If-None-Match, If-Modified-Since and Range, and read ETag and the message cursors.
+* Dev      - New TemplateHelpers::render_explore_empty_state() draws the empty Explore panel for every feed layout.
+* Dev      - New wp mvs recount-comments repairs stored comment counts on demand.
+* Dev      - /feed, /me/notifications and /media send the next page's cursor in X-MVS-Next-Cursor, and media queries take authors_not_in and search_tags.
+* Dev      - /mvs/v1/app/config carries report_reasons and the shared branding block, and follower and following lists carry follow_requested.
+* Dev      - New TemplateHelpers::as_typed() gives a saved title, description or comment back as typed, for scripts and edit fields.
+* Dev      - Templates updated (2.8.2): album.php, explore.php, partials/chat-message.php, partials/chat-panel.php, partials/dashboard-content.php.
+* Compat   - Requires WPMediaVerse Pro 2.8.2 when Pro is active. Install both updates together.
+
 = 2.8.1 - December 2026 =
 
 MediaVerse now speaks all ten of its languages, owners can turn comments off for one item, and private photos stay private everywhere. Lockstep with WPMediaVerse Pro 2.8.1 - install and test both together.
@@ -142,6 +198,7 @@ MediaVerse now speaks all ten of its languages, owners can turn comments off for
 * Fix      - The lightbox no longer invites "be the first to comment" on an item with comments turned off.
 * Fix      - With BuddyNext active, the battle invite and document share emails now follow their switches under Settings > Emails.
 * Fix      - On a server without ImageMagick, an iPhone HEIC photo is refused with the steps to send it as JPEG, not as a broken file.
+* Fix      - In BuddyNext, an alert several people share names the person who is left in it when another one deletes their account.
 * Dev      - GET /mvs/v1/app/config carries privacy_choices and default_privacy, so an app's upload picker offers the site's own privacy levels.
 * Dev      - Member REST responses carry follow_requested, so an app can show a follow that waits for approval.
 * Dev      - Album REST responses carry inherits_privacy, false when the album's photos keep their own privacy.
@@ -1338,6 +1395,9 @@ Major release. Automatic image optimization, modern WebP and AVIF formats, cloud
 * GDPR data export and erasure
 
 == Upgrade Notice ==
+
+= 2.8.2 =
+Comment counts are repaired in the background after the update; if a count still looks wrong, run `wp mvs recount-comments`. Update together with WPMediaVerse Pro 2.8.2.
 
 = 2.8.1 =
 All ten languages translated, comments can be turned off per item, and private photos stay out of shared feeds. Update together with WPMediaVerse Pro 2.8.1.

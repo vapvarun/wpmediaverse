@@ -1,22 +1,19 @@
 {
-  "release_version": "2.8.1",
+  "release_version": "2.8.2",
   "mode": "combo",
-  "ran_at": "2026-12-17T08:53:42Z",
-  "free_version": "2.8.1",
-  "pro_version": "2.8.1",
+  "ran_at": "2026-12-23T07:45:53Z",
+  "free_version": "2.8.2",
+  "pro_version": "2.8.2",
   "commits": {
-    "free": "9c9d12d6",
-    "pro": "a5f509a7",
-    "buddynext": "1.3.3",
-    "theme": "Reign 8.1.4"
+    "free": "967838b5",
+    "pro": "a548ad37"
   },
-  "scope": "Delta walk on the retag. Since the 2026-12-16 pass (Free 32e5ea21 / Pro 7e9a6c7e), the code changes are 9c9d12d6 (type-filtered gallery follows the feed layout), 903fa358 (feed layouts honour mediaType), b569fca7 (no Explore H1 in embedded galleries, Dribbble spacing) and a5f509a7 (gallery type in its own variable). Section C was re-run on the final HEADs, plus the D gallery/feed rows. Other sections carry forward from 2026-12-16.",
+  "scope": "Combo walk on a Docker lab (PHP 8.5, block theme, no BuddyPress, no Pro licence).",
   "sections": {
     "A_fresh_install": {
-      "pass": 2,
+      "pass": 0,
       "fail": 0,
-      "skipped": 3,
-      "note": "carried from 2026-12-16; MVS_VERSION and MVS_PRO_VERSION both 2.8.1, re-confirmed"
+      "skipped": 5
     },
     "B_upgrade": {
       "pass": 0,
@@ -24,23 +21,22 @@
       "skipped": 3
     },
     "C_core_flows": {
-      "pass": 16,
+      "pass": 31,
       "fail": 0,
-      "skipped": 0
+      "skipped": 15
     },
     "D_regression_guards": {
-      "pass": 9,
+      "pass": 10,
       "fail": 0,
-      "skipped": 0,
-      "note": "gallery/feed rows on a5f509a7; the other 40 rows carried from 2026-12-16 (32e5ea21/7e9a6c7e), untouched by this diff"
+      "skipped": 39
     },
     "E_pro_smoke": {
-      "pass": 4,
+      "pass": 8,
       "fail": 0,
-      "skipped": 0
+      "skipped": 16
     },
     "F_cross_browser": {
-      "pass": 1,
+      "pass": 2,
       "fail": 0,
       "skipped": 2
     }
@@ -70,196 +66,686 @@
   ],
   "untested": [
     {
-      "id": "P1c.explore-author-param.ui",
-      "reason": "/explore-media/?author=16342 renders the theme 404 (core author query var on a Page). REST /mvs/v1/media?author=16342 lists 676 for the owner and 0 for another member.",
-      "needs": "decide whether the UI param should be mvs_author"
+      "id": "C.anon.private-community-case",
+      "reason": "not walked (time)"
     },
     {
-      "id": "C.dm-send-receive",
-      "reason": "Not walked, time",
-      "needs": "walk"
+      "id": "C.member.bulk-trash-restore-delete",
+      "reason": "not walked (time)"
     },
     {
-      "id": "C.member.documents-*",
-      "reason": "Documents tab loads (client nav) but upload/privacy not walked",
-      "needs": "walk"
+      "id": "C.member.edit-categories-persist",
+      "reason": "not walked (time)"
     },
     {
-      "id": "E.boosts/streaks/video-intelligence/cloud/ai/watermark/quota/instagram/importers/gamification/group-dm/collections-lifecycle",
-      "reason": "Not walked",
-      "needs": "walk"
+      "id": "C.member.grid-thumbnail-size",
+      "reason": "not walked (time)"
     },
     {
-      "id": "C.collections.add-item",
-      "reason": "/mvs/v1/collections/{id}/items is read-only (GET id,page,per_page); the walker's POST was the wrong call, not a missing route. Adding an item through the manual-collection UI was not walked.",
-      "needs": "walk add-to-collection from the lightbox or My Media"
+      "id": "C.member.activity-composer-attach",
+      "reason": "needs BuddyPress or a BP surface; not on this lab / not walked"
     },
     {
-      "id": "E.heic-no-imagick",
-      "reason": "32e5ea21 changes only hosts without ImageMagick; buddynext-dev has Imagick, so HEIC still converts here. Code reviewed: same refusal string (translations intact), new wp_image_editor_supports check.",
-      "needs": "docker host without Imagick, upload an iPhone HEIC"
+      "id": "C.member.activity-preview",
+      "reason": "needs BuddyPress or a BP surface; not on this lab / not walked"
     },
     {
-      "id": "D.space-drive-rows",
-      "reason": "D.drive-access-media-vs-doc and the Space half of D.anon-doc-read-void need a Space and a drive-access bridge; none on this site",
-      "needs": "BuddyNext Space with the MediaVerse drive bridge"
+      "id": "C.member.streak-badge",
+      "reason": "needs BuddyPress or a BP surface; not on this lab / not walked"
     },
     {
-      "id": "D.gallery-type-audio",
-      "reason": "no audio media on this site",
-      "needs": "an audio item to prove type=\"audio\" on a feed layout"
+      "id": "C.notifications.hook-contract",
+      "reason": "not walked (time)"
+    },
+    {
+      "id": "C.member.documents-role-gate",
+      "reason": "not walked (time)"
+    },
+    {
+      "id": "C.member.documents-single-and-public",
+      "reason": "not walked (time)"
+    },
+    {
+      "id": "C.admin.documents-settings",
+      "reason": "not walked (time)"
+    },
+    {
+      "id": "C.admin.settings-readers",
+      "reason": "not walked (time)"
+    },
+    {
+      "id": "C.notifications.email",
+      "reason": "no mail capture"
+    },
+    {
+      "id": "C.bp-integration",
+      "reason": "needs BuddyPress or a BP surface; not on this lab / not walked"
+    },
+    {
+      "id": "C.member.grid-render-query-budget",
+      "reason": "not walked (time)"
+    },
+    {
+      "id": "D.rewrite-flush",
+      "reason": "not walked (time)"
+    },
+    {
+      "id": "D.bp-thumbnail-leak",
+      "reason": "needs BuddyPress or a BP surface; not on this lab / not walked"
+    },
+    {
+      "id": "D.streak-badge-aria",
+      "reason": "needs BuddyPress or a BP surface; not on this lab / not walked"
+    },
+    {
+      "id": "D.activity-button-icon-only",
+      "reason": "needs BuddyPress or a BP surface; not on this lab / not walked"
+    },
+    {
+      "id": "D.activity-privacy-alignment",
+      "reason": "needs BuddyPress or a BP surface; not on this lab / not walked"
+    },
+    {
+      "id": "D.activity-preview-hero-regression",
+      "reason": "needs BuddyPress or a BP surface; not on this lab / not walked"
+    },
+    {
+      "id": "D.bp-css-ownership",
+      "reason": "needs BuddyPress or a BP surface; not on this lab / not walked"
+    },
+    {
+      "id": "D.frontend-asset-bleed",
+      "reason": "not walked (time)"
+    },
+    {
+      "id": "D.cloud-privacy-gate",
+      "reason": "needs licence, external service, FFmpeg or Imagick setup; not walked"
+    },
+    {
+      "id": "D.cloud-existence-head-vs-range",
+      "reason": "needs licence, external service, FFmpeg or Imagick setup; not walked"
+    },
+    {
+      "id": "D.s3-key-encoding",
+      "reason": "needs licence, external service, FFmpeg or Imagick setup; not walked"
+    },
+    {
+      "id": "D.pro-feed-layout-fallback",
+      "reason": "not walked (time)"
+    },
+    {
+      "id": "D.pro-block-layout-enqueue",
+      "reason": "not walked (time)"
+    },
+    {
+      "id": "D.shared-ui-shell-rename",
+      "reason": "not walked (time)"
+    },
+    {
+      "id": "D.privacy-fix-2026-05-07",
+      "reason": "not walked (time)"
+    },
+    {
+      "id": "D.i18n-textdomain-too-early",
+      "reason": "not walked (time)"
+    },
+    {
+      "id": "D.script-module-i18n",
+      "reason": "not walked (time)"
+    },
+    {
+      "id": "D.categories-cache-miss-drop",
+      "reason": "not walked (time)"
+    },
+    {
+      "id": "D.grid-thumb-size-default",
+      "reason": "not walked (time)"
+    },
+    {
+      "id": "D.notification-hook-message-link",
+      "reason": "not walked (time)"
+    },
+    {
+      "id": "D.grid-render-n-plus-1",
+      "reason": "not walked (time)"
+    },
+    {
+      "id": "D.private-media-activity-row",
+      "reason": "needs BuddyPress or a BP surface; not on this lab / not walked"
+    },
+    {
+      "id": "D.documents-role-gate-hides-not-deletes",
+      "reason": "not walked (time)"
+    },
+    {
+      "id": "D.documents-config-matches-enforcement",
+      "reason": "not walked (time)"
+    },
+    {
+      "id": "D.documents-privacy-vocabulary",
+      "reason": "not walked (time)"
+    },
+    {
+      "id": "D.document-never-in-media-surface",
+      "reason": "not walked (time)"
+    },
+    {
+      "id": "D.media-trash-silent",
+      "reason": "not walked (time)"
+    },
+    {
+      "id": "D.drive-access-media-vs-doc",
+      "reason": "not walked (time)"
+    },
+    {
+      "id": "D.anon-doc-read-void",
+      "reason": "not walked (time)"
+    },
+    {
+      "id": "D.avatar-flag-contradiction",
+      "reason": "not walked (time)"
+    },
+    {
+      "id": "D.btn-primary-four-copies",
+      "reason": "not walked (time)"
+    },
+    {
+      "id": "D.touch-floor-scoped-to-one-viewport",
+      "reason": "not walked (time)"
+    },
+    {
+      "id": "D.block-empty-state-silent",
+      "reason": "not walked (time)"
+    },
+    {
+      "id": "D.bp-tab-asset-sweep",
+      "reason": "needs BuddyPress or a BP surface; not on this lab / not walked"
+    },
+    {
+      "id": "D.grid-lists-unapproved",
+      "reason": "not walked (time)"
+    },
+    {
+      "id": "D.sideways-privacy-keeps-name",
+      "reason": "not walked (time)"
+    },
+    {
+      "id": "D.type-filter-hides-batch",
+      "reason": "not walked (time)"
+    },
+    {
+      "id": "D.admin-confirm-own-label",
+      "reason": "not walked (time)"
+    },
+    {
+      "id": "D.finished-battle-countdown",
+      "reason": "no finished battle created"
+    },
+    {
+      "id": "E.boosts",
+      "reason": "not walked (time)"
+    },
+    {
+      "id": "E.streaks",
+      "reason": "not walked (time)"
+    },
+    {
+      "id": "E.streaks.freeze-proportional-cost",
+      "reason": "not walked (time)"
+    },
+    {
+      "id": "E.streaks.daily-check-bounded",
+      "reason": "not walked (time)"
+    },
+    {
+      "id": "E.competitions.cron-bounded",
+      "reason": "not walked (time)"
+    },
+    {
+      "id": "E.battles.win-xp-configured",
+      "reason": "not walked (time)"
+    },
+    {
+      "id": "E.video-intelligence",
+      "reason": "needs licence, external service, FFmpeg or Imagick setup; not walked"
+    },
+    {
+      "id": "E.cloud-storage",
+      "reason": "needs licence, external service, FFmpeg or Imagick setup; not walked"
+    },
+    {
+      "id": "E.ai-providers",
+      "reason": "needs licence, external service, FFmpeg or Imagick setup; not walked"
+    },
+    {
+      "id": "E.watermarking",
+      "reason": "needs licence, external service, FFmpeg or Imagick setup; not walked"
+    },
+    {
+      "id": "E.quota",
+      "reason": "not walked (time)"
+    },
+    {
+      "id": "E.instagram-feed",
+      "reason": "needs licence, external service, FFmpeg or Imagick setup; not walked"
+    },
+    {
+      "id": "E.privacy-pro-ui",
+      "reason": "not walked (time)"
+    },
+    {
+      "id": "E.migration-importers",
+      "reason": "no source data"
+    },
+    {
+      "id": "E.gamification.configured-xp",
+      "reason": "not walked (time)"
+    },
+    {
+      "id": "E.feature-toggle-degradation",
+      "reason": "not walked (time)"
+    },
+    {
+      "id": "A.*",
+      "reason": "not a fresh install"
+    },
+    {
+      "id": "B.*",
+      "reason": "no prior version on this lab"
+    },
+    {
+      "id": "G",
+      "reason": "post-release"
+    },
+    {
+      "id": "F.rtl",
+      "reason": "site language not switched"
+    },
+    {
+      "id": "F.firefox-desktop and F.safari-ios",
+      "reason": "manual"
+    },
+    {
+      "id": "2.8.2.share-refusal-for-non-remover",
+      "reason": "'anyone else is told why it stays' case not walked"
+    },
+    {
+      "id": "debug_log.warnings-notices-deprecations",
+      "reason": "WP_DEBUG and WP_DEBUG_LOG on and proven for the re-walked flows only (no wpmediaverse line); rows walked earlier today ran with no working log"
     }
   ],
   "coverage": {
     "viewport_1440": "run",
-    "viewport_390": "run with device emulation and 390px frames: the four layout pages, the type gallery, video and document galleries; scrollWidth <= 390 on every one",
-    "dark": "not run",
+    "viewport_390": "emulation plus 390px frames on 20 front and admin pages, no overflow",
+    "dark": "emulated on explore/lightbox at 390 only; the lab theme stays light",
     "rtl": "not run",
     "multisite": "na",
     "first_hour_fresh_install": "not run",
     "concurrency": "not run"
   },
-  "gates": {
-    "contract_audit": "not re-run (no hook or key changes in the delta)",
-    "wppqa_run_checks_full": "not re-run",
-    "debug_log": "baseline 1675746 bytes; the new lines are all from wp eval CLI probes, none from page or REST requests"
-  },
-  "layer1_delta": [
-    "Found on 903fa358 and fixed in a5f509a7: the instagram feed-card partial overwrote $mvs_media_type, so Explore Load More carried the last card's type (media_type=image) and videos never loaded after page 1. Re-verified on a5f509a7: Explore on instagram and pinterest loads all 168/169, with 9 videos and no media_type in the page 2+ requests."
-  ],
   "manual_required": [
     "F.firefox-desktop: manual",
-    "F.safari-ios: manual",
-    "390px emulation (headless floor is 500px)",
-    "BuddyNext card 10611661033 no longer a known gap: BuddyNext 1.3.3 lightbox shows 'Comments are turned off for this item.' with no form (verified at d874d56d0)",
-    "HEIC upload on a host without ImageMagick (32e5ea21)",
-    "Fresh install (A1, A2) of the built zips on the docker-smoke stack at release"
+    "F.safari-ios: manual"
   ],
   "rows": [
     {
-      "id": "C.upload-persists",
+      "id": "C.anon.explore-feed",
       "result": "pass",
-      "evidence": "Fresh member qa_fresh_1217 POST /media -> 201 (697 private, 698 public); both in My Media after reload, labelled Only me / Public"
+      "evidence": "real thumbnails, Log In"
     },
     {
-      "id": "C.privacy.other-member",
+      "id": "C.anon.search-empty-state",
       "result": "pass",
-      "evidence": "qa_r6_mv_b GET /media/697 -> 404; profile Media tab of the owner hides 697 and shows 698"
+      "evidence": "/media/?s= -> ?q=, No results, Browse all, tag chips (default layout)"
     },
     {
-      "id": "C.privacy.guest",
+      "id": "C.anon.tag",
       "result": "pass",
-      "evidence": "guest GET /media/697 -> 404, 698 -> 200"
+      "evidence": "tag filter and unknown tag"
     },
     {
-      "id": "C.owner-profile-media-only-me",
+      "id": "C.anon.single-media",
       "result": "pass",
-      "evidence": "/members/qa_fresh_1217/media/ as the owner shows both the Only me and the public photo (card 10615928178 not reproduced)"
+      "evidence": "line breaks, &, og/twitter meta"
     },
     {
-      "id": "C.signed-url",
+      "id": "C.anon.user-profile",
       "result": "pass",
-      "evidence": "owner signed URL 200, forged mvs_sig 403, other member's signed-url request 404"
+      "evidence": "only public items"
     },
     {
-      "id": "C.reaction",
+      "id": "C.anon.album-collection",
       "result": "pass",
-      "evidence": "B love on 698 -> 200, stats reactions 1, owner notification 'qa_r6_mv_b reacted to Morning ferry to the island'"
+      "evidence": "titles with &, empty states"
     },
     {
-      "id": "C.favorite",
+      "id": "C.anon.album-item-privacy",
       "result": "pass",
-      "evidence": "POST /media/698/favorite 200, listed in /me/favorites"
+      "evidence": "private album 404, name not leaked"
     },
     {
-      "id": "C.follow",
+      "id": "C.anon.dashboard-gate",
       "result": "pass",
-      "evidence": "POST /users/16701/follow 200, follower listed; unfollow 200"
+      "evidence": "/my-media/ login CTA with redirect_to"
     },
     {
-      "id": "C.comment",
+      "id": "C.member.upload-public",
       "result": "pass",
-      "evidence": "B comment 201, visible to the owner"
+      "evidence": "UI upload; thumbnail size files not checked"
     },
     {
-      "id": "C.comments-off",
+      "id": "C.member.upload-privacy-matrix",
       "result": "pass",
-      "evidence": "owner allow_comments false -> 200; B POST -> 403 mvs_comments_off"
+      "evidence": "public/members/private/followers"
     },
     {
-      "id": "C.refusals",
+      "id": "C.member.upload-rejections",
       "result": "pass",
-      "evidence": "B edit 698 403, delete 698 403, comment or react on private 697 404"
+      "evidence": "413 oversize, .php and fake jpg 400"
     },
     {
-      "id": "C.search",
+      "id": "C.member.delete-own",
       "result": "pass",
-      "evidence": "?s=ferry -> [698]; ?s=harbour does not list the private 697"
+      "evidence": "bulk delete from My Media removed index/meta/stats; file-on-disk and hook not checked"
     },
     {
-      "id": "C.album-lifecycle",
+      "id": "C.member.albums-lifecycle",
       "result": "pass",
-      "evidence": "create 201, get 200, delete 204, get 404"
+      "evidence": "add/remove, reorder, cover, delete, empty state (mostly REST)"
     },
     {
-      "id": "C.delete-own",
+      "id": "C.member.lightbox-edit-modal",
       "result": "pass",
-      "evidence": "owner DELETE 698 -> 204, GET 404"
+      "evidence": "description edit saved with 3 lines"
     },
     {
-      "id": "C.admin-pages",
+      "id": "C.member.video-poster-fallback",
       "result": "pass",
-      "evidence": "9 mvs admin pages 200, no PHP notices in the HTML"
+      "evidence": "mp4 upload, non-empty thumbnail_url, range 206"
     },
     {
-      "id": "C.explore-load-more-all-types",
+      "id": "C.member.reactions-favorites-comments",
       "result": "pass",
-      "evidence": "qa_r6_mv_a /explore-media/: instagram 168 unique, 9 videos, 0 media_type in 14 requests; pinterest 169, 9 videos; Type select present; own private 676 absent"
+      "evidence": "reaction, favorite, comment add/delete"
     },
     {
-      "id": "D.type-gallery-instagram",
+      "id": "C.member.follow-mention",
       "result": "pass",
-      "evidence": "[mvs_gallery type=\"image\"] on instagram: 48 cards over 4 pages, no video or private; requests carry media_type=image; ?mvs_type=video&sort=oldest keeps image and orderby=created_at asc"
+      "evidence": "Follow pressed, @mention notification"
     },
     {
-      "id": "D.type-gallery-pinterest",
+      "id": "C.member.dm-send-receive",
       "result": "pass",
-      "evidence": "same page on pinterest: 36 over 3 pages, no leaks, no Type select, one H1"
+      "evidence": "send/receive, read ticks, delete, group, blocked member 403"
     },
     {
-      "id": "D.type-gallery-video",
+      "id": "C.member.signed-url",
       "result": "pass",
-      "evidence": "type=\"video\": 9 public videos on pinterest and instagram, space video 388 excluded for guest and member"
+      "evidence": "tampered and expired 403"
     },
     {
-      "id": "D.type-gallery-document-grid",
+      "id": "C.member.public-media-cacheable",
       "result": "pass",
-      "evidence": "type=\"document\" falls back to the Free grid (mvs-media-grid-block) with the 'No media yet' state"
+      "evidence": "public, max-age=604800"
     },
     {
-      "id": "D.author-gallery-grid",
+      "id": "C.member.documents-drive",
       "result": "pass",
-      "evidence": "user_id gallery stays on the Free grid"
+      "evidence": "upload and Shared with me"
     },
     {
-      "id": "D.embedded-one-h1",
+      "id": "C.member.documents-privacy-and-sharing",
       "result": "pass",
-      "evidence": "/mv-type-gallery-{pinterest,flickr,dribbble,instagram}/: exactly one H1, the page title; /explore-media/ on pinterest keeps H1 'Explore'"
+      "evidence": "level lowered in DB, self-share and reshare refused"
     },
     {
-      "id": "D.embedded-spacing",
+      "id": "C.admin.documents-screen",
       "result": "pass",
-      "evidence": "toolbar to first card 26px on pinterest, flickr and dribbble at 1440 and 390; instagram 12px (unchanged)"
+      "evidence": "200, no notices"
     },
     {
-      "id": "D.no-overflow-390",
+      "id": "C.admin.plugin-pages",
       "result": "pass",
-      "evidence": "scrollWidth within 390 on all six gallery pages"
+      "evidence": "all pages 200"
     },
     {
-      "id": "D.gallery-privacy-parity",
+      "id": "C.admin.moderation-flow",
       "result": "pass",
-      "evidence": "guest 160 / B 159 image items, which matches Explore's image subset; REST image pages are all image + public"
+      "evidence": "user report resolved; flagged-item queue not walked"
+    },
+    {
+      "id": "C.admin.bulk-and-cli",
+      "result": "pass",
+      "evidence": "wp mvs recount-comments only"
+    },
+    {
+      "id": "C.notifications",
+      "result": "pass",
+      "evidence": "rows for comment, reaction, challenge won, battle invite; bell not opened"
+    },
+    {
+      "id": "C.cron",
+      "result": "pass",
+      "evidence": "Action Scheduler events pending"
+    },
+    {
+      "id": "C.shortcodes",
+      "result": "pass",
+      "evidence": "27 on one page, no raw tags, no console errors"
+    },
+    {
+      "id": "C.blocks",
+      "result": "pass",
+      "evidence": "19 blocks render, 390 no overflow"
+    },
+    {
+      "id": "D.dashboard-anon-gate",
+      "result": "pass",
+      "evidence": "walked"
+    },
+    {
+      "id": "D.search-empty-state",
+      "result": "pass",
+      "evidence": "walked"
+    },
+    {
+      "id": "D.esc-close-lightbox",
+      "result": "pass",
+      "evidence": "walked"
+    },
+    {
+      "id": "D.share-no-prompt-fallback",
+      "result": "pass",
+      "evidence": "walked"
+    },
+    {
+      "id": "D.lightbox-reactions-a11y",
+      "result": "pass",
+      "evidence": "walked"
+    },
+    {
+      "id": "D.public-media-cacheable-local",
+      "result": "pass",
+      "evidence": "walked"
+    },
+    {
+      "id": "D.settings-unlabelled-controls",
+      "result": "pass",
+      "evidence": "walked"
+    },
+    {
+      "id": "D.bulk-privacy-one-list",
+      "result": "pass",
+      "evidence": "walked"
+    },
+    {
+      "id": "D.blank-video-poster",
+      "result": "pass",
+      "evidence": "walked"
+    },
+    {
+      "id": "D.type-filter-empty-dead-end",
+      "result": "pass",
+      "evidence": "walked"
+    },
+    {
+      "id": "E.compete-hub",
+      "result": "pass",
+      "evidence": "walked"
+    },
+    {
+      "id": "E.battles",
+      "result": "pass",
+      "evidence": "walked"
+    },
+    {
+      "id": "E.tournaments",
+      "result": "pass",
+      "evidence": "walked"
+    },
+    {
+      "id": "E.tournaments.sparse-bracket",
+      "result": "pass",
+      "evidence": "walked"
+    },
+    {
+      "id": "E.gamification.winners-notified",
+      "result": "pass",
+      "evidence": "walked"
+    },
+    {
+      "id": "E.group-dm",
+      "result": "pass",
+      "evidence": "walked"
+    },
+    {
+      "id": "E.collections-lifecycle",
+      "result": "pass",
+      "evidence": "walked"
+    },
+    {
+      "id": "2.8.2.dm-line-break",
+      "result": "pass",
+      "evidence": "Shift+Enter gives two lines, also after reload, both sides"
+    },
+    {
+      "id": "2.8.2.digit-filename",
+      "result": "pass",
+      "evidence": "slug media-1000136963; both address styles open the right item"
+    },
+    {
+      "id": "2.8.2.hide-on-mobile",
+      "result": "pass",
+      "evidence": "hidden 390, shown 820/1440"
+    },
+    {
+      "id": "2.8.2.document-share-lower-level",
+      "result": "pass",
+      "evidence": "stored view; self-share refused with a sentence"
+    },
+    {
+      "id": "2.8.2.stories-image-url",
+      "result": "pass",
+      "evidence": "image_url 200 image/jpeg; viewer works at 390"
+    },
+    {
+      "id": "F.chromium",
+      "result": "pass",
+      "evidence": "all above"
+    },
+    {
+      "id": "F.a11y",
+      "result": "pass",
+      "evidence": "visible focus, Tab stays in lightbox, Esc returns focus"
+    },
+    {
+      "id": "C.member.lightbox",
+      "result": "pass",
+      "evidence": "3-line caption: white-space pre-line, 3 lines at 1440 and 390; title and caption show & and <3"
+    },
+    {
+      "id": "E.challenges",
+      "result": "pass",
+      "evidence": "finalized 'Wildflowers' card: 'RESULTS wildflowers 1 entry View Entries', no countdown; active card keeps '4d 22h left', '0 entries'"
+    },
+    {
+      "id": "R.pro.instagram-feed-entities",
+      "result": "pass",
+      "evidence": "captions and alt text on /widgets-overview/ read 'Scones & jam <3', no entities (rest of E.instagram-feed still not walked)"
+    },
+    {
+      "id": "R.hide-on",
+      "result": "pass",
+      "evidence": "9 Hide-on blocks: only the matching 3 are display:none at 1440 and at 390; control block shown (tablet width not walked)"
+    },
+    {
+      "id": "R.messaging",
+      "result": "pass",
+      "evidence": "conversations list, one conversation, messages 200; group send 201, repeat key 200 same id; roles after send admin/member/member; bubble reads 'Rewalk check & <3' on two lines"
+    },
+    {
+      "id": "R.rest.activity",
+      "result": "pass",
+      "evidence": "/feed?after= returns the next page; /users/5/activity 200 (that route takes no after argument, never did)"
+    },
+    {
+      "id": "R.rest.documents-download",
+      "result": "pass",
+      "evidence": "owner 200 application/pdf attachment nosniff; anon 404"
+    },
+    {
+      "id": "R.rest.media",
+      "result": "pass",
+      "evidence": "list, ?include= (request order, private dropped for anon), ?slug= (private slug -> [] for anon), after cursor pages on, single media: all 200 with the expected ids"
+    },
+    {
+      "id": "R.rest.app-config-and-me",
+      "result": "pass",
+      "evidence": "/app/config full contract; /me/counts, /me/storage, /me/blocked, /me/notifications?after= return the expected values"
+    },
+    {
+      "id": "R.rest.signed-url",
+      "result": "pass",
+      "evidence": "media signed URL 200 with image/jpeg or video/mp4 and nosniff"
+    },
+    {
+      "id": "R.rest.comment-counts",
+      "result": "pass",
+      "evidence": "count and list total move together on add and delete"
+    },
+    {
+      "id": "R.admin.documents-bulk-empty-selection",
+      "result": "pass",
+      "evidence": "Move to trash with nothing ticked: red notice 'Select at least one document first.'; one ticked: success notice '1 document moved to trash.' (restored afterwards)"
+    },
+    {
+      "id": "R.explore.empty-state-echo",
+      "result": "pass",
+      "evidence": "Grid, Pinterest and Instagram empty states show one panel with the expected heading and links, no raw HTML; Instagram unknown tag re-checked on Pro 72a700c5"
+    },
+    {
+      "id": "R.pro.instagram-unknown-tag-and-category",
+      "result": "pass",
+      "evidence": "'Tag \"no-such-tag\" not found' and 'Category \"no-such-cat\" not found', one panel each with Browse all media and the lake district / uk chips"
+    },
+    {
+      "id": "R.pro.layouts-block-theme-header",
+      "result": "pass",
+      "evidence": "instagram, pinterest, dribbble, flickr on /explore-media/ and /media/@journey_author/: 200, one doctype/html/body, site title 'MediaVerse lab' and 8 nav links; debug.log stayed at 24 lines (logging proven afterwards)"
+    },
+    {
+      "id": "R.pro.instagram-feed-390-header",
+      "result": "pass",
+      "evidence": "390px: site title, menu button opens the theme navigation, 6 cards, scrollWidth 390"
     }
-  ]
+  ],
+  "verdict": "WARN",
+  "top3": [
+    "Every failure from the earlier walk passes on 967838b5 / a548ad37",
+    "Two owner-deferred known issues remain (search empty state, Pro type-filter empty state)",
+    "Many C/D/E rows still not walked"
+  ],
+  "free_sha": "ad24aa84",
+  "pro_sha": "72a700c5",
+  "scope_note": "Re-walk on 2026-12-23 of every earlier failure plus the code moved by the coding-rules split, per the owner's rule to re-check only what changed; other rows are as walked earlier today."
 }

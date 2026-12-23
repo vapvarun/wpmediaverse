@@ -144,6 +144,25 @@ class ActivityService {
 			}
 		}
 
+		// `since` / `after` (2.8.2): newer items only, or the page after a cursor row.
+		$after     = isset( $args['after'] ) ? (int) $args['after'] : 0;
+		$cursor_at = '';
+		if ( $after > 0 ) {
+			$cursor = ( new \WPMediaVerse\Repository\ActivityRepository() )->cursor_row( $after );
+			// Only a row this viewer may see lends its time; any other cursor falls back to id order, so it reveals nothing.
+			$visible   = $cursor && ! in_array( (int) $cursor->user_id, array_map( 'intval', $blocked ), true )
+				&& ( ! $cursor->media_id || \WPMediaVerse\Core\Plugin::container()->get( 'privacy' )->can_view( (int) $cursor->media_id, $viewer_id ) );
+			$cursor_at = $visible ? (string) $cursor->created_at : '';
+		}
+		list( $delta_sql, $delta_params ) = \WPMediaVerse\REST\Delta::where( 'a.created_at', 'a.id', isset( $args['since'] ) ? (string) $args['since'] : '', $after, $cursor_at );
+		foreach ( $delta_sql as $fragment ) {
+			$where .= ' AND ' . $fragment;
+		}
+		$params = array_merge( $params, $delta_params );
+		if ( $after > 0 ) {
+			$offset = 0;
+		}
+
 		// Privacy gate: a media-referencing activity must not surface a private
 		// or members-only item (title, thumbnail, permalink) to a viewer who
 		// can't see that media (audit 2026-06-04). Non-media activities
@@ -222,6 +241,8 @@ class ActivityService {
 		return array(
 			'activities' => $activities,
 			'total'      => $total,
+			// The `after` cursor for the next page: the last row read, in the query's own order. 0 at the end.
+			'next'       => $rows && $offset + count( $rows ) < $total ? (int) end( $rows )->id : 0,
 		);
 	}
 
@@ -241,6 +262,11 @@ class ActivityService {
 			? (string) $file_data['privacy']
 			: (string) \WPMediaVerse\Core\Plugin::container()->get( 'media_repository' )->get( $media_id, 'privacy' );
 		if ( in_array( $privacy, array( 'private', 'dm' ), true ) ) {
+			return;
+		}
+
+		// A story lives in the stories bar only, never in the activity feed.
+		if ( 'story' === (string) \WPMediaVerse\Core\Plugin::container()->get( 'media_repository' )->get( $media_id, 'status' ) ) {
 			return;
 		}
 

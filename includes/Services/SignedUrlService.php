@@ -343,6 +343,37 @@ class SignedUrlService {
 	}
 
 	/**
+	 * The stored MIME type when it is one /serve may send as is, otherwise application/octet-stream.
+	 *
+	 * @since 2.8.2 Split out of serve().
+	 *
+	 * @param mixed $file_type Stored MIME type.
+	 * @return string
+	 */
+	private static function safe_content_type( $file_type ): string {
+		$safe_types = array(
+			'image/jpeg',
+			'image/png',
+			'image/gif',
+			'image/webp',
+			'image/svg+xml',
+			'image/bmp',
+			'video/mp4',
+			'video/webm',
+			'video/ogg',
+			'video/quicktime',
+			'audio/mpeg',
+			'audio/ogg',
+			'audio/wav',
+			'audio/webm',
+			'audio/mp4',
+			'audio/flac',
+			'application/pdf',
+		);
+		return ( $file_type && in_array( $file_type, $safe_types, true ) ) ? $file_type : 'application/octet-stream';
+	}
+
+	/**
 	 * Serve a file for a validated signed URL request.
 	 *
 	 * @param array $params Validated URL parameters.
@@ -366,6 +397,13 @@ class SignedUrlService {
 		// back to the signed viewer id.
 		$privacy        = (string) \WPMediaVerse\Core\Plugin::container()->get( 'media_repository' )->get_raw( $media_id, 'privacy' );
 		$session_uid    = (int) get_current_user_id();
+		if ( 0 === $session_uid && $expired ) {
+			// A REST <img> fetch carries the login cookie but no nonce, so the user reads as 0. For an
+			// expired link only, read the cookie itself: the stale tab of someone who may still see the
+			// item keeps working (can_view below decides), while the link stops being a pass for anyone else.
+			// GET-only and never writes, so the nonce's CSRF guard has nothing to protect here.
+			$session_uid = (int) wp_validate_auth_cookie( '', 'logged_in' );
+		}
 		$token_uid      = (int) ( $params[ self::PARAM_USER ] ?? 0 );
 		$viewer_user_id = $session_uid > 0 ? $session_uid : $token_uid;
 
@@ -383,7 +421,8 @@ class SignedUrlService {
 			 */
 			$serve_expired_public = apply_filters( 'mvs_serve_expired_public_urls', true, $media_id );
 
-			if ( 'public' !== $privacy || ! $serve_expired_public ) {
+			// Non-public: only for a signed-in viewer, checked by can_view() below as themselves.
+			if ( 'public' === $privacy ? ! $serve_expired_public : $session_uid <= 0 ) {
 				$this->refuse( 403, 'Invalid or expired signed URL.' );
 			}
 		}
@@ -436,26 +475,7 @@ class SignedUrlService {
 		}
 
 		// Validate Content-Type against safe MIME types.
-		$safe_types   = array(
-			'image/jpeg',
-			'image/png',
-			'image/gif',
-			'image/webp',
-			'image/svg+xml',
-			'image/bmp',
-			'video/mp4',
-			'video/webm',
-			'video/ogg',
-			'video/quicktime',
-			'audio/mpeg',
-			'audio/ogg',
-			'audio/wav',
-			'audio/webm',
-			'audio/mp4',
-			'audio/flac',
-			'application/pdf',
-		);
-		$content_type = ( $file_type && in_array( $file_type, $safe_types, true ) ) ? $file_type : 'application/octet-stream';
+		$content_type = self::safe_content_type( $file_type );
 
 		// Modern-format content negotiation: prefer AVIF, then WebP, then the
 		// original. The signed URL still validates the JPEG/PNG path; we just

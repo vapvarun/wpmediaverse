@@ -141,6 +141,25 @@ class NotificationService {
 		}
 
 		/**
+		 * Filters the notification types a host community plugin (BuddyNext) shows in its own bell and email.
+		 *
+		 * For these MediaVerse stores no row of its own, but it still pushes the event to the member's MediaVerse
+		 * app, because the push to a product's own app is that product's (owner decision 8, 2026-12-20). The host
+		 * reads `PushService::member_has_app()` and skips its own push when it is true, so nothing arrives twice.
+		 * Checked after `mvs_should_send_notification`, so a block or a mute still stops the push.
+		 *
+		 * @since 2.8.2
+		 *
+		 * @param string[] $types   Types the host owns. Default none.
+		 * @param int      $user_id Recipient.
+		 */
+		if ( in_array( $type, (array) apply_filters( 'mvs_host_owned_notification_types', array(), $user_id ), true ) ) {
+			$rendered = $this->render_for( $user_id, $type, $actor_id, $media_id, $comment_id );
+			\WPMediaVerse\Core\Plugin::container()->get( 'push' )->dispatch( 0, $user_id, $type, $actor_id, $media_id, $rendered['message'], $rendered['link'], $comment_id );
+			return false;
+		}
+
+		/**
 		 * Filters the notification data before it is stored.
 		 *
 		 * @since 1.0.0
@@ -177,7 +196,7 @@ class NotificationService {
 		if ( $notification_id ) {
 			wp_cache_delete( 'mvs_notif_count_' . $user_id, 'mvs' );
 
-			$rendered = $this->build_message_and_link( $type, $actor_id, $media_id, $comment_id );
+			$rendered = $this->render_for( $user_id, $type, $actor_id, $media_id, $comment_id );
 			/**
 			 * Fires after a notification is created.
 			 *
@@ -214,7 +233,7 @@ class NotificationService {
 				$rendered['message'],
 				$rendered['link'],
 				$comment_id,
-				CommunityNotificationContract::payload( $notification_id, $user_id, $type, $actor_id, $media_id, $rendered['message'], $rendered['link'], $rendered['message_grouped'], (int) $comment_id )
+				CommunityNotificationContract::payload( $notification_id, $user_id, $type, $actor_id, $media_id, $rendered['message'], $rendered['link'], $rendered['message_grouped'], (int) $comment_id, $rendered['message_single'] )
 			);
 
 			return $notification_id;
@@ -228,13 +247,14 @@ class NotificationService {
 	 *
 	 * @since 1.1.0
 	 *
-	 * @param int    $user_id  User ID.
-	 * @param int    $per_page Results per page.
-	 * @param int    $page     Page number.
-	 * @param string $filter   'all', 'unread', or a specific type.
+	 * @param int                 $user_id  User ID.
+	 * @param int                 $per_page Results per page.
+	 * @param int                 $page     Page number.
+	 * @param string              $filter   'all', 'unread', or a specific type.
+	 * @param array<string,mixed> $delta    Optional `since` / `after` from \WPMediaVerse\REST\Delta::from_request().
 	 * @return array { notifications: array, total: int }
 	 */
-	public function get_notifications( int $user_id, int $per_page = 20, int $page = 1, string $filter = 'all' ): array {
+	public function get_notifications( int $user_id, int $per_page = 20, int $page = 1, string $filter = 'all', array $delta = array() ): array {
 		global $wpdb;
 
 		$offset = ( $page - 1 ) * $per_page;
@@ -251,6 +271,18 @@ class NotificationService {
 		list( $block_sql, $block_params ) = $this->block_clause( $user_id );
 		$where                           .= $block_sql;
 		$params                           = array_merge( $params, $block_params );
+
+		// `since` / `after` (2.8.2): newer items only, or the page after a cursor row.
+		$after                            = (int) ( $delta['after'] ?? 0 );
+		$cursor_at                        = $after > 0 ? ( new \WPMediaVerse\Repository\NotificationRepository() )->created_at_of( $after, $user_id ) : '';
+		list( $delta_sql, $delta_params ) = \WPMediaVerse\REST\Delta::where( 'created_at', 'id', (string) ( $delta['since'] ?? '' ), $after, $cursor_at );
+		foreach ( $delta_sql as $fragment ) {
+			$where .= ' AND ' . $fragment;
+		}
+		$params = array_merge( $params, $delta_params );
+		if ( $after > 0 ) {
+			$offset = 0;
+		}
 
 		$total = (int) $wpdb->get_var( // phpcs:ignore WordPress.DB.DirectDatabaseQuery
 			$wpdb->prepare(
@@ -304,6 +336,8 @@ class NotificationService {
 		return array(
 			'notifications' => $notifications,
 			'total'         => $total,
+			// The `after` cursor for the next page: the last row read, in the query's own order. 0 at the end.
+			'next'          => $rows && $offset + count( $rows ) < $total ? (int) end( $rows )->id : 0,
 		);
 	}
 
@@ -604,6 +638,33 @@ class NotificationService {
 	}
 
 	/**
+	 * Render a notification the way its recipient reads it: in their language, with the
+	 * title kept out of an item they can no longer see.
+	 *
+	 * Every outbound copy (push, the mvs_notification_created mirror, email) goes
+	 * through this, so the text never arrives in the language of whoever acted.
+	 *
+	 * @since 2.8.2
+	 *
+	 * @param int    $user_id   Recipient.
+	 * @param string $type      Notification type.
+	 * @param int    $actor_id  User who triggered it.
+	 * @param int    $media_id  Related media ID (0 if none).
+	 * @param int    $object_id The row's comment_id slot.
+	 * @return array{message:string,link:string,message_grouped:string,message_single:string}
+	 */
+	public function render_for( int $user_id, string $type, int $actor_id, int $media_id, int $object_id = 0 ): array {
+		$switched = $user_id > 0 && switch_to_user_locale( $user_id );
+		try {
+			return $this->build_message_and_link( $type, $actor_id, $media_id, $object_id, $user_id );
+		} finally {
+			if ( $switched ) {
+				restore_previous_locale();
+			}
+		}
+	}
+
+	/**
 	 * Build the rendered message + deep link for a notification.
 	 *
 	 * Single source of truth shared by format_notification() (REST output)
@@ -622,7 +683,7 @@ class NotificationService {
 	 *                          id of whatever a custom type is about.
 	 * @param int    $recipient Member reading it (0 = not known). When set, an
 	 *                          item they may no longer see keeps its title out.
-	 * @return array{message:string,link:string,message_grouped:string}
+	 * @return array{message:string,link:string,message_grouped:string,message_single:string}
 	 */
 	public function build_message_and_link( string $type, int $actor_id, int $media_id, int $object_id = 0, int $recipient = 0 ): array {
 		$actor       = get_userdata( $actor_id );
@@ -677,6 +738,8 @@ class NotificationService {
 				__( '{actor} and {others}', 'wpmediaverse' ),
 				$media_title
 			) : '',
+			// And with one person, for a merged row that is left with only one of them.
+			'message_single'  => $media_id ? $this->build_notification_message( $type, '{actor}', $media_title ) : '',
 		);
 	}
 

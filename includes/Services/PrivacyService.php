@@ -752,6 +752,23 @@ class PrivacyService {
 			if ( ! $refuses && ( $args['check_status'] ?? true ) ) {
 				$status  = (string) ( $args['status'] ?? $repo->get( $media_id, 'status' ) );
 				$refuses = '' !== $status && 'publish' !== $status;
+				if ( 'story' === $status ) {
+					/**
+					 * Filters whether a story-status item is viewable right now.
+					 *
+					 * A story-only upload is stored with status 'story' so every
+					 * listing that reads 'publish' hides it. The plugin that owns
+					 * stories answers true while the story is live; privacy rules
+					 * still apply after this. Owners and moderators never reach it.
+					 *
+					 * @since 2.8.2
+					 *
+					 * @param bool $viewable  Whether the story is viewable. Default false.
+					 * @param int  $media_id  Item id.
+					 * @param int  $viewer_id Viewer, 0 for a visitor.
+					 */
+					$refuses = ! apply_filters( 'mvs_story_status_viewable', false, $media_id, $user_id );
+				}
 			}
 		}
 
@@ -997,12 +1014,24 @@ class PrivacyService {
 			return false;
 		}
 
-		$allowed_users = \WPMediaVerse\Core\Plugin::container()->get( 'media_repository' )->get( $media_id, 'custom_access' );
-		if ( ! is_array( $allowed_users ) ) {
-			return false;
-		}
+		return in_array( $user_id, self::custom_access_ids( $media_id ), true );
+	}
 
-		return in_array( $user_id, array_map( 'intval', $allowed_users ), true );
+	/**
+	 * The people a "Specific People" item is shared with.
+	 *
+	 * Stored as JSON meta: read back from the database it is a string, from the same
+	 * request's cache an array. Every reader goes through here so both read the same.
+	 *
+	 * @since 2.8.2
+	 *
+	 * @param int $media_id Media ID.
+	 * @return int[] User IDs.
+	 */
+	public static function custom_access_ids( int $media_id ): array {
+		$raw = \WPMediaVerse\Core\Plugin::container()->get( 'media_repository' )->get( $media_id, 'custom_access' );
+		$ids = is_string( $raw ) ? json_decode( $raw, true ) : $raw;
+		return is_array( $ids ) ? array_values( array_filter( array_map( 'intval', $ids ) ) ) : array();
 	}
 
 	/**

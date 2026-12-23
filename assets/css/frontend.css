@@ -4108,6 +4108,8 @@ a.mvs-dashboard-card-title:hover {
     display: inline-block;
     min-width: 44px;
     text-align: center;
+    /* The tap-target rule makes the chip a flex box, where text-align does not centre a short label. */
+    justify-content: center;
     padding: 4px 14px;
     background: var(--mvs-surface-2);
     border-radius: 16px;
@@ -5548,8 +5550,9 @@ a.mvs-dashboard-card-title:hover {
 
 .mvs-notification-badge {
     position: absolute;
-    top: -6px;
-    inset-inline-end: -8px;
+    /* Inside the 44px button: hung outside it, the badge widened a phone page when the bell ends the row. */
+    inset-block-start: 0;
+    inset-inline-end: 0;
     background: var(--mvs-danger);
     color: var(--mvs-bg);
     font-size: 11px;
@@ -8002,6 +8005,11 @@ a.mvs-dashboard-card-thumb:focus-visible {
     margin-inline-end: 6px;
 }
 
+/* A caption typed on several lines keeps them, as the media page does. */
+.mvs-lightbox-desc span {
+    white-space: pre-line;
+}
+
 .mvs-lightbox-comments {
     flex: 1;
     display: flex;
@@ -8784,6 +8792,24 @@ button.mvs-follows-open,
 
 .mvs-documents__row:last-child {
 	border-block-end: 0;
+}
+
+/* The date column grows to the longest date in the list (Basecamp 10631714705): 7rem cut "December 22, 2026"
+ * to "December 22, 202". The list owns the tracks and every row takes them through subgrid, so the columns
+ * still line up down the list. Browsers without subgrid keep the fixed tracks above. Desktop only: under
+ * 640px the row is a wrapping flex run. */
+@media (min-width: 641px) {
+	@supports (grid-template-columns: subgrid) {
+		.mvs-documents__list {
+			display: grid;
+			grid-template-columns: auto minmax(0, 1fr) 6.5rem 6rem 4.5rem minmax(7rem, max-content);
+		}
+
+		.mvs-documents__row {
+			grid-column: 1 / -1;
+			grid-template-columns: subgrid;
+		}
+	}
 }
 
 .mvs-documents__icon {

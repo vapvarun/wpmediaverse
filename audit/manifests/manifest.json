@@ -588,7 +588,7 @@
         ],
         "handler": "FollowController::get_my_followers",
         "permission": "closure (logged-in check)",
-        "purpose": "List current user's followers",
+        "purpose": "List current user's followers (rows carry is_following and follow_requested)",
         "file": "includes/REST/Controller/FollowController.php:138"
       },
       {
@@ -598,7 +598,7 @@
         ],
         "handler": "FollowController::get_my_following",
         "permission": "closure (logged-in check)",
-        "purpose": "List who current user follows",
+        "purpose": "List who current user follows (rows carry is_following and follow_requested)",
         "file": "includes/REST/Controller/FollowController.php:124"
       },
       {
@@ -628,7 +628,7 @@
         ],
         "handler": "FollowController::get_followers",
         "permission": "__return_true",
-        "purpose": "List a user's followers",
+        "purpose": "List a user's followers (rows carry is_following and follow_requested)",
         "file": "includes/REST/Controller/FollowController.php:101"
       },
       {
@@ -638,7 +638,7 @@
         ],
         "handler": "FollowController::get_following",
         "permission": "__return_true",
-        "purpose": "List who a user follows",
+        "purpose": "List who a user follows (rows carry is_following and follow_requested)",
         "file": "includes/REST/Controller/FollowController.php:112"
       },
       {
@@ -2233,7 +2233,7 @@
     },
     {
       "name": "{prefix}mvs_device_tokens",
-      "purpose": "Registered push-notification device tokens per user",
+      "purpose": "Registered push-notification device tokens per user; app_id (2.8.2, v51) names the app the device belongs to (mediaverse, buddynext, ...)",
       "file": "includes/Core/Migrator.php:2148"
     },
     {
@@ -3095,7 +3095,7 @@
       "args_signature": [
         "array $config"
       ],
-      "where": "includes/REST/Controller/ConfigController.php:189",
+      "where": "includes/REST/Controller/ConfigController.php:281",
       "consumed_by": [],
       "note": "Extension point Pro fills with the `documents` block, so a client never hardcodes the format list, size ceiling or preview tiers. P4.4."
     },
@@ -5792,6 +5792,30 @@
       "args_count": 0,
       "where": "includes/Integrations/Companions/CompanionRegistry.php:46",
       "consumed_by": []
+    },
+    {
+      "name": "mvs_app_enabled",
+      "type": "filter",
+      "args_count": 1,
+      "args_signature": [
+        "bool $enabled"
+      ],
+      "where": "includes/REST/Controller/ConfigController.php:183",
+      "consumed_by": [
+        "wpmediaverse-pro includes/Core/Plugin.php (License::is_valid)"
+      ],
+      "note": "App access: true only while Pro is active with an active licence. Free answers false; the config sends app_enabled only on a strict true. 2.8.2 (MVA-PF-01, MVA-PP-01)."
+    },
+    {
+      "name": "mvs_min_app_version",
+      "type": "filter",
+      "args_count": 1,
+      "args_signature": [
+        "string $version"
+      ],
+      "where": "includes/REST/Controller/ConfigController.php:207",
+      "consumed_by": [],
+      "note": "Lowest supported app version (semver) in /app/config; empty means none, and the app fails open on junk. 2.8.2 (MVA-PF-01)."
     }
   ],
   "buddypress_integration": {
@@ -6051,6 +6075,12 @@
       "hook": "wpmediaverse_activate_preset_key",
       "interval": "single (WP-Cron), licence preset",
       "file": "includes/Core/PresetActivation.php:150"
+    },
+    {
+      "hook": "mvs_recount_media_comments",
+      "interval": "one-off chain (Jobs::async), queued by migration v50",
+      "handler": "Social\\CommentService::recount_job",
+      "file": "includes/Core/Plugin.php:1172 (handler); includes/Core/Migrator.php migrate_to_50 (queue)"
     }
   ],
   "wp_cli": [
@@ -6171,6 +6201,12 @@
       "handler": "Commands::faststart",
       "file": "includes/CLI/Commands.php",
       "note": "Moves the moov index to the front of existing MP4/MOV/M4A files (Services\\Mp4Faststart, pure PHP, no ffmpeg) so they start playing before fully downloading where Range never reaches PHP. New uploads and replacements get it automatically. Local files only; safe to re-run. Flags: --dry-run, --batch=<n>."
+    },
+    {
+      "command": "wp mvs recount-comments",
+      "handler": "Commands::recount_comments",
+      "file": "includes/CLI/Commands.php:278",
+      "note": "Repairs stored media comment counts in batches (2.8.2, MVA-PF-06)."
     }
   ],
   "storage_drivers": [
@@ -7200,7 +7236,19 @@
       ],
       "note": "No new hook, route, response field, setting or table. Output identical (REST JSON compared before/after on mv271)."
     },
-    "delta_2026_12_16_v281": "2.8.1 targeted delta, code-verified against v2.8.0..HEAD (deterministic generator not run). New filters (in manifest.hooks.json): mvs_follow_is_requested, mvs_album_inherit_privacy. REST: PATCH /mvs/v1/media/{id} takes allow_comments (args now built in MediaController::update_item_args); user responses say when the viewer's follow waits as a request. Privacy: one member/explore privacy clause in MediaRepository; a member's own non-public media stays out of Explore; Only me also hides the item's community posts. Gallery shortcode with no layout draws the Pro feed layout (Shortcodes::gallery_layout_html). HEIC: HeicConverter::unsupported() is the one refusal, also used when no editor can size a HEIC. Jobs: mvs_purge_edge_copy listed in Deactivator JOB_HOOKS + STATE_JOB_HOOKS (tests/unit/ScheduledHooksListedTest guards every scheduled hook). No new REST route, AJAX action, admin page, table, option, block, shortcode or CLI command."
+    "delta_2026_12_16_v281": "2.8.1 targeted delta, code-verified against v2.8.0..HEAD (deterministic generator not run). New filters (in manifest.hooks.json): mvs_follow_is_requested, mvs_album_inherit_privacy. REST: PATCH /mvs/v1/media/{id} takes allow_comments (args now built in MediaController::update_item_args); user responses say when the viewer's follow waits as a request. Privacy: one member/explore privacy clause in MediaRepository; a member's own non-public media stays out of Explore; Only me also hides the item's community posts. Gallery shortcode with no layout draws the Pro feed layout (Shortcodes::gallery_layout_html). HEIC: HeicConverter::unsupported() is the one refusal, also used when no editor can size a HEIC. Jobs: mvs_purge_edge_copy listed in Deactivator JOB_HOOKS + STATE_JOB_HOOKS (tests/unit/ScheduledHooksListedTest guards every scheduled hook). No new REST route, AJAX action, admin page, table, option, block, shortcode or CLI command.",
+    "delta_2026_12_20_pf07": "2.8.2 targeted delta (PF-07 + owner decisions 1 and 8, 2026-12-20). Migrator CURRENT_VERSION 50 -> 51: mvs_device_tokens gains nullable app_id varchar(36) (the app's name, e.g. mediaverse) and KEY user_app (user_id, app_id); existing rows keep NULL. PushService::APP_ID = 'mediaverse'; register_token() takes an optional $app_id (sanitize_key, <=36) and never removes other rows. tokens_for() returns only the MediaVerse app's devices (app_id mediaverse or NULL). New PushService::member_has_app(). POST /mvs/v1/me/devices and Pro /mvs-pro/v1/push/register-device take app_id. mvs_push_send payload gains url, site and, for new_message, conversation_id; dispatch() accepts the 8th mvs_notification_created arg. CommunityNotificationContract payload gains product_app (bool): true when MediaVerse pushes the event to its own app, so the host sends no push. A new_message notification stores the conversation id in the row's object (comment_id) slot. New filter mvs_host_owned_notification_types (manifest.hooks.json): types a host shows in its bell get no MediaVerse row but are still pushed to the MediaVerse app. No new route, option, table or CLI command.",
+    "delta_2026_12_20_pf02": "2.8.2 targeted delta (PF-02). New REST\\Delta: since (ISO 8601) and after (keyset cursor id, replaces page) on GET /mvs/v1/feed, /mvs/v1/media (after only in newest-first date order, else 400) and /mvs/v1/me/notifications, on the existing created_at indexes. New REST\\ETag (moved from ConfigController, which now delegates): ETag + 304 on GET /me/profile, /users/{id}, /feed, /media, /me/notifications, /me/counts via rest_post_dispatch. New GET /mvs/v1/me/counts {notifications, messages, requests}. No table, option or hook added.",
+    "delta_2026_12_21_story_status": "2.8.2 targeted delta. New mvs_media_index.status value 'story' (no table, column or option): a story-only upload is stored as 'story', so every listing that reads status='publish' hides it. PrivacyService::safety_refuses() refuses a 'story' row unless the new filter mvs_story_status_viewable( false, $media_id, $viewer_id ) says yes (Pro: while the story is live); owners and moderators are exempt, privacy still applies. MediaController::get_item runs can_view for any non-publish public item. POST mvs/v1/media: client status is draft|publish only; new filters mvs_rest_media_create_args( $args, $request ) (array|WP_Error) and mvs_rest_media_created( null|WP_Error, $media_id, $request ) (a WP_Error deletes the new item via delete_all()); story=1 with nothing handling it is 400 mvs_stories_unavailable. New filter mvs_media_restore_status( 'publish', $media_id ) in MediaRepository::restore(). media_with_meta() takes statuses (publish|story, default publish). Stories are left out of user_media_totals, find_by_hash, reassign_author_media (the author cascade deletes them), the admin All tab (new Story tab and label), favorites, collections (may_contain) and albums (add_items); storage tooling (AdminAggregates, CloudOps, CLI storage walk, MediaIntegrityRepository) counts them. mvs_media_uploaded listeners skip a story: BP activity flag and record, ActivityService::on_upload, the media.uploaded webhook, and MentionService::sync_description. AI processing, streaks and the transaction ledger still run once.",
+    "delta_2026_12_21_push_recipient_locale": "2.8.2 targeted delta. NotificationService::render_for( $user_id, ... ) (public) renders a notification in the recipient's locale (switch_to_user_locale) with the recipient's title privacy; both create() paths use it, so the push text and the mvs_notification_created message (Pro push body, BuddyNext mirror) arrive in the recipient's language. No table, option or hook added.",
+    "delta_2026_12_21_rest_cors": "2.8.2 targeted delta (card 10625705815). New REST\\Cors, registered in Plugin next to ETag: rest_allowed_cors_headers adds Idempotency-Key, If-None-Match, If-Modified-Since, Range; rest_exposed_cors_headers adds ETag, X-MVS-Next-Cursor, X-MVS-Newer-Cursor (the cursor exposure moved here from MessagingController::expose_cursor_headers, removed). Standalone MediaVerse sites now pass a browser preflight without BuddyNext. No table, option or hook added.",
+    "delta_2026_12_21_dm_access_options": "2.8.2 targeted delta. GET mvs/v1/me/profile (ProfileService::get_profile) gains dm_access_options [{value, label, hint}] from dm_access_texts(): the same words and site ceiling as the website picker, for the apps. Additive; no table, option or hook added.",
+    "delta_2026_12_20_pf03": "2.8.2 targeted delta (PF-03). Every comment shape (list, preview, create, update; via CommentService::filter_response) gains edited (bool) and edited_gmt (Y-m-d H:i:s UTC or empty), read from comment meta CommentService::EDITED_META (_mvs_edited_gmt), set by PUT /mvs/v1/media/{id}/comments/{comment_id} only when the text changes. GET /mvs/v1/me/blocked takes page and per_page (default 100, max 100), newest block first, with X-WP-Total and X-WP-TotalPages (new ReportService::get_blocked_page). Pro: POST /mvs-pro/v1/media/{id}/collections takes collection_ids (int[], max 50) besides collection_id and returns {results:[{collection_id, member | code, message}]}. No table, option or hook added.",
+    "delta_2026_12_20_pf04": "2.8.2 targeted delta (PF-04, verified, no new field). A story reply is POST /mvs/v1/conversations/{id}/messages with media_id (the story media id) and metadata {story_media_id}; GET messages and the poll return both, plus media_share {id, title, type, thumbnail, url}. Security: MessagingService::get_media_share_data() returns null when the viewer may not see the media now (one signed-URL / PrivacyService::can_view check), so a thread no longer shows the title of an item its owner later made private. No table, option or hook added.",
+    "delta_2026_12_20_pp03": "2.8.2 targeted delta (Pro PP-03). GET /mvs-pro/v1/stories items gain reaction (the viewer's type or empty, via ReactionService::get_user_reactions_map) and can_reply (MessagingService::can_message, once per author; false on your own story). Reacting to a story is POST/DELETE /mvs/v1/media/{id}/reactions (same type twice toggles off); GET /mvs-pro/v1/stories/{id}/viewers already returns each viewer's reaction and the counts. No table, option or hook added.",
+    "delta_2026_12_20_pp04": "2.8.2 targeted delta (Pro PP-04). /mvs/v1/app/config features.groups = Free messaging service present. Group routes (mvs-pro/v1, registered only while Free messaging runs): POST /groups; PUT /groups/{id}; POST /groups/{id}/participants; DELETE /groups/{id}/participants/{user_id}; PUT /groups/{id}/participants/{user_id}/role; POST /groups/{id}/leave. Creating a group or adding a member refuses anyone the actor could not message directly (can_message, incl. blocks and message requests) and any suspended member (RestGuards::deny_if_suspended). No table, option or hook added.",
+    "delta_2026_12_20_pf08": "2.8.2 targeted delta (PF-08, owner decision 5). New REST\\Idempotency::run()/args(). POST /mvs/v1/media, POST /mvs/v1/media/{id}/comments and POST /mvs/v1/conversations/{id}/messages accept client_request_id (8-64 of A-Za-z0-9_-) or an Idempotency-Key header: first success 201, a repeat by the same member 200 with the same item, a repeat during the first 409 mvs_request_in_progress (MySQL GET_LOCK, no wait), a bad header 400, a repeat after the item was deleted creates it again. Stored as transient mvs_idem_<md5> for 24h (uninstall already clears _transient_mvs_*). The message send now returns the message it sent, not the conversation's newest. No table, column, option or hook added.",
+    "delta_2026_12_23_query_authors_tags": "2.8.2 targeted delta (card 10623252235). MediaRepository::query(), query_count() and count_up_to() accept authors_not_in (int[]; positive ids, deduped; empty adds no clause; m.post_author NOT IN, a row filter on the driving index) and search_tags (bool, default false: the search also matches items carrying the mvs_tag whose slug is sanitize_title(search), via an INNER JOIN on a UNION of the FULLTEXT match and term_relationships, so both indexes are used and each item counts once). Both live in build_query_parts(), so the list and both counts agree; the trending cache key already hashes where, join and params. No table, column, option or hook added."
   },
   "category_sources": {
     "rest": [

@@ -58,7 +58,7 @@ class Commands {
 		return array_merge(
 			array(
 				'status'      => '',
-				'status_in'   => array( 'publish', 'draft' ),
+				'status_in'   => array( 'publish', 'draft', 'story' ),
 				'has_file'    => true,
 				// NO type predicate, and this is load-bearing rather than lazy.
 				// Storage is a property of the FILE, not of what kind of media
@@ -256,6 +256,45 @@ class Commands {
 			)
 		);
 		WP_CLI::success( "Cleaned up {$cleaned} expired access grants." );
+	}
+
+	/**
+	 * Recount every media item's stored comment count and fix the ones that are wrong.
+	 *
+	 * Counts what the comment thread shows (approved comments and replies). Writes only rows that differ, so it is
+	 * safe to run again. The 2.8.2 upgrade runs the same batches in the background.
+	 *
+	 * ## OPTIONS
+	 *
+	 * [--batch-size=<size>]
+	 * : Media rows per batch. Default 500.
+	 *
+	 * ## EXAMPLES
+	 *
+	 *     wp mvs recount-comments
+	 *
+	 * @subcommand recount-comments
+	 *
+	 * @param array<int,string>    $args       Positional arguments (none).
+	 * @param array<string,string> $assoc_args Flags.
+	 */
+	public function recount_comments( array $args, array $assoc_args ): void {
+		$size    = max( 1, (int) Utils\get_flag_value( $assoc_args, 'batch-size', \WPMediaVerse\Social\CommentService::RECOUNT_BATCH ) );
+		$last_id = 0;
+		$scanned = 0;
+		$fixed   = 0;
+
+		do {
+			$batch = \WPMediaVerse\Social\CommentService::recount_batch( $last_id, $size );
+			if ( isset( $batch['error'] ) ) {
+				WP_CLI::error( sprintf( 'Stopped after media %d (%d checked, %d fixed): %s', $last_id, $scanned, $fixed, $batch['error'] ) );
+			}
+			$scanned += $batch['scanned'];
+			$fixed   += $batch['fixed'];
+			$last_id  = $batch['last_id'];
+		} while ( $size === $batch['scanned'] );
+
+		WP_CLI::success( sprintf( 'Checked %d media items, fixed %d comment counts.', $scanned, $fixed ) );
 	}
 
 	/**

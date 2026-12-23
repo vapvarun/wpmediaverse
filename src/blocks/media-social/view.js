@@ -12,6 +12,7 @@
 
 import { store, getContext, getElement } from '@wordpress/interactivity';
 import { syncEvents } from '../../../assets/js/frontend/sync-events.js';
+import { plainText, editableText } from '../../../assets/js/frontend/plain-text.js';
 
 /**
  * Parse a comment's REST `date` (comment_date_gmt, "Y-m-d H:i:s", no zone) to
@@ -101,7 +102,9 @@ async function fetchComments( ctx ) {
 					// the human-readable "2 days ago" coming from the REST payload.
 					date: c.date,
 					date_human: c.date_human || new Date( c.date ).toLocaleDateString( document.documentElement.lang || undefined, inSiteZone( store( 'mvs/media-social' ).state.timeZone ) ),
-					content: c.content,
+					// Shown as text; the saved form stays in raw for the edit field.
+					content: plainText( c.content ),
+					raw: c.content,
 					// Kept so the delete confirm can say how many replies go with it.
 					replies: Array.isArray( c.replies ) ? c.replies : [],
 					canEdit: isOwnComment && commentAge < editWindow,
@@ -157,6 +160,22 @@ let mediaUpdatedBound = false;
  * @param {Object} ctx    Page context (archive address, media id).
  * @param {Object} detail Event detail: { id, item, replaced }.
  */
+/**
+ * Put a saved title or description back on the page as the member typed it, keeping its line breaks as the
+ * server's reload does. Text nodes only, so nothing in the value runs.
+ *
+ * @param {string} selector Element to fill.
+ * @param {string} saved    Value as REST returns it (filtered HTML).
+ */
+function showSavedText( selector, saved ) {
+	const el = document.querySelector( selector );
+	if ( ! el ) {
+		return;
+	}
+	const lines = plainText( saved ).split( '\n' );
+	el.replaceChildren( ...lines.flatMap( ( line, i ) => ( i ? [ document.createElement( 'br' ), line ] : [ line ] ) ) );
+}
+
 function showUpdatedMedia( ctx, detail ) {
 	if ( detail.id !== ctx.mediaId || ! detail.item ) {
 		return;
@@ -168,10 +187,8 @@ function showUpdatedMedia( ctx, detail ) {
 		return;
 	}
 
-	const titleEl = document.querySelector( '.mvs-media-title' );
-	if ( titleEl ) titleEl.textContent = updated.title || '';
-	const descEl = document.querySelector( '.mvs-media-description' );
-	if ( descEl ) descEl.textContent = updated.description || '';
+	showSavedText( '.mvs-media-title', updated.title );
+	showSavedText( '.mvs-media-description', updated.description );
 
 	const tagsContainer = document.querySelector( '.mvs-media-tags' );
 	if ( tagsContainer && updated.tags ) {
@@ -374,7 +391,7 @@ const { state, actions } = store( 'mvs/media-social', {
 			const comment = ctx.item;
 			if ( ! comment ) return;
 			comment.editing = true;
-			comment.editText = comment.content;
+			comment.editText = editableText( comment.raw );
 		},
 
 		updateEditCommentText( event ) {
@@ -396,7 +413,8 @@ const { state, actions } = store( 'mvs/media-social', {
 				} );
 				if ( res.ok ) {
 					const updated = res.data;
-					comment.content = updated.content;
+					comment.raw = updated.content;
+					comment.content = plainText( updated.content );
 					comment.editing = false;
 					comment.editText = '';
 					sharedUI.actions.showToast( ( state.i18n?.commentUpdated || 'Comment updated.' ), 'success' );
@@ -599,10 +617,8 @@ const { state, actions } = store( 'mvs/media-social', {
 				ctx.saving = false;
 				ctx.editVisible = false;
 
-				const titleEl = document.querySelector( '.mvs-album-title' );
-				if ( titleEl ) titleEl.textContent = updated.title || '';
-				const descEl = document.querySelector( '.mvs-album-description' );
-				if ( descEl ) descEl.textContent = updated.description || '';
+				showSavedText( '.mvs-album-title', updated.title );
+				showSavedText( '.mvs-album-description', updated.description );
 				ctx.initialPrivacy = ctx.editPrivacy;
 
 				sharedUI.actions.showToast( ( state.i18n?.albumSaved || 'Album saved!' ), 'success' );

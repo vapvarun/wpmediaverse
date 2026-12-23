@@ -74,6 +74,7 @@ class MentionService {
 	 * Only members not already recorded for this description are stored and
 	 * notified, so re-saving an edit does not notify the same people again.
 	 * The 'description' context existed but nothing ever called it (2.6.0).
+	 * A story notifies nobody: its caption is not a published post.
 	 *
 	 * @since 2.6.0
 	 *
@@ -82,6 +83,10 @@ class MentionService {
 	 */
 	public function sync_description( int $media_id ): array {
 		global $wpdb;
+
+		if ( 'story' === (string) \WPMediaVerse\Core\Plugin::container()->get( 'media_repository' )->get( $media_id, 'status' ) ) {
+			return array();
+		}
 
 		$description = (string) \WPMediaVerse\Core\Plugin::container()->get( 'media_repository' )->get( $media_id, 'description' );
 		$author      = (int) \WPMediaVerse\Core\Plugin::container()->get( 'media_repository' )->get( $media_id, 'post_author' );

@@ -9,6 +9,7 @@
 
 import { store, getContext } from '@wordpress/interactivity';
 import { syncEvents } from '../../../assets/js/frontend/sync-events.js';
+import { plainText } from '../../../assets/js/frontend/plain-text.js';
 
 /**
  * Explore bulk actions work against a SERVER-RENDERED grid, which is the one
@@ -150,7 +151,10 @@ const { state, actions } = store( 'mvs/explore', {
 				const res = await window.mvsRest.restFetch( ctx.restUrl + 'albums?author=' + userId + '&per_page=100' );
 				const data = res.data;
 				const items = Array.isArray( data ) ? data : ( data?.items || [] );
-				state.bulkAlbums = items.map( ( a ) => ( { id: a.id, title: a.title || '' } ) );
+				state.bulkAlbums = items.map( ( a ) => ( {
+					id: a.id,
+					title: plainText( a.title ),
+				} ) );
 			} catch {
 				state.bulkAlbums = [];
 			}

@@ -6,7 +6,7 @@
  * Override by copying to your-theme/wpmediaverse/media-single.php
  *
  * @package WPMediaVerse
- * @version 2.8.1
+ * @version 2.8.2
  */
 
 defined( 'ABSPATH' ) || exit;
@@ -23,6 +23,8 @@ $mvs_media_id  = (int) $mvs_media['media_id'];
 $mvs_author_id = (int) $mvs_media['post_author'];
 $mvs_title     = $mvs_media['title'] ?? '';
 $mvs_desc      = $mvs_media['description'] ?? '';
+// The edit field gets the text as typed; the description is saved as filtered HTML, so "&" is stored "&amp;".
+$mvs_desc_edit = html_entity_decode( $mvs_desc, ENT_QUOTES | ENT_HTML5, 'UTF-8' ); // decode-ok: JSON context for a textarea value, never printed as HTML.
 $mvs_status    = $mvs_media['status'] ?? 'publish';
 $mvs_privacy   = $mvs_media['privacy'] ?? 'public';
 // Signed URL via the read-side facade — bypasses the .htaccess deny-all in
@@ -640,7 +642,7 @@ $mvs_archive_url = \WPMediaVerse\Core\Plugin::container()->get( 'template_helper
 				'type'                => 'media',
 				'archiveUrl'          => esc_url( $mvs_archive_url ),
 				'initialTitle'        => $mvs_title,
-				'initialDesc'         => $mvs_desc,
+				'initialDesc'         => $mvs_desc_edit,
 				'initialPrivacy'      => $current_privacy,
 				'reactions'           => array(),
 				'userReaction'        => '',

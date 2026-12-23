@@ -27,3 +27,11 @@ parameters:
             message: '#^Call to static method \w+\(\) on an unknown class WP_CLI\.$#'
             path: includes/Cert/CertCommand.php
             reportUnmatched: false
+        -
+            message: '#^Call to static method \w+\(\) on an unknown class WP_CLI\.$#'
+            path: includes/CLI/Commands.php
+            reportUnmatched: false
+        -
+            message: '#^Function WP_CLI\\Utils\\\w+ not found\.$#'
+            path: includes/CLI/Commands.php
+            reportUnmatched: false

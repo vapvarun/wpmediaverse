@@ -19,7 +19,7 @@ class Migrator {
 	 */
 	const LOCK_NAME = 'mvs_migrator';
 
-	const CURRENT_VERSION = 49;
+	const CURRENT_VERSION = 51;
 
 	/**
 	 * Tables older versions created that no current version does. Uninstall
@@ -351,6 +351,51 @@ class Migrator {
 		if ( self::PRE_280_FILE_TYPES === get_option( 'mvs_allowed_file_types' ) ) {
 			update_option( 'mvs_allowed_file_types', SettingsHelper::DEFAULT_ALLOWED_FILE_TYPES );
 		}
+	}
+
+	/**
+	 * Migration v50 - repair stored media comment counts left stale before 2.8.2.
+	 *
+	 * Data only, batched in the background (CommentService::recount_job); a re-run writes only rows still wrong.
+	 *
+	 * @since 2.8.2
+	 */
+	private function migrate_to_50(): void {
+		Jobs::when_ready( array( \WPMediaVerse\Social\CommentService::class, 'queue_recount' ) );
+	}
+
+	/**
+	 * v51 — the device-token table gains a nullable `app_id` (owner yes, 2026-12-20).
+	 *
+	 * The name of the app the device belongs to (`mediaverse`, `buddynext`, ...), so a member with two of our apps
+	 * is never pushed the same event twice (owner decision 8). Existing rows keep NULL and keep receiving pushes,
+	 * so no token is lost. dbDelta only adds the column and key.
+	 *
+	 * @since 2.8.2
+	 */
+	private function migrate_to_51(): void {
+		global $wpdb;
+
+		$prefix          = $wpdb->prefix;
+		$charset_collate = $wpdb->get_charset_collate();
+
+		require_once ABSPATH . 'wp-admin/includes/upgrade.php';
+
+		dbDelta(
+			"CREATE TABLE {$prefix}mvs_device_tokens (
+				id bigint(20) unsigned NOT NULL AUTO_INCREMENT,
+				user_id bigint(20) unsigned NOT NULL,
+				platform varchar(20) NOT NULL,
+				token varchar(255) NOT NULL,
+				app_id varchar(36) DEFAULT NULL,
+				created_at datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
+				updated_at datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
+				PRIMARY KEY  (id),
+				UNIQUE KEY token (token),
+				KEY user_id (user_id),
+				KEY user_app (user_id,app_id)
+			) {$charset_collate};"
+		);
 	}
 
 	/**

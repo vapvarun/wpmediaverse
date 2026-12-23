@@ -363,6 +363,12 @@ class GDPRService {
 			'mvs_message_reactions'         => 'user_id', // audit 2026-06-04 — drifted from UserDeletionService.
 		);
 
+		// Groups this member ran: they leave first, which hands each one a new admin before their rows go.
+		$messaging = \WPMediaVerse\Core\Plugin::messaging_service();
+		foreach ( $messaging->admin_group_ids( (int) $user->ID ) as $group_id ) {
+			$messaging->leave_conversation( $group_id, (int) $user->ID );
+		}
+
 		foreach ( $tables as $table => $column ) {
 			$count    = $wpdb->query( // phpcs:ignore WordPress.DB.DirectDatabaseQuery
 				$wpdb->prepare(

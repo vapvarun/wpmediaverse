@@ -451,8 +451,12 @@ class DocumentListPage {
 		$ids    = isset( $_POST['document'] ) ? array_map( 'intval', (array) wp_unslash( $_POST['document'] ) ) : array();
 		$ids    = array_values( array_filter( $ids ) );
 
-		if ( '' === $action || ! $ids ) {
+		if ( '' === $action ) {
 			return;
+		}
+		if ( ! $ids ) {
+			// An action with nothing ticked says so, as core list tables do, instead of a silent reload.
+			self::redirect_with_notice( 0, 'none_selected' );
 		}
 
 		$repo    = Plugin::container()->get( 'media_repository' );
@@ -535,6 +539,10 @@ class DocumentListPage {
 		$outcome = isset( $_GET['mvs_outcome'] ) ? sanitize_key( wp_unslash( $_GET['mvs_outcome'] ) ) : '';
 		// phpcs:enable WordPress.Security.NonceVerification.Recommended
 
+		if ( 'none_selected' === $outcome ) {
+			return __( 'Select at least one document first.', 'wpmediaverse' );
+		}
+
 		if ( $count <= 0 ) {
 			return '';
 		}
@@ -578,6 +586,6 @@ class DocumentListPage {
 		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- display-only.
 		$outcome = isset( $_GET['mvs_outcome'] ) ? sanitize_key( wp_unslash( $_GET['mvs_outcome'] ) ) : '';
 
-		return 'empty_title' === $outcome ? 'notice-error' : 'notice-success';
+		return in_array( $outcome, array( 'empty_title', 'none_selected' ), true ) ? 'notice-error' : 'notice-success';
 	}
 }

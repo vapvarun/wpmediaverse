@@ -128,6 +128,70 @@
       "guard": "phpunit:ScheduledHooksListedTest",
       "added": "2026-12-16",
       "proof": "fails on 586328f2 (mvs_purge_edge_copy in neither list)"
+    },
+    {
+      "card": "10623286663",
+      "title": "[Free] [High] Pinning a conversation past the limit crashes instead of answering",
+      "class": 7,
+      "guard": "phpunit:ConversationPinLimitTest",
+      "added": "2026-12-22",
+      "proof": "fails on f8952404 (TypeError: Return value must be of type WP_REST_Response)"
+    },
+    {
+      "card": "10627518091",
+      "title": "[Free] [High] Members who left a group chat are still told about its messages",
+      "class": 1,
+      "guard": "phpunit:GroupLeaverAccessTest",
+      "added": "2026-12-22",
+      "proof": "fails on f8952404 (leaver and removed member in the recipients)"
+    },
+    {
+      "card": "10627519570",
+      "title": "[Free] Member search shows blocked, suspended and spam accounts",
+      "class": 1,
+      "guard": "phpunit:UserSearchPagingTest",
+      "added": "2026-12-22",
+      "proof": "fails on f8952404 (hidden accounts in the list)"
+    },
+    {
+      "card": "10627518580",
+      "title": "[Free] App turned off still signs in through the browser and still counts as reaching the member",
+      "class": 1,
+      "guard": "phpunit:PushDeviceAppIdTest",
+      "added": "2026-12-22",
+      "proof": "fails on f8952404 (push dispatched with the app off)"
+    },
+    {
+      "card": "10627519299",
+      "title": "[Free] Retry-safe requests always fail where the database refuses named locks",
+      "class": 7,
+      "guard": "phpunit:IdempotencyKeyTest",
+      "added": "2026-12-22",
+      "proof": "fails on f8952404 (409 instead of 201)"
+    },
+    {
+      "card": "10627519002",
+      "title": "[Free] since skips rows created in the same second",
+      "class": 7,
+      "guard": "phpunit:DeltaCursorETagTest",
+      "added": "2026-12-22",
+      "proof": "fails on f8952404 (same-second row missing)"
+    },
+    {
+      "card": "10627519892",
+      "title": "[Free+Pro] Version pair and the one-time comment recount",
+      "class": 8,
+      "guard": "phpunit:CommentCountResyncTest",
+      "added": "2026-12-22",
+      "proof": "fails on f8952404 (failed count stored as 0, no error reported)"
+    },
+    {
+      "card": "10629530786",
+      "title": "[Free] A visitor learns the name of a hidden album or collection from its short address",
+      "class": 3,
+      "guard": "phpunit:CommunityPrivacyGateTest",
+      "added": "2026-12-22",
+      "proof": "fails on 1c250831 (guest redirected to the address with the album name)"
     }
   ],
   "_unguarded": [

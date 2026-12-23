@@ -12,7 +12,7 @@
  * (e.g. notDeleted, notText) set by enrichMessage() in messaging.js.
  *
  * @package WPMediaVerse
- * @version 2.8.0
+ * @version 2.8.2
  * @since   1.1.0
  */
 
@@ -43,46 +43,28 @@ defined( 'ABSPATH' ) || exit;
 	<!-- Context Menu (reactions + actions) -->
 	<div class="mvs-chat-msg__context-menu" data-wp-bind--hidden="context.item.noMenu">
 		<?php
+		// Reaction name => what a screen reader announces, as in the lightbox.
 		$quick_reactions = array(
-			"\xE2\x9D\xA4\xEF\xB8\x8F",
-			"\xF0\x9F\x98\x82",
-			"\xF0\x9F\x98\xAE",
-			"\xF0\x9F\x98\xA2",
-			"\xF0\x9F\x98\xA1",
-			"\xF0\x9F\x91\x8D",
+			'love'  => __( 'React with Love', 'wpmediaverse' ),
+			'haha'  => __( 'React with Haha', 'wpmediaverse' ),
+			'wow'   => __( 'React with Wow', 'wpmediaverse' ),
+			'sad'   => __( 'React with Sad', 'wpmediaverse' ),
+			'angry' => __( 'React with Angry', 'wpmediaverse' ),
+			'like'  => __( 'React with Like', 'wpmediaverse' ),
 		);
-		// Screen readers announce the reaction's name, as in the lightbox.
-		$mvs_reaction_label = array(
-			"\xE2\x9D\xA4\xEF\xB8\x8F" => __( 'React with Love', 'wpmediaverse' ),
-			"\xF0\x9F\x98\x82"         => __( 'React with Haha', 'wpmediaverse' ),
-			"\xF0\x9F\x98\xAE"         => __( 'React with Wow', 'wpmediaverse' ),
-			"\xF0\x9F\x98\xA2"         => __( 'React with Sad', 'wpmediaverse' ),
-			"\xF0\x9F\x98\xA1"         => __( 'React with Angry', 'wpmediaverse' ),
-			"\xF0\x9F\x91\x8D"         => __( 'React with Like', 'wpmediaverse' ),
-		);
-		foreach ( $quick_reactions as $emoji ) :
+		foreach ( $quick_reactions as $mvs_reaction => $mvs_reaction_label ) :
 			?>
 			<button
 				class="mvs-chat-msg__context-btn"
 				data-wp-on--click="actions.addReaction"
 				<?php
 				// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- wp_interactivity_data_wp_context() handles its own escaping.
-				echo wp_interactivity_data_wp_context( array( 'emoji' => $emoji ) );
+				echo wp_interactivity_data_wp_context( array( 'emoji' => $mvs_reaction ) );
 				?>
 				type="button"
-				aria-label="<?php echo esc_attr( $mvs_reaction_label[ $emoji ] ?? $emoji ); ?>"
+				aria-label="<?php echo esc_attr( $mvs_reaction_label ); ?>"
 			>
-				<?php
-				$mvs_emoji_slug = array(
-					"\xE2\x9D\xA4\xEF\xB8\x8F" => 'love',
-					"\xF0\x9F\x98\x82"         => 'haha',
-					"\xF0\x9F\x98\xAE"         => 'wow',
-					"\xF0\x9F\x98\xA2"         => 'sad',
-					"\xF0\x9F\x98\xA1"         => 'angry',
-					"\xF0\x9F\x91\x8D"         => 'like',
-				)[ $emoji ] ?? '';
-				?>
-				<img src="<?php echo esc_url( \WPMediaVerse\Core\TemplateHelpers::emoji_url( $mvs_emoji_slug ) ); ?>" alt="" width="20" height="20" />
+				<img src="<?php echo esc_url( \WPMediaVerse\Core\TemplateHelpers::emoji_url( $mvs_reaction ) ); ?>" alt="" width="20" height="20" />
 			</button>
 		<?php endforeach; ?>
 		<button class="mvs-chat-msg__context-btn" data-wp-on--click="actions.setReplyTo" type="button" title="<?php esc_attr_e( 'Reply', 'wpmediaverse' ); ?>" aria-label="<?php esc_attr_e( 'Reply', 'wpmediaverse' ); ?>">
@@ -106,14 +88,14 @@ defined( 'ABSPATH' ) || exit;
 		<!-- Reply-to preview -->
 		<div class="mvs-chat-msg__reply" data-wp-bind--hidden="context.item.noReply">
 			<div class="mvs-chat-msg__reply-sender" data-wp-text="context.item.parent_preview.sender"></div>
-			<div data-wp-text="context.item.parent_preview.content"></div>
+			<div data-wp-text="context.item.parentText"></div>
 		</div>
 
 		<!-- Deleted message -->
 		<span data-wp-bind--hidden="context.item.notDeleted"><?php esc_html_e( 'This message was deleted', 'wpmediaverse' ); ?></span>
 
 		<!-- Text content (shown for text-only messages AND attachment messages with text) -->
-		<span data-wp-bind--hidden="context.item.noTextContent" data-wp-text="context.item.content"></span>
+		<span class="mvs-chat-msg__text" data-wp-bind--hidden="context.item.noTextContent" data-wp-text="context.item.text"></span>
 
 		<!-- Image attachment: opens full size; the bubble's menu stays on the rest of the bubble. -->
 		<a
@@ -207,6 +189,7 @@ defined( 'ABSPATH' ) || exit;
 				data-wp-on--click="actions.toggleReaction"
 				data-wp-bind--title="context.item.reactedByLabel"
 				data-wp-bind--aria-pressed="context.item.mine"
+				data-wp-bind--aria-label="context.item.ariaLabel"
 				type="button"
 			>
 				<img class="mvs-chat-msg__reaction-icon" data-wp-bind--src="context.item.icon" data-wp-bind--hidden="context.item.noIcon" alt="" width="16" height="16" />

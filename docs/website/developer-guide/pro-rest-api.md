@@ -62,6 +62,8 @@ Update the privacy level of a single media item. Pro-only because it supports th
 | `custom_users` | int[] | No | `[]` | User IDs allowed to view, when privacy is "Specific People" |
 | `inherit_album` | bool | No | `false` | When true, the item follows its album's privacy |
 
+To read the current list, the item's owner and moderators get `custom_users` (`id` and `name` of each member) in the Free `GET /mvs/v1/media/{id}` answer. Nobody else gets the field.
+
 ---
 
 ### POST /media/bulk-privacy
@@ -1297,6 +1299,8 @@ List the grants on a document.
 
 **Auth:** Whoever may manage sharing for the document.
 
+Each grant carries `can_remove` (since 2.8.2): whether the signed-in member may take it away. Show a Remove control only where it is `true`.
+
 ---
 
 ### POST /documents/{id}/permissions
@@ -1333,7 +1337,7 @@ Mint an anonymous share link for a document.
 
 Revoke a grant.
 
-**Auth:** Whoever may revoke this grant. **Not** write-gated - see the licence note above.
+**Auth:** Whoever may manage sharing for the document, and then (since 2.8.2) only for a share they may take away: someone who can edit the document, its uploader, the drive's owner (a Space owner) or a documents admin may remove any share; anyone else only a share they gave. Otherwise `403 mvs_grant_not_yours`. **Not** write-gated - see the licence note above.
 
 ---
 
@@ -1354,6 +1358,7 @@ These codes are frozen: a client may branch on them, and their meanings do not c
 | `mvs_document_type_not_allowed` | 400 | This site refuses that type; `data.doc_type` carries it |
 | `mvs_document_too_large` | 400 | Over the limit |
 | `mvs_link_sharing_disabled` | 403 | Anonymous links are off on this site. Hide the option rather than offering it |
+| `mvs_grant_not_yours` | 403 | Somebody else gave this share and you cannot edit the document. Hide its Remove control (`can_remove` is `false`) |
 | `mvs_document_scan_failed` | 400 | The site scanner rejected the file. Not a type problem - do not suggest another format |
 
 Any other document refusal should be treated as "the request was refused, show the message" rather than branched on.
@@ -1429,7 +1434,7 @@ Add a participant.
 | `user_id` | integer | yes | The member to add. |
 | `role` | string | no | `admin` or `member`. Defaults to `member`. |
 
-Fires `mvs_participant_added`.
+Fires `mvs_participant_added`. A member who left or was removed comes back with the `role` sent here, never the role they had before. Adding someone who is already active changes nothing, including their role.
 
 ### DELETE /groups/{id}/participants/{user_id}
 
@@ -1449,13 +1454,15 @@ Promote or demote a participant.
 |-----------|------|----------|-------------|
 | `role` | string | yes | One of `admin`, `member`. |
 
-Also accepts `PATCH` and `POST`.
+Also accepts `PATCH` and `POST`. Demoting the group's only admin is refused with `409 mvs_group_needs_admin`: make someone else admin first.
 
 ### POST /groups/{id}/leave
 
 Leave a group you are a participant of.
 
 **Auth:** Participant.
+
+A group with members always keeps an admin. When the last admin leaves, is removed, or has their account deleted or erased, the member who joined first (the earliest added on a tie) becomes admin. Nothing is posted in the chat about it. A group that already had no admin gets one the next time it is opened. One-to-one chats are never affected.
 
 This is deliberately separate from `DELETE /groups/{id}/participants/{user_id}`: leaving is something any participant may do to themselves, while removing someone else requires group admin. Do not implement "leave" by having the client call the removal route with its own user ID - that path checks for admin and will return `403` for ordinary members.
 

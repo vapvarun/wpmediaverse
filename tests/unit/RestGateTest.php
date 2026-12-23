@@ -188,6 +188,24 @@ class RestGateTest extends WP_UnitTestCase {
 	}
 
 	/**
+	 * Editing publishes new text, so a suspended member may not edit their own comment either; deleting it stays open.
+	 */
+	public function test_suspended_member_cannot_edit_their_own_comment_but_can_delete_it(): void {
+		$comment_id = Plugin::container()->get( 'comments' )->add( $this->media, $this->bystander, 'my own comment' );
+		update_user_meta( $this->bystander, 'mvs_suspended', 1 );
+		\WPMediaVerse\REST\RestGuards::flush_cache();
+
+		$path = "/mvs/v1/media/{$this->media}/comments/{$comment_id}";
+		$edit = array(
+			'media_id' => $this->media,
+			'content'  => 'edited',
+		);
+		$this->assertSame( 403, $this->status_as( $this->bystander, 'PUT', $path, $edit ) );
+		$this->assertSame( 403, $this->status_as( $this->bystander, 'PATCH', $path, $edit ) );
+		$this->assertNotSame( 403, $this->status_as( $this->bystander, 'DELETE', $path, array( 'media_id' => $this->media ) ) );
+	}
+
+	/**
 	 * Owner decision: a blocked member may
 	 * DELETE their own comment but not EDIT it, because editing publishes new
 	 * text onto the blocker's item.
@@ -624,7 +642,7 @@ class RestGateTest extends WP_UnitTestCase {
 			'PATCH /mvs/v1/conversations/1' => 'self',
 			'PATCH /mvs/v1/me/profile' => 'self',
 			'PATCH /mvs/v1/media/1' => 'self',
-			'PATCH /mvs/v1/media/1/comments/1' => 'exempt',
+			'PATCH /mvs/v1/media/1/comments/1' => 'self',
 			'PATCH /mvs/v1/tags/1' => 'self',
 			'POST /mvs/v1/admin/welcome/dismiss' => 'self',
 			'POST /mvs/v1/albums' => 'self',
@@ -686,7 +704,7 @@ class RestGateTest extends WP_UnitTestCase {
 			'PUT /mvs/v1/collections/1/rules' => 'self',
 			'PUT /mvs/v1/me/profile' => 'self',
 			'PUT /mvs/v1/media/1' => 'self',
-			'PUT /mvs/v1/media/1/comments/1' => 'exempt',
+			'PUT /mvs/v1/media/1/comments/1' => 'self',
 			'PUT /mvs/v1/tags/1' => 'self',
 		);
 	}

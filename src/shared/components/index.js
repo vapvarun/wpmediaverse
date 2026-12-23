@@ -4,4 +4,5 @@ export { default as BoxShadowControl } from './BoxShadowControl';
 export { default as BorderRadiusControl } from './BorderRadiusControl';
 export { default as DeviceVisibility } from './DeviceVisibility';
 export { default as StandardInspectorPanels } from './StandardInspectorPanels';
+export { default as TypographyControl } from './TypographyControl';
 export { EntityPicker, useEntity, TermPicker } from './EntityPicker';

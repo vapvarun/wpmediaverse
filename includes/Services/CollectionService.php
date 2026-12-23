@@ -158,7 +158,8 @@ class CollectionService {
 		$is_own    = (int) $repo->get_author( $media_id ) === $curator_id;
 		$is_public = 'public' === (string) $repo->get( $media_id, 'privacy' );
 
-		$allowed = $is_media && ( $is_own || $is_public );
+		// A story is a 24 hour post, never collected.
+		$allowed = $is_media && ( $is_own || $is_public ) && 'story' !== (string) $repo->get( $media_id, 'status' );
 
 		/**
 		 * Filters whether a media item may join a collection.

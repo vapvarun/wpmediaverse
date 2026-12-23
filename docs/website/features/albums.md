@@ -44,6 +44,7 @@ One rule: **a photo in an album shows with the album's privacy. A photo in no al
 - Adding an item that is more private than the album: the prompt names the items and the button reads 'Show them as "<album privacy>"'.
 - Changing an album to a stricter privacy asks first, for example: 'Changing this album to "Only me" makes its 3 item(s) show as "Only me" while they are in it.' Album privacy still wins while an item is in the album.
 - On the /album/ and /collection/ pages, private and members-only albums and collections are listed only to people allowed to see them.
+- A link to an album or collection shows a preview card (an embed) in posts and on other sites only when it is **Public** and the community is not private. Otherwise the link stays a plain link, even for its owner, because WordPress saves a preview once and shows that copy to every reader.
 - Each photo remembers its own privacy. Take it out of the album, or delete the album, and the photo goes back to the privacy you set for it.
 - A photo belongs to **one album**. Picking a photo that is already in another album moves it; the album screen shows which album each photo is in ("In: Holiday") and says "Moves from Holiday" once you pick it.
 - While a photo is in an album, its privacy setting on the Edit screen is shown but locked, with a note naming the album. Choose the album in the upload screen and the privacy choice is replaced by "Follows album ...".

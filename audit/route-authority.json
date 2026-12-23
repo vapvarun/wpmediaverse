@@ -286,6 +286,12 @@
       "object_id": false,
       "writes": false
     },
+    "GET /mvs/v1/me/counts": {
+      "audience": "guarded",
+      "permission_callback": "Closure",
+      "object_id": false,
+      "writes": false
+    },
     "GET /mvs/v1/me/notifications/count": {
       "audience": "guarded",
       "permission_callback": "Closure",

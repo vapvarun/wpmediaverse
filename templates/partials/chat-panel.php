@@ -3,7 +3,7 @@
  * Chat panel — slide-out container rendered in wp_footer.
  *
  * @package WPMediaVerse
- * @version 2.7.0
+ * @version 2.8.2
  * @since   1.1.0
  */
 
@@ -57,7 +57,7 @@ if ( ! $user_id ) {
 		aria-label="<?php esc_attr_e( 'Messages', 'wpmediaverse' ); ?>"
 	>
 		<!-- List View -->
-		<div data-wp-bind--hidden="!state.isViewList">
+		<div class="mvs-chat-panel__view" data-wp-bind--hidden="!state.isViewList">
 			<?php require __DIR__ . '/chat-list.php'; ?>
 		</div>
 

@@ -72,7 +72,7 @@ class MediaIntegrityRepository {
 		$index_table = $wpdb->prefix . 'mvs_media_index';
 
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
-		return (int) $wpdb->get_var( "SELECT COUNT(*) FROM {$index_table} WHERE status IN ('publish','draft') AND LEFT(file_path,1) = '/'" );
+		return (int) $wpdb->get_var( "SELECT COUNT(*) FROM {$index_table} WHERE status IN ('publish','draft','story') AND LEFT(file_path,1) = '/'" );
 	}
 
 	/**
@@ -102,7 +102,7 @@ class MediaIntegrityRepository {
 		$sql = "SELECT i.media_id
 		          FROM {$index_table} i
 		          JOIN {$meta} m ON m.media_id = i.media_id AND m.meta_key IN ({$keys})
-		         WHERE i.status IN ('publish','draft')
+		         WHERE i.status IN ('publish','draft','story')
 		           AND i.privacy = 'public'
 		           AND LEFT(i.file_path,1) != '/'
 		           AND i.file_url != ''
@@ -145,7 +145,7 @@ class MediaIntegrityRepository {
 			$ids = $wpdb->get_col(
 				$wpdb->prepare(
 					"SELECT media_id FROM {$index_table}
-					  WHERE status IN ('publish','draft') AND media_id > %d AND LEFT(file_path,1) = '/'
+					  WHERE status IN ('publish','draft','story') AND media_id > %d AND LEFT(file_path,1) = '/'
 					  ORDER BY media_id ASC LIMIT %d",
 					$cursor,
 					$limit
@@ -160,7 +160,7 @@ class MediaIntegrityRepository {
 		$sql = "SELECT DISTINCT i.media_id
 		          FROM {$index_table} i
 		     LEFT JOIN {$meta} m ON m.media_id = i.media_id AND m.meta_key IN ({$keys})
-		         WHERE i.status IN ('publish','draft')
+		         WHERE i.status IN ('publish','draft','story')
 		           AND i.media_id > %d
 		           AND (
 		                LEFT(i.file_path,1) = '/'
@@ -404,6 +404,62 @@ class MediaIntegrityRepository {
 				$cpt_types
 			),
 			ARRAY_A
+		);
+	}
+
+	// ----------------------------------------------------- comment counts --
+
+	/**
+	 * The next batch of media with its stored comment count, for the comment-count repair.
+	 *
+	 * Every media item, not only those with a stats row: a never-viewed item with comments has none, and its
+	 * count reads null.
+	 *
+	 * @since 2.8.2
+	 *
+	 * @param int $after_media_id Media id to continue after.
+	 * @param int $limit          Batch size.
+	 * @return object[]|null Rows with media_id and comments; null when the query failed.
+	 */
+	public function stored_comment_counts( int $after_media_id, int $limit ): ?array {
+		global $wpdb;
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+		return $wpdb->get_results(
+			$wpdb->prepare(
+				"SELECT i.media_id, s.comments FROM {$wpdb->prefix}mvs_media_index i
+				 LEFT JOIN {$wpdb->prefix}mvs_media_stats s ON s.media_id = i.media_id
+				 WHERE i.media_id > %d ORDER BY i.media_id ASC LIMIT %d",
+				$after_media_id,
+				$limit
+			)
+		);
+	}
+
+	/**
+	 * How many approved comments of a type each media item has, replies included, in one grouped query.
+	 *
+	 * @since 2.8.2
+	 *
+	 * @param int[]  $media_ids    Media ids.
+	 * @param string $meta_key     Comment meta key holding the media id.
+	 * @param string $comment_type Comment type.
+	 * @return array<string, object>|null Media id => row with total (ids with none are left out); null when the query failed.
+	 */
+	public function approved_comment_totals( array $media_ids, string $meta_key, string $comment_type ): ?array {
+		global $wpdb;
+		$placeholders = $this->placeholders( $media_ids );
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+		return $wpdb->get_results(
+			$wpdb->prepare(
+				"SELECT cm.meta_value AS media_id, COUNT(*) AS total
+				 FROM {$wpdb->commentmeta} cm
+				 INNER JOIN {$wpdb->comments} c ON c.comment_ID = cm.comment_id
+				 WHERE cm.meta_key = %s AND cm.meta_value IN ( {$placeholders} )
+				   AND c.comment_type = %s AND c.comment_approved = '1'
+				 GROUP BY cm.meta_value",
+				array_merge( array( $meta_key ), array_map( 'strval', $media_ids ), array( $comment_type ) )
+			),
+			OBJECT_K
 		);
 	}
 

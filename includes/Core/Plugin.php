@@ -286,30 +286,7 @@ class Plugin {
 			add_action( 'admin_menu', array( self::class, 'reorder_submenu' ), 999 );
 		}
 
-		// Register REST API routes.
-		add_action( 'rest_api_init', array( self::class, 'register_rest_routes' ) );
-		\WPMediaVerse\REST\ArgValidation::register();
-
-		// Block/suspension gate for every write route in both namespaces. Runs at
-		// dispatch, not per controller, because Application Passwords bypass the
-		// login gate and only three of ~112 write endpoints check.
-		\WPMediaVerse\REST\RestGate::register();
-
-		// Retry-After and X-RateLimit-* headers on every 429 from RateLimiter.
-		\WPMediaVerse\REST\RateLimiter::register();
-
-		// One seam for app-facing timestamps: at dispatch, add an ISO-8601
-		// `<key>_gmt` sibling to every whitelisted timestamp field in mvs
-		// responses, so no controller emits it by hand and future endpoints
-		// inherit it. Uses rest_request_after_callbacks (runs inside dispatch())
-		// so both real HTTP requests and internal rest_do_request() calls are
-		// covered. See WPMediaVerse\Core\Dates.
-		add_filter( 'rest_request_after_callbacks', array( \WPMediaVerse\Core\Dates::class, 'filter_rest_response' ), 20, 3 );
-
-		// Community-wide REST privacy gate. Default-open; a host community
-		// (BuddyNext) flips `mvs_rest_require_auth` on to make the whole mvs/v1
-		// surface login-only when it is marked private. See CommunityPrivacyGate.
-		\WPMediaVerse\REST\CommunityPrivacyGate::register();
+		self::register_rest_layer();
 
 		// Schedules the grace-period sweep.
 		self::$container->get( 'account_deletion' )->init();
@@ -538,6 +515,43 @@ class Plugin {
 		self::init_messaging();
 
 		self::fire_loaded();
+	}
+
+	/**
+	 * The REST layer every request needs: the routes, argument checks, the write gate, rate-limit headers, ETags,
+	 * CORS, the `_gmt` timestamp siblings and the community privacy gate.
+	 */
+	private static function register_rest_layer(): void {
+		// Register REST API routes.
+		add_action( 'rest_api_init', array( self::class, 'register_rest_routes' ) );
+		\WPMediaVerse\REST\ArgValidation::register();
+
+		// Block/suspension gate for every write route in both namespaces. Runs at
+		// dispatch, not per controller, because Application Passwords bypass the
+		// login gate and only three of ~112 write endpoints check.
+		\WPMediaVerse\REST\RestGate::register();
+
+		// Retry-After and X-RateLimit-* headers on every 429 from RateLimiter.
+		\WPMediaVerse\REST\RateLimiter::register();
+
+		// ETag and 304 on the app's read routes (2.8.2).
+		\WPMediaVerse\REST\ETag::register();
+
+		// Let browser clients on another origin send and read those headers (2.8.2).
+		\WPMediaVerse\REST\Cors::register();
+
+		// One seam for app-facing timestamps: at dispatch, add an ISO-8601
+		// `<key>_gmt` sibling to every whitelisted timestamp field in mvs
+		// responses, so no controller emits it by hand and future endpoints
+		// inherit it. Uses rest_request_after_callbacks (runs inside dispatch())
+		// so both real HTTP requests and internal rest_do_request() calls are
+		// covered. See WPMediaVerse\Core\Dates.
+		add_filter( 'rest_request_after_callbacks', array( \WPMediaVerse\Core\Dates::class, 'filter_rest_response' ), 20, 3 );
+
+		// Community-wide REST privacy gate. Default-open; a host community
+		// (BuddyNext) flips `mvs_rest_require_auth` on to make the whole mvs/v1
+		// surface login-only when it is marked private. See CommunityPrivacyGate.
+		\WPMediaVerse\REST\CommunityPrivacyGate::register();
 	}
 
 	/**
@@ -1169,6 +1183,7 @@ class Plugin {
 		// A deleted item cannot be acted on, so its pending reports stop counting in the moderation queue.
 		add_action( 'mvs_media_deleted', array( new \WPMediaVerse\Repository\ReportRepository(), 'on_media_deleted' ) );
 		add_action( \WPMediaVerse\Repository\ReportRepository::SWEEP_HOOK, array( \WPMediaVerse\Repository\ReportRepository::class, 'sweep_orphans' ) );
+		add_action( \WPMediaVerse\Social\CommentService::RECOUNT_HOOK, array( \WPMediaVerse\Social\CommentService::class, 'recount_job' ) );
 		// Registered on every request: the queue runs from WP-Cron and the async runner, where the Tags
 		// screen (built in admin_menu) never exists, so a hook added there left every large merge "no callbacks".
 		add_action(
@@ -2990,6 +3005,8 @@ class Plugin {
 			// Fluent emoji folder: known reaction characters render as the same
 			// SVGs as media reactions (messaging.js EMOJI_FILES).
 			'emojiBase'          => \WPMediaVerse\Core\TemplateHelpers::emoji_base_url(),
+			// The reaction names the picker uses, for the chips' screen-reader labels.
+			'reactionNames'      => \WPMediaVerse\Core\TemplateHelpers::reaction_labels(),
 			// Group DM management (create/rename/add/remove/leave) lives in Pro's
 			// GroupController. Free renders group threads on its own (title,
 			// roster, sender names via /mvs/v1/me/conversations), but only Pro
@@ -3032,6 +3049,11 @@ class Plugin {
 				'Microphone access denied'             => __( 'Microphone access denied', 'wpmediaverse' ),
 				'You reacted. Tap to remove.'          => __( 'You reacted. Tap to remove.', 'wpmediaverse' ),
 				'Reacted'                              => __( 'Reacted', 'wpmediaverse' ),
+				/* translators: 1: reaction name, e.g. Haha, 2: how many reacted. */
+				'%1$s, %2$s'                           => __( '%1$s, %2$s', 'wpmediaverse' ),
+				/* translators: 1: reaction name, e.g. Haha, 2: how many reacted. */
+				'%1$s, %2$s, your reaction'            => __( '%1$s, %2$s, your reaction', 'wpmediaverse' ),
+				'Reaction'                             => __( 'Reaction', 'wpmediaverse' ),
 				// Sidebar preview placeholders for attachment-only messages —
 				// mirror MessagingService::build_message_preview().
 				'Voice message'                        => __( 'Voice message', 'wpmediaverse' ),
@@ -3651,6 +3673,19 @@ JS;
 	 */
 	private static function is_bp_page(): bool {
 		return function_exists( 'is_buddypress' ) && is_buddypress();
+	}
+
+	/**
+	 * The messaging engine for code that works on stored conversations whatever the Messages switch says
+	 * (reports, account deletion, data erasure). With Messages off the `messaging` service is not registered,
+	 * so this builds one; the tables and their rows are kept while the switch is off.
+	 *
+	 * @since 2.8.2
+	 * @return \WPMediaVerse\Messaging\MessagingService
+	 */
+	public static function messaging_service(): \WPMediaVerse\Messaging\MessagingService {
+		$container = self::container();
+		return $container->has( 'messaging' ) ? $container->get( 'messaging' ) : new \WPMediaVerse\Messaging\MessagingService();
 	}
 
 	/**

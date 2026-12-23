@@ -11,6 +11,7 @@ import { useState, useEffect } from '@wordpress/element';
 import apiFetch from '@wordpress/api-fetch';
 import { StandardInspectorPanels } from '../../shared/components';
 import { useUniqueId } from '../../shared/hooks';
+import { plainText } from '../../../assets/js/frontend/plain-text.js';
 import './editor.css';
 
 /**
@@ -215,7 +216,9 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 											{ src ? (
 												<img
 													src={ src }
-													alt={ item.title || '' }
+													alt={ plainText(
+														item.title
+													) }
 													loading="lazy"
 												/>
 											) : (
@@ -229,7 +232,7 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 											) }
 											{ item.title && (
 												<span className="mvs-explore-editor-preview__label">
-													{ item.title }
+													{ plainText( item.title ) }
 												</span>
 											) }
 										</div>

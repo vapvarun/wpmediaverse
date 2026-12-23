@@ -52,6 +52,68 @@ class CommentService {
 	public static function register_query_guard(): void {
 		add_action( 'pre_get_comments', array( __CLASS__, 'exclude_media_comments_from_foreign_queries' ) );
 		add_action( 'delete_comment', array( __CLASS__, 'delete_replies_with_comment' ), 10, 2 );
+		// Keep the card's comment count right however a comment leaves or returns:
+		// wp-admin, moderation, trash, spam, GDPR erase, user deletion.
+		add_action( 'transition_comment_status', array( __CLASS__, 'resync_on_status_change' ), 10, 3 );
+		add_action( 'delete_comment', array( __CLASS__, 'remember_media_before_delete' ), 5, 2 );
+		add_action( 'deleted_comment', array( __CLASS__, 'resync_after_delete' ), 10, 1 );
+	}
+
+	/**
+	 * Media of comments being deleted, read while their meta still exists.
+	 *
+	 * @var array<int, int>
+	 */
+	private static $deleting = array();
+
+	/**
+	 * Recount a media item's comments when one of them changes status.
+	 *
+	 * @since 2.8.1
+	 *
+	 * @param string      $new_status New status.
+	 * @param string      $old_status Old status.
+	 * @param \WP_Comment $comment    The comment.
+	 * @return void
+	 */
+	public static function resync_on_status_change( $new_status, $old_status, $comment ): void {
+		if ( $comment instanceof \WP_Comment && self::COMMENT_TYPE === $comment->comment_type ) {
+			$media_id = self::comment_media_id( (int) $comment->comment_ID );
+			if ( $media_id ) {
+				self::sync_stats( $media_id );
+			}
+		}
+	}
+
+	/**
+	 * Note which media a comment belongs to before WordPress deletes its meta.
+	 *
+	 * @since 2.8.1
+	 *
+	 * @param int         $comment_id Comment being deleted.
+	 * @param \WP_Comment $comment    The comment.
+	 * @return void
+	 */
+	public static function remember_media_before_delete( $comment_id, $comment ): void {
+		if ( $comment instanceof \WP_Comment && self::COMMENT_TYPE === $comment->comment_type ) {
+			self::$deleting[ (int) $comment_id ] = self::comment_media_id( (int) $comment_id );
+		}
+	}
+
+	/**
+	 * Recount a media item's comments once one of them is gone.
+	 *
+	 * @since 2.8.1
+	 *
+	 * @param int $comment_id Deleted comment.
+	 * @return void
+	 */
+	public static function resync_after_delete( $comment_id ): void {
+		$media_id = self::$deleting[ (int) $comment_id ] ?? 0;
+		unset( self::$deleting[ (int) $comment_id ] );
+		if ( $media_id ) {
+			self::sync_stats( $media_id );
+		}
 	}
 
 	/**
@@ -140,7 +202,7 @@ class CommentService {
 	 * @param int $media_id Media id.
 	 * @return array<string,mixed>
 	 */
-	private function media_scope_args( int $media_id ): array {
+	private static function media_scope_args( int $media_id ): array {
 		return array(
 			'type'       => self::COMMENT_TYPE,
 			'status'     => 'approve',
@@ -350,7 +412,7 @@ class CommentService {
 
 		add_comment_meta( (int) $comment_id, self::MEDIA_META_KEY, $media_id );
 
-		$this->sync_stats( $media_id );
+		self::sync_stats( $media_id );
 
 		/**
 		 * Fires after a media comment is created.
@@ -393,7 +455,7 @@ class CommentService {
 		// Count total top-level comments.
 		$total = (int) get_comments(
 			array_merge(
-				$this->media_scope_args( $media_id ),
+				self::media_scope_args( $media_id ),
 				array(
 					'parent' => 0,
 					'count'  => true,
@@ -404,7 +466,7 @@ class CommentService {
 		// Fetch top-level comments for the current page.
 		$top_level = get_comments(
 			array_merge(
-				$this->media_scope_args( $media_id ),
+				self::media_scope_args( $media_id ),
 				array(
 					'parent'  => 0,
 					'number'  => $per_page,
@@ -422,7 +484,7 @@ class CommentService {
 		if ( $top_level ) {
 			$replies_raw = get_comments(
 				array_merge(
-					$this->media_scope_args( $media_id ),
+					self::media_scope_args( $media_id ),
 					array(
 						'parent__in' => array_map( static fn( $c ) => (int) $c->comment_ID, $top_level ),
 						'orderby'    => 'comment_date_gmt',
@@ -481,7 +543,7 @@ class CommentService {
 				'status'                    => 'approve',
 				'orderby'                   => 'comment__in',
 				'number'                    => 0,
-				'update_comment_meta_cache' => false,
+				'update_comment_meta_cache' => true, // One batched query: filter_response() reads the edited mark.
 			)
 		);
 
@@ -519,9 +581,7 @@ class CommentService {
 			return new WP_Error( 'mvs_forbidden', __( 'You cannot delete this comment.', 'wpmediaverse' ), array( 'status' => 403 ) );
 		}
 
-		$media_id = self::comment_media_id( (int) $comment_id );
-		wp_delete_comment( $comment_id, true );
-		$this->sync_stats( $media_id );
+		wp_delete_comment( $comment_id, true ); // deleted_comment recounts the media.
 
 		return true;
 	}
@@ -618,6 +678,13 @@ class CommentService {
 	 * @return array<string, mixed>
 	 */
 	public static function filter_response( array $data, int $comment_id ): array {
+		// Every comment shape says whether its text was changed after posting, and when (UTC).
+		$edited_gmt = (string) get_comment_meta( $comment_id, self::EDITED_META, true );
+		$data      += array(
+			'edited'     => '' !== $edited_gmt,
+			'edited_gmt' => $edited_gmt,
+		);
+
 		/**
 		 * Filter a comment's REST response data, such as to add an author badge.
 		 *
@@ -669,28 +736,180 @@ class CommentService {
 	}
 
 	/**
+	 * Comment meta holding the UTC time a member last changed a comment's text.
+	 *
+	 * @since 2.8.2
+	 */
+	public const EDITED_META = '_mvs_edited_gmt';
+
+	/**
+	 * Background job that repairs stored comment counts, one batch per run.
+	 *
+	 * @since 2.8.2
+	 */
+	public const RECOUNT_HOOK = 'mvs_recount_media_comments';
+
+	/**
+	 * Media rows checked per batch. One grouped count query per batch.
+	 *
+	 * @since 2.8.2
+	 */
+	public const RECOUNT_BATCH = 500;
+
+	/**
+	 * Start the comment-count repair: one queued job, or inline batches when no scheduler takes it.
+	 *
+	 * Before 2.8.2 only a REST delete recounted, so sites carry counts that a wp-admin delete, trash, spam or
+	 * unapprove left behind (the app showed "1 comment" over an empty list). Migration v50 calls this once;
+	 * `wp mvs recount-comments` runs the same batches by hand.
+	 *
+	 * @since 2.8.2
+	 */
+	public static function queue_recount(): void {
+		if ( \WPMediaVerse\Core\Jobs::is_queued( self::RECOUNT_HOOK ) ) {
+			return;
+		}
+		if ( ! \WPMediaVerse\Core\Jobs::async_once( self::RECOUNT_HOOK, array( 0 ) ) ) {
+			self::recount_job( 0 );
+		}
+	}
+
+	/**
+	 * Job: repair one batch, then queue the next while batches come back full. Without a scheduler the rest runs
+	 * inline, which is bounded: one count query and at most RECOUNT_BATCH updates per batch.
+	 *
+	 * @since 2.8.2
+	 *
+	 * @param int $after_media_id Media id to continue after.
+	 */
+	public static function recount_job( $after_media_id = 0 ): void {
+		$batch = self::recount_batch( (int) $after_media_id );
+		while ( self::RECOUNT_BATCH === $batch['scanned'] ) {
+			if ( \WPMediaVerse\Core\Jobs::async( self::RECOUNT_HOOK, array( $batch['last_id'] ) ) ) {
+				return;
+			}
+			$batch = self::recount_batch( $batch['last_id'] );
+		}
+	}
+
+	/**
+	 * Recount the stored comment count of the next batch of media, writing only counts that are wrong.
+	 *
+	 * Counts what the thread shows: approved media comments, replies included (the same scope as sync_stats()).
+	 *
+	 * @since 2.8.2
+	 *
+	 * @param int $after_media_id Media id to continue after.
+	 * @param int $limit          Batch size.
+	 * @return array{scanned:int, fixed:int, last_id:int, error?:string} `error` when a query failed; nothing was written.
+	 */
+	public static function recount_batch( int $after_media_id, int $limit = self::RECOUNT_BATCH ): array {
+		$queries = new \WPMediaVerse\Repository\MediaIntegrityRepository();
+
+		// Every media item, not only those with a stats row: a never-viewed item with comments has none.
+		$rows = $queries->stored_comment_counts( $after_media_id, $limit );
+		$stopped = array(
+			'scanned' => 0,
+			'fixed'   => 0,
+			'last_id' => $after_media_id,
+		);
+		if ( self::query_failed() ) {
+			return self::recount_stopped( $stopped );
+		}
+		if ( ! $rows ) {
+			return $stopped;
+		}
+
+		$ids    = array_map( static fn( $r ) => (int) $r->media_id, $rows );
+		$actual = $queries->approved_comment_totals( $ids, self::MEDIA_META_KEY, self::COMMENT_TYPE );
+		// A failed count is not "no comments": writing it would set the whole batch to 0.
+		if ( self::query_failed() ) {
+			return self::recount_stopped( $stopped );
+		}
+
+		$fixed = 0;
+		foreach ( $rows as $row ) {
+			$total = isset( $actual[ (string) $row->media_id ] ) ? (int) $actual[ (string) $row->media_id ]->total : 0;
+			// A missing row reads as 0, so it needs writing only when the item has comments. Only wrong rows are
+			// written; on a healthy site this loop writes nothing.
+			if ( (int) $row->comments !== $total ) {
+				self::store_count( (int) $row->media_id, $total );
+				++$fixed;
+			}
+		}
+
+		return array(
+			'scanned' => count( $rows ),
+			'fixed'   => $fixed,
+			'last_id' => (int) end( $rows )->media_id,
+		);
+	}
+
+	/**
+	 * Whether the last database query failed. Read fresh each time: a failed count is not "no comments".
+	 *
+	 * @phpstan-impure
+	 */
+	private static function query_failed(): bool {
+		global $wpdb;
+		return '' !== (string) $wpdb->last_error;
+	}
+
+	/**
+	 * Log that a database error ended the recount, so the owner can finish it by hand.
+	 *
+	 * @param array{scanned:int, fixed:int, last_id:int} $stopped The batch result.
+	 * @return array{scanned:int, fixed:int, last_id:int, error:string}
+	 */
+	private static function recount_stopped( array $stopped ): array {
+		global $wpdb;
+		$stopped['error'] = (string) $wpdb->last_error;
+		\WPMediaVerse\Services\LoggerService::error(
+			'social',
+			'Comment count repair stopped on a database error. Run "wp mvs recount-comments" to finish it.',
+			array(
+				'after_media_id' => $stopped['last_id'],
+				'error'          => $stopped['error'],
+			)
+		);
+		return $stopped;
+	}
+
+	/**
 	 * Sync the comment count in the stats table.
 	 *
 	 * @param int $media_id Media post ID.
 	 */
-	private function sync_stats( int $media_id ): void {
+	private static function sync_stats( int $media_id ): void {
 		$total = (int) get_comments(
 			array_merge(
-				$this->media_scope_args( $media_id ),
+				self::media_scope_args( $media_id ),
 				array( 'count' => true )
 			)
 		);
 
+		self::store_count( $media_id, $total );
+	}
+
+	/**
+	 * Write a media item's comment count, creating its stats row when the item was never viewed, downloaded or
+	 * shared (only those created one, so a never-viewed item with comments read 0).
+	 *
+	 * @since 2.8.2
+	 *
+	 * @param int $media_id Media id.
+	 * @param int $total    Approved comment count.
+	 */
+	private static function store_count( int $media_id, int $total ): void {
 		global $wpdb;
-		$wpdb->update( // phpcs:ignore WordPress.DB.DirectDatabaseQuery
-			$wpdb->prefix . 'mvs_media_stats',
-			array(
-				'comments'   => $total,
-				'updated_at' => current_time( 'mysql', true ),
-			),
-			array( 'media_id' => $media_id ),
-			array( '%d', '%s' ),
-			array( '%d' )
+		$wpdb->query( // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+			$wpdb->prepare(
+				"INSERT INTO {$wpdb->prefix}mvs_media_stats (media_id, comments, updated_at) VALUES (%d, %d, %s)
+				ON DUPLICATE KEY UPDATE comments = VALUES(comments), updated_at = VALUES(updated_at)",
+				$media_id,
+				$total,
+				current_time( 'mysql', true )
+			)
 		);
 	}
 }

@@ -7,6 +7,7 @@ import {
 	useEntity,
 } from '../../shared/components';
 import { useUniqueId } from '../../shared/hooks';
+import { plainText } from '../../../assets/js/frontend/plain-text.js';
 
 export default function Edit( { attributes, setAttributes, clientId } ) {
 	useUniqueId( clientId, attributes.uniqueId, setAttributes );
@@ -23,7 +24,7 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 						{ ! mediaId && __( 'None chosen', 'wpmediaverse' ) }
 						{ mediaId > 0 &&
 							media &&
-							( media.title ||
+							( plainText( media.title ) ||
 								__( 'Untitled', 'wpmediaverse' ) ) }
 						{ mediaId > 0 &&
 							false === media &&
@@ -83,7 +84,8 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 					<p>{ __( 'Media Player', 'wpmediaverse' ) }</p>
 					{ media && (
 						<p style={ { fontSize: '13px', opacity: 0.85 } }>
-							{ media.title || __( 'Untitled', 'wpmediaverse' ) }
+							{ plainText( media.title ) ||
+								__( 'Untitled', 'wpmediaverse' ) }
 						</p>
 					) }
 					{ ! media && (

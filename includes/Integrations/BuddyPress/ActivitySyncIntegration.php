@@ -378,6 +378,11 @@ class ActivitySyncIntegration {
 		$this->recorded_uploads[ $media_id ] = true;
 		$this->upload_in_progress            = false;
 
+		// A story never joins an activity post.
+		if ( 'story' === (string) \WPMediaVerse\Core\Plugin::container()->get( 'media_repository' )->get( $media_id, 'status' ) ) {
+			return;
+		}
+
 		// phpcs:ignore WordPress.Security.NonceVerification.Recommended
 		if ( isset( $_GET['context'] ) && 'activity' === sanitize_key( wp_unslash( $_GET['context'] ) ) ) {
 			\WPMediaVerse\Core\Plugin::container()->get( 'media_repository' )->set( $media_id, 'activity_upload', '1' );
@@ -414,6 +419,11 @@ class ActivitySyncIntegration {
 		// integration is active (on BuddyNext, BuddyPress is always disabled so
 		// this integration never runs at all).
 		if ( 'dm' === (string) \WPMediaVerse\Core\Plugin::container()->get( 'media_repository' )->get( $media_id, 'privacy' ) ) {
+			return;
+		}
+
+		// A story lives in the stories bar only, never on the wall.
+		if ( 'story' === (string) \WPMediaVerse\Core\Plugin::container()->get( 'media_repository' )->get( $media_id, 'status' ) ) {
 			return;
 		}
 

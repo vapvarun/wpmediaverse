@@ -22,6 +22,8 @@ All routes below use the `mvs/v1` namespace (the messaging routes share the same
 
 **Rate limiting.** Many routes are throttled per user/IP (the limit is noted where it is unusually tight). Exceeding a limit returns `429 Too Many Requests` with the code `mvs_rate_limited`, a `retry_after` field (seconds) in `data`, and the standard headers `Retry-After` (seconds), `X-RateLimit-Limit` (requests allowed per window) and `X-RateLimit-Remaining` (`0`). Wait `Retry-After` seconds before trying again.
 
+**Retries (2.8.2).** `POST /media`, `POST /media/{id}/comments` and `POST /conversations/{id}/messages` take an optional idempotency key: send `client_request_id` (8 to 64 letters, digits, `-` or `_`; a UUID works) or the same value in an `Idempotency-Key` header. The first success answers `201`. A repeat with the same key from the same member within 24 hours answers `200` with the same item instead of creating a second one. A repeat that arrives while the first is still saving answers `409` with code `mvs_request_in_progress`; retry after a moment. A header in the wrong shape answers `400`. If the first item was deleted in the meantime, the repeat creates it again. No key: nothing changes.
+
 ---
 
 ## Media
@@ -555,6 +557,7 @@ Besides the profile fields, the response carries what a client needs to render t
 | `dm_access` | "Who can message you" as the site enforces it: the member's choice, or the site setting when that is stricter |
 | `dm_access_choices` | The values the member may pick: the site setting and everything stricter, least to most restrictive |
 | `email_activity_available` | `false` when the owner has no member email type switched on; hide the activity-email switch then |
+| `can_create_group` | Whether this member may start a group conversation (Pro; the `mvs_can_create_group` filter, which a membership plan can use). Show New group only when this and `features.groups` are both `true` (2.8.2) |
 
 Show the messaging and online-status controls only when `features.messaging` in `GET /app/config` is `true`.
 
@@ -595,7 +598,7 @@ Remove the custom avatar and revert to Gravatar.
 
 **Auth:** Public. Rate-limited to 60/min.
 
-Get a user's public profile: bio, avatar URL, follower/following counts, and public media count, plus `is_following` and `follow_requested` for the signed-in viewer. `follow_requested` is true while the viewer's follow waits as a request; a community plugin answers it through the `mvs_follow_is_requested` filter, and without one it is always false. `/users/search` and `/users/suggested` rows carry the same two fields. `user_login` / `user_registered` are returned only to the user themselves or to admins (enumeration hardening).
+Get a user's public profile: bio, avatar URL, follower/following counts, and public media count, plus `is_following` and `follow_requested` for the signed-in viewer. `follow_requested` is true while the viewer's follow waits as a request; a community plugin answers it through the `mvs_follow_is_requested` filter, and without one it is always false. `/users/search`, `/users/suggested` and the followers and following lists carry the same two fields on each row. `user_login` / `user_registered` are returned only to the user themselves or to admins (enumeration hardening).
 
 ### GET /users/{id}/media
 
@@ -828,6 +831,18 @@ List the current user's notifications.
 
 The total count is returned in the `X-WP-Total` header.
 
+### GET /me/counts
+
+**Auth:** Authenticated.
+
+Every badge the app shows, in one call (since 2.8.2):
+
+```json
+{ "notifications": 3, "messages": 2, "requests": 1 }
+```
+
+`notifications` is the unread notification count, `messages` the unread messages across conversations, and `requests` the waiting message requests. `messages` and `requests` are `0` when messaging is not available. The answer carries an ETag, so a poll that sends `If-None-Match` gets `304 Not Modified` while nothing changed.
+
 ### GET /me/notifications/count
 
 **Auth:** Authenticated.
@@ -910,7 +925,7 @@ Added in 1.9.0 to support a native mobile/headless client: a public pre-login co
 
 **Auth:** Public.
 
-Single call a client makes before theming itself and deciding which feature surfaces to mount. Returns only what the core `/wp-json/` index cannot express (branding + feature flags) - site name, description, icon, and auth come from the core index, never restated here.
+Single call a client makes before theming itself and deciding which feature surfaces to mount. Returns branding and feature flags. The `branding` block is the shape every Wbcom app reads on sign-in (Jetonomy and BuddyNext send the same one): `app_name` (the site title unless `mvs_app_config_branding` sets one), `accent_color`, `logo_url`, `login_bg_url` (empty string when unset) and `color_scheme_default` (`auto` or `dark`). The top-level `accent_color`, `logo_url`, `login_bg_url` and `dark_mode_default` carry the same values for older readers.
 
 **Response:**
 
@@ -920,6 +935,13 @@ Single call a client makes before theming itself and deciding which feature surf
   "logo_url": null,
   "login_bg_url": null,
   "dark_mode_default": false,
+  "branding": {
+    "app_name": "Shutterbugs",
+    "accent_color": "",
+    "logo_url": "",
+    "login_bg_url": "",
+    "color_scheme_default": "auto"
+  },
   "layout": "grid",
   "pro_active": true,
   "features": {
@@ -946,6 +968,8 @@ Single call a client makes before theming itself and deciding which feature surf
 The response also carries `legal`, `auth` and `uploads` blocks (not shown above).
 
 `privacy_choices` lists the privacy levels a member may pick for a new upload, in display order, from the same list the website's pickers print (filter `mvs_privacy_choices`); `friends` appears only when BuddyPress Friends is active. `default_privacy` is the level a new upload starts on. Build the upload privacy picker from these two keys, and hide it when `features.user_privacy` is `false`: the server then applies the site default to every upload. Both keys were added in 2.8.1; an older site does not send them.
+
+`report_reasons` lists the reasons `POST /media|comments|users|messages/{id}/report` accepts, each `{ value, label }` with the label the website shows. Build a report picker from it so the app never offers a reason the server refuses. Added in 2.8.2; an older site does not send it, so hide Report on a reader that needs it.
 
 `features.messaging` is `false` when the Messages switch is off (`mvs_messaging_enabled`) or `mvs_dm_access` is `nobody`/`disabled`/`none`. Hide the app's Messages tab when it is `false`. Pro extends `features` with its own toggles (battles, challenges, tournaments, boosts, streaks, video, stories, …) and can populate `accent_color` / `logo_url` / `login_bg_url` / `dark_mode_default` / `layout` from its Mobile App Branding settings.
 
@@ -1135,12 +1159,16 @@ Leave (soft-delete) the conversation for the current user.
 
 ### GET /conversations/{id}/messages
 
-List messages in a conversation (newest-first).
+List messages in a conversation. A page holds the newest messages that match, returned oldest first (chat order).
 
 | Parameter | Type | Default | Description |
 |-----------|------|---------|-------------|
 | `per_page` | int | `30` | Messages per page (max: 100) |
 | `before` | int | `0` | Return messages with ID less than this (cursor pagination) |
+| `after` | int | `0` | Return the messages right after this ID, for reading forward from an older page (2.8.2) |
+| `around` | int | `0` | Return a page centred on this message ID: the message, about half older and half newer. Used to jump to a search hit (2.8.2) |
+
+**Cursors (2.8.2).** `X-MVS-Next-Cursor` is the `before` value for the next older page, and is empty on the oldest page. Pages read with `after` or `around` also send `X-MVS-Newer-Cursor`, the `after` value for the next newer page, empty once the newest message is reached. Both headers are readable from another origin. Cursors are message IDs, so a message that arrives while a member scrolls never shifts or repeats a page. A call with only `per_page` and `before` answers as before.
 
 ### POST /conversations/{id}/messages
 
@@ -1353,6 +1381,9 @@ Every media attachment shared in one conversation, newest first. This is what ba
 | Parameter | Type | Default | Range | Description |
 |-----------|------|---------|-------|-------------|
 | `per_page` | integer | `60` | 1-200 | Attachments per page. |
+| `before` | integer | `0` | - | Attachments from messages older than this message ID: the `X-MVS-Next-Cursor` of the previous page (2.8.2). |
+
+The response carries `X-MVS-Next-Cursor`, empty on the last page.
 
 ### GET /conversations/{id}/messages/search
 
@@ -1364,5 +1395,8 @@ Full-text search within a single conversation.
 |-----------|------|----------|---------|-------|-------------|
 | `q` | string | yes | - | - | Search term. |
 | `per_page` | integer | no | `50` | 1-100 | Results per page. |
+| `before` | integer | no | `0` | - | Matches older than this message ID: the `X-MVS-Next-Cursor` of the previous page (2.8.2). |
+
+Results are newest first, and each carries the message `id`. Open the hit in the thread with `GET /conversations/{id}/messages?around={id}`. The response carries `X-MVS-Next-Cursor`, empty on the last page.
 
 Search is scoped to the one conversation in the path. There is no cross-conversation search endpoint.

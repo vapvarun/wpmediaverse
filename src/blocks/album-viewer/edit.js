@@ -7,6 +7,7 @@ import {
 	useEntity,
 } from '../../shared/components';
 import { useUniqueId } from '../../shared/hooks';
+import { plainText } from '../../../assets/js/frontend/plain-text.js';
 
 export default function Edit( { attributes, setAttributes, clientId } ) {
 	useUniqueId( clientId, attributes.uniqueId, setAttributes );
@@ -21,7 +22,7 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 					<p style={ { margin: '0 0 8px' } }>
 						<strong>{ __( 'Album', 'wpmediaverse' ) }: </strong>
 						{ ! albumId && __( 'None chosen', 'wpmediaverse' ) }
-						{ albumId > 0 && album && album.title }
+						{ albumId > 0 && album && plainText( album.title ) }
 						{ albumId > 0 &&
 							false === album &&
 							__( 'Not found', 'wpmediaverse' ) }
@@ -99,7 +100,7 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 					) }
 					{ album ? (
 						<p style={ { fontSize: '13px' } }>
-							<strong>{ album.title }</strong>
+							<strong>{ plainText( album.title ) }</strong>
 							{ ' · ' }
 							{ sprintf(
 								/* translators: %d: number of items. */ _n(

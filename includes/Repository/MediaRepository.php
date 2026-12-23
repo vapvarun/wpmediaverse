@@ -1071,6 +1071,7 @@ class MediaRepository implements MediaRepositoryInterface {
 	 *     @type array $types     media_type allowlist. Default the media library.
 	 *     @type int   $per_page  1-100. Default 20.
 	 *     @type int   $page      1-based. Default 1.
+	 *     @type string[] $statuses Row statuses to list. Default array( 'publish' ).
 	 * }
 	 * @return array{items: array<int, array<string, mixed>>, total: int}
 	 */
@@ -1095,8 +1096,10 @@ class MediaRepository implements MediaRepositoryInterface {
 
 		$joins = array();
 		// Published AND approved: a flagged, rejected or pending story is not listed (stories bar, REST, block).
-		$where   = array( "idx.status = 'publish'", "idx.moderation_status = 'approved'" );
-		$params  = array();
+		$statuses = array_values( array_intersect( (array) ( $args['statuses'] ?? array( 'publish' ) ), array( 'publish', 'story' ) ) );
+		$statuses = $statuses ? $statuses : array( 'publish' );
+		$where    = array( "idx.status IN ('" . implode( "','", $statuses ) . "')", "idx.moderation_status = 'approved'" );
+		$params   = array();
 		$selects = array( 'idx.media_id', 'idx.post_author', 'idx.title', 'idx.media_type', 'idx.privacy', 'idx.created_at' );
 
 		foreach ( array_values( $meta_args ) as $i => $condition ) {
@@ -3602,6 +3605,24 @@ class MediaRepository implements MediaRepositoryInterface {
 	}
 
 	/**
+	 * The published item a /media/{name}/ link names: its link name first, then, for a name of only digits
+	 * that no item uses, the media number. Pages, REST ?slug= and permalink resolution share this one rule.
+	 *
+	 * @param string $name Link name or media number.
+	 * @return array<string, mixed>|null
+	 */
+	public function find_by_link( string $name ): ?array {
+		$row = $this->get_by_slug( $name );
+		if ( ! $row && \WPMediaVerse\Core\Text::is_digits( $name ) ) {
+			$row = $this->get_batch( array( (int) $name ) )[ (int) $name ] ?? null;
+			if ( $row && 'publish' !== (string) ( $row['status'] ?? '' ) ) {
+				$row = null;
+			}
+		}
+		return $row ? (array) $row : null;
+	}
+
+	/**
 	 * Look up a media item by its slug.
 	 *
 	 * @param string $slug   Media slug.
@@ -4751,6 +4772,11 @@ class MediaRepository implements MediaRepositoryInterface {
 				// counts with it so its tiles add up to its total.
 				'exclude_local_only'       => false,
 				'authors_in'               => array(),
+				// Authors to leave out (a host's hidden members). Filtered in SQL, so the list, query_count() and
+				// count_up_to() agree and paging stays exact. Empty adds no clause.
+				'authors_not_in'           => array(),
+				// TRUE: a search also finds items carrying the tag of that name (whole phrase, as the tag chips).
+				'search_tags'              => false,
 				'privacy_in'               => array(),
 				'mime_like_in'             => array(),
 				'tax_terms'                => array(),
@@ -4826,6 +4852,57 @@ class MediaRepository implements MediaRepositoryInterface {
 	}
 
 	/**
+	 * The maintenance-walk predicates of build_query_parts(): id cursor, id list, status set, has-file and
+	 * local-only exclusion, in that order.
+	 *
+	 * @since 2.8.2 Split out of build_query_parts().
+	 *
+	 * @param array<string, mixed> $args          Normalised query args.
+	 * @param string[]             $mvs_status_in Status set that replaces `status` (empty = none).
+	 * @return array{0: string[], 1: array<int, int|string>} WHERE fragments and their params.
+	 */
+	private function walk_predicates( array $args, array $mvs_status_in ): array {
+		$where  = array();
+		$params = array();
+
+		if ( (int) $args['id_after'] > 0 ) {
+			$where[]  = 'm.media_id > %d';
+			$params[] = (int) $args['id_after'];
+		}
+
+		$mvs_ids = array_values( array_unique( array_filter( array_map( 'intval', (array) $args['media_ids'] ) ) ) );
+		if ( $mvs_ids ) {
+			$where[] = 'm.media_id IN (' . implode( ',', array_fill( 0, count( $mvs_ids ), '%d' ) ) . ')';
+			$params  = array_merge( $params, $mvs_ids );
+		}
+
+		list( $or_where, $or_params ) = $this->or_set( 'm.status', '%s', $mvs_status_in );
+		if ( '' !== $or_where ) {
+			$where[] = $or_where;
+			$params  = array_merge( $params, $or_params );
+		}
+
+		if ( null !== $args['has_file'] ) {
+			// Both halves are needed and neither is redundant: the column is
+			// nullable AND legacy rows carry the empty string. Testing only NULL
+			// hands a caller rows with no file to act on, which for the storage
+			// commands means a migrate loop that reports work it did not do.
+			$where[] = $args['has_file']
+				? "( m.file_path IS NOT NULL AND m.file_path != '' )"
+				: "( m.file_path IS NULL OR m.file_path = '' )";
+		}
+
+		if ( ! empty( $args['exclude_local_only'] ) ) {
+			foreach ( self::local_only_like_patterns() as $pattern ) {
+				$where[]  = 'm.file_path NOT LIKE %s';
+				$params[] = $pattern;
+			}
+		}
+
+		return array( $where, $params );
+	}
+
+	/**
 	 * Assemble the JOIN + WHERE + bound params for query()/query_count().
 	 *
 	 * Pure: builds strings and a params array, runs no query. Every
@@ -4857,7 +4934,15 @@ class MediaRepository implements MediaRepositoryInterface {
 		}
 
 		$search = trim( (string) $args['search'] );
-		if ( '' !== $search ) {
+		$tag    = '' !== $search && ! empty( $args['search_tags'] ) ? get_term_by( 'slug', sanitize_title( $search ), 'mvs_tag' ) : false;
+		if ( $tag instanceof \WP_Term ) {
+			// Words or the tag. A JOIN on the UNION keeps the FULLTEXT index and the term_taxonomy_id index; an OR of
+			// the two in the WHERE loses the FULLTEXT index and runs MATCH on every row. The UNION counts each item once.
+			list( $hit_sql, $hit_params ) = $this->search_clause( $search, 's' );
+			$join                        .= " INNER JOIN ( SELECT s.media_id FROM {$wpdb->prefix}mvs_media_index s WHERE {$hit_sql}"
+				. " UNION SELECT trs.object_id FROM {$wpdb->term_relationships} trs WHERE trs.term_taxonomy_id = %d ) mvs_hits ON mvs_hits.media_id = m.media_id";
+			$join_params                  = array_merge( $join_params, $hit_params, array( (int) $tag->term_taxonomy_id ) );
+		} elseif ( '' !== $search ) {
 			// The same search rule as the REST feed, so Load More continues page 1.
 			list( $search_sql, $search_params ) = $this->search_clause( $search, 'm' );
 			$where[]                            = $search_sql;
@@ -4893,40 +4978,17 @@ class MediaRepository implements MediaRepositoryInterface {
 			$params  = array_merge( $params, $or_params );
 		}
 
+		$mvs_not_authors = array_values( array_unique( array_filter( array_map( 'intval', (array) $args['authors_not_in'] ), static fn( int $id ): bool => $id > 0 ) ) );
+		if ( $mvs_not_authors ) {
+			// A row filter on what the driving index finds; post_author's own key cannot serve an exclusion.
+			$where[] = 'm.post_author NOT IN (' . implode( ', ', array_fill( 0, count( $mvs_not_authors ), '%d' ) ) . ')';
+			$params  = array_merge( $params, $mvs_not_authors );
+		}
+
 		// ── Maintenance-walk predicates ───────────────────────────────────────
-		if ( (int) $args['id_after'] > 0 ) {
-			$where[]  = 'm.media_id > %d';
-			$params[] = (int) $args['id_after'];
-		}
-
-		$mvs_ids = array_values( array_unique( array_filter( array_map( 'intval', (array) $args['media_ids'] ) ) ) );
-		if ( $mvs_ids ) {
-			$where[] = 'm.media_id IN (' . implode( ',', array_fill( 0, count( $mvs_ids ), '%d' ) ) . ')';
-			$params  = array_merge( $params, $mvs_ids );
-		}
-
-		list( $or_where, $or_params ) = $this->or_set( 'm.status', '%s', $mvs_status_in );
-		if ( '' !== $or_where ) {
-			$where[] = $or_where;
-			$params  = array_merge( $params, $or_params );
-		}
-
-		if ( null !== $args['has_file'] ) {
-			// Both halves are needed and neither is redundant: the column is
-			// nullable AND legacy rows carry the empty string. Testing only NULL
-			// hands a caller rows with no file to act on, which for the storage
-			// commands means a migrate loop that reports work it did not do.
-			$where[] = $args['has_file']
-				? "( m.file_path IS NOT NULL AND m.file_path != '' )"
-				: "( m.file_path IS NULL OR m.file_path = '' )";
-		}
-
-		if ( ! empty( $args['exclude_local_only'] ) ) {
-			foreach ( self::local_only_like_patterns() as $pattern ) {
-				$where[]  = 'm.file_path NOT LIKE %s';
-				$params[] = $pattern;
-			}
-		}
+		list( $walk_where, $walk_params ) = $this->walk_predicates( $args, $mvs_status_in );
+		$where                            = array_merge( $where, $walk_where );
+		$params                           = array_merge( $params, $walk_params );
 
 		$mvs_privacy_not = array_values( array_filter( array_map( 'strval', (array) $args['privacy_not_in'] ) ) );
 		if ( $mvs_privacy_not ) {
@@ -5314,7 +5376,7 @@ class MediaRepository implements MediaRepositoryInterface {
 	 * @param array $args {
 	 *     @type string $search   Title/description LIKE.
 	 *     @type string $type     One known media type; '' means the media library.
-	 *     @type string $status   Exact status; '' means everything except trash.
+	 *     @type string $status   Exact status; '' means everything except trash and stories.
 	 *     @type string $privacy  Exact privacy level; '' means any.
 	 *     @type int    $per_page Page size.
 	 *     @type int    $offset   Offset.
@@ -5360,7 +5422,7 @@ class MediaRepository implements MediaRepositoryInterface {
 			$where[]  = 'status = %s';
 			$params[] = $status;
 		} else {
-			$where[] = "status != 'trash'";
+			$where[] = "status NOT IN ( 'trash', 'story' )"; // Stories have their own tab.
 		}
 
 		// Chat files live only in their conversation, never in a media list.
@@ -5578,7 +5640,7 @@ class MediaRepository implements MediaRepositoryInterface {
 			return null;
 		}
 
-		$sql  = "SELECT media_id FROM {$wpdb->prefix}mvs_media_index WHERE file_hash = %s AND NOT ( status = 'draft' AND moderation_status <> 'pending' )";
+		$sql  = "SELECT media_id FROM {$wpdb->prefix}mvs_media_index WHERE file_hash = %s AND status <> 'story' AND NOT ( status = 'draft' AND moderation_status <> 'pending' )";
 		$args = array( $hash );
 		if ( $author_id > 0 ) {
 			$sql   .= ' AND post_author = %d';
@@ -5642,7 +5704,9 @@ class MediaRepository implements MediaRepositoryInterface {
 	 * `user` drive that named the old author now names the new one; team drives
 	 * keep their drive. DM attachments are left out: they live inside the
 	 * sender's messages, which are erased with the account, so the caller
-	 * deletes them with those messages (owner decision 2026-09-27).
+	 * deletes them with those messages (owner decision 2026-09-27). Stories are
+	 * left out too: they are the departing member's own 24 hour posts, so the
+	 * author cascade deletes them.
 	 *
 	 * @since 2.6.0
 	 *
@@ -5659,15 +5723,15 @@ class MediaRepository implements MediaRepositoryInterface {
 
 		$table = $wpdb->prefix . 'mvs_media_index';
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
-		$ids = array_map( 'intval', (array) $wpdb->get_col( $wpdb->prepare( "SELECT media_id FROM {$table} WHERE post_author = %d AND privacy <> 'dm'", $from ) ) );
+		$ids = array_map( 'intval', (array) $wpdb->get_col( $wpdb->prepare( "SELECT media_id FROM {$table} WHERE post_author = %d AND privacy <> 'dm' AND status <> 'story'", $from ) ) );
 
 		if ( ! $ids ) {
 			return array();
 		}
 
 		// phpcs:disable WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
-		$wpdb->query( $wpdb->prepare( "UPDATE {$table} SET drive_id = %d WHERE post_author = %d AND privacy <> 'dm' AND drive_type = 'user' AND drive_id = %d", $to, $from, $from ) );
-		$wpdb->query( $wpdb->prepare( "UPDATE {$table} SET post_author = %d, updated_at = %s WHERE post_author = %d AND privacy <> 'dm'", $to, current_time( 'mysql', true ), $from ) );
+		$wpdb->query( $wpdb->prepare( "UPDATE {$table} SET drive_id = %d WHERE post_author = %d AND privacy <> 'dm' AND status <> 'story' AND drive_type = 'user' AND drive_id = %d", $to, $from, $from ) );
+		$wpdb->query( $wpdb->prepare( "UPDATE {$table} SET post_author = %d, updated_at = %s WHERE post_author = %d AND privacy <> 'dm' AND status <> 'story'", $to, current_time( 'mysql', true ), $from ) );
 		// phpcs:enable
 
 		foreach ( $ids as $id ) {
@@ -7159,11 +7223,10 @@ class MediaRepository implements MediaRepositoryInterface {
 		if ( '' !== $path && 0 === strpos( trailingslashit( $path ), $base ) ) {
 			$rest = rawurldecode( trim( substr( $path, strlen( $base ) ), '/' ) );
 			if ( '' !== $rest && false === strpos( $rest, '/' ) && '@' !== $rest[0] ) {
-				if ( \WPMediaVerse\Core\Text::is_digits( $rest ) && $this->exists( (int) $rest ) ) {
-					$id = (int) $rest;
-				} else {
-					$row = $this->get_by_slug( $rest );
-					$id  = $row ? (int) ( $row['media_id'] ?? 0 ) : 0;
+				$row = $this->find_by_link( $rest );
+				$id  = $row ? (int) ( $row['media_id'] ?? 0 ) : 0;
+				if ( ! $id && \WPMediaVerse\Core\Text::is_digits( $rest ) && $this->exists( (int) $rest ) ) {
+					$id = (int) $rest; // An item that is not published still resolves to its own number, as before.
 				}
 			}
 		}
@@ -7336,6 +7399,10 @@ class MediaRepository implements MediaRepositoryInterface {
 		if ( empty( $base ) ) {
 			return 'media-' . strtolower( wp_generate_password( 8, false ) );
 		}
+		// A link name of only digits (camera files such as 1000136963.jpg) reads as a media number in /media/{x}/.
+		if ( \WPMediaVerse\Core\Text::is_digits( $base ) ) {
+			$base = 'media-' . $base;
+		}
 
 		// At most two queries: the plain slug, then -1 to -4 together. Past that
 		// a random suffix, instead of one query per existing duplicate (a site
@@ -7500,7 +7567,18 @@ class MediaRepository implements MediaRepositoryInterface {
 	 * @return bool True on success.
 	 */
 	public function restore( int $media_id ): bool {
-		if ( ! $this->write_status( $media_id, 'publish' ) ) {
+		/**
+		 * Filters the status a trashed media item is restored to.
+		 *
+		 * A live story-only item goes back to 'story' so listings keep hiding it.
+		 *
+		 * @since 2.8.2
+		 *
+		 * @param string $status   Target status. Default 'publish'.
+		 * @param int    $media_id The media being restored.
+		 */
+		$status = (string) apply_filters( 'mvs_media_restore_status', 'publish', $media_id );
+		if ( ! $this->write_status( $media_id, in_array( $status, array( 'publish', 'story' ), true ) ? $status : 'publish' ) ) {
 			return false;
 		}
 
@@ -7880,7 +7958,7 @@ class MediaRepository implements MediaRepositoryInterface {
 					COALESCE(SUM(s.shares), 0) as total_shares
 				FROM {$wpdb->prefix}mvs_media_index i
 				INNER JOIN {$wpdb->prefix}mvs_media_stats s ON i.media_id = s.media_id
-				WHERE i.post_author = %d AND {$type_sql}", // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+				WHERE i.post_author = %d AND i.status <> 'story' AND {$type_sql}", // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
 				$user_id,
 				...$type_params
 			),

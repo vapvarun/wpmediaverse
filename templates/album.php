@@ -8,7 +8,7 @@
  * Override by copying to your-theme/wpmediaverse/album.php
  *
  * @package WPMediaVerse
- * @version 2.8.1
+ * @version 2.8.2
  */
 
 defined( 'ABSPATH' ) || exit;
@@ -136,7 +136,10 @@ $mvs_archive_url = \WPMediaVerse\Core\Plugin::container()->get( 'template_helper
 
 				<?php if ( $mvs_can_remove_album ) : ?>
 					<?php
-					$mvs_album_ctx = array(
+					// The edit window gets the title and description as typed: both are saved as filtered HTML, so "&" is stored "&amp;".
+					$mvs_edit_title = \WPMediaVerse\Core\TemplateHelpers::as_typed( (string) get_post()->post_title );
+					$mvs_edit_desc  = \WPMediaVerse\Core\TemplateHelpers::as_typed( (string) get_post()->post_content );
+					$mvs_album_ctx  = array(
 						'mediaId'            => get_the_ID(),
 						'restUrl'            => esc_url_raw( rest_url( 'mvs/v1/' ) ),
 						'nonce'              => wp_create_nonce( 'wp_rest' ),
@@ -144,8 +147,8 @@ $mvs_archive_url = \WPMediaVerse\Core\Plugin::container()->get( 'template_helper
 						'isOwner'            => $mvs_is_album_owner,
 						'type'               => 'album',
 						'archiveUrl'         => esc_url( $mvs_archive_url ),
-						'initialTitle'       => get_the_title(),
-						'initialDesc'        => get_the_content(),
+						'initialTitle'       => $mvs_edit_title,
+						'initialDesc'        => $mvs_edit_desc,
 						'initialPrivacy'     => $album_privacy,
 						'initialTags'        => array(),
 						'reactions'          => array(),
@@ -155,8 +158,8 @@ $mvs_archive_url = \WPMediaVerse\Core\Plugin::container()->get( 'template_helper
 						'commentText'        => '',
 						'viewCount'          => '',
 						'editVisible'        => false,
-						'editTitle'          => get_the_title(),
-						'editDesc'           => get_the_content(),
+						'editTitle'          => $mvs_edit_title,
+						'editDesc'           => $mvs_edit_desc,
 						'editPrivacy'        => $album_privacy,
 						'privacyConfirmed'   => false,
 						'editTags'           => array(),
@@ -210,11 +213,7 @@ $mvs_archive_url = \WPMediaVerse\Core\Plugin::container()->get( 'template_helper
 							<div class="mvs-field">
 								<label for="mvs-album-edit-privacy"><?php esc_html_e( 'Privacy', 'wpmediaverse' ); ?></label>
 								<select id="mvs-album-edit-privacy" data-wp-on--change="actions.updateEditPrivacy">
-									<?php foreach ( array( 'public', 'members', 'private' ) as $opt ) : ?>
-										<option value="<?php echo esc_attr( $opt ); ?>" <?php selected( $album_privacy, $opt ); ?>>
-											<?php echo esc_html( \WPMediaVerse\Core\TemplateHelpers::privacy_label( $opt ) ); ?>
-										</option>
-									<?php endforeach; ?>
+									<?php \WPMediaVerse\Core\TemplateHelpers::privacy_options( (string) $album_privacy ); // The one list every picker prints, with the album's own level selected. ?>
 								</select>
 							</div>
 							<?php endif; ?>
@@ -292,7 +291,8 @@ $mvs_archive_url = \WPMediaVerse\Core\Plugin::container()->get( 'template_helper
 					}
 					$tracks[] = array(
 						'id'         => $track_media_id,
-						'title'      => $item_row['title'] ?? '',
+						// album-playlist.js shows it with textContent, which has no entity step.
+						'title'      => \WPMediaVerse\Core\TemplateHelpers::as_typed( (string) ( $item_row['title'] ?? '' ) ),
 						'artist'     => $track_art ? $track_art : '',
 						'url'        => $alb_su ? $alb_su->generate( $track_media_id, $alb_uid ) : '',
 						'type'       => $item_row['file_type'] ?? '',

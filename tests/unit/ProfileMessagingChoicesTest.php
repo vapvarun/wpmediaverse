@@ -85,4 +85,19 @@ class ProfileMessagingChoicesTest extends WP_UnitTestCase {
 		$this->assertStringContainsString( 'follow back', $message, 'The member choice is labelled "People you follow back" (Basecamp 10344500471).' );
 		$this->assertStringNotContainsString( 'connected', $message );
 	}
+
+	/**
+	 * The profile carries the label and hint for each choice the member may pick, same words as the website.
+	 *
+	 * @since 2.8.2
+	 */
+	public function test_the_profile_sends_the_words_for_each_allowed_choice(): void {
+		update_option( 'mvs_dm_access', 'mutual' );
+		$user    = self::factory()->user->create();
+		$profile = ( new ProfileService() )->get_profile( $user );
+
+		$this->assertSame( array( 'mutual', 'nobody' ), array_column( $profile['dm_access_options'], 'value' ), 'Only the site level or stricter.' );
+		$this->assertSame( ProfileService::dm_access_options(), array_column( $profile['dm_access_options'], 'label', 'value' ), 'Same labels as the website.' );
+		$this->assertSame( ProfileService::dm_access_hints(), array_column( $profile['dm_access_options'], 'hint', 'value' ), 'Same hints as the website.' );
+	}
 }

@@ -17,6 +17,7 @@ use WP_REST_Request;
 use WP_REST_Response;
 use WP_REST_Server;
 use WPMediaVerse\Core\Plugin;
+use WPMediaVerse\REST\Idempotency;
 use WPMediaVerse\REST\RateLimiter;
 use WPMediaVerse\Services\PrivacyService;
 
@@ -152,6 +153,7 @@ class MediaController extends WP_REST_Controller {
 					'methods'             => WP_REST_Server::CREATABLE,
 					'callback'            => array( $this, 'create_item' ),
 					'permission_callback' => array( $this, 'create_item_permissions_check' ),
+					'args'                => Idempotency::args(),
 				),
 				'schema' => array( $this, 'get_public_item_schema' ),
 			)
@@ -372,6 +374,62 @@ class MediaController extends WP_REST_Controller {
 	}
 
 	/**
+	 * GET /media?slug=: the one item behind a link slug, as a one-item list, or an empty list.
+	 *
+	 * @since 2.8.2 Split out of get_items().
+	 *
+	 * @param string          $slug    Slug as sent.
+	 * @param WP_REST_Request $request Request.
+	 * @return WP_REST_Response
+	 */
+	private function get_items_by_slug( string $slug, $request ) {
+		$mvs_by_slug = \WPMediaVerse\Core\Plugin::container()
+			->get( 'media_repository' )
+			->find_by_link( sanitize_title( $slug ) );
+
+		$found_id = $mvs_by_slug['media_id'] ?? 0;
+		// Same gate as the id route and the include branch: a slug
+		// must not reveal an item the viewer may not see.
+		if ( $found_id && $this->privacy->can_view( (int) $found_id, get_current_user_id() ) ) {
+			$item = $this->prepare_item_for_response( (int) $found_id, $request );
+			return rest_ensure_response( $item ? array( $item ) : array() );
+		}
+		return rest_ensure_response( array() );
+	}
+
+	/**
+	 * GET /media?include=: full objects for an id list, privacy-gated per item, request order kept, at most 100.
+	 *
+	 * @since 2.8.2 Split out of get_items().
+	 *
+	 * @param mixed           $include Ids as sent.
+	 * @param WP_REST_Request $request Request.
+	 * @return WP_REST_Response
+	 */
+	private function get_included_items( $include, $request ) {
+		$ids = array_slice( array_values( array_unique( array_filter( array_map( 'intval', (array) $include ) ) ) ), 0, 100 );
+		if ( empty( $ids ) ) {
+			return rest_ensure_response( array() );
+		}
+		$viewer = get_current_user_id();
+		\WPMediaVerse\Core\Plugin::container()->get( 'media_repository' )->prefetch( $ids );
+		self::prime_viewer_state( $ids, $viewer );
+		$items = array();
+		foreach ( $ids as $mid ) {
+			if ( ! $this->privacy->can_view( $mid, $viewer ) ) {
+				continue;
+			}
+			$item = $this->prepare_item_for_response( $mid, $request );
+			if ( $item ) {
+				$items[] = $item;
+			}
+		}
+		$response = rest_ensure_response( $items );
+		$response->header( 'X-WP-Total', (string) count( $items ) );
+		return $response;
+	}
+
+	/**
 	 * Get collection of media items.
 	 *
 	 * @param WP_REST_Request $request Request.
@@ -403,18 +461,7 @@ class MediaController extends WP_REST_Controller {
 		// handled this way further down in this class; this is that pattern.
 		$slug = $request->get_param( 'slug' );
 		if ( is_string( $slug ) && '' !== trim( $slug ) ) {
-			$mvs_by_slug = \WPMediaVerse\Core\Plugin::container()
-				->get( 'media_repository' )
-				->get_by_slug( sanitize_title( $slug ) );
-
-			$found_id = $mvs_by_slug['media_id'] ?? 0;
-			// Same gate as the id route and the include branch below: a slug
-			// must not reveal an item the viewer may not see.
-			if ( $found_id && $this->privacy->can_view( (int) $found_id, get_current_user_id() ) ) {
-				$item = $this->prepare_item_for_response( (int) $found_id, $request );
-				return rest_ensure_response( $item ? array( $item ) : array() );
-			}
-			return rest_ensure_response( array() );
+			return $this->get_items_by_slug( $slug, $request );
 		}
 
 		// Batch fetch by explicit IDs — lets the app resolve an ID list (album
@@ -422,26 +469,7 @@ class MediaController extends WP_REST_Controller {
 		// N. Privacy-gated per item, request order preserved, capped at 100.
 		$include = $request->get_param( 'include' );
 		if ( ! empty( $include ) ) {
-			$ids = array_slice( array_values( array_unique( array_filter( array_map( 'intval', (array) $include ) ) ) ), 0, 100 );
-			if ( empty( $ids ) ) {
-				return rest_ensure_response( array() );
-			}
-			$viewer = get_current_user_id();
-			\WPMediaVerse\Core\Plugin::container()->get( 'media_repository' )->prefetch( $ids );
-			self::prime_viewer_state( $ids, $viewer );
-			$items = array();
-			foreach ( $ids as $mid ) {
-				if ( ! $this->privacy->can_view( $mid, $viewer ) ) {
-					continue;
-				}
-				$item = $this->prepare_item_for_response( $mid, $request );
-				if ( $item ) {
-					$items[] = $item;
-				}
-			}
-			$response = rest_ensure_response( $items );
-			$response->header( 'X-WP-Total', (string) count( $items ) );
-			return $response;
+			return $this->get_included_items( $include, $request );
 		}
 
 		$per_page = \WPMediaVerse\REST\Pagination::resolve_per_page( $request );
@@ -528,8 +556,8 @@ class MediaController extends WP_REST_Controller {
 		// activity feed share, so the three cannot drift apart again.
 		list( $mvs_priv_sql, $mvs_priv_params ) = \WPMediaVerse\Core\Plugin::container()->get( 'media_repository' )->explore_privacy_clause( '', (int) $user_id, (int) $author );
 		list( $mvs_priv_sql, $mvs_priv_params ) = \WPMediaVerse\Core\Plugin::container()->get( 'media_repository' )->group_scope_clause( 'i', absint( $request->get_param( 'group' ) ), (int) $user_id, $mvs_priv_sql, $mvs_priv_params );
-		$where[] = $mvs_priv_sql;
-		$params  = array_merge( $params, $mvs_priv_params );
+		$where[]                                = $mvs_priv_sql;
+		$params                                 = array_merge( $params, $mvs_priv_params );
 
 		if ( $author ) {
 			$where[]  = 'post_author = %d';
@@ -636,8 +664,8 @@ class MediaController extends WP_REST_Controller {
 				implode( ' AND ', $where ),
 				$params
 			);
-			$where[] = $mvs_gallery_sql;
-			$params  = array_merge( $params, $mvs_gallery_params );
+			$where[]                                      = $mvs_gallery_sql;
+			$params                                       = array_merge( $params, $mvs_gallery_params );
 		}
 
 		// Filter by specific media group ID.
@@ -646,6 +674,21 @@ class MediaController extends WP_REST_Controller {
 			$where[]  = "i.media_id IN (SELECT media_id FROM {$wpdb->prefix}mvs_media_meta WHERE meta_key = 'media_group' AND meta_value = %s)";
 			$params[] = $media_group_param;
 		}
+
+		// `since` / `after` (2.8.2). A cursor only means something in date order, newest first.
+		$delta = \WPMediaVerse\REST\Delta::from_request( $request );
+		$cursor_order = in_array( $request->get_param( 'orderby' ), array( 'date', 'created_at' ), true ) && 'asc' !== $request->get_param( 'order' );
+		if ( $delta['after'] > 0 ) {
+			if ( ! $cursor_order ) {
+				return new \WP_Error( 'rest_invalid_param', __( 'The after cursor needs the newest-first date order.', 'wpmediaverse' ), array( 'status' => 400 ) );
+			}
+			$offset = 0;
+		}
+		// Only an item this viewer may see lends its time; any other cursor falls back to id order, so it reveals nothing.
+		$cursor_row                       = $delta['after'] > 0 && $this->privacy->can_view( $delta['after'], get_current_user_id() ) ? \WPMediaVerse\Core\Plugin::container()->get( 'media_repository' )->get_all( $delta['after'] ) : array();
+		list( $delta_sql, $delta_params ) = \WPMediaVerse\REST\Delta::where( 'i.created_at', 'i.media_id', $delta['since'], $delta['after'], (string) ( $cursor_row['created_at'] ?? '' ) );
+		$where                            = array_merge( $where, $delta_sql );
+		$params                           = array_merge( $params, $delta_params );
 
 		$where_sql = implode( ' AND ', $where );
 
@@ -700,6 +743,7 @@ class MediaController extends WP_REST_Controller {
 
 		$total   = $feed_page['total'];
 		$int_ids = $feed_page['ids'];
+		$sql_ids = $int_ids;
 
 		/**
 		 * Filter the final list of media IDs returned by the feed query.
@@ -724,6 +768,7 @@ class MediaController extends WP_REST_Controller {
 
 		// Viewer favourites/reactions for the page in 2 queries, so prepare stays bounded.
 		self::prime_viewer_state( $int_ids, get_current_user_id() );
+		self::prime_preview_comments( $int_ids, get_current_user_id() ); // Home's feed shows one comment under each post.
 		$repo->gallery_tile_counts( $int_ids, null, $this->gallery_filter( $request ) ); // Badges count under this feed's filter.
 
 		$items = array();
@@ -737,6 +782,11 @@ class MediaController extends WP_REST_Controller {
 		$response = rest_ensure_response( $items );
 		$response->header( 'X-WP-Total', $total );
 		$response->header( 'X-WP-TotalPages', (int) ceil( $total / $per_page ) );
+		// Only the newest-first date order takes `after`. The cursor is the last id the query read, before
+		// `mvs_feed_media_ids` (a boost can add an older item) or prepare (an item can drop out) changed the page.
+		if ( $cursor_order ) {
+			\WPMediaVerse\REST\Delta::next_header( $response, $feed_page['has_more'] && $sql_ids ? (int) end( $sql_ids ) : 0 );
+		}
 
 		return $response;
 	}
@@ -755,8 +805,9 @@ class MediaController extends WP_REST_Controller {
 			return new WP_Error( 'mvs_not_found', __( 'Media item not found.', 'wpmediaverse' ), array( 'status' => 404 ) );
 		}
 
-		$privacy = \WPMediaVerse\Core\Plugin::container()->get( 'media_repository' )->get( $media_id, 'privacy' );
-		if ( 'public' !== $privacy ) {
+		$repo = \WPMediaVerse\Core\Plugin::container()->get( 'media_repository' );
+		// Only a published public item skips the check; a story or draft answers to can_view.
+		if ( 'public' !== $repo->get( $media_id, 'privacy' ) || 'publish' !== $repo->get( $media_id, 'status' ) ) {
 			$viewer_id = get_current_user_id();
 			if ( ! $this->privacy->can_view( $media_id, $viewer_id ) ) {
 				// Hidden looks exactly like missing: a 403 here told the caller a private item exists.
@@ -858,6 +909,28 @@ class MediaController extends WP_REST_Controller {
 	 * @return WP_REST_Response|WP_Error
 	 */
 	public function create_item( $request ) {
+		return Idempotency::run(
+			'media',
+			$request,
+			fn() => $this->create_item_once( $request ),
+			function ( int $media_id ) use ( $request ) {
+				$repo = Plugin::container()->get( 'media_repository' );
+				return $repo->exists( $media_id ) && get_current_user_id() === (int) $repo->get_author( $media_id )
+					? $this->prepare_item_for_response( $media_id, $request )
+					: null;
+			}
+		);
+	}
+
+	/**
+	 * Create one media item from the uploaded file (create_item() runs it once per idempotency key).
+	 *
+	 * @since 2.8.2 Split out of create_item().
+	 *
+	 * @param WP_REST_Request $request Request.
+	 * @return WP_REST_Response|WP_Error
+	 */
+	private function create_item_once( $request ) {
 		$rate_check = RateLimiter::check( 'media_create', 30, 60 );
 		if ( is_wp_error( $rate_check ) ) {
 			return $rate_check;
@@ -874,7 +947,8 @@ class MediaController extends WP_REST_Controller {
 		$args           = array(
 			'title'       => sanitize_text_field( $request->get_param( 'title' ) ?? '' ),
 			'description' => wp_kses_post( $request->get_param( 'description' ) ?? '' ),
-			'status'      => sanitize_text_field( $request->get_param( 'status' ) ?? 'publish' ),
+			// A client picks draft or publish only; any other status comes from the create-args filter.
+			'status'      => 'draft' === $request->get_param( 'status' ) ? 'draft' : 'publish',
 		);
 
 		// Only set privacy if explicitly provided; otherwise UploadService uses the default option.
@@ -902,13 +976,57 @@ class MediaController extends WP_REST_Controller {
 			$args['group_position'] = absint( $request->get_param( 'group_position' ) );
 		}
 
+		/**
+		 * Filters the insert arguments of POST mvs/v1/media before the file is stored.
+		 *
+		 * Lets an extension act on a request parameter of its own, for example by
+		 * setting a status the client may not pick itself. Return a WP_Error to
+		 * refuse the upload before anything is stored.
+		 *
+		 * @since 2.8.2
+		 *
+		 * @param array<string,mixed>|WP_Error $args Arguments for UploadService::handle(); a WP_Error refuses.
+		 * @param WP_REST_Request     $request The create request.
+		 */
+		$args = apply_filters( 'mvs_rest_media_create_args', $args, $request );
+		if ( is_wp_error( $args ) ) {
+			return $args;
+		}
+		if ( rest_sanitize_boolean( $request->get_param( 'story' ) ) && 'story' !== ( $args['status'] ?? '' ) ) {
+			return new WP_Error( 'mvs_stories_unavailable', __( 'Stories are not available on this site.', 'wpmediaverse' ), array( 'status' => 400 ) );
+		}
+
 		$media_id = $upload_service->handle( $file, get_current_user_id(), $args );
 
 		if ( is_wp_error( $media_id ) ) {
 			return $media_id;
 		}
 
+		/**
+		 * Filters the outcome of POST mvs/v1/media once the item exists.
+		 *
+		 * Return a WP_Error to refuse the upload: the new item is deleted through
+		 * the repository's delete path and the error is the response.
+		 *
+		 * @since 2.8.2
+		 *
+		 * @param null|WP_Error   $refusal  Null to keep the item.
+		 * @param int             $media_id The new media id.
+		 * @param WP_REST_Request $request  The create request.
+		 */
+		$refusal = apply_filters( 'mvs_rest_media_created', null, $media_id, $request );
+		if ( is_wp_error( $refusal ) ) {
+			Plugin::container()->get( 'media_repository' )->delete_all( $media_id );
+			return $refusal;
+		}
+
 		Plugin::container()->get( 'upload' )->apply_client_poster( $media_id, $files );
+
+		// Comments and downloads chosen at upload, with the same rules as an edit.
+		$switches = $this->item_switches( $request, (int) $media_id );
+		if ( $switches ) {
+			Plugin::container()->get( 'media_repository' )->set_many( (int) $media_id, $switches );
+		}
 
 		// Apply tags and categories if provided.
 		$tags = $request->get_param( 'tags' );
@@ -970,6 +1088,37 @@ class MediaController extends WP_REST_Controller {
 		$response->set_status( 201 );
 
 		return $response;
+	}
+
+
+	/**
+	 * The item's comments and downloads switches, as sent on upload or edit; a field left out is not returned.
+	 *
+	 * @since 2.8.2 Shared by create_item_once() and update_item().
+	 *
+	 * @param WP_REST_Request $request  Request.
+	 * @param int             $media_id Media ID.
+	 * @return array<string,string> allow_download and/or allow_comments, as '1' or '0'.
+	 */
+	private function item_switches( $request, int $media_id ): array {
+		$switches = array();
+
+		// Per-item download flag from any body encoding; null is "absent", false stores '0'. Ignored while the site
+		// switch is off: responses then report false for every item, and a client saving back what it read (the
+		// edit modal does) would otherwise lock the item's downloads once the switch is back on. Never written for a
+		// document: documents follow their own switch, not a per-item flag.
+		$allow_download_param = $request->get_param( 'allow_download' );
+		$is_document          = in_array( (string) \WPMediaVerse\Core\Plugin::container()->get( 'media_repository' )->get( $media_id, 'media_type' ), MediaTypes::DOCUMENTS, true );
+		if ( null !== $allow_download_param && ! $is_document && (bool) get_option( 'mvs_allow_downloads', true ) ) {
+			$switches['allow_download'] = rest_sanitize_boolean( is_bool( $allow_download_param ) ? $allow_download_param : (string) $allow_download_param ) ? '1' : '0';
+		}
+
+		$allow_comments_param = $request->get_param( 'allow_comments' );
+		if ( null !== $allow_comments_param ) {
+			$switches['allow_comments'] = rest_sanitize_boolean( is_bool( $allow_comments_param ) ? $allow_comments_param : (string) $allow_comments_param ) ? '1' : '0';
+		}
+
+		return $switches;
 	}
 
 	/**
@@ -1124,20 +1273,7 @@ class MediaController extends WP_REST_Controller {
 		$json_params = $request->get_json_params();
 		$json_params = is_array( $json_params ) ? $json_params : array();
 
-		// Per-item download flag from any body encoding; null is "absent", false stores '0'. Ignored while the site
-		// switch is off: responses then report false for every item, and a client saving back what it read (the
-		// edit modal does) would otherwise lock the item's downloads once the switch is back on. Never written for a
-		// document: documents follow their own switch, not a per-item flag.
-		$allow_download_param = $request->get_param( 'allow_download' );
-		$is_document          = in_array( (string) \WPMediaVerse\Core\Plugin::container()->get( 'media_repository' )->get( $media_id, 'media_type' ), MediaTypes::DOCUMENTS, true );
-		if ( null !== $allow_download_param && ! $is_document && (bool) get_option( 'mvs_allow_downloads', true ) ) {
-			$update_data['allow_download'] = rest_sanitize_boolean( $allow_download_param ) ? '1' : '0';
-		}
-
-		$allow_comments_param = $request->get_param( 'allow_comments' );
-		if ( null !== $allow_comments_param ) {
-			$update_data['allow_comments'] = rest_sanitize_boolean( is_bool( $allow_comments_param ) ? $allow_comments_param : (string) $allow_comments_param ) ? '1' : '0';
-		}
+		$update_data = array_merge( $update_data, $this->item_switches( $request, $media_id ) );
 
 		// Every refusal above ran before any write; from here on the edit lands.
 		$before = \WPMediaVerse\Core\Plugin::container()->get( 'media_repository' )->edit_snapshot( $media_id );
@@ -2176,6 +2312,13 @@ class MediaController extends WP_REST_Controller {
 	private static ?int $viewer_state_primed_for = null;
 
 	/**
+	 * media_id => preview comment, filled by prime_preview_comments(); null when this listing did not ask for one.
+	 *
+	 * @var array<int, array<string, mixed>>|null
+	 */
+	private static ?array $preview_comment_map = null;
+
+	/**
 	 * Engagement stats per media id, filled by prime_stats().
 	 *
 	 * @var array<int, array|null>
@@ -2228,6 +2371,7 @@ class MediaController extends WP_REST_Controller {
 	 */
 	public static function prime_viewer_state( array $media_ids, int $viewer_id ): void {
 		self::$viewer_state_primed_for = $viewer_id;
+		self::$preview_comment_map     = null; // Only the feeds that call prime_preview_comments() carry the field.
 		self::$viewer_fav_set          = array();
 		self::$viewer_reaction_map     = array();
 
@@ -2236,7 +2380,7 @@ class MediaController extends WP_REST_Controller {
 		// one stats query and one user lookup per tile (2.6.0, big-site pass).
 		self::$stats_map = array();
 		self::prime_stats( $media_ids );
-		$repo    = Plugin::container()->get( 'media_repository' );
+		$repo = Plugin::container()->get( 'media_repository' );
 		$repo->gallery_tile_counts( $media_ids ); // One batch for every tile's group_count.
 		$authors = array();
 		foreach ( $media_ids as $mid ) {
@@ -2258,6 +2402,43 @@ class MediaController extends WP_REST_Controller {
 
 		self::$viewer_fav_set      = Plugin::container()->get( 'favorites' )->get_favorited_set( $viewer_id, $media_ids );
 		self::$viewer_reaction_map = Plugin::container()->get( 'reactions' )->get_user_reactions_map( $viewer_id, $media_ids );
+	}
+
+	/**
+	 * One preview comment per media for a feed page: the newest top-level comment the viewer may see.
+	 *
+	 * Approved and top-level only (CommentService::get_previews_for_media()), with any author the viewer
+	 * blocked, or who blocked the viewer, skipped. A fixed handful of queries for the whole page. Call it
+	 * after prime_viewer_state(); prepare_item_for_response() then adds `preview_comment` (null when none).
+	 *
+	 * @since 2.8.2
+	 *
+	 * @param int[] $media_ids Media IDs on this page.
+	 * @param int   $viewer_id Current user ID (0 = anonymous).
+	 */
+	public static function prime_preview_comments( array $media_ids, int $viewer_id ): void {
+		self::$preview_comment_map = array();
+		$container                 = Plugin::container();
+		// Three per media, so a preview survives the newest one or two being from a blocked member.
+		$previews = $container->get( 'comments' )->get_previews_for_media( $media_ids, 3 );
+		if ( ! $previews ) {
+			return;
+		}
+		$hidden = $viewer_id > 0 ? array_flip( $container->get( 'reports' )->get_blocked_either_way_ids( $viewer_id ) ) : array();
+		foreach ( $previews as $media_id => $comments ) {
+			foreach ( $comments as $comment ) {
+				if ( isset( $hidden[ (int) $comment['author'] ] ) ) {
+					continue;
+				}
+				self::$preview_comment_map[ (int) $media_id ] = array(
+					'id'            => (int) $comment['id'],
+					'author_name'   => (string) $comment['author_name'],
+					'author_avatar' => (string) $comment['author_avatar'],
+					'content'       => wp_html_excerpt( wp_strip_all_tags( (string) $comment['content'] ), 140, '…' ),
+				);
+				break;
+			}
+		}
 	}
 
 	/**
@@ -2300,6 +2481,36 @@ class MediaController extends WP_REST_Controller {
 	private function get_all_settled( int $media_id ): array {
 		\WPMediaVerse\Services\MediaFileRotator::settle( $media_id );
 		return \WPMediaVerse\Core\Plugin::container()->get( 'media_repository' )->get_all( $media_id );
+	}
+
+	/**
+	 * The response fields only some media types carry: duration, bitrate and codec (video, audio), width and
+	 * height (video, image), artist and album name (audio).
+	 *
+	 * @since 2.8.2 Split out of prepare_item_for_response().
+	 *
+	 * @param string              $media_type_value Media type.
+	 * @param array<string,mixed> $all              Stored item fields.
+	 * @return array<string,mixed>
+	 */
+	private static function type_fields( string $media_type_value, array $all ): array {
+		$data = array();
+		if ( in_array( $media_type_value, array( 'video', 'audio' ), true ) ) {
+			$data['duration'] = ! empty( $all['duration'] ) ? (float) $all['duration'] : null;
+			$data['bitrate']  = ! empty( $all['bitrate'] ) ? (int) $all['bitrate'] : null;
+			$data['codec']    = ! empty( $all['codec'] ) ? $all['codec'] : null;
+		}
+
+		if ( in_array( $media_type_value, array( 'video', 'image' ), true ) ) {
+			$data['width']  = ! empty( $all['width'] ) ? (int) $all['width'] : null;
+			$data['height'] = ! empty( $all['height'] ) ? (int) $all['height'] : null;
+		}
+
+		if ( 'audio' === $media_type_value ) {
+			$data['artist']     = ! empty( $all['artist'] ) ? $all['artist'] : null;
+			$data['album_name'] = ! empty( $all['album_name'] ) ? $all['album_name'] : null;
+		}
+		return $data;
 	}
 
 	/**
@@ -2558,21 +2769,7 @@ class MediaController extends WP_REST_Controller {
 		}
 
 		// Add media-type-specific metadata.
-		if ( in_array( $media_type_value, array( 'video', 'audio' ), true ) ) {
-			$data['duration'] = ! empty( $all['duration'] ) ? (float) $all['duration'] : null;
-			$data['bitrate']  = ! empty( $all['bitrate'] ) ? (int) $all['bitrate'] : null;
-			$data['codec']    = ! empty( $all['codec'] ) ? $all['codec'] : null;
-		}
-
-		if ( in_array( $media_type_value, array( 'video', 'image' ), true ) ) {
-			$data['width']  = ! empty( $all['width'] ) ? (int) $all['width'] : null;
-			$data['height'] = ! empty( $all['height'] ) ? (int) $all['height'] : null;
-		}
-
-		if ( 'audio' === $media_type_value ) {
-			$data['artist']     = ! empty( $all['artist'] ) ? $all['artist'] : null;
-			$data['album_name'] = ! empty( $all['album_name'] ) ? $all['album_name'] : null;
-		}
+		$data = array_merge( $data, self::type_fields( (string) $media_type_value, $all ) );
 
 		// Include engagement stats for card builders (batched by prime_stats()
 		// when the list primed its page; one query otherwise).
@@ -2587,6 +2784,10 @@ class MediaController extends WP_REST_Controller {
 			);
 
 		$data['stats'] = self::item_stats( (array) $stats_row );
+
+		if ( null !== self::$preview_comment_map ) {
+			$data['preview_comment'] = self::$preview_comment_map[ $media_id ] ?? null;
+		}
 
 		/**
 		 * Filter the media item REST response data.
@@ -2623,7 +2824,7 @@ class MediaController extends WP_REST_Controller {
 	 * @return array
 	 */
 	public function get_collection_params() {
-		return array(
+		return \WPMediaVerse\REST\Delta::args() + array(
 			'include'      => array(
 				'type'        => 'array',
 				'items'       => array( 'type' => 'integer' ),
@@ -2631,9 +2832,9 @@ class MediaController extends WP_REST_Controller {
 				'description' => __( 'Resolve specific media IDs to full objects in one call (e.g. album items). Max 100, privacy-gated, order preserved.', 'wpmediaverse' ),
 			),
 			'per_page'     => array(
-				'type'              => 'integer',
-				'default'           => 20,
-				'minimum'           => 1,
+				'type'    => 'integer',
+				'default' => 20,
+				'minimum' => 1,
 				/**
 				 * Filters the maximum items per page for media feed REST requests.
 				 *
@@ -2641,12 +2842,12 @@ class MediaController extends WP_REST_Controller {
 				 *
 				 * @param int $maximum Maximum per_page value.
 				 */
-				'maximum'           => apply_filters( 'mvs_rest_pagination_max', 100 ),
+				'maximum' => apply_filters( 'mvs_rest_pagination_max', 100 ),
 			),
 			'page'         => array(
-				'type'              => 'integer',
-				'default'           => 1,
-				'minimum'           => 1,
+				'type'    => 'integer',
+				'default' => 1,
+				'minimum' => 1,
 			),
 			// `document` stays in the enum on purpose. Dropping it would make WP
 			// answer a document request with a generic rest_invalid_param before

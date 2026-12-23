@@ -373,4 +373,230 @@ class CommunityPrivacyGateTest extends WP_UnitTestCase {
 			'The signed serve route must stay exempt whatever the case.'
 		);
 	}
+
+	/**
+	 * The short address (/?p=ID) of a hidden album does not send a visitor to the address with its name.
+	 *
+	 * @return void
+	 */
+	public function test_short_address_gives_no_hidden_name_away(): void {
+		$owner   = self::factory()->user->create();
+		$make    = function ( string $privacy ) use ( $owner ): int {
+			$id = self::factory()->post->create( array( 'post_type' => 'mvs_album', 'post_author' => $owner, 'post_status' => 'publish' ) );
+			update_post_meta( $id, '_mvs_privacy', $privacy );
+			return $id;
+		};
+		$open    = $make( 'public' );
+		$members = $make( 'members' );
+		$ask     = static function ( int $id ) {
+			set_query_var( 'p', $id );
+			$to = apply_filters( 'redirect_canonical', 'https://example.org/album/name/', 'https://example.org/?p=' . $id );
+			set_query_var( 'p', '' );
+			return $to;
+		};
+
+		wp_set_current_user( 0 );
+		$this->assertNotFalse( $ask( $open ), 'Positive control: a public album keeps its short address.' );
+		$this->assertFalse( $ask( $members ), 'A guest is not told the name of a members-only album.' );
+
+		wp_set_current_user( $owner );
+		$this->assertNotFalse( $ask( $members ), 'Its owner still gets there.' );
+
+		wp_set_current_user( 0 );
+		add_filter( 'mvs_rest_require_auth', '__return_true' );
+		$this->assertFalse( $ask( $open ), 'On a private community no album name is given to a guest.' );
+	}
+
+	/**
+	 * The oEmbed card of an album or collection is answered for a signed-out visitor, whoever asks.
+	 *
+	 * WordPress saves an embed with the post that links to it and shows that copy to every reader, so an
+	 * owner's or admin's answer would give the hidden name to all of them.
+	 *
+	 * @return void
+	 */
+	public function test_embed_card_never_names_a_hidden_space(): void {
+		$owner   = self::factory()->user->create();
+		$admin   = self::factory()->user->create( array( 'role' => 'administrator' ) );
+		$make    = function ( string $type, string $privacy, string $title ) use ( $owner ): int {
+			$id = self::factory()->post->create(
+				array(
+					'post_type'   => $type,
+					'post_author' => $owner,
+					'post_status' => 'publish',
+					'post_title'  => $title,
+				)
+			);
+			update_post_meta( $id, '_mvs_privacy', $privacy );
+			return $id;
+		};
+		$open    = $make( 'mvs_album', 'public', 'Open harbour walk' );
+		$private = $make( 'mvs_album', 'private', 'Secret family album' );
+		$members = $make( 'mvs_collection', 'members', 'Members picks list' );
+		$embed   = static function ( int $id ): int {
+			$request = new WP_REST_Request( 'GET', '/oembed/1.0/embed' );
+			$request->set_param( 'url', home_url( '/?p=' . $id ) );
+			return rest_do_request( $request )->get_status();
+		};
+
+		wp_set_current_user( 0 );
+		$this->assertSame( 200, $embed( $open ), 'Positive control: a public album still embeds.' );
+		$this->assertSame( 404, $embed( $private ), 'A guest gets no card for a private album.' );
+		$this->assertSame( 404, $embed( $members ), 'A guest gets no card for a members-only collection.' );
+
+		wp_set_current_user( $owner );
+		$this->assertSame( 404, $embed( $private ), 'Not even its owner: the card is answered as a visitor.' );
+
+		// An admin draws a post with a bare link to the collection: the saved copy must not name it.
+		wp_set_current_user( $admin );
+		$blocked = static function () {
+			return new \WP_Error( 'http_request_failed', 'No network in tests.' );
+		};
+		add_filter( 'pre_http_request', $blocked );
+		$post            = self::factory()->post->create( array( 'post_author' => $admin ) );
+		$GLOBALS['post'] = get_post( $post ); // phpcs:ignore WordPress.WP.GlobalVariablesOverride.Prohibited -- WP_Embed caches against the global post.
+		$html            = $GLOBALS['wp_embed']->autoembed( home_url( '/?p=' . $members ) );
+		$saved           = implode( ' ', array_map( 'maybe_serialize', get_post_meta( $post ) ) );
+		$pre             = apply_filters( 'pre_oembed_result', null, home_url( '/?p=' . $members ), array() ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- core's hook, asked as the editor's Embed block does.
+		remove_filter( 'pre_http_request', $blocked );
+		unset( $GLOBALS['post'] );
+		$this->assertStringNotContainsString( 'Members picks list', $html, 'The drawn post shows no hidden name.' );
+		$this->assertStringNotContainsString( 'Members picks list', $saved, 'The saved embed copy holds no hidden name.' );
+		$this->assertNull( $pre, 'The editor Embed block gets no card for it either.' );
+
+		wp_set_current_user( 0 );
+		add_filter( 'mvs_rest_require_auth', '__return_true' );
+		$this->assertSame( 404, $embed( $open ), 'On a private community no album has a card.' );
+	}
+
+	/**
+	 * A card WordPress saved while the collection was public stops showing once it is hidden, for every reader,
+	 * and comes back when it is public again: the saved copy is checked when drawn, never deleted.
+	 *
+	 * @return void
+	 */
+	public function test_saved_embed_card_hides_and_comes_back(): void {
+		$owner  = self::factory()->user->create();
+		$member = self::factory()->user->create();
+		$admin  = self::factory()->user->create( array( 'role' => 'administrator' ) );
+		$list   = self::factory()->post->create(
+			array(
+				'post_type'   => 'mvs_collection',
+				'post_author' => $owner,
+				'post_status' => 'publish',
+				'post_title'  => 'Harbour lights picks',
+			)
+		);
+		update_post_meta( $list, '_mvs_privacy', 'public' );
+		$url     = home_url( '/?p=' . $list );
+		$post    = self::factory()->post->create(
+			array(
+				'post_author'  => $admin,
+				'post_content' => "Have a look:\n\n" . $url . "\n",
+			)
+		);
+		$read    = static function () use ( $post ): string {
+			$GLOBALS['post'] = get_post( $post ); // phpcs:ignore WordPress.WP.GlobalVariablesOverride.Prohibited -- the_content draws for the global post.
+			setup_postdata( $GLOBALS['post'] );
+			$html = (string) apply_filters( 'the_content', get_post_field( 'post_content', $post ) ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- core's hook.
+			wp_reset_postdata();
+			return $html;
+		};
+		$saved   = static function () use ( $post ): string {
+			return implode( ' ', array_map( 'maybe_serialize', get_post_meta( $post ) ) );
+		};
+		$privacy = \WPMediaVerse\Core\Plugin::container()->get( 'privacy' );
+
+		wp_set_current_user( $admin );
+		$this->assertStringContainsString( 'Harbour lights picks', $read(), 'Positive control: a public collection draws its card.' );
+		$this->assertStringContainsString( 'Harbour lights picks', $saved(), 'WordPress saved the card with the post.' );
+
+		update_post_meta( $list, '_mvs_privacy', 'members' );
+		$privacy->flush_cache();
+		$readers = array(
+			'guest'  => 0,
+			'owner'  => $owner,
+			'member' => $member,
+		);
+		foreach ( $readers as $who => $user ) {
+			wp_set_current_user( $user );
+			$html = $read();
+			$this->assertStringNotContainsString( 'Harbour lights picks', $html, "The {$who} sees no hidden name." );
+			$this->assertStringContainsString( 'href="' . esc_url( $url ) . '"', $html, "The {$who} gets a plain link." );
+		}
+		$this->assertStringContainsString( 'Harbour lights picks', $saved(), 'The saved copy was not deleted.' );
+
+		update_post_meta( $list, '_mvs_privacy', 'public' );
+		$privacy->flush_cache();
+		wp_set_current_user( 0 );
+		$this->assertStringContainsString( 'Harbour lights picks', $read(), 'Public again: the card comes back.' );
+		unset( $GLOBALS['post'] );
+	}
+
+	/**
+	 * A saved card is checked whatever form its address takes: www. or upper-case host, or a pretty address that
+	 * no longer resolves because the album was renamed or trashed. Other sites and other pages are left alone.
+	 *
+	 * @return void
+	 */
+	public function test_saved_card_check_covers_every_address_form(): void {
+		$owner   = self::factory()->user->create();
+		$make    = static function ( string $privacy, string $slug ) use ( $owner ): int {
+			$id = self::factory()->post->create(
+				array(
+					'post_type'   => 'mvs_album',
+					'post_author' => $owner,
+					'post_status' => 'publish',
+					'post_name'   => $slug,
+				)
+			);
+			update_post_meta( $id, '_mvs_privacy', $privacy );
+			return $id;
+		};
+		$open    = $make( 'public', 'sunny-pier' );
+		$hidden  = $make( 'members', 'quiet-cove' );
+		$renamed = $make( 'members', 'old-name' );
+		$trashed = $make( 'members', 'gone-album' );
+		wp_update_post(
+			array(
+				'ID'        => $renamed,
+				'post_name' => 'new-name',
+			)
+		);
+		wp_trash_post( $trashed );
+		$deleted = $make( 'members', 'wiped-album' );
+		wp_delete_post( $deleted, true );
+		// An attachment that took the renamed album's old slug, and a static front page, must not stand in for it.
+		self::factory()->attachment->create(
+			array(
+				'post_name'  => 'old-name',
+				'post_title' => 'Old name image',
+			)
+		);
+		update_option( 'show_on_front', 'page' );
+		update_option( 'page_on_front', self::factory()->post->create( array( 'post_type' => 'page' ) ) );
+		\WPMediaVerse\Core\Plugin::container()->get( 'privacy' )->flush_cache();
+		$card  = '<blockquote>Saved name</blockquote>';
+		$draw  = static function ( string $url ) use ( $card ): string {
+			return (string) apply_filters( 'embed_oembed_html', $card, $url, array(), 0 ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- core's hook.
+		};
+		$host  = (string) wp_parse_url( home_url(), PHP_URL_HOST );
+		$upper = str_replace( '://' . $host, '://WWW.' . strtoupper( $host ), home_url( '/?mvs_album=quiet-cove' ) );
+
+		wp_set_current_user( 0 );
+		$this->assertSame( $card, $draw( home_url( '/?mvs_album=sunny-pier' ) ), 'Positive control: a public album keeps its card.' );
+		$this->assertSame( $card, $draw( home_url( '/album/sunny-pier/' ) ), 'Positive control: also by its pretty address.' );
+		$this->assertStringNotContainsString( 'Saved name', $draw( home_url( '/?mvs_album=quiet-cove' ) ), 'The album\'s own address is checked.' );
+		$this->assertStringNotContainsString( 'Saved name', $draw( home_url( '/album/quiet-cove/' ) ), 'Its pretty address too.' );
+		$this->assertStringNotContainsString( 'Saved name', $draw( $upper ), 'A www. or upper-case host is the same site.' );
+		$this->assertStringNotContainsString( 'Saved name', $draw( home_url( '/album/old-name/' ) ), 'A renamed album\'s old address shows no saved name.' );
+		$this->assertStringNotContainsString( 'Saved name', $draw( home_url( '/?mvs_album=gone-album' ) ), 'A trashed album\'s address shows no saved name.' );
+		$this->assertStringNotContainsString( 'Saved name', $draw( home_url( '/?mvs_album=old-name' ) ), 'An attachment with the old slug does not stand in for the album.' );
+		$this->assertStringNotContainsString( 'Saved name', $draw( home_url( '/?p=' . $deleted ) ), 'A deleted album\'s address shows no saved name.' );
+		$this->assertStringNotContainsString( 'Saved name', $draw( home_url( '/?p=' . $hidden . '&mvs_album=sunny-pier' ) ), 'A public album named beside a hidden one does not open the card.' );
+		$this->assertStringNotContainsString( 'Saved name', $draw( home_url( '/album/quiet-cove/?mvs_album=sunny-pier' ) ), 'Neither does a public album in the query of a hidden one\'s address.' );
+		$this->assertSame( $card, $draw( home_url( '/?p=' . $open ) ), 'Positive control: a public album by ?p= keeps its card.' );
+		$this->assertSame( $card, $draw( home_url( '/some-other-page/' ) ), 'Another page of the site keeps its card.' );
+		$this->assertSame( $card, $draw( 'https://www.youtube.com/watch?v=abc' ), 'Another site keeps its card.' );
+	}
 }

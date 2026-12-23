@@ -354,8 +354,10 @@ Return the total number of unread messages across all conversations for the curr
 Add or change a reaction on a message.
 
 ```json
-{ "emoji": "❤️" }
+{ "emoji": "love" }
 ```
+
+Send the reaction's name: `like`, `love`, `haha`, `wow`, `sad` or `angry`. The matching emoji is accepted too and is saved as its name, so messages always return the name. An emoji without a name is saved as it is.
 
 To remove a reaction, call `DELETE /messages/{id}/reactions`.
 
@@ -405,3 +407,5 @@ Filter the client-side polling intervals (in milliseconds) delivered to the fron
 ### `mvs_message_content_check`
 
 Filter fired before a message is stored. Return a `WP_Error` to block the send; return the passed-in `true` (or anything not a `WP_Error`) to let it through. See the Content Moderation section above.
+
+`$content` is the message as a reader sees it (tags removed, entities decoded, so `b&#97;d` arrives as `bad`), followed by the address and title of every link in it, which a reader never sees but a link still carries. A word filter therefore cannot be passed by writing a word as character references or by hiding it in a link. An attachment-only send passes an empty string.
