@@ -635,6 +635,7 @@ class TemplateLoader {
 		}
 		// A private community lets no signed-out visitor in; its own can_access answer is about the current user.
 		$community_closed = $as_visitor
+			/** This filter is documented in includes/REST/CommunityPrivacyGate.php */
 			? (bool) apply_filters( 'mvs_rest_require_auth', false, null )
 			: \WPMediaVerse\REST\CommunityPrivacyGate::is_closed_to_visitor();
 		return $community_closed
