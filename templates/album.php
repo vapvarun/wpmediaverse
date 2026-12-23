@@ -213,11 +213,7 @@ $mvs_archive_url = \WPMediaVerse\Core\Plugin::container()->get( 'template_helper
 							<div class="mvs-field">
 								<label for="mvs-album-edit-privacy"><?php esc_html_e( 'Privacy', 'wpmediaverse' ); ?></label>
 								<select id="mvs-album-edit-privacy" data-wp-on--change="actions.updateEditPrivacy">
-									<?php foreach ( array( 'public', 'members', 'private' ) as $opt ) : ?>
-										<option value="<?php echo esc_attr( $opt ); ?>" <?php selected( $album_privacy, $opt ); ?>>
-											<?php echo esc_html( \WPMediaVerse\Core\TemplateHelpers::privacy_label( $opt ) ); ?>
-										</option>
-									<?php endforeach; ?>
+									<?php \WPMediaVerse\Core\TemplateHelpers::privacy_options( (string) $album_privacy ); // The one list every picker prints, with the album's own level selected. ?>
 								</select>
 							</div>
 							<?php endif; ?>

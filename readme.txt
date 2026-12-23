@@ -156,6 +156,7 @@ Specific People privacy works, comment counts stay right, messages handle reacti
 * Fix      - Comments show "&" and "<" as typed, in the lightbox and on the media page, and saving one unchanged keeps it as it was.
 * Fix      - Media titles show "&" and "<" as typed in the lightbox, the Edit media window, My Media and on cards loaded by Load more.
 * Fix      - Notifications, album names and image descriptions for screen readers in My Media show "&" and "<" as typed.
+* Fix      - Editing a Followers album shows its real privacy and offers every level the site allows.
 * Fix      - A tag of two words in the lightbox, such as "lake district", opens its Explore page instead of "not found".
 * Fix      - Edit, tags, replace, share, report and download work on a site installed in a subfolder.
 * Security - The app sign-in password field accepts the account password only.
