@@ -3,7 +3,7 @@
  * Member suspension: who may be suspended, and the one write.
  *
  * @package WPMediaVerse
- * @since   2.8.3
+ * @since   2.8.2
  */
 
 namespace WPMediaVerse\Services;

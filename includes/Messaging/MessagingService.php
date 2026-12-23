@@ -734,7 +734,7 @@ class MessagingService {
 	 * other is active). Both directions of the block; every route that returns
 	 * participants passes through here, so they cannot differ.
 	 *
-	 * @since 2.8.3 Also nulls last_read_at and last_read_at_gmt.
+	 * @since 2.8.2 Also nulls last_read_at and last_read_at_gmt.
 	 *
 	 * @param array<int,array<string,mixed>> $participants Participant rows.
 	 * @param int                            $viewer_id    Member reading them.

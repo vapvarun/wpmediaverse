@@ -26,7 +26,7 @@ defined( 'ABSPATH' ) || exit;
  *
  * Same guard as BuddyNext BlockOutput, Jetonomy and WP Career Board.
  *
- * @since 2.8.3
+ * @since 2.8.2
  */
 final class BlockOutput {
 

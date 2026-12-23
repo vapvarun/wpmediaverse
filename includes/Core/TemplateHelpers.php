@@ -999,7 +999,7 @@ class TemplateHelpers implements TemplateHelpersInterface {
 	 * removed, "[" is written as "&#x5B;" (shown as "[", never read as a
 	 * shortcode), and paragraphs are kept.
 	 *
-	 * @since 2.8.3
+	 * @since 2.8.2
 	 *
 	 * @param \WP_Post $post Album or collection.
 	 * @return string Description HTML.
@@ -1044,7 +1044,7 @@ class TemplateHelpers implements TemplateHelpersInterface {
 	 * Jetonomy, Career Board and the Listora app, which write the same WordPress bio. Read it back with as_typed().
 	 * Pass typed text, never stored text.
 	 *
-	 * @since 2.8.3
+	 * @since 2.8.2
 	 *
 	 * @param string $typed Plain text from a request.
 	 * @return string

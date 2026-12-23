@@ -125,35 +125,14 @@ Reaction emoji are Microsoft Fluent Emoji (https://github.com/microsoft/fluentui
 
 == Changelog ==
 
-= 2.8.3 - Unreleased =
-
-* New      - Administrators' tools (the abilities REST API, an MCP bridge, an AI chat) can set up MediaVerse, change its settings, add or remove demo content, and manage media, albums, collections, moderation and reports.
-* New      - More abilities for administrators' tools: tags, categories, deleting albums and collections, smart collection rules, member storage limits and suspension, trash and restore, removing reported media and running the AI review again; lists answer 10 rows with a link to the admin screen, and every ability says what it answers.
-* Fix      - The update-media ability takes category ids, the way categories are saved, so sending a category name no longer clears an item's categories.
-* Fix      - The settings abilities read the upload role picker as the screen shows it, so sending it back no longer takes the right away from every role; an empty key removes it, and a switch refuses anything but true or false.
-* Improve  - Adding demo content through an ability can preview first with dry_run.
-* Improve  - The chat poll says when each other member last read the conversation, so apps refresh "Seen" without reloading the chat.
-* Fix      - A member who blocked you, or whom you blocked, no longer shows when they last read a shared chat.
-* Fix      - A bio with "<" or "&" comes back exactly as typed, in the app, on the profile and in the edit box, and text between "<" and ">" is no longer lost on save.
-* Fix      - A profile's post count counts a multi-photo post once, the same as its grid.
-* Fix      - Download in the app saves the photo or file on screen instead of opening it in a new tab.
-* Fix      - An album or collection description with nested block comments can no longer leave a working block comment behind.
-* Fix      - A block's Typography settings now reach the Explore Feed filter buttons, search box, suggestions and Load More, scaled from the block size; blocks without Typography look as before.
-* Fix      - Turning Messages off from another plugin, such as BuddyNext, works on a site where the switch was never saved.
-* Fix      - Remove Demo Data also removes the demo competitions and puts the competition switches back as they were.
-* Fix      - A real member whose login matches a demo member's is no longer given demo photos, an avatar or a streak.
-* Fix      - Remove Demo Data does nothing on a site where demo content was never added.
-* Fix      - Saving the maximum upload size for the first time stores the size entered instead of a far larger one.
-* Fix      - With BuddyNext active, MediaVerse blocks and shortcodes on an ordinary page keep their styles, so the Explore Feed type buttons no longer show as plain browser buttons.
-* Fix      - The Explore Feed type buttons now filter the feed, and with two feeds on one page each button and Load More act on its own feed only.
-* Dev      - The placeholder abilities are replaced by working ones. New filters mvs_ability_public, mvs_abilities_rest_table, mvs_ability_setting_rules and mvs_file_types_field_present, and action mvs_abilities_register_settings.
-
 = 2.8.2 - December 2026 =
 
 Specific People privacy works, comment counts stay right, messages handle reactions and deletions properly, and the app contract is complete for sign-in, push and offline sync. Lockstep with WPMediaVerse Pro 2.8.2 - install and test both together.
 
 * New      - Every block has a Typography panel, and the Media Grid's style settings apply on the Pro feed layouts too.
 * New      - The BuddyPress composer's "Who can see this post" shows from the start and also applies to a text-only update.
+* New      - Administrators' tools (the abilities REST API, an MCP bridge, an AI chat) can set up MediaVerse, change its settings, add or remove demo content, and manage media, albums, collections, moderation and reports.
+* New      - More abilities for administrators' tools: tags, categories, deleting albums and collections, smart collection rules, member storage limits and suspension, trash and restore, removing reported media and running the AI review again; lists answer 10 rows with a link to the admin screen, and every ability says what it answers.
 * Improve  - Every empty Explore feed shows one panel that says why it is empty: unknown tag or category, no search results, nothing of that type, or no media yet.
 * Improve  - Member search leaves out people blocked either way, suspended members and spam accounts.
 * Improve  - An expired signed link to members-only, followers or private media still opens for a signed-in member who may see it.
@@ -161,6 +140,8 @@ Specific People privacy works, comment counts stay right, messages handle reacti
 * Improve  - Picking your own message reaction again takes it off, and reaction chips have a name for screen readers.
 * Improve  - Document lists show the whole date, however long it is.
 * Improve  - On a phone, the chat panel's conversation list scrolls inside the panel.
+* Improve  - Adding demo content through an ability can preview first with dry_run.
+* Improve  - The chat poll says when each other member last read the conversation, so apps refresh "Seen" without reloading the chat.
 * Fix      - A media link whose name is only digits (camera files such as 1000136963.jpg) opens that item, not a missing page or another item; new uploads get a name such as media-1000136963.
 * Fix      - Hide on Desktop, Tablet and Mobile now works on every block; a block already set to hide starts hiding after the update.
 * Fix      - Specific People privacy now opens an item to the people listed; before, nobody on the list could see it.
@@ -185,6 +166,21 @@ Specific People privacy works, comment counts stay right, messages handle reacti
 * Fix      - My Media no longer scrolls sideways on a phone when the notification bell shows an unread count.
 * Fix      - Edit, tags, replace, share, report and download work on a site installed in a subfolder.
 * Fix      - All Media and Documents say so when a bulk action is applied with nothing selected, instead of reloading with no message.
+* Fix      - The update-media ability takes category ids, the way categories are saved, so sending a category name no longer clears an item's categories.
+* Fix      - The settings abilities read the upload role picker as the screen shows it, so sending it back no longer takes the right away from every role; an empty key removes it, and a switch refuses anything but true or false.
+* Fix      - A member who blocked you, or whom you blocked, no longer shows when they last read a shared chat.
+* Fix      - A bio with "<" or "&" comes back exactly as typed, in the app, on the profile and in the edit box, and text between "<" and ">" is no longer lost on save.
+* Fix      - A profile's post count counts a multi-photo post once, the same as its grid.
+* Fix      - Download in the app saves the photo or file on screen instead of opening it in a new tab.
+* Fix      - An album or collection description with nested block comments can no longer leave a working block comment behind.
+* Fix      - A block's Typography settings now reach the Explore Feed filter buttons, search box, suggestions and Load More, scaled from the block size; blocks without Typography look as before.
+* Fix      - Turning Messages off from another plugin, such as BuddyNext, works on a site where the switch was never saved.
+* Fix      - Remove Demo Data also removes the demo competitions and puts the competition switches back as they were.
+* Fix      - A real member whose login matches a demo member's is no longer given demo photos, an avatar or a streak.
+* Fix      - Remove Demo Data does nothing on a site where demo content was never added.
+* Fix      - Saving the maximum upload size for the first time stores the size entered instead of a far larger one.
+* Fix      - With BuddyNext active, MediaVerse blocks and shortcodes on an ordinary page keep their styles, so the Explore Feed type buttons no longer show as plain browser buttons.
+* Fix      - The Explore Feed type buttons now filter the feed, and with two feeds on one page each button and Load More act on its own feed only.
 * Security - The app sign-in password field accepts the account password only.
 * Security - A private or members-only album or collection has no embed card for anyone, and a card saved before it went hidden stops showing.
 * Security - Message moderation reads the text as the reader sees it, link addresses and titles included, so a coded word or a hidden link cannot pass the word filter.
@@ -202,6 +198,7 @@ Specific People privacy works, comment counts stay right, messages handle reacti
 * Dev      - /mvs/v1/app/config carries report_reasons and the shared branding block, and follower and following lists carry follow_requested.
 * Dev      - New TemplateHelpers::as_typed() gives a saved title, description or comment back as typed, for scripts and edit fields.
 * Dev      - Templates updated (2.8.2): album.php, explore.php, partials/chat-message.php, partials/chat-panel.php, partials/dashboard-content.php.
+* Dev      - The placeholder abilities are replaced by working ones. New filters mvs_ability_public, mvs_abilities_rest_table, mvs_ability_setting_rules and mvs_file_types_field_present, and action mvs_abilities_register_settings.
 * Compat   - Requires WPMediaVerse Pro 2.8.2 when Pro is active. Install both updates together.
 
 = 2.8.1 - December 2026 =
