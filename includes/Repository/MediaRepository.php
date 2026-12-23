@@ -1100,7 +1100,7 @@ class MediaRepository implements MediaRepositoryInterface {
 		$statuses = $statuses ? $statuses : array( 'publish' );
 		$where    = array( "idx.status IN ('" . implode( "','", $statuses ) . "')", "idx.moderation_status = 'approved'" );
 		$params   = array();
-		$selects = array( 'idx.media_id', 'idx.post_author', 'idx.title', 'idx.media_type', 'idx.privacy', 'idx.created_at' );
+		$selects  = array( 'idx.media_id', 'idx.post_author', 'idx.title', 'idx.media_type', 'idx.privacy', 'idx.created_at' );
 
 		foreach ( array_values( $meta_args ) as $i => $condition ) {
 			$alias   = 'm' . (int) $i;
@@ -6090,8 +6090,8 @@ class MediaRepository implements MediaRepositoryInterface {
 		$friends_sql = $friends
 			? " OR ( {$prefix}privacy = 'friends' AND {$prefix}post_author IN ( " . implode( ',', array_fill( 0, count( $friends ), '%d' ) ) . ' ) )'
 			: '';
-		$own_sql    = $include_own ? " OR {$prefix}post_author = %d" : '';
-		$own_params = $include_own ? array( $viewer_id ) : array();
+		$own_sql     = $include_own ? " OR {$prefix}post_author = %d" : '';
+		$own_params  = $include_own ? array( $viewer_id ) : array();
 		return array(
 			"({$prefix}privacy IN ( 'public', 'members', 'loggedin' )" . $own_sql
 				. " OR ( {$prefix}privacy = 'followers' AND {$prefix}post_author IN ( SELECT following_id FROM {$wpdb->prefix}mvs_follows WHERE follower_id = %d AND status = 'active' ) )"
@@ -6846,6 +6846,25 @@ class MediaRepository implements MediaRepositoryInterface {
 				'privacy'           => 'any',
 			)
 		);
+	}
+
+	/**
+	 * Count every media row these members own, whatever its status or type
+	 * (the demo state counts the demo members' uploads this way).
+	 *
+	 * @since 2.8.2
+	 *
+	 * @param int[] $user_ids User IDs.
+	 * @return int
+	 */
+	public function count_by_authors( array $user_ids ): int {
+		$user_ids = array_values( array_filter( array_map( 'intval', $user_ids ) ) );
+		if ( ! $user_ids ) {
+			return 0;
+		}
+		global $wpdb;
+		$in = implode( ',', array_fill( 0, count( $user_ids ), '%d' ) );
+		return (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM {$wpdb->prefix}mvs_media_index WHERE post_author IN ({$in})", ...$user_ids ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
 	}
 
 	/**

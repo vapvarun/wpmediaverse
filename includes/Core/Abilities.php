@@ -328,10 +328,19 @@ class Abilities {
 	 * @return array<string, array>
 	 */
 	private static function definitions(): array {
+		return array_merge( self::settings_definitions(), self::setup_definitions(), self::moderation_definitions() );
+	}
+
+	/**
+	 * Describe MediaVerse, read and change its settings.
+	 *
+	 * @return array<string, array>
+	 */
+	private static function settings_definitions(): array {
 		$read = array( 'annotations' => array( 'readonly' => true ) );
 
 		return array(
-			'wpmediaverse/describe'              => array(
+			'wpmediaverse/describe'        => array(
 				'label'            => __( 'Describe MediaVerse', 'wpmediaverse' ),
 				'description'      => __( 'Version, whether Pro is active, the settings tabs, and whether setup and demo content are done. Start here.', 'wpmediaverse' ),
 				'execute_callback' => array( self::class, 'describe' ),
@@ -349,7 +358,7 @@ class Abilities {
 				),
 				'meta'             => $read,
 			),
-			'wpmediaverse/get-settings'          => array(
+			'wpmediaverse/get-settings'    => array(
 				'label'            => __( 'Get settings', 'wpmediaverse' ),
 				'description'      => __( 'Every MediaVerse setting with its label, tab, type, allowed choices and current value. A saved key or password reads as set, never as the key itself.', 'wpmediaverse' ),
 				'input_schema'     => array(
@@ -372,7 +381,7 @@ class Abilities {
 				),
 				'meta'             => $read,
 			),
-			'wpmediaverse/update-settings'       => array(
+			'wpmediaverse/update-settings' => array(
 				'label'            => __( 'Update settings', 'wpmediaverse' ),
 				'description'      => __( 'Change settings by key, checked by the settings screen\'s own rules. A value the screen would change or refuse is refused with what it would save, and nothing is written. Sending the mask of a saved key back keeps that key.', 'wpmediaverse' ),
 				'input_schema'     => array(
@@ -403,7 +412,19 @@ class Abilities {
 				),
 				'meta'             => array( 'annotations' => array( 'idempotent' => true ) ),
 			),
-			'wpmediaverse/get-setup-state'       => array(
+		);
+	}
+
+	/**
+	 * Setup wizard and demo content.
+	 *
+	 * @return array<string, array>
+	 */
+	private static function setup_definitions(): array {
+		$read = array( 'annotations' => array( 'readonly' => true ) );
+
+		return array(
+			'wpmediaverse/get-setup-state' => array(
 				'label'            => __( 'Get setup state', 'wpmediaverse' ),
 				'description'      => __( 'Whether the setup wizard is finished, the MediaVerse pages and whether each one exists, and the display choices the wizard asks for.', 'wpmediaverse' ),
 				'execute_callback' => array( self::class, 'get_setup_state' ),
@@ -417,7 +438,7 @@ class Abilities {
 				),
 				'meta'             => $read,
 			),
-			'wpmediaverse/run-setup'             => array(
+			'wpmediaverse/run-setup'       => array(
 				'label'            => __( 'Run setup', 'wpmediaverse' ),
 				'description'      => __( 'Does what the setup wizard does: creates any missing MediaVerse page, saves the display choices, and marks setup finished. Pages that exist are kept.', 'wpmediaverse' ),
 				'input_schema'     => array(
@@ -450,7 +471,7 @@ class Abilities {
 				),
 				'meta'             => array( 'annotations' => array( 'idempotent' => true ) ),
 			),
-			'wpmediaverse/get-demo-state'        => array(
+			'wpmediaverse/get-demo-state'  => array(
 				'label'            => __( 'Get demo content state', 'wpmediaverse' ),
 				'description'      => __( 'Whether the sample gallery is on the site, and how many demo members and photos it has.', 'wpmediaverse' ),
 				'execute_callback' => array( self::class, 'get_demo_state' ),
@@ -459,7 +480,7 @@ class Abilities {
 				),
 				'meta'             => $read,
 			),
-			'wpmediaverse/seed-demo'             => array(
+			'wpmediaverse/seed-demo'       => array(
 				'label'            => __( 'Add demo content', 'wpmediaverse' ),
 				'description'      => __( 'Adds the sample gallery the Overview page adds: five demo members with photos, albums, collections, reactions and comments, from images shipped with the plugin. Remove it all with remove-demo; real members and their content are not touched.', 'wpmediaverse' ),
 				'input_schema'     => array(
@@ -502,7 +523,7 @@ class Abilities {
 				),
 				'meta'             => array( 'annotations' => array() ),
 			),
-			'wpmediaverse/remove-demo'           => array(
+			'wpmediaverse/remove-demo'     => array(
 				'label'            => __( 'Remove demo content', 'wpmediaverse' ),
 				'description'      => __( 'Removes the demo members and everything they own, the demo competitions, and puts back the switches the demo turned on. Real members and their content are not touched.', 'wpmediaverse' ),
 				'execute_callback' => array( self::class, 'remove_demo' ),
@@ -514,6 +535,18 @@ class Abilities {
 				),
 				'meta'             => array( 'annotations' => array( 'destructive' => true ) ),
 			),
+		);
+	}
+
+	/**
+	 * Reports, trash and restore, takedown and member suspension.
+	 *
+	 * @return array<string, array>
+	 */
+	private static function moderation_definitions(): array {
+		$read = array( 'annotations' => array( 'readonly' => true ) );
+
+		return array(
 			'wpmediaverse/list-reports'          => array(
 				'label'            => __( 'List member reports', 'wpmediaverse' ),
 				'description'      => __( 'What members reported (media, members, comments, messages), as the Reports screen shows it: what was reported, by whom, the reason and their note.', 'wpmediaverse' ),
@@ -956,7 +989,6 @@ class Abilities {
 	 * @return array
 	 */
 	public static function get_demo_state(): array {
-		global $wpdb;
 		$members = array_map(
 			'intval',
 			get_users(
@@ -969,12 +1001,8 @@ class Abilities {
 				)
 			)
 		);
-		$media   = 0;
-		if ( $members ) {
-			$in    = implode( ',', array_fill( 0, count( $members ), '%d' ) );
-			$media = (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM {$wpdb->prefix}mvs_media_index WHERE post_author IN ({$in})", ...$members ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
-		}
-		$seeded = get_option( 'mvs_demo_seeded' );
+		$media   = Plugin::container()->get( 'media_repository' )->count_by_authors( $members );
+		$seeded  = get_option( 'mvs_demo_seeded' );
 		return array(
 			'seeded'       => (bool) $seeded,
 			'seeded_at'    => $seeded ? gmdate( 'Y-m-d H:i:s', (int) $seeded ) : null,
@@ -1106,10 +1134,9 @@ class Abilities {
 	 * @return array|\WP_Error
 	 */
 	public static function set_report_status( $input = array() ) {
-		$input = (array) $input;
-		$id    = (int) ( $input['id'] ?? 0 );
-		global $wpdb;
-		$current = $wpdb->get_var( $wpdb->prepare( "SELECT status FROM {$wpdb->prefix}mvs_reports WHERE id = %d", $id ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+		$input   = (array) $input;
+		$id      = (int) ( $input['id'] ?? 0 );
+		$current = ( new \WPMediaVerse\Repository\ReportRepository() )->target( $id )['status'] ?? null;
 		if ( null === $current ) {
 			return new \WP_Error( 'mvs_report_not_found', __( 'No such report.', 'wpmediaverse' ), array( 'status' => 404 ) );
 		}
@@ -1221,6 +1248,41 @@ class Abilities {
 	 * @return array<string, array>
 	 */
 	private static function rest_table(): array {
+		$s    = self::rest_schemas();
+		$rows = array_merge(
+			self::rest_media_rows( $s ),
+			self::rest_album_rows( $s ),
+			self::rest_collection_rows( $s ),
+			self::rest_moderation_rows( $s ),
+			self::rest_tag_rows( $s ),
+			self::rest_category_rows( $s ),
+			self::rest_member_rows( $s ),
+		);
+
+		/**
+		 * Filters the abilities that run a MediaVerse REST route.
+		 *
+		 * Each row: label, description, method, route ({id} is filled from the input),
+		 * props (input properties), and optional destructive, idempotent, read_route,
+		 * confirm (asks for confirm: true without being destructive), open_world,
+		 * fixed (params always sent, e.g. force), previous (answer the sent fields' old values),
+		 * output (output schema), or item (the row fields of a list, which makes it a
+		 * short list) with excerpt (fields cut to about 200 characters), more_url
+		 * (callable: input => admin screen URL), more_note and total_note.
+		 *
+		 * @since 2.8.2
+		 *
+		 * @param array<string, array> $rows Ability name => row.
+		 */
+		return (array) apply_filters( 'mvs_abilities_rest_table', $rows );
+	}
+
+	/**
+	 * The schemas the REST-row abilities share.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private static function rest_schemas(): array {
 		$id      = array(
 			'type'     => 'integer',
 			'required' => true,
@@ -1347,8 +1409,31 @@ class Abilities {
 				'id'      => $int,
 			)
 		);
-		$rows           = array(
-			'wpmediaverse/list-media'            => array(
+
+		return compact( 'id', 'paging', 'order', 'text', 'privacy', 'strings', 'int', 'str', 'bool', 'maybe', 'media_row', 'album_row', 'collection_row', 'queue_row', 'tag_row', 'category_row', 'category_set', 'storage', 'edited', 'deleted' );
+	}
+
+	/**
+	 * Media items.
+	 *
+	 * @param array $s Shared schemas, from rest_schemas().
+	 * @return array<string, array>
+	 */
+	private static function rest_media_rows( array $s ): array {
+		list(
+			'id' => $id,
+			'paging' => $paging,
+			'order' => $order,
+			'text' => $text,
+			'privacy' => $privacy,
+			'strings' => $strings,
+			'media_row' => $media_row,
+			'edited' => $edited,
+			'deleted' => $deleted,
+		) = $s;
+
+		return array(
+			'wpmediaverse/list-media'   => array(
 				'label'       => __( 'List media', 'wpmediaverse' ),
 				'description' => __( 'Photos, videos, audio and documents, newest first, with filters.', 'wpmediaverse' ),
 				'method'      => 'GET',
@@ -1382,7 +1467,7 @@ class Abilities {
 				),
 				'more_note'   => __( 'The Media screen with the same search and type. It has no author or sort filter, so it can list more.', 'wpmediaverse' ),
 			),
-			'wpmediaverse/get-media'             => array(
+			'wpmediaverse/get-media'    => array(
 				'label'       => __( 'Get media', 'wpmediaverse' ),
 				'description' => __( 'One media item with its details.', 'wpmediaverse' ),
 				'method'      => 'GET',
@@ -1390,7 +1475,7 @@ class Abilities {
 				'props'       => array( 'id' => $id ),
 				'output'      => self::object_schema( $media_row ),
 			),
-			'wpmediaverse/update-media'          => array(
+			'wpmediaverse/update-media' => array(
 				'label'       => __( 'Update media', 'wpmediaverse' ),
 				'description' => __( 'Change a media item\'s title, description, privacy, tags or categories. Fields left out stay as they are.', 'wpmediaverse' ),
 				'method'      => 'PATCH',
@@ -1411,7 +1496,7 @@ class Abilities {
 				'idempotent'  => true,
 				'output'      => $edited( $media_row ),
 			),
-			'wpmediaverse/delete-media'          => array(
+			'wpmediaverse/delete-media' => array(
 				'label'       => __( 'Delete media', 'wpmediaverse' ),
 				'description' => __( 'Deletes a media item with its files, comments and reactions.', 'wpmediaverse' ),
 				'method'      => 'DELETE',
@@ -1420,7 +1505,29 @@ class Abilities {
 				'destructive' => true,
 				'output'      => $deleted,
 			),
-			'wpmediaverse/list-albums'           => array(
+		);
+	}
+
+	/**
+	 * Albums.
+	 *
+	 * @param array $s Shared schemas, from rest_schemas().
+	 * @return array<string, array>
+	 */
+	private static function rest_album_rows( array $s ): array {
+		list(
+			'id' => $id,
+			'paging' => $paging,
+			'order' => $order,
+			'text' => $text,
+			'privacy' => $privacy,
+			'album_row' => $album_row,
+			'edited' => $edited,
+			'deleted' => $deleted,
+		) = $s;
+
+		return array(
+			'wpmediaverse/list-albums'  => array(
 				'label'       => __( 'List albums', 'wpmediaverse' ),
 				'description' => __( 'Albums and playlists, with filters.', 'wpmediaverse' ),
 				'method'      => 'GET',
@@ -1442,7 +1549,7 @@ class Abilities {
 				'more_url'    => self::more_url( 'edit.php?post_type=mvs_album', array( 's' => 's' ) ),
 				'more_note'   => __( 'The Albums screen with the same search. It has no author or type filter, so it can list more.', 'wpmediaverse' ),
 			),
-			'wpmediaverse/create-album'          => array(
+			'wpmediaverse/create-album' => array(
 				'label'       => __( 'Create album', 'wpmediaverse' ),
 				'description' => __( 'Creates an album owned by you.', 'wpmediaverse' ),
 				'method'      => 'POST',
@@ -1461,7 +1568,7 @@ class Abilities {
 				),
 				'output'      => self::object_schema( $album_row ),
 			),
-			'wpmediaverse/update-album'          => array(
+			'wpmediaverse/update-album' => array(
 				'label'       => __( 'Update album', 'wpmediaverse' ),
 				'description' => __( 'Change an album\'s title, description, privacy or cover. Fields left out stay as they are. Privacy also applies to the album\'s photos.', 'wpmediaverse' ),
 				'method'      => 'PATCH',
@@ -1477,7 +1584,7 @@ class Abilities {
 				'idempotent'  => true,
 				'output'      => $edited( $album_row ),
 			),
-			'wpmediaverse/delete-album'          => array(
+			'wpmediaverse/delete-album' => array(
 				'label'       => __( 'Delete album', 'wpmediaverse' ),
 				'description' => __( 'Deletes an album. Its photos stay in the library.', 'wpmediaverse' ),
 				'method'      => 'DELETE',
@@ -1486,7 +1593,30 @@ class Abilities {
 				'destructive' => true,
 				'output'      => $deleted,
 			),
-			'wpmediaverse/list-collections'      => array(
+		);
+	}
+
+	/**
+	 * Collections and smart collection rules.
+	 *
+	 * @param array $s Shared schemas, from rest_schemas().
+	 * @return array<string, array>
+	 */
+	private static function rest_collection_rows( array $s ): array {
+		list(
+			'id' => $id,
+			'paging' => $paging,
+			'order' => $order,
+			'text' => $text,
+			'int' => $int,
+			'str' => $str,
+			'collection_row' => $collection_row,
+			'edited' => $edited,
+			'deleted' => $deleted,
+		) = $s;
+
+		return array(
+			'wpmediaverse/list-collections'     => array(
 				'label'       => __( 'List collections', 'wpmediaverse' ),
 				'description' => __( 'Curated collections, with filters.', 'wpmediaverse' ),
 				'method'      => 'GET',
@@ -1503,7 +1633,7 @@ class Abilities {
 				'more_url'    => self::more_url( 'edit.php?post_type=mvs_collection', array( 's' => 's' ) ),
 				'more_note'   => __( 'The Collections screen with the same search.', 'wpmediaverse' ),
 			),
-			'wpmediaverse/create-collection'     => array(
+			'wpmediaverse/create-collection'    => array(
 				'label'       => __( 'Create collection', 'wpmediaverse' ),
 				'description' => __( 'Creates a collection owned by you.', 'wpmediaverse' ),
 				'method'      => 'POST',
@@ -1521,7 +1651,7 @@ class Abilities {
 				),
 				'output'      => self::object_schema( $collection_row ),
 			),
-			'wpmediaverse/update-collection'     => array(
+			'wpmediaverse/update-collection'    => array(
 				'label'       => __( 'Update collection', 'wpmediaverse' ),
 				'description' => __( 'Change a collection\'s title, description or privacy. Fields left out stay as they are.', 'wpmediaverse' ),
 				'method'      => 'PATCH',
@@ -1539,7 +1669,7 @@ class Abilities {
 				'idempotent'  => true,
 				'output'      => $edited( $collection_row ),
 			),
-			'wpmediaverse/delete-collection'     => array(
+			'wpmediaverse/delete-collection'    => array(
 				'label'       => __( 'Delete collection', 'wpmediaverse' ),
 				'description' => __( 'Deletes a collection. The media in it stay in the library.', 'wpmediaverse' ),
 				'method'      => 'DELETE',
@@ -1548,7 +1678,7 @@ class Abilities {
 				'destructive' => true,
 				'output'      => $deleted,
 			),
-			'wpmediaverse/set-collection-rules'  => array(
+			'wpmediaverse/set-collection-rules' => array(
 				'label'       => __( 'Set smart collection rules', 'wpmediaverse' ),
 				'description' => __( 'Makes a collection smart: it then holds every media item that matches all the rules. Replaces the rules it had. A rule the screen would not save (unknown key, empty value, unknown tag) is left out of the answer.', 'wpmediaverse' ),
 				'method'      => 'PUT',
@@ -1580,6 +1710,25 @@ class Abilities {
 					)
 				),
 			),
+		);
+	}
+
+	/**
+	 * The moderation queue and the AI review.
+	 *
+	 * @param array $s Shared schemas, from rest_schemas().
+	 * @return array<string, array>
+	 */
+	private static function rest_moderation_rows( array $s ): array {
+		list(
+			'id' => $id,
+			'paging' => $paging,
+			'text' => $text,
+			'int' => $int,
+			'queue_row' => $queue_row,
+		) = $s;
+
+		return array(
 			'wpmediaverse/list-moderation-queue' => array(
 				'label'       => __( 'List the moderation queue', 'wpmediaverse' ),
 				'description' => __( 'Media waiting for review, flagged, or rejected.', 'wpmediaverse' ),
@@ -1658,7 +1807,27 @@ class Abilities {
 					)
 				),
 			),
-			'wpmediaverse/list-tags'             => array(
+		);
+	}
+
+	/**
+	 * Tags.
+	 *
+	 * @param array $s Shared schemas, from rest_schemas().
+	 * @return array<string, array>
+	 */
+	private static function rest_tag_rows( array $s ): array {
+		list(
+			'id' => $id,
+			'paging' => $paging,
+			'text' => $text,
+			'int' => $int,
+			'bool' => $bool,
+			'tag_row' => $tag_row,
+		) = $s;
+
+		return array(
+			'wpmediaverse/list-tags'  => array(
 				'label'       => __( 'List tags', 'wpmediaverse' ),
 				'description' => __( 'Media tags with how many items use each, by name or by use.', 'wpmediaverse' ),
 				'method'      => 'GET',
@@ -1674,7 +1843,7 @@ class Abilities {
 				'more_url'    => self::more_url( 'admin.php?page=mvs-tags', array( 'search' => 's' ) ),
 				'more_note'   => __( 'The Tags screen with the same search.', 'wpmediaverse' ),
 			),
-			'wpmediaverse/create-tag'            => array(
+			'wpmediaverse/create-tag' => array(
 				'label'       => __( 'Create tag', 'wpmediaverse' ),
 				'description' => __( 'Adds a media tag, as the Tags screen does.', 'wpmediaverse' ),
 				'method'      => 'POST',
@@ -1688,7 +1857,7 @@ class Abilities {
 				),
 				'output'      => self::object_schema( $tag_row ),
 			),
-			'wpmediaverse/rename-tag'            => array(
+			'wpmediaverse/rename-tag' => array(
 				'label'       => __( 'Rename tag', 'wpmediaverse' ),
 				'description' => __( 'Gives a tag a new name. The media keep the tag.', 'wpmediaverse' ),
 				'method'      => 'PATCH',
@@ -1703,7 +1872,7 @@ class Abilities {
 				'idempotent'  => true,
 				'output'      => self::object_schema( $tag_row ),
 			),
-			'wpmediaverse/delete-tag'            => array(
+			'wpmediaverse/delete-tag' => array(
 				'label'       => __( 'Delete tag', 'wpmediaverse' ),
 				'description' => __( 'Deletes a tag and takes it off every media item. The media stay.', 'wpmediaverse' ),
 				'method'      => 'DELETE',
@@ -1717,7 +1886,7 @@ class Abilities {
 					)
 				),
 			),
-			'wpmediaverse/merge-tags'            => array(
+			'wpmediaverse/merge-tags' => array(
 				'label'       => __( 'Merge tags', 'wpmediaverse' ),
 				'description' => __( 'Moves every media item from the source tag to the target tag, then deletes the source tag.', 'wpmediaverse' ),
 				'method'      => 'POST',
@@ -1735,7 +1904,26 @@ class Abilities {
 					)
 				),
 			),
-			'wpmediaverse/list-categories'       => array(
+		);
+	}
+
+	/**
+	 * Categories.
+	 *
+	 * @param array $s Shared schemas, from rest_schemas().
+	 * @return array<string, array>
+	 */
+	private static function rest_category_rows( array $s ): array {
+		list(
+			'id' => $id,
+			'paging' => $paging,
+			'bool' => $bool,
+			'category_row' => $category_row,
+			'category_set' => $category_set,
+		) = $s;
+
+		return array(
+			'wpmediaverse/list-categories' => array(
 				'label'       => __( 'List categories', 'wpmediaverse' ),
 				'description' => __( 'Media categories with how many items use each. update-media takes their ids.', 'wpmediaverse' ),
 				'method'      => 'GET',
@@ -1753,7 +1941,7 @@ class Abilities {
 				),
 				'more_note'   => __( 'The Categories screen with the same search.', 'wpmediaverse' ),
 			),
-			'wpmediaverse/create-category'       => array(
+			'wpmediaverse/create-category' => array(
 				'label'       => __( 'Create category', 'wpmediaverse' ),
 				'description' => __( 'Adds a media category, as the Categories screen does.', 'wpmediaverse' ),
 				'method'      => 'POST',
@@ -1767,7 +1955,7 @@ class Abilities {
 				) + $category_set,
 				'output'      => self::object_schema( $category_row ),
 			),
-			'wpmediaverse/update-category'       => array(
+			'wpmediaverse/update-category' => array(
 				'label'       => __( 'Update category', 'wpmediaverse' ),
 				'description' => __( 'Change a category\'s name, slug, parent or description. Fields left out stay as they are. The answer has the old values under previous.', 'wpmediaverse' ),
 				'method'      => 'POST',
@@ -1791,7 +1979,7 @@ class Abilities {
 					)
 				),
 			),
-			'wpmediaverse/delete-category'       => array(
+			'wpmediaverse/delete-category' => array(
 				'label'       => __( 'Delete category', 'wpmediaverse' ),
 				'description' => __( 'Deletes a category and takes it off every media item. The media stay; its child categories move up a level.', 'wpmediaverse' ),
 				'method'      => 'DELETE',
@@ -1806,7 +1994,23 @@ class Abilities {
 					)
 				),
 			),
-			'wpmediaverse/get-member-storage'    => array(
+		);
+	}
+
+	/**
+	 * Member storage limits.
+	 *
+	 * @param array $s Shared schemas, from rest_schemas().
+	 * @return array<string, array>
+	 */
+	private static function rest_member_rows( array $s ): array {
+		list(
+			'id' => $id,
+			'storage' => $storage,
+		) = $s;
+
+		return array(
+			'wpmediaverse/get-member-storage' => array(
 				'label'       => __( 'Get a member\'s storage', 'wpmediaverse' ),
 				'description' => __( 'How much a member stores, in bytes, and their own limit. limit_mb is null when the site limit applies.', 'wpmediaverse' ),
 				'method'      => 'GET',
@@ -1814,7 +2018,7 @@ class Abilities {
 				'props'       => array( 'id' => $id ),
 				'output'      => $storage,
 			),
-			'wpmediaverse/set-member-storage'    => array(
+			'wpmediaverse/set-member-storage' => array(
 				'label'       => __( 'Set a member\'s storage limit', 'wpmediaverse' ),
 				'description' => __( 'The same control as the storage field on the member\'s profile in wp-admin. Nothing is deleted when the limit is lower than what they store; they cannot upload more.', 'wpmediaverse' ),
 				'method'      => 'PATCH',
@@ -1832,23 +2036,6 @@ class Abilities {
 				'output'      => $storage,
 			),
 		);
-
-		/**
-		 * Filters the abilities that run a MediaVerse REST route.
-		 *
-		 * Each row: label, description, method, route ({id} is filled from the input),
-		 * props (input properties), and optional destructive, idempotent, read_route,
-		 * confirm (asks for confirm: true without being destructive), open_world,
-		 * fixed (params always sent, e.g. force), previous (answer the sent fields' old values),
-		 * output (output schema), or item (the row fields of a list, which makes it a
-		 * short list) with excerpt (fields cut to about 200 characters), more_url
-		 * (callable: input => admin screen URL), more_note and total_note.
-		 *
-		 * @since 2.8.2
-		 *
-		 * @param array<string, array> $rows Ability name => row.
-		 */
-		return (array) apply_filters( 'mvs_abilities_rest_table', $rows );
 	}
 
 	/**

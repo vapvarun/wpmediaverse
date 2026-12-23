@@ -98,6 +98,25 @@ class MVS_CSS {
 	}
 
 	/**
+	 * One device's font-size declaration, with its --mvs-font-size variable.
+	 *
+	 * A block's buttons and fields keep their own size and weight through the browser's form styles,
+	 * so they read the --mvs-* variables instead (font-size as a share of the block size), and fall
+	 * back to their usual look when nothing is set.
+	 *
+	 * @param array  $attrs Block attributes.
+	 * @param string $key   fontSize, fontSizeTablet or fontSizeMobile.
+	 * @return string[] The declaration, or none when the size is not set.
+	 */
+	private static function font_size_rule( $attrs, string $key ): array {
+		if ( ! isset( $attrs[ $key ] ) || '' === $attrs[ $key ] ) {
+			return array();
+		}
+		$unit = self::unit( $attrs['fontSizeUnit'] ?? '', 'px' );
+		return array( sprintf( 'font-size: %1$s%2$s; --mvs-font-size: %1$s%2$s;', floatval( $attrs[ $key ] ), $unit ) );
+	}
+
+	/**
 	 * Generate scoped CSS for a block instance.
 	 *
 	 * @param string               $unique_id Block unique ID.
@@ -245,21 +264,10 @@ class MVS_CSS {
 			$desktop[] = sprintf( 'box-shadow: %dpx %dpx %dpx %dpx %s;', $h, $v, $b, $s, $c );
 		}
 
-		// Font size (responsive). Each typography value is also set as a --mvs-* variable: a block's buttons and
-		// fields keep their own size and weight through the browser's form styles, so they read these instead
-		// (font-size as a share of the block size), and fall back to their usual look when nothing is set.
-		if ( isset( $attrs['fontSize'] ) && '' !== $attrs['fontSize'] ) {
-			$unit      = self::unit( $attrs['fontSizeUnit'] ?? '', 'px' );
-			$desktop[] = sprintf( 'font-size: %1$s%2$s; --mvs-font-size: %1$s%2$s;', floatval( $attrs['fontSize'] ), $unit );
-		}
-		if ( isset( $attrs['fontSizeTablet'] ) && '' !== $attrs['fontSizeTablet'] ) {
-			$unit      = self::unit( $attrs['fontSizeUnit'] ?? '', 'px' );
-			$tablet[] = sprintf( 'font-size: %1$s%2$s; --mvs-font-size: %1$s%2$s;', floatval( $attrs['fontSizeTablet'] ), $unit );
-		}
-		if ( isset( $attrs['fontSizeMobile'] ) && '' !== $attrs['fontSizeMobile'] ) {
-			$unit      = self::unit( $attrs['fontSizeUnit'] ?? '', 'px' );
-			$mobile[] = sprintf( 'font-size: %1$s%2$s; --mvs-font-size: %1$s%2$s;', floatval( $attrs['fontSizeMobile'] ), $unit );
-		}
+		// Font size (responsive). Each typography value is also set as a --mvs-* variable: see font_size_rule().
+		$desktop = array_merge( $desktop, self::font_size_rule( $attrs, 'fontSize' ) );
+		$tablet  = array_merge( $tablet, self::font_size_rule( $attrs, 'fontSizeTablet' ) );
+		$mobile  = array_merge( $mobile, self::font_size_rule( $attrs, 'fontSizeMobile' ) );
 
 		// Font family.
 		$mvs_font_family = self::style_value( 'font-family', $attrs['fontFamily'] ?? '' );
