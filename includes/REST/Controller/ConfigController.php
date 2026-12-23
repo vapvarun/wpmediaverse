@@ -205,6 +205,10 @@ final class ConfigController extends WP_REST_Controller {
 				\WPMediaVerse\Social\ReactionService::TYPES
 			),
 
+			// Report reasons the site accepts (POST /media|comments|users|messages/{id}/report), with the labels the
+			// web shows, so the app's picker never offers a reason the server rejects.
+			'report_reasons'    => \WPMediaVerse\Social\ReportService::reason_labels(),
+
 			// The site's clock, so the app shows times the way the web does. No
 			// server timestamp here: it would change the ETag every second.
 			'time'              => array(
@@ -442,6 +446,17 @@ final class ConfigController extends WP_REST_Controller {
 					'context'     => array( 'view' ),
 				),
 				'reaction_types'    => array(
+					'type'    => 'array',
+					'context' => array( 'view' ),
+					'items'   => array(
+						'type'       => 'object',
+						'properties' => array(
+							'value' => array( 'type' => 'string' ),
+							'label' => array( 'type' => 'string' ),
+						),
+					),
+				),
+				'report_reasons'    => array(
 					'type'    => 'array',
 					'context' => array( 'view' ),
 					'items'   => array(

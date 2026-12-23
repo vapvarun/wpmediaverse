@@ -957,6 +957,8 @@ The response also carries `legal`, `auth` and `uploads` blocks (not shown above)
 
 `privacy_choices` lists the privacy levels a member may pick for a new upload, in display order, from the same list the website's pickers print (filter `mvs_privacy_choices`); `friends` appears only when BuddyPress Friends is active. `default_privacy` is the level a new upload starts on. Build the upload privacy picker from these two keys, and hide it when `features.user_privacy` is `false`: the server then applies the site default to every upload. Both keys were added in 2.8.1; an older site does not send them.
 
+`report_reasons` lists the reasons `POST /media|comments|users|messages/{id}/report` accepts, each `{ value, label }` with the label the website shows. Build a report picker from it so the app never offers a reason the server refuses. Added in 2.8.2; an older site does not send it, so hide Report on a reader that needs it.
+
 `features.messaging` is `false` when the Messages switch is off (`mvs_messaging_enabled`) or `mvs_dm_access` is `nobody`/`disabled`/`none`. Hide the app's Messages tab when it is `false`. Pro extends `features` with its own toggles (battles, challenges, tournaments, boosts, streaks, video, stories, …) and can populate `accent_color` / `logo_url` / `login_bg_url` / `dark_mode_default` / `layout` from its Mobile App Branding settings.
 
 ### GET /app/interests

@@ -47,6 +47,8 @@ class AppConfigContractTest extends WP_UnitTestCase {
 			array_column( $data['reaction_types'], 'value' )
 		);
 		$this->assertNotSame( '', $data['reaction_types'][0]['label'] );
+		$this->assertSame( \WPMediaVerse\Social\ReportService::REASONS, array_column( $data['report_reasons'], 'value' ) );
+		$this->assertNotSame( '', $data['report_reasons'][0]['label'] );
 		$this->assertMatchesRegularExpression( '/^[a-f0-9]{32}$/', $data['config_version'] );
 		// The messaging feature key stays as it was.
 		$this->assertArrayHasKey( 'messaging', $data['features'] );
@@ -111,7 +113,7 @@ class AppConfigContractTest extends WP_UnitTestCase {
 	public function test_schema_lists_the_contract_fields(): void {
 		$schema = ( new ConfigController() )->get_item_schema();
 
-		foreach ( array( 'app', 'contract_version', 'app_enabled', 'disabled', 'min_app_version', 'config_version', 'reaction_types', 'time', 'links' ) as $key ) {
+		foreach ( array( 'app', 'contract_version', 'app_enabled', 'disabled', 'min_app_version', 'config_version', 'reaction_types', 'report_reasons', 'time', 'links' ) as $key ) {
 			$this->assertArrayHasKey( $key, $schema['properties'], $key );
 		}
 	}
