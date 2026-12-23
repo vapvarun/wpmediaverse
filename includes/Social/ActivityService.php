@@ -148,7 +148,7 @@ class ActivityService {
 		$after     = isset( $args['after'] ) ? (int) $args['after'] : 0;
 		$cursor_at = '';
 		if ( $after > 0 ) {
-			$cursor = $wpdb->get_row( $wpdb->prepare( "SELECT created_at, user_id, media_id FROM {$wpdb->prefix}mvs_activity WHERE id = %d", $after ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+			$cursor = ( new \WPMediaVerse\Repository\ActivityRepository() )->cursor_row( $after );
 			// Only a row this viewer may see lends its time; any other cursor falls back to id order, so it reveals nothing.
 			$visible   = $cursor && ! in_array( (int) $cursor->user_id, array_map( 'intval', $blocked ), true )
 				&& ( ! $cursor->media_id || \WPMediaVerse\Core\Plugin::container()->get( 'privacy' )->can_view( (int) $cursor->media_id, $viewer_id ) );

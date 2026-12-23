@@ -804,20 +804,10 @@ class CommentService {
 	 * @return array{scanned:int, fixed:int, last_id:int, error?:string} `error` when a query failed; nothing was written.
 	 */
 	public static function recount_batch( int $after_media_id, int $limit = self::RECOUNT_BATCH ): array {
-		global $wpdb;
-		$stats = $wpdb->prefix . 'mvs_media_stats';
+		$queries = new \WPMediaVerse\Repository\MediaIntegrityRepository();
 
-		// phpcs:disable WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
 		// Every media item, not only those with a stats row: a never-viewed item with comments has none.
-		$rows = $wpdb->get_results(
-			$wpdb->prepare(
-				"SELECT i.media_id, s.comments FROM {$wpdb->prefix}mvs_media_index i
-				 LEFT JOIN {$stats} s ON s.media_id = i.media_id
-				 WHERE i.media_id > %d ORDER BY i.media_id ASC LIMIT %d",
-				$after_media_id,
-				$limit
-			)
-		);
+		$rows = $queries->stored_comment_counts( $after_media_id, $limit );
 		$stopped = array(
 			'scanned' => 0,
 			'fixed'   => 0,
@@ -830,20 +820,8 @@ class CommentService {
 			return $stopped;
 		}
 
-		$ids          = array_map( static fn( $r ) => (int) $r->media_id, $rows );
-		$placeholders = implode( ',', array_fill( 0, count( $ids ), '%s' ) );
-		$actual       = $wpdb->get_results(
-			$wpdb->prepare(
-				"SELECT cm.meta_value AS media_id, COUNT(*) AS total
-				 FROM {$wpdb->commentmeta} cm
-				 INNER JOIN {$wpdb->comments} c ON c.comment_ID = cm.comment_id
-				 WHERE cm.meta_key = %s AND cm.meta_value IN ( {$placeholders} )
-				   AND c.comment_type = %s AND c.comment_approved = '1'
-				 GROUP BY cm.meta_value",
-				array_merge( array( self::MEDIA_META_KEY ), array_map( 'strval', $ids ), array( self::COMMENT_TYPE ) )
-			),
-			OBJECT_K
-		);
+		$ids    = array_map( static fn( $r ) => (int) $r->media_id, $rows );
+		$actual = $queries->approved_comment_totals( $ids, self::MEDIA_META_KEY, self::COMMENT_TYPE );
 		// A failed count is not "no comments": writing it would set the whole batch to 0.
 		if ( self::query_failed() ) {
 			return self::recount_stopped( $stopped );
@@ -859,7 +837,6 @@ class CommentService {
 				++$fixed;
 			}
 		}
-		// phpcs:enable
 
 		return array(
 			'scanned' => count( $rows ),

@@ -1722,10 +1722,7 @@ class MessagingService {
 	 * @return bool
 	 */
 	public function is_last_group_admin( int $conversation_id, int $user_id ): bool {
-		global $wpdb;
-		$part_table = $wpdb->prefix . 'mvs_conversation_participants';
-		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
-		$admins = $wpdb->get_col( $wpdb->prepare( "SELECT user_id FROM {$part_table} WHERE conversation_id = %d AND status = 'active' AND role = 'admin'", $conversation_id ) );
+		$admins = \WPMediaVerse\Core\Plugin::container()->get( 'message_repository' )->active_admin_ids( $conversation_id );
 		return array( (string) $user_id ) === array_map( 'strval', $admins );
 	}
 
@@ -1739,17 +1736,7 @@ class MessagingService {
 	 * @return int[]
 	 */
 	public function admin_group_ids( int $user_id ): array {
-		global $wpdb;
-		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
-		$ids = $wpdb->get_col(
-			$wpdb->prepare(
-				"SELECT p.conversation_id FROM {$wpdb->prefix}mvs_conversation_participants p
-				INNER JOIN {$wpdb->prefix}mvs_conversations c ON c.id = p.conversation_id AND c.type = 'group'
-				WHERE p.user_id = %d AND p.status = 'active' AND p.role = 'admin'",
-				$user_id
-			)
-		);
-		return array_map( 'intval', $ids );
+		return \WPMediaVerse\Core\Plugin::container()->get( 'message_repository' )->admin_group_ids( $user_id );
 	}
 
 	/**
@@ -1765,33 +1752,14 @@ class MessagingService {
 	 * @param int $conversation_id Conversation id.
 	 */
 	public function ensure_group_admin( int $conversation_id ): void {
-		global $wpdb;
-		$part_table = $wpdb->prefix . 'mvs_conversation_participants';
-		$conv_table = $wpdb->prefix . 'mvs_conversations';
-
-		// phpcs:disable WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
-		$headless = (int) $wpdb->get_var(
-			$wpdb->prepare(
-				"SELECT COUNT(*) FROM {$conv_table} c
-				WHERE c.id = %d AND c.type = 'group'
-				AND EXISTS ( SELECT 1 FROM {$part_table} WHERE conversation_id = c.id AND status = 'active' )
-				AND NOT EXISTS ( SELECT 1 FROM {$part_table} WHERE conversation_id = c.id AND status = 'active' AND role = 'admin' )",
-				$conversation_id
-			)
-		);
-		if ( 1 !== $headless ) {
+		$repo = \WPMediaVerse\Core\Plugin::container()->get( 'message_repository' );
+		if ( ! $repo->is_headless_group( $conversation_id ) ) {
 			return;
 		}
-		$pick = (int) $wpdb->get_var(
-			$wpdb->prepare(
-				"SELECT id FROM {$part_table} WHERE conversation_id = %d AND status = 'active' ORDER BY joined_at ASC, id ASC LIMIT 1",
-				$conversation_id
-			)
-		);
+		$pick = $repo->first_active_participant_row( $conversation_id );
 		if ( $pick > 0 ) {
-			$wpdb->update( $part_table, array( 'role' => 'admin' ), array( 'id' => $pick ), array( '%s' ), array( '%d' ) );
+			$repo->make_admin( $pick );
 		}
-		// phpcs:enable
 	}
 
 	/**
@@ -2690,14 +2658,7 @@ class MessagingService {
 	 * @return array{content:string,sender:string,deleted:bool}|null
 	 */
 	public function get_message_for_moderation( int $message_id ): ?array {
-		global $wpdb;
-
-		$msg_table = $wpdb->prefix . 'mvs_messages';
-
-		// phpcs:ignore WordPress.DB.DirectDatabaseQuery
-		$msg = $wpdb->get_row(
-			$wpdb->prepare( "SELECT sender_id, content, is_deleted, deleted_for_all FROM {$msg_table} WHERE id = %d", $message_id )
-		);
+		$msg = \WPMediaVerse\Core\Plugin::container()->get( 'message_repository' )->moderation_row( $message_id );
 		if ( ! $msg ) {
 			return null;
 		}

@@ -83,8 +83,9 @@ final class Idempotency {
 		$hash      = md5( $scope . '|' . $user_id . '|' . $key );
 		$transient = 'mvs_idem_' . $hash;
 		$lock      = 'mvs_idem_' . md5( $wpdb->prefix . $hash );
+		$locks     = new \WPMediaVerse\Repository\LockRepository();
 
-		$got = $wpdb->get_var( $wpdb->prepare( 'SELECT GET_LOCK(%s, 0)', $lock ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+		$got = $locks->acquire( $lock );
 		// '0': another request holds it. NULL: the server refused named locks (some clusters and proxies do); then run
 		// unlocked, the stored key still catching a later retry, rather than answer 409 forever.
 		if ( '0' === (string) $got ) {
@@ -117,7 +118,7 @@ final class Idempotency {
 			return $result;
 		} finally {
 			if ( null !== $got ) {
-				$wpdb->query( $wpdb->prepare( 'SELECT RELEASE_LOCK(%s)', $lock ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+				$locks->release( $lock );
 			}
 		}
 	}
