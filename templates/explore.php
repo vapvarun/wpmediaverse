@@ -543,7 +543,7 @@ $mvs_archive_url = \WPMediaVerse\Core\Plugin::container()->get( 'template_helper
 	<?php else : ?>
 		<?php
 		// One panel for every reason the feed is empty, shared with every Pro feed layout.
-		echo \WPMediaVerse\Core\Plugin::container()->get( 'template_helpers' )->render_explore_empty_state( // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- the helper escapes.
+		$mvs_empty_state = \WPMediaVerse\Core\Plugin::container()->get( 'template_helpers' )->render_explore_empty_state(
 			array(
 				'archive_url' => $mvs_archive_url,
 				'search'      => (string) $mvs_search,
@@ -553,6 +553,7 @@ $mvs_archive_url = \WPMediaVerse\Core\Plugin::container()->get( 'template_helper
 				'invalid_cat' => (string) ( $mvs_invalid_filter_cat ?? '' ),
 			)
 		);
+		echo $mvs_empty_state; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- the helper escapes.
 		?>
 	<?php endif; ?>
 
