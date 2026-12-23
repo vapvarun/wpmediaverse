@@ -141,6 +141,63 @@ class GroupAdminContinuityTest extends WP_UnitTestCase {
 		$this->assertGreaterThan( $queries, $wpdb->num_queries );
 	}
 
+	/**
+	 * Run with Messages switched off: the `messaging` service is then not registered (Plugin::init_messaging),
+	 * but stored groups are kept, so deleting or erasing their admin must still work and still pass the role on.
+	 *
+	 * @param callable $run What to do while Messages is off.
+	 */
+	private function with_messages_off( callable $run ): void {
+		$container = \WPMediaVerse\Core\Plugin::container();
+		$saved     = array();
+		foreach ( array( 'factories', 'instances' ) as $prop ) {
+			$ref = new \ReflectionProperty( $container, $prop );
+			$ref->setAccessible( true );
+			$list            = $ref->getValue( $container );
+			$saved[ $prop ]  = $list;
+			unset( $list['messaging'] );
+			$ref->setValue( $container, $list );
+		}
+		try {
+			$this->assertFalse( $container->has( 'messaging' ) );
+			$run();
+		} finally {
+			foreach ( $saved as $prop => $list ) {
+				$ref = new \ReflectionProperty( $container, $prop );
+				$ref->setAccessible( true );
+				$ref->setValue( $container, $list );
+			}
+		}
+	}
+
+	public function test_with_messages_off_a_deleted_admin_still_leaves_the_group_an_admin(): void {
+		require_once ABSPATH . 'wp-admin/includes/user.php';
+		list( $ann, $bob ) = self::factory()->user->create_many( 2 );
+		$group             = $this->service->create_group_conversation( $ann, array( $bob ), 'Trip' );
+
+		$this->with_messages_off(
+			static function () use ( $ann ) {
+				wp_delete_user( $ann );
+			}
+		);
+
+		$this->assertSame( 'admin', $this->role( $group, $bob ) );
+	}
+
+	public function test_with_messages_off_an_erased_admin_still_leaves_the_group_an_admin(): void {
+		$ann   = self::factory()->user->create( array( 'user_email' => 'erase-off@example.org' ) );
+		$bob   = self::factory()->user->create();
+		$group = $this->service->create_group_conversation( $ann, array( $bob ), 'Trip' );
+
+		$this->with_messages_off(
+			static function () {
+				( new \WPMediaVerse\Services\GDPRService() )->erase_social( 'erase-off@example.org' );
+			}
+		);
+
+		$this->assertSame( 'admin', $this->role( $group, $bob ) );
+	}
+
 	public function test_a_direct_chat_never_gets_an_admin(): void {
 		list( $me, $them ) = self::factory()->user->create_many( 2 );
 		$conv              = (int) $this->service->find_or_create_conversation( $me, $them )['conversation_id'];

@@ -299,8 +299,7 @@ class ReportService {
 			// link into a private conversation.
 			// Reports outlive the Messages switch: with it off there is no
 			// `messaging` service, but the stored message still has to be read.
-			$container = \WPMediaVerse\Core\Plugin::container();
-			$messaging = $container->has( 'messaging' ) ? $container->get( 'messaging' ) : new \WPMediaVerse\Messaging\MessagingService();
+			$messaging = \WPMediaVerse\Core\Plugin::messaging_service();
 			// The stored words, even after the sender deleted it: a delete must not remove the evidence.
 			$preview = $messaging->get_message_for_moderation( $id );
 			if ( ! $preview ) {

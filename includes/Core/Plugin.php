@@ -3668,6 +3668,19 @@ JS;
 	}
 
 	/**
+	 * The messaging engine for code that works on stored conversations whatever the Messages switch says
+	 * (reports, account deletion, data erasure). With Messages off the `messaging` service is not registered,
+	 * so this builds one; the tables and their rows are kept while the switch is off.
+	 *
+	 * @since 2.8.2
+	 * @return \WPMediaVerse\Messaging\MessagingService
+	 */
+	public static function messaging_service(): \WPMediaVerse\Messaging\MessagingService {
+		$container = self::container();
+		return $container->has( 'messaging' ) ? $container->get( 'messaging' ) : new \WPMediaVerse\Messaging\MessagingService();
+	}
+
+	/**
 	 * Whether private messaging is on (Settings > Messages, filterable).
 	 *
 	 * @since 2.6.0

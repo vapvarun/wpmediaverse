@@ -364,7 +364,7 @@ class GDPRService {
 		);
 
 		// Groups this member ran: they leave first, which hands each one a new admin before their rows go.
-		$messaging = \WPMediaVerse\Core\Plugin::container()->get( 'messaging' );
+		$messaging = \WPMediaVerse\Core\Plugin::messaging_service();
 		foreach ( $messaging->admin_group_ids( (int) $user->ID ) as $group_id ) {
 			$messaging->leave_conversation( $group_id, (int) $user->ID );
 		}

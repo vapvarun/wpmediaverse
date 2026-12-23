@@ -330,7 +330,7 @@ class UserDeletionService {
 		// runs until a pass finds nothing; media is left to the cascade above.
 		// Groups this member ran: they leave first, which hands each one a new admin now. The purge below may
 		// finish in a background job, and a group must not wait for it without an admin.
-		$messaging = \WPMediaVerse\Core\Plugin::container()->get( 'messaging' );
+		$messaging = \WPMediaVerse\Core\Plugin::messaging_service();
 		foreach ( $messaging->admin_group_ids( $user_id ) as $group_id ) {
 			$messaging->leave_conversation( $group_id, $user_id );
 		}
