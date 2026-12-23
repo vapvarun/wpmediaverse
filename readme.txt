@@ -137,6 +137,8 @@ Specific People privacy works, comment counts stay right, messages handle reacti
 * Improve  - An expired signed link to members-only, followers or private media still opens for a signed-in member who may see it.
 * Improve  - Push and notification text arrive in the recipient's language.
 * Improve  - Picking your own message reaction again takes it off, and reaction chips have a name for screen readers.
+* Improve  - Document lists show the whole date, however long it is.
+* Improve  - On a phone, the chat panel's conversation list scrolls inside the panel.
 * Fix      - A media link whose name is only digits (camera files such as 1000136963.jpg) opens that item, not a missing page or another item; new uploads get a name such as media-1000136963.
 * Fix      - Hide on Desktop, Tablet and Mobile now works on every block; a block already set to hide starts hiding after the update.
 * Fix      - Specific People privacy now opens an item to the people listed; before, nobody on the list could see it.
@@ -149,7 +151,12 @@ Specific People privacy works, comment counts stay right, messages handle reacti
 * Fix      - Pinning more conversations than allowed says so instead of failing with an error.
 * Fix      - A suspended member may delete their own comment but not edit it.
 * Fix      - Uninstalling with --deactivate no longer logs a fatal error from the bundled Action Scheduler.
+* Fix      - A message or photo caption keeps the line breaks you typed.
+* Fix      - Descriptions and album and collection titles show "&" as typed.
+* Fix      - Edit, tags, replace, share, report and download work on a site installed in a subfolder.
 * Security - The app sign-in password field accepts the account password only.
+* Security - A private or members-only album or collection has no embed card for anyone, and a card saved before it went hidden stops showing.
+* Security - Message moderation reads the text as the reader sees it, link addresses and titles included, so a coded word or a hidden link cannot pass the word filter.
 * Dev      - GET /mvs/v1/app/config carries the app contract: app, contract_version, app_enabled, links and messaging.max_pinned. The app connects only when a plugin answers mvs_app_enabled with true; Pro does while its licence is active.
 * Dev      - App sign-in answers in the standard shape, refuses where the app is turned off, and a reconnect replaces only our own app's older credentials.
 * Dev      - Push keeps one device row per app install, names the app with app_id, and answers the host's mediaverse_app_reaches_user filter.
@@ -159,6 +166,8 @@ Specific People privacy works, comment counts stay right, messages handle reacti
 * Dev      - A standalone site's REST CORS lets browser clients send Idempotency-Key, If-None-Match, If-Modified-Since and Range, and read ETag and the message cursors.
 * Dev      - New TemplateHelpers::render_explore_empty_state() draws the empty Explore panel for every feed layout.
 * Dev      - New wp mvs recount-comments repairs stored comment counts on demand.
+* Dev      - /feed, /me/notifications and /media send the next page's cursor in X-MVS-Next-Cursor, and media queries take authors_not_in and search_tags.
+* Dev      - /mvs/v1/app/config carries report_reasons and the shared branding block, and follower and following lists carry follow_requested.
 * Dev      - Templates updated (2.8.2): explore.php, partials/chat-message.php.
 * Compat   - Requires WPMediaVerse Pro 2.8.2 when Pro is active. Install both updates together.
 
