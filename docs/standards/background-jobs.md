@@ -212,6 +212,8 @@ All Action Scheduler jobs are in group `mvs`. Retention is the rule in 3.8.
 | `mvs_tag_merge_batch` | large tag merge in admin | 1, continues per batch | `[ source, target, offset ]` |
 | `mvs_tag_forget_batch` | tag deleted | 1 per `FORGET_BATCH` items (first runs inline) | `[ name, ids ]` (exception 3.2) |
 | `mvs_close_orphan_reports` | migration v46 | 1, continues per 500 reports | `[ cursor ]` |
+| `mvs_term_names_refresh` | category renamed or deleted, tag renamed | 1 per 200 items (first runs inline) | `[ taxonomy, ids ]` |
+| `mvs_category_names_repair` | migration v52 | 1, continues per 200 items | `[ cursor ]` |
 | `mvs_recount_media_comments` | migration v50; rerun by hand with `wp mvs recount-comments` | 1, continues per 500 media | `[ cursor ]` |
 | `mvs_move_chat_attachments` | upgrade / chat-files repair | 1, continues per 25 | none |
 | `mvs_repair_storage_paths` | post-update storage repair | 1, continues per 25 | `[ cursor ]` |
@@ -335,6 +337,8 @@ The last column says what repairs a job if it is lost anyway.
 | `mvs_cloud_repatriate_media` | finishes a privacy change already made | manual `wp mvs migrate-storage --from=<cloud> --to=local --include-non-public --media-id=<id>`; nothing finds which |
 | `mvs_rotate_media_files` | finishes a privacy tightening, trash or rejection; old direct URLs stay valid until it runs | **none** |
 | `mvs_user_deletion_cascade`, `mvs_user_deletion_purge` | finishes a member deletion; the user id lives only here | **none** (the eraser needs the user to exist) |
+| `mvs_term_names_refresh` | finishes a category or tag change; the list of items lives only here | rename the term and back |
+| `mvs_category_names_repair` | the 2.8.3 check of stored category names runs once | rename the category and back |
 | `mvs_tag_forget_batch` | finishes a tag deletion; the name lives only here | **none** |
 | `mvs_tag_merge_batch` | finishes a merge an admin committed | merge again in Tags |
 | `mvs_repair_storage_paths` | a cancelled run leaves the state at `running` | `wp mvs repair-storage` |

@@ -1345,6 +1345,7 @@ class Plugin {
 		PublicListing::register();
 		MediaTag::register();
 		MediaCategory::register();
+		\WPMediaVerse\Taxonomies\StoredTermNames::register();
 	}
 
 	/**
