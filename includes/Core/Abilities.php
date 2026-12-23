@@ -175,6 +175,9 @@ class Abilities {
 					'required'    => true,
 				);
 			}
+			if ( isset( $schema['properties'] ) ) {
+				$schema['properties'] = self::describe_inputs( (array) $schema['properties'], (string) $name );
+			}
 			$has_required = false;
 			foreach ( (array) ( $schema['properties'] ?? array() ) as $prop ) {
 				$has_required = $has_required || ! empty( $prop['required'] );
@@ -185,6 +188,104 @@ class Abilities {
 			$args['input_schema'] = $schema;
 		}
 		return $args;
+	}
+
+	/**
+	 * Give every input a description an AI tool can act on: the one written on the
+	 * ability, else the text for that ability and name, else the text for the name.
+	 *
+	 * @param array  $props   Input properties.
+	 * @param string $ability Ability name.
+	 * @return array
+	 */
+	private static function describe_inputs( array $props, string $ability ): array {
+		$short = preg_replace( '#^wpmediaverse(-pro)?/#', '', $ability );
+		foreach ( $props as $key => $prop ) {
+			if ( ! is_array( $prop ) ) {
+				continue;
+			}
+			if ( empty( $prop['description'] ) ) {
+				$text = self::input_text( $short, (string) $key );
+				if ( '' !== $text ) {
+					$prop['description'] = $text;
+				}
+			}
+			if ( isset( $prop['properties'] ) ) {
+				$prop['properties'] = self::describe_inputs( (array) $prop['properties'], $ability );
+			}
+			if ( isset( $prop['items']['properties'] ) ) {
+				$prop['items']['properties'] = self::describe_inputs( (array) $prop['items']['properties'], $ability );
+			}
+			$props[ $key ] = $prop;
+		}
+		return $props;
+	}
+
+	/**
+	 * The description of an input, by ability and name.
+	 *
+	 * @param string $short Ability name without its namespace.
+	 * @param string $key   Input name.
+	 * @return string Empty when there is none (the abilities test then fails).
+	 */
+	private static function input_text( string $short, string $key ): string {
+		$specific = array(
+			'set-report-status:status'        => __( 'The status to give the report: resolved, dismissed, or pending to reopen it.', 'wpmediaverse' ),
+			'list-media:scope'                => __( 'Whose media: public (public items only), self (yours), followers (members you follow) or all.', 'wpmediaverse' ),
+			'list-albums:album_type'          => __( 'Only this kind: default (photo albums) or playlist (audio and video).', 'wpmediaverse' ),
+			'create-tag:name'                 => __( 'The tag name.', 'wpmediaverse' ),
+			'rename-tag:name'                 => __( 'The new tag name.', 'wpmediaverse' ),
+			'create-tag:slug'                 => __( 'The tag\'s short name in URLs. Made from the name when left out.', 'wpmediaverse' ),
+			'merge-tags:source_id'            => __( 'The tag to merge away. It is deleted.', 'wpmediaverse' ),
+			'merge-tags:target_id'            => __( 'The tag that gets the source tag\'s media.', 'wpmediaverse' ),
+			'reject-media:reason'             => __( 'Why the item is rejected, kept with it in the moderation log.', 'wpmediaverse' ),
+			'set-collection-rules:rules'      => __( 'The rules. An item must match every one.', 'wpmediaverse' ),
+			'set-collection-rules:key'        => __( 'What the rule checks.', 'wpmediaverse' ),
+			'set-collection-rules:value'      => __( 'What to match: a media type, tag or category name, member id, privacy, or a date as Y-m-d.', 'wpmediaverse' ),
+			'set-member-suspension:suspended' => __( 'true to suspend the member, false to restore them.', 'wpmediaverse' ),
+			'list-documents:folder'           => __( 'Only documents in this folder (folder id).', 'wpmediaverse' ),
+			'list-folders:parent'             => __( 'Only folders inside this folder (folder id). 0 or left out for the top level.', 'wpmediaverse' ),
+		);
+		if ( isset( $specific[ "$short:$key" ] ) ) {
+			return $specific[ "$short:$key" ];
+		}
+		if ( 'id' === $key ) {
+			$nouns = array(
+				'report'     => __( 'The report id, from list-reports.', 'wpmediaverse' ),
+				'member'     => __( 'The member\'s user id.', 'wpmediaverse' ),
+				'media'      => __( 'The media item id, from list-media.', 'wpmediaverse' ),
+				'album'      => __( 'The album id, from list-albums.', 'wpmediaverse' ),
+				'collection' => __( 'The collection id, from list-collections.', 'wpmediaverse' ),
+				'tag'        => __( 'The tag id, from list-tags.', 'wpmediaverse' ),
+				'challenge'  => __( 'The challenge id, from list-challenges.', 'wpmediaverse' ),
+			);
+			foreach ( $nouns as $noun => $text ) {
+				if ( false !== strpos( $short, $noun ) ) {
+					return $text;
+				}
+			}
+			return '';
+		}
+		$common = array(
+			'page'           => __( 'Which page of results, from 1.', 'wpmediaverse' ),
+			'per_page'       => __( 'Rows per page: 10 when left out, 100 at most.', 'wpmediaverse' ),
+			'status'         => __( 'Only rows with this status.', 'wpmediaverse' ),
+			's'              => __( 'Search words.', 'wpmediaverse' ),
+			'search'         => __( 'Search words.', 'wpmediaverse' ),
+			'order'          => __( 'Sort direction: asc or desc.', 'wpmediaverse' ),
+			'orderby'        => __( 'What to sort by.', 'wpmediaverse' ),
+			'author'         => __( 'Only items by this member (user id).', 'wpmediaverse' ),
+			'media_type'     => __( 'Only this kind of media.', 'wpmediaverse' ),
+			'title'          => __( 'The title.', 'wpmediaverse' ),
+			'description'    => __( 'The description, shown with the title.', 'wpmediaverse' ),
+			'privacy'        => __( 'Who can see it.', 'wpmediaverse' ),
+			'slug'           => __( 'Its short name in URLs.', 'wpmediaverse' ),
+			'tags'           => __( 'Tag names. They replace the item\'s tags.', 'wpmediaverse' ),
+			'categories'     => __( 'Category ids. They replace the item\'s categories.', 'wpmediaverse' ),
+			'album_type'     => __( 'default for a photo album, playlist for audio and video.', 'wpmediaverse' ),
+			'cover_media_id' => __( 'The media item (id) shown as the cover.', 'wpmediaverse' ),
+		);
+		return $common[ $key ] ?? '';
 	}
 
 	/**
@@ -1279,7 +1380,10 @@ class Abilities {
 					'slug'        => $text,
 					'privacy'     => $privacy,
 					'tags'        => $strings,
-					'categories'  => $strings,
+					'categories'  => array(
+						'type'  => 'array',
+						'items' => array( 'type' => 'integer' ),
+					),
 				),
 				'idempotent'  => true,
 				'output'      => $edited( $media_row ),

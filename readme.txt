@@ -129,6 +129,7 @@ Reaction emoji are Microsoft Fluent Emoji (https://github.com/microsoft/fluentui
 
 * New      - Administrators' tools (the abilities REST API, an MCP bridge, an AI chat) can set up MediaVerse, change its settings, add or remove demo content, and manage media, albums, collections, moderation and reports.
 * New      - More abilities for administrators' tools: tags, deleting albums and collections, smart collection rules, member storage limits and suspension, trash and restore, removing reported media and running the AI review again; lists answer 10 rows with a link to the admin screen, and every ability says what it answers.
+* Fix      - The update-media ability takes category ids, the way categories are saved, so sending a category name no longer clears an item's categories.
 * Fix      - The settings abilities read the upload role picker as the screen shows it, so sending it back no longer takes the right away from every role; an empty key removes it, and a switch refuses anything but true or false.
 * Improve  - Adding demo content through an ability can preview first with dry_run.
 * Improve  - The chat poll says when each other member last read the conversation, so apps refresh "Seen" without reloading the chat.

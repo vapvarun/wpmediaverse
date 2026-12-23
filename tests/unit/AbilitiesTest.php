@@ -667,4 +667,21 @@ class AbilitiesTest extends WP_UnitTestCase {
 		);
 		$this->assertSame( '', (string) get_user_meta( $other, 'mvs_suspended', true ) );
 	}
+
+	public function test_every_ability_input_says_what_it_means(): void {
+		$missing = array();
+		$walk    = static function ( array $props, string $path ) use ( &$walk, &$missing ): void {
+			foreach ( $props as $key => $prop ) {
+				if ( '' === trim( (string) ( $prop['description'] ?? '' ) ) ) {
+					$missing[] = $path . $key;
+				}
+				$walk( (array) ( $prop['properties'] ?? array() ), $path . $key . '.' );
+				$walk( (array) ( $prop['items']['properties'] ?? array() ), $path . $key . '[].' );
+			}
+		};
+		foreach ( $this->abilities() as $name => $ability ) {
+			$walk( (array) ( $ability->get_input_schema()['properties'] ?? array() ), $name . ':' );
+		}
+		$this->assertSame( array(), $missing, 'every input has a description' );
+	}
 }
