@@ -492,6 +492,8 @@ class AbilitiesTest extends WP_UnitTestCase {
 		update_option( 'mvs_battles_enabled', '0' );
 		delete_option( 'mvs_demo_seeded' );
 		global $wpdb;
+		// Pro's tournament sign-up opens its own transaction, which would commit this test's rows for every later test.
+		add_filter( 'query', static fn( $q ) => in_array( $q, array( 'START TRANSACTION', 'COMMIT' ), true ) ? 'SELECT 1' : $q );
 		$table     = $wpdb->prefix . 'mvs_competitions';
 		$has_table = (bool) $wpdb->get_var( $wpdb->prepare( 'SHOW TABLES LIKE %s', $table ) );
 		if ( $has_table ) {
