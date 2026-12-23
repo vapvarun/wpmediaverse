@@ -10,40 +10,6 @@
 	box-sizing: inherit;
 }
 
-/* Device visibility — toggled by DeviceVisibility component */
-.mvs-hide-desktop {
-	/* visible by default, hidden at desktop via media query below */
-}
-
-.mvs-hide-tablet {
-	/* hidden at tablet range */
-}
-
-.mvs-hide-mobile {
-	/* hidden at mobile range */
-}
-
-/* Desktop: > 1024px */
-@media (min-width: 1025px) {
-	.mvs-hide-desktop {
-		display: none !important;
-	}
-}
-
-/* Tablet: 768px - 1024px */
-@media (min-width: 768px) and (max-width: 1024px) {
-	.mvs-hide-tablet {
-		display: none !important;
-	}
-}
-
-/* Mobile: < 768px */
-@media (max-width: 767px) {
-	.mvs-hide-mobile {
-		display: none !important;
-	}
-}
-
 /* Reduced motion */
 @media (prefers-reduced-motion: reduce) {
 	[class^="wp-block-mvs-"] *,

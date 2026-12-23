@@ -238,8 +238,8 @@ class StandardAttributes {
 	/**
 	 * Visibility class names for a block wrapper.
 	 *
-	 * Each `hideOn*` boolean translates to a CSS-only utility class the
-	 * shared `src/shared/base.css` keys off. Returns a space-separated
+	 * Each `hideOn*` boolean becomes a marker class on the wrapper. The hiding itself is
+	 * MVS_CSS's per-block rule, so the classes only name the choice. Returns a space-separated
 	 * class list (may be empty).
 	 *
 	 * @param array<string, mixed> $attributes Block attributes.

@@ -47,6 +47,15 @@ class MVS_CSS {
 	 * @param string $default Unit to fall back to.
 	 * @return string
 	 */
+	/**
+	 * Hide-on toggle => the screen widths it hides the block at (desktop from 1025, tablet 768 to 1024, mobile to 767).
+	 */
+	private const HIDE_RANGES = array(
+		'hideOnDesktop' => '(min-width: 1025px)',
+		'hideOnTablet'  => '(min-width: 768px) and (max-width: 1024px)',
+		'hideOnMobile'  => '(max-width: 767px)',
+	);
+
 	private static function unit( $raw, string $default = 'px' ): string {
 		$mvs_unit = is_string( $raw ) ? strtolower( trim( $raw ) ) : '';
 
@@ -293,6 +302,14 @@ class MVS_CSS {
 
 		if ( ! empty( $mobile ) ) {
 			$css .= "@media (max-width: 767px) {\n  " . $selector . " {\n    " . implode( "\n    ", $mobile ) . "\n  }\n}\n";
+		}
+
+		// Hide on Desktop / Tablet / Mobile, at the same three ranges as the spacing above. Written here, for this
+		// block only, so every Free and Pro block that writes its CSS through MVS_CSS honours the toggle.
+		foreach ( self::HIDE_RANGES as $flag => $media ) {
+			if ( ! empty( $attrs[ $flag ] ) ) {
+				$css .= '@media ' . $media . " {\n  " . $selector . " {\n    display: none !important;\n  }\n}\n";
+			}
 		}
 
 		return $css;
