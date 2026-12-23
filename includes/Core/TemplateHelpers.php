@@ -2457,6 +2457,7 @@ class TemplateHelpers implements TemplateHelpersInterface {
 	 *     @type string $filter_cat  Resolved category slug filtered on.
 	 *     @type string $invalid_tag Tag slug that does not exist.
 	 *     @type string $invalid_cat Category slug that does not exist.
+	 *     @type string $type        Media type filtered on. Default the request's (explore_type()).
 	 * }
 	 * @return string Escaped HTML.
 	 */
@@ -2470,6 +2471,7 @@ class TemplateHelpers implements TemplateHelpersInterface {
 				'filter_cat'  => '',
 				'invalid_tag' => '',
 				'invalid_cat' => '',
+				'type'        => $this->explore_type(),
 			)
 		);
 		$archive_url = (string) $args['archive_url'];
@@ -2515,7 +2517,7 @@ class TemplateHelpers implements TemplateHelpersInterface {
 				'message' => __( 'Nothing matches this filter right now. Browse everything, or pick another filter.', 'wpmediaverse' ),
 				'actions' => $browse_all,
 			);
-		} elseif ( '' !== $this->explore_type() ) {
+		} elseif ( '' !== $args['type'] ) {
 			$state = array(
 				'icon'    => 'search-x',
 				'title'   => __( 'Nothing of this type yet', 'wpmediaverse' ),

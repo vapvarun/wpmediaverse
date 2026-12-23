@@ -221,6 +221,21 @@ class Plugin {
 	}
 
 	/**
+	 * Frontend-presence policy, the single enforcement point: when BuddyNext
+	 * owns the community UX, MediaVerse paints nothing on non-MVS surfaces.
+	 */
+	private static function init_frontend_presence(): void {
+		// Runs last so it can dequeue every `mvs-` handle (and `@mvs/` module)
+		// regardless of which class enqueued it — free, Pro, or future code.
+		add_action( 'wp_enqueue_scripts', array( self::class, 'enforce_frontend_presence' ), PHP_INT_MAX );
+		// Note what each MediaVerse block and shortcode enqueues, so the sweep above leaves it alone.
+		add_filter( 'pre_render_block', array( self::class, 'content_block_start' ), PHP_INT_MAX, 2 );
+		add_filter( 'render_block', array( self::class, 'content_block_end' ), 10, 2 );
+		add_filter( 'pre_do_shortcode_tag', array( self::class, 'content_shortcode_start' ), PHP_INT_MAX, 2 );
+		add_filter( 'do_shortcode_tag', array( self::class, 'content_shortcode_end' ), 10, 2 );
+	}
+
+	/**
 	 * Initialize the plugin.
 	 */
 	public static function init(): void {
@@ -526,16 +541,7 @@ class Plugin {
 		add_action( 'wp_enqueue_scripts', array( self::class, 'enqueue_shared_ui_assets' ) );
 		add_action( 'wp_footer', array( self::class, 'render_shared_ui_frame' ) );
 
-		// Frontend-presence policy — single enforcement point. When BuddyNext
-		// owns the community UX, MediaVerse paints nothing on non-MVS surfaces.
-		// Runs last so it can dequeue every `mvs-` handle (and `@mvs/` module)
-		// regardless of which class enqueued it — free, Pro, or future code.
-		add_action( 'wp_enqueue_scripts', array( self::class, 'enforce_frontend_presence' ), PHP_INT_MAX );
-		// Note what each MediaVerse block and shortcode enqueues, so the sweep above leaves it alone.
-		add_filter( 'pre_render_block', array( self::class, 'content_block_start' ), PHP_INT_MAX, 2 );
-		add_filter( 'render_block', array( self::class, 'content_block_end' ), 10, 2 );
-		add_filter( 'pre_do_shortcode_tag', array( self::class, 'content_shortcode_start' ), PHP_INT_MAX, 2 );
-		add_filter( 'do_shortcode_tag', array( self::class, 'content_shortcode_end' ), 10, 2 );
+		self::init_frontend_presence();
 
 		// Messaging — DM engine.
 		self::init_messaging();
@@ -1678,6 +1684,25 @@ class Plugin {
 	}
 
 	/**
+	 * Register the Load More stylesheet.
+	 *
+	 * Called on `wp_enqueue_scripts` and by the Explore Feed block's render: a block theme renders
+	 * the block before that hook, and enqueueing an unregistered handle does nothing.
+	 *
+	 * @since 2.8.2
+	 *
+	 * @return void
+	 */
+	public static function register_load_more_style(): void {
+		wp_register_style(
+			'mvs-load-more',
+			MVS_PLUGIN_URL . 'assets/css/frontend/load-more.css',
+			array(),
+			self::asset_version( 'assets/css/frontend/load-more.css' )
+		);
+	}
+
+	/**
 	 * Enqueue frontend styles and scripts on MVS pages.
 	 */
 	public static function enqueue_frontend_assets(): void {
@@ -1718,12 +1743,7 @@ class Plugin {
 		// load-more.js surfaces one translatable string (the retry error).
 		// Classic script — wire wp_set_script_translations like mvs-rest.
 		wp_set_script_translations( 'mvs-load-more', 'wpmediaverse', MVS_PLUGIN_DIR . 'languages' );
-		wp_register_style(
-			'mvs-load-more',
-			MVS_PLUGIN_URL . 'assets/css/frontend/load-more.css',
-			array(),
-			self::asset_version( 'assets/css/frontend/load-more.css' )
-		);
+		self::register_load_more_style();
 
 		$post_type  = get_post_type();
 		$is_mvs     = in_array( $post_type, array( 'mvs_album', 'mvs_collection' ), true );

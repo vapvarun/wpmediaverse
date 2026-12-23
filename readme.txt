@@ -180,7 +180,7 @@ Specific People privacy works, comment counts stay right, messages handle reacti
 * Fix      - Remove Demo Data does nothing on a site where demo content was never added.
 * Fix      - Saving the maximum upload size for the first time stores the size entered instead of a far larger one.
 * Fix      - With BuddyNext active, MediaVerse blocks and shortcodes on an ordinary page keep their styles, so the Explore Feed type buttons no longer show as plain browser buttons.
-* Fix      - The Explore Feed type buttons now filter the feed, and with two feeds on one page each button and Load More act on its own feed only.
+* Fix      - The Explore Feed type buttons now filter the feed and show the "Nothing of this type yet" panel when a type has no media, Load More keeps the search, the Load More button is styled on block themes, and with two feeds on one page each button and Load More act on its own feed only.
 * Security - The app sign-in password field accepts the account password only.
 * Security - A private or members-only album or collection has no embed card for anyone, and a card saved before it went hidden stops showing.
 * Security - Message moderation reads the text as the reader sees it, link addresses and titles included, so a coded word or a hidden link cannot pass the word filter.

@@ -138,7 +138,7 @@ async function loadPage( ctx, grid, page ) {
 		url.searchParams.set( 'page', page );
 		url.searchParams.set( 'per_page', ctx.perPage );
 		if ( ctx.filter ) url.searchParams.set( 'media_type', ctx.filter );
-		if ( ctx.search ) url.searchParams.set( 'search', ctx.search );
+		if ( ctx.search ) url.searchParams.set( 's', ctx.search );
 
 		const res = await window.mvsRest.restFetch( url.toString(), { signal: aborter.signal } );
 		if ( feedAborters.get( key ) !== aborter ) return;
@@ -152,8 +152,10 @@ async function loadPage( ctx, grid, page ) {
 		ctx.page = page;
 		ctx.hasMore = page < total;
 
-		if ( grid && 1 === page ) {
-			grid.replaceChildren();
+		if ( 1 === page ) {
+			// A type that matched nothing shows the empty panel; All always brings the grid back.
+			ctx.typeEmpty = '' !== ctx.filter && 0 === data.length;
+			if ( grid ) grid.replaceChildren();
 		}
 		// Append items to the grid using safe DOM methods. Mirrors the
 		// server-rendered card in render.php exactly: a typed grid item
