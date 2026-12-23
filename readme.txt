@@ -166,7 +166,7 @@ Specific People privacy works, comment counts stay right, messages handle reacti
 * Fix      - My Media no longer scrolls sideways on a phone when the notification bell shows an unread count.
 * Fix      - Edit, tags, replace, share, report and download work on a site installed in a subfolder.
 * Fix      - All Media and Documents say so when a bulk action is applied with nothing selected, instead of reloading with no message.
-* Fix      - The update-media ability takes category ids, the way categories are saved, so sending a category name no longer clears an item's categories.
+* Fix      - The update-media ability takes category ids, the way categories are saved, so sending a category name no longer clears an item's categories, and an id that does not exist is refused with nothing changed.
 * Fix      - The settings abilities read the upload role picker as the screen shows it, so sending it back no longer takes the right away from every role; an empty key removes it, and a switch refuses anything but true or false.
 * Fix      - A member who blocked you, or whom you blocked, no longer shows when they last read a shared chat.
 * Fix      - A bio with "<" or "&" comes back exactly as typed, in the app, on the profile and in the edit box, and text between "<" and ">" is no longer lost on save.
@@ -179,7 +179,7 @@ Specific People privacy works, comment counts stay right, messages handle reacti
 * Fix      - A real member whose login matches a demo member's is no longer given demo photos, an avatar or a streak.
 * Fix      - Remove Demo Data does nothing on a site where demo content was never added.
 * Fix      - Saving the maximum upload size for the first time stores the size entered instead of a far larger one.
-* Fix      - With BuddyNext active, MediaVerse blocks and shortcodes on an ordinary page keep their styles, so the Explore Feed type buttons no longer show as plain browser buttons.
+* Fix      - With BuddyNext active, MediaVerse blocks and shortcodes on an ordinary page keep their styles, so the Explore Feed type buttons no longer show as plain browser buttons and its photos keep their grid on block themes.
 * Fix      - The Explore Feed type buttons now filter the feed and show the "Nothing of this type yet" panel when a type has no media, Load More keeps the search, the Load More button is styled on block themes, and with two feeds on one page each button and Load More act on its own feed only.
 * Security - The app sign-in password field accepts the account password only.
 * Security - A private or members-only album or collection has no embed card for anyone, and a card saved before it went hidden stops showing.

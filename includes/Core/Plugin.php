@@ -481,7 +481,8 @@ class Plugin {
 		add_action( 'wp_enqueue_scripts', array( self::class, 'register_bp_shared_styles' ), 1 );
 
 		add_action( 'wp_enqueue_scripts', array( self::class, 'enqueue_frontend_assets' ) );
-		add_filter( 'render_block', array( self::class, 'enqueue_rest_client_for_block' ), 10, 2 );
+		// Before content_block_end(), which notes what the block needs for the BuddyNext sweep.
+		add_filter( 'render_block', array( self::class, 'enqueue_rest_client_for_block' ), 9, 2 );
 
 		// Auto-pair the mvs-confirm stylesheet whenever its script is enqueued.
 		// Runs late so any enqueue made by integrations (BP profile/group tabs,
@@ -1611,7 +1612,6 @@ class Plugin {
 	public static function enqueue_rest_client_for_block( $content, $block ) {
 		if ( 0 === strpos( (string) ( $block['blockName'] ?? '' ), 'mvs/' ) ) {
 			wp_enqueue_script( 'mvs-rest' );
-			// The handle is registered on every front-end request (register_bp_shared_styles, priority 1).
 			wp_enqueue_style( 'mvs-frontend' );
 		}
 
@@ -3583,6 +3583,8 @@ JS;
 	 * @return void
 	 */
 	private static function content_render_start(): void {
+		// A block theme renders before wp_enqueue_scripts: a handle not registered yet is not in the queue to note.
+		self::register_bp_shared_styles();
 		self::$content_marks[] = self::queued_mvs_handles();
 	}
 

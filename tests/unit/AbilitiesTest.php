@@ -472,6 +472,39 @@ class AbilitiesTest extends WP_UnitTestCase {
 		$this->assertSame( 'Old lighthouse', $repo->get( $media, 'title' ) );
 	}
 
+	public function test_update_media_refuses_an_unknown_category_and_keeps_the_ones_it_has(): void {
+		$repo  = Plugin::container()->get( 'media_repository' );
+		$media = (int) $repo->insert(
+			array(
+				'title'       => 'Harbour',
+				'post_author' => $this->admin,
+				'media_type'  => 'image',
+				'privacy'     => 'public',
+			)
+		);
+		$keep  = self::factory()->term->create( array( 'taxonomy' => 'mvs_category', 'name' => 'QA keep' ) );
+		$other = self::factory()->term->create( array( 'taxonomy' => 'mvs_category', 'name' => 'QA other' ) );
+		$ids   = static fn(): array => array_map( 'intval', wp_get_object_terms( $media, 'mvs_category', array( 'fields' => 'ids' ) ) );
+		$set   = $this->call( 'wpmediaverse/update-media', array( 'id' => $media, 'categories' => array( $keep ) ) );
+		$this->assertSame( array( $keep ), $ids() );
+		$this->assertSame( array( 'categories' => array() ), $set->get_data()['previous'] );
+
+		$wrong = array(
+			array( 'categories' => array( 999999 ) ),
+			array( 'categories' => array( $other, 999999 ), 'title' => 'Changed' ),
+			array( 'categories' => array( 999999 ), 'dry_run' => true ),
+		);
+		foreach ( $wrong as $input ) {
+			$res = $this->call( 'wpmediaverse/update-media', array( 'id' => $media ) + $input );
+			$this->assertSame( 400, $res->get_status(), wp_json_encode( $input ) );
+			$this->assertSame( array( $keep ), $ids() );
+			$this->assertSame( 'Harbour', $repo->get( $media, 'title' ), 'nothing else was saved either' );
+		}
+
+		$this->assertSame( 200, $this->call( 'wpmediaverse/update-media', array( 'id' => $media, 'categories' => array() ) )->get_status() );
+		$this->assertSame( array(), $ids(), 'an empty list still clears' );
+	}
+
 	public function test_remove_demo_refuses_on_a_site_that_was_never_seeded(): void {
 		delete_option( 'mvs_demo_seeded' );
 		$member = self::factory()->user->create( array( 'role' => 'author' ) );

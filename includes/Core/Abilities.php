@@ -1398,6 +1398,7 @@ class Abilities {
 		);
 		$edited         = static fn( array $item ): array => self::object_schema(
 			$item + array(
+				'previous' => array( 'type' => 'object' ),
 				'dry_run'  => $bool,
 				'current'  => array( 'type' => 'object' ),
 				'proposed' => array( 'type' => 'object' ),
@@ -1481,6 +1482,8 @@ class Abilities {
 				'method'      => 'PATCH',
 				'route'       => '/mvs/v1/media/{id}',
 				'read_route'  => '/mvs/v1/media/{id}',
+				'previous'    => true,
+				'check'       => static fn( array $input ) => \WPMediaVerse\REST\Controller\MediaController::unknown_categories( (array) ( $input['categories'] ?? array() ) ),
 				'props'       => array(
 					'id'          => $id,
 					'title'       => $text,
@@ -1574,6 +1577,7 @@ class Abilities {
 				'method'      => 'PATCH',
 				'route'       => '/mvs/v1/albums/{id}',
 				'read_route'  => '/mvs/v1/albums/{id}',
+				'previous'    => true,
 				'props'       => array(
 					'id'             => $id,
 					'title'          => $text,
@@ -1657,6 +1661,7 @@ class Abilities {
 				'method'      => 'PATCH',
 				'route'       => '/mvs/v1/collections/{id}',
 				'read_route'  => '/mvs/v1/collections/{id}',
+				'previous'    => true,
 				'props'       => array(
 					'id'          => $id,
 					'title'       => $text,
@@ -2172,6 +2177,11 @@ class Abilities {
 				return $current;
 			}
 			$before = array_intersect_key( (array) $current['data'], $input );
+			// The route's own refusal, asked first so a dry run gives the same answer.
+			$refused = isset( $row['check'] ) ? call_user_func( $row['check'], $input ) : null;
+			if ( $refused ) {
+				return $refused;
+			}
 			if ( $dry_run ) {
 				return array(
 					'dry_run'  => true,

@@ -19,8 +19,12 @@ class ExploreFeedBlockAssetsTest extends WP_UnitTestCase {
 
 	public function set_up(): void {
 		parent::set_up();
+		// Noted once per request; each test is its own request.
+		( new \ReflectionProperty( Plugin::class, 'content_handles' ) )->setValue( null, array( 'style' => array(), 'script' => array() ) );
 		wp_deregister_style( 'mvs-load-more' );
 		wp_dequeue_style( 'mvs-explore-feed-style' );
+		wp_dequeue_style( 'mvs-frontend' );
+		wp_deregister_style( 'mvs-frontend' ); // A block theme renders before wp_enqueue_scripts registers it.
 		Plugin::container()->get( 'media_repository' )->insert(
 			array(
 				'title'             => 'Item',
@@ -59,6 +63,17 @@ class ExploreFeedBlockAssetsTest extends WP_UnitTestCase {
 
 		$this->assertTrue( wp_style_is( 'mvs-explore-feed-style', 'enqueued' ) );
 		$this->assertTrue( wp_style_is( 'mvs-load-more', 'enqueued' ) );
+		$this->assertTrue( wp_style_is( 'mvs-frontend', 'enqueued' ), 'The grid is drawn by the main stylesheet.' );
+	}
+
+	public function test_the_buddynext_sweep_still_removes_the_main_stylesheet_from_a_page_without_a_block(): void {
+		add_filter( 'mvs_buddynext_active', '__return_true', 99 );
+		Plugin::register_bp_shared_styles();
+		wp_enqueue_style( 'mvs-frontend' );
+
+		Plugin::enforce_frontend_presence();
+
+		$this->assertFalse( wp_style_is( 'mvs-frontend', 'enqueued' ) );
 	}
 
 	public function test_a_type_with_no_media_has_the_explore_type_panel_ready(): void {

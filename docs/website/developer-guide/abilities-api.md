@@ -53,7 +53,7 @@ Every ability also declares what it answers (`output_schema`), so a tool can che
 | `wpmediaverse/seed-demo` | Adds the sample gallery. Refused if it is already there. |
 | `wpmediaverse/remove-demo` | Removes the demo members, everything they own and the demo competitions, and puts back the competition switches. Refused on a site that was never seeded. |
 | `wpmediaverse/list-media`, `get-media` | Media with filters, or one item. |
-| `wpmediaverse/update-media`, `delete-media` | Change title, description, slug, privacy, tags or categories; or delete an item for good. |
+| `wpmediaverse/update-media`, `delete-media` | Change title, description, slug, privacy, tags or categories; or delete an item for good. An update answers the old values under `previous`, and a category id that does not exist is refused with nothing changed. |
 | `wpmediaverse/trash-media`, `restore-media` | Move an item to the trash, or bring it back, as the Media screen does. |
 | `wpmediaverse/list-albums`, `create-album`, `update-album`, `delete-album` | Albums and playlists. Deleting an album keeps its photos. |
 | `wpmediaverse/list-collections`, `create-collection`, `update-collection`, `delete-collection` | Collections. Deleting one keeps its media. |
