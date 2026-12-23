@@ -990,6 +990,27 @@ class TemplateHelpers implements TemplateHelpersInterface {
 	}
 
 	/**
+	 * An album or collection description as its page shows it.
+	 *
+	 * The description goes through the_content like any post, but a shortcode a
+	 * member typed in it stays text: "[" is written as "&#x5B;", which shows as
+	 * "[" and is never read as a shortcode. An author trusted with unfiltered
+	 * HTML keeps working shortcodes (same rule as WP Career Board).
+	 *
+	 * @since 2.8.3
+	 *
+	 * @param \WP_Post $post Album or collection.
+	 * @return string Description HTML, filtered by the_content.
+	 */
+	public static function description_html( \WP_Post $post ): string {
+		$content = (string) $post->post_content;
+		if ( ! user_can( (int) $post->post_author, 'unfiltered_html' ) ) { // phpcs:ignore WordPress.WP.Capabilities -- a property of the author, not a gate for the viewer.
+			$content = str_replace( '[', '&#x5B;', $content );
+		}
+		return (string) apply_filters( 'the_content', $content ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- core filter.
+	}
+
+	/**
 	 * A saved title, description or comment as the member typed it, for an edit field or a script that shows it
 	 * as text (JSON, textContent).
 	 *

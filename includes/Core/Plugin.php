@@ -250,6 +250,7 @@ class Plugin {
 
 		$shortcodes = new Shortcodes();
 		$shortcodes->init();
+		\WPMediaVerse\Blocks\BlockOutput::boot(); // Typed "[" in our blocks and shortcodes stays text.
 
 		$templates = new TemplateLoader();
 		$templates->init();

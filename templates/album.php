@@ -131,7 +131,7 @@ $mvs_archive_url = \WPMediaVerse\Core\Plugin::container()->get( 'template_helper
 
 				</div>
 				<?php if ( get_the_content() ) : ?>
-					<div class="mvs-collection-card-desc"><?php the_content(); ?></div>
+					<div class="mvs-collection-card-desc"><?php echo \WPMediaVerse\Core\TemplateHelpers::description_html( get_post() ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- the_content output, as the_content() prints it. ?></div>
 				<?php endif; ?>
 
 				<?php if ( $mvs_can_remove_album ) : ?>

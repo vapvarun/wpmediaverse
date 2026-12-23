@@ -98,7 +98,7 @@ require MVS_PLUGIN_DIR . 'templates/partials/router-region-open.php';
 					<?php // Manual vs smart and the matching rules are curation settings (edited in wp-admin); visitors only see the result. ?>
 				</div>
 				<?php if ( get_the_content() ) : ?>
-					<div class="mvs-collection-card-desc"><?php the_content(); ?></div>
+					<div class="mvs-collection-card-desc"><?php echo \WPMediaVerse\Core\TemplateHelpers::description_html( get_post() ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- the_content output, as the_content() prints it. ?></div>
 				<?php endif; ?>
 			</div>
 
