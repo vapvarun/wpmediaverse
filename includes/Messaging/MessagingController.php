@@ -697,7 +697,9 @@ class MessagingController extends WP_REST_Controller {
 			$older    = $this->service->get_messages( $conv_id, $user_id, $around + 1, $older_n );
 			$newer    = $newer_n > 0 ? $this->service->get_messages( $conv_id, $user_id, 0, $newer_n, $around ) : array();
 			$response = new WP_REST_Response( array_merge( $older, $newer ), 200 );
-			$this->set_cursor_headers( $response, $older, $older_n, $newer, $newer_n );
+			$this->set_cursor_headers( $response, $older, $older_n, null, 0 );
+			$last = $newer ? (int) end( $newer )->id : $around;
+			$response->header( 'X-MVS-Newer-Cursor', $this->service->get_messages( $conv_id, $user_id, 0, 1, $last ) ? (string) $last : '' );
 			return $response;
 		}
 
@@ -711,6 +713,11 @@ class MessagingController extends WP_REST_Controller {
 
 		$response = new WP_REST_Response( $messages, 200 );
 		$this->set_cursor_headers( $response, $messages, $per_page, $after > 0 ? $messages : null, $per_page );
+		if ( $after > 0 ) {
+			// How full the page is says nothing about the older side: ask.
+			$first = $messages ? (int) reset( $messages )->id : $after + 1;
+			$response->header( 'X-MVS-Next-Cursor', $this->service->get_messages( $conv_id, $user_id, $first, 1 ) ? (string) $first : '' );
+		}
 		return $response;
 	}
 
