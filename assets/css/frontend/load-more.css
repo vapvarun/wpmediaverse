@@ -16,8 +16,11 @@
 	gap: 8px;
 	min-height: var(--mvs-touch-min, 44px);
 	padding: 0 24px;
-	font-size: 14px;
-	font-weight: 500;
+	/* The block's Typography (MVS_CSS sets the variables), scaled: 14px / 500 when nothing is set. */
+	font-size: calc(var(--mvs-font-size, 16px) * 0.875);
+	font-weight: var(--mvs-font-weight, 500);
+	letter-spacing: var(--mvs-letter-spacing, normal);
+	text-transform: var(--mvs-text-transform, none);
 	border-radius: var(--mvs-radius-sm, 6px);
 	border: 1px solid var(--mvs-border-control);
 	background: var(--mvs-surface);
@@ -80,7 +83,7 @@
 		 * Tightening the padding and type for small screens is right; taking the
 		 * target with them was not. Basecamp 10252222115.
 		 */
-		font-size: 13px;
+		font-size: calc(var(--mvs-font-size, 16px) * 0.8125);
 	}
 }
 

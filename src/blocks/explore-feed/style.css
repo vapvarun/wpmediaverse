@@ -12,7 +12,11 @@
 	border-radius: 20px;
 	background: var(--mvs-surface);
 	cursor: pointer;
-	font-size: 13px;
+	/* The block's Typography, scaled: 13px when the block sets no size. */
+	font-size: calc(var(--mvs-font-size, 16px) * 0.8125);
+	font-weight: var(--mvs-font-weight, 400);
+	letter-spacing: var(--mvs-letter-spacing, normal);
+	text-transform: var(--mvs-text-transform, none);
 	transition: all 0.2s;
 }
 
@@ -36,7 +40,10 @@ input.mvs-explore-search {
 	padding: 8px 16px;
 	border: 1px solid var(--mvs-border-control);
 	border-radius: 20px;
-	font-size: 14px;
+	font-size: calc(var(--mvs-font-size, 16px) * 0.875);
+	font-weight: var(--mvs-font-weight, 400);
+	letter-spacing: var(--mvs-letter-spacing, normal);
+	text-transform: var(--mvs-text-transform, none);
 }
 
 input.mvs-explore-search:focus {
@@ -112,7 +119,10 @@ input.mvs-explore-search:focus-visible {
 }
 
 .mvs-explore-suggestion__title {
-	font-size: 14px;
+	font-size: calc(var(--mvs-font-size, 16px) * 0.875);
+	font-weight: var(--mvs-font-weight, 400);
+	letter-spacing: var(--mvs-letter-spacing, normal);
+	text-transform: var(--mvs-text-transform, none);
 	color: var( --mvs-text, #1d2327 );
 	overflow: hidden;
 	text-overflow: ellipsis;

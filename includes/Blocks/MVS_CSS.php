@@ -245,18 +245,20 @@ class MVS_CSS {
 			$desktop[] = sprintf( 'box-shadow: %dpx %dpx %dpx %dpx %s;', $h, $v, $b, $s, $c );
 		}
 
-		// Font size (responsive).
+		// Font size (responsive). Each typography value is also set as a --mvs-* variable: a block's buttons and
+		// fields keep their own size and weight through the browser's form styles, so they read these instead
+		// (font-size as a share of the block size), and fall back to their usual look when nothing is set.
 		if ( isset( $attrs['fontSize'] ) && '' !== $attrs['fontSize'] ) {
 			$unit      = self::unit( $attrs['fontSizeUnit'] ?? '', 'px' );
-			$desktop[] = sprintf( 'font-size: %s%s;', floatval( $attrs['fontSize'] ), $unit );
+			$desktop[] = sprintf( 'font-size: %1$s%2$s; --mvs-font-size: %1$s%2$s;', floatval( $attrs['fontSize'] ), $unit );
 		}
 		if ( isset( $attrs['fontSizeTablet'] ) && '' !== $attrs['fontSizeTablet'] ) {
 			$unit      = self::unit( $attrs['fontSizeUnit'] ?? '', 'px' );
-			$tablet[] = sprintf( 'font-size: %s%s;', floatval( $attrs['fontSizeTablet'] ), $unit );
+			$tablet[] = sprintf( 'font-size: %1$s%2$s; --mvs-font-size: %1$s%2$s;', floatval( $attrs['fontSizeTablet'] ), $unit );
 		}
 		if ( isset( $attrs['fontSizeMobile'] ) && '' !== $attrs['fontSizeMobile'] ) {
 			$unit      = self::unit( $attrs['fontSizeUnit'] ?? '', 'px' );
-			$mobile[] = sprintf( 'font-size: %s%s;', floatval( $attrs['fontSizeMobile'] ), $unit );
+			$mobile[] = sprintf( 'font-size: %1$s%2$s; --mvs-font-size: %1$s%2$s;', floatval( $attrs['fontSizeMobile'] ), $unit );
 		}
 
 		// Font family.
@@ -268,7 +270,7 @@ class MVS_CSS {
 		// Font weight.
 		$mvs_font_weight = self::style_value( 'font-weight', $attrs['fontWeight'] ?? '' );
 		if ( '' !== $mvs_font_weight ) {
-			$desktop[] = sprintf( 'font-weight: %s;', $mvs_font_weight );
+			$desktop[] = sprintf( 'font-weight: %1$s; --mvs-font-weight: %1$s;', $mvs_font_weight );
 		}
 
 		// Line height.
@@ -280,13 +282,13 @@ class MVS_CSS {
 
 		// Letter spacing.
 		if ( isset( $attrs['letterSpacing'] ) && '' !== $attrs['letterSpacing'] ) {
-			$desktop[] = sprintf( 'letter-spacing: %spx;', floatval( $attrs['letterSpacing'] ) );
+			$desktop[] = sprintf( 'letter-spacing: %1$spx; --mvs-letter-spacing: %1$spx;', floatval( $attrs['letterSpacing'] ) );
 		}
 
 		// Text transform.
 		$mvs_text_transform = self::style_value( 'text-transform', $attrs['textTransform'] ?? '' );
 		if ( '' !== $mvs_text_transform ) {
-			$desktop[] = sprintf( 'text-transform: %s;', $mvs_text_transform );
+			$desktop[] = sprintf( 'text-transform: %1$s; --mvs-text-transform: %1$s;', $mvs_text_transform );
 		}
 
 		return self::rules( $selector, $desktop, $tablet, $mobile ) . self::hide_rules( $selector, $attrs );
