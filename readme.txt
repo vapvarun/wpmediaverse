@@ -125,6 +125,11 @@ Reaction emoji are Microsoft Fluent Emoji (https://github.com/microsoft/fluentui
 
 == Changelog ==
 
+= 2.8.3 - Unreleased =
+
+* Improve  - The chat poll says when each other member last read the conversation, so apps refresh "Seen" without reloading the chat.
+* Fix      - A member who blocked you, or whom you blocked, no longer shows when they last read a shared chat.
+
 = 2.8.2 - December 2026 =
 
 Specific People privacy works, comment counts stay right, messages handle reactions and deletions properly, and the app contract is complete for sign-in, push and offline sync. Lockstep with WPMediaVerse Pro 2.8.2 - install and test both together.
