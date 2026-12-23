@@ -194,9 +194,9 @@ class Abilities {
 	 * Give every input a description an AI tool can act on: the one written on the
 	 * ability, else the text for that ability and name, else the text for the name.
 	 *
-	 * @param array  $props   Input properties.
+	 * @param array<string, mixed> $props   Input properties.
 	 * @param string $ability Ability name.
-	 * @return array
+	 * @return array<string, mixed>
 	 */
 	private static function describe_inputs( array $props, string $ability ): array {
 		$short = preg_replace( '#^wpmediaverse(-pro)?/#', '', $ability );
@@ -325,7 +325,7 @@ class Abilities {
 	/**
 	 * The abilities that are not a REST route.
 	 *
-	 * @return array<string, array>
+	 * @return array<string, array<string, mixed>>
 	 */
 	private static function definitions(): array {
 		return array_merge( self::settings_definitions(), self::setup_definitions(), self::moderation_definitions() );
@@ -334,7 +334,7 @@ class Abilities {
 	/**
 	 * Describe MediaVerse, read and change its settings.
 	 *
-	 * @return array<string, array>
+	 * @return array<string, array<string, mixed>>
 	 */
 	private static function settings_definitions(): array {
 		$read = array( 'annotations' => array( 'readonly' => true ) );
@@ -418,7 +418,7 @@ class Abilities {
 	/**
 	 * Setup wizard and demo content.
 	 *
-	 * @return array<string, array>
+	 * @return array<string, array<string, mixed>>
 	 */
 	private static function setup_definitions(): array {
 		$read = array( 'annotations' => array( 'readonly' => true ) );
@@ -541,7 +541,7 @@ class Abilities {
 	/**
 	 * Reports, trash and restore, takedown and member suspension.
 	 *
-	 * @return array<string, array>
+	 * @return array<string, array<string, mixed>>
 	 */
 	private static function moderation_definitions(): array {
 		$read = array( 'annotations' => array( 'readonly' => true ) );
@@ -678,7 +678,7 @@ class Abilities {
 	/**
 	 * Version, Pro, settings tabs, setup and demo state.
 	 *
-	 * @return array
+	 * @return array<string, mixed>
 	 */
 	public static function describe(): array {
 		$tabs = array();
@@ -710,7 +710,7 @@ class Abilities {
 	 * Settings, filtered by key or tab.
 	 *
 	 * @param mixed $input Ability input.
-	 * @return array|\WP_Error
+	 * @return array<string, mixed>|\WP_Error
 	 */
 	public static function get_settings( $input = array() ) {
 		$input    = (array) $input;
@@ -737,7 +737,7 @@ class Abilities {
 	 * Change settings through their own sanitizers, all or nothing.
 	 *
 	 * @param mixed $input Ability input.
-	 * @return array|\WP_Error
+	 * @return array<string, mixed>|\WP_Error
 	 */
 	public static function update_settings( $input = array() ) {
 		$input  = (array) $input;
@@ -751,10 +751,10 @@ class Abilities {
 	/**
 	 * The one writer every settings ability uses.
 	 *
-	 * @param array $values  Key => value.
+	 * @param array<string, mixed> $values  Key => value.
 	 * @param bool  $dry_run Check only.
 	 * @param bool  $confirm The owner agreed to a confirm-only change.
-	 * @return array|\WP_Error
+	 * @return array<string, mixed>|\WP_Error
 	 */
 	private static function apply_settings( array $values, bool $dry_run, bool $confirm ) {
 		$registry = self::settings_registry();
@@ -785,11 +785,11 @@ class Abilities {
 	/**
 	 * Check every value, then save them all or none.
 	 *
-	 * @param array $values   Setting key => sent value.
-	 * @param array $registry Settings registry.
+	 * @param array<string, mixed> $values   Setting key => sent value.
+	 * @param array<string, mixed> $registry Settings registry.
 	 * @param bool  $dry_run  Answer without saving.
 	 * @param bool  $confirm  The owner said yes.
-	 * @return array|\WP_Error
+	 * @return array<string, mixed>|\WP_Error
 	 */
 	private static function save_settings( array $values, array $registry, bool $dry_run, bool $confirm ) {
 
@@ -910,7 +910,7 @@ class Abilities {
 	/**
 	 * Setup wizard state.
 	 *
-	 * @return array
+	 * @return array<string, mixed>
 	 */
 	public static function get_setup_state(): array {
 		$pages   = array();
@@ -921,7 +921,7 @@ class Abilities {
 			$missing += $exists ? 0 : 1;
 			$pages[]  = array(
 				'option'  => $option,
-				'title'   => (string) ( $def['title'] ?? '' ),
+				'title'   => (string) $def['title'],
 				'page_id' => $exists ? $id : 0,
 				'url'     => $exists ? (string) get_permalink( $id ) : '',
 			);
@@ -941,7 +941,7 @@ class Abilities {
 	 * Do what the setup wizard does.
 	 *
 	 * @param mixed $input Ability input.
-	 * @return array|\WP_Error
+	 * @return array<string, mixed>|\WP_Error
 	 */
 	public static function run_setup( $input = array() ) {
 		$input   = (array) $input;
@@ -986,7 +986,7 @@ class Abilities {
 	/**
 	 * Demo content state.
 	 *
-	 * @return array
+	 * @return array<string, mixed>
 	 */
 	public static function get_demo_state(): array {
 		$members = array_map(
@@ -1015,7 +1015,7 @@ class Abilities {
 	 * Add the sample gallery through the Overview page's seeder.
 	 *
 	 * @param mixed $input Ability input.
-	 * @return array|\WP_Error
+	 * @return array<string, mixed>|\WP_Error
 	 */
 	public static function seed_demo( $input = array() ) {
 		$input = (array) $input;
@@ -1056,7 +1056,7 @@ class Abilities {
 	/**
 	 * Remove the sample gallery through the Overview page's cleanup.
 	 *
-	 * @return array|\WP_Error
+	 * @return array<string, mixed>|\WP_Error
 	 */
 	public static function remove_demo() {
 		if ( ! get_option( 'mvs_demo_seeded' ) ) {
@@ -1083,7 +1083,7 @@ class Abilities {
 	 * Member reports, as the Reports screen lists them.
 	 *
 	 * @param mixed $input Ability input.
-	 * @return array
+	 * @return array<string, mixed>
 	 */
 	public static function list_reports( $input = array() ) {
 		$input    = (array) $input;
@@ -1131,7 +1131,7 @@ class Abilities {
 	 * Resolve, dismiss or reopen a member report.
 	 *
 	 * @param mixed $input Ability input.
-	 * @return array|\WP_Error
+	 * @return array<string, mixed>|\WP_Error
 	 */
 	public static function set_report_status( $input = array() ) {
 		$input   = (array) $input;
@@ -1152,7 +1152,7 @@ class Abilities {
 	 * Trash a media item through the repository, the funnel the Media screen uses.
 	 *
 	 * @param mixed $input Ability input.
-	 * @return array|\WP_Error
+	 * @return array<string, mixed>|\WP_Error
 	 */
 	public static function trash_media( $input = array() ) {
 		return self::set_media_trashed( (int) ( (array) $input )['id'], true );
@@ -1162,7 +1162,7 @@ class Abilities {
 	 * Restore a trashed media item.
 	 *
 	 * @param mixed $input Ability input.
-	 * @return array|\WP_Error
+	 * @return array<string, mixed>|\WP_Error
 	 */
 	public static function restore_media( $input = array() ) {
 		return self::set_media_trashed( (int) ( (array) $input )['id'], false );
@@ -1173,7 +1173,7 @@ class Abilities {
 	 *
 	 * @param int  $id    Media id.
 	 * @param bool $trash Trash, or restore.
-	 * @return array|\WP_Error
+	 * @return array<string, mixed>|\WP_Error
 	 */
 	private static function set_media_trashed( int $id, bool $trash ) {
 		$repo = Plugin::container()->get( 'media_repository' );
@@ -1198,7 +1198,7 @@ class Abilities {
 	 * Trash reported media and resolve its open reports (ReportService::take_down, as the Reports tab).
 	 *
 	 * @param mixed $input Ability input.
-	 * @return array|\WP_Error
+	 * @return array<string, mixed>|\WP_Error
 	 */
 	public static function take_down_report( $input = array() ) {
 		$id = (int) ( (array) $input )['id'];
@@ -1215,7 +1215,7 @@ class Abilities {
 	 * Suspend or restore a member through MemberSuspension, as the profile screen does.
 	 *
 	 * @param mixed $input Ability input.
-	 * @return array|\WP_Error
+	 * @return array<string, mixed>|\WP_Error
 	 */
 	public static function set_member_suspension( $input = array() ) {
 		$input = (array) $input;
@@ -1245,7 +1245,7 @@ class Abilities {
 	 * The abilities that run a MediaVerse REST route, so the route's own checks,
 	 * validation and cache clearing apply. Pro adds its rows through the filter.
 	 *
-	 * @return array<string, array>
+	 * @return array<string, array<string, mixed>>
 	 */
 	private static function rest_table(): array {
 		$s    = self::rest_schemas();
@@ -1417,8 +1417,8 @@ class Abilities {
 	/**
 	 * Media items.
 	 *
-	 * @param array $s Shared schemas, from rest_schemas().
-	 * @return array<string, array>
+	 * @param array<string, mixed> $s Shared schemas, from rest_schemas().
+	 * @return array<string, array<string, mixed>>
 	 */
 	private static function rest_media_rows( array $s ): array {
 		list(
@@ -1514,8 +1514,8 @@ class Abilities {
 	/**
 	 * Albums.
 	 *
-	 * @param array $s Shared schemas, from rest_schemas().
-	 * @return array<string, array>
+	 * @param array<string, mixed> $s Shared schemas, from rest_schemas().
+	 * @return array<string, array<string, mixed>>
 	 */
 	private static function rest_album_rows( array $s ): array {
 		list(
@@ -1603,8 +1603,8 @@ class Abilities {
 	/**
 	 * Collections and smart collection rules.
 	 *
-	 * @param array $s Shared schemas, from rest_schemas().
-	 * @return array<string, array>
+	 * @param array<string, mixed> $s Shared schemas, from rest_schemas().
+	 * @return array<string, array<string, mixed>>
 	 */
 	private static function rest_collection_rows( array $s ): array {
 		list(
@@ -1721,8 +1721,8 @@ class Abilities {
 	/**
 	 * The moderation queue and the AI review.
 	 *
-	 * @param array $s Shared schemas, from rest_schemas().
-	 * @return array<string, array>
+	 * @param array<string, mixed> $s Shared schemas, from rest_schemas().
+	 * @return array<string, array<string, mixed>>
 	 */
 	private static function rest_moderation_rows( array $s ): array {
 		list(
@@ -1818,8 +1818,8 @@ class Abilities {
 	/**
 	 * Tags.
 	 *
-	 * @param array $s Shared schemas, from rest_schemas().
-	 * @return array<string, array>
+	 * @param array<string, mixed> $s Shared schemas, from rest_schemas().
+	 * @return array<string, array<string, mixed>>
 	 */
 	private static function rest_tag_rows( array $s ): array {
 		list(
@@ -1915,8 +1915,8 @@ class Abilities {
 	/**
 	 * Categories.
 	 *
-	 * @param array $s Shared schemas, from rest_schemas().
-	 * @return array<string, array>
+	 * @param array<string, mixed> $s Shared schemas, from rest_schemas().
+	 * @return array<string, array<string, mixed>>
 	 */
 	private static function rest_category_rows( array $s ): array {
 		list(
@@ -1967,6 +1967,10 @@ class Abilities {
 				'route'       => '/wp/v2/mvs_category/{id}',
 				'read_route'  => '/wp/v2/mvs_category/{id}',
 				'previous'    => true,
+				// WordPress answers 200 and drops such a parent.
+				'check'       => static fn( array $input, int $id ) => $id === (int) ( $input['parent'] ?? 0 )
+					? new \WP_Error( 'mvs_category_own_parent', __( 'A category cannot be its own parent.', 'wpmediaverse' ), array( 'status' => 400 ) )
+					: null,
 				'props'       => array(
 					'id'   => $id,
 					'name' => array(
@@ -2005,8 +2009,8 @@ class Abilities {
 	/**
 	 * Member storage limits.
 	 *
-	 * @param array $s Shared schemas, from rest_schemas().
-	 * @return array<string, array>
+	 * @param array<string, mixed> $s Shared schemas, from rest_schemas().
+	 * @return array<string, array<string, mixed>>
 	 */
 	private static function rest_member_rows( array $s ): array {
 		list(
@@ -2047,8 +2051,8 @@ class Abilities {
 	 * Build an ability from a REST table row.
 	 *
 	 * @param string $name Ability name.
-	 * @param array  $row  Table row.
-	 * @return array
+	 * @param array<string, mixed> $row  Table row.
+	 * @return array<string, mixed>
 	 */
 	private static function rest_ability( string $name, array $row ): array {
 		$method   = strtoupper( (string) $row['method'] );
@@ -2121,7 +2125,7 @@ class Abilities {
 	 * A more_url callable: the admin screen at $path, with list inputs carried over.
 	 *
 	 * @param string $path Admin path.
-	 * @param array  $args Input key => query key, or => array( query key, input value => query value ).
+	 * @param array<string, mixed> $args Input key => query key, or => array( query key, input value => query value ).
 	 * @return \Closure
 	 */
 	private static function more_url( string $path, array $args ): \Closure {
@@ -2139,8 +2143,8 @@ class Abilities {
 	/**
 	 * An object schema with these properties.
 	 *
-	 * @param array $properties Property name => schema.
-	 * @return array
+	 * @param array<string, mixed> $properties Property name => schema.
+	 * @return array<string, mixed>
 	 */
 	private static function object_schema( array $properties ): array {
 		return array(
@@ -2152,8 +2156,8 @@ class Abilities {
 	/**
 	 * Run a REST table row as the current user.
 	 *
-	 * @param array $row   Table row.
-	 * @param array $input Ability input.
+	 * @param array<string, mixed> $row   Table row.
+	 * @param array<string, mixed> $input Ability input.
 	 * @return mixed
 	 */
 	private static function run_rest( array $row, array $input ) {
@@ -2178,7 +2182,7 @@ class Abilities {
 			}
 			$before = array_intersect_key( (array) $current['data'], $input );
 			// The route's own refusal, asked first so a dry run gives the same answer.
-			$refused = isset( $row['check'] ) ? call_user_func( $row['check'], $input ) : null;
+			$refused = isset( $row['check'] ) ? call_user_func( $row['check'], $input, (int) $id ) : null;
 			if ( $refused ) {
 				return $refused;
 			}
@@ -2214,10 +2218,10 @@ class Abilities {
 	/**
 	 * A list answer: the rows cut to the list's fields, long text cut short, and a link to the rest.
 	 *
-	 * @param array $row    Table row.
-	 * @param array $input  Sent input, page and per_page filled.
-	 * @param array $result Dispatch result.
-	 * @return array
+	 * @param array<string, mixed> $row    Table row.
+	 * @param array<string, mixed> $input  Sent input, page and per_page filled.
+	 * @param array<string, mixed> $result Dispatch result.
+	 * @return array<string, mixed>
 	 */
 	private static function short_list( array $row, array $input, array $result ): array {
 		$fields = (array) $row['item'];
@@ -2249,8 +2253,8 @@ class Abilities {
 	 *
 	 * @param string $method HTTP method.
 	 * @param string $route  Route.
-	 * @param array  $params Query (GET) or JSON body (others).
-	 * @return array|\WP_Error Data and headers.
+	 * @param array<string, mixed> $params Query (GET) or JSON body (others).
+	 * @return array<string, mixed>|\WP_Error Data and headers.
 	 */
 	private static function dispatch( string $method, string $route, array $params ) {
 		$request = new \WP_REST_Request( $method, $route );
@@ -2278,7 +2282,7 @@ class Abilities {
 	/**
 	 * Every MediaVerse setting the settings screens register, with its label and choices.
 	 *
-	 * @return array<string, array>
+	 * @return array<string, array<string, mixed>>
 	 */
 	private static function settings_registry(): array {
 		self::ensure_settings_registered();
@@ -2348,8 +2352,8 @@ class Abilities {
 	 * One setting as get-settings returns it.
 	 *
 	 * @param string $key Setting key.
-	 * @param array  $row Registry row.
-	 * @return array
+	 * @param array<string, mixed> $row Registry row.
+	 * @return array<string, mixed>
 	 */
 	private static function setting_out( string $key, array $row ): array {
 		$raw = self::stored( $key );
@@ -2468,7 +2472,7 @@ class Abilities {
 	 * A list of role slugs this site has.
 	 *
 	 * @param mixed $value Sent value.
-	 * @return array|\WP_Error
+	 * @return string[]|\WP_Error
 	 */
 	public static function check_roles( $value ) {
 		if ( ! is_array( $value ) ) {
@@ -2557,7 +2561,7 @@ class Abilities {
 	private static function same( $sent, $clean, string $type ): bool {
 		if ( is_array( $sent ) ) {
 			if ( array_is_list( $sent ) && ( ! $sent || is_scalar( $sent[0] ) ) ) {
-				$have = is_array( $clean ) ? $clean : array_filter( array_map( 'trim', explode( ',', (string) $clean ) ), 'strlen' );
+				$have = is_array( $clean ) ? $clean : array_filter( array_map( 'trim', explode( ',', (string) $clean ) ), static fn( string $part ): bool => '' !== $part );
 				$have = array_map( 'strval', (array) $have );
 				return ! array_diff( array_map( 'strval', $sent ), $have );
 			}

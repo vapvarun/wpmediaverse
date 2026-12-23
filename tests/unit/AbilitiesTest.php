@@ -770,4 +770,17 @@ class AbilitiesTest extends WP_UnitTestCase {
 		$this->assertTrue( $gone['deleted'] );
 		$this->assertNull( get_term( $id, 'mvs_category' ) );
 	}
+
+	/** WordPress drops a category's own id as parent and answers 200; the ability says no instead. */
+	public function test_a_category_cannot_be_its_own_parent(): void {
+		$id = self::factory()->term->create( array( 'taxonomy' => 'mvs_category' ) );
+		foreach ( array( false, true ) as $dry_run ) {
+			$res = $this->call( 'wpmediaverse/update-category', compact( 'id', 'dry_run' ) + array( 'parent' => $id ) );
+			$this->assertSame( 400, $res->get_status(), (string) wp_json_encode( $res->get_data() ) );
+			$this->assertSame( 'mvs_category_own_parent', $res->get_data()['code'] );
+		}
+		$top = self::factory()->term->create( array( 'taxonomy' => 'mvs_category' ) );
+		$this->assertSame( 200, $this->call( 'wpmediaverse/update-category', compact( 'id' ) + array( 'parent' => $top ) )->get_status() );
+		$this->assertSame( $top, get_term( $id, 'mvs_category' )->parent );
+	}
 }
