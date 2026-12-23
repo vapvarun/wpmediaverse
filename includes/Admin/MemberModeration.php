@@ -9,6 +9,8 @@ namespace WPMediaVerse\Admin;
 
 defined( 'ABSPATH' ) || exit;
 
+use WPMediaVerse\Services\MemberSuspension;
+
 /**
  * The trigger for the suspension gate.
  *
@@ -53,38 +55,6 @@ class MemberModeration {
 	}
 
 	/**
-	 * Whether the current user may suspend, and whether this target may be suspended.
-	 *
-	 * An administrator must never be suspendable from this screen — a moderator
-	 * could otherwise lock the site owner out of their own community, and a
-	 * suspended admin cannot un-suspend themselves.
-	 *
-	 * @param int $user_id Target member.
-	 * @return bool
-	 */
-	private function can_suspend( int $user_id ): bool {
-		if ( ! current_user_can( 'edit_users' ) ) {
-			return false;
-		}
-
-		if ( get_current_user_id() === $user_id ) {
-			return false;
-		}
-
-		return ! user_can( $user_id, 'manage_options' );
-	}
-
-	/**
-	 * Whether a member is suspended.
-	 *
-	 * @param int $user_id Member.
-	 * @return bool
-	 */
-	private function is_suspended( int $user_id ): bool {
-		return (bool) get_user_meta( $user_id, 'mvs_suspended', true );
-	}
-
-	/**
 	 * When the member's own account deletion is due, or 0.
 	 *
 	 * A deletion request also suspends the member, so the two states overlap;
@@ -124,11 +94,11 @@ class MemberModeration {
 	 * @param \WP_User $user The user being edited.
 	 */
 	public function render_field( $user ): void {
-		if ( ! $this->can_suspend( (int) $user->ID ) ) {
+		if ( ! MemberSuspension::can_suspend( (int) $user->ID ) ) {
 			return;
 		}
 
-		$suspended = $this->is_suspended( (int) $user->ID );
+		$suspended = MemberSuspension::is_suspended( (int) $user->ID );
 		?>
 		<h2><?php esc_html_e( 'MediaVerse Moderation', 'wpmediaverse' ); ?></h2>
 		<table class="form-table" role="presentation">
@@ -187,7 +157,7 @@ class MemberModeration {
 	public function save_field( $user_id ): void {
 		$user_id = (int) $user_id;
 
-		if ( ! $this->can_suspend( $user_id ) ) {
+		if ( ! MemberSuspension::can_suspend( $user_id ) ) {
 			return;
 		}
 
@@ -200,7 +170,7 @@ class MemberModeration {
 			return;
 		}
 
-		$this->set_suspended( $user_id, isset( $_POST['mvs_suspended'] ) );
+		MemberSuspension::set( $user_id, isset( $_POST['mvs_suspended'] ) );
 
 		// Per-member storage limit: blank = the site limit, 0 = no limit.
 		$mvs_limit = isset( $_POST['mvs_storage_limit_mb'] ) ? trim( sanitize_text_field( wp_unslash( $_POST['mvs_storage_limit_mb'] ) ) ) : '';
@@ -209,38 +179,6 @@ class MemberModeration {
 		} else {
 			update_user_meta( $user_id, \WPMediaVerse\Services\StorageLimitService::USER_META, absint( $mvs_limit ) );
 		}
-	}
-
-	/**
-	 * Flip the flag and announce it.
-	 *
-	 * @param int  $user_id   Member.
-	 * @param bool $suspended Whether to suspend.
-	 */
-	private function set_suspended( int $user_id, bool $suspended ): void {
-		// During a pending deletion the suspension is now the moderator's: a later
-		// cancel by the member must not lift it.
-		if ( '' !== (string) get_user_meta( $user_id, \WPMediaVerse\Services\AccountDeletionService::META_SUSPENDED_BY_DELETION, true ) ) {
-			update_user_meta( $user_id, \WPMediaVerse\Services\AccountDeletionService::META_SUSPENDED_BY_DELETION, '0' );
-		}
-		if ( $suspended ) {
-			update_user_meta( $user_id, 'mvs_suspended', 1 );
-		} else {
-			delete_user_meta( $user_id, 'mvs_suspended' );
-			// Restoring a member whose deletion is pending must not leave the
-			// deletion running: they would be active until the cron deletes them.
-			$this->cancel_deletion( $user_id );
-		}
-
-		/**
-		 * Fires when a member's suspension state changes.
-		 *
-		 * @since 2.1.0
-		 *
-		 * @param int  $user_id   Member.
-		 * @param bool $suspended Whether they are now suspended.
-		 */
-		do_action( 'mvs_member_suspension_changed', $user_id, $suspended );
 	}
 
 	/**
@@ -290,7 +228,7 @@ class MemberModeration {
 		// the row action below via core's own `submitdelete` class.
 		$deletion_at = $this->deletion_at( (int) $user_id );
 		if ( $deletion_at ) {
-			$cancel = $this->can_suspend( (int) $user_id )
+			$cancel = MemberSuspension::can_suspend( (int) $user_id )
 				? ' <a href="' . esc_url( $this->action_url( (int) $user_id, 'cancel_deletion' ) ) . '">' . esc_html__( 'Cancel', 'wpmediaverse' ) . '</a>'
 				: '';
 			return '<strong>' . esc_html(
@@ -299,7 +237,7 @@ class MemberModeration {
 			) . '</strong>' . $cancel;
 		}
 
-		if ( ! $this->is_suspended( (int) $user_id ) ) {
+		if ( ! MemberSuspension::is_suspended( (int) $user_id ) ) {
 			return esc_html__( 'Active', 'wpmediaverse' );
 		}
 
@@ -317,11 +255,11 @@ class MemberModeration {
 		$actions = (array) $actions;
 		$user_id = (int) $user->ID;
 
-		if ( ! $this->can_suspend( $user_id ) ) {
+		if ( ! MemberSuspension::can_suspend( $user_id ) ) {
 			return $actions;
 		}
 
-		$suspended = $this->is_suspended( $user_id );
+		$suspended = MemberSuspension::is_suspended( $user_id );
 
 		$url = $this->action_url( $user_id, $suspended ? 'restore' : 'suspend' );
 
@@ -350,7 +288,7 @@ class MemberModeration {
 
 		check_admin_referer( 'mvs_suspend_user_' . $user_id );
 
-		if ( ! $this->can_suspend( $user_id ) ) {
+		if ( ! MemberSuspension::can_suspend( $user_id ) ) {
 			wp_die( esc_html__( 'You are not allowed to suspend this member.', 'wpmediaverse' ), 403 );
 		}
 
@@ -359,7 +297,7 @@ class MemberModeration {
 		if ( 'cancel_deletion' === $action ) {
 			$notice = $this->cancel_deletion( $user_id ) ? 'deletion_cancelled' : 'deletion_gone';
 		} else {
-			$this->set_suspended( $user_id, 'suspend' === $action );
+			MemberSuspension::set( $user_id, 'suspend' === $action );
 			$notice = 'suspend' === $action ? 'suspended' : 'restored';
 		}
 

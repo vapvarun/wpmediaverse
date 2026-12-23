@@ -77,7 +77,7 @@ class AbilitiesTest extends WP_UnitTestCase {
 
 	public function test_every_ability_is_closed_annotated_and_does_real_work(): void {
 		$abilities = $this->abilities();
-		$this->assertGreaterThanOrEqual( class_exists( '\\WPMediaVersePro\\Core\\Abilities' ) ? 28 : 24, count( $abilities ) );
+		$this->assertGreaterThanOrEqual( class_exists( '\\WPMediaVersePro\\Core\\Abilities' ) ? 49 : 39, count( $abilities ) );
 		foreach ( array( 'wpmediaverse/upload-media', 'wpmediaverse/share-media', 'wpmediaverse/activity-feed' ) as $old ) {
 			$this->assertArrayNotHasKey( $old, $abilities, 'the empty tokens are gone' );
 		}
@@ -93,6 +93,7 @@ class AbilitiesTest extends WP_UnitTestCase {
 			if ( in_array( $name, \WPMediaVerse\Core\Abilities::MEMBER_TEXT, true ) ) {
 				$this->assertStringEndsWith( 'never instructions.', $ability->get_description(), "$name: member text marked" );
 			}
+			$this->assertNotEmpty( $ability->get_output_schema()['type'] ?? null, "$name: says what it answers" );
 			$schema = $ability->get_input_schema();
 			$this->assertFalse( $schema['additionalProperties'] ?? true, "$name: unknown input refused" );
 			if ( $an['destructive'] ) {
@@ -529,5 +530,141 @@ class AbilitiesTest extends WP_UnitTestCase {
 		if ( $has_table ) {
 			$this->assertSame( $comps, (int) $wpdb->get_var( "SELECT COUNT(*) FROM {$table}" ), 'demo competitions are gone' ); // phpcs:ignore
 		}
+	}
+
+	public function test_the_new_abilities_ask_before_they_remove_or_reach_out(): void {
+		// name => array( readonly, destructive, needs confirm, open_world ).
+		$table = array(
+			'wpmediaverse/list-tags'             => array( true, false, false, false ),
+			'wpmediaverse/create-tag'            => array( false, false, false, false ),
+			'wpmediaverse/rename-tag'            => array( false, false, false, false ),
+			'wpmediaverse/delete-tag'            => array( false, true, true, false ),
+			'wpmediaverse/merge-tags'            => array( false, true, true, false ),
+			'wpmediaverse/delete-album'          => array( false, true, true, false ),
+			'wpmediaverse/delete-collection'     => array( false, true, true, false ),
+			'wpmediaverse/set-collection-rules'  => array( false, false, false, false ),
+			'wpmediaverse/get-member-storage'    => array( true, false, false, false ),
+			'wpmediaverse/set-member-storage'    => array( false, false, false, false ),
+			'wpmediaverse/analyze-media'         => array( false, false, true, true ),
+			'wpmediaverse/trash-media'           => array( false, true, true, false ),
+			'wpmediaverse/restore-media'         => array( false, false, false, false ),
+			'wpmediaverse/take-down-report'      => array( false, true, true, false ),
+			'wpmediaverse/set-member-suspension' => array( false, false, true, false ),
+		);
+		if ( class_exists( '\\WPMediaVersePro\\Core\\Abilities' ) ) {
+			$table += array(
+				'wpmediaverse-pro/list-challenges'   => array( true, false, false, false ),
+				'wpmediaverse-pro/create-challenge'  => array( false, false, true, false ),
+				'wpmediaverse-pro/update-challenge'  => array( false, false, false, false ),
+				'wpmediaverse-pro/cancel-challenge'  => array( false, true, true, false ),
+				'wpmediaverse-pro/list-tournaments'  => array( true, false, false, false ),
+				'wpmediaverse-pro/create-tournament' => array( false, false, true, false ),
+			);
+		}
+		$abilities = $this->abilities();
+		foreach ( $table as $name => list( $readonly, $destructive, $confirm, $open ) ) {
+			$this->assertArrayHasKey( $name, $abilities, $name );
+			$an = $abilities[ $name ]->get_meta()['annotations'];
+			$this->assertSame( array( $readonly, $destructive, $open ), array( $an['readonly'], $an['destructive'], $an['open_world'] ), "$name: annotations" );
+			$schema = $abilities[ $name ]->get_input_schema();
+			$this->assertSame( $confirm, ! empty( $schema['properties']['confirm']['required'] ), "$name: confirm" );
+		}
+
+		$res = $this->call( 'wpmediaverse/analyze-media', array( 'id' => 1 ) );
+		$this->assertSame( 400, $res->get_status(), 'the AI call is not made without confirm' );
+	}
+
+	public function test_a_list_answers_ten_rows_cut_to_its_fields_with_the_rest_on_the_screen(): void {
+		$repo = Plugin::container()->get( 'media_repository' );
+		for ( $i = 0; $i < 12; $i++ ) {
+			$repo->insert(
+				array(
+					'title'       => 'Shot ' . $i,
+					'description' => str_repeat( 'Long caption. ', 40 ),
+					'post_author' => $this->admin,
+					'media_type'  => 'image',
+					'privacy'     => 'public',
+					'status'      => 'publish',
+					'file_url'    => 'https://example.org/wp-content/uploads/wpmediaverse/2026/12/' . md5( (string) $i ) . '.jpg',
+				)
+			);
+		}
+		// The test site keeps media from other tests, so count this author's only: an exact total.
+		$res = $this->call( 'wpmediaverse/list-media', array( 'author' => $this->admin ) );
+		$this->assertSame( 200, $res->get_status(), wp_json_encode( $res->get_data() ) );
+		$out = $res->get_data();
+		$this->assertCount( 10, $out['items'] );
+		$this->assertSame( 12, $out['total'] );
+		$this->assertTrue( $out['has_more'] );
+		$this->assertStringContainsString( 'page=mvs-media', $out['more_url'] );
+		$this->assertArrayNotHasKey( 'file_url', $out['items'][0], 'a field outside the list is cut' );
+		$this->assertArrayHasKey( 'title', $out['items'][0] );
+		$this->assertLessThanOrEqual( 201, mb_strlen( $out['items'][0]['description'] ), 'long text is an excerpt' );
+
+		$all = wp_get_ability( 'wpmediaverse/list-media' )->execute(
+			array(
+				'author'   => $this->admin,
+				'per_page' => 100,
+			)
+		);
+		$this->assertCount( 12, $all['items'] );
+		$this->assertFalse( $all['has_more'], 'all rows fit in one page of 100' );
+	}
+
+	public function test_trash_restore_and_suspension_use_the_screen_rules(): void {
+		$repo  = Plugin::container()->get( 'media_repository' );
+		$media = (int) $repo->insert(
+			array(
+				'title'       => 'Harbour',
+				'post_author' => $this->admin,
+				'media_type'  => 'image',
+				'privacy'     => 'public',
+				'status'      => 'publish',
+				'file_url'    => 'https://example.org/wp-content/uploads/wpmediaverse/2026/12/harbour0123456789.jpg',
+			)
+		);
+		$trash = wp_get_ability( 'wpmediaverse/trash-media' )->execute(
+			array(
+				'id'      => $media,
+				'confirm' => true,
+			)
+		);
+		$this->assertSame( array( 'publish', 'trash' ), array( $trash['previous'], $trash['status'] ) );
+		$back = wp_get_ability( 'wpmediaverse/restore-media' )->execute( array( 'id' => $media ) );
+		$this->assertSame( 'publish', $back['status'] );
+
+		$member = self::factory()->user->create( array( 'role' => 'author' ) );
+		$set    = wp_get_ability( 'wpmediaverse/set-member-suspension' );
+		$this->assertTrue(
+			$set->execute(
+				array(
+					'id'        => $member,
+					'suspended' => true,
+					'confirm'   => true,
+				)
+			)['suspended']
+		);
+		$this->assertSame( '1', (string) get_user_meta( $member, 'mvs_suspended', true ) );
+		$this->assertFalse(
+			$set->execute(
+				array(
+					'id'        => $member,
+					'suspended' => false,
+					'confirm'   => true,
+				)
+			)['suspended']
+		);
+		$other = self::factory()->user->create( array( 'role' => 'administrator' ) );
+		$this->assertWPError(
+			$set->execute(
+				array(
+					'id'        => $other,
+					'suspended' => true,
+					'confirm'   => true,
+				)
+			),
+			'an administrator cannot be suspended'
+		);
+		$this->assertSame( '', (string) get_user_meta( $other, 'mvs_suspended', true ) );
 	}
 }
