@@ -47,6 +47,13 @@ $mvs_finish = static function ( string $message, bool $success = true ): void {
 	echo esc_html( $message ) . PHP_EOL;
 };
 
+// 0. Only a site the seeder ran on is cleaned: the marker is written at the end of a
+// seed run and removed here, so without it there is no demo to remove.
+if ( ! get_option( 'mvs_demo_seeded' ) ) {
+	$mvs_finish( __( 'This site has no demo content to remove.', 'wpmediaverse' ), false );
+	return;
+}
+
 // 1. Identify demo users by the `mvs_demo_user` meta the seeder sets. Accounts seeded before
 // that marker existed are matched only when BOTH the seeder's demo login and its
 // `@demo.local` address fit, so a real member on that domain is never deleted.
@@ -103,6 +110,28 @@ foreach ( $demo_posts as $post_id ) {
 
 // 5. Remove demo-user-owned rows in social tables that aren't media-scoped.
 // These are cleaned per-user-id so real users' data is never touched.
+// Pro competitions the seeder made (their creator is a demo member), and every entry
+// or vote a demo member left in any competition.
+$competitions_table = $wpdb->prefix . 'mvs_competitions';
+if ( $wpdb->get_var( $wpdb->prepare( 'SHOW TABLES LIKE %s', $competitions_table ) ) ) { // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+	$demo_competitions = array_map(
+		'intval',
+		$wpdb->get_col( // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+			$wpdb->prepare( "SELECT id FROM {$competitions_table} WHERE created_by IN ({$user_placeholders})", ...$demo_user_ids ) // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+		)
+	);
+	if ( $demo_competitions ) {
+		$comp_placeholders = implode( ',', array_fill( 0, count( $demo_competitions ), '%d' ) );
+		foreach ( array( 'mvs_competition_votes', 'mvs_competition_matches', 'mvs_competition_entries' ) as $comp_child ) {
+			$wpdb->query( $wpdb->prepare( "DELETE FROM {$wpdb->prefix}{$comp_child} WHERE competition_id IN ({$comp_placeholders})", ...$demo_competitions ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+		}
+		$wpdb->query( $wpdb->prepare( "DELETE FROM {$competitions_table} WHERE id IN ({$comp_placeholders})", ...$demo_competitions ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+	}
+	foreach ( array( 'mvs_competition_votes', 'mvs_competition_entries' ) as $comp_child ) {
+		$wpdb->query( $wpdb->prepare( "DELETE FROM {$wpdb->prefix}{$comp_child} WHERE user_id IN ({$user_placeholders})", ...$demo_user_ids ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+	}
+}
+
 $social_cleanups = array(
 	// table => array( columns ).
 	'mvs_activity'      => array( 'user_id' ),
@@ -141,8 +170,16 @@ if ( ! function_exists( 'wp_delete_user' ) ) {
 }
 $demo_user_count = 0;
 foreach ( $demo_user_ids as $duid ) {
+	// On a network wp_delete_user() only takes the member off this site. The account
+	// itself is removed only when no other site of the network still has it.
 	if ( wp_delete_user( (int) $duid, null ) ) {
 		++$demo_user_count;
+		if ( is_multisite() && ! get_blogs_of_user( (int) $duid ) ) {
+			if ( ! function_exists( 'wpmu_delete_user' ) ) {
+				require_once ABSPATH . 'wp-admin/includes/ms.php';
+			}
+			wpmu_delete_user( (int) $duid );
+		}
 	}
 }
 
@@ -212,6 +249,18 @@ foreach ( array( 'mvs_tag', 'mvs_category' ) as $demo_taxonomy ) {
 }
 
 // 9. Reset the seeded flag.
+// Put back the competition switches the seeder turned on.
+$mvs_demo_prev = get_option( 'mvs_demo_prev_options' );
+if ( is_array( $mvs_demo_prev ) ) {
+	foreach ( $mvs_demo_prev as $mvs_demo_opt => $mvs_demo_val ) {
+		if ( null === $mvs_demo_val ) {
+			delete_option( $mvs_demo_opt );
+		} else {
+			update_option( $mvs_demo_opt, $mvs_demo_val );
+		}
+	}
+}
+delete_option( 'mvs_demo_prev_options' );
 delete_option( 'mvs_demo_seeded' );
 
 // 10. Invalidate cached Overview widgets so the "Import Demo Data" button

@@ -410,6 +410,10 @@
           "title": "Pro REST API Reference"
         },
         {
+          "slug": "abilities-api",
+          "title": "Abilities API"
+        },
+        {
           "slug": "hooks-filters",
           "title": "Hooks & Filters"
         },

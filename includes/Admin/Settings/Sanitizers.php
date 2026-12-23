@@ -134,6 +134,12 @@ class Sanitizers {
 	 */
 	public static function sanitize_size_mb( $value ): int {
 		$mb = absint( $value );
+		// Already in bytes: WordPress runs this twice when the option row does not exist yet
+		// (update_option() sanitizes, then hands the result to add_option(), which sanitizes again).
+		// No one enters a million MB, so a whole number of MB at that size is a stored value.
+		if ( $mb >= MB_IN_BYTES && 0 === $mb % MB_IN_BYTES ) {
+			return $mb;
+		}
 		if ( $mb < 1 ) {
 			$mb = 100;
 		}
@@ -170,8 +176,18 @@ class Sanitizers {
 	public static function sanitize_file_types( $value ): string {
 		$stored = (string) get_option( 'mvs_allowed_file_types', SettingsRegistrar::DEFAULT_ALLOWED_FILE_TYPES );
 
+		/**
+		 * Filters whether the Allowed File Types picker was part of this save.
+		 *
+		 * The settings screen marks it with a hidden field. A save from outside the
+		 * screen (the update-settings ability) has no form, so it answers true here.
+		 *
+		 * @since 2.8.2
+		 *
+		 * @param bool $present Whether the picker was submitted.
+		 */
 		// phpcs:ignore WordPress.Security.NonceVerification.Missing -- Nonce is verified by options.php / the Settings API before this sanitize_callback runs.
-		$field_present = isset( $_POST[ self::FILE_TYPES_PRESENT_FIELD ] );
+		$field_present = (bool) apply_filters( 'mvs_file_types_field_present', isset( $_POST[ self::FILE_TYPES_PRESENT_FIELD ] ) );
 
 		// Field not on the submitted page: leave the stored value untouched.
 		if ( ! $field_present ) {

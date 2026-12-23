@@ -716,61 +716,63 @@ $collections_config = array(
  * @param string $title       Image title.
  * @return array|false Array with file_url, file_path, mime, file_size, thumbs, or false on failure.
  */
-function mvs_seed_import_local_image( $source_path, $title, int $author_id, array $args = array() ) {
-	// Route demo uploads through the canonical UploadService::handle() so
-	// the seeder exercises the SAME pipeline a real user upload does:
-	// - thumb_large/medium/thumb meta written (or file_url fallback on failure)
-	// - video embedded-poster extraction via getID3
-	// - mvs_media_uploaded action fires (BP activity sync, AI queue, etc.)
-	// - LoggerService entries on failure
-	// Direct MediaRepository::insert in a seeder would skip every one of those.
-	$upload = \WPMediaVerse\Core\Plugin::container()->get( 'upload' );
-	if ( ! $upload ) {
-		return false;
+if ( ! function_exists( 'mvs_seed_import_local_image' ) ) {
+	function mvs_seed_import_local_image( $source_path, $title, int $author_id, array $args = array() ) {
+		// Route demo uploads through the canonical UploadService::handle() so
+		// the seeder exercises the SAME pipeline a real user upload does:
+		// - thumb_large/medium/thumb meta written (or file_url fallback on failure)
+		// - video embedded-poster extraction via getID3
+		// - mvs_media_uploaded action fires (BP activity sync, AI queue, etc.)
+		// - LoggerService entries on failure
+		// Direct MediaRepository::insert in a seeder would skip every one of those.
+		$upload = \WPMediaVerse\Core\Plugin::container()->get( 'upload' );
+		if ( ! $upload ) {
+			return false;
+		}
+
+		// Copy source to a temp path so UploadService can move it into uploads/wpmediaverse/.
+		$tmp = wp_tempnam( 'mvs-seed-' . basename( $source_path ) );
+		if ( ! $tmp || ! copy( $source_path, $tmp ) ) {
+			return false;
+		}
+
+		$filetype = wp_check_filetype( $source_path );
+		$mime     = $filetype['type'] ?: 'image/jpeg';
+
+		$file = array(
+			'name'     => sanitize_file_name( basename( $source_path ) ),
+			'type'     => $mime,
+			'tmp_name' => $tmp,
+			'size'     => filesize( $tmp ),
+			'error'    => 0,
+		);
+
+		$handle_args = array_merge(
+			array(
+				'privacy'           => 'public',
+				'title'             => $title,
+				'moderation_status' => 'approved',
+			),
+			$args
+		);
+
+		$media_id = $upload->handle( $file, $author_id, $handle_args );
+
+		if ( is_wp_error( $media_id ) || ! $media_id ) {
+			return false;
+		}
+
+		// MediaRepository is a container-registered service with instance methods
+		// only. Resolve it through the container so the seeder works on fresh
+		// installs without depending on internal class shape.
+		$row = \WPMediaVerse\Core\Plugin::container()->get( 'media_repository' )->get_all( (int) $media_id );
+		return array(
+			'media_id'  => (int) $media_id,
+			'file_url'  => $row['file_url'] ?? '',
+			'file_path' => $row['file_path'] ?? '',
+			'mime'      => $row['file_type'] ?? $mime,
+		);
 	}
-
-	// Copy source to a temp path so UploadService can move it into uploads/wpmediaverse/.
-	$tmp = wp_tempnam( 'mvs-seed-' . basename( $source_path ) );
-	if ( ! $tmp || ! copy( $source_path, $tmp ) ) {
-		return false;
-	}
-
-	$filetype = wp_check_filetype( $source_path );
-	$mime     = $filetype['type'] ?: 'image/jpeg';
-
-	$file = array(
-		'name'     => sanitize_file_name( basename( $source_path ) ),
-		'type'     => $mime,
-		'tmp_name' => $tmp,
-		'size'     => filesize( $tmp ),
-		'error'    => 0,
-	);
-
-	$handle_args = array_merge(
-		array(
-			'privacy'           => 'public',
-			'title'             => $title,
-			'moderation_status' => 'approved',
-		),
-		$args
-	);
-
-	$media_id = $upload->handle( $file, $author_id, $handle_args );
-
-	if ( is_wp_error( $media_id ) || ! $media_id ) {
-		return false;
-	}
-
-	// MediaRepository is a container-registered service with instance methods
-	// only. Resolve it through the container so the seeder works on fresh
-	// installs without depending on internal class shape.
-	$row = \WPMediaVerse\Core\Plugin::container()->get( 'media_repository' )->get_all( (int) $media_id );
-	return array(
-		'media_id'  => (int) $media_id,
-		'file_url'  => $row['file_url'] ?? '',
-		'file_path' => $row['file_path'] ?? '',
-		'mime'      => $row['file_type'] ?? $mime,
-	);
 }
 
 // Tags and categories are now stored as MediaMeta values (no CPT taxonomy).
@@ -782,14 +784,16 @@ function mvs_seed_import_local_image( $source_path, $title, int $author_id, arra
  * @param string $type    Type: log, success, warning.
  * @return void
  */
-function mvs_seed_log( $message, $type = 'log' ) {
-	if ( defined( 'WP_CLI' ) && WP_CLI ) {
-		if ( 'success' === $type ) {
-			WP_CLI::success( $message );
-		} elseif ( 'warning' === $type ) {
-			WP_CLI::warning( $message );
-		} else {
-			WP_CLI::log( $message );
+if ( ! function_exists( 'mvs_seed_log' ) ) {
+	function mvs_seed_log( $message, $type = 'log' ) {
+		if ( defined( 'WP_CLI' ) && WP_CLI ) {
+			if ( 'success' === $type ) {
+				WP_CLI::success( $message );
+			} elseif ( 'warning' === $type ) {
+				WP_CLI::warning( $message );
+			} else {
+				WP_CLI::log( $message );
+			}
 		}
 	}
 }
@@ -800,11 +804,13 @@ function mvs_seed_log( $message, $type = 'log' ) {
  * @param string[] $term_names Term names assigned via wp_set_object_terms().
  * @param string   $taxonomy   Taxonomy slug ('mvs_tag' or 'mvs_category').
  */
-function mvs_seed_flag_demo_terms( array $term_names, string $taxonomy ): void {
-	foreach ( $term_names as $name ) {
-		$term = get_term_by( 'name', $name, $taxonomy );
-		if ( $term && ! is_wp_error( $term ) && ! get_term_meta( $term->term_id, '_mvs_demo_term', true ) ) {
-			add_term_meta( $term->term_id, '_mvs_demo_term', '1', true );
+if ( ! function_exists( 'mvs_seed_flag_demo_terms' ) ) {
+	function mvs_seed_flag_demo_terms( array $term_names, string $taxonomy ): void {
+		foreach ( $term_names as $name ) {
+			$term = get_term_by( 'name', $name, $taxonomy );
+			if ( $term && ! is_wp_error( $term ) && ! get_term_meta( $term->term_id, '_mvs_demo_term', true ) ) {
+				add_term_meta( $term->term_id, '_mvs_demo_term', '1', true );
+			}
 		}
 	}
 }
@@ -820,7 +826,7 @@ function mvs_seed_flag_demo_terms( array $term_names, string $taxonomy ): void {
 // files), so "delete existing media first" was advice that could not be
 // followed without emptying the library.
 //
-// `mvs_demo_seeded` is written at the end of this script and removed by
+// `mvs_demo_seeded` is written once the first demo member exists and removed by
 // cleanup-demo-data.php once no demo users remain, so it answers the question
 // this guard is actually asking.
 if ( get_option( 'mvs_demo_seeded' ) ) {
@@ -844,24 +850,38 @@ mvs_seed_log( 'Creating demo users...' );
 $demo_user_ids = array();
 
 foreach ( $demo_users as $du ) {
-	$existing_user = get_user_by( 'login', $du['login'] );
-	if ( $existing_user ) {
-		// Only adopt an account this seeder made. A real member who happens to use the
-		// same login keeps their account and is never given (or later stripped of) demo media.
-		if ( get_user_meta( $existing_user->ID, 'mvs_demo_user', true ) ) {
-			$demo_user_ids[ $du['login'] ] = $existing_user->ID;
-			mvs_seed_log( "  User already exists: {$du['display']} (#{$existing_user->ID})" );
-		} else {
-			$demo_user_ids[ $du['login'] ] = get_current_user_id() ? get_current_user_id() : 1;
-			mvs_seed_log( "  Login {$du['login']} belongs to a real account (#{$existing_user->ID}); demo items go to the current admin instead.", 'warning' );
+	// Adopt only an account this seeder made. A real member who already uses the login
+	// keeps it untouched: the demo member is made under the next free login instead
+	// (mina_aoki_demo, mina_aoki_demo2, ...), so the real member gets no demo photos,
+	// avatar or streak, and the cleanup, which goes by the demo marker, leaves them alone.
+	$login    = $du['login'];
+	$email    = $du['email'];
+	$adopted  = 0;
+	$n        = 0;
+	$existing = get_user_by( 'login', $login );
+	while ( $existing ) {
+		if ( get_user_meta( $existing->ID, 'mvs_demo_user', true ) ) {
+			$adopted = (int) $existing->ID;
+			break;
 		}
+		++$n;
+		$login    = $du['login'] . '_demo' . ( $n > 1 ? $n : '' );
+		$email    = $login . '@demo.local';
+		$existing = get_user_by( 'login', $login );
+	}
+	if ( $adopted ) {
+		$demo_user_ids[ $du['login'] ] = $adopted;
+		mvs_seed_log( "  User already exists: {$du['display']} (#{$adopted})" );
 		continue;
+	}
+	if ( $login !== $du['login'] ) {
+		mvs_seed_log( "  Login {$du['login']} belongs to a real member; the demo member is {$login}.", 'warning' );
 	}
 
 	$new_user_id = wp_insert_user(
 		array(
-			'user_login'   => $du['login'],
-			'user_email'   => $du['email'],
+			'user_login'   => $login,
+			'user_email'   => $email,
 			'user_pass'    => wp_generate_password( 24 ),
 			'display_name' => $du['display'],
 			'description'  => $du['bio'],
@@ -913,11 +933,21 @@ foreach ( array_values( $demo_user_ids ) as $i => $duid ) {
 	update_user_meta( $duid, $avatar_key, (int) $avatar_id );
 }
 
-// Fallback user for any unmapped items.
-$fallback_user_id = get_current_user_id();
-if ( ! $fallback_user_id ) {
-	$fallback_user_id = 1;
+// Items without a member of their own (the smart collections, or a member whose
+// account could not be made) belong to a demo member, never to the admin: the
+// cleanup removes what demo members own, so anything given to the admin stayed
+// on the site, and the collection lookup below could reuse the owner's own
+// collection of the same name.
+if ( empty( $demo_user_ids ) ) {
+	mvs_seed_log( 'No demo member could be created. Nothing was imported.', 'warning' );
+	if ( defined( 'DOING_AJAX' ) && DOING_AJAX ) {
+		wp_send_json_error( array( 'message' => 'No demo member could be created. Nothing was imported.' ) );
+	}
+	return;
 }
+$fallback_user_id = (int) reset( $demo_user_ids );
+// Marked as seeded from here on, so a run that stops part way can still be removed.
+update_option( 'mvs_demo_seeded', time(), false );
 
 // ---------------------------------------------------------------------------
 // Seed media.
@@ -1369,12 +1399,15 @@ if ( class_exists( '\WPMediaVersePro\Challenges\ChallengeService' ) && count( $c
 	// The master switch too: without it the seeded competitions exist in the
 	// tables but nothing renders them, and demo data you cannot see is worse
 	// than none. Competitions are opt-in, and seeding demo data IS opting in.
-	update_option( 'mvs_competitions_enabled', '1' );
-	update_option( 'mvs_challenges_enabled', '1' );
-	update_option( 'mvs_battles_enabled', '1' );
-	update_option( 'mvs_tournaments_enabled', '1' );
-	update_option( 'mvs_autopilot_enabled', '1' );
-	update_option( 'mvs_streaks_enabled', '1' );
+	// The owner's own values are kept so removing the demo puts them back.
+	$mvs_demo_prev = array();
+	foreach ( array( 'mvs_competitions_enabled', 'mvs_challenges_enabled', 'mvs_battles_enabled', 'mvs_tournaments_enabled', 'mvs_autopilot_enabled', 'mvs_streaks_enabled' ) as $mvs_demo_opt ) {
+		$mvs_demo_prev[ $mvs_demo_opt ] = get_option( $mvs_demo_opt, null );
+		update_option( $mvs_demo_opt, '1' );
+	}
+	if ( false === get_option( 'mvs_demo_prev_options' ) ) {
+		update_option( 'mvs_demo_prev_options', $mvs_demo_prev, false );
+	}
 	mvs_seed_log( '  Enabled: Challenges, Battles, Tournaments, Autopilot, Streaks' );
 
 	$challenge_service = new \WPMediaVersePro\Challenges\ChallengeService();
@@ -1405,7 +1438,7 @@ if ( class_exists( '\WPMediaVersePro\Challenges\ChallengeService' ) && count( $c
 			'voting_end_date'      => gmdate( 'Y-m-d H:i:s', time() + ( 14 * DAY_IN_SECONDS ) ),
 			'max_entries_per_user' => 3,
 		),
-		1
+		$fallback_user_id
 	);
 	if ( ! is_wp_error( $ch1 ) ) {
 		++$competition_counts['challenges'];
@@ -1430,7 +1463,7 @@ if ( class_exists( '\WPMediaVersePro\Challenges\ChallengeService' ) && count( $c
 			'end_date'        => gmdate( 'Y-m-d H:i:s', time() - DAY_IN_SECONDS ),
 			'voting_end_date' => gmdate( 'Y-m-d H:i:s', time() + ( 7 * DAY_IN_SECONDS ) ),
 		),
-		1
+		$fallback_user_id
 	);
 	if ( ! is_wp_error( $ch2 ) ) {
 		++$competition_counts['challenges'];
@@ -1479,7 +1512,7 @@ if ( class_exists( '\WPMediaVersePro\Challenges\ChallengeService' ) && count( $c
 				'registration_end'     => gmdate( 'Y-m-d H:i:s', time() + ( 7 * DAY_IN_SECONDS ) ),
 				'round_duration_hours' => 48,
 			),
-			1
+			$fallback_user_id
 		);
 		if ( ! is_wp_error( $t1 ) ) {
 			++$competition_counts['tournaments'];

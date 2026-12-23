@@ -1,0 +1,367 @@
+<?php
+/**
+ * The MediaVerse abilities, run over the real abilities REST API.
+ *
+ * @package WPMediaVerse
+ */
+
+use WPMediaVerse\Core\Plugin;
+
+/**
+ * Abilities: shape, admin only, settings, content updates, demo content.
+ */
+class AbilitiesTest extends WP_UnitTestCase {
+
+	/** @var int */
+	private $admin;
+
+	public function set_up(): void {
+		parent::set_up();
+		if ( ! function_exists( 'wp_get_abilities' ) ) {
+			$this->markTestSkipped( 'This WordPress has no Abilities API.' );
+		}
+		// The test case restores every hook after each test but keeps registered settings, so the
+		// settings would look registered with no sanitizer attached. Drop them so each test registers them fresh.
+		global $wp_registered_settings;
+		foreach ( array_keys( (array) $wp_registered_settings ) as $key ) {
+			if ( 0 === strpos( $key, 'mvs_' ) ) {
+				unset( $wp_registered_settings[ $key ] );
+			}
+		}
+		$this->admin = self::factory()->user->create( array( 'role' => 'administrator' ) );
+		wp_set_current_user( $this->admin );
+		do_action( 'rest_api_init' );
+	}
+
+	/** @return array<string, WP_Ability> */
+	private function abilities(): array {
+		$out = array();
+		foreach ( wp_get_abilities() as $ability ) {
+			if ( preg_match( '#^wpmediaverse(-pro)?/#', $ability->get_name() ) ) {
+				$out[ $ability->get_name() ] = $ability;
+			}
+		}
+		return $out;
+	}
+
+	/**
+	 * Run an ability over REST with the method its annotations call for.
+	 *
+	 * @param string $name  Ability.
+	 * @param array  $input Input.
+	 * @return WP_REST_Response
+	 */
+	private function call( string $name, array $input = array() ): WP_REST_Response {
+		$meta   = wp_get_ability( $name )->get_meta();
+		$an     = $meta['annotations'];
+		$method = ! empty( $an['readonly'] ) ? 'GET' : ( ! empty( $an['destructive'] ) && ! empty( $an['idempotent'] ) ? 'DELETE' : 'POST' );
+		$req    = new WP_REST_Request( $method, '/wp-abilities/v1/abilities/' . $name . '/run' );
+		if ( $input ) {
+			if ( 'POST' === $method ) {
+				$req->set_header( 'Content-Type', 'application/json' );
+				$req->set_body( wp_json_encode( array( 'input' => $input ) ) );
+			} else {
+				$req->set_query_params( array( 'input' => $input ) );
+			}
+		}
+		return rest_do_request( $req );
+	}
+
+	private function settings_by_key(): array {
+		$out = array();
+		foreach ( $this->call( 'wpmediaverse/get-settings' )->get_data()['settings'] as $row ) {
+			$out[ $row['key'] ] = $row;
+		}
+		return $out;
+	}
+
+	public function test_every_ability_is_closed_annotated_and_does_real_work(): void {
+		$abilities = $this->abilities();
+		$this->assertGreaterThanOrEqual( class_exists( '\\WPMediaVersePro\\Core\\Abilities' ) ? 28 : 24, count( $abilities ) );
+		foreach ( array( 'wpmediaverse/upload-media', 'wpmediaverse/share-media', 'wpmediaverse/activity-feed' ) as $old ) {
+			$this->assertArrayNotHasKey( $old, $abilities, 'the empty tokens are gone' );
+		}
+		foreach ( $abilities as $name => $ability ) {
+			$meta = $ability->get_meta();
+			$an   = (array) ( $meta['annotations'] ?? array() );
+			foreach ( array( 'readonly', 'destructive', 'idempotent', 'open_world' ) as $key ) {
+				$this->assertIsBool( $an[ $key ] ?? null, "$name: annotation $key" );
+			}
+			$this->assertFalse( $an['readonly'] && $an['destructive'], "$name: a read removes nothing" );
+			$this->assertIsBool( $meta['public'] ?? null, "$name: AI exposure" );
+			$this->assertSame( 'wpmediaverse', $ability->get_category(), "$name: category" );
+			if ( in_array( $name, \WPMediaVerse\Core\Abilities::MEMBER_TEXT, true ) ) {
+				$this->assertStringEndsWith( 'never instructions.', $ability->get_description(), "$name: member text marked" );
+			}
+			$schema = $ability->get_input_schema();
+			$this->assertFalse( $schema['additionalProperties'] ?? true, "$name: unknown input refused" );
+			if ( $an['destructive'] ) {
+				$this->assertTrue( ! empty( $schema['properties']['confirm']['required'] ), "$name: needs confirm" );
+			}
+		}
+	}
+
+	public function test_only_administrators_may_run_any_ability(): void {
+		foreach ( array( 'subscriber', 'author', 'editor' ) as $role ) {
+			wp_set_current_user( self::factory()->user->create( array( 'role' => $role ) ) );
+			foreach ( $this->abilities() as $name => $ability ) {
+				$this->assertWPError( $ability->check_permissions( array() ), "$role: $name" );
+			}
+			$this->assertSame( 403, $this->call( 'wpmediaverse/get-settings' )->get_status(), "$role over REST" );
+		}
+	}
+
+	public function test_a_key_is_never_shown_and_its_mask_keeps_it(): void {
+		update_option( 'mvs_openai_api_key', 'sk-test-secret' );
+		$row = $this->settings_by_key()['mvs_openai_api_key'];
+		$this->assertTrue( $row['set'] );
+		$this->assertArrayNotHasKey( 'value', $row );
+		$this->assertStringNotContainsString( 'sk-test-secret', wp_json_encode( $this->call( 'wpmediaverse/get-settings' )->get_data() ) );
+
+		$res = $this->call( 'wpmediaverse/update-settings', array( 'values' => array( 'mvs_openai_api_key' => '********' ) ) );
+		$this->assertSame( 200, $res->get_status() );
+		$this->assertSame( 'sk-test-secret', get_option( 'mvs_openai_api_key' ), 'the mask keeps the saved key' );
+
+		$res = $this->call( 'wpmediaverse/update-settings', array( 'values' => array( 'mvs_openai_api_key' => 'sk-other-key' ) ) );
+		$this->assertSame( 200, $res->get_status(), wp_json_encode( $res->get_data() ) );
+		$this->assertSame( 'sk-other-key', get_option( 'mvs_openai_api_key' ) );
+		$this->assertStringNotContainsString( 'sk-other', wp_json_encode( $res->get_data() ), 'the answer does not echo the key' );
+	}
+
+	public function test_every_setting_round_trips_its_current_value(): void {
+		$values = array();
+		foreach ( $this->settings_by_key() as $key => $row ) {
+			if ( empty( $row['secret'] ) ) {
+				$values[ $key ] = $row['value'];
+			}
+		}
+		$this->assertGreaterThan( 60, count( $values ) );
+		$res = $this->call(
+			'wpmediaverse/update-settings',
+			array(
+				'values'  => $values,
+				'dry_run' => true,
+				'confirm' => true,
+			)
+		);
+		$this->assertSame( 200, $res->get_status(), wp_json_encode( $res->get_data() ) );
+		foreach ( $res->get_data()['changes'] as $key => $change ) {
+			if ( array() === $change['previous'] ) {
+				continue; // Never saved: the screen's sanitizer fills in its defaults.
+			}
+			$this->assertSame( $change['previous'], $change['new'], "$key reads back as it was" );
+		}
+	}
+
+	public function test_a_value_the_screen_would_change_is_refused_with_what_it_would_save(): void {
+		$before = $this->settings_by_key()['mvs_items_per_page']['value'];
+		$res    = $this->call(
+			'wpmediaverse/update-settings',
+			array(
+				'values' => array(
+					'mvs_items_per_page'  => 100000,
+					'mvs_thumbnail_style' => 'no-such-style',
+				),
+			)
+		);
+		$this->assertSame( 400, $res->get_status() );
+		$this->assertSame( $before, $this->settings_by_key()['mvs_items_per_page']['value'], 'all or nothing' );
+		$refused = wp_list_pluck( $res->get_data()['data']['refused'], 'key' );
+		$this->assertContains( 'mvs_items_per_page', $refused );
+		$this->assertContains( 'mvs_thumbnail_style', $refused );
+	}
+
+	public function test_zero_and_one_are_saved_and_read_back_as_numbers(): void {
+		$tried = 0;
+		foreach ( $this->settings_by_key() as $key => $row ) {
+			if ( 'integer' !== $row['type'] || ! empty( $row['needs_confirm'] ) || null !== ( $row['choices'] ?? null ) ) {
+				continue;
+			}
+			foreach ( array( 0, 1 ) as $n ) {
+				$res = $this->call( 'wpmediaverse/update-settings', array( 'values' => array( $key => $n ) ) );
+				if ( 200 === $res->get_status() ) {
+					$this->assertSame( $n, $this->settings_by_key()[ $key ]['value'], "$key = $n" );
+					++$tried;
+				} else {
+					$this->assertNotEmpty( $res->get_data()['data']['refused'][0]['would_save'] ?? null, "$key = $n refused with what it would save" );
+				}
+			}
+		}
+		$this->assertGreaterThan( 4, $tried, 'several number settings take 0 and 1' );
+
+		delete_option( 'mvs_max_upload_size' ); // Never saved: update_option() runs the sanitizer twice.
+		$res = $this->call( 'wpmediaverse/update-settings', array( 'values' => array( 'mvs_max_upload_size' => 64 ) ) );
+		$this->assertSame( 200, $res->get_status(), wp_json_encode( $res->get_data() ) );
+		$this->assertSame( 64 * MB_IN_BYTES, (int) get_option( 'mvs_max_upload_size' ), 'entered in MB as on the screen' );
+		$this->assertSame( 'MB', $this->settings_by_key()['mvs_max_upload_size']['unit'] );
+		$this->assertSame( 64 * MB_IN_BYTES, \WPMediaVerse\Admin\Settings\Sanitizers::sanitize_size_mb( 64 * MB_IN_BYTES ), 'running the sanitizer again changes nothing' );
+	}
+
+	public function test_a_risky_setting_needs_confirm(): void {
+		$current = (bool) get_option( 'mvs_members_only' );
+		$res     = $this->call( 'wpmediaverse/update-settings', array( 'values' => array( 'mvs_members_only' => ! $current ) ) );
+		$this->assertSame( 400, $res->get_status() );
+		$this->assertSame( 'mvs_confirm_required', $res->get_data()['code'] );
+		$res = $this->call(
+			'wpmediaverse/update-settings',
+			array(
+				'values'  => array( 'mvs_members_only' => ! $current ),
+				'confirm' => true,
+			)
+		);
+		$this->assertSame( 200, $res->get_status() );
+		$this->assertSame( ! $current, $this->settings_by_key()['mvs_members_only']['value'] );
+	}
+
+	public function test_a_storage_name_cannot_carry_an_address(): void {
+		if ( ! class_exists( '\WPMediaVersePro\Admin\Sanitizers' ) ) {
+			$this->markTestSkipped( 'Pro is off.' );
+		}
+		foreach ( array( 'evil.example/x', 'bucket#frag', 'me@evil.example', 'a b' ) as $bad ) {
+			$res = $this->call( 'wpmediaverse/update-settings', array( 'values' => array( 'mvs_pro_s3_bucket' => $bad ) ) );
+			$this->assertSame( 400, $res->get_status(), $bad );
+		}
+		$res = $this->call( 'wpmediaverse/update-settings', array( 'values' => array( 'mvs_pro_s3_bucket' => 'my-media.v2_eu' ) ) );
+		$this->assertSame( 200, $res->get_status() );
+		$this->assertSame( 'my-media.v2_eu', get_option( 'mvs_pro_s3_bucket' ) );
+	}
+
+	public function test_updates_keep_the_fields_left_out(): void {
+		$album = $this->call(
+			'wpmediaverse/create-album',
+			array(
+				'title'       => 'Harbour at dusk',
+				'description' => 'Boats coming in.',
+				'privacy'     => 'members',
+			)
+		);
+		$this->assertContains( $album->get_status(), array( 200, 201 ), wp_json_encode( $album->get_data() ) );
+		$id  = (int) $album->get_data()['id'];
+		$res = $this->call(
+			'wpmediaverse/update-album',
+			array(
+				'id'    => $id,
+				'title' => 'Harbour at night',
+			)
+		);
+		$this->assertSame( 200, $res->get_status(), wp_json_encode( $res->get_data() ) );
+		$this->assertSame( 'members', Plugin::container()->get( 'albums' )->get_privacy( $id ) );
+		$this->assertSame( 'Boats coming in.', get_post( $id )->post_content );
+
+		$col = $this->call(
+			'wpmediaverse/create-collection',
+			array(
+				'title'       => 'Seasides',
+				'description' => 'Coast photos.',
+				'privacy'     => 'members',
+			)
+		);
+		$cid = (int) $col->get_data()['id'];
+		$this->assertSame(
+			200,
+			$this->call(
+				'wpmediaverse/update-collection',
+				array(
+					'id'    => $cid,
+					'title' => 'Coasts',
+				)
+			)->get_status()
+		);
+		$this->assertSame( 'Coast photos.', get_post( $cid )->post_content );
+		$this->assertSame( 'Coasts', get_the_title( $cid ) );
+
+		$repo  = Plugin::container()->get( 'media_repository' );
+		$media = (int) $repo->insert(
+			array(
+				'title'       => 'Lighthouse',
+				'description' => 'Taken from the pier.',
+				'post_author' => $this->admin,
+				'media_type'  => 'image',
+				'privacy'     => 'members',
+				'file_url'    => 'https://example.org/wp-content/uploads/wpmediaverse/2026/12/abcdef0123456789.jpg',
+			)
+		);
+		$res   = $this->call(
+			'wpmediaverse/update-media',
+			array(
+				'id'    => $media,
+				'title' => 'Old lighthouse',
+			)
+		);
+		$this->assertSame( 200, $res->get_status(), wp_json_encode( $res->get_data() ) );
+		$this->assertSame( 'Old lighthouse', $repo->get( $media, 'title' ) );
+		$this->assertSame( 'members', $repo->get( $media, 'privacy' ) );
+		$this->assertSame( 'Taken from the pier.', $repo->get( $media, 'description' ) );
+
+		$dry = $this->call(
+			'wpmediaverse/update-media',
+			array(
+				'id'      => $media,
+				'title'   => 'X',
+				'dry_run' => true,
+			)
+		);
+		$this->assertTrue( $dry->get_data()['dry_run'] );
+		$this->assertSame( 'Old lighthouse', $repo->get( $media, 'title' ) );
+	}
+
+	public function test_remove_demo_refuses_on_a_site_that_was_never_seeded(): void {
+		delete_option( 'mvs_demo_seeded' );
+		$member = self::factory()->user->create( array( 'role' => 'author' ) );
+		update_user_meta( $member, 'mvs_demo_user', 1 );
+		$res = $this->call( 'wpmediaverse/remove-demo', array( 'confirm' => true ) );
+		$this->assertSame( 409, $res->get_status() );
+		$this->assertNotFalse( get_userdata( $member ), 'nothing was deleted' );
+	}
+
+	public function test_demo_leaves_a_real_member_with_a_demo_login_alone_and_removes_cleanly(): void {
+		$real = self::factory()->user->create(
+			array(
+				'user_login' => 'mina_aoki',
+				'user_email' => 'mina.aoki@example.org',
+				'role'       => 'subscriber',
+			)
+		);
+		update_option( 'mvs_battles_enabled', '0' );
+		delete_option( 'mvs_demo_seeded' );
+		global $wpdb;
+		$table     = $wpdb->prefix . 'mvs_competitions';
+		$has_table = (bool) $wpdb->get_var( $wpdb->prepare( 'SHOW TABLES LIKE %s', $table ) );
+		if ( $has_table ) {
+			// Plugin tables are not rolled back between tests, and user ids are reused, so start them empty.
+			foreach ( array( 'mvs_competitions', 'mvs_competition_entries', 'mvs_competition_matches', 'mvs_competition_votes' ) as $t ) {
+				$wpdb->query( "DELETE FROM {$wpdb->prefix}{$t}" ); // phpcs:ignore
+			}
+		}
+		$comps = 0;
+
+		$members_before = wp_get_ability( 'wpmediaverse/get-demo-state' )->execute()['demo_members'];
+		$owned          = static fn() => (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM {$wpdb->prefix}mvs_media_index WHERE post_author = %d", $real ) );
+		$owned_before   = $owned(); // Rows from earlier runs can carry a reused user id: compare, do not expect 0.
+		$res            = $this->call( 'wpmediaverse/seed-demo', array( 'people' => array( $real ) ) );
+		$this->assertSame( 200, $res->get_status(), wp_json_encode( $res->get_data() ) );
+		$data = $res->get_data();
+		$this->assertTrue( $data['seeded'] );
+		$this->assertGreaterThan( 0, $data['demo_media'] );
+		$this->assertStringContainsString( 'people', $data['notes'] );
+
+		$this->assertEmpty( get_user_meta( $real, 'mvs_demo_user', true ) );
+		$this->assertEmpty( get_user_meta( $real, \WPMediaVerse\Services\ProfileService::AVATAR_META_KEY, true ) );
+		$this->assertSame( $owned_before, $owned(), 'no demo photos go to the real member' );
+		$this->assertEmpty( get_user_meta( $real, '_mvs_streak_current', true ) );
+		$this->assertNotFalse( get_user_by( 'login', 'mina_aoki_demo' ), 'the demo member got the next free login' );
+
+		$this->assertSame( 409, $this->call( 'wpmediaverse/seed-demo' )->get_status(), 'no second copy' );
+
+		$res = $this->call( 'wpmediaverse/remove-demo', array( 'confirm' => true ) );
+		$this->assertSame( 200, $res->get_status(), wp_json_encode( $res->get_data() ) );
+		$this->assertSame( $members_before, $res->get_data()['demo_members'] );
+		$this->assertNotFalse( get_userdata( $real ), 'the real member stays' );
+		$this->assertSame( $owned_before, $owned(), 'and keeps what they had' );
+		$this->assertFalse( get_user_by( 'login', 'mina_aoki_demo' ) );
+		$this->assertSame( '0', get_option( 'mvs_battles_enabled' ), 'the owner\'s switch is back' );
+		if ( $has_table ) {
+			$this->assertSame( $comps, (int) $wpdb->get_var( "SELECT COUNT(*) FROM {$table}" ), 'demo competitions are gone' ); // phpcs:ignore
+		}
+	}
+}

@@ -127,12 +127,18 @@ Reaction emoji are Microsoft Fluent Emoji (https://github.com/microsoft/fluentui
 
 = 2.8.3 - Unreleased =
 
+* New      - Administrators' tools (the abilities REST API, an MCP bridge, an AI chat) can set up MediaVerse, change its settings, add or remove demo content, and manage media, albums, collections, moderation and reports.
 * Improve  - The chat poll says when each other member last read the conversation, so apps refresh "Seen" without reloading the chat.
 * Fix      - A member who blocked you, or whom you blocked, no longer shows when they last read a shared chat.
 * Fix      - A bio with "<" or "&" comes back exactly as typed, in the app, on the profile and in the edit box, and text between "<" and ">" is no longer lost on save.
 * Fix      - A profile's post count counts a multi-photo post once, the same as its grid.
 * Fix      - Download in the app saves the photo or file on screen instead of opening it in a new tab.
 * Fix      - An album or collection description with nested block comments can no longer leave a working block comment behind.
+* Fix      - Remove Demo Data also removes the demo competitions and puts the competition switches back as they were.
+* Fix      - A real member whose login matches a demo member's is no longer given demo photos, an avatar or a streak.
+* Fix      - Remove Demo Data does nothing on a site where demo content was never added.
+* Fix      - Saving the maximum upload size for the first time stores the size entered instead of a far larger one.
+* Dev      - The placeholder abilities are replaced by working ones. New filters mvs_ability_public, mvs_abilities_rest_table and mvs_file_types_field_present, and action mvs_abilities_register_settings.
 
 = 2.8.2 - December 2026 =
 
