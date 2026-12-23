@@ -1047,7 +1047,7 @@ body:has(.mvs-chat-root--left) .mvs-fab-container {
 
 .mvs-chat-msg__file-size {
 	font-size: 11px;
-	color: var(--mvs-chat-text-secondary);
+	color: inherit; /* The muted grey is too weak on both bubbles. */
 }
 
 /* Media share card */
@@ -1082,7 +1082,7 @@ body:has(.mvs-chat-root--left) .mvs-fab-container {
 
 .mvs-chat-msg__media-card-type {
 	font-size: 11px;
-	color: var(--mvs-chat-text-secondary);
+	color: inherit; /* The muted grey is too weak on both bubbles. */
 	margin-top: 2px;
 }
 
