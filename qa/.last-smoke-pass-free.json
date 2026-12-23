@@ -1,235 +1,211 @@
 {
- "mode": "free",
- "release_version": "2.7.0",
- "free_version": "2.7.0",
- "pro_version": null,
- "ran_at": "2026-11-24T03:54:29Z",
- "env": "mv270-free Docker :8922, Reign 8.1.2 (+BuddyX 5.1.3 pass), BuddyPress 14.5.6, PHP 8.2",
- "sections": {
-  "A_fresh_install": {
-   "pass": 0,
-   "fail": 0,
-   "skipped": 1
+  "mode": "free",
+  "release_version": "2.8.2",
+  "free_version": "2.8.2",
+  "pro_version": null,
+  "ran_at": "2026-12-23T07:07:48Z",
+  "env": "mv28free Docker :8952, fresh install, theme ipsum (block), WP 7.2, PHP 8.5, no BuddyPress, Pro 2.8.2 inactive, Free de8ccbec for the first walk, 967838b5 (bind mount) for the re-walk",
+  "sections": {
+    "A_fresh_install": {
+      "pass": 4,
+      "fail": 0,
+      "skipped": 1,
+      "note": "A2 is Pro activation"
+    },
+    "B_upgrade": {
+      "pass": 0,
+      "fail": 0,
+      "skipped": 1,
+      "note": "no prior version"
+    },
+    "C_core_flows": {
+      "pass": 30,
+      "fail": 0,
+      "skipped": 11
+    },
+    "D_regression_guards": {
+      "pass": 6,
+      "fail": 0,
+      "skipped": 1,
+      "note": "only rows exercised are counted; the rest of the D table is listed in untested as one entry"
+    },
+    "E_pro_smoke": {
+      "pass": 0,
+      "fail": 0,
+      "skipped": 1,
+      "note": "Pro only"
+    },
+    "F_cross_browser": {
+      "pass": 3,
+      "fail": 0,
+      "skipped": 0,
+      "note": "RTL (dir=rtl), keyboard focus and 390 overflow pass"
+    }
   },
-  "B_upgrade": {
-   "pass": 0,
-   "fail": 0,
-   "skipped": 1
+  "hard_fails": [],
+  "failures": [],
+  "untested": [
+    {
+      "id": "B",
+      "reason": "fresh install, no prior version"
+    },
+    {
+      "id": "E",
+      "reason": "Pro inactive (Free mode)"
+    },
+    {
+      "id": "G",
+      "reason": "skipped per task"
+    },
+    {
+      "id": "A2",
+      "reason": "Pro activation"
+    },
+    {
+      "id": "C.BP composer / activity-preview / bp-integration",
+      "reason": "no BuddyPress"
+    },
+    {
+      "id": "C.streak-badge",
+      "reason": "no streak data on a fresh site"
+    },
+    {
+      "id": "C.private-community-case",
+      "reason": "site is not a private community"
+    },
+    {
+      "id": "C.notifications.email",
+      "reason": "no mail trap"
+    },
+    {
+      "id": "C.notifications.hook-contract",
+      "reason": "no hook listener (would need a test mu-plugin)"
+    },
+    {
+      "id": "C.settings-readers",
+      "reason": "settings not flipped one by one"
+    },
+    {
+      "id": "C.grid-render-query-budget",
+      "reason": "no query monitor / seeded volume"
+    },
+    {
+      "id": "C.documents",
+      "reason": "Pro only"
+    },
+    {
+      "id": "C.albums-lifecycle reorder and set cover",
+      "reason": "not walked"
+    },
+    {
+      "id": "C.video-poster-fallback SVG",
+      "reason": "real poster was generated; the fallback was not forced"
+    },
+    {
+      "id": "D (remaining rows)",
+      "reason": "not exercised, including grid-lists-unapproved, sideways-privacy-keeps-name, type-filter-hides-batch, bulk-privacy-one-list, BuddyPress and Pro rows"
+    },
+    {
+      "id": "2.8.2 uninstall/deactivate fix",
+      "reason": "plugin dir is a bind mount of the real repo; uninstall would delete it"
+    },
+    {
+      "id": "2.8.2 Specific People and group chat rules",
+      "reason": "need Pro"
+    },
+    {
+      "id": "2.8.2 comments/downloads switches at upload",
+      "reason": "REST only; the web upload form has no such switches, check the readme wording"
+    },
+    {
+      "id": "C.member.follow-mention.link",
+      "reason": "feature not built (Suggestion 10632537009)"
+    }
+  ],
+  "debug_log_issues": [],
+  "coverage": {
+    "personas": "anon, journey_owner, journey_other, journey_reporter, maya, admin (journey_blocker/blocked via REST)",
+    "viewports": "1440, 390 touch",
+    "2.8.2": {
+      "message line breaks": "pass",
+      "numeric file name slug and /media/<id>/": "pass",
+      "Hide on Mobile, 8 blocks": "pass",
+      "'&' in album/collection title and description": "pass",
+      "empty Explore single panel": "pass",
+      "comment counts across trash/unapprove/spam and recount CLI": "pass",
+      "followers album oEmbed/?p= no name leak": "pass",
+      "deleted message leaves no words": "pass"
+    },
+    "debug_log": "never created",
+    "screenshots": "/Users/vapvarun/work-artifacts/screenshots/2026-12/wpmediaverse/smoke-free/"
   },
-  "C_core_flows": {
-   "pass": 15,
-   "fail": 16,
-   "skipped": 0
-  },
-  "D_regression_guards": {
-   "pass": 0,
-   "fail": 0,
-   "skipped": 1
-  },
-  "E_pro_smoke": {
-   "pass": 0,
-   "fail": 0,
-   "skipped": 1
-  },
-  "F_cross_browser": {
-   "pass": 0,
-   "fail": 0,
-   "skipped": 1
-  }
- },
- "hard_fails": [],
- "failures": [
-  {
-   "id": "C.css.chat-trigger-focus-ring",
-   "origin": "deferred-2.7.1",
-   "triage_note": "Not a functional break, data loss, security issue or keyboard trap; carried to docs/plans/2.7.1-follow-ups.md under the owner rule of 2026-11-24.",
-   "expected": "visible focus ring (>=3:1) on keyboard focus",
-   "actual": "outline none 0px, box-shadow identical focused/unfocused (light, dark, 1440 and 390)",
-   "url": "/explore-media/ and every page with chat panel"
-  },
-  {
-   "id": "C.css.chat-tabs-focus-ring",
-   "origin": "deferred-2.7.1",
-   "triage_note": "Not a functional break, data loss, security issue or keyboard trap; carried to docs/plans/2.7.1-follow-ups.md under the owner rule of 2026-11-24.",
-   "expected": "focus ring",
-   "actual": "no outline/shadow/border change",
-   "url": "/my-media/ chat panel"
-  },
-  {
-   "id": "C.css.upload-confirm-cancel-focus-ring",
-   "origin": "deferred-2.7.1",
-   "triage_note": "Not a functional break, data loss, security issue or keyboard trap; carried to docs/plans/2.7.1-follow-ups.md under the owner rule of 2026-11-24.",
-   "expected": "focus ring",
-   "actual": "no ring (1440, 390, light, dark)",
-   "url": "/upload-media/"
-  },
-  {
-   "id": "C.css.guest-banner-close-focus-ring",
-   "origin": "deferred-2.7.1",
-   "triage_note": "Not a functional break, data loss, security issue or keyboard trap; carried to docs/plans/2.7.1-follow-ups.md under the owner rule of 2026-11-24.",
-   "expected": "focus ring",
-   "actual": "outline none, no shadow",
-   "url": "/explore-media/ as guest"
-  },
-  {
-   "id": "C.css.chat-field-edge",
-   "origin": "deferred-2.7.1",
-   "triage_note": "Not a functional break, data loss, security issue or keyboard trap; carried to docs/plans/2.7.1-follow-ups.md under the owner rule of 2026-11-24.",
-   "expected": "edge >=3:1",
-   "actual": "border 1px at 1.28:1 (Reign light), 1.53:1 (Reign dark), 1.15:1 (BuddyX)",
-   "url": "/my-media/ chat panel"
-  },
-  {
-   "id": "C.css.profile-prompt-contrast",
-   "origin": "deferred-2.7.1",
-   "triage_note": "Not a functional break, data loss, security issue or keyboard trap; carried to docs/plans/2.7.1-follow-ups.md under the owner rule of 2026-11-24.",
-   "expected": "text >=4.5:1",
-   "actual": "2.93:1 / 2.85:1",
-   "url": "/my-media/"
-  },
-  {
-   "id": "C.chat.fab-over-chat-panel-390",
-   "origin": "fixed",
-   "triage_note": "Fixed in cd715dcb, re-verified in the browser on Reign after the walk.",
-   "expected": "FAB hidden or below the open chat panel",
-   "actual": "FAB overlays panel bottom-right at 390 on /my-media/ and /explore-media/",
-   "url": "/my-media/ at 390"
-  },
-  {
-   "id": "C.css.buddyx-lightbox-post-contrast",
-   "origin": "for",
-   "triage_note": "BuddyX only: lightbox comment 'Post' button white on BuddyX accent is 4.46:1 (light) and 3.83:1 (BuddyX dark); accent comes from the theme palette.",
-   "expected": "text >=4.5:1",
-   "actual": "4.46:1 / 3.83:1",
-   "url": "/explore-media/ lightbox on BuddyX"
-  },
-  {
-   "id": "C.css.buddyx-dark-ring-weak",
-   "origin": "for",
-   "triage_note": "BuddyX theme-dark: focus outline on many MV controls (search mode buttons, dashboard tabs, toolbar select/search) is 2.78:1, just under 3:1; the ring colour is BuddyX's.",
-   "expected": "ring >=3:1",
-   "actual": "2.78:1",
-   "url": "/explore-media/, /my-media/ on BuddyX dark"
-  },
-  {
-   "id": "C.mv35.shortcode-feed-load-more-dead-for-guests",
-   "origin": "fixed",
-   "triage_note": "Fixed in 8ca8fd75, re-verified in the browser on Reign after the walk.",
-   "expected": "Load more appends the next 12 items for guests",
-   "actual": "12 -> 12 items, no network request, no console error",
-   "url": "/ page with [mvs_explore_feed] (guest)"
-  },
-  {
-   "id": "C.chat.unread-badge-stale",
-   "origin": "for",
-   "triage_note": "Second message arriving inside the 30s notification coalesce window skips the unread-cache delete_transient (NotificationListener::on_message_sent continues before invalidation), so GET /me/messages/unread-count and the FAB badge undercount for up to 60s: A then B sent 1s apart, count stayed 1 (expected 2). Likely pre-existing logic; confirm via git blame.",
-   "expected": "badge = 2",
-   "actual": "badge = 1 until the 60s transient expires",
-   "url": "/wp-json/mvs/v1/me/messages/unread-count"
-  },
-  {
-   "id": "C.member.activity-composer-attach.geometry",
-   "origin": "for",
-   "triage_note": "Runbook says button and privacy select both 36px min-height, 1px border, yDelta 0. Live: button 40px, border 0, select 36px, yDelta -2 (1440) and -50 (390 where the row wraps). Looks like runbook drift or an intentional 40px target; owner call. Icon is 18px with a visible 'Attach media' label, tile is 64x64, focus rings present on button, privacy, tags.",
-   "expected": "yDelta 0, both 36px, 1px border",
-   "actual": "button 40px/0 border, select 36px, yDelta -2",
-   "url": "/activity/"
-  },
-  {
-   "id": "C.docs.free-only-empty-page",
-   "origin": "deferred-2.7.1",
-   "triage_note": "Not a functional break, data loss, security issue or keyboard trap; carried to docs/plans/2.7.1-follow-ups.md under the owner rule of 2026-11-24.",
-   "expected": "hide the nav entry or explain that Documents needs Pro",
-   "actual": "empty page; admin note points to a setting that does not exist in Free",
-   "url": "/explore-document/"
-  },
-  {
-   "id": "C.cron.orphan-pro-events",
-   "origin": "for",
-   "triage_note": "Environment: Pro folder was removed without deactivation, so wp-cron keeps mvs_pro_prune_play_events and mvs_pro_sweep_replaced_documents, and AS action 1294 mvs_competitions_tick (group mvs) is 'failed' from 2026-11-22. Not caused by Free.",
-   "expected": "none after Pro removal",
-   "actual": "orphan events/failed action present",
-   "url": "wp cron event list"
-  }
- ],
- "untested": [
-  {
-   "id": "C.css.prefers-color-scheme-dark",
-   "reason": "Plugin and both themes key dark mode off data-bx-mode / .dark-mode / [data-theme=dark], not prefers-color-scheme, so emulation is identical to light. Dark was run through the theme's real toggle (data-bx-mode=dark) instead.",
-   "needs": "owner confirmation that theme toggle is the intended dark path"
-  },
-  {
-   "id": "C.css.follow-requests",
-   "reason": "Free has no follow-request UI; chat message-request banner not exercised because the test conversation was a normal accepted one.",
-   "needs": "a request-state conversation (non-follower DM) walk"
-  },
-  {
-   "id": "C.css.albums-create-form",
-   "reason": "Albums page audited, create-album form and album single not opened.",
-   "needs": "album fixture"
-  },
-  {
-   "id": "C.mv35.shortcode-feed-from-zip",
-   "reason": "Docker copy contains src/ (rsync of repo), so the shipped-zip behaviour (src excluded by .distignore) is unproven.",
-   "needs": "install the release zip and re-run the shortcode feed as guest"
-  },
-  {
-   "id": "C.chat.send-button-hit-test-390",
-   "reason": "Conversation deleted at cleanup before direct hit-test of send button under FAB.",
-   "needs": "seed conversation and elementFromPoint on .mvs-chat-composer__send at 390"
-  },
-  {
-   "id": "A,B,D,E,F rows",
-   "reason": "Out of scope (owner decision: deferred to branch mode)",
-   "needs": "branch-mode smoke"
-  }
- ],
- "debug_log_issues": [],
- "coverage": {
-  "surfaces": "14 Reign + 7 BuddyX",
-  "viewports": "1440, 390",
-  "schemes": "light, prefers-dark (no effect), theme dark toggle",
-  "controls_audited": "~1300 control instances",
-  "tab_walk": "real keyboard Tab, up to 90 stops per page, no keyboard traps found",
-  "contrast_method": "computed colours composited over ancestor backgrounds"
- },
- "walked": [
-  "C.css.explore (Reign 1440/390 light, prefers-dark, theme-dark): fail - chat trigger no ring; fields/selects/filled buttons pass; search input edge is on its wrapper bar (pass)",
-  "C.css.explore-search (?mvs_search=smoke): fail - same chat trigger ring only",
-  "C.css.explore-tag (?mvs_tag=smoketag): fail - same chat trigger ring only",
-  "C.css.single-media: fail - chat trigger ring only; follow/reaction/share ghost buttons ok, rings ok",
-  "C.css.single-follow (other author's media, follow button): fail - chat trigger ring only; follow button text/ring ok",
-  "C.css.lightbox: pass - opened via tile click, no edge/ring/text findings on Reign (Post disabled state excluded)",
-  "C.css.upload-page-modal: fail - confirm/cancel no focus ring; privacy select, title, desc, tags edges ok",
-  "C.css.my-media-upload-modal: fail - chat trigger ring + Edit Profile contrast 2.93",
-  "C.css.my-media-dashboard: fail - Edit Profile/dismiss contrast 2.93 (light only), chat trigger ring",
-  "C.css.albums: fail - same as dashboard",
-  "C.css.chat-panel-list: fail - tabs ring, search field edge 1.28:1, FAB overlap at 390",
-  "C.css.chat-conversation: pass-with-notes - sent bubble 5.38:1, received 13.16:1, reply quote 11.8:1, meta 5.1:1, send icon 5.38:1 (all pass); composer textarea edge 1.28:1 (fail); unread badge verified in-panel (FAB badge showed 1) but undercount bug found",
-  "C.css.guest-login-prompt (single media): pass - login prompt/reaction buttons ok, rings ok",
-  "C.css.guest-explore (logged-out banner): fail - dismiss x no ring",
-  "C.css.buddyx-explore: pass - theme supplies rings; no MV edge findings",
-  "C.css.buddyx-single-media: pass",
-  "C.css.buddyx-chat: fail - chat field edge 1.15:1; dark ring 2.78:1",
-  "C.css.buddyx-lightbox: fail - Post 4.46:1 light / 3.83:1 dark",
-  "C.css.buddyx-my-media: fail - Edit Profile 2.85:1, search edge 1.17:1, dark ring 2.78:1",
-  "C.css.buddyx-guest: pass",
-  "C.mv35.block-feed: pass - link#mvs-load-more-css loaded with rules, Load more focus ring outline 2px rgb(29,118,218) offset 2px via real Tab, click 12->24 (guest and admin)",
-  "C.mv35.shortcode-feed: fail - css + ring pass; Load more dead for guests (admin works)",
-  "C.mv35.pro-challenges-list: pass - visitor sees nothing, admin sees 'This block needs MediaVerse Pro.', no PHP error",
-  "C.member.activity-composer-attach: pass-with-note - button label+18px icon, tile 64x64, privacy options public/members/private, focus rings on #mvs-activity-privacy and #mvs-activity-tags (2px blue, offset 2, 1440/390/dark); geometry differs from runbook",
-  "C.member.activity-preview: pass - single image tile 64x64",
-  "C.member.activity-post-persist: pass - post with media 1027, privacy members, tags; present after reload (activity-11, mvs_bp_activity_media row)",
-  "C.docs.explore-document: fail(minor) - empty page, misleading admin note, no fatal",
-  "C.docs.my-media-documents: pass - /my-media/documents/ falls back to dashboard, no Documents section, no Pro control, no fatal",
-  "C.cron.cleanup-on-delete: pass - DELETE media queued mvs_cleanup_media_files in group mvs, ran, 6 files removed from disk",
-  "C.cron.deactivate-reactivate: pass - no PHP error, front 200 both ways, mvs_prune_logs/purge_old_views/process_account_deletions return after reactivate; one-off mvs_tag_merge_batch queued and completed. Quirk: 'wp action-scheduler run --group=mvs' says group does not exist after reactivation while the action runs without --group",
-  "C.debuglog: pass - log grew only by BuddyX theme-switch notice and two errors from my own bad test queries; no PHP errors from MediaVerse"
- ],
- "manual_required": [
-  "Owner decision: chat trigger / tabs / upload buttons / banner close rely on the theme for focus rings (Reign has none); decide whether MV must ship its own :focus-visible.",
-  "Re-test shortcode Load more from the release zip."
- ],
- "walked_at": "2026-11-24T03:44:44Z",
- "coverage_note": "Walked on Free 174347d2 / Pro 1a9ae97c (later commits up to the package are release prep, comment-only Plugin Check fixes, and the fixes above, each re-verified in the browser). Sections A, B, D, F: deferred: branch mode; QA covered them in MV33-MV35 and MV36 (no blockers). A fresh install and B upgrade 2.6.4 to 2.7.0 ran separately on a pristine Docker stack (WordPress 7.1.5, PHP 8.5), all green."
+  "verdict": "WARN",
+  "top3": [
+    "@mention links are not built (Suggestion 10632537009)",
+    "BuddyPress, Pro and most D rows not covered by the free walk"
+  ],
+  "free_sha": "1c720dff",
+  "scope_note": "Re-walk on 2026-12-23 of every earlier failure plus the code moved by the coding-rules split, per the owner's rule to re-check only what changed; other rows are as walked earlier today.",
+  "rows": [
+    {
+      "id": "C.member.reactions-favorites-comments.ampersand",
+      "result": "pass",
+      "evidence": "'Rewalk bread & cheese <3' in lightbox and single page, no entities"
+    },
+    {
+      "id": "C.member.albums-lifecycle.followers-edit",
+      "result": "pass",
+      "evidence": "Edit Album selects Followers, offers public/members/followers/private; stored followers after Save"
+    },
+    {
+      "id": "C.member.lightbox.tag-chip",
+      "result": "pass",
+      "evidence": "chip href ?mvs_tag=lake-district; that page lists media 1"
+    },
+    {
+      "id": "C.member.lightbox.title-entity",
+      "result": "pass",
+      "evidence": "'Summit & ridge <3 view' in lightbox heading, edit title field, notification list, My Media alt; album picker 'Weekend hike, Lake District & Fells'"
+    },
+    {
+      "id": "2.8.2.album-title-alt",
+      "result": "pass",
+      "evidence": "album card alt and link name 'Weekend hike, Lake District & Fells'"
+    },
+    {
+      "id": "C.css.tag-chips-alignment",
+      "result": "pass",
+      "evidence": "left/right text gap equal on every chip (29/29, 17/17, 24/24, 14/14), LTR and RTL"
+    },
+    {
+      "id": "F.390.notification-badge-overflow",
+      "result": "pass",
+      "evidence": "My Media scrollWidth 390 with badge '5' ending at x=390"
+    },
+    {
+      "id": "C.member.bulk-trash-restore-delete.empty-selection",
+      "result": "pass",
+      "evidence": "All Media: Move to Trash with nothing ticked shows 'No media selected.' and the page stays; one ticked shows '1 item moved to Trash.'; Delete permanently with nothing ticked still warns"
+    },
+    {
+      "id": "R.rest.media",
+      "result": "pass",
+      "evidence": "list, ?include= (request order, private dropped for anon), ?slug= (private slug -> [] for anon), after cursor pages on, single media: all 200 with the expected ids"
+    },
+    {
+      "id": "R.rest.app-config-and-me",
+      "result": "pass",
+      "evidence": "/app/config full contract; /me/counts, /me/storage, /me/blocked, /me/notifications?after= return the expected values"
+    },
+    {
+      "id": "R.rest.signed-url",
+      "result": "pass",
+      "evidence": "media signed URL 200 with image/jpeg and nosniff"
+    },
+    {
+      "id": "R.rest.comment-counts",
+      "result": "pass",
+      "evidence": "count and list total move together on add and delete"
+    }
+  ]
 }
