@@ -990,6 +990,35 @@ class TemplateHelpers implements TemplateHelpersInterface {
 	}
 
 	/**
+	 * An album or collection description as its page shows it.
+	 *
+	 * A password-protected one shows the password form, as the_content() does.
+	 * An author trusted with unfiltered HTML gets the full the_content filter,
+	 * shortcodes and blocks included (same rule as WP Career Board). Anyone else
+	 * wrote plain text: it never runs shortcodes or blocks. Block comments are
+	 * removed, "[" is written as "&#x5B;" (shown as "[", never read as a
+	 * shortcode), and paragraphs are kept.
+	 *
+	 * @since 2.8.2
+	 *
+	 * @param \WP_Post $post Album or collection.
+	 * @return string Description HTML.
+	 */
+	public static function description_html( \WP_Post $post ): string {
+		if ( post_password_required( $post ) ) {
+			return get_the_password_form( $post );
+		}
+		$content = (string) $post->post_content;
+		if ( user_can( (int) $post->post_author, 'unfiltered_html' ) ) { // phpcs:ignore WordPress.WP.Capabilities -- a property of the author, not a gate for the viewer.
+			return (string) apply_filters( 'the_content', $content ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- core filter.
+		}
+		$content = (string) preg_replace( '#<!--\s*/?wp:.*?-->#s', '', $content );
+		// A comment nested in another leaves a working one behind: neutralise whatever is left.
+		$content = (string) preg_replace( '#<!--(?=\s*/?wp:)#', '&lt;!--', $content );
+		return wp_kses_post( wpautop( str_replace( '[', '&#x5B;', $content ) ) );
+	}
+
+	/**
 	 * A saved title, description or comment as the member typed it, for an edit field or a script that shows it
 	 * as text (JSON, textContent).
 	 *
@@ -1005,6 +1034,23 @@ class TemplateHelpers implements TemplateHelpersInterface {
 	 */
 	public static function as_typed( string $saved ): string {
 		return html_entity_decode( $saved, ENT_QUOTES | ENT_HTML5, 'UTF-8' ); // decode-ok: for JSON and edit fields; callers escape before printing.
+	}
+
+	/**
+	 * Typed plain text with its line breaks (a bio), ready to store: nothing typed is lost and no tag can hide in it.
+	 *
+	 * WordPress cleaning (sanitize_textarea_field()) alone removes everything between a typed "<" and ">". So "<" is stored as "&lt;", and
+	 * "&" as "&amp;" only where it would read as a code, so a typed "&lt;" comes back as typed. The same stored form as
+	 * Jetonomy, Career Board and the Listora app, which write the same WordPress bio. Read it back with as_typed().
+	 * Pass typed text, never stored text.
+	 *
+	 * @since 2.8.2
+	 *
+	 * @param string $typed Plain text from a request.
+	 * @return string
+	 */
+	public static function plain_text_to_save( string $typed ): string {
+		return sanitize_textarea_field( str_replace( '<', '&lt;', (string) preg_replace( '/&(?=#?[a-z0-9]+;)/i', '&amp;', $typed ) ) );
 	}
 
 	public static function privacy_options( string $selected = '' ): void {
@@ -2411,6 +2457,7 @@ class TemplateHelpers implements TemplateHelpersInterface {
 	 *     @type string $filter_cat  Resolved category slug filtered on.
 	 *     @type string $invalid_tag Tag slug that does not exist.
 	 *     @type string $invalid_cat Category slug that does not exist.
+	 *     @type string $type        Media type filtered on. Default the request's (explore_type()).
 	 * }
 	 * @return string Escaped HTML.
 	 */
@@ -2424,6 +2471,7 @@ class TemplateHelpers implements TemplateHelpersInterface {
 				'filter_cat'  => '',
 				'invalid_tag' => '',
 				'invalid_cat' => '',
+				'type'        => $this->explore_type(),
 			)
 		);
 		$archive_url = (string) $args['archive_url'];
@@ -2469,7 +2517,7 @@ class TemplateHelpers implements TemplateHelpersInterface {
 				'message' => __( 'Nothing matches this filter right now. Browse everything, or pick another filter.', 'wpmediaverse' ),
 				'actions' => $browse_all,
 			);
-		} elseif ( '' !== $this->explore_type() ) {
+		} elseif ( '' !== $args['type'] ) {
 			$state = array(
 				'icon'    => 'search-x',
 				'title'   => __( 'Nothing of this type yet', 'wpmediaverse' ),

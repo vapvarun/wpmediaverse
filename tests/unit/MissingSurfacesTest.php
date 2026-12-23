@@ -142,11 +142,7 @@ class MissingSurfacesTest extends WP_UnitTestCase {
 		$admin = self::factory()->user->create( array( 'role' => 'administrator' ) );
 		wp_set_current_user( $admin );
 
-		$restore = new \ReflectionMethod( \WPMediaVerse\Admin\MemberModeration::class, 'set_suspended' );
-		if ( PHP_VERSION_ID < 80100 ) {
-			$restore->setAccessible( true );
-		}
-		$restore->invoke( new \WPMediaVerse\Admin\MemberModeration(), $this->member, false );
+		\WPMediaVerse\Services\MemberSuspension::set( $this->member, false );
 
 		$this->assertSame( 0, Plugin::container()->get( 'account_deletion' )->scheduled_at( $this->member ), 'The member was restored but their deletion still runs.' );
 	}

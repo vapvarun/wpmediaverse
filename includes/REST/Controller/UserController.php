@@ -266,7 +266,11 @@ class UserController extends WP_REST_Controller {
 		$media_count = Plugin::container()->get( 'media_repository' )->count_visible_by_author(
 			(int) $user_id,
 			$current_id,
-			array( 'moderation_status' => 'approved' )
+			// A multi-photo post counts once, as the profile grid (/me/media?group_covers=1) shows it.
+			array(
+				'moderation_status'       => 'approved',
+				'exclude_non_cover_group' => true,
+			)
 		);
 
 		// WP core deliberately withholds `user_login` and `user_registered`
@@ -280,7 +284,7 @@ class UserController extends WP_REST_Controller {
 		$profile = array(
 			'id'           => $user_id,
 			'name'         => $user->display_name,
-			'bio'          => $user->description,
+			'bio'          => \WPMediaVerse\Core\TemplateHelpers::as_typed( (string) $user->description ),
 			'avatar'       => get_avatar_url( $user_id, array( 'size' => 150 ) ),
 			'profile_url'  => \WPMediaVerse\Core\Plugin::container()->get( 'template_helpers' )->get_user_profile_url( $user_id ),
 			'media_count'  => $media_count,

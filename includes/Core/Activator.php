@@ -245,8 +245,10 @@ class Activator {
 	 * manual configuration before the plugin's main UI surfaces work — these
 	 * pages back the Explore feed, the per-user dashboard, and the front-end
 	 * upload form respectively.
+	 *
+	 * Public so the run-setup ability creates missing pages the same way.
 	 */
-	private static function create_pages(): void {
+	public static function create_pages(): void {
 		// Menus with "Automatically add new top-level pages" enabled
 		// (nav_menu_options auto_add) grab every published page via
 		// _wp_auto_add_pages_to_menu on transition_post_status. Detach it

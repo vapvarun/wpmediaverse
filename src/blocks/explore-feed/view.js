@@ -4,7 +4,7 @@
  * @package WPMediaVerse
  */
 
-import { store, getContext } from '@wordpress/interactivity';
+import { store, getContext, getElement } from '@wordpress/interactivity';
 import { syncEvents } from '../../../assets/js/frontend/sync-events.js';
 import { plainText } from '../../../assets/js/frontend/plain-text.js';
 
@@ -98,6 +98,121 @@ const searchTimers = new WeakMap();
 // suggestions visible if the "ne" response arrived second.
 const searchAborters = new WeakMap();
 
+// In-flight feed request per block grid: a newer filter or page aborts the
+// older one so a slow response cannot land on top of the current type.
+const feedAborters = new WeakMap();
+
+/**
+ * The grid of the block whose control fired the current action.
+ *
+ * Scoped to the block's own root so two feeds on one page never fill each
+ * other. Must run before the first await, while the element scope is live.
+ *
+ * @return {HTMLElement|null} The block's .mvs-media-grid.
+ */
+function blockGrid() {
+	const root = getElement()?.ref?.closest( '.mvs-explore-feed-block' );
+	return root ? root.querySelector( '.mvs-media-grid' ) : null;
+}
+
+/**
+ * Fetch one page of the feed into a block's grid.
+ *
+ * Page 1 replaces the grid (a type filter); a later page appends (Load More).
+ *
+ * @param {Object}           ctx  The block's IA context.
+ * @param {HTMLElement|null} grid The block's grid.
+ * @param {number}           page Page to fetch.
+ */
+async function loadPage( ctx, grid, page ) {
+	// Keyed by grid: each filter button has its own context proxy.
+	const key = grid || ctx;
+	const inflight = feedAborters.get( key );
+	if ( inflight ) inflight.abort();
+	const aborter = new AbortController();
+	feedAborters.set( key, aborter );
+	ctx.loading = true;
+
+	try {
+		const url = new URL( ctx.restUrl );
+		url.searchParams.set( 'page', page );
+		url.searchParams.set( 'per_page', ctx.perPage );
+		if ( ctx.filter ) url.searchParams.set( 'media_type', ctx.filter );
+		if ( ctx.search ) url.searchParams.set( 's', ctx.search );
+
+		const res = await window.mvsRest.restFetch( url.toString(), { signal: aborter.signal } );
+		if ( feedAborters.get( key ) !== aborter ) return;
+		if ( ! res.ok ) {
+			// Throw so the catch surfaces a retry toast instead of swallowing.
+			throw new Error( 'mvs-explore-feed-failed' );
+		}
+		const data = Array.isArray( res.data ) ? res.data : [];
+		// X-WP-TotalPages drives infinite scroll; restFetch exposes it via res.headers.
+		const total = parseInt( ( res.headers && res.headers.get && res.headers.get( 'X-WP-TotalPages' ) ) || '1', 10 );
+		ctx.page = page;
+		ctx.hasMore = page < total;
+
+		if ( 1 === page ) {
+			// A type that matched nothing shows the empty panel; All always brings the grid back.
+			ctx.typeEmpty = '' !== ctx.filter && 0 === data.length;
+			if ( grid ) grid.replaceChildren();
+		}
+		// Append items to the grid using safe DOM methods. Mirrors the
+		// server-rendered card in render.php exactly: a typed grid item
+		// wrapping a permalink anchor (with a media-type-aware thumbnail)
+		// plus a title overlay. Every media type — image, video, audio —
+		// renders here; appending only image/* items would silently drop video and
+		// audio results from the REST page. Thumbnails come from buildThumbnailNodes (thumbnail_url),
+		// never the full-resolution file_url.
+		if ( grid && data.length ) {
+			data.forEach( ( item ) => {
+				const div = document.createElement( 'div' );
+				div.className = 'mvs-grid-item';
+				if ( item.media_type ) {
+					div.setAttribute( 'data-media-type', item.media_type );
+				}
+
+				// Aspect ratio for `original` (justified-rows) mode — the
+				// same contract as TemplateHelpers::grid_item_ar_style()
+				// and card-builders.js. Without it an appended tile takes
+				// a landscape share of the row whatever its real shape,
+				// so page 2 would not match page 1.
+				const arW = item.width || 0;
+				const arH = item.height || 0;
+				let ar = arW > 0 && arH > 0 ? arW / arH : 1.5;
+				ar = Math.max( 0.3, Math.min( 4, ar ) );
+				div.style.setProperty( '--mvs-ar', ar.toFixed( 4 ) );
+
+				const anchor = document.createElement( 'a' );
+				anchor.href = item.link || '#';
+				buildThumbnailNodes( item ).forEach( ( node ) => {
+					anchor.appendChild( node );
+				} );
+				div.appendChild( anchor );
+
+				const overlay = document.createElement( 'div' );
+				overlay.className = 'mvs-grid-item-overlay';
+				const title = document.createElement( 'span' );
+				title.className = 'mvs-grid-item-title';
+				title.textContent = plainText( item.title );
+				overlay.appendChild( title );
+				div.appendChild( overlay );
+
+				grid.appendChild( div );
+			} );
+		}
+	} catch ( err ) {
+		if ( feedAborters.get( key ) !== aborter || ( err && err.name === 'AbortError' ) ) return;
+		// Surface the failure instead of swallowing it — keep ctx.hasMore so
+		// the member can retry rather than seeing a silently dead feed.
+		try {
+			store( 'mvs/shared-ui' ).actions.showToast( ( state.i18n?.loadMoreError || 'Couldn’t load more. Tap to retry.' ), 'error' );
+		} catch ( e ) {}
+	}
+
+	ctx.loading = false;
+}
+
 const { state } = store( 'mvs/explore-feed', {
 	state: {
 		get isActiveFilter() {
@@ -126,11 +241,12 @@ const { state } = store( 'mvs/explore-feed', {
 		},
 	},
 	actions: syncEvents( {
-		setFilter() {
-			const itemCtx = getContext();
+		async setFilter() {
 			const ctx = getContext();
-			ctx.filter = itemCtx.filterValue;
-			ctx.page = 1;
+			const grid = blockGrid();
+			ctx.filter = ctx.filterValue;
+			// Page 1 of the new type replaces this block's grid.
+			await loadPage( ctx, grid, 1 );
 		},
 		handleSearch( event ) {
 			const ctx = getContext();
@@ -245,80 +361,7 @@ const { state } = store( 'mvs/explore-feed', {
 		},
 		async loadMore() {
 			const ctx = getContext();
-			ctx.page += 1;
-			ctx.loading = true;
-
-			try {
-				const url = new URL( ctx.restUrl );
-				url.searchParams.set( 'page', ctx.page );
-				url.searchParams.set( 'per_page', ctx.perPage );
-				if ( ctx.filter ) url.searchParams.set( 'media_type', ctx.filter );
-				if ( ctx.search ) url.searchParams.set( 'search', ctx.search );
-
-				const res = await window.mvsRest.restFetch( url.toString() );
-				if ( ! res.ok ) {
-					// Throw so the catch surfaces a retry toast instead of swallowing.
-					throw new Error( 'mvs-explore-feed-failed' );
-				}
-				const data = res.data;
-				// X-WP-TotalPages drives infinite scroll; restFetch exposes it via res.headers.
-				const total = parseInt( ( res.headers && res.headers.get && res.headers.get( 'X-WP-TotalPages' ) ) || '1', 10 );
-				ctx.hasMore = ctx.page < total;
-
-				// Append items to the grid using safe DOM methods. Mirrors the
-				// server-rendered card in render.php exactly: a typed grid item
-				// wrapping a permalink anchor (with a media-type-aware thumbnail)
-				// plus a title overlay. Every media type — image, video, audio —
-				// renders here; appending only image/* items would silently drop video and
-				// audio results from the REST page. Thumbnails come from buildThumbnailNodes (thumbnail_url),
-				// never the full-resolution file_url.
-				const grid = document.querySelector( '.mvs-explore-feed-block .mvs-media-grid' );
-				if ( grid && data.length ) {
-					data.forEach( ( item ) => {
-						const div = document.createElement( 'div' );
-						div.className = 'mvs-grid-item';
-						if ( item.media_type ) {
-							div.setAttribute( 'data-media-type', item.media_type );
-						}
-
-						// Aspect ratio for `original` (justified-rows) mode — the
-						// same contract as TemplateHelpers::grid_item_ar_style()
-						// and card-builders.js. Without it an appended tile takes
-						// a landscape share of the row whatever its real shape,
-						// so page 2 would not match page 1.
-						const arW = item.width || 0;
-						const arH = item.height || 0;
-						let ar = arW > 0 && arH > 0 ? arW / arH : 1.5;
-						ar = Math.max( 0.3, Math.min( 4, ar ) );
-						div.style.setProperty( '--mvs-ar', ar.toFixed( 4 ) );
-
-						const anchor = document.createElement( 'a' );
-						anchor.href = item.link || '#';
-						buildThumbnailNodes( item ).forEach( ( node ) => {
-							anchor.appendChild( node );
-						} );
-						div.appendChild( anchor );
-
-						const overlay = document.createElement( 'div' );
-						overlay.className = 'mvs-grid-item-overlay';
-						const title = document.createElement( 'span' );
-						title.className = 'mvs-grid-item-title';
-						title.textContent = plainText( item.title );
-						overlay.appendChild( title );
-						div.appendChild( overlay );
-
-						grid.appendChild( div );
-					} );
-				}
-			} catch ( err ) {
-				// Surface the failure instead of swallowing it — keep ctx.hasMore so
-				// the member can retry rather than seeing a silently dead feed.
-				try {
-					store( 'mvs/shared-ui' ).actions.showToast( ( state.i18n?.loadMoreError || 'Couldn’t load more. Tap to retry.' ), 'error' );
-				} catch ( e ) {}
-			}
-
-			ctx.loading = false;
+			await loadPage( ctx, blockGrid(), ctx.page + 1 );
 		},
 	} ),
 } );

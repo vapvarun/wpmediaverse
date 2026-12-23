@@ -1066,10 +1066,16 @@ class MessagingController extends WP_REST_Controller {
 			$participants = $this->service->mask_blocked_presence( $this->service->get_participants( $conv_id ), $user_id );
 			foreach ( $participants as $p ) {
 				if ( $p['id'] !== $user_id ) {
+					// last_read_at lets a client refresh "Seen" from the poll alone, without
+					// reading the conversation again each tick. Masked across a block, as above.
 					$online_users[ $p['id'] ] = array(
-						'is_online'   => $p['is_online'],
-						'last_active' => $p['last_active'],
+						'is_online'    => $p['is_online'],
+						'last_active'  => $p['last_active'],
+						'last_read_at' => $p['last_read_at'],
 					);
+					if ( array_key_exists( 'last_read_at_gmt', $p ) ) {
+						$online_users[ $p['id'] ]['last_read_at_gmt'] = $p['last_read_at_gmt'];
+					}
 				}
 			}
 		}

@@ -739,7 +739,7 @@ class Shortcodes {
 			'firstName'       => $mvs_user->first_name,
 			'lastName'        => $mvs_user->last_name,
 			'displayName'     => $mvs_user->display_name,
-			'bio'             => $mvs_user->description,
+			'bio'             => \WPMediaVerse\Core\TemplateHelpers::as_typed( (string) $mvs_user->description ),
 			'dmAccess'        => get_user_meta( $mvs_user_id, '_mvs_dm_access', true ) ?: get_option( 'mvs_dm_access', 'everyone' ),
 			'onlineStatus'    => get_user_meta( $mvs_user_id, '_mvs_show_online', true ) ?: get_option( 'mvs_show_online_status', 'everyone' ),
 			'emailActivity'   => 'off' === get_user_meta( $mvs_user_id, \WPMediaVerse\Services\EmailService::MEMBER_META, true ) ? 'off' : 'on',

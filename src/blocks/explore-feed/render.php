@@ -15,6 +15,7 @@ defined( 'ABSPATH' ) || exit;
 
 // The Load More button's look and keyboard focus ring live in load-more.css. The MediaVerse page
 // loader enqueues it on its own pages; the block and [mvs_explore_feed] on any other page need it too.
+\WPMediaVerse\Core\Plugin::register_load_more_style();
 wp_enqueue_style( 'mvs-load-more' );
 
 // '' means inherit the site's Default Layout setting. Defaulting to 'grid'
@@ -97,6 +98,7 @@ wp_interactivity_state(
 			'search'              => '',
 			'loading'             => false,
 			'hasMore'             => $mvs_page['has_more'],
+			'typeEmpty'           => false,
 			'suggestions'         => array(),
 			'suggestionsOpen'     => false,
 			'suggestionHighlight' => -1,
@@ -190,6 +192,19 @@ wp_interactivity_state(
 					</div>
 				</div>
 			<?php endforeach; ?>
+		</div>
+
+		<div hidden data-wp-bind--hidden="!context.typeEmpty">
+			<?php
+			// A type button that matched nothing shows Explore's own "Nothing of this type yet" panel; All brings the grid back.
+			echo \WPMediaVerse\Core\Plugin::container()->get( 'template_helpers' )->render_explore_empty_state( // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- returns escaped HTML.
+				array(
+					'archive_url' => '',
+					'search'      => '',
+					'type'        => 'any',
+				)
+			);
+			?>
 		</div>
 
 		<div class="mvs-load-more" data-wp-bind--hidden="!context.hasMore">

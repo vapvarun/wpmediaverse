@@ -106,7 +106,7 @@ $mvs_archive_url = \WPMediaVerse\Core\Plugin::container()->get( 'template_helper
 		// per-viewer profile rule the grid below uses.
 		$mvs_profile_post_count = \WPMediaVerse\Core\Plugin::container()
 			->get( 'media_repository' )
-			->count_visible_by_author( (int) $mvs_profile->ID );
+			->count_visible_by_author( (int) $mvs_profile->ID, null, array( 'exclude_non_cover_group' => true ) ); // A multi-photo post counts once, as the grid shows it.
 		$mvs_follow_counts      = array(
 			'followers' => 0,
 			'following' => 0,

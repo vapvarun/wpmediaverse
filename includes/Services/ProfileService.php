@@ -112,7 +112,7 @@ class ProfileService {
 			'display_name'      => $user->display_name,
 			'username'          => $user->user_login,
 			'email'             => $user->user_email,
-			'bio'               => $user->description,
+			'bio'               => \WPMediaVerse\Core\TemplateHelpers::as_typed( (string) $user->description ),
 			'avatar'            => get_avatar_url( $user_id, array( 'size' => 150 ) ),
 			'has_custom_avatar' => $this->has_custom_avatar( $user_id ),
 			'profile_url'       => \WPMediaVerse\Core\Plugin::container()->get( 'template_helpers' )->get_user_profile_url( $user_id ),
@@ -193,7 +193,8 @@ class ProfileService {
 
 		// Bio/description can have more content.
 		if ( isset( $fields['description'] ) ) {
-			$userdata['description'] = sanitize_textarea_field( $fields['description'] );
+			// wp_update_user() saves meta through update_user_meta(), which unslashes: slash it so a typed backslash stays.
+			$userdata['description'] = wp_slash( \WPMediaVerse\Core\TemplateHelpers::plain_text_to_save( (string) $fields['description'] ) );
 		}
 
 		// User-level privacy settings (DM access, online-status visibility) are

@@ -1257,6 +1257,17 @@ Long-poll for new messages. The server holds the connection open and responds as
 | `since` | int | (required) | Return messages with ID greater than this value |
 | `conversation_id` | int | `0` | Scope the poll to a single conversation |
 
+The response carries `messages`, `reaction_updates`, `typing`, `server_time` and, when `conversation_id` is set, `online_users`: one entry per other member of the conversation, keyed by user ID.
+
+| Field | Type | Description |
+|-------|------|-------------|
+| `is_online` | bool | Active in the last two minutes |
+| `last_active` | string\|null | Last activity, UTC |
+| `last_read_at` | string\|null | When this member last read the conversation, UTC (`Y-m-d H:i:s`). Since 2.8.2 |
+| `last_read_at_gmt` | string\|null | The same time as ISO 8601 with `Z`. Since 2.8.2 |
+
+A client can refresh "Seen" from the poll alone, without reading the conversation again on every tick. Across a block (either member blocked the other) `is_online` is `false` and `last_active`, `last_read_at` and `last_read_at_gmt` are `null`, here and on `GET /conversations/{id}`.
+
 ---
 
 ## Error Responses

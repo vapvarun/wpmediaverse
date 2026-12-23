@@ -104,6 +104,26 @@ class Plugin {
 	private static $force_shared_ui_frame = false;
 
 	/**
+	 * `mvs-*` handles a MediaVerse block or shortcode enqueued while it rendered, keyed 'style' / 'script'.
+	 *
+	 * A block theme renders the page before `wp_enqueue_scripts`, so these are already queued when
+	 * enforce_frontend_presence() runs. They are the content's own assets, not page chrome, and stay.
+	 *
+	 * @var array{style: string[], script: string[]}
+	 */
+	private static $content_handles = array(
+		'style'  => array(),
+		'script' => array(),
+	);
+
+	/**
+	 * Queue snapshots of the MediaVerse renders in progress; nested renders stack.
+	 *
+	 * @var array<int, array{style: string[], script: string[]}>
+	 */
+	private static $content_marks = array();
+
+	/**
 	 * Mark the shared UI frame (lightbox dialog) to render on the current page.
 	 *
 	 * Public entry point for the Pro feed layouts: their `enqueue_assets()`
@@ -201,6 +221,21 @@ class Plugin {
 	}
 
 	/**
+	 * Frontend-presence policy, the single enforcement point: when BuddyNext
+	 * owns the community UX, MediaVerse paints nothing on non-MVS surfaces.
+	 */
+	private static function init_frontend_presence(): void {
+		// Runs last so it can dequeue every `mvs-` handle (and `@mvs/` module)
+		// regardless of which class enqueued it — free, Pro, or future code.
+		add_action( 'wp_enqueue_scripts', array( self::class, 'enforce_frontend_presence' ), PHP_INT_MAX );
+		// Note what each MediaVerse block and shortcode enqueues, so the sweep above leaves it alone.
+		add_filter( 'pre_render_block', array( self::class, 'content_block_start' ), PHP_INT_MAX, 2 );
+		add_filter( 'render_block', array( self::class, 'content_block_end' ), 10, 2 );
+		add_filter( 'pre_do_shortcode_tag', array( self::class, 'content_shortcode_start' ), PHP_INT_MAX, 2 );
+		add_filter( 'do_shortcode_tag', array( self::class, 'content_shortcode_end' ), 10, 2 );
+	}
+
+	/**
 	 * Initialize the plugin.
 	 */
 	public static function init(): void {
@@ -250,6 +285,7 @@ class Plugin {
 
 		$shortcodes = new Shortcodes();
 		$shortcodes->init();
+		\WPMediaVerse\Blocks\BlockOutput::boot(); // Typed "[" in our blocks and shortcodes stays text.
 
 		$templates = new TemplateLoader();
 		$templates->init();
@@ -445,7 +481,8 @@ class Plugin {
 		add_action( 'wp_enqueue_scripts', array( self::class, 'register_bp_shared_styles' ), 1 );
 
 		add_action( 'wp_enqueue_scripts', array( self::class, 'enqueue_frontend_assets' ) );
-		add_filter( 'render_block', array( self::class, 'enqueue_rest_client_for_block' ), 10, 2 );
+		// Before content_block_end(), which notes what the block needs for the BuddyNext sweep.
+		add_filter( 'render_block', array( self::class, 'enqueue_rest_client_for_block' ), 9, 2 );
 
 		// Auto-pair the mvs-confirm stylesheet whenever its script is enqueued.
 		// Runs late so any enqueue made by integrations (BP profile/group tabs,
@@ -505,11 +542,7 @@ class Plugin {
 		add_action( 'wp_enqueue_scripts', array( self::class, 'enqueue_shared_ui_assets' ) );
 		add_action( 'wp_footer', array( self::class, 'render_shared_ui_frame' ) );
 
-		// Frontend-presence policy — single enforcement point. When BuddyNext
-		// owns the community UX, MediaVerse paints nothing on non-MVS surfaces.
-		// Runs last so it can dequeue every `mvs-` handle (and `@mvs/` module)
-		// regardless of which class enqueued it — free, Pro, or future code.
-		add_action( 'wp_enqueue_scripts', array( self::class, 'enforce_frontend_presence' ), PHP_INT_MAX );
+		self::init_frontend_presence();
 
 		// Messaging — DM engine.
 		self::init_messaging();
@@ -1579,7 +1612,6 @@ class Plugin {
 	public static function enqueue_rest_client_for_block( $content, $block ) {
 		if ( 0 === strpos( (string) ( $block['blockName'] ?? '' ), 'mvs/' ) ) {
 			wp_enqueue_script( 'mvs-rest' );
-			// The handle is registered on every front-end request (register_bp_shared_styles, priority 1).
 			wp_enqueue_style( 'mvs-frontend' );
 		}
 
@@ -1652,6 +1684,25 @@ class Plugin {
 	}
 
 	/**
+	 * Register the Load More stylesheet.
+	 *
+	 * Called on `wp_enqueue_scripts` and by the Explore Feed block's render: a block theme renders
+	 * the block before that hook, and enqueueing an unregistered handle does nothing.
+	 *
+	 * @since 2.8.2
+	 *
+	 * @return void
+	 */
+	public static function register_load_more_style(): void {
+		wp_register_style(
+			'mvs-load-more',
+			MVS_PLUGIN_URL . 'assets/css/frontend/load-more.css',
+			array(),
+			self::asset_version( 'assets/css/frontend/load-more.css' )
+		);
+	}
+
+	/**
 	 * Enqueue frontend styles and scripts on MVS pages.
 	 */
 	public static function enqueue_frontend_assets(): void {
@@ -1692,12 +1743,7 @@ class Plugin {
 		// load-more.js surfaces one translatable string (the retry error).
 		// Classic script — wire wp_set_script_translations like mvs-rest.
 		wp_set_script_translations( 'mvs-load-more', 'wpmediaverse', MVS_PLUGIN_DIR . 'languages' );
-		wp_register_style(
-			'mvs-load-more',
-			MVS_PLUGIN_URL . 'assets/css/frontend/load-more.css',
-			array(),
-			self::asset_version( 'assets/css/frontend/load-more.css' )
-		);
+		self::register_load_more_style();
 
 		$post_type  = get_post_type();
 		$is_mvs     = in_array( $post_type, array( 'mvs_album', 'mvs_collection' ), true );
@@ -3413,6 +3459,10 @@ JS;
 	 * handle-prefix naming contract means new enqueue points are covered
 	 * automatically — no per-call guards to maintain.
 	 *
+	 * A MediaVerse block or shortcode on the page is content, not chrome: what it
+	 * enqueued while rendering stays, and a block's own handles are only
+	 * dequeued, never deregistered, so a block rendered later can load them.
+	 *
 	 * @return void
 	 */
 	public static function enforce_frontend_presence(): void {
@@ -3441,19 +3491,30 @@ JS;
 		 */
 		$keep_handles = (array) apply_filters( 'mvs_frontend_presence_keep_handles', $keep_handles );
 
-		// Classic styles + scripts: dequeue and deregister anything `mvs-*`.
-		foreach ( array( wp_styles(), wp_scripts() ) as $registry ) {
+		// A MediaVerse block's own handles are only dequeued: a classic theme renders the block after
+		// this sweep, and its render must still be able to enqueue them.
+		$block_handles = array();
+		foreach ( \WP_Block_Type_Registry::get_instance()->get_all_registered() as $block_name => $block_type ) {
+			if ( 0 === strpos( (string) $block_name, 'mvs/' ) ) {
+				$block_handles = array_merge( $block_handles, $block_type->style_handles, $block_type->view_style_handles, $block_type->script_handles, $block_type->view_script_handles );
+			}
+		}
+
+		// Classic styles + scripts: dequeue and deregister anything `mvs-*` that is not the content's own.
+		$registries = array(
+			'style'  => wp_styles(),
+			'script' => wp_scripts(),
+		);
+		foreach ( $registries as $type => $registry ) {
 			if ( ! $registry instanceof \WP_Dependencies ) {
 				continue;
 			}
+			$keep = self::with_dependencies( $registry, array_merge( $keep_handles, self::$content_handles[ $type ] ) );
 			foreach ( (array) $registry->queue as $handle ) {
-				if ( 0 === strpos( (string) $handle, 'mvs-' ) && ! in_array( $handle, $keep_handles, true ) ) {
-					if ( $registry === wp_styles() ) {
-						wp_dequeue_style( $handle );
-						wp_deregister_style( $handle );
-					} else {
-						wp_dequeue_script( $handle );
-						wp_deregister_script( $handle );
+				if ( 0 === strpos( (string) $handle, 'mvs-' ) && ! in_array( $handle, $keep, true ) ) {
+					$registry->dequeue( $handle );
+					if ( ! in_array( $handle, $block_handles, true ) ) {
+						$registry->remove( $handle );
 					}
 				}
 			}
@@ -3468,6 +3529,134 @@ JS;
 				wp_dequeue_script_module( $module_id );
 			}
 		}
+	}
+
+	/**
+	 * Handles plus every dependency they load, so keeping a handle keeps what it needs to print.
+	 *
+	 * @param \WP_Dependencies $registry Style or script registry.
+	 * @param string[]         $handles  Handles to keep.
+	 * @return string[]
+	 */
+	private static function with_dependencies( \WP_Dependencies $registry, array $handles ): array {
+		$all = array();
+		while ( $handles ) {
+			$handle = (string) array_pop( $handles );
+			if ( isset( $all[ $handle ] ) ) {
+				continue;
+			}
+			$all[ $handle ] = true;
+			if ( isset( $registry->registered[ $handle ] ) ) {
+				$handles = array_merge( $handles, (array) $registry->registered[ $handle ]->deps );
+			}
+		}
+		return array_keys( $all );
+	}
+
+	/**
+	 * The `mvs-*` style and script handles queued right now.
+	 *
+	 * @return array{style: string[], script: string[]}
+	 */
+	private static function queued_mvs_handles(): array {
+		$queued     = array();
+		$registries = array(
+			'style'  => wp_styles(),
+			'script' => wp_scripts(),
+		);
+		foreach ( $registries as $type => $registry ) {
+			$queued[ $type ] = array_values(
+				array_filter(
+					(array) $registry->queue,
+					static function ( $handle ) {
+						return 0 === strpos( (string) $handle, 'mvs-' );
+					}
+				)
+			);
+		}
+		return $queued;
+	}
+
+	/**
+	 * Start noting what a MediaVerse render enqueues.
+	 *
+	 * @return void
+	 */
+	private static function content_render_start(): void {
+		// A block theme renders before wp_enqueue_scripts: a handle not registered yet is not in the queue to note.
+		self::register_bp_shared_styles();
+		self::$content_marks[] = self::queued_mvs_handles();
+	}
+
+	/**
+	 * Record what the MediaVerse render that is ending enqueued.
+	 *
+	 * @return void
+	 */
+	private static function content_render_end(): void {
+		if ( ! self::$content_marks ) {
+			return;
+		}
+		$before = array_pop( self::$content_marks );
+		foreach ( self::queued_mvs_handles() as $type => $handles ) {
+			self::$content_handles[ $type ] = array_values( array_unique( array_merge( self::$content_handles[ $type ], array_diff( $handles, $before[ $type ] ) ) ) );
+		}
+	}
+
+	/**
+	 * `pre_render_block` (last): a MediaVerse block is about to render.
+	 *
+	 * @param string|null          $pre          Short-circuit content; null renders the block.
+	 * @param array<string, mixed> $parsed_block Parsed block.
+	 * @return string|null Unchanged.
+	 */
+	public static function content_block_start( $pre, $parsed_block ) {
+		if ( null === $pre && 0 === strpos( (string) ( $parsed_block['blockName'] ?? '' ), 'mvs/' ) ) {
+			self::content_render_start();
+		}
+		return $pre;
+	}
+
+	/**
+	 * `render_block`: a MediaVerse block has rendered and enqueued its assets.
+	 *
+	 * @param string               $content      Block HTML.
+	 * @param array<string, mixed> $parsed_block Parsed block.
+	 * @return string Unchanged.
+	 */
+	public static function content_block_end( $content, $parsed_block ) {
+		if ( 0 === strpos( (string) ( $parsed_block['blockName'] ?? '' ), 'mvs/' ) ) {
+			self::content_render_end();
+		}
+		return $content;
+	}
+
+	/**
+	 * `pre_do_shortcode_tag` (last): a MediaVerse shortcode is about to render.
+	 *
+	 * @param false|string $output Short-circuit output; false renders the shortcode.
+	 * @param string       $tag    Shortcode tag.
+	 * @return false|string Unchanged.
+	 */
+	public static function content_shortcode_start( $output, $tag ) {
+		if ( false === $output && 0 === strpos( (string) $tag, 'mvs_' ) ) {
+			self::content_render_start();
+		}
+		return $output;
+	}
+
+	/**
+	 * `do_shortcode_tag`: a MediaVerse shortcode has rendered and enqueued its assets.
+	 *
+	 * @param string $output Shortcode HTML.
+	 * @param string $tag    Shortcode tag.
+	 * @return string Unchanged.
+	 */
+	public static function content_shortcode_end( $output, $tag ) {
+		if ( 0 === strpos( (string) $tag, 'mvs_' ) ) {
+			self::content_render_end();
+		}
+		return $output;
 	}
 
 	/**
@@ -3724,7 +3913,14 @@ JS;
 	 * @return void
 	 */
 	public static function set_messaging_enabled( bool $enabled ): void {
-		update_option( \WPMediaVerse\Admin\Settings\MessagingSettingsRegistrar::ENABLED_OPTION, $enabled );
+		$key = \WPMediaVerse\Admin\Settings\MessagingSettingsRegistrar::ENABLED_OPTION;
+		// Never saved: update_option() would compare false with get_option()'s own "not found" false and save nothing,
+		// leaving the default (on). add_option() makes the row; false is stored as '' and reads as off.
+		if ( null === get_option( $key, null ) ) {
+			add_option( $key, $enabled );
+			return;
+		}
+		update_option( $key, $enabled );
 	}
 
 	/**

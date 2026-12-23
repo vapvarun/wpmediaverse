@@ -5232,8 +5232,7 @@
                                     },
                                     "inherit_album": {
                                         "type": "boolean",
-                                        "default": false,
-                                        "description": "When enabled, this item's visibility follows its album's privacy setting."
+                                        "description": "When enabled, this item's visibility follows its album's privacy setting. Left out, it stays as it is."
                                     }
                                 },
                                 "required": [
@@ -5314,8 +5313,7 @@
                                     },
                                     "inherit_album": {
                                         "type": "boolean",
-                                        "default": false,
-                                        "description": "When enabled, this item's visibility follows its album's privacy setting."
+                                        "description": "When enabled, this item's visibility follows its album's privacy setting. Left out, it stays as it is."
                                     }
                                 },
                                 "required": [
@@ -5396,8 +5394,7 @@
                                     },
                                     "inherit_album": {
                                         "type": "boolean",
-                                        "default": false,
-                                        "description": "When enabled, this item's visibility follows its album's privacy setting."
+                                        "description": "When enabled, this item's visibility follows its album's privacy setting. Left out, it stays as it is."
                                     }
                                 },
                                 "required": [

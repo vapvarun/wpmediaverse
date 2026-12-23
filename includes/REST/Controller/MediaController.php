@@ -815,7 +815,14 @@ class MediaController extends WP_REST_Controller {
 			}
 		}
 
-		return rest_ensure_response( $this->prepare_item_for_response( $media_id, $request ) );
+		$data = $this->prepare_item_for_response( $media_id, $request );
+		// A signed link that saves the file (Content-Disposition: attachment), for the app on the web, where a link
+		// to another site cannot save. Same rule as POST /media/{id}/download: signed in, may view, downloads allowed.
+		if ( is_array( $data ) && ! empty( $data['allow_download'] ) && is_user_logged_in() ) {
+			$download             = \WPMediaVerse\Core\Plugin::container()->get( 'signed_urls' )->generate( $media_id, get_current_user_id(), 0, true );
+			$data['download_url'] = is_string( $download ) ? $download : '';
+		}
+		return rest_ensure_response( $data );
 	}
 
 	/**
@@ -1273,6 +1280,12 @@ class MediaController extends WP_REST_Controller {
 		$json_params = $request->get_json_params();
 		$json_params = is_array( $json_params ) ? $json_params : array();
 
+		$sent_categories = array_key_exists( 'categories', $json_params ) && is_array( $request->get_param( 'categories' ) ) ? $request->get_param( 'categories' ) : null;
+		$refused         = self::unknown_categories( (array) $sent_categories );
+		if ( $refused ) {
+			return $refused;
+		}
+
 		$update_data = array_merge( $update_data, $this->item_switches( $request, $media_id ) );
 
 		// Every refusal above ran before any write; from here on the edit lands.
@@ -1295,18 +1308,11 @@ class MediaController extends WP_REST_Controller {
 			$this->privacy->flush_cache();
 		}
 
-		if ( array_key_exists( 'tags', $json_params ) ) {
-			$tags = $request->get_param( 'tags' );
-			if ( is_array( $tags ) ) {
-				$sanitized_tags = array_map( 'sanitize_text_field', $tags );
-				wp_set_object_terms( $media_id, $sanitized_tags, 'mvs_tag' );
-				\WPMediaVerse\Core\Plugin::container()->get( 'media_repository' )->set( $media_id, 'tags', wp_json_encode( array_values( $sanitized_tags ) ) );
-			}
+		if ( array_key_exists( 'tags', $json_params ) && is_array( $request->get_param( 'tags' ) ) ) {
+			self::save_tags( $media_id, $request->get_param( 'tags' ) );
 		}
 
-		$refused = array_key_exists( 'categories', $json_params ) && is_array( $request->get_param( 'categories' ) )
-			? self::save_categories( $media_id, $request->get_param( 'categories' ) )
-			: null;
+		$refused = null === $sent_categories ? null : self::save_categories( $media_id, $sent_categories );
 
 		// Announced before a refusal too: the fields written above did change.
 		\WPMediaVerse\Core\Plugin::container()->get( 'media_repository' )->announce_edit( $media_id, $before, get_current_user_id() );
@@ -1315,6 +1321,45 @@ class MediaController extends WP_REST_Controller {
 		}
 
 		return rest_ensure_response( self::with_tag_urls( $this->prepare_item_for_response( $media_id, $request ), $media_id, array_key_exists( 'tags', $json_params ) ) );
+	}
+
+	/**
+	 * Save an edit's tags: the taxonomy and the cached name list.
+	 *
+	 * @since 2.8.2
+	 *
+	 * @param int          $media_id Media ID.
+	 * @param array<mixed> $tags     Tag names as sent.
+	 */
+	private static function save_tags( int $media_id, array $tags ): void {
+		$tags = array_map( 'sanitize_text_field', $tags );
+		wp_set_object_terms( $media_id, $tags, 'mvs_tag' );
+		\WPMediaVerse\Core\Plugin::container()->get( 'media_repository' )->set( $media_id, 'tags', wp_json_encode( array_values( $tags ) ) );
+	}
+
+	/**
+	 * Refuse an edit that names a category that does not exist: WordPress drops an unknown id in
+	 * silence, so the item would lose the categories it has.
+	 *
+	 * @since 2.8.2
+	 *
+	 * @param array<mixed> $categories Category term IDs as sent.
+	 * @return WP_Error|null The refusal, or null when every category exists.
+	 */
+	public static function unknown_categories( array $categories ): ?WP_Error {
+		$unknown = array_filter( $categories, static fn( $id ): bool => ! get_term( absint( $id ), 'mvs_category' ) instanceof \WP_Term );
+		if ( ! $unknown ) {
+			return null;
+		}
+		return new WP_Error(
+			'mvs_unknown_category',
+			sprintf(
+				/* translators: %s: comma-separated category ids. */
+				__( 'No such category: %s. Nothing was changed.', 'wpmediaverse' ),
+				implode( ', ', array_map( 'absint', $unknown ) )
+			),
+			array( 'status' => 400 )
+		);
 	}
 
 	/**

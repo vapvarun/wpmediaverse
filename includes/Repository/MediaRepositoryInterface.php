@@ -236,6 +236,15 @@ interface MediaRepositoryInterface {
 	public function count_by_author( int $user_id, string $status = 'publish' ): int;
 
 	/**
+	 * Count every media row these members own, whatever its status or type.
+	 *
+	 * @since 2.8.2
+	 *
+	 * @param int[] $user_ids User IDs.
+	 */
+	public function count_by_authors( array $user_ids ): int;
+
+	/**
 	 * Count media items in a moderation status.
 	 *
 	 * @param string $status Moderation status.

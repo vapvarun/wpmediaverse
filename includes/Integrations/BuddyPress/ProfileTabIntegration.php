@@ -175,7 +175,7 @@ class ProfileTabIntegration extends BaseBPTabIntegration {
 		// Viewer-aware count via the repository privacy gate — members/friends
 		// items are not counted for viewers outside those audiences
 		$media_count = \WPMediaVerse\Core\Plugin::container()->get( 'media_repository' )
-			->count_visible_by_author( $displayed_user_id );
+			->count_visible_by_author( $displayed_user_id, null, array( 'exclude_non_cover_group' => true ) ); // A multi-photo post counts once, as the tab's grid shows it.
 
 		if ( $media_count > 0 ) {
 			$nav_name = sprintf(

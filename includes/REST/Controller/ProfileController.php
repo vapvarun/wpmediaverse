@@ -80,8 +80,8 @@ class ProfileController extends WP_REST_Controller {
 							'sanitize_callback' => 'sanitize_text_field',
 						),
 						'description'   => array(
-							'type'              => 'string',
-							'sanitize_callback' => 'sanitize_textarea_field',
+							// Cleaned once, where it is stored (ProfileService), so a typed "<" is not encoded twice.
+							'type' => 'string',
 						),
 						'dm_access'     => array(
 							'type'              => 'string',
