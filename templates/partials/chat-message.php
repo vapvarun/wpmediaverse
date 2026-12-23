@@ -95,7 +95,7 @@ defined( 'ABSPATH' ) || exit;
 		<span data-wp-bind--hidden="context.item.notDeleted"><?php esc_html_e( 'This message was deleted', 'wpmediaverse' ); ?></span>
 
 		<!-- Text content (shown for text-only messages AND attachment messages with text) -->
-		<span data-wp-bind--hidden="context.item.noTextContent" data-wp-text="context.item.text"></span>
+		<span class="mvs-chat-msg__text" data-wp-bind--hidden="context.item.noTextContent" data-wp-text="context.item.text"></span>
 
 		<!-- Image attachment: opens full size; the bubble's menu stays on the rest of the bubble. -->
 		<a
