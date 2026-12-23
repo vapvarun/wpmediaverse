@@ -208,6 +208,91 @@ class AbilitiesTest extends WP_UnitTestCase {
 		$this->assertSame( 64 * MB_IN_BYTES, \WPMediaVerse\Admin\Settings\Sanitizers::sanitize_size_mb( 64 * MB_IN_BYTES ), 'running the sanitizer again changes nothing' );
 	}
 
+	public function test_role_pickers_read_the_roles_and_round_trip_on_a_never_saved_screen(): void {
+		delete_option( 'mvs_upload_roles' );
+		$keys = array( 'mvs_upload_roles' );
+		foreach ( array( 'mvs_stories_post_roles', 'mvs_pro_documents_use_roles' ) as $pro ) {
+			if ( isset( $this->settings_by_key()[ $pro ] ) ) {
+				delete_option( $pro );
+				$keys[] = $pro;
+			}
+		}
+		$rows = $this->settings_by_key();
+		$sent = array();
+		foreach ( $keys as $key ) {
+			$this->assertNotEmpty( $rows[ $key ]['value'], $key . ' reads the roles, not the empty option' );
+			$sent[ $key ] = $rows[ $key ]['value'];
+		}
+		$before = array_map( fn( $k ) => $rows[ $k ]['value'], array_combine( $keys, $keys ) );
+		$res    = $this->call(
+			'wpmediaverse/update-settings',
+			array(
+				'values'  => $sent,
+				'confirm' => true,
+			)
+		);
+		$this->assertSame( 200, $res->get_status(), wp_json_encode( $res->get_data() ) );
+		$after = $this->settings_by_key();
+		foreach ( $keys as $key ) {
+			$a = $after[ $key ]['value'];
+			$b = $before[ $key ];
+			sort( $a );
+			sort( $b );
+			$this->assertSame( $b, $a, $key . ': sending back what was read changes no role' );
+		}
+		$this->assertTrue( user_can( $this->admin, 'upload_mvs_media' ) );
+	}
+
+	public function test_an_empty_key_removes_it_as_the_remove_box_does(): void {
+		update_option( 'mvs_openai_api_key', 'sk-test-secret' );
+		$res = $this->call(
+			'wpmediaverse/update-settings',
+			array(
+				'values'  => array( 'mvs_openai_api_key' => '' ),
+				'confirm' => true,
+			)
+		);
+		$this->assertSame( 200, $res->get_status(), wp_json_encode( $res->get_data() ) );
+		$this->assertSame( '', (string) get_option( 'mvs_openai_api_key' ) );
+		$this->assertFalse( $this->settings_by_key()['mvs_openai_api_key']['set'] );
+		$this->assertFalse( \WPMediaVerse\Core\SettingsHelper::secret_removal_requested( 'mvs_openai_api_key' ), 'the removal ends with the save' );
+
+		if ( isset( $this->settings_by_key()['mvs_pro_s3_secret_key'] ) ) {
+			update_option( 'mvs_pro_s3_secret_key', 'aws-secret' );
+			$res = $this->call(
+				'wpmediaverse/update-settings',
+				array(
+					'values'  => array( 'mvs_pro_s3_secret_key' => '' ),
+					'confirm' => true,
+				)
+			);
+			$this->assertSame( 200, $res->get_status(), wp_json_encode( $res->get_data() ) );
+			$this->assertSame( '', (string) get_option( 'mvs_pro_s3_secret_key' ), 'Pro keys too, past their keep-on-empty guard' );
+		}
+	}
+
+	public function test_a_switch_refuses_a_value_that_is_not_true_or_false(): void {
+		update_option( 'mvs_messaging_enabled', '1' );
+		foreach ( array( 'maybe', 'yes please', 2 ) as $bad ) {
+			$res = $this->call( 'wpmediaverse/update-settings', array( 'values' => array( 'mvs_messaging_enabled' => $bad ) ) );
+			$this->assertSame( 400, $res->get_status(), wp_json_encode( $bad ) );
+			$this->assertSame( '1', (string) get_option( 'mvs_messaging_enabled' ) );
+		}
+		$res = $this->call( 'wpmediaverse/update-settings', array( 'values' => array( 'mvs_messaging_enabled' => 'false' ) ) );
+		$this->assertSame( 200, $res->get_status() );
+		$this->assertFalse( \WPMediaVerse\Core\Plugin::messaging_enabled() );
+	}
+
+	public function test_seed_demo_dry_run_adds_nothing(): void {
+		delete_option( 'mvs_demo_seeded' );
+		$users = count_users()['total_users'];
+		$r     = wp_get_ability( 'wpmediaverse/seed-demo' )->execute( array( 'dry_run' => true ) );
+		$this->assertTrue( $r['dry_run'] );
+		$this->assertFalse( $r['seeded'] );
+		$this->assertFalse( (bool) get_option( 'mvs_demo_seeded' ) );
+		$this->assertSame( $users, count_users()['total_users'] );
+	}
+
 	public function test_turning_off_a_switch_that_was_never_saved_turns_it_off(): void {
 		delete_option( 'mvs_messaging_enabled' );
 		\WPMediaVerse\Core\Plugin::set_messaging_enabled( false );

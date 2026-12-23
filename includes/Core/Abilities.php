@@ -315,6 +315,11 @@ class Abilities {
 							'type'        => array( 'string', 'null' ),
 							'description' => __( 'Accepted for the demo installer. Not used: it runs in one step.', 'wpmediaverse' ),
 						),
+						'dry_run'    => array(
+							'type'        => 'boolean',
+							'default'     => false,
+							'description' => __( 'Answer whether the demo would be added, without adding it.', 'wpmediaverse' ),
+						),
 					),
 				),
 				'execute_callback' => array( self::class, 'seed_demo' ),
@@ -463,11 +468,33 @@ class Abilities {
 		}
 
 		// A stored key reads as the mask; sending the mask back keeps it, as an empty password field does on the screen.
+		// An empty value removes the key, as the screen's "Remove" box does.
+		$removing = array();
 		foreach ( $values as $key => $sent ) {
 			if ( $registry[ $key ]['secret'] && self::MASK === $sent ) {
 				unset( $values[ $key ] );
+			} elseif ( $registry[ $key ]['secret'] && '' === $sent ) {
+				$removing[] = $key;
 			}
 		}
+		\WPMediaVerse\Core\SettingsHelper::set_secrets_removing( $removing );
+		try {
+			return self::save_settings( $values, $registry, $dry_run, $confirm );
+		} finally {
+			\WPMediaVerse\Core\SettingsHelper::set_secrets_removing( array() );
+		}
+	}
+
+	/**
+	 * Check every value, then save them all or none.
+	 *
+	 * @param array $values   Setting key => sent value.
+	 * @param array $registry Settings registry.
+	 * @param bool  $dry_run  Answer without saving.
+	 * @param bool  $confirm  The owner said yes.
+	 * @return array|\WP_Error
+	 */
+	private static function save_settings( array $values, array $registry, bool $dry_run, bool $confirm ) {
 
 		$rules = self::setting_rules();
 		add_filter( 'mvs_file_types_field_present', '__return_true' );
@@ -476,7 +503,18 @@ class Abilities {
 		$changes  = array();
 		$needs_ok = array();
 		foreach ( $values as $key => $sent ) {
-			$row   = $registry[ $key ];
+			$row = $registry[ $key ];
+			// A switch takes true or false; "maybe" is not read as off.
+			if ( 'boolean' === $row['type'] && ! rest_is_boolean( $sent ) ) {
+				$refused[] = array(
+					'key'        => $key,
+					'sent'       => $sent,
+					'would_save' => self::out_value( $key, $row['type'], self::stored( $key ) ),
+					'choices'    => array( true, false ),
+					'message'    => __( 'Send true or false.', 'wpmediaverse' ),
+				);
+				continue;
+			}
 			$value = self::prepare_value( $key, $row['type'], $sent );
 
 			global $wp_settings_errors;
@@ -487,7 +525,7 @@ class Abilities {
 				$checked = call_user_func( $rule['check'], $value, $key );
 				if ( is_wp_error( $checked ) ) {
 					add_settings_error( $key, $checked->get_error_code(), $checked->get_error_message() );
-					$checked = get_option( $key );
+					$checked = self::stored( $key );
 				}
 				$clean = $checked;
 			} else {
@@ -512,9 +550,9 @@ class Abilities {
 				continue;
 			}
 
-			$before  = $row['secret'] ? self::secret_out( get_option( $key ) ) : self::out_value( $key, $row['type'], get_option( $key ) );
+			$before  = $row['secret'] ? self::secret_out( self::stored( $key ) ) : self::out_value( $key, $row['type'], self::stored( $key ) );
 			$after   = $row['secret'] ? self::secret_out( $clean ) : self::out_value( $key, $row['type'], $clean );
-			$differs = self::changed( get_option( $key ), $clean, $row['type'] );
+			$differs = self::changed( self::stored( $key ), $clean, $row['type'] );
 			if ( $row['confirm'] && $differs ) {
 				$needs_ok[] = $key;
 			}
@@ -561,7 +599,7 @@ class Abilities {
 				} else {
 					update_option( $key, $value );
 				}
-				$changes[ $key ]['new'] = $registry[ $key ]['secret'] ? self::secret_out( get_option( $key ) ) : self::out_value( $key, $registry[ $key ]['type'], get_option( $key ) );
+				$changes[ $key ]['new'] = $registry[ $key ]['secret'] ? self::secret_out( self::stored( $key ) ) : self::out_value( $key, $registry[ $key ]['type'], self::stored( $key ) );
 			}
 		}
 		remove_filter( 'mvs_file_types_field_present', '__return_true' );
@@ -695,6 +733,15 @@ class Abilities {
 		$script = self::script( 'seed-demo-data.php' );
 		if ( is_wp_error( $script ) ) {
 			return $script;
+		}
+		if ( ! empty( $input['dry_run'] ) ) {
+			return array_merge(
+				self::get_demo_state(),
+				array(
+					'dry_run' => true,
+					'notes'   => __( 'Would add five demo members with photos, albums, collections, reactions and comments. Nothing was added.', 'wpmediaverse' ),
+				)
+			);
 		}
 		self::run_script( $script );
 
@@ -1240,7 +1287,7 @@ class Abilities {
 	 * @return array
 	 */
 	private static function setting_out( string $key, array $row ): array {
-		$raw = get_option( $key );
+		$raw = self::stored( $key );
 		$out = array(
 			'key'   => $key,
 			'label' => $row['label'],
@@ -1264,6 +1311,17 @@ class Abilities {
 			$out['needs_confirm'] = true;
 		}
 		return $out;
+	}
+
+	/**
+	 * A setting's value as its screen shows it: a rule's reader first (role pickers read the roles), else the option.
+	 *
+	 * @param string $key Setting key.
+	 * @return mixed
+	 */
+	private static function stored( string $key ) {
+		$read = self::setting_rules()[ $key ]['read'] ?? null;
+		return is_callable( $read ) ? call_user_func( $read ) : get_option( $key );
 	}
 
 	/**
@@ -1318,13 +1376,14 @@ class Abilities {
 		/**
 		 * Filters the settings that need confirm, or a check that has no side effects.
 		 *
+		 * A read gives the value the screen shows, for a setting the option does not hold (role pickers).
 		 * A check gets ( $value, $key ) and returns the value to save or a WP_Error. Give one to every
 		 * setting whose sanitizer also changes something (role capabilities, another option), so a dry
 		 * run or a refused save changes nothing.
 		 *
 		 * @since 2.8.2
 		 *
-		 * @param array $rules Setting key => array( 'confirm' => bool, 'check' => callable ).
+		 * @param array $rules Setting key => array( 'confirm' => bool, 'check' => callable, 'read' => callable ).
 		 */
 		return (array) apply_filters(
 			'mvs_ability_setting_rules',
@@ -1332,6 +1391,8 @@ class Abilities {
 				'mvs_upload_roles'  => array(
 					'confirm' => true,
 					'check'   => $roles,
+					// The screen ticks the roles that hold the capability; the option is empty until the screen is saved.
+					'read'    => static fn() => \WPMediaVerse\Capabilities\MediaCapabilities::roles_with_cap( 'upload_mvs_media' ),
 				),
 				'mvs_layout_choice' => array( 'check' => array( self::class, 'check_layout' ) ),
 			)

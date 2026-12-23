@@ -431,6 +431,24 @@ class SettingsHelper {
 	public const REMOVE_SECRETS_FIELD = 'mvs_remove_secrets';
 
 	/**
+	 * Keys an ability is removing during its save: its empty value is the screen's "Remove" box.
+	 *
+	 * @var string[]
+	 */
+	private static $removing = array();
+
+	/**
+	 * Set the keys an ability removes, or an empty list once its save is done.
+	 *
+	 * @since 2.8.2
+	 *
+	 * @param string[] $options Option names.
+	 */
+	public static function set_secrets_removing( array $options ): void {
+		self::$removing = array_values( array_map( 'strval', $options ) );
+	}
+
+	/**
 	 * Whether the owner clicked "Remove" on a saved key in the settings form.
 	 *
 	 * Read inside a Settings API save, after options.php has verified the
@@ -443,6 +461,9 @@ class SettingsHelper {
 	 * @return bool
 	 */
 	public static function secret_removal_requested( string $option ): bool {
+		if ( in_array( $option, self::$removing, true ) ) {
+			return true;
+		}
 		// phpcs:ignore WordPress.Security.NonceVerification.Missing -- options.php verified the nonce before any sanitize callback runs.
 		$requested = isset( $_POST[ self::REMOVE_SECRETS_FIELD ] ) ? (array) wp_unslash( $_POST[ self::REMOVE_SECRETS_FIELD ] ) : array();
 
