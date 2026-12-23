@@ -936,6 +936,11 @@ class MessagingService {
 			return null;
 		}
 
+		// A group left without an admin (before 2.8.2 nothing replaced one) gets one the first time it is opened.
+		if ( 'group' === ( $conv->type ?? '' ) ) {
+			$this->ensure_group_admin( $conversation_id );
+		}
+
 		$conv->participants         = $this->mask_blocked_presence( $this->get_participants( $conversation_id ), $user_id );
 		$conv->unread_count         = $this->get_conversation_unread_count( $conversation_id, $user_id );
 		$conv->created_at_gmt       = self::to_iso8601( (string) ( $conv->created_at ?? '' ) );
@@ -1381,6 +1386,10 @@ class MessagingService {
 			array( '%d', '%d' )
 		);
 
+		// After the save, so two admins leaving together cannot each count the other as still there.
+		if ( false !== $result ) {
+			$this->ensure_group_admin( $conversation_id );
+		}
 		return false !== $result;
 	}
 
@@ -1593,15 +1602,21 @@ class MessagingService {
 		}
 
 		if ( $existing ) {
+			// A member who comes back gets the role asked for, never the one they had before they left or were
+			// removed. An active member added again keeps theirs: that is not a role change.
+			$data = $joining ? array(
+				'status' => 'active',
+				'role'   => $role,
+			) : array( 'status' => 'active' );
 			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
 			$ok = false !== $wpdb->update(
 				$part_table,
-				array( 'status' => 'active' ),
+				$data,
 				array(
 					'conversation_id' => $conversation_id,
 					'user_id'         => $user_id,
 				),
-				array( '%s' ),
+				array_fill( 0, count( $data ), '%s' ),
 				array( '%d', '%d' )
 			);
 		} else {
@@ -1662,6 +1677,7 @@ class MessagingService {
 			 * @param int $user_id         Removed user.
 			 */
 			do_action( 'mvs_participant_removed', $conversation_id, $user_id );
+			$this->ensure_group_admin( $conversation_id );
 		}
 		return false !== $result;
 	}
@@ -1690,7 +1706,92 @@ class MessagingService {
 			array( '%s' ),
 			array( '%d', '%d' )
 		);
+		if ( false !== $result ) {
+			$this->ensure_group_admin( $conversation_id );
+		}
 		return false !== $result;
+	}
+
+	/**
+	 * Whether this member is the group's only active admin (the Pro role route refuses to demote them).
+	 *
+	 * @since 2.8.2
+	 *
+	 * @param int $conversation_id Conversation id.
+	 * @param int $user_id         Member.
+	 * @return bool
+	 */
+	public function is_last_group_admin( int $conversation_id, int $user_id ): bool {
+		global $wpdb;
+		$part_table = $wpdb->prefix . 'mvs_conversation_participants';
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+		$admins = $wpdb->get_col( $wpdb->prepare( "SELECT user_id FROM {$part_table} WHERE conversation_id = %d AND status = 'active' AND role = 'admin'", $conversation_id ) );
+		return array( (string) $user_id ) === array_map( 'strval', $admins );
+	}
+
+	/**
+	 * Groups in which this member is an active admin. The deletion and erasure paths read it before the member's
+	 * rows go, then hand each id to ensure_group_admin().
+	 *
+	 * @since 2.8.2
+	 *
+	 * @param int $user_id Member.
+	 * @return int[]
+	 */
+	public function admin_group_ids( int $user_id ): array {
+		global $wpdb;
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+		$ids = $wpdb->get_col(
+			$wpdb->prepare(
+				"SELECT p.conversation_id FROM {$wpdb->prefix}mvs_conversation_participants p
+				INNER JOIN {$wpdb->prefix}mvs_conversations c ON c.id = p.conversation_id AND c.type = 'group'
+				WHERE p.user_id = %d AND p.status = 'active' AND p.role = 'admin'",
+				$user_id
+			)
+		);
+		return array_map( 'intval', $ids );
+	}
+
+	/**
+	 * A group with active members always has an admin: when none is left, the member who joined first (row id
+	 * breaks a tie) becomes one. Direct chats are never touched, and a group that has an admin costs one indexed
+	 * read and no write. Nothing is announced: the chat has no line for role changes.
+	 *
+	 * Concurrent leaves are safe: each caller runs this after its own write, the last one sees no admin, and the
+	 * pick is deterministic, so two callers can only promote the same person.
+	 *
+	 * @since 2.8.2
+	 *
+	 * @param int $conversation_id Conversation id.
+	 */
+	public function ensure_group_admin( int $conversation_id ): void {
+		global $wpdb;
+		$part_table = $wpdb->prefix . 'mvs_conversation_participants';
+		$conv_table = $wpdb->prefix . 'mvs_conversations';
+
+		// phpcs:disable WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+		$headless = (int) $wpdb->get_var(
+			$wpdb->prepare(
+				"SELECT COUNT(*) FROM {$conv_table} c
+				WHERE c.id = %d AND c.type = 'group'
+				AND EXISTS ( SELECT 1 FROM {$part_table} WHERE conversation_id = c.id AND status = 'active' )
+				AND NOT EXISTS ( SELECT 1 FROM {$part_table} WHERE conversation_id = c.id AND status = 'active' AND role = 'admin' )",
+				$conversation_id
+			)
+		);
+		if ( 1 !== $headless ) {
+			return;
+		}
+		$pick = (int) $wpdb->get_var(
+			$wpdb->prepare(
+				"SELECT id FROM {$part_table} WHERE conversation_id = %d AND status = 'active' ORDER BY joined_at ASC, id ASC LIMIT 1",
+				$conversation_id
+			)
+		);
+		if ( $pick > 0 ) {
+			$wpdb->update( $part_table, array( 'role' => 'admin' ), array( 'id' => $pick ), array( '%s' ), array( '%d' ) );
+		}
+		// phpcs:enable
 	}
 
 	/**

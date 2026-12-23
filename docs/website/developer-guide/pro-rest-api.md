@@ -1431,7 +1431,7 @@ Add a participant.
 | `user_id` | integer | yes | The member to add. |
 | `role` | string | no | `admin` or `member`. Defaults to `member`. |
 
-Fires `mvs_participant_added`.
+Fires `mvs_participant_added`. A member who left or was removed comes back with the `role` sent here, never the role they had before. Adding someone who is already active changes nothing, including their role.
 
 ### DELETE /groups/{id}/participants/{user_id}
 
@@ -1451,13 +1451,15 @@ Promote or demote a participant.
 |-----------|------|----------|-------------|
 | `role` | string | yes | One of `admin`, `member`. |
 
-Also accepts `PATCH` and `POST`.
+Also accepts `PATCH` and `POST`. Demoting the group's only admin is refused with `409 mvs_group_needs_admin`: make someone else admin first.
 
 ### POST /groups/{id}/leave
 
 Leave a group you are a participant of.
 
 **Auth:** Participant.
+
+A group with members always keeps an admin. When the last admin leaves, is removed, or has their account deleted or erased, the member who joined first (the earliest added on a tie) becomes admin. Nothing is posted in the chat about it. A group that already had no admin gets one the next time it is opened. One-to-one chats are never affected.
 
 This is deliberately separate from `DELETE /groups/{id}/participants/{user_id}`: leaving is something any participant may do to themselves, while removing someone else requires group admin. Do not implement "leave" by having the client call the removal route with its own user ID - that path checks for admin and will return `403` for ordinary members.
 
