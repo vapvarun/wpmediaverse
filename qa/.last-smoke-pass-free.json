@@ -3,7 +3,7 @@
   "release_version": "2.8.2",
   "free_version": "2.8.2",
   "pro_version": null,
-  "ran_at": "2026-12-23T07:07:48Z",
+  "ran_at": "2026-12-23T07:39:17Z",
   "env": "mv28free Docker :8952, fresh install, theme ipsum (block), WP 7.2, PHP 8.5, no BuddyPress, Pro 2.8.2 inactive, Free de8ccbec for the first walk, 967838b5 (bind mount) for the re-walk",
   "sections": {
     "A_fresh_install": {
@@ -144,7 +144,7 @@
     "@mention links are not built (Suggestion 10632537009)",
     "BuddyPress, Pro and most D rows not covered by the free walk"
   ],
-  "free_sha": "1c720dff",
+  "free_sha": "ad24aa84",
   "scope_note": "Re-walk on 2026-12-23 of every earlier failure plus the code moved by the coding-rules split, per the owner's rule to re-check only what changed; other rows are as walked earlier today.",
   "rows": [
     {
@@ -206,6 +206,11 @@
       "id": "R.rest.comment-counts",
       "result": "pass",
       "evidence": "count and list total move together on add and delete"
+    },
+    {
+      "id": "R.explore.empty-state-echo",
+      "result": "pass",
+      "evidence": "?q=, unknown tag and ?mvs_type=audio each show one panel with the expected heading and links, no raw HTML, no new debug.log line"
     }
   ]
 }
