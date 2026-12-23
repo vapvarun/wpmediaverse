@@ -67,7 +67,7 @@ $mvs_sort_link = static function ( string $column, string $label, string $active
 	?>
 
 	<?php if ( '' !== $mvs_notice ) : ?>
-		<div class="notice notice-success is-dismissible"><p><?php echo esc_html( $mvs_notice ); ?></p></div>
+		<div class="notice <?php echo esc_attr( \WPMediaVerse\Admin\DocumentListPage::notice_class() ); ?> is-dismissible"><p><?php echo esc_html( $mvs_notice ); ?></p></div>
 	<?php endif; ?>
 
 	<?php if ( '' !== $mvs_error ) : ?>

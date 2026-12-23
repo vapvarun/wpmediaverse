@@ -161,6 +161,7 @@ Specific People privacy works, comment counts stay right, messages handle reacti
 * Fix      - Short Explore tag chips such as "All" have their label centred.
 * Fix      - My Media no longer scrolls sideways on a phone when the notification bell shows an unread count.
 * Fix      - Edit, tags, replace, share, report and download work on a site installed in a subfolder.
+* Fix      - All Media and Documents say so when a bulk action is applied with nothing selected, instead of reloading with no message.
 * Security - The app sign-in password field accepts the account password only.
 * Security - A private or members-only album or collection has no embed card for anyone, and a card saved before it went hidden stops showing.
 * Security - Message moderation reads the text as the reader sees it, link addresses and titles included, so a coded word or a hidden link cannot pass the word filter.
