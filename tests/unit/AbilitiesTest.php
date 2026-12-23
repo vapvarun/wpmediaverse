@@ -684,4 +684,55 @@ class AbilitiesTest extends WP_UnitTestCase {
 		}
 		$this->assertSame( array(), $missing, 'every input has a description' );
 	}
+
+	public function test_categories_list_short_edit_with_previous_values_and_delete_only_with_confirm(): void {
+		for ( $i = 0; $i < 12; $i++ ) {
+			$res = $this->call( 'wpmediaverse/create-category', array( 'name' => 'Zebracat ' . $i ) );
+			$this->assertSame( 200, $res->get_status(), wp_json_encode( $res->get_data() ) );
+		}
+		$out = $this->call( 'wpmediaverse/list-categories', array( 'search' => 'zebracat' ) )->get_data();
+		$req = new WP_REST_Request( 'GET', '/wp/v2/mvs_category' );
+		$req->set_query_params( array( 'search' => 'zebracat' ) );
+		$this->assertCount( 10, $out['items'] );
+		$this->assertSame( 12, $out['total'] );
+		$this->assertSame( (int) rest_do_request( $req )->get_headers()['X-WP-Total'], $out['total'], 'total comes from core\'s header' );
+		$this->assertTrue( $out['has_more'] );
+		$this->assertSame( array( 'id', 'count', 'name', 'slug', 'parent' ), array_keys( $out['items'][0] ) );
+		$this->assertStringContainsString( 'taxonomy=mvs_category', $out['more_url'] );
+
+		$id   = $out['items'][0]['id'];
+		$old  = $out['items'][0]['name'];
+		$edit = $this->call(
+			'wpmediaverse/update-category',
+			array(
+				'id'          => $id,
+				'name'        => 'Zebra renamed',
+				'description' => 'Stripes.',
+			)
+		)->get_data();
+		$this->assertSame( 'Zebra renamed', $edit['name'] );
+		$this->assertSame(
+			array(
+				'name'        => $old,
+				'description' => '',
+			),
+			array(
+				'name'        => $edit['previous']['name'],
+				'description' => $edit['previous']['description'],
+			)
+		);
+		$this->assertSame( $out['items'][0]['slug'], get_term( $id, 'mvs_category' )->slug, 'a field left out stays' );
+
+		$this->assertSame( 400, $this->call( 'wpmediaverse/delete-category', array( 'id' => $id ) )->get_status(), 'no delete without confirm' );
+		$this->assertInstanceOf( WP_Term::class, get_term( $id, 'mvs_category' ) );
+		$gone = $this->call(
+			'wpmediaverse/delete-category',
+			array(
+				'id'      => $id,
+				'confirm' => true,
+			)
+		)->get_data();
+		$this->assertTrue( $gone['deleted'] );
+		$this->assertNull( get_term( $id, 'mvs_category' ) );
+	}
 }

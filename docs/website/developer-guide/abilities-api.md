@@ -59,6 +59,7 @@ Every ability also declares what it answers (`output_schema`), so a tool can che
 | `wpmediaverse/list-collections`, `create-collection`, `update-collection`, `delete-collection` | Collections. Deleting one keeps its media. |
 | `wpmediaverse/set-collection-rules` | Make a collection smart: it holds every item that matches all the rules (`media_type`, `tag`, `category`, `author`, `date_after`, `date_before`, `privacy`). |
 | `wpmediaverse/list-tags`, `create-tag`, `rename-tag`, `delete-tag`, `merge-tags` | Media tags, as the Tags screen manages them. Merging moves every item to the target tag and deletes the source. |
+| `wpmediaverse/list-categories`, `create-category`, `update-category`, `delete-category` | Media categories, as the Categories screen manages them. `update-media` takes their ids. An update answers the old values under `previous`. |
 | `wpmediaverse/list-moderation-queue`, `get-moderation-counts` | Media pending review, flagged or rejected. |
 | `wpmediaverse/approve-media`, `reject-media` | Approve or reject an item in the queue. |
 | `wpmediaverse/analyze-media` | Run the AI review on an item again, as the Moderation screen's Analyze button does. |

@@ -257,6 +257,7 @@ class Abilities {
 				'album'      => __( 'The album id, from list-albums.', 'wpmediaverse' ),
 				'collection' => __( 'The collection id, from list-collections.', 'wpmediaverse' ),
 				'tag'        => __( 'The tag id, from list-tags.', 'wpmediaverse' ),
+				'category'   => __( 'The category id, from list-categories.', 'wpmediaverse' ),
 				'challenge'  => __( 'The challenge id, from list-challenges.', 'wpmediaverse' ),
 			);
 			foreach ( $nouns as $noun => $text ) {
@@ -281,7 +282,7 @@ class Abilities {
 			'privacy'        => __( 'Who can see it.', 'wpmediaverse' ),
 			'slug'           => __( 'Its short name in URLs.', 'wpmediaverse' ),
 			'tags'           => __( 'Tag names. They replace the item\'s tags.', 'wpmediaverse' ),
-			'categories'     => __( 'Category ids. They replace the item\'s categories.', 'wpmediaverse' ),
+			'categories'     => __( 'Category ids, from list-categories.', 'wpmediaverse' ),
 			'album_type'     => __( 'default for a photo album, playlist for audio and video.', 'wpmediaverse' ),
 			'cover_media_id' => __( 'The media item (id) shown as the cover.', 'wpmediaverse' ),
 		);
@@ -1304,6 +1305,28 @@ class Abilities {
 			'slug'  => $str,
 			'count' => $int,
 		);
+		$category_row   = array(
+			'id'     => $int,
+			'name'   => $str,
+			'slug'   => $str,
+			'count'  => $int,
+			'parent' => $int,
+		);
+		$category_set   = array(
+			'slug'        => array(
+				'type'        => 'string',
+				'description' => __( 'The category\'s short name in URLs. Made from the name when left out.', 'wpmediaverse' ),
+			),
+			'parent'      => array(
+				'type'        => 'integer',
+				'minimum'     => 0,
+				'description' => __( 'The parent category id, from list-categories. 0 for a top-level category.', 'wpmediaverse' ),
+			),
+			'description' => array(
+				'type'        => 'string',
+				'description' => __( 'The category description, shown on its archive page.', 'wpmediaverse' ),
+			),
+		);
 		$storage        = self::object_schema(
 			array(
 				'used'     => $int,
@@ -1712,6 +1735,77 @@ class Abilities {
 					)
 				),
 			),
+			'wpmediaverse/list-categories'       => array(
+				'label'       => __( 'List categories', 'wpmediaverse' ),
+				'description' => __( 'Media categories with how many items use each. update-media takes their ids.', 'wpmediaverse' ),
+				'method'      => 'GET',
+				'route'       => '/wp/v2/mvs_category',
+				'props'       => $paging + array(
+					'search' => array(
+						'type'        => 'string',
+						'description' => __( 'Only categories whose name or slug has these words.', 'wpmediaverse' ),
+					),
+				),
+				'item'        => $category_row,
+				'more_url'    => self::more_url(
+					'edit-tags.php?taxonomy=mvs_category&post_type=mvs_album',
+					array( 'search' => 's' )
+				),
+				'more_note'   => __( 'The Categories screen with the same search.', 'wpmediaverse' ),
+			),
+			'wpmediaverse/create-category'       => array(
+				'label'       => __( 'Create category', 'wpmediaverse' ),
+				'description' => __( 'Adds a media category, as the Categories screen does.', 'wpmediaverse' ),
+				'method'      => 'POST',
+				'route'       => '/wp/v2/mvs_category',
+				'props'       => array(
+					'name' => array(
+						'type'        => 'string',
+						'required'    => true,
+						'description' => __( 'The category name.', 'wpmediaverse' ),
+					),
+				) + $category_set,
+				'output'      => self::object_schema( $category_row ),
+			),
+			'wpmediaverse/update-category'       => array(
+				'label'       => __( 'Update category', 'wpmediaverse' ),
+				'description' => __( 'Change a category\'s name, slug, parent or description. Fields left out stay as they are. The answer has the old values under previous.', 'wpmediaverse' ),
+				'method'      => 'POST',
+				'route'       => '/wp/v2/mvs_category/{id}',
+				'read_route'  => '/wp/v2/mvs_category/{id}',
+				'previous'    => true,
+				'props'       => array(
+					'id'   => $id,
+					'name' => array(
+						'type'        => 'string',
+						'description' => __( 'The new name.', 'wpmediaverse' ),
+					),
+				) + $category_set,
+				'idempotent'  => true,
+				'output'      => self::object_schema(
+					$category_row + array(
+						'previous' => array( 'type' => 'object' ),
+						'dry_run'  => $bool,
+						'current'  => array( 'type' => 'object' ),
+						'proposed' => array( 'type' => 'object' ),
+					)
+				),
+			),
+			'wpmediaverse/delete-category'       => array(
+				'label'       => __( 'Delete category', 'wpmediaverse' ),
+				'description' => __( 'Deletes a category and takes it off every media item. The media stay; its child categories move up a level.', 'wpmediaverse' ),
+				'method'      => 'DELETE',
+				'route'       => '/wp/v2/mvs_category/{id}',
+				'fixed'       => array( 'force' => true ),
+				'props'       => array( 'id' => $id ),
+				'destructive' => true,
+				'output'      => self::object_schema(
+					array(
+						'deleted'  => $bool,
+						'previous' => array( 'type' => 'object' ),
+					)
+				),
+			),
 			'wpmediaverse/get-member-storage'    => array(
 				'label'       => __( 'Get a member\'s storage', 'wpmediaverse' ),
 				'description' => __( 'How much a member stores, in bytes, and their own limit. limit_mb is null when the site limit applies.', 'wpmediaverse' ),
@@ -1745,6 +1839,7 @@ class Abilities {
 		 * Each row: label, description, method, route ({id} is filled from the input),
 		 * props (input properties), and optional destructive, idempotent, read_route,
 		 * confirm (asks for confirm: true without being destructive), open_world,
+		 * fixed (params always sent, e.g. force), previous (answer the sent fields' old values),
 		 * output (output schema), or item (the row fields of a list, which makes it a
 		 * short list) with excerpt (fields cut to about 200 characters), more_url
 		 * (callable: input => admin screen URL), more_note and total_note.
@@ -1883,23 +1978,29 @@ class Abilities {
 			$input['page']     = (int) ( $input['page'] ?? 1 );
 		}
 
-		if ( $dry_run && ! empty( $row['read_route'] ) ) {
+		$before = null;
+		if ( ( $dry_run || ! empty( $row['previous'] ) ) && ! empty( $row['read_route'] ) ) {
 			$current = self::dispatch( 'GET', str_replace( '{id}', $id, (string) $row['read_route'] ), array() );
 			if ( is_wp_error( $current ) ) {
 				return $current;
 			}
-			$data = (array) $current['data'];
-			return array(
-				'dry_run'  => true,
-				'current'  => array_intersect_key( $data, $input ),
-				'proposed' => $input,
-			);
+			$before = array_intersect_key( (array) $current['data'], $input );
+			if ( $dry_run ) {
+				return array(
+					'dry_run'  => true,
+					'current'  => $before,
+					'proposed' => $input,
+				);
+			}
 		}
 
 		$method = strtoupper( (string) $row['method'] );
-		$result = self::dispatch( $method, $route, $input );
+		$result = self::dispatch( $method, $route, (array) ( $row['fixed'] ?? array() ) + $input );
 		if ( is_wp_error( $result ) ) {
 			return $result;
+		}
+		if ( null !== $before ) {
+			return (array) $result['data'] + array( 'previous' => $before );
 		}
 		if ( isset( $row['item'] ) ) {
 			return self::short_list( $row, $input, $result );
