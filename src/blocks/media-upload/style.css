@@ -47,7 +47,10 @@
 	margin-top: 16px;
 }
 
-.mvs-upload-privacy select {
+/* The class sits on the select itself; as wide as its longest option, it ran off a phone screen. */
+select.mvs-upload-privacy {
+	max-width: 100%;
+	box-sizing: border-box;
 	padding: 6px 12px;
 	border: 1px solid var(--mvs-border-control);
 	border-radius: 4px;
