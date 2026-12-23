@@ -1308,13 +1308,8 @@ class MediaController extends WP_REST_Controller {
 			$this->privacy->flush_cache();
 		}
 
-		if ( array_key_exists( 'tags', $json_params ) ) {
-			$tags = $request->get_param( 'tags' );
-			if ( is_array( $tags ) ) {
-				$sanitized_tags = array_map( 'sanitize_text_field', $tags );
-				wp_set_object_terms( $media_id, $sanitized_tags, 'mvs_tag' );
-				\WPMediaVerse\Core\Plugin::container()->get( 'media_repository' )->set( $media_id, 'tags', wp_json_encode( array_values( $sanitized_tags ) ) );
-			}
+		if ( array_key_exists( 'tags', $json_params ) && is_array( $request->get_param( 'tags' ) ) ) {
+			self::save_tags( $media_id, $request->get_param( 'tags' ) );
 		}
 
 		$refused = null === $sent_categories ? null : self::save_categories( $media_id, $sent_categories );
@@ -1326,6 +1321,20 @@ class MediaController extends WP_REST_Controller {
 		}
 
 		return rest_ensure_response( self::with_tag_urls( $this->prepare_item_for_response( $media_id, $request ), $media_id, array_key_exists( 'tags', $json_params ) ) );
+	}
+
+	/**
+	 * Save an edit's tags: the taxonomy and the cached name list.
+	 *
+	 * @since 2.8.2
+	 *
+	 * @param int          $media_id Media ID.
+	 * @param array<mixed> $tags     Tag names as sent.
+	 */
+	private static function save_tags( int $media_id, array $tags ): void {
+		$tags = array_map( 'sanitize_text_field', $tags );
+		wp_set_object_terms( $media_id, $tags, 'mvs_tag' );
+		\WPMediaVerse\Core\Plugin::container()->get( 'media_repository' )->set( $media_id, 'tags', wp_json_encode( array_values( $tags ) ) );
 	}
 
 	/**
