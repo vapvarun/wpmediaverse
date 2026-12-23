@@ -38,6 +38,14 @@ class UserController extends WP_REST_Controller {
 	 * @since 1.1.0
 	 */
 	public function register_routes(): void {
+		$this->register_own_routes();
+		$this->register_profile_routes();
+	}
+
+	/**
+	 * The member's own settings: banner dismissals and storage (a site admin also reads and sets anyone's).
+	 */
+	private function register_own_routes(): void {
 		// POST /me/dismiss — remember that this member closed a banner.
 		//
 		// SERVER-SIDE, because localStorage cannot stop a banner rendering. The
@@ -104,7 +112,12 @@ class UserController extends WP_REST_Controller {
 				),
 			)
 		);
+	}
 
+	/**
+	 * Member profiles and the directory: a profile, a member's media, search and suggestions.
+	 */
+	private function register_profile_routes(): void {
 		// GET /users/{id} — public profile.
 		// PUBLIC_OK: returns display name, bio, avatar, follower/following/
 		// public-media counts to anonymous viewers. The `username`

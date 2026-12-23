@@ -343,6 +343,37 @@ class SignedUrlService {
 	}
 
 	/**
+	 * The stored MIME type when it is one /serve may send as is, otherwise application/octet-stream.
+	 *
+	 * @since 2.8.2 Split out of serve().
+	 *
+	 * @param mixed $file_type Stored MIME type.
+	 * @return string
+	 */
+	private static function safe_content_type( $file_type ): string {
+		$safe_types = array(
+			'image/jpeg',
+			'image/png',
+			'image/gif',
+			'image/webp',
+			'image/svg+xml',
+			'image/bmp',
+			'video/mp4',
+			'video/webm',
+			'video/ogg',
+			'video/quicktime',
+			'audio/mpeg',
+			'audio/ogg',
+			'audio/wav',
+			'audio/webm',
+			'audio/mp4',
+			'audio/flac',
+			'application/pdf',
+		);
+		return ( $file_type && in_array( $file_type, $safe_types, true ) ) ? $file_type : 'application/octet-stream';
+	}
+
+	/**
 	 * Serve a file for a validated signed URL request.
 	 *
 	 * @param array $params Validated URL parameters.
@@ -444,26 +475,7 @@ class SignedUrlService {
 		}
 
 		// Validate Content-Type against safe MIME types.
-		$safe_types   = array(
-			'image/jpeg',
-			'image/png',
-			'image/gif',
-			'image/webp',
-			'image/svg+xml',
-			'image/bmp',
-			'video/mp4',
-			'video/webm',
-			'video/ogg',
-			'video/quicktime',
-			'audio/mpeg',
-			'audio/ogg',
-			'audio/wav',
-			'audio/webm',
-			'audio/mp4',
-			'audio/flac',
-			'application/pdf',
-		);
-		$content_type = ( $file_type && in_array( $file_type, $safe_types, true ) ) ? $file_type : 'application/octet-stream';
+		$content_type = self::safe_content_type( $file_type );
 
 		// Modern-format content negotiation: prefer AVIF, then WebP, then the
 		// original. The signed URL still validates the JPEG/PNG path; we just

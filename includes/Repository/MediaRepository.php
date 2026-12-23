@@ -4852,6 +4852,57 @@ class MediaRepository implements MediaRepositoryInterface {
 	}
 
 	/**
+	 * The maintenance-walk predicates of build_query_parts(): id cursor, id list, status set, has-file and
+	 * local-only exclusion, in that order.
+	 *
+	 * @since 2.8.2 Split out of build_query_parts().
+	 *
+	 * @param array<string, mixed> $args          Normalised query args.
+	 * @param string[]             $mvs_status_in Status set that replaces `status` (empty = none).
+	 * @return array{0: string[], 1: array<int, int|string>} WHERE fragments and their params.
+	 */
+	private function walk_predicates( array $args, array $mvs_status_in ): array {
+		$where  = array();
+		$params = array();
+
+		if ( (int) $args['id_after'] > 0 ) {
+			$where[]  = 'm.media_id > %d';
+			$params[] = (int) $args['id_after'];
+		}
+
+		$mvs_ids = array_values( array_unique( array_filter( array_map( 'intval', (array) $args['media_ids'] ) ) ) );
+		if ( $mvs_ids ) {
+			$where[] = 'm.media_id IN (' . implode( ',', array_fill( 0, count( $mvs_ids ), '%d' ) ) . ')';
+			$params  = array_merge( $params, $mvs_ids );
+		}
+
+		list( $or_where, $or_params ) = $this->or_set( 'm.status', '%s', $mvs_status_in );
+		if ( '' !== $or_where ) {
+			$where[] = $or_where;
+			$params  = array_merge( $params, $or_params );
+		}
+
+		if ( null !== $args['has_file'] ) {
+			// Both halves are needed and neither is redundant: the column is
+			// nullable AND legacy rows carry the empty string. Testing only NULL
+			// hands a caller rows with no file to act on, which for the storage
+			// commands means a migrate loop that reports work it did not do.
+			$where[] = $args['has_file']
+				? "( m.file_path IS NOT NULL AND m.file_path != '' )"
+				: "( m.file_path IS NULL OR m.file_path = '' )";
+		}
+
+		if ( ! empty( $args['exclude_local_only'] ) ) {
+			foreach ( self::local_only_like_patterns() as $pattern ) {
+				$where[]  = 'm.file_path NOT LIKE %s';
+				$params[] = $pattern;
+			}
+		}
+
+		return array( $where, $params );
+	}
+
+	/**
 	 * Assemble the JOIN + WHERE + bound params for query()/query_count().
 	 *
 	 * Pure: builds strings and a params array, runs no query. Every
@@ -4935,39 +4986,9 @@ class MediaRepository implements MediaRepositoryInterface {
 		}
 
 		// ── Maintenance-walk predicates ───────────────────────────────────────
-		if ( (int) $args['id_after'] > 0 ) {
-			$where[]  = 'm.media_id > %d';
-			$params[] = (int) $args['id_after'];
-		}
-
-		$mvs_ids = array_values( array_unique( array_filter( array_map( 'intval', (array) $args['media_ids'] ) ) ) );
-		if ( $mvs_ids ) {
-			$where[] = 'm.media_id IN (' . implode( ',', array_fill( 0, count( $mvs_ids ), '%d' ) ) . ')';
-			$params  = array_merge( $params, $mvs_ids );
-		}
-
-		list( $or_where, $or_params ) = $this->or_set( 'm.status', '%s', $mvs_status_in );
-		if ( '' !== $or_where ) {
-			$where[] = $or_where;
-			$params  = array_merge( $params, $or_params );
-		}
-
-		if ( null !== $args['has_file'] ) {
-			// Both halves are needed and neither is redundant: the column is
-			// nullable AND legacy rows carry the empty string. Testing only NULL
-			// hands a caller rows with no file to act on, which for the storage
-			// commands means a migrate loop that reports work it did not do.
-			$where[] = $args['has_file']
-				? "( m.file_path IS NOT NULL AND m.file_path != '' )"
-				: "( m.file_path IS NULL OR m.file_path = '' )";
-		}
-
-		if ( ! empty( $args['exclude_local_only'] ) ) {
-			foreach ( self::local_only_like_patterns() as $pattern ) {
-				$where[]  = 'm.file_path NOT LIKE %s';
-				$params[] = $pattern;
-			}
-		}
+		list( $walk_where, $walk_params ) = $this->walk_predicates( $args, $mvs_status_in );
+		$where                            = array_merge( $where, $walk_where );
+		$params                           = array_merge( $params, $walk_params );
 
 		$mvs_privacy_not = array_values( array_filter( array_map( 'strval', (array) $args['privacy_not_in'] ) ) );
 		if ( $mvs_privacy_not ) {

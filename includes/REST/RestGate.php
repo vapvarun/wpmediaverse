@@ -112,7 +112,31 @@ final class RestGate {
 	 * @return array<int, array{pattern:string, methods:array<int,string>, mode:string, resolver?:string}>
 	 */
 	public static function map(): array {
-		$map = array(
+		// First match wins, so the exemptions are read before the gated writes.
+		$map = array_merge( self::exempt_rules(), self::between_member_rules() );
+
+		/**
+		 * Filter the REST write-gate route map.
+		 *
+		 * The seam Pro uses to classify its own routes, so Pro never edits a Free
+		 * file. Third parties adding routes to these namespaces should append
+		 * their rules here.
+		 *
+		 * @since 2.1.0
+		 *
+		 * @param array<int, array<string, mixed>> $map Route rules.
+		 */
+		return (array) apply_filters( 'mvs_rest_gate_map', $map );
+	}
+
+	/**
+	 * Routes the gate never blocks: the credential exchange, the safety valves (report, block), retractions
+	 * and leaving the community.
+	 *
+	 * @return array<int, array{pattern:string, methods:array<int,string>, mode:string}>
+	 */
+	private static function exempt_rules(): array {
+		return array(
 			// --- Credential exchange. Gated by the route itself. -----------
 			// POST /auth/app-password is how a member gets their FIRST
 			// credential, so there is no authenticated caller for this gate to
@@ -204,7 +228,16 @@ final class RestGate {
 				'methods' => array( 'DELETE' ),
 				'mode'    => 'exempt',
 			),
+		);
+	}
 
+	/**
+	 * Writes that reach another member, where the block gate applies, with the exemptions between them.
+	 *
+	 * @return array<int, array{pattern:string, methods:array<int,string>, mode:string, resolver?:string}>
+	 */
+	private static function between_member_rules(): array {
+		return array(
 			// --- Between-members writes. Block gate applies. ----------------
 			array(
 				'pattern'  => '#^/mvs/v1/users/(\d+)/follow$#',
@@ -282,19 +315,6 @@ final class RestGate {
 				'resolver' => 'media_author',
 			),
 		);
-
-		/**
-		 * Filter the REST write-gate route map.
-		 *
-		 * The seam Pro uses to classify its own routes, so Pro never edits a Free
-		 * file. Third parties adding routes to these namespaces should append
-		 * their rules here.
-		 *
-		 * @since 2.1.0
-		 *
-		 * @param array<int, array<string, mixed>> $map Route rules.
-		 */
-		return (array) apply_filters( 'mvs_rest_gate_map', $map );
 	}
 
 	/**

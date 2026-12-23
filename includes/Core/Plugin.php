@@ -286,36 +286,7 @@ class Plugin {
 			add_action( 'admin_menu', array( self::class, 'reorder_submenu' ), 999 );
 		}
 
-		// Register REST API routes.
-		add_action( 'rest_api_init', array( self::class, 'register_rest_routes' ) );
-		\WPMediaVerse\REST\ArgValidation::register();
-
-		// Block/suspension gate for every write route in both namespaces. Runs at
-		// dispatch, not per controller, because Application Passwords bypass the
-		// login gate and only three of ~112 write endpoints check.
-		\WPMediaVerse\REST\RestGate::register();
-
-		// Retry-After and X-RateLimit-* headers on every 429 from RateLimiter.
-		\WPMediaVerse\REST\RateLimiter::register();
-
-		// ETag and 304 on the app's read routes (2.8.2).
-		\WPMediaVerse\REST\ETag::register();
-
-		// Let browser clients on another origin send and read those headers (2.8.2).
-		\WPMediaVerse\REST\Cors::register();
-
-		// One seam for app-facing timestamps: at dispatch, add an ISO-8601
-		// `<key>_gmt` sibling to every whitelisted timestamp field in mvs
-		// responses, so no controller emits it by hand and future endpoints
-		// inherit it. Uses rest_request_after_callbacks (runs inside dispatch())
-		// so both real HTTP requests and internal rest_do_request() calls are
-		// covered. See WPMediaVerse\Core\Dates.
-		add_filter( 'rest_request_after_callbacks', array( \WPMediaVerse\Core\Dates::class, 'filter_rest_response' ), 20, 3 );
-
-		// Community-wide REST privacy gate. Default-open; a host community
-		// (BuddyNext) flips `mvs_rest_require_auth` on to make the whole mvs/v1
-		// surface login-only when it is marked private. See CommunityPrivacyGate.
-		\WPMediaVerse\REST\CommunityPrivacyGate::register();
+		self::register_rest_layer();
 
 		// Schedules the grace-period sweep.
 		self::$container->get( 'account_deletion' )->init();
@@ -544,6 +515,43 @@ class Plugin {
 		self::init_messaging();
 
 		self::fire_loaded();
+	}
+
+	/**
+	 * The REST layer every request needs: the routes, argument checks, the write gate, rate-limit headers, ETags,
+	 * CORS, the `_gmt` timestamp siblings and the community privacy gate.
+	 */
+	private static function register_rest_layer(): void {
+		// Register REST API routes.
+		add_action( 'rest_api_init', array( self::class, 'register_rest_routes' ) );
+		\WPMediaVerse\REST\ArgValidation::register();
+
+		// Block/suspension gate for every write route in both namespaces. Runs at
+		// dispatch, not per controller, because Application Passwords bypass the
+		// login gate and only three of ~112 write endpoints check.
+		\WPMediaVerse\REST\RestGate::register();
+
+		// Retry-After and X-RateLimit-* headers on every 429 from RateLimiter.
+		\WPMediaVerse\REST\RateLimiter::register();
+
+		// ETag and 304 on the app's read routes (2.8.2).
+		\WPMediaVerse\REST\ETag::register();
+
+		// Let browser clients on another origin send and read those headers (2.8.2).
+		\WPMediaVerse\REST\Cors::register();
+
+		// One seam for app-facing timestamps: at dispatch, add an ISO-8601
+		// `<key>_gmt` sibling to every whitelisted timestamp field in mvs
+		// responses, so no controller emits it by hand and future endpoints
+		// inherit it. Uses rest_request_after_callbacks (runs inside dispatch())
+		// so both real HTTP requests and internal rest_do_request() calls are
+		// covered. See WPMediaVerse\Core\Dates.
+		add_filter( 'rest_request_after_callbacks', array( \WPMediaVerse\Core\Dates::class, 'filter_rest_response' ), 20, 3 );
+
+		// Community-wide REST privacy gate. Default-open; a host community
+		// (BuddyNext) flips `mvs_rest_require_auth` on to make the whole mvs/v1
+		// surface login-only when it is marked private. See CommunityPrivacyGate.
+		\WPMediaVerse\REST\CommunityPrivacyGate::register();
 	}
 
 	/**

@@ -114,6 +114,15 @@ class MessagingController extends WP_REST_Controller {
 	 * Register routes.
 	 */
 	public function register_routes(): void {
+		$this->register_conversation_routes();
+		$this->register_thread_routes();
+		$this->register_message_action_routes();
+	}
+
+	/**
+	 * Conversation routes: list, create, read, update and delete a conversation.
+	 */
+	private function register_conversation_routes(): void {
 		// GET /me/conversations
 		register_rest_route(
 			$this->namespace,
@@ -198,7 +207,12 @@ class MessagingController extends WP_REST_Controller {
 				'permission_callback' => array( $this, 'check_auth' ),
 			)
 		);
+	}
 
+	/**
+	 * A conversation's messages: the history, search, shared media and sending.
+	 */
+	private function register_thread_routes(): void {
 		// GET /conversations/{id}/messages
 		register_rest_route(
 			$this->namespace,
@@ -312,7 +326,13 @@ class MessagingController extends WP_REST_Controller {
 				) + \WPMediaVerse\REST\Idempotency::args(),
 			)
 		);
+	}
 
+	/**
+	 * What a member does with messages and threads: delete, unsend, read, typing, reactions, the poll, unread
+	 * count, message requests and attachment upload.
+	 */
+	private function register_message_action_routes(): void {
 		// DELETE /messages/{id}
 		register_rest_route(
 			$this->namespace,

@@ -169,60 +169,7 @@ final class ConfigController extends WP_REST_Controller {
 		 */
 		$layout = (string) apply_filters( 'mvs_app_config_layout', 'grid' );
 
-		// The app is Pro-only: one answer for this config and for sign-in.
-		$app_enabled = \WPMediaVerse\Auth\AppCredentials::app_enabled();
-
-		$config = array(
-			// The app contract (the same shape every Wbcom app reads). `app`
-			// names the product so a member who types another product's site
-			// gets "not a MediaVerse site", not a half-working app.
-			'app'               => 'mediaverse',
-			'contract_version'  => self::CONTRACT_VERSION,
-			'app_enabled'       => $app_enabled,
-			// Why the app is off, in the words members see. Null while it is on.
-			'disabled'          => $app_enabled ? null : array(
-				'code'    => 'app_not_enabled',
-				'message' => __( 'This community has not turned on the app.', 'wpmediaverse' ),
-			),
-
-			/**
-			 * Lowest app version this site supports, as semver. Empty means no
-			 * floor. The app fails OPEN on an empty or malformed value, so a typo
-			 * never walls every member out.
-			 *
-			 * @since 2.8.2
-			 *
-			 * @param string $version Minimum app version.
-			 */
-			'min_app_version'   => (string) apply_filters( 'mvs_min_app_version', '' ),
-
-			// Reactions the site accepts, with the labels the web shows.
-			'reaction_types'    => array_map(
-				static fn( $type ) => array(
-					'value' => $type,
-					'label' => \WPMediaVerse\Core\TemplateHelpers::reaction_labels()[ $type ] ?? $type,
-				),
-				\WPMediaVerse\Social\ReactionService::TYPES
-			),
-
-			// Report reasons the site accepts (POST /media|comments|users|messages/{id}/report), with the labels the
-			// web shows, so the app's picker never offers a reason the server rejects.
-			'report_reasons'    => \WPMediaVerse\Social\ReportService::reason_labels(),
-
-			// The site's clock, so the app shows times the way the web does. No
-			// server timestamp here: it would change the ETag every second.
-			'time'              => array(
-				'site_timezone' => (string) get_option( 'timezone_string', '' ),
-				'gmt_offset'    => (float) get_option( 'gmt_offset', 0 ),
-			),
-
-			// Website pages the app hands off to, so it never guesses a path.
-			// `account` is core's profile URL, which BuddyPress and BuddyNext
-			// already point at their own account settings.
-			'links'             => array(
-				'account' => get_edit_profile_url( get_current_user_id() ),
-			),
-
+		$config = self::app_contract() + array(
 			'accent_color'      => $branding['accent_color'] ?? null,
 			'logo_url'          => $branding['logo_url'] ?? null,
 			'login_bg_url'      => $branding['login_bg_url'] ?? null,
@@ -294,6 +241,71 @@ final class ConfigController extends WP_REST_Controller {
 		$config['config_version'] = md5( (string) wp_json_encode( $config ) );
 
 		return \WPMediaVerse\REST\ETag::respond( rest_ensure_response( $config ), $request );
+	}
+
+	/**
+	 * The app contract every Wbcom app reads first: which product this is, whether the app is on, the lowest
+	 * supported app version, and the site's reactions, report reasons, clock and hand-off links.
+	 *
+	 * @since 2.8.2
+	 *
+	 * @return array<string, mixed>
+	 */
+	private static function app_contract(): array {
+		// The app is Pro-only: one answer for this config and for sign-in.
+		$app_enabled = \WPMediaVerse\Auth\AppCredentials::app_enabled();
+
+		return array(
+			// The app contract (the same shape every Wbcom app reads). `app`
+			// names the product so a member who types another product's site
+			// gets "not a MediaVerse site", not a half-working app.
+			'app'              => 'mediaverse',
+			'contract_version' => self::CONTRACT_VERSION,
+			'app_enabled'      => $app_enabled,
+			// Why the app is off, in the words members see. Null while it is on.
+			'disabled'         => $app_enabled ? null : array(
+				'code'    => 'app_not_enabled',
+				'message' => __( 'This community has not turned on the app.', 'wpmediaverse' ),
+			),
+
+			/**
+			 * Lowest app version this site supports, as semver. Empty means no
+			 * floor. The app fails OPEN on an empty or malformed value, so a typo
+			 * never walls every member out.
+			 *
+			 * @since 2.8.2
+			 *
+			 * @param string $version Minimum app version.
+			 */
+			'min_app_version'  => (string) apply_filters( 'mvs_min_app_version', '' ),
+
+			// Reactions the site accepts, with the labels the web shows.
+			'reaction_types'   => array_map(
+				static fn( $type ) => array(
+					'value' => $type,
+					'label' => \WPMediaVerse\Core\TemplateHelpers::reaction_labels()[ $type ] ?? $type,
+				),
+				\WPMediaVerse\Social\ReactionService::TYPES
+			),
+
+			// Report reasons the site accepts (POST /media|comments|users|messages/{id}/report), with the labels the
+			// web shows, so the app's picker never offers a reason the server rejects.
+			'report_reasons'   => \WPMediaVerse\Social\ReportService::reason_labels(),
+
+			// The site's clock, so the app shows times the way the web does. No
+			// server timestamp here: it would change the ETag every second.
+			'time'             => array(
+				'site_timezone' => (string) get_option( 'timezone_string', '' ),
+				'gmt_offset'    => (float) get_option( 'gmt_offset', 0 ),
+			),
+
+			// Website pages the app hands off to, so it never guesses a path.
+			// `account` is core's profile URL, which BuddyPress and BuddyNext
+			// already point at their own account settings.
+			'links'            => array(
+				'account' => get_edit_profile_url( get_current_user_id() ),
+			),
+		);
 	}
 
 	/**

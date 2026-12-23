@@ -374,6 +374,62 @@ class MediaController extends WP_REST_Controller {
 	}
 
 	/**
+	 * GET /media?slug=: the one item behind a link slug, as a one-item list, or an empty list.
+	 *
+	 * @since 2.8.2 Split out of get_items().
+	 *
+	 * @param string          $slug    Slug as sent.
+	 * @param WP_REST_Request $request Request.
+	 * @return WP_REST_Response
+	 */
+	private function get_items_by_slug( string $slug, $request ) {
+		$mvs_by_slug = \WPMediaVerse\Core\Plugin::container()
+			->get( 'media_repository' )
+			->find_by_link( sanitize_title( $slug ) );
+
+		$found_id = $mvs_by_slug['media_id'] ?? 0;
+		// Same gate as the id route and the include branch: a slug
+		// must not reveal an item the viewer may not see.
+		if ( $found_id && $this->privacy->can_view( (int) $found_id, get_current_user_id() ) ) {
+			$item = $this->prepare_item_for_response( (int) $found_id, $request );
+			return rest_ensure_response( $item ? array( $item ) : array() );
+		}
+		return rest_ensure_response( array() );
+	}
+
+	/**
+	 * GET /media?include=: full objects for an id list, privacy-gated per item, request order kept, at most 100.
+	 *
+	 * @since 2.8.2 Split out of get_items().
+	 *
+	 * @param mixed           $include Ids as sent.
+	 * @param WP_REST_Request $request Request.
+	 * @return WP_REST_Response
+	 */
+	private function get_included_items( $include, $request ) {
+		$ids = array_slice( array_values( array_unique( array_filter( array_map( 'intval', (array) $include ) ) ) ), 0, 100 );
+		if ( empty( $ids ) ) {
+			return rest_ensure_response( array() );
+		}
+		$viewer = get_current_user_id();
+		\WPMediaVerse\Core\Plugin::container()->get( 'media_repository' )->prefetch( $ids );
+		self::prime_viewer_state( $ids, $viewer );
+		$items = array();
+		foreach ( $ids as $mid ) {
+			if ( ! $this->privacy->can_view( $mid, $viewer ) ) {
+				continue;
+			}
+			$item = $this->prepare_item_for_response( $mid, $request );
+			if ( $item ) {
+				$items[] = $item;
+			}
+		}
+		$response = rest_ensure_response( $items );
+		$response->header( 'X-WP-Total', (string) count( $items ) );
+		return $response;
+	}
+
+	/**
 	 * Get collection of media items.
 	 *
 	 * @param WP_REST_Request $request Request.
@@ -405,18 +461,7 @@ class MediaController extends WP_REST_Controller {
 		// handled this way further down in this class; this is that pattern.
 		$slug = $request->get_param( 'slug' );
 		if ( is_string( $slug ) && '' !== trim( $slug ) ) {
-			$mvs_by_slug = \WPMediaVerse\Core\Plugin::container()
-				->get( 'media_repository' )
-				->find_by_link( sanitize_title( $slug ) );
-
-			$found_id = $mvs_by_slug['media_id'] ?? 0;
-			// Same gate as the id route and the include branch below: a slug
-			// must not reveal an item the viewer may not see.
-			if ( $found_id && $this->privacy->can_view( (int) $found_id, get_current_user_id() ) ) {
-				$item = $this->prepare_item_for_response( (int) $found_id, $request );
-				return rest_ensure_response( $item ? array( $item ) : array() );
-			}
-			return rest_ensure_response( array() );
+			return $this->get_items_by_slug( $slug, $request );
 		}
 
 		// Batch fetch by explicit IDs — lets the app resolve an ID list (album
@@ -424,26 +469,7 @@ class MediaController extends WP_REST_Controller {
 		// N. Privacy-gated per item, request order preserved, capped at 100.
 		$include = $request->get_param( 'include' );
 		if ( ! empty( $include ) ) {
-			$ids = array_slice( array_values( array_unique( array_filter( array_map( 'intval', (array) $include ) ) ) ), 0, 100 );
-			if ( empty( $ids ) ) {
-				return rest_ensure_response( array() );
-			}
-			$viewer = get_current_user_id();
-			\WPMediaVerse\Core\Plugin::container()->get( 'media_repository' )->prefetch( $ids );
-			self::prime_viewer_state( $ids, $viewer );
-			$items = array();
-			foreach ( $ids as $mid ) {
-				if ( ! $this->privacy->can_view( $mid, $viewer ) ) {
-					continue;
-				}
-				$item = $this->prepare_item_for_response( $mid, $request );
-				if ( $item ) {
-					$items[] = $item;
-				}
-			}
-			$response = rest_ensure_response( $items );
-			$response->header( 'X-WP-Total', (string) count( $items ) );
-			return $response;
+			return $this->get_included_items( $include, $request );
 		}
 
 		$per_page = \WPMediaVerse\REST\Pagination::resolve_per_page( $request );
@@ -2458,6 +2484,36 @@ class MediaController extends WP_REST_Controller {
 	}
 
 	/**
+	 * The response fields only some media types carry: duration, bitrate and codec (video, audio), width and
+	 * height (video, image), artist and album name (audio).
+	 *
+	 * @since 2.8.2 Split out of prepare_item_for_response().
+	 *
+	 * @param string              $media_type_value Media type.
+	 * @param array<string,mixed> $all              Stored item fields.
+	 * @return array<string,mixed>
+	 */
+	private static function type_fields( string $media_type_value, array $all ): array {
+		$data = array();
+		if ( in_array( $media_type_value, array( 'video', 'audio' ), true ) ) {
+			$data['duration'] = ! empty( $all['duration'] ) ? (float) $all['duration'] : null;
+			$data['bitrate']  = ! empty( $all['bitrate'] ) ? (int) $all['bitrate'] : null;
+			$data['codec']    = ! empty( $all['codec'] ) ? $all['codec'] : null;
+		}
+
+		if ( in_array( $media_type_value, array( 'video', 'image' ), true ) ) {
+			$data['width']  = ! empty( $all['width'] ) ? (int) $all['width'] : null;
+			$data['height'] = ! empty( $all['height'] ) ? (int) $all['height'] : null;
+		}
+
+		if ( 'audio' === $media_type_value ) {
+			$data['artist']     = ! empty( $all['artist'] ) ? $all['artist'] : null;
+			$data['album_name'] = ! empty( $all['album_name'] ) ? $all['album_name'] : null;
+		}
+		return $data;
+	}
+
+	/**
 	 * Prepare a media item for REST response.
 	 *
 	 * Builds the response entirely from the mvs_media_index and mvs_media_meta
@@ -2713,21 +2769,7 @@ class MediaController extends WP_REST_Controller {
 		}
 
 		// Add media-type-specific metadata.
-		if ( in_array( $media_type_value, array( 'video', 'audio' ), true ) ) {
-			$data['duration'] = ! empty( $all['duration'] ) ? (float) $all['duration'] : null;
-			$data['bitrate']  = ! empty( $all['bitrate'] ) ? (int) $all['bitrate'] : null;
-			$data['codec']    = ! empty( $all['codec'] ) ? $all['codec'] : null;
-		}
-
-		if ( in_array( $media_type_value, array( 'video', 'image' ), true ) ) {
-			$data['width']  = ! empty( $all['width'] ) ? (int) $all['width'] : null;
-			$data['height'] = ! empty( $all['height'] ) ? (int) $all['height'] : null;
-		}
-
-		if ( 'audio' === $media_type_value ) {
-			$data['artist']     = ! empty( $all['artist'] ) ? $all['artist'] : null;
-			$data['album_name'] = ! empty( $all['album_name'] ) ? $all['album_name'] : null;
-		}
+		$data = array_merge( $data, self::type_fields( (string) $media_type_value, $all ) );
 
 		// Include engagement stats for card builders (batched by prime_stats()
 		// when the list primed its page; one query otherwise).
