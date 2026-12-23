@@ -156,12 +156,25 @@ let tempIdCounter = 0;
 // upload detect that it was cancelled and drop its stale response.
 let attachmentRequestId = 0;
 
+// What a member typed, as the HTML the messages route reads. Sent raw, "a<b then c" is an
+// unfinished tag there and everything after the "<" is dropped.
+function typedHtml( text ) {
+	return String( text ).replace( /&/g, '&amp;' ).replace( /</g, '&lt;' ).replace( />/g, '&gt;' );
+}
+
+// A stored message as the text a reader sees ("R&amp;D" is "R&D"). The parsed document is
+// inert: no script runs and nothing loads.
+function messageText( html ) {
+	const source = String( html == null ? '' : html ).replace( /<br\s*\/?>\n?/gi, '\n' );
+	return /[<&]/.test( source ) ? new DOMParser().parseFromString( source, 'text/html' ).body.textContent : source;
+}
+
 // Derive the sidebar preview string for a single message, mirroring the
 // server's MessagingService::send_message() preview rules so the frontend
 // recompute (after a delete) matches what the API would have stored.
 function messagePreview( msg ) {
 	if ( ! msg ) return '';
-	const content = ( msg.content || '' ).trim();
+	const content = messageText( msg.content ).trim();
 	if ( content ) return content.slice( 0, 100 );
 	switch ( msg.message_type ) {
 		case 'voice':
@@ -235,6 +248,8 @@ function listRow( conv ) {
 	}
 	conv.hasUnread = !! conv.unread_count;
 	conv.isRequest = 'request_pending' === conv.participant_status;
+	// The server's preview is the stored HTML with tags stripped, so "&lt;" is still an entity.
+	conv.last_message_preview = messageText( conv.last_message_preview );
 	return conv;
 }
 
@@ -371,7 +386,9 @@ function enrichMessage( msg ) {
 	msg.moreOnHover  = msg.notImage && msg.notVideo;
 
 	// Show text content alongside attachments when both are present.
-	msg.hasTextContent = !! ( msg.content && msg.content.trim() );
+	// The shown text is its own field: content stays the stored HTML, so a re-enrich never decodes twice.
+	msg.text           = messageText( msg.content );
+	msg.hasTextContent = !! msg.text.trim();
 	msg.noTextContent  = ! msg.hasTextContent;
 
 	// Parse metadata if it's a JSON string.
@@ -390,6 +407,7 @@ function enrichMessage( msg ) {
 	if ( ! msg.parent_preview ) {
 		msg.parent_preview = { sender: '', content: '' };
 	}
+	msg.parentText = messageText( msg.parent_preview.content );
 	return msg;
 }
 
@@ -799,7 +817,7 @@ const { state, actions } = store( 'mvs/messaging', {
 
 		// Reply preview.
 		get replyToName() { return state.replyingTo?.sender_name || ''; },
-		get replyToContent() { return state.replyingTo?.content || ''; },
+		get replyToContent() { return state.replyingTo?.text || ''; },
 		get hasReplyTo() { return !! state.replyingTo; },
 
 		// Search state.
@@ -1443,7 +1461,7 @@ const { state, actions } = store( 'mvs/messaging', {
 			if ( ! state.canSend || ! state.activeConversationId ) return;
 
 			state.sendingMessage = true;
-			const content = state.composerText.trim();
+			const content = typedHtml( state.composerText.trim() );
 			const parentId = state.replyingTo?.id || null;
 
 			// Build message data.

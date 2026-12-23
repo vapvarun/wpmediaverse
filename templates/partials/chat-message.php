@@ -88,14 +88,14 @@ defined( 'ABSPATH' ) || exit;
 		<!-- Reply-to preview -->
 		<div class="mvs-chat-msg__reply" data-wp-bind--hidden="context.item.noReply">
 			<div class="mvs-chat-msg__reply-sender" data-wp-text="context.item.parent_preview.sender"></div>
-			<div data-wp-text="context.item.parent_preview.content"></div>
+			<div data-wp-text="context.item.parentText"></div>
 		</div>
 
 		<!-- Deleted message -->
 		<span data-wp-bind--hidden="context.item.notDeleted"><?php esc_html_e( 'This message was deleted', 'wpmediaverse' ); ?></span>
 
 		<!-- Text content (shown for text-only messages AND attachment messages with text) -->
-		<span data-wp-bind--hidden="context.item.noTextContent" data-wp-text="context.item.content"></span>
+		<span data-wp-bind--hidden="context.item.noTextContent" data-wp-text="context.item.text"></span>
 
 		<!-- Image attachment: opens full size; the bubble's menu stays on the rest of the bubble. -->
 		<a

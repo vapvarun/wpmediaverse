@@ -142,6 +142,8 @@ Specific People privacy works, comment counts stay right, messages handle reacti
 * Fix      - A short address (/?p=ID) of an album or collection no longer shows its name to a visitor who may not open it.
 * Fix      - A deleted message leaves no words in a reply that quoted it.
 * Fix      - A member who left or was removed from a group chat can no longer read it or get its notifications.
+* Fix      - A group chat always keeps an admin: when the last admin leaves or their account is deleted, the longest-standing member takes over.
+* Fix      - A message with "<" or "&" in it, such as "if a<b", now arrives whole instead of stopping at the "<".
 * Fix      - Pinning more conversations than allowed says so instead of failing with an error.
 * Fix      - A suspended member may delete their own comment but not edit it.
 * Fix      - Uninstalling with --deactivate no longer logs a fatal error from the bundled Action Scheduler.
