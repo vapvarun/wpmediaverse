@@ -129,6 +129,10 @@ Reaction emoji are Microsoft Fluent Emoji (https://github.com/microsoft/fluentui
 
 * Improve  - The chat poll says when each other member last read the conversation, so apps refresh "Seen" without reloading the chat.
 * Fix      - A member who blocked you, or whom you blocked, no longer shows when they last read a shared chat.
+* Fix      - A bio with "<" or "&" comes back exactly as typed, in the app, on the profile and in the edit box, and text between "<" and ">" is no longer lost on save.
+* Fix      - A profile's post count counts a multi-photo post once, the same as its grid.
+* Fix      - Download in the app saves the photo or file on screen instead of opening it in a new tab.
+* Fix      - An album or collection description with nested block comments can no longer leave a working block comment behind.
 
 = 2.8.2 - December 2026 =
 

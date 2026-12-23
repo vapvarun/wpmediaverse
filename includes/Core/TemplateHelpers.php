@@ -1036,6 +1036,23 @@ class TemplateHelpers implements TemplateHelpersInterface {
 		return html_entity_decode( $saved, ENT_QUOTES | ENT_HTML5, 'UTF-8' ); // decode-ok: for JSON and edit fields; callers escape before printing.
 	}
 
+	/**
+	 * Typed plain text with its line breaks (a bio), ready to store: nothing typed is lost and no tag can hide in it.
+	 *
+	 * WordPress cleaning (sanitize_textarea_field()) alone removes everything between a typed "<" and ">". So "<" is stored as "&lt;", and
+	 * "&" as "&amp;" only where it would read as a code, so a typed "&lt;" comes back as typed. The same stored form as
+	 * Jetonomy, Career Board and the Listora app, which write the same WordPress bio. Read it back with as_typed().
+	 * Pass typed text, never stored text.
+	 *
+	 * @since 2.8.3
+	 *
+	 * @param string $typed Plain text from a request.
+	 * @return string
+	 */
+	public static function plain_text_to_save( string $typed ): string {
+		return sanitize_textarea_field( str_replace( '<', '&lt;', (string) preg_replace( '/&(?=#?[a-z0-9]+;)/i', '&amp;', $typed ) ) );
+	}
+
 	public static function privacy_options( string $selected = '' ): void {
 		$choices = self::privacy_choices();
 

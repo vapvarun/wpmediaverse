@@ -284,7 +284,7 @@ class UserController extends WP_REST_Controller {
 		$profile = array(
 			'id'           => $user_id,
 			'name'         => $user->display_name,
-			'bio'          => $user->description,
+			'bio'          => \WPMediaVerse\Core\TemplateHelpers::as_typed( (string) $user->description ),
 			'avatar'       => get_avatar_url( $user_id, array( 'size' => 150 ) ),
 			'profile_url'  => \WPMediaVerse\Core\Plugin::container()->get( 'template_helpers' )->get_user_profile_url( $user_id ),
 			'media_count'  => $media_count,
