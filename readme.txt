@@ -129,7 +129,6 @@ Reaction emoji are Microsoft Fluent Emoji (https://github.com/microsoft/fluentui
 
 Specific People privacy works, comment counts stay right, messages handle reactions and deletions properly, and the app contract is complete for sign-in, push and offline sync. Lockstep with WPMediaVerse Pro 2.8.2 - install and test both together.
 
-* New      - The comments and downloads switches can be set while uploading, not only after.
 * New      - Every block has a Typography panel, and the Media Grid's style settings apply on the Pro feed layouts too.
 * New      - The BuddyPress composer's "Who can see this post" shows from the start and also applies to a text-only update.
 * Improve  - Every empty Explore feed shows one panel that says why it is empty: unknown tag or category, no search results, nothing of that type, or no media yet.
@@ -170,6 +169,7 @@ Specific People privacy works, comment counts stay right, messages handle reacti
 * Dev      - Push keeps one device row per app install, names the app with app_id, and answers the host's mediaverse_app_reaches_user filter.
 * Dev      - List routes take since and after cursors, send ETag and 304 on the app's reads, and there is one counts route; messages page by message id.
 * Dev      - An Idempotency-Key makes a retried upload, comment or message return the first result.
+* Dev      - POST /mvs/v1/media takes allow_comments and allow_download, so an app sets both switches at upload; on the site they stay in the Edit media window.
 * Dev      - Member search pages with X-WP-Total and X-WP-TotalPages, feed items carry preview_comment, comments carry their edit time and the blocked list pages.
 * Dev      - A standalone site's REST CORS lets browser clients send Idempotency-Key, If-None-Match, If-Modified-Since and Range, and read ETag and the message cursors.
 * Dev      - New TemplateHelpers::render_explore_empty_state() draws the empty Explore panel for every feed layout.
@@ -177,7 +177,7 @@ Specific People privacy works, comment counts stay right, messages handle reacti
 * Dev      - /feed, /me/notifications and /media send the next page's cursor in X-MVS-Next-Cursor, and media queries take authors_not_in and search_tags.
 * Dev      - /mvs/v1/app/config carries report_reasons and the shared branding block, and follower and following lists carry follow_requested.
 * Dev      - New TemplateHelpers::as_typed() gives a saved title, description or comment back as typed, for scripts and edit fields.
-* Dev      - Templates updated (2.8.2): album.php, explore.php, partials/chat-message.php, partials/dashboard-content.php.
+* Dev      - Templates updated (2.8.2): album.php, explore.php, partials/chat-message.php, partials/chat-panel.php, partials/dashboard-content.php.
 * Compat   - Requires WPMediaVerse Pro 2.8.2 when Pro is active. Install both updates together.
 
 = 2.8.1 - December 2026 =
