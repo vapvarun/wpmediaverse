@@ -28,6 +28,32 @@ class Abilities {
 
 		add_action( 'wp_abilities_api_categories_init', array( self::class, 'register_categories' ) );
 		add_action( 'wp_abilities_api_init', array( self::class, 'register_abilities' ) );
+		add_filter( 'wp_register_ability_args', array( self::class, 'admin_only' ), 10, 2 );
+	}
+
+	/**
+	 * Every MediaVerse (Free and Pro) ability is for site administrators only
+	 * (owner decision, 2026-12-23): manage_options first, then the ability's own
+	 * check. One place, so no ability can miss it. REST routes are not affected.
+	 *
+	 * @since 2.8.3
+	 *
+	 * @param mixed  $args Ability arguments.
+	 * @param string $name Ability name.
+	 * @return mixed
+	 */
+	public static function admin_only( $args, $name ) {
+		if ( ! is_array( $args ) || ! preg_match( '#^(wpmediaverse|mvs)(-pro)?/#', (string) $name ) ) {
+			return $args;
+		}
+		$own                         = $args['permission_callback'] ?? null;
+		$args['permission_callback'] = static function ( $input = null ) use ( $own ) {
+			if ( ! current_user_can( 'manage_options' ) ) {
+				return new \WP_Error( 'mvs_forbidden', __( 'Only site administrators can use this.', 'wpmediaverse' ), array( 'status' => 403 ) );
+			}
+			return is_callable( $own ) ? call_user_func( $own, $input ) : true;
+		};
+		return $args;
 	}
 
 	/**
