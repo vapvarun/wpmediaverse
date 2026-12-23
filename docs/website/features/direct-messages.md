@@ -408,4 +408,4 @@ Filter the client-side polling intervals (in milliseconds) delivered to the fron
 
 Filter fired before a message is stored. Return a `WP_Error` to block the send; return the passed-in `true` (or anything not a `WP_Error`) to let it through. See the Content Moderation section above.
 
-`$content` is the message as a reader sees it: tags removed and entities decoded, so `b&#97;d` arrives as `bad` and a word filter cannot be passed by writing a word as character references. An attachment-only send passes an empty string.
+`$content` is the message as a reader sees it (tags removed, entities decoded, so `b&#97;d` arrives as `bad`), followed by the address and title of every link in it, which a reader never sees but a link still carries. A word filter therefore cannot be passed by writing a word as character references or by hiding it in a link. An attachment-only send passes an empty string.

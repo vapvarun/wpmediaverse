@@ -2069,11 +2069,11 @@ class MessagingService {
 			 * @since 1.9.0
 			 *
 			 * @param true|\WP_Error $result          Default true.
-			 * @param string         $content         Message text as a reader sees it: tags removed, entities decoded.
+			 * @param string         $content         Message text as a reader sees it (tags removed, entities decoded), then each link's address and title.
 			 * @param int            $sender_id       Sender user ID.
 			 * @param int            $conversation_id Conversation ID.
 			 */
-			$moderation = apply_filters( 'mvs_message_content_check', true, self::readable_text( $content ), $sender_id, $conversation_id );
+			$moderation = apply_filters( 'mvs_message_content_check', true, self::moderation_text( $content ), $sender_id, $conversation_id );
 			if ( is_wp_error( $moderation ) ) {
 				return array(
 					'success'    => false,
@@ -3787,14 +3787,22 @@ class MessagingService {
 	// -------------------------------------------------------------------------
 
 	/**
-	 * A stored message as the text a reader sees: the page and the app show it this way, so moderation
-	 * checks this, and "b&#97;d" cannot pass a word filter as written yet read as "bad".
+	 * A stored message as moderation must read it: the text a reader sees (the page and the app show
+	 * it this way, so "b&#97;d" is "bad"), then every link's address and title, which a reader never
+	 * sees but a link can still carry.
 	 *
 	 * @param string $html Message HTML.
 	 * @return string Plain text.
 	 */
-	public static function readable_text( string $html ): string {
-		return html_entity_decode( wp_strip_all_tags( (string) preg_replace( '/<br\s*\/?>/i', "\n", $html ) ), ENT_QUOTES | ENT_HTML5, 'UTF-8' ); // decode-ok: handed to moderation filters as text, never output.
+	public static function moderation_text( string $html ): string {
+		$parts = array( wp_strip_all_tags( (string) preg_replace( '/<br\s*\/?>/i', "\n", $html ) ) );
+		$tags  = new \WP_HTML_Tag_Processor( $html );
+		while ( $tags->next_tag( 'a' ) ) {
+			$parts[] = (string) $tags->get_attribute( 'href' ); // The processor decodes entities in attribute values.
+			$parts[] = (string) $tags->get_attribute( 'title' );
+		}
+		$parts[0] = html_entity_decode( $parts[0], ENT_QUOTES | ENT_HTML5, 'UTF-8' ); // decode-ok: handed to moderation filters as text, never output.
+		return trim( implode( ' ', array_filter( $parts, 'strlen' ) ) );
 	}
 
 	/**
