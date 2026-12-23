@@ -173,6 +173,22 @@
     {
       "id": "hook-consumed-never-fired:mvs_tag_forget_batch",
       "reason": "False positive. Fired through Jobs::async( MediaTag::FORGET_HOOK, ... ) in MediaTag (includes/Taxonomies/MediaTag.php), using the class constant; the static scan only resolves the literal at the add_action site. Baselined with the owner's approval on 2026-11-24 for 2.7.0."
+    },
+    {
+      "id": "hook-consumed-never-fired:mvs_daily_maintenance",
+      "reason": "False positive (2.8.2 gate, 2026-12-23). Hook name is the class constant Maintenance::HOOK; Maintenance::arm() schedules it as an Action Scheduler recurring action on action_scheduler_ensure_recurring_actions. The scan resolves only the literal at the add_action site."
+    },
+    {
+      "id": "hook-consumed-never-fired:mvs_purge_edge_copy",
+      "reason": "False positive (2.8.2 gate, 2026-12-23). Fired as an Action Scheduler job through Jobs::async( StorageService::PURGE_HOOK, ... ) in StorageService (one job per chunk of deleted files). The scan cannot resolve the constant at the enqueue site."
+    },
+    {
+      "id": "hook-consumed-never-fired:mvs_recount_media_comments",
+      "reason": "False positive (2.8.2 gate, 2026-12-23). Fired through Jobs::async_once / Jobs::async( CommentService::RECOUNT_HOOK, ... ) in CommentService, batch after batch. The scan cannot resolve the constant at the enqueue site."
+    },
+    {
+      "id": "option-read-never-written:mvs_pro_documents_downloads",
+      "reason": "False positive (2.8.2 gate, 2026-12-23). Written by the Settings API: ProSettings registers and renders it as a settings field through DocumentSettings::DOWNLOADS_OPTION, so options.php saves it. The scan cannot resolve the constant at the register site."
     }
   ]
 }
