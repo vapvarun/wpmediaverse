@@ -29,7 +29,7 @@ globalThis.__mvsStub = {
 window.mvsMessagingConfig = { currentUser: { id: 2, name: 'Maya' } };
 window.mvsRest = {
 	restFetch: async ( url, opts = {} ) => {
-		if ( ! opts.body ) {
+		if ( ! opts.body || 'DELETE' === opts.method ) {
 			return { ok: true, data: reply };
 		}
 		const body = JSON.parse( opts.body );
@@ -84,4 +84,18 @@ test( 'a loaded thread, its quote and the sidebar preview read as text, once', a
 	reply = [ { id: 1, type: 'direct', participants: [], last_message_preview: 'x&lt;y &amp; y&lt;z' } ];
 	await drive( actions.loadConversations() );
 	assert.equal( state.conversations[ 0 ].last_message_preview, 'x<y & y<z' );
+} );
+
+test( 'unsending a quoted message empties the quote in a reply at once', async () => {
+	reply = [
+		{ id: 5, conversation_id: 1, sender_id: 3, message_type: 'text', content: 'secret &lt;3' },
+		{ id: 6, conversation_id: 1, sender_id: 2, message_type: 'text', content: 'ok', parent_preview: { id: 5, content: 'secret &lt;3' } },
+	];
+	state.activeConversationId = 1;
+	await drive( actions.loadMessages() );
+	assert.equal( state.messages[ 1 ].parentText, 'secret <3' );
+
+	reply = { success: true };
+	await drive( actions.unsendMessageNow( 5 ) );
+	assert.equal( state.messages[ 1 ].parentText, 'This message was deleted' );
 } );

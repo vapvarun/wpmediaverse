@@ -2069,11 +2069,11 @@ class MessagingService {
 			 * @since 1.9.0
 			 *
 			 * @param true|\WP_Error $result          Default true.
-			 * @param string         $content         Message text.
+			 * @param string         $content         Message text as a reader sees it: tags removed, entities decoded.
 			 * @param int            $sender_id       Sender user ID.
 			 * @param int            $conversation_id Conversation ID.
 			 */
-			$moderation = apply_filters( 'mvs_message_content_check', true, $content, $sender_id, $conversation_id );
+			$moderation = apply_filters( 'mvs_message_content_check', true, self::readable_text( $content ), $sender_id, $conversation_id );
 			if ( is_wp_error( $moderation ) ) {
 				return array(
 					'success'    => false,
@@ -3785,6 +3785,17 @@ class MessagingService {
 	// -------------------------------------------------------------------------
 	// Helpers
 	// -------------------------------------------------------------------------
+
+	/**
+	 * A stored message as the text a reader sees: the page and the app show it this way, so moderation
+	 * checks this, and "b&#97;d" cannot pass a word filter as written yet read as "bad".
+	 *
+	 * @param string $html Message HTML.
+	 * @return string Plain text.
+	 */
+	public static function readable_text( string $html ): string {
+		return html_entity_decode( wp_strip_all_tags( (string) preg_replace( '/<br\s*\/?>/i', "\n", $html ) ), ENT_QUOTES | ENT_HTML5, 'UTF-8' ); // decode-ok: handed to moderation filters as text, never output.
+	}
 
 	/**
 	 * Sanitize message content.

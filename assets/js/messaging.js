@@ -423,7 +423,7 @@ function hideMessage( messages, msgId, flag = 'is_deleted' ) {
 			return m.isDeleted ? m : enrichMessage( { ...m, [ flag ]: 1, content: '', message_type: 'text', metadata: null } );
 		}
 		if ( m.parent_preview && String( m.parent_preview.id ) === id && ! m.parent_preview.is_deleted ) {
-			return { ...m, parent_preview: { ...m.parent_preview, content: __( 'This message was deleted' ), sender: '', is_deleted: true } };
+			return enrichMessage( { ...m, parent_preview: { ...m.parent_preview, content: __( 'This message was deleted' ), sender: '', is_deleted: true } } );
 		}
 		return m;
 	} );

@@ -407,3 +407,5 @@ Filter the client-side polling intervals (in milliseconds) delivered to the fron
 ### `mvs_message_content_check`
 
 Filter fired before a message is stored. Return a `WP_Error` to block the send; return the passed-in `true` (or anything not a `WP_Error`) to let it through. See the Content Moderation section above.
+
+`$content` is the message as a reader sees it: tags removed and entities decoded, so `b&#97;d` arrives as `bad` and a word filter cannot be passed by writing a word as character references. An attachment-only send passes an empty string.
