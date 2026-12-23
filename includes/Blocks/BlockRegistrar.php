@@ -43,6 +43,7 @@ class BlockRegistrar {
 		add_action( 'init', array( $this, 'register_blocks' ) );
 		add_filter( 'block_categories_all', array( $this, 'register_category' ) );
 		add_filter( 'block_type_metadata', array( StandardAttributes::class, 'inject' ) );
+		add_filter( 'render_block', array( StandardAttributes::class, 'mark_output' ), 10, 2 );
 		MVS_CSS::init();
 	}
 

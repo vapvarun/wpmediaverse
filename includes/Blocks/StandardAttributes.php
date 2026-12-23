@@ -236,6 +236,43 @@ class StandardAttributes {
 	}
 
 	/**
+	 * Gives a block's early output (a sign-in prompt, an empty or refused state) its style class.
+	 *
+	 * A render.php that returns before it builds its wrapper never adds `.mvs-block-{uniqueId}`,
+	 * so Hide on Desktop / Tablet / Mobile and the style panel did not reach that output. Output
+	 * that already carries the class is returned untouched, so a full render is never changed.
+	 *
+	 * @param string               $content Rendered block HTML.
+	 * @param array<string, mixed> $block   Parsed block.
+	 * @return string
+	 */
+	public static function mark_output( $content, $block ) {
+		$name = (string) ( $block['blockName'] ?? '' );
+		$set  = (array) ( $block['attrs'] ?? array() );
+		$uid  = isset( $set['uniqueId'] ) && is_scalar( $set['uniqueId'] ) ? (string) $set['uniqueId'] : '';
+		if ( '' === $uid || '' === trim( (string) $content ) || ! str_starts_with( $name, 'mvs/' ) ) {
+			return $content;
+		}
+		$class = 'mvs-block-' . sanitize_html_class( $uid );
+		$probe = new \WP_HTML_Tag_Processor( (string) $content );
+		if ( $probe->next_tag( array( 'class_name' => $class ) ) ) {
+			return $content;
+		}
+		$tags = new \WP_HTML_Tag_Processor( (string) $content );
+		do {
+			if ( ! $tags->next_tag() ) {
+				return $content;
+			}
+		} while ( in_array( $tags->get_tag(), array( 'STYLE', 'SCRIPT', 'LINK', 'TEMPLATE' ), true ) );
+		$tags->add_class( $class );
+		foreach ( array_filter( explode( ' ', self::visibility_classes( $set ) ) ) as $hide ) {
+			$tags->add_class( $hide );
+		}
+		MVS_CSS::add( $uid, $set );
+		return $tags->get_updated_html();
+	}
+
+	/**
 	 * Visibility class names for a block wrapper.
 	 *
 	 * Each `hideOn*` boolean becomes a marker class on the wrapper. The hiding itself is
