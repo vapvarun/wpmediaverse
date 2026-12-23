@@ -554,7 +554,13 @@ class Abilities {
 
 		if ( ! $dry_run ) {
 			foreach ( $prepared as $key => $value ) {
-				update_option( $key, $value );
+				// Never saved: update_option() compares an "off" value with get_option()'s own "not found" false, sees no
+				// change and saves nothing, so a switch that defaults to on stays on. add_option() always makes the row.
+				if ( null === get_option( $key, null ) ) {
+					add_option( $key, $value );
+				} else {
+					update_option( $key, $value );
+				}
 				$changes[ $key ]['new'] = $registry[ $key ]['secret'] ? self::secret_out( get_option( $key ) ) : self::out_value( $key, $registry[ $key ]['type'], get_option( $key ) );
 			}
 		}

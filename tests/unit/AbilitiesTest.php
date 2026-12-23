@@ -208,6 +208,21 @@ class AbilitiesTest extends WP_UnitTestCase {
 		$this->assertSame( 64 * MB_IN_BYTES, \WPMediaVerse\Admin\Settings\Sanitizers::sanitize_size_mb( 64 * MB_IN_BYTES ), 'running the sanitizer again changes nothing' );
 	}
 
+	public function test_turning_off_a_switch_that_was_never_saved_turns_it_off(): void {
+		delete_option( 'mvs_messaging_enabled' );
+		\WPMediaVerse\Core\Plugin::set_messaging_enabled( false );
+		$this->assertFalse( \WPMediaVerse\Core\Plugin::messaging_enabled(), 'set_messaging_enabled( false ) on a never-saved switch' );
+		\WPMediaVerse\Core\Plugin::set_messaging_enabled( true );
+		$this->assertTrue( \WPMediaVerse\Core\Plugin::messaging_enabled() );
+
+		delete_option( 'mvs_messaging_enabled' );
+		$res = $this->call( 'wpmediaverse/update-settings', array( 'values' => array( 'mvs_messaging_enabled' => false ) ) );
+		$this->assertSame( 200, $res->get_status(), wp_json_encode( $res->get_data() ) );
+		$this->assertFalse( \WPMediaVerse\Core\Plugin::messaging_enabled(), 'the ability on a never-saved switch' );
+		$this->assertFalse( $this->settings_by_key()['mvs_messaging_enabled']['value'] );
+		delete_option( 'mvs_messaging_enabled' );
+	}
+
 	public function test_a_risky_setting_needs_confirm(): void {
 		$current = (bool) get_option( 'mvs_members_only' );
 		$res     = $this->call( 'wpmediaverse/update-settings', array( 'values' => array( 'mvs_members_only' => ! $current ) ) );

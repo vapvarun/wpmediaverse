@@ -135,6 +135,7 @@ Reaction emoji are Microsoft Fluent Emoji (https://github.com/microsoft/fluentui
 * Fix      - Download in the app saves the photo or file on screen instead of opening it in a new tab.
 * Fix      - An album or collection description with nested block comments can no longer leave a working block comment behind.
 * Fix      - A block's Typography settings now reach the Explore Feed filter buttons, search box, suggestions and Load More, scaled from the block size; blocks without Typography look as before.
+* Fix      - Turning Messages off from another plugin, such as BuddyNext, works on a site where the switch was never saved.
 * Fix      - Remove Demo Data also removes the demo competitions and puts the competition switches back as they were.
 * Fix      - A real member whose login matches a demo member's is no longer given demo photos, an avatar or a streak.
 * Fix      - Remove Demo Data does nothing on a site where demo content was never added.

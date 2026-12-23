@@ -3725,7 +3725,14 @@ JS;
 	 * @return void
 	 */
 	public static function set_messaging_enabled( bool $enabled ): void {
-		update_option( \WPMediaVerse\Admin\Settings\MessagingSettingsRegistrar::ENABLED_OPTION, $enabled );
+		$key = \WPMediaVerse\Admin\Settings\MessagingSettingsRegistrar::ENABLED_OPTION;
+		// Never saved: update_option() would compare false with get_option()'s own "not found" false and save nothing,
+		// leaving the default (on). add_option() makes the row; false is stored as '' and reads as off.
+		if ( null === get_option( $key, null ) ) {
+			add_option( $key, $enabled );
+			return;
+		}
+		update_option( $key, $enabled );
 	}
 
 	/**
