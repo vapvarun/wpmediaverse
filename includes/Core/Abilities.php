@@ -246,7 +246,7 @@ class Abilities {
 						),
 						'confirm' => array(
 							'type'        => 'boolean',
-							'description' => __( 'Needed for storage, AI provider, webhooks, public file links, members-only, view history and delete-on-uninstall. Ask the site owner first.', 'wpmediaverse' ),
+							'description' => __( 'Needed for any storage setting or key, AI provider, webhooks, public file links, members-only, view history, delete-on-uninstall and who-can roles. get-settings marks each with needs_confirm. Ask the site owner first.', 'wpmediaverse' ),
 						),
 					),
 				),
@@ -469,6 +469,7 @@ class Abilities {
 			}
 		}
 
+		$rules = self::setting_rules();
 		add_filter( 'mvs_file_types_field_present', '__return_true' );
 		$prepared = array();
 		$refused  = array();
@@ -480,8 +481,19 @@ class Abilities {
 
 			global $wp_settings_errors;
 			$wp_settings_errors = array(); // phpcs:ignore WordPress.WP.GlobalVariablesOverride.Prohibited -- read back below, so this key's messages are its own.
-			$clean              = sanitize_option( $key, $value );
-			$errors             = array();
+			$rule               = $rules[ $key ] ?? array();
+			if ( isset( $rule['check'] ) && is_callable( $rule['check'] ) ) {
+				// This setting's sanitizer also applies it (role capabilities, the grid style), so it runs only on the save below.
+				$checked = call_user_func( $rule['check'], $value, $key );
+				if ( is_wp_error( $checked ) ) {
+					add_settings_error( $key, $checked->get_error_code(), $checked->get_error_message() );
+					$checked = get_option( $key );
+				}
+				$clean = $checked;
+			} else {
+				$clean = sanitize_option( $key, $value );
+			}
+			$errors = array();
 			foreach ( (array) $wp_settings_errors as $error ) {
 				if ( 'error' === ( $error['type'] ?? 'error' ) ) {
 					$errors[] = wp_strip_all_tags( (string) $error['message'] );
@@ -500,9 +512,10 @@ class Abilities {
 				continue;
 			}
 
-			$before = $row['secret'] ? self::secret_out( get_option( $key ) ) : self::out_value( $key, $row['type'], get_option( $key ) );
-			$after  = $row['secret'] ? self::secret_out( $clean ) : self::out_value( $key, $row['type'], $clean );
-			if ( in_array( $key, self::CONFIRM_SETTINGS, true ) && $before !== $after ) {
+			$before  = $row['secret'] ? self::secret_out( get_option( $key ) ) : self::out_value( $key, $row['type'], get_option( $key ) );
+			$after   = $row['secret'] ? self::secret_out( $clean ) : self::out_value( $key, $row['type'], $clean );
+			$differs = self::changed( get_option( $key ), $clean, $row['type'] );
+			if ( $row['confirm'] && $differs ) {
 				$needs_ok[] = $key;
 			}
 			$prepared[ $key ] = $value;
@@ -510,6 +523,9 @@ class Abilities {
 				'previous' => $before,
 				'new'      => $after,
 			);
+			if ( $row['secret'] ) {
+				$changes[ $key ]['secret_changed'] = $differs;
+			}
 		}
 
 		if ( $refused ) {
@@ -1163,23 +1179,26 @@ class Abilities {
 			}
 		}
 
-		$out = array();
+		$rules = self::setting_rules();
+		$out   = array();
 		foreach ( get_registered_settings() as $key => $setting ) {
 			$group = (string) ( $setting['group'] ?? '' );
 			if ( 0 !== strpos( $group, 'mvs_settings' ) ) {
 				continue;
 			}
-			$tab   = trim( substr( $group, strlen( 'mvs_settings' ) ), '_' );
-			$field = $fields[ $key ] ?? array();
-			$label = wp_strip_all_tags( (string) ( $field['title'] ?? '' ) );
+			$tab    = trim( substr( $group, strlen( 'mvs_settings' ) ), '_' );
+			$field  = $fields[ $key ] ?? array();
+			$label  = wp_strip_all_tags( (string) ( $field['title'] ?? '' ) );
+			$secret = (bool) preg_match( '/_(key|secret|token|password)$/', $key );
 
 			$out[ $key ] = array(
 				'tab'     => '' !== $tab ? $tab : 'general',
 				'label'   => '' !== $label ? $label : (string) ( $setting['description'] ?? '' ),
 				'type'    => (string) ( $setting['type'] ?? 'string' ),
 				'choices' => isset( $field['args']['choices'] ) && is_array( $field['args']['choices'] ) ? array_map( 'strval', array_keys( $field['args']['choices'] ) ) : null,
-				'secret'  => (bool) preg_match( '/_(key|secret|token|password)$/', $key ),
-				'confirm' => in_array( $key, self::CONFIRM_SETTINGS, true ),
+				'secret'  => $secret,
+				// Storage and keys decide where files and data go, so changing them needs the owner's yes.
+				'confirm' => $secret || 'storage' === $tab || in_array( $key, self::CONFIRM_SETTINGS, true ) || ! empty( $rules[ $key ]['confirm'] ),
 			);
 		}
 		ksort( $out );
@@ -1281,6 +1300,86 @@ class Abilities {
 				return is_int( $value ) || is_float( $value ) ? (string) $value : $value;
 		}
 		return $value;
+	}
+
+	/**
+	 * Settings with a rule of their own: confirm, and a check that stands in for a sanitizer that also applies the value.
+	 *
+	 * @return array<string, array{confirm?: bool, check?: callable}>
+	 */
+	private static function setting_rules(): array {
+		$roles = array( self::class, 'check_roles' );
+		/**
+		 * Filters the settings that need confirm, or a check that has no side effects.
+		 *
+		 * A check gets ( $value, $key ) and returns the value to save or a WP_Error. Give one to every
+		 * setting whose sanitizer also changes something (role capabilities, another option), so a dry
+		 * run or a refused save changes nothing.
+		 *
+		 * @since 2.8.2
+		 *
+		 * @param array $rules Setting key => array( 'confirm' => bool, 'check' => callable ).
+		 */
+		return (array) apply_filters(
+			'mvs_ability_setting_rules',
+			array(
+				'mvs_upload_roles'  => array(
+					'confirm' => true,
+					'check'   => $roles,
+				),
+				'mvs_layout_choice' => array( 'check' => array( self::class, 'check_layout' ) ),
+			)
+		);
+	}
+
+	/**
+	 * A list of role slugs this site has.
+	 *
+	 * @param mixed $value Sent value.
+	 * @return array|\WP_Error
+	 */
+	public static function check_roles( $value ) {
+		if ( ! is_array( $value ) ) {
+			return new \WP_Error( 'mvs_roles_list', __( 'Send a list of role slugs.', 'wpmediaverse' ) );
+		}
+		$roles   = array_values( array_unique( array_map( 'sanitize_key', $value ) ) );
+		$unknown = array_diff( $roles, array_keys( wp_roles()->get_names() ) );
+		if ( $unknown ) {
+			/* translators: %s: role slugs. */
+			return new \WP_Error( 'mvs_unknown_role', sprintf( __( 'This site has no role: %s', 'wpmediaverse' ), implode( ', ', $unknown ) ) );
+		}
+		return $roles;
+	}
+
+	/**
+	 * One of the layout choices on Settings > Display.
+	 *
+	 * @param mixed $value Sent value.
+	 * @return string|\WP_Error
+	 */
+	public static function check_layout( $value ) {
+		$choices = (array) \WPMediaVerse\Admin\Settings\Sanitizers::get_whitelist( 'mvs_layout_choice' );
+		return in_array( $value, $choices, true ) ? $value : new \WP_Error( 'mvs_unknown_layout', __( 'Not one of the layout choices.', 'wpmediaverse' ) );
+	}
+
+	/**
+	 * Whether a save changes the stored value, judged on real values, never masked ones.
+	 *
+	 * @param mixed  $stored Stored value.
+	 * @param mixed  $clean  Value to save.
+	 * @param string $type   Declared type.
+	 */
+	private static function changed( $stored, $clean, string $type ): bool {
+		if ( is_array( $stored ) || is_array( $clean ) ) {
+			$a = (array) $stored;
+			$b = (array) $clean;
+			if ( array_is_list( $a ) && array_is_list( $b ) ) {
+				sort( $a );
+				sort( $b );
+			}
+			return wp_json_encode( $a ) !== wp_json_encode( $b );
+		}
+		return ! self::same( $clean, $stored, $type );
 	}
 
 	/**

@@ -55,7 +55,8 @@ The update abilities change only the fields you send. A field left out stays as 
 - **Refused, not changed.** If the screen's sanitizer would save something other than what you sent (a number out of range, an unknown choice), nothing is saved. The answer lists each refused key with what it would save and its choices.
 - **Units as on the screen.** The maximum upload size is read and written in MB, like the field (`"unit": "MB"`). It is stored in bytes.
 - **Keys and passwords.** A saved key reads as `set: true`, never as the key. Send a new key to replace it. Sending the mask `********` back keeps the saved one. Answers never echo a key.
-- **Confirm first.** These need `confirm: true`: storage driver, AI provider, webhooks, public file links, members-only, view history and delete-on-uninstall.
+- **Confirm first.** These need `confirm: true`: every Storage setting, every key or password, the AI provider, webhooks, public file links, members-only, view history, delete-on-uninstall, and the "Who can" role pickers. `get-settings` marks each one `needs_confirm`. A dry run never needs confirm and changes nothing, roles included.
+- **Deprecated anonymous document links** **(Pro)** can be turned off, never turned back on.
 - **Storage names.** Bucket, storage zone, space and account names may only contain letters, digits, dots, hyphens and underscores, on the screen and through an ability.
 
 ## Demo content
@@ -73,4 +74,5 @@ Every ability is offered to AI tools. The descriptions of abilities that return 
 - `mvs_ability_public` - `( bool $is_public, string $name )`. Return false to keep an ability away from AI tools. It stays in the abilities REST API for administrators.
 - `mvs_abilities_rest_table` - `( array $rows )`. Add an ability that runs a REST route: `label`, `description`, `method`, `route` (`{id}` is filled from the input), `props`, and optional `destructive`, `idempotent`, `read_route`. Pro adds its four this way.
 - `mvs_abilities_register_settings` - action. Fires when an ability needs the settings outside wp-admin. Register your settings here as well as on `admin_init`.
+- `mvs_ability_setting_rules` - `( array $rules )`. Setting key => `confirm` (bool) and `check` (a callable that gets `( $value, $key )` and returns the value or a `WP_Error`). Give a check to any setting whose sanitizer also changes something, so a dry run or a refused save changes nothing. Pro adds its role pickers and document settings here.
 - `mvs_file_types_field_present` - `( bool $present )`. Whether the Allowed File Types picker was part of a save. Abilities answer true.

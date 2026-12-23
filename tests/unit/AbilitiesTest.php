@@ -123,7 +123,18 @@ class AbilitiesTest extends WP_UnitTestCase {
 		$this->assertSame( 'sk-test-secret', get_option( 'mvs_openai_api_key' ), 'the mask keeps the saved key' );
 
 		$res = $this->call( 'wpmediaverse/update-settings', array( 'values' => array( 'mvs_openai_api_key' => 'sk-other-key' ) ) );
+		$this->assertSame( 'mvs_confirm_required', $res->get_data()['code'] ?? '', 'a new key needs confirm, though both read as the mask' );
+		$this->assertSame( 'sk-test-secret', get_option( 'mvs_openai_api_key' ) );
+
+		$res = $this->call(
+			'wpmediaverse/update-settings',
+			array(
+				'values'  => array( 'mvs_openai_api_key' => 'sk-other-key' ),
+				'confirm' => true,
+			)
+		);
 		$this->assertSame( 200, $res->get_status(), wp_json_encode( $res->get_data() ) );
+		$this->assertTrue( $res->get_data()['changes']['mvs_openai_api_key']['secret_changed'] );
 		$this->assertSame( 'sk-other-key', get_option( 'mvs_openai_api_key' ) );
 		$this->assertStringNotContainsString( 'sk-other', wp_json_encode( $res->get_data() ), 'the answer does not echo the key' );
 	}
@@ -213,6 +224,42 @@ class AbilitiesTest extends WP_UnitTestCase {
 		$this->assertSame( ! $current, $this->settings_by_key()['mvs_members_only']['value'] );
 	}
 
+	public function test_a_dry_run_or_refused_role_change_changes_no_role(): void {
+		$editor = get_role( 'editor' );
+		$had    = $editor->has_cap( 'upload_mvs_media' );
+		$roles  = \WPMediaVerse\Capabilities\MediaCapabilities::roles_with_cap( 'upload_mvs_media' );
+		$flip   = $had ? array_values( array_diff( $roles, array( 'editor' ) ) ) : array_merge( $roles, array( 'editor' ) );
+
+		$res = $this->call(
+			'wpmediaverse/update-settings',
+			array(
+				'values'  => array( 'mvs_upload_roles' => $flip ),
+				'dry_run' => true,
+			)
+		);
+		$this->assertSame( 200, $res->get_status(), wp_json_encode( $res->get_data() ) );
+		$this->assertSame( $had, get_role( 'editor' )->has_cap( 'upload_mvs_media' ), 'a dry run changes no role' );
+
+		$res = $this->call( 'wpmediaverse/update-settings', array( 'values' => array( 'mvs_upload_roles' => $flip ) ) );
+		$this->assertSame( 'mvs_confirm_required', $res->get_data()['code'] ?? '' );
+		$this->assertSame( $had, get_role( 'editor' )->has_cap( 'upload_mvs_media' ), 'an unconfirmed save changes no role' );
+
+		$res = $this->call( 'wpmediaverse/update-settings', array( 'values' => array( 'mvs_upload_roles' => array( 'no_such_role' ) ) ) );
+		$this->assertSame( 'mvs_setting_refused', $res->get_data()['code'] ?? '' );
+		$this->assertSame( $had, get_role( 'editor' )->has_cap( 'upload_mvs_media' ) );
+
+		$res = $this->call(
+			'wpmediaverse/update-settings',
+			array(
+				'values'  => array( 'mvs_upload_roles' => $flip ),
+				'confirm' => true,
+			)
+		);
+		$this->assertSame( 200, $res->get_status(), wp_json_encode( $res->get_data() ) );
+		$this->assertSame( ! $had, get_role( 'editor' )->has_cap( 'upload_mvs_media' ), 'the confirmed save applies it' );
+		\WPMediaVerse\Capabilities\MediaCapabilities::apply_role_selection( 'upload_mvs_media', $roles );
+	}
+
 	public function test_a_storage_name_cannot_carry_an_address(): void {
 		if ( ! class_exists( '\WPMediaVersePro\Admin\Sanitizers' ) ) {
 			$this->markTestSkipped( 'Pro is off.' );
@@ -222,8 +269,27 @@ class AbilitiesTest extends WP_UnitTestCase {
 			$this->assertSame( 400, $res->get_status(), $bad );
 		}
 		$res = $this->call( 'wpmediaverse/update-settings', array( 'values' => array( 'mvs_pro_s3_bucket' => 'my-media.v2_eu' ) ) );
+		$this->assertSame( 'mvs_confirm_required', $res->get_data()['code'] ?? '', 'every storage setting needs confirm' );
+		$res = $this->call(
+			'wpmediaverse/update-settings',
+			array(
+				'values'  => array( 'mvs_pro_s3_bucket' => 'my-media.v2_eu' ),
+				'confirm' => true,
+			)
+		);
 		$this->assertSame( 200, $res->get_status() );
 		$this->assertSame( 'my-media.v2_eu', get_option( 'mvs_pro_s3_bucket' ) );
+
+		update_option( 'mvs_pro_documents_anon_links', '0' );
+		$res = $this->call(
+			'wpmediaverse/update-settings',
+			array(
+				'values'  => array( 'mvs_pro_documents_anon_links' => true ),
+				'confirm' => true,
+			)
+		);
+		$this->assertSame( 'mvs_setting_refused', $res->get_data()['code'] ?? '', 'deprecated anonymous links cannot be turned on' );
+		$this->assertSame( '0', get_option( 'mvs_pro_documents_anon_links' ) );
 	}
 
 	public function test_updates_keep_the_fields_left_out(): void {

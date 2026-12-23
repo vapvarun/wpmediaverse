@@ -138,7 +138,7 @@ Reaction emoji are Microsoft Fluent Emoji (https://github.com/microsoft/fluentui
 * Fix      - A real member whose login matches a demo member's is no longer given demo photos, an avatar or a streak.
 * Fix      - Remove Demo Data does nothing on a site where demo content was never added.
 * Fix      - Saving the maximum upload size for the first time stores the size entered instead of a far larger one.
-* Dev      - The placeholder abilities are replaced by working ones. New filters mvs_ability_public, mvs_abilities_rest_table and mvs_file_types_field_present, and action mvs_abilities_register_settings.
+* Dev      - The placeholder abilities are replaced by working ones. New filters mvs_ability_public, mvs_abilities_rest_table, mvs_ability_setting_rules and mvs_file_types_field_present, and action mvs_abilities_register_settings.
 
 = 2.8.2 - December 2026 =
 
