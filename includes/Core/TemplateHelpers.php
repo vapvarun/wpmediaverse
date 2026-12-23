@@ -1013,6 +1013,8 @@ class TemplateHelpers implements TemplateHelpersInterface {
 			return (string) apply_filters( 'the_content', $content ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- core filter.
 		}
 		$content = (string) preg_replace( '#<!--\s*/?wp:.*?-->#s', '', $content );
+		// A comment nested in another leaves a working one behind: neutralise whatever is left.
+		$content = (string) preg_replace( '#<!--(?=\s*/?wp:)#', '&lt;!--', $content );
 		return wp_kses_post( wpautop( str_replace( '[', '&#x5B;', $content ) ) );
 	}
 

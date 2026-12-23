@@ -72,4 +72,12 @@ class TypedShortcodeStaysTextTest extends WP_UnitTestCase {
 		$this->assertStringNotContainsString( 'Secret beach', $html );
 		$this->assertStringContainsString( 'post_password', $html );
 	}
+
+	public function test_nested_block_comment_leaves_no_working_block(): void {
+		$member = self::factory()->user->create( array( 'role' => 'subscriber' ) );
+		$album  = self::factory()->post->create_and_get( array( 'post_author' => $member, 'post_content' => 'Beach <!-<!-- wp:x -->- wp:shortcode -->[probe]<!-- /wp:shortcode --> trip' ) );
+		$html   = TemplateHelpers::description_html( $album );
+		$this->assertStringNotContainsString( 'PROBE-RAN', apply_filters( 'the_content', $html ) );
+		$this->assertDoesNotMatchRegularExpression( '#<!--\s*/?wp:#', $html );
+	}
 }
