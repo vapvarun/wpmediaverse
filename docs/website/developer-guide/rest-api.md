@@ -831,6 +831,18 @@ List the current user's notifications.
 
 The total count is returned in the `X-WP-Total` header.
 
+### GET /me/counts
+
+**Auth:** Authenticated.
+
+Every badge the app shows, in one call (since 2.8.2):
+
+```json
+{ "notifications": 3, "messages": 2, "requests": 1 }
+```
+
+`notifications` is the unread notification count, `messages` the unread messages across conversations, and `requests` the waiting message requests. `messages` and `requests` are `0` when messaging is not available. The answer carries an ETag, so a poll that sends `If-None-Match` gets `304 Not Modified` while nothing changed.
+
 ### GET /me/notifications/count
 
 **Auth:** Authenticated.
