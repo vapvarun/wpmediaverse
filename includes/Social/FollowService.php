@@ -196,7 +196,7 @@ class FollowService {
 	/**
 	 * Load the follows between one member and a page of others, both ways, in one query, for is_following().
 	 *
-	 * @since 2.8.3
+	 * @since 2.8.2
 	 *
 	 * @param int   $user_id   Member.
 	 * @param int[] $other_ids The others.

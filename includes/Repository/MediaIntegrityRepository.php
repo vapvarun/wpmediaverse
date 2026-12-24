@@ -466,7 +466,7 @@ class MediaIntegrityRepository {
 	/**
 	 * Media carrying a meta field, in id order after a cursor.
 	 *
-	 * @since 2.8.3
+	 * @since 2.8.2
 	 *
 	 * @param string $meta_key Meta key.
 	 * @param int    $after    Last id already read.

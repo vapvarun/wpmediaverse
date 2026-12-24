@@ -368,7 +368,7 @@ class Migrator {
 	 * v52 - statistics rows left behind by deleted media go, and stored category names are checked against the
 	 * categories in the background.
 	 *
-	 * @since 2.8.3
+	 * @since 2.8.2
 	 */
 	private function migrate_to_52(): void {
 		( new \WPMediaVerse\Repository\MediaRepository() )->delete_rows_without_media( 'mvs_media_stats' );

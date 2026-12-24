@@ -1059,7 +1059,7 @@ class TemplateHelpers implements TemplateHelpersInterface {
 	 * Codes already there stay, unlike in plain_text_to_save(): the MediaVerse app sends "<" as "&lt;", and a title can be
 	 * cleaned twice on its way in. Read it back with as_typed().
 	 *
-	 * @since 2.8.3
+	 * @since 2.8.2
 	 *
 	 * @param mixed $typed Title from a request; a list gives ''.
 	 * @return string
@@ -1073,7 +1073,7 @@ class TemplateHelpers implements TemplateHelpersInterface {
 	 *
 	 * The same rule as Listora's listing description (wb_listora_clean_html()). Cleaning twice changes nothing.
 	 *
-	 * @since 2.8.3
+	 * @since 2.8.2
 	 *
 	 * @param mixed $typed Description from a request; a list gives ''.
 	 * @return string

@@ -6,7 +6,7 @@
  * Context: context.item.media_share = media data object.
  *
  * @package WPMediaVerse
- * @version 2.6.0
+ * @version 2.8.2
  * @since   1.1.0
  */
 

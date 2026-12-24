@@ -208,6 +208,7 @@ class MediaRepository implements MediaRepositoryInterface {
 		self::$blocked_cache     = array();
 		self::$tile_counts       = array();
 		self::$tile_kinds        = array();
+		self::$cpt_id_memo       = array();
 	}
 
 	/**

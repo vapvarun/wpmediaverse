@@ -338,7 +338,7 @@ The last column says what repairs a job if it is lost anyway.
 | `mvs_rotate_media_files` | finishes a privacy tightening, trash or rejection; old direct URLs stay valid until it runs | **none** |
 | `mvs_user_deletion_cascade`, `mvs_user_deletion_purge` | finishes a member deletion; the user id lives only here | **none** (the eraser needs the user to exist) |
 | `mvs_term_names_refresh` | finishes a category or tag change; the list of items lives only here | rename the term and back |
-| `mvs_category_names_repair` | the 2.8.3 check of stored category names runs once | rename the category and back |
+| `mvs_category_names_repair` | the 2.8.2 check of stored category names runs once | rename the category and back |
 | `mvs_tag_forget_batch` | finishes a tag deletion; the name lives only here | **none** |
 | `mvs_tag_merge_batch` | finishes a merge an admin committed | merge again in Tags |
 | `mvs_repair_storage_paths` | a cancelled run leaves the state at `running` | `wp mvs repair-storage` |

@@ -17,7 +17,7 @@ defined( 'ABSPATH' ) || exit;
  * Each media item stores its category and tag names, and the item page and REST read that copy. It follows a renamed
  * category or tag and a deleted category here; a deleted tag is MediaTag::forget_deleted_tag().
  *
- * @since 2.8.3
+ * @since 2.8.2
  */
 final class StoredTermNames {
 

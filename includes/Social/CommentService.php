@@ -128,7 +128,7 @@ class CommentService {
 	 *
 	 * Media comments are detached from the post-ID space (comment_post_ID = 0) and linked to the media by comment meta.
 	 *
-	 * @since 2.8.3
+	 * @since 2.8.2
 	 *
 	 * @param int $media_id Media ID.
 	 */
@@ -919,7 +919,7 @@ class CommentService {
 	 * @param int $media_id Media post ID.
 	 */
 	private static function sync_stats( int $media_id ): void {
-		// Before 2.8.3 a deleted item left its trashed comments behind: removing one must not bring its row back.
+		// Before 2.8.2 a deleted item left its trashed comments behind: removing one must not bring its row back.
 		if ( ! \WPMediaVerse\Core\Plugin::container()->get( 'media_repository' )->exists( $media_id ) ) {
 			return;
 		}
