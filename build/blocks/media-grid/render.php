@@ -300,6 +300,7 @@ if ( $show_lightbox && ! empty( $media_items ) ) {
 					'title'             => $item_title,
 					'alt'               => $mvs_grid_helpers->alt_text( $item_id ),
 					'description'       => $item['description'] ?? '',
+					'date_label'        => \WPMediaVerse\Core\TemplateHelpers::date_label( (string) ( $item['created_at'] ?? '' ) ),
 					'media_type'        => $mvs_grid_media_type,
 					// No stored-path fallback: when the viewer may not have the file, they get no link to it.
 					'file_url'          => $mvs_grid_file_url ?: '',

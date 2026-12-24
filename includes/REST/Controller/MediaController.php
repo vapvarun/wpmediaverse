@@ -2709,6 +2709,7 @@ class MediaController extends WP_REST_Controller {
 			'description'       => ! empty( $all['description'] ) ? $all['description'] : '',
 			'author'            => $author_id_raw,
 			'date'              => ! empty( $all['created_at'] ) ? $all['created_at'] : '',
+			'date_label'        => \WPMediaVerse\Core\TemplateHelpers::date_label( (string) ( $all['created_at'] ?? '' ) ),
 			'link'              => \WPMediaVerse\Core\Plugin::container()->get( 'media_repository' )->get_permalink( $media_id ),
 			'file_url'          => $file_url,
 			'file_size'         => ! empty( $all['file_size'] ) ? (int) $all['file_size'] : 0,

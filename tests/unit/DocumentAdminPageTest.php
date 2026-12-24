@@ -392,4 +392,25 @@ class DocumentAdminPageTest extends WP_UnitTestCase {
 			);
 		}
 	}
+
+	/**
+	 * Trash and Restore move the saved totals at once: they are cached for a day.
+	 */
+	public function test_trash_and_restore_refresh_the_saved_totals(): void {
+		$aggregates = Plugin::container()->get( 'admin_aggregates' );
+		$repo       = Plugin::container()->get( 'media_repository' );
+		$photo      = $this->row( 'image', 'image/jpeg', 'A photo' );
+		$document   = $this->row( 'document', 'application/pdf', 'A report' );
+
+		wp_cache_flush();
+		$before = array( $aggregates->total_media(), $aggregates->total_documents() );
+
+		$repo->trash( $photo );
+		$repo->trash( $document );
+		$this->assertSame( array( $before[0] - 1, $before[1] - 1 ), array( $aggregates->total_media(), $aggregates->total_documents() ) );
+
+		$repo->restore( $photo );
+		$repo->restore( $document );
+		$this->assertSame( $before, array( $aggregates->total_media(), $aggregates->total_documents() ) );
+	}
 }

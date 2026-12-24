@@ -131,8 +131,10 @@ One word for keeping an item, clearer phone screens and a tidier Documents list.
 
 * Improve  - Save is the one word for keeping an item: My Media, collections, notifications and the privacy export say Saved instead of Favorites.
 * Improve  - Admin filters, search fields and bulk checkboxes have names for screen readers.
+* Improve  - The photo viewer shows the date.
 * Fix      - The Documents screen lists live documents, with Trash as its own view, so its count matches the Overview.
 * Fix      - The media count on the Overview leaves out files sent in private messages.
+* Fix      - Overview totals update as soon as an item is trashed, restored or approved, or an album is added or removed.
 * Fix      - Buttons in dark mode have white text on a deeper colour.
 * Fix      - On phones the Upload button sits above the chat button instead of under it.
 

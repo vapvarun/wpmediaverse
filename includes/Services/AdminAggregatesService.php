@@ -13,8 +13,8 @@
  * Rule 3 enforces it. Add a new aggregate by adding a method here, not by
  * inlining a query at the consumer.
  *
- * Cache invalidation: every aggregate is busted on `mvs_media_uploaded` /
- * `mvs_media_deleted` via `CacheService::on_admin_aggregate_change`.
+ * Cache invalidation: every aggregate is busted when media or an album is added,
+ * trashed, restored, approved or deleted, via `CacheService::on_admin_aggregate_change`.
  *
  * @since 1.2.1
  *
