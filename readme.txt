@@ -198,6 +198,7 @@ Specific People privacy works, comment counts stay right, messages handle reacti
 * Fix      - Overview totals update as soon as an item is trashed, restored or approved, or an album is added or removed.
 * Fix      - Buttons in dark mode have white text on a deeper colour.
 * Fix      - On phones the Upload button sits above the chat button instead of under it.
+* Fix      - With Members Only or a private community on, the album and collection lists, tag and category pages and their feeds ask visitors to sign in, and WordPress's own media list leaves out members' profile pictures.
 * Security - The app sign-in password field accepts the account password only.
 * Security - A private or members-only album or collection has no embed card for anyone, and a card saved before it went hidden stops showing.
 * Security - Message moderation reads the text as the reader sees it, link addresses and titles included, so a coded word or a hidden link cannot pass the word filter.

@@ -599,4 +599,64 @@ class CommunityPrivacyGateTest extends WP_UnitTestCase {
 		$this->assertSame( $card, $draw( home_url( '/some-other-page/' ) ), 'Another page of the site keeps its card.' );
 		$this->assertSame( $card, $draw( 'https://www.youtube.com/watch?v=abc' ), 'Another site keeps its card.' );
 	}
+
+	/**
+	 * Every list of albums and collections, and a tag page, asks a guest to log in.
+	 */
+	public function test_lists_and_feeds_are_gated(): void {
+		$tag = self::factory()->term->create( array( 'taxonomy' => 'mvs_tag', 'slug' => 'harbour' ) );
+		self::factory()->post->create( array( 'post_type' => 'mvs_album', 'post_status' => 'publish' ) );
+		wp_set_object_terms( self::factory()->post->create(), array( $tag ), 'mvs_tag' );
+		$lists = array(
+			'?post_type=mvs_album',
+			'?post_type=mvs_collection',
+			'?feed=rss2&post_type=mvs_album',
+			'?feed=rss2&post_type[]=mvs_album&post_type[]=post',
+			'?mvs_tag=harbour',
+		);
+
+		foreach ( $lists as $list ) {
+			$this->go_to( home_url( '/' . $list ) );
+			$this->assertFalse( CommunityPrivacyGate::page_needs_login(), "Open community: {$list}" );
+		}
+
+		add_filter( 'mvs_rest_require_auth', '__return_true' );
+		foreach ( $lists as $list ) {
+			$this->go_to( home_url( '/' . $list ) );
+			$this->assertTrue( CommunityPrivacyGate::page_needs_login(), "Closed community: {$list}" );
+		}
+		$this->go_to( home_url( '/?feed=rss2' ) );
+		$this->assertFalse( CommunityPrivacyGate::page_needs_login(), 'The blog feed is not ours to gate.' );
+
+		$this->assertSame( array( 0 ), apply_filters( 'wp_sitemaps_posts_query_args', array( 'post_type' => 'mvs_album' ), 'mvs_album' )['post__in'] ?? null );
+
+		wp_set_current_user( self::factory()->user->create() );
+		$this->go_to( home_url( '/?post_type=mvs_album' ) );
+		$this->assertFalse( CommunityPrivacyGate::page_needs_login(), 'A member sees the list.' );
+	}
+
+	/**
+	 * WordPress's own media route names no member's profile picture to a guest, and still lists the site's files.
+	 */
+	public function test_core_media_route_leaves_out_profile_pictures(): void {
+		$member = self::factory()->user->create();
+		$logo   = self::factory()->attachment->create( array( 'post_mime_type' => 'image/jpeg' ) );
+		$avatar = self::factory()->attachment->create( array( 'post_mime_type' => 'image/jpeg' ) );
+		update_user_meta( $member, \WPMediaVerse\Services\ProfileService::AVATAR_META_KEY, $avatar );
+		wp_set_current_user( 0 );
+		$list = static function () {
+			$response = rest_do_request( new WP_REST_Request( 'GET', '/wp/v2/media' ) );
+			return array( wp_list_pluck( $response->get_data(), 'id' ), (int) $response->get_headers()['X-WP-Total'] );
+		};
+
+		$this->assertEqualsCanonicalizing( array( $logo, $avatar ), $list()[0] );
+
+		add_filter( 'mvs_rest_require_auth', '__return_true' );
+		$this->assertSame( array( array( $logo ), 1 ), $list() );
+		$this->assertSame( 401, rest_do_request( new WP_REST_Request( 'GET', "/wp/v2/media/{$avatar}" ) )->get_status() );
+		$this->assertSame( 200, rest_do_request( new WP_REST_Request( 'GET', "/wp/v2/media/{$logo}" ) )->get_status() );
+
+		wp_set_current_user( $member );
+		$this->assertContains( $avatar, $list()[0], 'A member sees what they saw before.' );
+	}
 }
