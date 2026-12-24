@@ -2514,6 +2514,11 @@ a.mvs-stat-card:focus {
 }
 
 @media screen and (max-width: 782px) {
+	/* Room for core's row toggle, so a long title never runs under the arrow. */
+	.wrap.wpmediaverse-admin .wp-list-table tbody td.column-primary {
+		padding-inline-end: 50px;
+	}
+
 
     /* Core stacks list tables into cards below 782px and prints the column
        name from `data-colname` beside each value. Percentage widths fight that
