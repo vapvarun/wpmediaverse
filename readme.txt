@@ -125,6 +125,23 @@ Reaction emoji are Microsoft Fluent Emoji (https://github.com/microsoft/fluentui
 
 == Changelog ==
 
+= 2.8.3 - December 2026 =
+
+Titles, comments and reports keep every character a member types, and counts and stored names stay correct.
+
+* Improve  - The small texts in a chat message are easier to read.
+* Improve  - Explore and message lists ask the database less often.
+* Fix      - A "<" typed in the title or description of a photo, album, collection or document is kept.
+* Fix      - Comments and the details of a report keep everything a member types, backslashes included.
+* Fix      - A renamed or deleted category or tag shows correctly on its media at once. The update corrects stored category names in the background.
+* Fix      - Deleting media also deletes its statistics. The update removes statistics whose media is already gone.
+* Fix      - The number of unread messages is correct after every message.
+* Fix      - Load More on Explore works while the member suggestion box is shown.
+* Fix      - In the upload block on a phone, the privacy list stays inside its box.
+* Fix      - AI tools can no longer make a category its own parent.
+* Dev      - The REST docs say that titles, names and comments are sent as stored: decode HTML entities once.
+* Compat   - Released together with WPMediaVerse Pro 2.8.3. Install both updates together.
+
 = 2.8.2 - December 2026 =
 
 Specific People privacy works, comment counts stay right, messages handle reactions and deletions properly, and the app contract is complete for sign-in, push and offline sync. Lockstep with WPMediaVerse Pro 2.8.2 - install and test both together.
