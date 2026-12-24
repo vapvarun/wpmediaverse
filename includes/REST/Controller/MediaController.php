@@ -695,7 +695,7 @@ class MediaController extends WP_REST_Controller {
 		}
 
 		// `since` / `after` (2.8.2). A cursor only means something in date order, newest first.
-		$delta = \WPMediaVerse\REST\Delta::from_request( $request );
+		$delta        = \WPMediaVerse\REST\Delta::from_request( $request );
 		$cursor_order = in_array( $request->get_param( 'orderby' ), array( 'date', 'created_at' ), true ) && 'asc' !== $request->get_param( 'order' );
 		if ( $delta['after'] > 0 ) {
 			if ( ! $cursor_order ) {
@@ -2631,9 +2631,8 @@ class MediaController extends WP_REST_Controller {
 
 		// Always-signed via MediaRepository — Phase 0a item 5 consolidated
 		// signing into the data layer; this controller is now a thin emitter.
-		$file_url = ! empty( $all['file_url'] )
-			? (string) \WPMediaVerse\Core\Plugin::container()->get( 'media_repository' )->get( $media_id, 'file_url' )
-			: '';
+		$mvs_repo = \WPMediaVerse\Core\Plugin::container()->get( 'media_repository' );
+		$file_url = ! empty( $all['file_url'] ) ? (string) $mvs_repo->get( $media_id, 'file_url' ) : '';
 		// Grid/feed tile: use the admin-configured size (default medium), not a
 		// hardcoded 'large'. Lightbox below keeps the original. (1.7.0)
 		$grid_size     = \WPMediaVerse\Core\SettingsHelper::get_grid_thumb_size_key();
@@ -2650,7 +2649,6 @@ class MediaController extends WP_REST_Controller {
 		// render-stable URLs (1.7.0), so a list stays cheap; the per-size
 		// signing cost is bounded to private rows, which a large list already
 		// pays once for thumbnail_url.
-		$mvs_repo     = \WPMediaVerse\Core\Plugin::container()->get( 'media_repository' );
 		$mvs_tpl      = \WPMediaVerse\Core\Plugin::container()->get( 'template_helpers' );
 		$mvs_size_url = static function ( string $size ) use ( $mvs_repo, $mvs_tpl, $media_id ): string {
 			$stored = (string) $mvs_repo->get( $media_id, 'thumb_' . $size );
