@@ -11,6 +11,8 @@
 
 namespace WPMediaVerse\Social;
 
+use WPMediaVerse\Repository\FollowRepository;
+
 defined( 'ABSPATH' ) || exit;
 
 /**
@@ -211,15 +213,7 @@ class FollowService {
 			$this->primed[ $id ][ $user_id ] = false;
 		}
 
-		global $wpdb;
-		$in   = implode( ',', array_fill( 0, count( $ids ), '%d' ) );
-		$rows = (array) $wpdb->get_results( // phpcs:ignore WordPress.DB.DirectDatabaseQuery
-			$wpdb->prepare(
-				"SELECT follower_id, following_id FROM {$wpdb->prefix}mvs_follows WHERE status = 'active' AND ( ( follower_id = %d AND following_id IN ({$in}) ) OR ( following_id = %d AND follower_id IN ({$in}) ) )", // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare
-				...array_merge( array( $user_id ), $ids, array( $user_id ), $ids )
-			)
-		);
-		foreach ( $rows as $row ) {
+		foreach ( ( new FollowRepository() )->between( $user_id, $ids ) as $row ) {
 			$this->primed[ (int) $row->follower_id ][ (int) $row->following_id ] = true;
 		}
 	}
