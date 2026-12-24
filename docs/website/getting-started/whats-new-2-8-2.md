@@ -21,6 +21,9 @@ MediaVerse 2.8.2 makes Specific People privacy work, shows what members type exa
 - A "<" typed in the title or description of a photo, album, collection or document is kept, and comments and the details of a report keep everything you type.
 - The number of unread messages is correct after every message, and the small texts in a chat message are easier to read.
 - **Load More** on Explore works while the member suggestion box is shown. In the upload block on a phone, the privacy list stays inside its box.
+- **Save** is the one word for keeping an item. My Media, collections and notifications say Saved instead of Favorites.
+- The photo viewer shows the date, and a file that is too large is refused with the real limit.
+- A member whose account is waiting to be deleted can sign in to the app again to cancel it.
 
 ## Site owners
 
@@ -33,6 +36,10 @@ MediaVerse 2.8.2 makes Specific People privacy work, shows what members type exa
 - A suspended member may delete their own comment but not edit it.
 - A renamed or deleted category or tag shows correctly on its media at once. After the update, a background job corrects category names that were stored before.
 - Deleting media also deletes its statistics. The update removes statistics whose media is already gone.
+- With **Members Only** or a private community on, album and collection lists, tag and category pages and their feeds ask visitors to sign in, and WordPress's own media list leaves out members' profile pictures.
+- The page links under a **Media Grid** block open the next items, and two grids on one page turn separately.
+- The **Documents** screen lists live documents, with Trash as its own view. Overview totals update as soon as an item is trashed, restored or approved.
+- Buttons in dark mode have white text on a deeper colour.
 - Security: a private or members-only album or collection has no embed card, and its short address no longer shows its name to a visitor who may not open it. Message moderation reads link addresses and titles too, so a hidden link or a coded word cannot pass the word filter. The app sign-in field accepts the account password only.
 
 ## Developers
@@ -45,6 +52,7 @@ MediaVerse 2.8.2 makes Specific People privacy work, shows what members type exa
 - Push keeps one device row per app install, names the app with `app_id`, and answers the host's `mediaverse_app_reaches_user` filter.
 - New `wp mvs recount-comments`, `TemplateHelpers::render_explore_empty_state()` and `TemplateHelpers::as_typed()`.
 - REST output is unchanged for saved text: it still arrives as stored (`&amp;`, `&lt;`), so a client that inserts it as HTML stays safe. Show it as text after decoding.
+- Apps set Specific People privacy with `custom_users` on upload, edit and bulk privacy. A change without anyone named is refused. See the [REST API](../developer-guide/rest-api.md).
 - Templates updated (2.8.2): `album.php`, `explore.php`, `media-single.php`, `partials/chat-media-card.php`, `partials/chat-message.php`, `partials/chat-panel.php`, `partials/dashboard-content.php`. A theme copy of one of these is flagged in Site Health.
 
 ## Pro
@@ -62,4 +70,6 @@ MediaVerse 2.8.2 makes Specific People privacy work, shows what members type exa
 - A photo battle ends when one of its photos is deleted, and shows who won. A battle opened by its link lists your photos.
 - A story upload that was cut off before the story started is deleted after a day. See [Stories](../pro-features/stories.md).
 - The page links of a document work on sites with plain permalinks, and a "<" typed in a folder name or document title is kept.
+- Challenges made by the autopilot show their theme's name.
+- The Instagram layout follows your theme's colours in dark mode, and its bookmark button is named **Save**.
 - Developers: stories carry the viewer's reaction and `can_reply`; `POST /mvs-pro/v1/media/{id}/collections` takes `collection_ids`; push register returns the device id and takes `app_id`.

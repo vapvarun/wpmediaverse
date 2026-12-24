@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: MediaVerse 2.6.2\n"
 "Report-Msgid-Bugs-To: https://wbcomdesigns.com/support/\n"
-"POT-Creation-Date: 2026-12-24T03:30:48+00:00\n"
+"POT-Creation-Date: 2026-12-24T18:48:49+00:00\n"
 "PO-Revision-Date: 2026-10-13 13:26:36+00:00\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -118,14 +118,15 @@ msgstr "(제목 없음)"
 msgid "Search media..."
 msgstr "미디어 검색..."
 
-#: build/blocks/explore-feed/render.php:119 templates/explore.php:195
+#: build/blocks/explore-feed/render.php:119
+#: includes/Admin/MediaListPage.php:201 templates/explore.php:195
 #: templates/explore.php:200
 msgid "Search media"
 msgstr "미디어 검색"
 
 #: build/blocks/explore-feed/render.php:152
-#: includes/Admin/MediaListPage.php:307 templates/documents.php:95
-#: templates/partials/chat-list.php:39
+#: includes/Admin/MediaListPage.php:307 templates/admin/documents.php:92
+#: templates/documents.php:95 templates/partials/chat-list.php:39
 #: templates/partials/explore-tag-cloud.php:78
 #: build/blocks/album-viewer/index.js:1 build/blocks/explore-feed/index.js:1
 #: build/blocks/media-grid/index.js:1 build/blocks/media-player/index.js:1
@@ -184,33 +185,33 @@ msgid "Loading..."
 msgstr "불러오는 중..."
 
 #: build/blocks/explore-feed/render.php:225
-#: build/blocks/media-grid/render.php:387 includes/Admin/MediaListPage.php:249
+#: build/blocks/media-grid/render.php:391 includes/Admin/MediaListPage.php:249
 #: templates/partials/dashboard-content.php:995
 msgid "No media yet"
 msgstr "아직 미디어가 없어요"
 
 #: build/blocks/explore-feed/render.php:226
-#: build/blocks/media-grid/render.php:388
+#: build/blocks/media-grid/render.php:392
 msgid "No media items found."
 msgstr "미디어가 없습니다."
 
-#: build/blocks/media-grid/render.php:348 includes/Core/Plugin.php:152
+#: build/blocks/media-grid/render.php:350 includes/Core/Plugin.php:152
 #: includes/Core/TemplateHelpers.php:1891
 msgid "View media"
 msgstr "미디어 보기"
 
-#: build/blocks/media-grid/render.php:361
+#: build/blocks/media-grid/render.php:363
 #. translators: 1: current page, 2: total pages
 #, php-format
 msgid "Page %1$d of %2$d (%3$d items)"
 msgstr "%1$d 페이지 / 전체 %2$d 페이지 (항목 %3$d개)"
 
-#: build/blocks/media-grid/render.php:371 templates/documents.php:265
+#: build/blocks/media-grid/render.php:375 templates/documents.php:265
 #: templates/partials/shared-ui-frame.php:450
 msgid "Previous"
 msgstr "이전"
 
-#: build/blocks/media-grid/render.php:372 templates/documents.php:282
+#: build/blocks/media-grid/render.php:376 templates/documents.php:282
 #: templates/partials/shared-ui-frame.php:488
 msgid "Next"
 msgstr "다음"
@@ -290,9 +291,8 @@ msgstr "인기 미디어"
 #: includes/Admin/ModerationQueue.php:443 includes/Admin/OverviewPage.php:452
 #: includes/Admin/StatsPage.php:280 includes/Admin/TagManagementPage.php:871
 #: includes/Services/GDPRService.php:169 templates/admin/document-single.php:70
-#: templates/admin/documents.php:166 templates/admin/documents.php:195
-#: templates/album.php:202 templates/documents.php:170
-#: templates/partials/dashboard-content.php:1430
+#: templates/admin/documents.php:188 templates/album.php:202
+#: templates/documents.php:170 templates/partials/dashboard-content.php:1430
 #: templates/partials/dashboard-content.php:1577
 #: templates/partials/media-edit-form.php:30 build/blocks/media-grid/index.js:1
 msgid "Title"
@@ -584,7 +584,7 @@ msgstr "이 PDF를 볼 권한이 없어요."
 msgid "PDF document"
 msgstr "PDF 문서"
 
-#: cleanup-demo-data.php:53 includes/Core/Abilities.php:1063
+#: cleanup-demo-data.php:53 includes/Core/Abilities.php:1099
 msgid "This site has no demo content to remove."
 msgstr "이 사이트에는 삭제할 데모 콘텐츠가 없어요."
 
@@ -673,12 +673,12 @@ msgid "Who can see this collection"
 msgstr "이 컬렉션의 공개 범위"
 
 #: includes/Admin/CollectionMetaBox.php:220
-msgid "Only the owner. A Favorites collection is always private."
-msgstr "소유자만 볼 수 있습니다. 즐겨찾기 컬렉션은 항상 비공개입니다."
+msgid "Only the owner. A Saved collection is always private."
+msgstr "소유자만 볼 수 있어요. 저장된 컬렉션은 항상 비공개예요."
 
 #: includes/Admin/CollectionMetaBox.php:234
-msgid "Manual: the member fills it with the Favorite button on any media item."
-msgstr "수동: 멤버가 미디어 항목의 즐겨찾기 버튼을 눌러 컬렉션을 채웁니다."
+msgid "Manual: the member fills it with the Save button on any media item."
+msgstr "직접 추가: 회원이 미디어 항목의 저장 버튼으로 채워요."
 
 #: includes/Admin/CollectionMetaBox.php:252
 #: templates/partials/dashboard-content.php:1482
@@ -739,7 +739,7 @@ msgstr "카테고리"
 #: includes/Admin/MediaListPage.php:215 includes/Admin/MediaListPage.php:268
 #: includes/Admin/ModerationQueue.php:444 includes/Admin/OverviewPage.php:453
 #: includes/REST/Controller/CollectionController.php:685
-#: templates/admin/documents.php:169 templates/admin/documents.php:329
+#: templates/admin/documents.php:191 templates/admin/documents.php:351
 #: templates/partials/dashboard-content.php:1511
 msgid "Author"
 msgstr "작성자"
@@ -748,8 +748,8 @@ msgstr "작성자"
 #: includes/Admin/MediaListPage.php:217 includes/Admin/MediaListPage.php:270
 #: includes/Messaging/ChatFiles.php:363
 #: includes/REST/Controller/CollectionController.php:686
-#: includes/Services/GDPRService.php:181 templates/admin/documents.php:170
-#: templates/admin/documents.php:330 templates/album.php:214
+#: includes/Services/GDPRService.php:181 templates/admin/documents.php:192
+#: templates/admin/documents.php:352 templates/album.php:214
 #: templates/partials/dashboard-content.php:1512
 #: templates/partials/dashboard-content.php:1594
 #: templates/partials/media-edit-form.php:84
@@ -842,45 +842,45 @@ msgstr "규칙 삭제"
 msgid "You do not have permission to view this page."
 msgstr "이 페이지를 볼 권한이 없습니다."
 
-#: includes/Admin/DocumentListPage.php:132
+#: includes/Admin/DocumentListPage.php:134
 msgid "The document list could not be loaded."
 msgstr "문서 목록을 불러올 수 없습니다."
 
-#: includes/Admin/DocumentListPage.php:165
-#: includes/Admin/DocumentListPage.php:176
+#: includes/Admin/DocumentListPage.php:168
+#: includes/Admin/DocumentListPage.php:179
 msgid "That document could not be found."
 msgstr "해당 문서를 찾을 수 없습니다."
 
-#: includes/Admin/DocumentListPage.php:543
+#: includes/Admin/DocumentListPage.php:546
 msgid "Select at least one document first."
 msgstr "먼저 문서를 한 개 이상 선택해 주세요."
 
-#: includes/Admin/DocumentListPage.php:553
+#: includes/Admin/DocumentListPage.php:556
 #. translators: %s: number of documents.
 #, php-format
 msgid "%s document moved to trash."
 msgid_plural "%s documents moved to trash."
 msgstr[0] "%s개의 문서를 휴지통으로 옮겼습니다."
 
-#: includes/Admin/DocumentListPage.php:557
+#: includes/Admin/DocumentListPage.php:560
 #. translators: %s: number of documents.
 #, php-format
 msgid "%s document restored."
 msgid_plural "%s documents restored."
 msgstr[0] "%s개의 문서를 복원했습니다."
 
-#: includes/Admin/DocumentListPage.php:561
+#: includes/Admin/DocumentListPage.php:564
 #. translators: %s: number of documents.
 #, php-format
 msgid "%s document deleted."
 msgid_plural "%s documents deleted."
 msgstr[0] "%s개의 문서를 삭제했습니다."
 
-#: includes/Admin/DocumentListPage.php:564
+#: includes/Admin/DocumentListPage.php:567
 msgid "Document updated."
 msgstr "문서를 업데이트했습니다."
 
-#: includes/Admin/DocumentListPage.php:569
+#: includes/Admin/DocumentListPage.php:572
 msgid "A document needs a title, so nothing was saved."
 msgstr "문서에는 제목이 필요하므로 아무것도 저장되지 않았습니다."
 
@@ -1013,7 +1013,7 @@ msgid "All Contexts"
 msgstr "모든 컨텍스트"
 
 #: includes/Admin/LogViewerPage.php:180 includes/Admin/MediaListPage.php:197
-#: templates/admin/documents.php:104
+#: templates/admin/documents.php:123
 msgid "Filter"
 msgstr "필터"
 
@@ -1127,7 +1127,7 @@ msgstr "커뮤니티에 업로드된 모든 미디어를 관리합니다."
 msgid "Select bulk action"
 msgstr "일괄 작업 선택"
 
-#: includes/Admin/MediaListPage.php:151 templates/admin/documents.php:139
+#: includes/Admin/MediaListPage.php:151 templates/admin/documents.php:158
 #: templates/explore.php:446 templates/partials/dashboard-content.php:889
 msgid "Bulk actions"
 msgstr "일괄 작업"
@@ -1135,14 +1135,22 @@ msgstr "일괄 작업"
 #: includes/Admin/MediaListPage.php:156 includes/Admin/ModerationQueue.php:417
 #: includes/Admin/TagManagementPage.php:209
 #: includes/Admin/TagManagementPage.php:265
-#: includes/Core/TemplateHelpers.php:2692 templates/admin/documents.php:144
+#: includes/Core/TemplateHelpers.php:2692 templates/admin/documents.php:166
 #: templates/documents.php:179
 msgid "Apply"
 msgstr "적용"
 
+#: includes/Admin/MediaListPage.php:160 templates/admin/documents.php:103
+msgid "Filter by type"
+msgstr "유형별 필터"
+
 #: includes/Admin/MediaListPage.php:161
 msgid "All Types"
 msgstr "모든 유형"
+
+#: includes/Admin/MediaListPage.php:184 templates/admin/documents.php:113
+msgid "Filter by privacy"
+msgstr "공개 범위 필터"
 
 #: includes/Admin/MediaListPage.php:185
 msgid "All Privacy"
@@ -1168,8 +1176,8 @@ msgstr "썸네일"
 #: includes/Admin/TagManagementPage.php:872
 #: includes/Core/TemplateHelpers.php:2670 includes/Services/GDPRService.php:177
 #: includes/Services/GDPRService.php:256
-#: templates/admin/document-single.php:165 templates/admin/documents.php:167
-#: templates/admin/documents.php:317
+#: templates/admin/document-single.php:165 templates/admin/documents.php:189
+#: templates/admin/documents.php:339
 #: templates/partials/dashboard-content.php:1468
 #: templates/partials/usage-history.php:51
 msgid "Type"
@@ -1193,7 +1201,7 @@ msgstr "필터 조건에 맞는 미디어가 없어요"
 msgid "Try a different search term or a different type / privacy filter."
 msgstr "다른 검색어를 입력하거나 다른 유형 또는 공개 범위 필터를 선택해 보세요."
 
-#: includes/Admin/MediaListPage.php:244 templates/admin/documents.php:119
+#: includes/Admin/MediaListPage.php:244 templates/admin/documents.php:138
 msgid "Clear filters"
 msgstr "필터 지우기"
 
@@ -1211,14 +1219,14 @@ msgstr ""
 "추가한 파일이에요. 필요 없는 초안은 휴지통으로 이동할 수 있어요."
 
 #: includes/Admin/MediaListPage.php:440 includes/Admin/MediaListPage.php:577
-#: includes/Admin/MemberModeration.php:273 templates/admin/documents.php:141
-#: templates/admin/documents.php:264
+#: includes/Admin/MemberModeration.php:273 templates/admin/documents.php:160
+#: templates/admin/documents.php:286
 msgid "Restore"
 msgstr "복원"
 
 #: includes/Admin/MediaListPage.php:441
 #: includes/Admin/Settings/SettingsRegistrar.php:347
-#: templates/admin/documents.php:142 templates/admin/documents.php:309
+#: templates/admin/documents.php:164 templates/admin/documents.php:331
 msgid "Delete permanently"
 msgstr "영구 삭제"
 
@@ -1241,7 +1249,7 @@ msgid "AI Review"
 msgstr "AI 검토"
 
 #: includes/Admin/MediaListPage.php:560 includes/Admin/MediaListPage.php:1759
-#: templates/admin/documents.php:286
+#: templates/admin/documents.php:93 templates/admin/documents.php:308
 msgid "Trash"
 msgstr "휴지통"
 
@@ -1408,8 +1416,8 @@ msgid "Who can see it"
 msgstr "공개 범위"
 
 #: includes/Admin/MediaListPage.php:1547
-#: templates/admin/document-single.php:173 templates/admin/documents.php:171
-#: templates/admin/documents.php:331
+#: templates/admin/document-single.php:173 templates/admin/documents.php:193
+#: templates/admin/documents.php:353
 msgid "Uploaded"
 msgstr "업로드 날짜"
 
@@ -1549,8 +1557,8 @@ msgid "MediaVerse keeps three smaller versions of every image so pages load fast
 msgstr "MediaVerse는 페이지를 빠르게 불러오도록 모든 이미지의 작은 버전 세 개를 보관합니다."
 
 #: includes/Admin/MediaListPage.php:1671
-#: templates/admin/document-single.php:169 templates/admin/documents.php:168
-#: templates/admin/documents.php:328 templates/documents.php:171
+#: templates/admin/document-single.php:169 templates/admin/documents.php:190
+#: templates/admin/documents.php:350 templates/documents.php:171
 #: build/blocks/album-viewer/index.js:1 build/blocks/explore-feed/index.js:1
 #: build/blocks/media-grid/index.js:1 build/blocks/media-player/index.js:1
 #: build/blocks/media-stats/index.js:1 build/blocks/media-upload/index.js:1
@@ -1769,6 +1777,10 @@ msgstr "대기열 비어 있음"
 msgid "No items in this queue. All clear!"
 msgstr "이 대기열에 항목이 없어요. 모두 처리했어요!"
 
+#: includes/Admin/ModerationQueue.php:412 templates/admin/documents.php:156
+msgid "Bulk action"
+msgstr "일괄 작업"
+
 #: includes/Admin/ModerationQueue.php:413
 #: includes/Admin/TagManagementPage.php:206
 #: includes/Admin/TagManagementPage.php:262
@@ -1862,7 +1874,7 @@ msgstr "게시된 미디어"
 #: includes/Core/TemplateHelpers.php:2209
 #: includes/Integrations/BuddyPress/ProfileTabIntegration.php:148
 #: includes/Integrations/BuddyPress/ProfileTabIntegration.php:226
-#: templates/admin/documents.php:61
+#: templates/admin/documents.php:74
 #. translators: %s: document count
 msgid "Documents"
 msgstr "문서"
@@ -2997,27 +3009,27 @@ msgid "AWS Rekognition AI provider"
 msgstr "AWS Rekognition AI 제공업체"
 
 #: includes/Admin/Settings/SettingsRegistrar.php:93
-#: includes/Services/AdminAggregatesService.php:411
+#: includes/Services/AdminAggregatesService.php:413
 msgid "Amazon S3"
 msgstr "Amazon S3"
 
 #: includes/Admin/Settings/SettingsRegistrar.php:94
-#: includes/Services/AdminAggregatesService.php:415
+#: includes/Services/AdminAggregatesService.php:417
 msgid "BunnyCDN"
 msgstr "BunnyCDN"
 
 #: includes/Admin/Settings/SettingsRegistrar.php:95
-#: includes/Services/AdminAggregatesService.php:419
+#: includes/Services/AdminAggregatesService.php:421
 msgid "Cloudflare R2"
 msgstr "Cloudflare R2"
 
 #: includes/Admin/Settings/SettingsRegistrar.php:96
-#: includes/Services/AdminAggregatesService.php:423
+#: includes/Services/AdminAggregatesService.php:425
 msgid "DigitalOcean Spaces"
 msgstr "DigitalOcean Spaces"
 
 #: includes/Admin/Settings/SettingsRegistrar.php:109
-#: includes/Services/AdminAggregatesService.php:407
+#: includes/Services/AdminAggregatesService.php:409
 msgid "This server (WordPress uploads)"
 msgstr "이 서버(WordPress 업로드)"
 
@@ -3218,8 +3230,8 @@ msgid "Group your uploads into albums and gather media into collections"
 msgstr "업로드한 파일을 앨범으로 묶고, 미디어를 컬렉션으로 모아 보세요."
 
 #: includes/Admin/SetupWizard.php:229
-msgid "Social features: reactions, comments, favorites, follows"
-msgstr "소셜 기능: 반응, 댓글, 즐겨찾기, 팔로우"
+msgid "Social features: reactions, comments, saving, follows"
+msgstr "소셜 기능: 반응, 댓글, 저장, 팔로우"
 
 #: includes/Admin/SetupWizard.php:230
 msgid "AI-powered moderation and privacy controls"
@@ -3304,7 +3316,7 @@ msgstr ""
 "사이트가 비어 있나요? 데모 콘텐츠를 추가하면 MediaVerse를 직접 체험할 수 있습니다. 데모 멤버의 샘플 사진, 앨범, 반응이 "
 "포함됩니다. 나중에 개요 페이지에서 모두 삭제할 수 있습니다."
 
-#: includes/Admin/SetupWizard.php:357 includes/Core/Abilities.php:484
+#: includes/Admin/SetupWizard.php:357 includes/Core/Abilities.php:488
 msgid "Add demo content"
 msgstr "데모 콘텐츠 추가"
 
@@ -3451,7 +3463,7 @@ msgid ""
 "with Add New Tag."
 msgstr "멤버가 미디어에 태그를 추가하면 여기에 표시돼요. '새 태그 추가'로 직접 추가할 수도 있어요."
 
-#: includes/Admin/TagManagementPage.php:309 templates/admin/documents.php:314
+#: includes/Admin/TagManagementPage.php:309 templates/admin/documents.php:336
 msgid "Show more details"
 msgstr "자세히 보기"
 
@@ -3461,7 +3473,7 @@ msgstr "자세히 보기"
 msgid "Count"
 msgstr "개수"
 
-#: includes/Admin/TagManagementPage.php:313 templates/admin/documents.php:217
+#: includes/Admin/TagManagementPage.php:313 templates/admin/documents.php:239
 #: templates/media-single.php:787 templates/media-single.php:790
 #: templates/media-single.php:890 templates/partials/dashboard-content.php:972
 #: templates/partials/dashboard-content.php:1106
@@ -3587,6 +3599,10 @@ msgstr ""
 msgid "Merge this tag into the selected tag? This cannot be undone."
 msgstr "이 태그를 선택한 태그에 병합할까요? 이 작업은 되돌릴 수 없어요."
 
+#: includes/Admin/TagManagementPage.php:929
+msgid "Merge into"
+msgstr "다음으로 병합"
+
 #: includes/Admin/TagManagementPage.php:930
 msgid "Choose a tag…"
 msgstr "태그를 선택하세요…"
@@ -3656,21 +3672,21 @@ msgstr "이 사이트는 앱 로그인을 사용하지 않아요. 사이트 관�
 msgid "This site cannot issue app passwords. It needs a secure (https) connection."
 msgstr "이 사이트에서는 앱 비밀번호를 발급할 수 없어요. 보안 연결(https)이 필요해요."
 
-#: includes/Auth/AppCredentials.php:175 includes/Auth/AppCredentials.php:326
+#: includes/Auth/AppCredentials.php:175 includes/Auth/AppCredentials.php:327
 msgid "The username or password you entered is incorrect."
 msgstr "입력하신 사용자 이름 또는 비밀번호가 올바르지 않아요."
 
-#: includes/Auth/AppCredentials.php:196
+#: includes/Auth/AppCredentials.php:197
 msgid "App login is not available for this account."
 msgstr "이 계정은 앱 로그인을 사용할 수 없어요."
 
-#: includes/Auth/AppCredentials.php:215
+#: includes/Auth/AppCredentials.php:216
 msgid ""
 "This site could not issue an app password. Ask the site owner to check "
 "their settings."
 msgstr "이 사이트에서 앱 비밀번호를 발급하지 못했어요. 사이트 관리자에게 설정을 확인해 달라고 요청하세요."
 
-#: includes/Auth/AppCredentials.php:334
+#: includes/Auth/AppCredentials.php:335
 msgid ""
 "This site needs another step to sign you in. Use the WordPress approval "
 "screen instead."
@@ -3866,11 +3882,15 @@ msgid ""
 "demo content are done. Start here."
 msgstr "버전, Pro 활성화 여부, 설정 탭, 설정과 데모 콘텐츠 완료 여부를 보여줘요. 여기서 시작하세요."
 
-#: includes/Core/Abilities.php:362
+#: includes/Core/Abilities.php:352
+msgid "The same as name, under the key used before 2.8.2."
+msgstr "name과 같은 값이며, 2.8.2 이전에 사용하던 키로 제공돼요."
+
+#: includes/Core/Abilities.php:366
 msgid "Get settings"
 msgstr "설정 가져오기"
 
-#: includes/Core/Abilities.php:363
+#: includes/Core/Abilities.php:367
 msgid ""
 "Every MediaVerse setting with its label, tab, type, allowed choices and "
 "current value. A saved key or password reads as set, never as the key "
@@ -3879,19 +3899,19 @@ msgstr ""
 "모든 MediaVerse 설정을 항목 이름, 탭, 유형, 선택 가능한 값, 현재 값과 함께 보여줘요. 저장된 키나 비밀번호는 키 값 "
 "자체가 아니라 설정됨으로 표시해요."
 
-#: includes/Core/Abilities.php:370
+#: includes/Core/Abilities.php:374
 msgid "Only these settings, for example mvs_items_per_page."
 msgstr "이 설정만 가져와요. 예: mvs_items_per_page."
 
-#: includes/Core/Abilities.php:374
+#: includes/Core/Abilities.php:378
 msgid "Only one settings tab, for example general or display."
 msgstr "설정 탭 하나만 가져와요. 예: general 또는 display."
 
-#: includes/Core/Abilities.php:385
+#: includes/Core/Abilities.php:389
 msgid "Update settings"
 msgstr "설정 업데이트"
 
-#: includes/Core/Abilities.php:386
+#: includes/Core/Abilities.php:390
 msgid ""
 "Change settings by key, checked by the settings screen's own rules. A value "
 "the screen would change or refuse is refused with what it would save, and "
@@ -3900,15 +3920,15 @@ msgstr ""
 "키를 기준으로 설정을 변경하며, 설정 화면과 같은 규칙으로 검사해요. 화면에서 바꾸거나 거부할 값은 저장될 내용과 함께 거부되고, "
 "아무것도 기록되지 않아요. 저장된 키의 마스크 값을 그대로 다시 보내면 그 키는 유지돼요."
 
-#: includes/Core/Abilities.php:392
+#: includes/Core/Abilities.php:396
 msgid "Setting key => new value, as get-settings lists them."
 msgstr "설정 키 => 새 값, get-settings에 나오는 형식과 같아요."
 
-#: includes/Core/Abilities.php:398
+#: includes/Core/Abilities.php:402
 msgid "Check and show the change without saving it."
 msgstr "저장하지 않고 변경 내용만 확인하고 보여줘요."
 
-#: includes/Core/Abilities.php:402
+#: includes/Core/Abilities.php:406
 msgid ""
 "Needed for any storage setting or key, AI provider, webhooks, public file "
 "links, members-only, view history, delete-on-uninstall and who-can roles. "
@@ -3917,21 +3937,21 @@ msgstr ""
 "저장소 설정이나 키, AI 제공자, 웹훅, 공개 파일 링크, 회원 전용, 조회 기록, 제거 시 데이터 삭제, 권한 역할 설정에 "
 "필요해요. get-settings는 각 항목에 needs_confirm을 표시해요. 먼저 사이트 소유자에게 확인하세요."
 
-#: includes/Core/Abilities.php:428
+#: includes/Core/Abilities.php:432
 msgid "Get setup state"
 msgstr "설정 상태 가져오기"
 
-#: includes/Core/Abilities.php:429
+#: includes/Core/Abilities.php:433
 msgid ""
 "Whether the setup wizard is finished, the MediaVerse pages and whether each "
 "one exists, and the display choices the wizard asks for."
 msgstr "설정 마법사 완료 여부, MediaVerse 페이지와 각 페이지의 존재 여부, 마법사가 묻는 표시 옵션을 보여줘요."
 
-#: includes/Core/Abilities.php:442
+#: includes/Core/Abilities.php:446
 msgid "Run setup"
 msgstr "설정 실행"
 
-#: includes/Core/Abilities.php:443
+#: includes/Core/Abilities.php:447
 msgid ""
 "Does what the setup wizard does: creates any missing MediaVerse page, saves "
 "the display choices, and marks setup finished. Pages that exist are kept."
@@ -3939,29 +3959,29 @@ msgstr ""
 "설정 마법사와 같은 작업을 해요. 없는 MediaVerse 페이지를 만들고, 표시 옵션을 저장하고, 설정 완료로 표시해요. 이미 있는 "
 "페이지는 그대로 둬요."
 
-#: includes/Core/Abilities.php:449
+#: includes/Core/Abilities.php:453
 msgid "Media shown per page."
 msgstr "페이지당 표시할 미디어 수예요."
 
-#: includes/Core/Abilities.php:453
+#: includes/Core/Abilities.php:457
 msgid "Thumbnail shape, as get-settings lists the choices for mvs_thumbnail_style."
 msgstr "썸네일 모양이에요. 선택 가능한 값은 get-settings에서 mvs_thumbnail_style로 확인할 수 있어요."
 
-#: includes/Core/Abilities.php:457
+#: includes/Core/Abilities.php:461
 msgid "Show what would be done without doing it."
 msgstr "실행하지 않고 어떤 작업이 이루어질지 보여줘요."
 
-#: includes/Core/Abilities.php:475
+#: includes/Core/Abilities.php:479
 msgid "Get demo content state"
 msgstr "데모 콘텐츠 상태 가져오기"
 
-#: includes/Core/Abilities.php:476
+#: includes/Core/Abilities.php:480
 msgid ""
 "Whether the sample gallery is on the site, and how many demo members and "
 "photos it has."
 msgstr "사이트에 샘플 갤러리가 있는지, 그리고 데모 회원과 사진이 몇 개인지 보여줘요."
 
-#: includes/Core/Abilities.php:485
+#: includes/Core/Abilities.php:489
 msgid ""
 "Adds the sample gallery the Overview page adds: five demo members with "
 "photos, albums, collections, reactions and comments, from images shipped "
@@ -3971,33 +3991,41 @@ msgstr ""
 "개요 페이지가 추가하는 샘플 갤러리를 넣어요. 플러그인에 포함된 이미지로 만든 사진, 앨범, 컬렉션, 반응, 댓글이 있는 데모 회원 "
 "5명이 추가돼요. remove-demo로 모두 제거할 수 있어요. 실제 회원과 그들의 콘텐츠는 건드리지 않아요."
 
-#: includes/Core/Abilities.php:491
+#: includes/Core/Abilities.php:495
 msgid "Accepted for the demo installer. MediaVerse adds one fixed sample gallery."
 msgstr "데모 설치 도구를 위해 받아들여요. MediaVerse는 고정된 샘플 갤러리 하나만 추가해요."
 
-#: includes/Core/Abilities.php:495 includes/Core/Abilities.php:504
+#: includes/Core/Abilities.php:499 includes/Core/Abilities.php:508
 msgid "Accepted for the demo installer. Not used."
 msgstr "데모 설치 도구를 위해 받아들여요. 사용되지 않아요."
 
-#: includes/Core/Abilities.php:500
+#: includes/Core/Abilities.php:504
 msgid ""
 "Accepted for the demo installer. Not used: MediaVerse makes its own demo "
 "members."
 msgstr "데모 설치 도구를 위해 받아들여요. 사용되지 않아요. MediaVerse가 자체 데모 회원을 만들어요."
 
-#: includes/Core/Abilities.php:508
+#: includes/Core/Abilities.php:512
 msgid "Accepted for the demo installer. Not used: it runs in one step."
 msgstr "데모 설치 도구를 위해 받아들여요. 사용되지 않아요. 한 번에 실행돼요."
 
-#: includes/Core/Abilities.php:513
+#: includes/Core/Abilities.php:517
 msgid "Answer whether the demo would be added, without adding it."
 msgstr "데모를 추가하지 않고, 추가될지 여부만 알려줘요."
 
 #: includes/Core/Abilities.php:527
+msgid "IDs of what was added, by kind: members, media, albums, collections."
+msgstr "추가된 항목의 ID를 종류별로 보여줘요: 회원, 미디어, 앨범, 컬렉션."
+
+#: includes/Core/Abilities.php:531
+msgid "How many of each kind were added, or would be with dry_run."
+msgstr "종류별로 추가된 개수예요. dry_run이면 추가될 개수예요."
+
+#: includes/Core/Abilities.php:540
 msgid "Remove demo content"
 msgstr "데모 콘텐츠 제거"
 
-#: includes/Core/Abilities.php:528
+#: includes/Core/Abilities.php:541
 msgid ""
 "Removes the demo members and everything they own, the demo competitions, "
 "and puts back the switches the demo turned on. Real members and their "
@@ -4006,11 +4034,11 @@ msgstr ""
 "데모 회원과 그들이 소유한 모든 항목, 데모 대회를 제거하고, 데모가 켰던 스위치를 원래대로 되돌려요. 실제 회원과 그들의 콘텐츠는 "
 "건드리지 않아요."
 
-#: includes/Core/Abilities.php:551
+#: includes/Core/Abilities.php:564
 msgid "List member reports"
 msgstr "회원 신고 목록 보기"
 
-#: includes/Core/Abilities.php:552
+#: includes/Core/Abilities.php:565
 msgid ""
 "What members reported (media, members, comments, messages), as the Reports "
 "screen shows it: what was reported, by whom, the reason and their note."
@@ -4018,25 +4046,25 @@ msgstr ""
 "회원이 신고한 내용(미디어, 회원, 댓글, 메시지)을 신고 화면에 보이는 대로 보여줘요. 무엇을, 누가, 어떤 이유로 신고했는지와 그 "
 "메모를 포함해요."
 
-#: includes/Core/Abilities.php:580
+#: includes/Core/Abilities.php:593
 msgid "The Reports tab of the Moderation screen with the same status."
 msgstr "같은 상태로 모더레이션 화면의 신고 탭을 보여줘요."
 
-#: includes/Core/Abilities.php:587
+#: includes/Core/Abilities.php:600
 msgid "Resolve or dismiss a report"
 msgstr "신고 처리 또는 기각"
 
-#: includes/Core/Abilities.php:588
+#: includes/Core/Abilities.php:601
 msgid ""
 "Marks a member report resolved, dismissed, or pending again, as the Reports "
 "screen does. The reported content is not changed."
 msgstr "신고 화면에서처럼 회원 신고를 처리됨, 기각됨 또는 다시 대기 중으로 표시해요. 신고된 콘텐츠는 바뀌지 않아요."
 
-#: includes/Core/Abilities.php:614
+#: includes/Core/Abilities.php:627
 msgid "Move media to the trash"
 msgstr "미디어를 휴지통으로 이동"
 
-#: includes/Core/Abilities.php:615
+#: includes/Core/Abilities.php:628
 msgid ""
 "Hides a media item from the site, as Move to Trash on the Media screen "
 "does. restore-media brings it back; delete-media removes it for good."
@@ -4044,19 +4072,19 @@ msgstr ""
 "미디어 화면의 휴지통으로 이동과 같이 미디어 항목을 사이트에서 숨겨요. restore-media로 되돌리고, delete-media로 "
 "영구히 삭제해요."
 
-#: includes/Core/Abilities.php:627
+#: includes/Core/Abilities.php:640
 msgid "Restore media from the trash"
 msgstr "휴지통에서 미디어 복원"
 
-#: includes/Core/Abilities.php:628
+#: includes/Core/Abilities.php:641
 msgid "Puts a trashed media item back, as Restore on the Media screen does."
 msgstr "미디어 화면의 복원과 같이 휴지통에 있는 미디어 항목을 되돌려요."
 
-#: includes/Core/Abilities.php:635
+#: includes/Core/Abilities.php:648
 msgid "Remove reported media"
 msgstr "신고된 미디어 삭제"
 
-#: includes/Core/Abilities.php:636
+#: includes/Core/Abilities.php:649
 msgid ""
 "Moves the media a report is about to the trash and resolves every open "
 "report on it, as Remove media and resolve on the Reports tab does. Media "
@@ -4065,11 +4093,11 @@ msgstr ""
 "신고 탭의 미디어 삭제 및 처리와 같이, 신고된 미디어를 휴지통으로 이동하고 그 미디어의 열린 신고를 모두 처리해요. 미디어 신고에만 "
 "적용돼요."
 
-#: includes/Core/Abilities.php:648
+#: includes/Core/Abilities.php:661
 msgid "Suspend or restore a member"
 msgstr "회원 정지 또는 복원"
 
-#: includes/Core/Abilities.php:649
+#: includes/Core/Abilities.php:662
 msgid ""
 "The Suspended box on the member's profile in wp-admin. A suspended member "
 "keeps their account and content but cannot upload, comment, react or "
@@ -4079,109 +4107,131 @@ msgstr ""
 "wp-admin의 회원 프로필에 있는 '정지됨' 상자예요. 정지된 회원은 계정과 콘텐츠를 유지하지만 업로드, 댓글, 반응, 메시지를 할 "
 "수 없어요. 관리자와 본인 계정은 정지할 수 없어요. 복원하면 회원이 요청한 계정 삭제도 함께 취소돼요."
 
-#: includes/Core/Abilities.php:661
+#: includes/Core/Abilities.php:674
 msgid ""
 "Must be true. This changes what a member can do, so ask the site owner "
 "first."
 msgstr "true여야 해요. 회원이 할 수 있는 작업이 바뀌므로 먼저 사이트 운영자에게 확인하세요."
 
-#: includes/Core/Abilities.php:722 includes/Core/Abilities.php:764
+#: includes/Core/Abilities.php:736 includes/Core/Abilities.php:778
 #. translators: %s: setting keys.
 #, php-format
 msgid "No such setting: %s"
 msgstr "해당 설정이 없어요: %s"
 
-#: includes/Core/Abilities.php:746
+#: includes/Core/Abilities.php:760
 msgid "Send at least one setting in values."
 msgstr "values에 설정을 하나 이상 보내 주세요."
 
-#: includes/Core/Abilities.php:811
+#: includes/Core/Abilities.php:825
 msgid "Send true or false."
 msgstr "true 또는 false를 보내 주세요."
 
-#: includes/Core/Abilities.php:845
+#: includes/Core/Abilities.php:859
 msgid "The settings screen would not save this value as sent."
 msgstr "보낸 값은 설정 화면에서 그대로 저장되지 않아요."
 
-#: includes/Core/Abilities.php:870
+#: includes/Core/Abilities.php:884
 msgid "Nothing was saved: the settings screen would change or refuse these values."
 msgstr "아무것도 저장되지 않았어요. 설정 화면에서 이 값들을 바꾸거나 거부하게 돼요."
 
-#: includes/Core/Abilities.php:882
+#: includes/Core/Abilities.php:896
 #. translators: %s: setting keys.
 #, php-format
 msgid "Nothing was saved. Ask the site owner, then send confirm: true to change: %s"
 msgstr "아무것도 저장되지 않았어요. 사이트 운영자에게 확인한 뒤, 변경하려면 confirm: true를 보내 주세요: %s"
 
-#: includes/Core/Abilities.php:1023
+#: includes/Core/Abilities.php:1037
 msgid "The demo content is already on this site. Remove it first to add it again."
 msgstr "데모 콘텐츠가 이미 이 사이트에 있어요. 다시 추가하려면 먼저 삭제해 주세요."
 
-#: includes/Core/Abilities.php:1034
+#: includes/Core/Abilities.php:1052
 msgid ""
 "Would add five demo members with photos, albums, collections, reactions and "
 "comments. Nothing was added."
 msgstr "사진, 앨범, 컬렉션, 반응, 댓글이 포함된 데모 회원 다섯 명을 추가하게 돼요. 아무것도 추가되지 않았어요."
 
-#: includes/Core/Abilities.php:1042
+#: includes/Core/Abilities.php:1060
 msgid "The demo content could not be added."
 msgstr "데모 콘텐츠를 추가하지 못했어요."
 
-#: includes/Core/Abilities.php:1050
+#: includes/Core/Abilities.php:1066
+msgid "members"
+msgstr "회원"
+
+#: includes/Core/Abilities.php:1067
+msgid "photos"
+msgstr "사진"
+
+#: includes/Core/Abilities.php:1068
+msgid "albums"
+msgstr "앨범"
+
+#: includes/Core/Abilities.php:1069
+msgid "collections"
+msgstr "컬렉션"
+
+#: includes/Core/Abilities.php:1074
+#. translators: 1: number added, 2: number planned, 3: what, such as photos or albums.
+#, php-format
+msgid "Only %1$d of %2$d %3$s could be added."
+msgstr "%2$d개 중 %1$d개 %3$s만 추가할 수 있었어요."
+
+#: includes/Core/Abilities.php:1079
 #. translators: %s: input names.
 #, php-format
 msgid "MediaVerse adds one fixed sample gallery, so it did not use: %s"
 msgstr "MediaVerse는 고정된 샘플 갤러리 하나만 추가하므로 다음 값은 사용하지 않았어요: %s"
 
-#: includes/Core/Abilities.php:1071
+#: includes/Core/Abilities.php:1107
 msgid "The demo content could not be removed."
 msgstr "데모 콘텐츠를 삭제하지 못했어요."
 
-#: includes/Core/Abilities.php:1141
+#: includes/Core/Abilities.php:1177
 msgid "No such report."
 msgstr "해당 신고가 없어요."
 
-#: includes/Core/Abilities.php:1181
+#: includes/Core/Abilities.php:1217
 msgid "No such media item."
 msgstr "해당 미디어 항목이 없어요."
 
-#: includes/Core/Abilities.php:1187
+#: includes/Core/Abilities.php:1223
 msgid "The media item could not be changed."
 msgstr "미디어 항목을 변경하지 못했어요."
 
-#: includes/Core/Abilities.php:1206
+#: includes/Core/Abilities.php:1242
 msgid "No media report with that id, or the media could not be removed."
 msgstr "해당 ID의 미디어 신고가 없거나, 미디어를 삭제하지 못했어요."
 
-#: includes/Core/Abilities.php:1224
+#: includes/Core/Abilities.php:1260
 msgid "No such member."
 msgstr "해당 회원이 없어요."
 
-#: includes/Core/Abilities.php:1227
+#: includes/Core/Abilities.php:1263
 msgid "Administrators and your own account cannot be suspended."
 msgstr "관리자와 본인 계정은 정지할 수 없어요."
 
-#: includes/Core/Abilities.php:1380
+#: includes/Core/Abilities.php:1416
 msgid "The category's short name in URLs. Made from the name when left out."
 msgstr "URL에 쓰이는 카테고리의 짧은 이름이에요. 비워 두면 이름에서 만들어져요."
 
-#: includes/Core/Abilities.php:1385
+#: includes/Core/Abilities.php:1421
 msgid "The parent category id, from list-categories. 0 for a top-level category."
 msgstr "list-categories에서 가져온 상위 카테고리 ID예요. 최상위 카테고리는 0이에요."
 
-#: includes/Core/Abilities.php:1389
+#: includes/Core/Abilities.php:1425
 msgid "The category description, shown on its archive page."
 msgstr "카테고리 아카이브 페이지에 표시되는 카테고리 설명이에요."
 
-#: includes/Core/Abilities.php:1438
+#: includes/Core/Abilities.php:1474
 msgid "List media"
 msgstr "미디어 목록 조회"
 
-#: includes/Core/Abilities.php:1439
+#: includes/Core/Abilities.php:1475
 msgid "Photos, videos, audio and documents, newest first, with filters."
 msgstr "사진, 동영상, 오디오, 문서를 최신순으로 보여주며, 필터를 쓸 수 있어요."
 
-#: includes/Core/Abilities.php:1460
+#: includes/Core/Abilities.php:1496
 msgid ""
 "Without author, the site feed looks one row ahead instead of counting every "
 "row: total is then at least the rows so far, and has_more is exact."
@@ -4189,124 +4239,124 @@ msgstr ""
 "author 없이 사이트 피드는 모든 행을 세지 않고 한 행 앞을 살펴봐요. 그래서 total은 지금까지의 행 수 이상이고, "
 "has_more는 정확해요."
 
-#: includes/Core/Abilities.php:1469
+#: includes/Core/Abilities.php:1505
 msgid ""
 "The Media screen with the same search and type. It has no author or sort "
 "filter, so it can list more."
 msgstr "같은 검색어와 유형을 적용한 미디어 화면이에요. 작성자나 정렬 필터가 없어서 더 많은 항목을 보여줄 수 있어요."
 
-#: includes/Core/Abilities.php:1472
+#: includes/Core/Abilities.php:1508
 msgid "Get media"
 msgstr "미디어 조회"
 
-#: includes/Core/Abilities.php:1473
+#: includes/Core/Abilities.php:1509
 msgid "One media item with its details."
 msgstr "미디어 항목 하나와 상세 정보를 보여줘요."
 
-#: includes/Core/Abilities.php:1480
+#: includes/Core/Abilities.php:1516
 msgid "Update media"
 msgstr "미디어 수정"
 
-#: includes/Core/Abilities.php:1481
+#: includes/Core/Abilities.php:1517
 msgid ""
 "Change a media item's title, description, privacy, tags or categories. "
 "Fields left out stay as they are."
 msgstr "미디어 항목의 제목, 설명, 공개 범위, 태그 또는 카테고리를 변경해요. 보내지 않은 필드는 그대로 유지돼요."
 
-#: includes/Core/Abilities.php:1503 includes/Core/Plugin.php:150
+#: includes/Core/Abilities.php:1539 includes/Core/Plugin.php:150
 #: includes/Core/TemplateHelpers.php:1882
 msgid "Delete media"
 msgstr "미디어 삭제"
 
-#: includes/Core/Abilities.php:1504
+#: includes/Core/Abilities.php:1540
 msgid "Deletes a media item with its files, comments and reactions."
 msgstr "미디어 항목을 파일, 댓글, 반응과 함께 삭제해요."
 
-#: includes/Core/Abilities.php:1534
+#: includes/Core/Abilities.php:1570
 msgid "List albums"
 msgstr "앨범 목록 조회"
 
-#: includes/Core/Abilities.php:1535
+#: includes/Core/Abilities.php:1571
 msgid "Albums and playlists, with filters."
 msgstr "필터를 사용할 수 있는 앨범과 플레이리스트예요."
 
-#: includes/Core/Abilities.php:1553
+#: includes/Core/Abilities.php:1589
 msgid ""
 "The Albums screen with the same search. It has no author or type filter, so "
 "it can list more."
 msgstr "같은 검색어가 적용된 앨범 화면이에요. 작성자나 유형 필터가 없어서 더 많은 항목을 나열할 수 있어요."
 
-#: includes/Core/Abilities.php:1556
+#: includes/Core/Abilities.php:1592
 msgid "Create album"
 msgstr "앨범 만들기"
 
-#: includes/Core/Abilities.php:1557
+#: includes/Core/Abilities.php:1593
 msgid "Creates an album owned by you."
 msgstr "회원님 소유의 앨범을 만들어요."
 
-#: includes/Core/Abilities.php:1575
+#: includes/Core/Abilities.php:1611
 msgid "Update album"
 msgstr "앨범 수정하기"
 
-#: includes/Core/Abilities.php:1576
+#: includes/Core/Abilities.php:1612
 msgid ""
 "Change an album's title, description, privacy or cover. Fields left out "
 "stay as they are. Privacy also applies to the album's photos."
 msgstr "앨범의 제목, 설명, 공개 범위 또는 커버를 변경해요. 입력하지 않은 항목은 그대로 유지돼요. 공개 범위는 앨범의 사진에도 적용돼요."
 
-#: includes/Core/Abilities.php:1592
+#: includes/Core/Abilities.php:1628
 #: includes/Integrations/BuddyPress/BaseBPTabIntegration.php:700
 #: templates/album.php:193 templates/album.php:194
 msgid "Delete album"
 msgstr "앨범 삭제"
 
-#: includes/Core/Abilities.php:1593
+#: includes/Core/Abilities.php:1629
 msgid "Deletes an album. Its photos stay in the library."
 msgstr "앨범을 삭제해요. 앨범의 사진은 미디어 라이브러리에 그대로 남아요."
 
-#: includes/Core/Abilities.php:1624
+#: includes/Core/Abilities.php:1660
 msgid "List collections"
 msgstr "컬렉션 목록 보기"
 
-#: includes/Core/Abilities.php:1625
+#: includes/Core/Abilities.php:1661
 msgid "Curated collections, with filters."
 msgstr "필터를 적용할 수 있는 큐레이션 컬렉션이에요."
 
-#: includes/Core/Abilities.php:1638
+#: includes/Core/Abilities.php:1674
 msgid "The Collections screen with the same search."
 msgstr "같은 검색어가 적용된 컬렉션 화면이에요."
 
-#: includes/Core/Abilities.php:1641
+#: includes/Core/Abilities.php:1677
 msgid "Create collection"
 msgstr "컬렉션 만들기"
 
-#: includes/Core/Abilities.php:1642
+#: includes/Core/Abilities.php:1678
 msgid "Creates a collection owned by you."
 msgstr "회원님 소유의 컬렉션을 만들어요."
 
-#: includes/Core/Abilities.php:1659
+#: includes/Core/Abilities.php:1695
 msgid "Update collection"
 msgstr "컬렉션 수정하기"
 
-#: includes/Core/Abilities.php:1660
+#: includes/Core/Abilities.php:1696
 msgid ""
 "Change a collection's title, description or privacy. Fields left out stay "
 "as they are."
 msgstr "컬렉션의 제목, 설명 또는 공개 범위를 변경해요. 입력하지 않은 항목은 그대로 유지돼요."
 
-#: includes/Core/Abilities.php:1678
+#: includes/Core/Abilities.php:1714
 msgid "Delete collection"
 msgstr "컬렉션 삭제하기"
 
-#: includes/Core/Abilities.php:1679
+#: includes/Core/Abilities.php:1715
 msgid "Deletes a collection. The media in it stay in the library."
 msgstr "컬렉션을 삭제해요. 컬렉션에 담긴 미디어는 라이브러리에 그대로 남아요."
 
-#: includes/Core/Abilities.php:1687
+#: includes/Core/Abilities.php:1723
 msgid "Set smart collection rules"
 msgstr "스마트 컬렉션 규칙 설정하기"
 
-#: includes/Core/Abilities.php:1688
+#: includes/Core/Abilities.php:1724
 msgid ""
 "Makes a collection smart: it then holds every media item that matches all "
 "the rules. Replaces the rules it had. A rule the screen would not save "
@@ -4315,132 +4365,132 @@ msgstr ""
 "컬렉션을 스마트 컬렉션으로 만들어요. 이후 모든 규칙에 일치하는 미디어 항목이 모두 포함돼요. 기존 규칙은 대체돼요. 화면에서 저장할 "
 "수 없는 규칙(알 수 없는 키, 빈 값, 알 수 없는 태그)은 응답에서 제외돼요."
 
-#: includes/Core/Abilities.php:1738
+#: includes/Core/Abilities.php:1774
 msgid "List the moderation queue"
 msgstr "검토 대기열 목록 보기"
 
-#: includes/Core/Abilities.php:1739
+#: includes/Core/Abilities.php:1775
 msgid "Media waiting for review, flagged, or rejected."
 msgstr "검토 대기 중이거나 신고되었거나 거부된 미디어예요."
 
-#: includes/Core/Abilities.php:1762
+#: includes/Core/Abilities.php:1798
 msgid "The Moderation screen on the same tab."
 msgstr "같은 탭에 있는 검토 화면이에요."
 
-#: includes/Core/Abilities.php:1765
+#: includes/Core/Abilities.php:1801
 msgid "Get moderation counts"
 msgstr "검토 건수 가져오기"
 
-#: includes/Core/Abilities.php:1766
+#: includes/Core/Abilities.php:1802
 msgid "How many media items are pending, flagged and rejected."
 msgstr "대기 중, 신고됨, 거부됨 상태인 미디어 항목의 수예요."
 
-#: includes/Core/Abilities.php:1780
+#: includes/Core/Abilities.php:1816
 msgid "Approve media"
 msgstr "미디어 승인하기"
 
-#: includes/Core/Abilities.php:1781
+#: includes/Core/Abilities.php:1817
 msgid "Approves a media item in the moderation queue so members can see it."
 msgstr "검토 대기열의 미디어 항목을 승인해서 회원이 볼 수 있게 해요."
 
-#: includes/Core/Abilities.php:1789
+#: includes/Core/Abilities.php:1825
 msgid "Reject media"
 msgstr "미디어 거부하기"
 
-#: includes/Core/Abilities.php:1790
+#: includes/Core/Abilities.php:1826
 msgid "Rejects a media item in the moderation queue, which hides it from members."
 msgstr "검토 대기열의 미디어 항목을 거부해서 회원에게 보이지 않게 해요."
 
-#: includes/Core/Abilities.php:1801
+#: includes/Core/Abilities.php:1837
 msgid "Run the AI review again"
 msgstr "AI 검토 다시 실행하기"
 
-#: includes/Core/Abilities.php:1802
+#: includes/Core/Abilities.php:1838
 msgid ""
 "Sends a media item to the AI provider set on Settings > AI and stores its "
 "description, tags and moderation verdict, as the Moderation screen's "
 "Analyze button does."
 msgstr "미디어 항목을 설정 > AI에서 지정한 AI 제공자에게 보내고, 검토 화면의 분석 버튼과 같이 설명, 태그, 검토 결과를 저장해요."
 
-#: includes/Core/Abilities.php:1836
+#: includes/Core/Abilities.php:1872
 msgid "List tags"
 msgstr "태그 목록 보기"
 
-#: includes/Core/Abilities.php:1837
+#: includes/Core/Abilities.php:1873
 msgid "Media tags with how many items use each, by name or by use."
 msgstr "이름 또는 사용량 기준으로 정렬된 미디어 태그와 각 태그를 사용하는 항목 수예요."
 
-#: includes/Core/Abilities.php:1849
+#: includes/Core/Abilities.php:1885
 msgid "The Tags screen with the same search."
 msgstr "같은 검색어가 적용된 태그 화면이에요."
 
-#: includes/Core/Abilities.php:1852
+#: includes/Core/Abilities.php:1888
 msgid "Create tag"
 msgstr "태그 만들기"
 
-#: includes/Core/Abilities.php:1853
+#: includes/Core/Abilities.php:1889
 msgid "Adds a media tag, as the Tags screen does."
 msgstr "태그 화면과 같이 미디어 태그를 추가해요."
 
-#: includes/Core/Abilities.php:1866
+#: includes/Core/Abilities.php:1902
 msgid "Rename tag"
 msgstr "태그 이름 바꾸기"
 
-#: includes/Core/Abilities.php:1867
+#: includes/Core/Abilities.php:1903
 msgid "Gives a tag a new name. The media keep the tag."
 msgstr "태그에 새 이름을 지정해요. 미디어에는 그대로 태그가 유지돼요."
 
-#: includes/Core/Abilities.php:1881
+#: includes/Core/Abilities.php:1917
 msgid "Delete tag"
 msgstr "태그 삭제하기"
 
-#: includes/Core/Abilities.php:1882
+#: includes/Core/Abilities.php:1918
 msgid "Deletes a tag and takes it off every media item. The media stay."
 msgstr "태그를 삭제하고 모든 미디어 항목에서 태그를 제거해요. 미디어는 그대로 남아요."
 
-#: includes/Core/Abilities.php:1895
+#: includes/Core/Abilities.php:1931
 msgid "Merge tags"
 msgstr "태그 병합하기"
 
-#: includes/Core/Abilities.php:1896
+#: includes/Core/Abilities.php:1932
 msgid ""
 "Moves every media item from the source tag to the target tag, then deletes "
 "the source tag."
 msgstr "원본 태그의 모든 미디어 항목을 대상 태그로 옮긴 뒤 원본 태그를 삭제해요."
 
-#: includes/Core/Abilities.php:1932
+#: includes/Core/Abilities.php:1968
 msgid "List categories"
 msgstr "카테고리 목록 보기"
 
-#: includes/Core/Abilities.php:1933
+#: includes/Core/Abilities.php:1969
 msgid "Media categories with how many items use each. update-media takes their ids."
 msgstr "각 카테고리를 사용하는 항목 수와 함께 보여줘요. update-media는 카테고리 ID를 받아요."
 
-#: includes/Core/Abilities.php:1939
+#: includes/Core/Abilities.php:1975
 msgid "Only categories whose name or slug has these words."
 msgstr "이름이나 슬러그에 이 단어가 있는 카테고리만 보여줘요."
 
-#: includes/Core/Abilities.php:1947
+#: includes/Core/Abilities.php:1983
 msgid "The Categories screen with the same search."
 msgstr "같은 검색 결과가 적용된 카테고리 화면이에요."
 
-#: includes/Core/Abilities.php:1950
+#: includes/Core/Abilities.php:1986
 msgid "Create category"
 msgstr "카테고리 만들기"
 
-#: includes/Core/Abilities.php:1951
+#: includes/Core/Abilities.php:1987
 msgid "Adds a media category, as the Categories screen does."
 msgstr "카테고리 화면에서와 같이 미디어 카테고리를 추가해요."
 
-#: includes/Core/Abilities.php:1958
+#: includes/Core/Abilities.php:1994
 msgid "The category name."
 msgstr "카테고리 이름이에요."
 
-#: includes/Core/Abilities.php:1964
+#: includes/Core/Abilities.php:2000
 msgid "Update category"
 msgstr "카테고리 수정"
 
-#: includes/Core/Abilities.php:1965
+#: includes/Core/Abilities.php:2001
 msgid ""
 "Change a category's name, slug, parent or description. Fields left out stay "
 "as they are. The answer has the old values under previous."
@@ -4448,39 +4498,39 @@ msgstr ""
 "카테고리의 이름, 슬러그, 상위 카테고리 또는 설명을 바꿔요. 빠진 필드는 그대로 유지돼요. 응답의 previous에 이전 값이 들어 "
 "있어요."
 
-#: includes/Core/Abilities.php:1972
+#: includes/Core/Abilities.php:2008
 msgid "A category cannot be its own parent."
 msgstr "카테고리는 자기 자신의 상위 카테고리가 될 수 없어요."
 
-#: includes/Core/Abilities.php:1978
+#: includes/Core/Abilities.php:2014
 msgid "The new name."
 msgstr "새 이름이에요."
 
-#: includes/Core/Abilities.php:1992
+#: includes/Core/Abilities.php:2028
 msgid "Delete category"
 msgstr "카테고리 삭제"
 
-#: includes/Core/Abilities.php:1993
+#: includes/Core/Abilities.php:2029
 msgid ""
 "Deletes a category and takes it off every media item. The media stay; its "
 "child categories move up a level."
 msgstr "카테고리를 삭제하고 모든 미디어 항목에서 빼요. 미디어는 남고, 하위 카테고리는 한 단계 올라가요."
 
-#: includes/Core/Abilities.php:2023
+#: includes/Core/Abilities.php:2059
 msgid "Get a member's storage"
 msgstr "회원의 저장 용량 가져오기"
 
-#: includes/Core/Abilities.php:2024
+#: includes/Core/Abilities.php:2060
 msgid ""
 "How much a member stores, in bytes, and their own limit. limit_mb is null "
 "when the site limit applies."
 msgstr "회원이 저장한 용량(바이트)과 회원 본인의 한도를 보여줘요. 사이트 한도가 적용될 때는 limit_mb가 null이에요."
 
-#: includes/Core/Abilities.php:2031
+#: includes/Core/Abilities.php:2067
 msgid "Set a member's storage limit"
 msgstr "회원의 저장 용량 한도 설정"
 
-#: includes/Core/Abilities.php:2032
+#: includes/Core/Abilities.php:2068
 msgid ""
 "The same control as the storage field on the member's profile in wp-admin. "
 "Nothing is deleted when the limit is lower than what they store; they "
@@ -4489,30 +4539,30 @@ msgstr ""
 "wp-admin의 회원 프로필에 있는 저장 용량 필드와 같은 기능이에요. 한도가 현재 저장 용량보다 낮아도 아무것도 삭제되지 않지만, "
 "회원은 더 이상 업로드할 수 없어요."
 
-#: includes/Core/Abilities.php:2041
+#: includes/Core/Abilities.php:2077
 #: includes/REST/Controller/UserController.php:107
 msgid "Limit in MB, 0 for no limit, or null to use the site limit."
 msgstr "MB 단위로 제한을 입력해 주세요. 제한 없음은 0, 사이트 제한을 사용하려면 null을 입력해 주세요."
 
-#: includes/Core/Abilities.php:2064
+#: includes/Core/Abilities.php:2100
 msgid "Show the current values and the change without saving it."
 msgstr "현재 값과 변경 내용을 저장하지 않고 보여줘요."
 
-#: includes/Core/Abilities.php:2072
+#: includes/Core/Abilities.php:2108
 msgid ""
 "Must be true. This reaches people or an outside service, so ask the site "
 "owner first."
 msgstr "true여야 해요. 이 작업은 사람이나 외부 서비스에 닿으므로 먼저 사이트 운영자에게 물어보세요."
 
-#: includes/Core/Abilities.php:2089
+#: includes/Core/Abilities.php:2125
 msgid "Every row that matches."
 msgstr "일치하는 모든 행이에요."
 
-#: includes/Core/Abilities.php:2095
+#: includes/Core/Abilities.php:2131
 msgid "The admin screen with this list."
 msgstr "이 목록이 있는 관리자 화면이에요."
 
-#: includes/Core/Abilities.php:2102
+#: includes/Core/Abilities.php:2138
 msgid ""
 "Answers 10 rows unless per_page says otherwise (100 at most), with total, "
 "has_more and more_url, the admin screen with the rest."
@@ -4520,21 +4570,21 @@ msgstr ""
 "per_page에서 다르게 지정하지 않으면 10개 행을 응답해요(최대 100개). total, has_more, more_url을 함께 "
 "주고, more_url은 나머지 행을 볼 수 있는 관리자 화면이에요."
 
-#: includes/Core/Abilities.php:2479
+#: includes/Core/Abilities.php:2515
 msgid "Send a list of role slugs."
 msgstr "역할 슬러그 목록을 보내 주세요."
 
-#: includes/Core/Abilities.php:2485
+#: includes/Core/Abilities.php:2521
 #. translators: %s: role slugs.
 #, php-format
 msgid "This site has no role: %s"
 msgstr "이 사이트에는 %s 역할이 없어요."
 
-#: includes/Core/Abilities.php:2498
+#: includes/Core/Abilities.php:2534
 msgid "Not one of the layout choices."
 msgstr "배치 옵션 중 하나가 아니에요."
 
-#: includes/Core/Abilities.php:2609
+#: includes/Core/Abilities.php:2645
 #. translators: %s: file name.
 #, php-format
 msgid "%s is missing from the plugin."
@@ -4547,10 +4597,13 @@ msgid "Collections"
 msgstr "컬렉션"
 
 #: includes/Core/DashboardSections.php:450
-#: includes/Privacy/MemberDataMap.php:85 includes/Services/GDPRService.php:303
-#: includes/Social/FavoriteService.php:83
-msgid "Favorites"
-msgstr "즐겨찾기"
+#: includes/Privacy/MemberDataMap.php:85
+#: includes/REST/Controller/CollectionController.php:613
+#: includes/Services/GDPRService.php:303 includes/Social/FavoriteService.php:83
+#: templates/partials/shared-ui-frame.php:96
+#: templates/partials/shared-ui-frame.php:578
+msgid "Saved"
+msgstr "저장됨"
 
 #: includes/Core/DashboardSections.php:468
 msgid "Edit profile"
@@ -4683,8 +4736,9 @@ msgstr "미디어 카테고리"
 msgid "Categories"
 msgstr "카테고리"
 
-#: includes/Core/Plugin.php:1662
+#: includes/Core/Plugin.php:1662 includes/Services/UploadService.php:1336
 #. translators: %s: size limit, e.g. "100 MB".
+#. translators: %s: maximum file size, e.g. "10 MB".
 #, php-format
 msgid "This file is larger than %s, the most this site accepts."
 msgstr "이 파일은 사이트에서 허용하는 최대 크기인 %s보다 커요."
@@ -4958,10 +5012,10 @@ msgstr "그룹 정보"
 msgid "Rename"
 msgstr "이름 바꾸기"
 
-#: includes/Core/Plugin.php:3137 templates/album.php:224
-#: templates/media-single.php:709 templates/media-single.php:753
-#: templates/media-single.php:825 templates/media-single.php:882
-#: templates/partials/chat-conversation.php:82
+#: includes/Core/Plugin.php:3137 includes/Core/TemplateHelpers.php:3248
+#: templates/album.php:224 templates/media-single.php:709
+#: templates/media-single.php:753 templates/media-single.php:825
+#: templates/media-single.php:882 templates/partials/chat-conversation.php:82
 #: templates/partials/dashboard-content.php:1552
 #: templates/partials/dashboard-content.php:1680
 #: templates/partials/profile-edit-panel.php:167
@@ -5352,7 +5406,7 @@ msgstr "미디어 업로드"
 msgid "%s+ items"
 msgstr "%s+ 항목"
 
-#: includes/Core/TemplateHelpers.php:2673 templates/admin/documents.php:86
+#: includes/Core/TemplateHelpers.php:2673 templates/admin/documents.php:105
 msgid "All types"
 msgstr "모든 유형"
 
@@ -5512,20 +5566,16 @@ msgid "Network error."
 msgstr "네트워크 오류가 발생했어요."
 
 #: includes/Core/TemplateHelpers.php:3242
-msgid "Please log in to favorite."
-msgstr "즐겨찾기에 추가하려면 로그인해 주세요."
+msgid "Please log in to save."
+msgstr "저장하려면 로그인해 주세요."
 
 #: includes/Core/TemplateHelpers.php:3243
-msgid "Could not update favorite."
-msgstr "즐겨찾기를 업데이트하지 못했어요."
-
-#: includes/Core/TemplateHelpers.php:3248 templates/media-single.php:729
-msgid "Add to favorites"
-msgstr "즐겨찾기에 추가"
+msgid "Could not save. Please try again."
+msgstr "저장하지 못했어요. 다시 시도해 주세요."
 
 #: includes/Core/TemplateHelpers.php:3249
-msgid "Remove from favorites"
-msgstr "즐겨찾기에서 제거"
+msgid "Remove from saved"
+msgstr "저장 목록에서 삭제"
 
 #: includes/Core/TemplateHelpers.php:3251
 msgid "Please log in to comment."
@@ -5761,8 +5811,8 @@ msgstr[0] "%1$s님이 %3$s 앨범에 사진 %2$d장을 업로드했어요."
 #: includes/REST/Controller/AlbumController.php:475
 #: includes/REST/Controller/AlbumController.php:555
 #: includes/REST/Controller/AlbumController.php:718
-#: includes/REST/Controller/BulkController.php:323
-#: includes/REST/Controller/BulkController.php:331
+#: includes/REST/Controller/BulkController.php:328
+#: includes/REST/Controller/BulkController.php:336
 #: includes/Services/AlbumService.php:493
 #: includes/Services/AlbumService.php:1143 templates/album.php:40
 msgid "Album not found."
@@ -6331,7 +6381,7 @@ msgstr "종료됨 (미디어 삭제됨)"
 msgid "Closed (reported item removed)"
 msgstr "종료됨 (신고된 항목 삭제됨)"
 
-#: includes/REST/CommunityPrivacyGate.php:395
+#: includes/REST/CommunityPrivacyGate.php:463
 msgid "This community is private. Please log in to view it."
 msgstr "이 커뮤니티는 비공개예요. 보려면 로그인해 주세요."
 
@@ -6354,8 +6404,8 @@ msgid "Your account will be permanently deleted on %s. You can cancel until then
 msgstr "계정이 %s에 영구적으로 삭제됩니다. 그때까지는 취소할 수 있습니다."
 
 #: includes/REST/Controller/AlbumController.php:489
-#: includes/REST/Controller/BulkController.php:151
-#: includes/REST/Controller/MediaController.php:1219
+#: includes/REST/Controller/BulkController.php:152
+#: includes/REST/Controller/MediaController.php:1194
 msgid "Privacy is set by the site owner, so it cannot be edited here."
 msgstr "공개 범위는 사이트 관리자가 설정하므로 여기서 수정할 수 없습니다."
 
@@ -6425,47 +6475,47 @@ msgstr "로그인 시도가 너무 많습니다. 몇 분 후에 다시 시도해
 msgid "MediaVerse app"
 msgstr "MediaVerse 앱"
 
-#: includes/REST/Controller/BulkController.php:96
+#: includes/REST/Controller/BulkController.php:97
 msgid "No media IDs provided."
 msgstr "미디어 ID가 제공되지 않았습니다."
 
-#: includes/REST/Controller/BulkController.php:100
+#: includes/REST/Controller/BulkController.php:101
 msgid "Maximum 100 items per bulk operation."
 msgstr "한 번의 일괄 작업에는 최대 100개 항목까지 가능합니다."
 
-#: includes/REST/Controller/BulkController.php:120
+#: includes/REST/Controller/BulkController.php:121
 msgid ""
 "Documents cannot be changed through media bulk actions. Use the document "
 "routes instead."
 msgstr "문서는 미디어 일괄 작업으로 변경할 수 없습니다. 대신 문서 전용 기능을 이용해 주세요."
 
-#: includes/REST/Controller/BulkController.php:134
+#: includes/REST/Controller/BulkController.php:135
 msgid "album_id is required for move_to_album."
 msgstr "move_to_album 작업에는 album_id가 필요합니다."
 
-#: includes/REST/Controller/BulkController.php:142
+#: includes/REST/Controller/BulkController.php:143
 msgid "privacy is required for change_privacy."
 msgstr "change_privacy 작업에는 privacy 값이 필요합니다."
 
-#: includes/REST/Controller/BulkController.php:147
-#: includes/REST/Controller/MediaController.php:1238
+#: includes/REST/Controller/BulkController.php:148
+#: includes/REST/Controller/MediaController.php:1212
 #: includes/Services/UploadService.php:128
 msgid "That privacy level is not available on this site."
 msgstr "이 사이트에서는 해당 공개 범위를 사용할 수 없습니다."
 
-#: includes/REST/Controller/BulkController.php:159
+#: includes/REST/Controller/BulkController.php:164
 msgid "tags is required for add_tags."
 msgstr "add_tags 작업에는 tags 값이 필요합니다."
 
-#: includes/REST/Controller/BulkController.php:165
+#: includes/REST/Controller/BulkController.php:170
 msgid "Invalid bulk action."
 msgstr "유효하지 않은 일괄 작업이에요."
 
-#: includes/REST/Controller/BulkController.php:333
+#: includes/REST/Controller/BulkController.php:338
 msgid "You do not have permission to add items to this album."
 msgstr "이 앨범에 항목을 추가할 권한이 없습니다."
 
-#: includes/REST/Controller/BulkController.php:432
+#: includes/REST/Controller/BulkController.php:438
 msgid "You do not have permission for bulk operations."
 msgstr "일괄 작업을 수행할 권한이 없습니다."
 
@@ -6489,13 +6539,13 @@ msgstr "컬렉션 제목을 입력해 주세요."
 
 #: includes/REST/Controller/CollectionController.php:396
 msgid ""
-"Your Favorites collection keeps its name and stays private. You can change "
-"its description."
-msgstr "즐겨찾기 컬렉션의 이름은 그대로 유지되며 항상 비공개입니다. 설명만 변경할 수 있습니다."
+"Your Saved collection keeps its name and stays private. You can change its "
+"description."
+msgstr "저장된 컬렉션은 이름을 유지하고 비공개로 남아요. 설명은 바꿀 수 있어요."
 
 #: includes/REST/Controller/CollectionController.php:441
-msgid "Your Favorites collection cannot be deleted. Remove items from it instead."
-msgstr "즐겨찾기 컬렉션은 삭제할 수 없습니다. 대신 컬렉션에서 항목을 제거해 주세요."
+msgid "Your Saved collection cannot be deleted. Remove items from it instead."
+msgstr "저장된 컬렉션은 삭제할 수 없어요. 대신 항목을 제거해 주세요."
 
 #: includes/REST/Controller/CollectionController.php:457
 msgid "Failed to delete collection."
@@ -6523,24 +6573,24 @@ msgstr "이전"
 #: includes/REST/Controller/CommentController.php:275
 #: includes/REST/Controller/FavoriteController.php:184
 #: includes/REST/Controller/FavoriteController.php:193
-#: includes/REST/Controller/MediaController.php:805
-#: includes/REST/Controller/MediaController.php:814
-#: includes/REST/Controller/MediaController.php:877
-#: includes/REST/Controller/MediaController.php:890
-#: includes/REST/Controller/MediaController.php:1146
-#: includes/REST/Controller/MediaController.php:1485
-#: includes/REST/Controller/MediaController.php:1837
-#: includes/REST/Controller/MediaController.php:1923
-#: includes/REST/Controller/MediaController.php:1930
-#: includes/REST/Controller/MediaController.php:2017
-#: includes/REST/Controller/MediaController.php:2024
-#: includes/REST/Controller/MediaController.php:2117
-#: includes/REST/Controller/MediaController.php:2123
-#: includes/REST/Controller/MediaController.php:2186
-#: includes/REST/Controller/MediaController.php:2208
-#: includes/REST/Controller/MediaController.php:2274
-#: includes/REST/Controller/MediaController.php:2281
-#: includes/REST/Controller/MediaController.php:2323
+#: includes/REST/Controller/MediaController.php:824
+#: includes/REST/Controller/MediaController.php:833
+#: includes/REST/Controller/MediaController.php:896
+#: includes/REST/Controller/MediaController.php:909
+#: includes/REST/Controller/MediaController.php:1261
+#: includes/REST/Controller/MediaController.php:1536
+#: includes/REST/Controller/MediaController.php:1888
+#: includes/REST/Controller/MediaController.php:1974
+#: includes/REST/Controller/MediaController.php:1981
+#: includes/REST/Controller/MediaController.php:2068
+#: includes/REST/Controller/MediaController.php:2075
+#: includes/REST/Controller/MediaController.php:2168
+#: includes/REST/Controller/MediaController.php:2174
+#: includes/REST/Controller/MediaController.php:2237
+#: includes/REST/Controller/MediaController.php:2259
+#: includes/REST/Controller/MediaController.php:2325
+#: includes/REST/Controller/MediaController.php:2332
+#: includes/REST/Controller/MediaController.php:2374
 #: includes/REST/Controller/ReactionController.php:125
 #: includes/REST/Controller/ReactionController.php:132
 #: includes/REST/Controller/ReactionController.php:173
@@ -6680,63 +6730,69 @@ msgstr ""
 "custom 또는 확장 기능으로 추가된 수준). \"space\"는 미디어가 스페이스 드라이브에 있을 때만 적용되며, 개인 "
 "드라이브에서는 private으로 처리돼요(mvs_media_drive 필터 참고)."
 
-#: includes/REST/Controller/MediaController.php:100
+#: includes/REST/Controller/MediaController.php:101
 msgid "Whether viewers may download the original file."
 msgstr "시청자가 원본 파일을 다운로드할 수 있는지 여부예요."
 
-#: includes/REST/Controller/MediaController.php:104
+#: includes/REST/Controller/MediaController.php:105
 msgid "Whether members may add new comments. Existing comments stay visible."
 msgstr "멤버가 새 댓글을 작성할 수 있는지 여부예요. 기존 댓글은 계속 표시돼요."
 
-#: includes/REST/Controller/MediaController.php:109
+#: includes/REST/Controller/MediaController.php:110
 msgid "Tag names. Send [] to clear."
 msgstr "태그 이름이에요. 모두 지우려면 []을 보내세요."
 
-#: includes/REST/Controller/MediaController.php:114
+#: includes/REST/Controller/MediaController.php:115
 msgid "Category term IDs. Send [] to clear."
 msgstr "카테고리 항목 ID예요. 모두 지우려면 []을 보내세요."
 
-#: includes/REST/Controller/MediaController.php:546
+#: includes/REST/Controller/MediaController.php:134
+msgid ""
+"User IDs who may see the item. Required when privacy changes to \"custom\" "
+"(Specific People); ignored for any other level."
+msgstr "항목을 볼 수 있는 사용자 ID예요. 공개 범위가 \"custom\"(특정 사람)으로 바뀔 때 필요하며, 다른 공개 범위에서는 무시돼요."
+
+#: includes/REST/Controller/MediaController.php:565
 msgid "Documents are not served by the media feed. Use the document routes instead."
 msgstr "문서는 미디어 피드에서 제공되지 않아요. 대신 문서 경로를 사용하세요."
 
-#: includes/REST/Controller/MediaController.php:683
+#: includes/REST/Controller/MediaController.php:702
 msgid "The after cursor needs the newest-first date order."
 msgstr "after 커서는 최신순 날짜 정렬이 필요해요."
 
-#: includes/REST/Controller/MediaController.php:968
+#: includes/REST/Controller/MediaController.php:987
 #: includes/Services/UploadService.php:97
 msgid "Chat attachments are uploaded through the messages route."
 msgstr "채팅 첨부 파일은 메시지 경로를 통해 업로드돼요."
 
-#: includes/REST/Controller/MediaController.php:1003
+#: includes/REST/Controller/MediaController.php:1027
 msgid "Stories are not available on this site."
 msgstr "이 사이트에서는 스토리를 사용할 수 없어요."
 
-#: includes/REST/Controller/MediaController.php:1169
-msgid "Media title cannot be empty."
-msgstr "미디어 제목은 비워 둘 수 없어요."
-
-#: includes/REST/Controller/MediaController.php:1230
+#: includes/REST/Controller/MediaController.php:1204
 msgid "A file sent in a message keeps the privacy of its conversation."
 msgstr "메시지로 보낸 파일은 해당 대화의 공개 범위를 유지해요."
 
-#: includes/REST/Controller/MediaController.php:1255
+#: includes/REST/Controller/MediaController.php:1229
 #: includes/Services/UploadService.php:332
 msgid "This media is not in a Space, so it cannot be limited to a Space's members."
 msgstr "이 미디어는 스페이스에 속해 있지 않아서 스페이스 멤버에게만 공개할 수 없어요."
 
-#: includes/REST/Controller/MediaController.php:1358
+#: includes/REST/Controller/MediaController.php:1284
+msgid "Media title cannot be empty."
+msgstr "미디어 제목은 비워 둘 수 없어요."
+
+#: includes/REST/Controller/MediaController.php:1409
 #. translators: %s: comma-separated category ids.
 #, php-format
 msgid "No such category: %s. Nothing was changed."
 msgstr "%s 카테고리가 없어요. 아무것도 변경되지 않았어요."
 
-#: includes/REST/Controller/MediaController.php:1383
+#: includes/REST/Controller/MediaController.php:1434
 msgid "Could not save categories for this media item."
 msgstr "이 미디어 항목의 카테고리를 저장하지 못했어요."
 
-#: includes/REST/Controller/MediaController.php:1459
+#: includes/REST/Controller/MediaController.php:1510
 #. translators: 1: kind of the item, e.g. "Audio"; 2: kind of the picked file, e.g. "Photo".
 #, php-format
 msgid ""
@@ -6744,35 +6800,35 @@ msgid ""
 "(%2$s), upload it as new media."
 msgstr "이 항목은 같은 종류의 파일(%1$s)로만 교체할 수 있어요. %2$s 파일을 공유하려면 새 미디어로 업로드해 주세요."
 
-#: includes/REST/Controller/MediaController.php:1497
+#: includes/REST/Controller/MediaController.php:1548
 msgid "Documents are replaced through the document routes, not the media routes."
 msgstr "문서는 미디어 경로가 아니라 문서 경로를 통해 교체해요."
 
-#: includes/REST/Controller/MediaController.php:1633
+#: includes/REST/Controller/MediaController.php:1684
 msgid "Failed to store the file."
 msgstr "파일을 저장하지 못했어요."
 
-#: includes/REST/Controller/MediaController.php:2034
+#: includes/REST/Controller/MediaController.php:2085
 msgid "The owner has disabled downloads for this media."
 msgstr "소유자가 이 미디어의 다운로드를 허용하지 않았어요."
 
-#: includes/REST/Controller/MediaController.php:2035
+#: includes/REST/Controller/MediaController.php:2086
 msgid "Downloads are disabled on this site."
 msgstr "이 사이트에서는 다운로드가 비활성화되어 있어요."
 
-#: includes/REST/Controller/MediaController.php:2230
+#: includes/REST/Controller/MediaController.php:2281
 msgid "You do not have permission to upload media."
 msgstr "미디어를 업로드할 권한이 없어요."
 
-#: includes/REST/Controller/MediaController.php:2293
+#: includes/REST/Controller/MediaController.php:2344
 msgid "You do not have permission to edit this media item."
 msgstr "이 미디어 항목을 편집할 권한이 없어요."
 
-#: includes/REST/Controller/MediaController.php:2303
+#: includes/REST/Controller/MediaController.php:2354
 msgid "You do not have permission to delete this media item."
 msgstr "이 미디어 항목을 삭제할 권한이 없어요."
 
-#: includes/REST/Controller/MediaController.php:2877
+#: includes/REST/Controller/MediaController.php:2927
 msgid ""
 "Resolve specific media IDs to full objects in one call (e.g. album items). "
 "Max 100, privacy-gated, order preserved."
@@ -6780,7 +6836,7 @@ msgstr ""
 "특정 미디어 ID를 한 번의 호출로 전체 객체로 변환해요(예: 앨범 항목). 최대 100개이며, 공개 범위에 따라 접근이 제한되고 "
 "순서는 유지돼요."
 
-#: includes/REST/Controller/MediaController.php:2976
+#: includes/REST/Controller/MediaController.php:3026
 msgid ""
 "Limit to one BuddyPress group's media. Group members also get items shared "
 "with the group."
@@ -6930,29 +6986,29 @@ msgstr "요청이 너무 많아요. 잠시 후 다시 시도해 주세요."
 msgid "This action is unavailable between you and this member."
 msgstr "이 멤버와는 이 작업을 할 수 없어요."
 
-#: includes/REST/RestGuards.php:153
+#: includes/REST/RestGuards.php:157
 msgid "Your account is suspended, so you cannot post or interact right now."
 msgstr "계정이 정지되어 지금은 게시하거나 상호작용할 수 없어요."
 
-#: includes/Services/AccountDeletionService.php:127
+#: includes/Services/AccountDeletionService.php:139
 msgid "Account not found."
 msgstr "계정을 찾을 수 없습니다."
 
-#: includes/Services/AccountDeletionService.php:138
+#: includes/Services/AccountDeletionService.php:150
 msgid ""
 "Administrators cannot delete their own account here. Ask another "
 "administrator, or remove your admin role first."
 msgstr "관리자는 여기에서 자신의 계정을 삭제할 수 없어요. 다른 관리자에게 요청하거나, 먼저 관리자 권한을 제거해 주세요."
 
-#: includes/Services/AccountDeletionService.php:146
+#: includes/Services/AccountDeletionService.php:158
 msgid "That password is not correct."
 msgstr "비밀번호가 올바르지 않아요."
 
-#: includes/Services/AccountDeletionService.php:158
+#: includes/Services/AccountDeletionService.php:170
 msgid "Your account and content have been permanently deleted."
 msgstr "계정과 콘텐츠가 영구적으로 삭제되었어요."
 
-#: includes/Services/AccountDeletionService.php:199
+#: includes/Services/AccountDeletionService.php:211
 #. translators: %s: date the account will be deleted.
 #, php-format
 msgid ""
@@ -6960,15 +7016,15 @@ msgid ""
 "cancel."
 msgstr "계정이 %s에 영구적으로 삭제될 예정이에요. 그 전에 로그인하면 삭제를 취소할 수 있어요."
 
-#: includes/Services/AccountDeletionService.php:215
+#: includes/Services/AccountDeletionService.php:227
 msgid "No deletion is scheduled for this account."
 msgstr "이 계정은 삭제 예정이 아니에요."
 
-#: includes/Services/AccountDeletionService.php:237
+#: includes/Services/AccountDeletionService.php:249
 msgid "Your account is no longer scheduled for deletion."
 msgstr "계정이 더 이상 삭제 예정이 아니에요."
 
-#: includes/Services/AdminAggregatesService.php:465
+#: includes/Services/AdminAggregatesService.php:467
 msgid "Other / external"
 msgstr "기타 / 외부"
 
@@ -7192,9 +7248,9 @@ msgstr ""
 
 #: includes/Services/GDPRService.php:493
 msgid ""
-"Reactions, comments, follows, favorites and mentions are stored in our "
+"Reactions, comments, follows, saved items and mentions are stored in our "
 "database and linked to your account."
-msgstr "반응, 댓글, 팔로우, 즐겨찾기, 멘션은 데이터베이스에 저장되고 회원님의 계정과 연결돼요."
+msgstr "반응, 댓글, 팔로우, 저장한 항목, 멘션은 데이터베이스에 저장되고 회원 계정과 연결돼요."
 
 #: includes/Services/GDPRService.php:494
 msgid ""
@@ -7550,11 +7606,15 @@ msgstr ""
 msgid "This HEIC photo could not be converted. Share it as JPEG and try again."
 msgstr "이 HEIC 사진은 변환할 수 없었어요. JPEG 형식으로 공유한 후 다시 시도해 주세요."
 
-#: includes/Services/ImageMetadataStripper.php:257
+#: includes/Services/ImageMetadataStripper.php:259
 msgid ""
 "This image could not be read. Save it again from a photo app and upload the "
 "copy."
 msgstr "이 이미지를 읽을 수 없어요. 사진 앱에서 다시 저장한 후 그 사본을 업로드해 주세요."
+
+#: includes/Services/PrivacyService.php:1057
+msgid "Choose at least one person to share this with."
+msgstr "공유할 사람을 한 명 이상 선택해 주세요."
 
 #: includes/Services/ProfileService.php:225
 msgid "No valid fields to update."
@@ -7708,12 +7768,6 @@ msgstr "PDF 파일은 미디어가 아닌 문서 라이브러리에 업로드돼
 #: includes/Services/UploadService.php:1295
 msgid "This file type is not supported."
 msgstr "지원하지 않는 파일 형식이에요."
-
-#: includes/Services/UploadService.php:1336
-#. translators: %s: max size in MB
-#, php-format
-msgid "File exceeds the maximum upload size of %s MB."
-msgstr "파일이 최대 업로드 용량 %s MB를 초과해요."
 
 #: includes/Shortcodes/Shortcodes.php:94
 msgid "This block needs MediaVerse Pro."
@@ -7945,14 +7999,14 @@ msgstr "%s님이 나를 언급했어요."
 #: includes/Social/NotificationService.php:808
 #. translators: 1: user name, 2: media title
 #, php-format
-msgid "%1$s favorited %2$s"
-msgstr "%1$s님이 “%2$s”에 좋아요를 눌렀습니다."
+msgid "%1$s saved %2$s"
+msgstr "%1$s님이 %2$s을(를) 저장했어요."
 
 #: includes/Social/NotificationService.php:811
 #. translators: %s: user name
 #, php-format
-msgid "%s favorited your media"
-msgstr "%s님이 회원님의 미디어에 좋아요를 눌렀습니다."
+msgid "%s saved your media"
+msgstr "%s님이 회원님의 미디어를 저장했어요."
 
 #: includes/Social/NotificationService.php:815
 #. translators: %s: user name
@@ -8316,85 +8370,73 @@ msgstr "소유자"
 
 #: templates/admin/document-single.php:162
 #: templates/admin/document-single.php:166
-#: templates/admin/document-single.php:170 templates/admin/documents.php:325
-#: templates/admin/documents.php:328 templates/admin/documents.php:329
+#: templates/admin/document-single.php:170 templates/admin/documents.php:347
+#: templates/admin/documents.php:350 templates/admin/documents.php:351
 #: templates/documents.php:247 templates/media-single.php:111
 msgid "Unknown"
 msgstr "알 수 없음"
 
-#: templates/admin/document-single.php:182 templates/admin/documents.php:226
+#: templates/admin/document-single.php:182 templates/admin/documents.php:248
 msgid "View on site"
 msgstr "사이트에서 보기"
 
-#: templates/admin/documents.php:63
+#: templates/admin/documents.php:76
 msgid ""
 "Every document members have uploaded. Open one to fix its title, slug or "
 "tags."
 msgstr "멤버가 업로드한 모든 문서예요. 문서를 열어 제목, 슬러그 또는 태그를 수정하세요."
 
-#: templates/admin/documents.php:81 templates/documents.php:82
+#: templates/admin/documents.php:100 templates/documents.php:82
 msgid "Search documents"
 msgstr "문서 검색"
 
-#: templates/admin/documents.php:82
+#: templates/admin/documents.php:101
 msgid "Search by title"
 msgstr "제목으로 검색"
 
-#: templates/admin/documents.php:84
-msgid "Filter by type"
-msgstr "유형별 필터"
-
-#: templates/admin/documents.php:94
-msgid "Filter by privacy"
-msgstr "공개 범위 필터"
-
-#: templates/admin/documents.php:96
+#: templates/admin/documents.php:115
 msgid "All privacy levels"
 msgstr "모든 공개 범위"
 
-#: templates/admin/documents.php:115
+#: templates/admin/documents.php:134
 msgid "No documents match these filters."
 msgstr "이 필터와 일치하는 문서가 없어요."
 
-#: templates/admin/documents.php:124
+#: templates/admin/documents.php:143
 msgid "No documents have been uploaded yet."
 msgstr "아직 업로드된 문서가 없어요."
 
-#: templates/admin/documents.php:125
+#: templates/admin/documents.php:144
 msgid "Documents uploaded by members appear here."
 msgstr "멤버가 업로드한 문서가 여기에 표시돼요."
 
-#: templates/admin/documents.php:137
-msgid "Bulk action"
-msgstr "일괄 작업"
-
-#: templates/admin/documents.php:140
+#: templates/admin/documents.php:162
 msgid "Move to trash"
 msgstr "휴지통으로 이동"
 
-#: templates/admin/documents.php:151 templates/documents.php:161
+#: templates/admin/documents.php:173 templates/documents.php:161
 #. translators: %s: number of documents.
 #, php-format
 msgid "%s document"
 msgid_plural "%s documents"
 msgstr[0] "문서 %s개"
 
-#: templates/admin/documents.php:163 templates/explore.php:478
+#: templates/admin/documents.php:185 templates/explore.php:478
 #: templates/partials/dashboard-content.php:930
 msgid "Select all"
 msgstr "모두 선택"
 
-#: templates/admin/documents.php:188
+#: templates/admin/documents.php:210
 #. translators: %s: document title.
 #, php-format
 msgid "Select %s"
 msgstr "%s 선택"
 
-#: templates/admin/documents.php:213
+#: templates/admin/documents.php:235
 msgid "Trashed"
 msgstr "휴지통"
 
-#: templates/admin/documents.php:291
+#: templates/admin/documents.php:313
 msgid "Delete this document permanently? This cannot be undone."
 msgstr "이 문서를 영구적으로 삭제할까요? 이 작업은 되돌릴 수 없어요."
 
@@ -9075,8 +9117,8 @@ msgid "Album created!"
 msgstr "앨범을 만들었어요!"
 
 #: templates/partials/dashboard-content.php:274
-msgid "Removed from favorites."
-msgstr "즐겨찾기에서 제거했어요."
+msgid "Removed from saved."
+msgstr "저장 목록에서 삭제했어요."
 
 #: templates/partials/dashboard-content.php:276
 msgid "Collection updated!"
@@ -9200,20 +9242,20 @@ msgid "Create an album to group your own uploads."
 msgstr "내 업로드를 묶으려면 앨범을 만들어 보세요."
 
 #: templates/partials/dashboard-content.php:1151
-msgid "Favorites: everything you saved."
-msgstr "즐겨찾기: 저장한 모든 항목이 모여 있어요."
+msgid "Saved: everything you saved."
+msgstr "저장됨: 저장한 모든 항목이에요."
 
 #: templates/partials/dashboard-content.php:1174
-msgid "Search your favorites"
-msgstr "내 즐겨찾기 검색"
+msgid "Search your saved media"
+msgstr "저장한 미디어 검색"
 
 #: templates/partials/dashboard-content.php:1249
-msgid "No favourites yet"
-msgstr "아직 즐겨찾기가 없어요"
+msgid "Nothing saved yet"
+msgstr "아직 저장한 항목이 없어요"
 
 #: templates/partials/dashboard-content.php:1250
-msgid "Media you favourite appears here so you can find it again."
-msgstr "즐겨찾기한 미디어가 여기에 표시되어 나중에 다시 찾을 수 있어요."
+msgid "Photos and videos you save appear here so you can find them again."
+msgstr "저장한 사진과 동영상이 여기에 표시되어 다시 찾을 수 있어요."
 
 #: templates/partials/dashboard-content.php:1277
 msgid "Media from anyone on the site: what you saved, or what your rules gather."
@@ -9252,9 +9294,9 @@ msgstr "직접 설정한 규칙에 따라 자동으로 채워지는 스마트 �
 
 #: templates/partials/dashboard-content.php:1436
 msgid ""
-"Your Favorites collection keeps its name and stays private: only you can "
-"see it. You can change its description."
-msgstr "즐겨찾기 컬렉션의 이름은 바꿀 수 없고 비공개로 유지돼요. 나만 볼 수 있어요. 설명은 바꿀 수 있어요."
+"Your Saved collection keeps its name and stays private: only you can see "
+"it. You can change its description."
+msgstr "저장된 컬렉션은 이름을 유지하고 비공개로 남아요. 회원님만 볼 수 있어요. 설명은 바꿀 수 있어요."
 
 #: templates/partials/dashboard-content.php:1444
 #: build/blocks/album-viewer/index.js:1 build/blocks/explore-feed/index.js:1
@@ -9454,11 +9496,6 @@ msgstr "신고가 접수됐어요. 감사합니다."
 msgid "Already reported or error occurred."
 msgstr "이미 신고되었거나 오류가 발생했어요."
 
-#: templates/partials/shared-ui-frame.php:96
-#: templates/partials/shared-ui-frame.php:578
-msgid "Saved"
-msgstr "저장됨"
-
 #: templates/partials/shared-ui-frame.php:98
 #: templates/partials/shared-ui-frame.php:566
 msgid "Favorited"
@@ -9585,8 +9622,8 @@ msgid "Save this media to a collection"
 msgstr "이 미디어를 컬렉션에 저장"
 
 #: templates/partials/shared-ui-frame.php:578
-msgid "Save to your Favorites"
-msgstr "내 즐겨찾기에 저장"
+msgid "Save this media"
+msgstr "이 미디어 저장"
 
 #: templates/partials/shared-ui-frame.php:610
 msgid "Download this media to your device"
@@ -10787,6 +10824,78 @@ msgstr "48px"
 msgctxt "Space size name"
 msgid "64px"
 msgstr "64px"
+
+#~ msgid "Only the owner. A Favorites collection is always private."
+#~ msgstr "소유자만 볼 수 있습니다. 즐겨찾기 컬렉션은 항상 비공개입니다."
+
+#~ msgid "Manual: the member fills it with the Favorite button on any media item."
+#~ msgstr "수동: 멤버가 미디어 항목의 즐겨찾기 버튼을 눌러 컬렉션을 채웁니다."
+
+#~ msgid "Social features: reactions, comments, favorites, follows"
+#~ msgstr "소셜 기능: 반응, 댓글, 즐겨찾기, 팔로우"
+
+#~ msgid "Favorites"
+#~ msgstr "즐겨찾기"
+
+#~ msgid "Please log in to favorite."
+#~ msgstr "즐겨찾기에 추가하려면 로그인해 주세요."
+
+#~ msgid "Could not update favorite."
+#~ msgstr "즐겨찾기를 업데이트하지 못했어요."
+
+#~ msgid "Add to favorites"
+#~ msgstr "즐겨찾기에 추가"
+
+#~ msgid "Remove from favorites"
+#~ msgstr "즐겨찾기에서 제거"
+
+#~ msgid ""
+#~ "Your Favorites collection keeps its name and stays private. You can change "
+#~ "its description."
+#~ msgstr "즐겨찾기 컬렉션의 이름은 그대로 유지되며 항상 비공개입니다. 설명만 변경할 수 있습니다."
+
+#~ msgid "Your Favorites collection cannot be deleted. Remove items from it instead."
+#~ msgstr "즐겨찾기 컬렉션은 삭제할 수 없습니다. 대신 컬렉션에서 항목을 제거해 주세요."
+
+#~ msgid ""
+#~ "Reactions, comments, follows, favorites and mentions are stored in our "
+#~ "database and linked to your account."
+#~ msgstr "반응, 댓글, 팔로우, 즐겨찾기, 멘션은 데이터베이스에 저장되고 회원님의 계정과 연결돼요."
+
+#, php-format
+#~ msgid "File exceeds the maximum upload size of %s MB."
+#~ msgstr "파일이 최대 업로드 용량 %s MB를 초과해요."
+
+#, php-format
+#~ msgid "%1$s favorited %2$s"
+#~ msgstr "%1$s님이 “%2$s”에 좋아요를 눌렀습니다."
+
+#, php-format
+#~ msgid "%s favorited your media"
+#~ msgstr "%s님이 회원님의 미디어에 좋아요를 눌렀습니다."
+
+#~ msgid "Removed from favorites."
+#~ msgstr "즐겨찾기에서 제거했어요."
+
+#~ msgid "Favorites: everything you saved."
+#~ msgstr "즐겨찾기: 저장한 모든 항목이 모여 있어요."
+
+#~ msgid "Search your favorites"
+#~ msgstr "내 즐겨찾기 검색"
+
+#~ msgid "No favourites yet"
+#~ msgstr "아직 즐겨찾기가 없어요"
+
+#~ msgid "Media you favourite appears here so you can find it again."
+#~ msgstr "즐겨찾기한 미디어가 여기에 표시되어 나중에 다시 찾을 수 있어요."
+
+#~ msgid ""
+#~ "Your Favorites collection keeps its name and stays private: only you can "
+#~ "see it. You can change its description."
+#~ msgstr "즐겨찾기 컬렉션의 이름은 바꿀 수 없고 비공개로 유지돼요. 나만 볼 수 있어요. 설명은 바꿀 수 있어요."
+
+#~ msgid "Save to your Favorites"
+#~ msgstr "내 즐겨찾기에 저장"
 
 #~ msgid "Media management, social, and content abilities."
 #~ msgstr "미디어 관리, 소셜, 콘텐츠 관련 기능이에요."

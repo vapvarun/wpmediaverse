@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: MediaVerse 2.6.2\n"
 "Report-Msgid-Bugs-To: https://wbcomdesigns.com/support/\n"
-"POT-Creation-Date: 2026-12-24T03:30:48+00:00\n"
+"POT-Creation-Date: 2026-12-24T18:48:49+00:00\n"
 "PO-Revision-Date: 2026-10-13 13:26:36+00:00\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -124,14 +124,15 @@ msgstr "(zonder titel)"
 msgid "Search media..."
 msgstr "Media zoeken..."
 
-#: build/blocks/explore-feed/render.php:119 templates/explore.php:195
+#: build/blocks/explore-feed/render.php:119
+#: includes/Admin/MediaListPage.php:201 templates/explore.php:195
 #: templates/explore.php:200
 msgid "Search media"
 msgstr "Media zoeken"
 
 #: build/blocks/explore-feed/render.php:152
-#: includes/Admin/MediaListPage.php:307 templates/documents.php:95
-#: templates/partials/chat-list.php:39
+#: includes/Admin/MediaListPage.php:307 templates/admin/documents.php:92
+#: templates/documents.php:95 templates/partials/chat-list.php:39
 #: templates/partials/explore-tag-cloud.php:78
 #: build/blocks/album-viewer/index.js:1 build/blocks/explore-feed/index.js:1
 #: build/blocks/media-grid/index.js:1 build/blocks/media-player/index.js:1
@@ -190,33 +191,33 @@ msgid "Loading..."
 msgstr "Laden..."
 
 #: build/blocks/explore-feed/render.php:225
-#: build/blocks/media-grid/render.php:387 includes/Admin/MediaListPage.php:249
+#: build/blocks/media-grid/render.php:391 includes/Admin/MediaListPage.php:249
 #: templates/partials/dashboard-content.php:995
 msgid "No media yet"
 msgstr "Nog geen media"
 
 #: build/blocks/explore-feed/render.php:226
-#: build/blocks/media-grid/render.php:388
+#: build/blocks/media-grid/render.php:392
 msgid "No media items found."
 msgstr "Geen mediaitems gevonden."
 
-#: build/blocks/media-grid/render.php:348 includes/Core/Plugin.php:152
+#: build/blocks/media-grid/render.php:350 includes/Core/Plugin.php:152
 #: includes/Core/TemplateHelpers.php:1891
 msgid "View media"
 msgstr "Media bekijken"
 
-#: build/blocks/media-grid/render.php:361
+#: build/blocks/media-grid/render.php:363
 #. translators: 1: current page, 2: total pages
 #, php-format
 msgid "Page %1$d of %2$d (%3$d items)"
 msgstr "Pagina %1$d van %2$d (%3$d items)"
 
-#: build/blocks/media-grid/render.php:371 templates/documents.php:265
+#: build/blocks/media-grid/render.php:375 templates/documents.php:265
 #: templates/partials/shared-ui-frame.php:450
 msgid "Previous"
 msgstr "Vorige"
 
-#: build/blocks/media-grid/render.php:372 templates/documents.php:282
+#: build/blocks/media-grid/render.php:376 templates/documents.php:282
 #: templates/partials/shared-ui-frame.php:488
 msgid "Next"
 msgstr "Volgende"
@@ -302,9 +303,8 @@ msgstr "Populairste media"
 #: includes/Admin/ModerationQueue.php:443 includes/Admin/OverviewPage.php:452
 #: includes/Admin/StatsPage.php:280 includes/Admin/TagManagementPage.php:871
 #: includes/Services/GDPRService.php:169 templates/admin/document-single.php:70
-#: templates/admin/documents.php:166 templates/admin/documents.php:195
-#: templates/album.php:202 templates/documents.php:170
-#: templates/partials/dashboard-content.php:1430
+#: templates/admin/documents.php:188 templates/album.php:202
+#: templates/documents.php:170 templates/partials/dashboard-content.php:1430
 #: templates/partials/dashboard-content.php:1577
 #: templates/partials/media-edit-form.php:30 build/blocks/media-grid/index.js:1
 msgid "Title"
@@ -611,7 +611,7 @@ msgstr "Je hebt geen toestemming om deze pdf te bekijken."
 msgid "PDF document"
 msgstr "PDF-document"
 
-#: cleanup-demo-data.php:53 includes/Core/Abilities.php:1063
+#: cleanup-demo-data.php:53 includes/Core/Abilities.php:1099
 msgid "This site has no demo content to remove."
 msgstr "Deze site heeft geen demo-inhoud om te verwijderen."
 
@@ -705,12 +705,12 @@ msgid "Who can see this collection"
 msgstr "Wie kan deze collectie zien"
 
 #: includes/Admin/CollectionMetaBox.php:220
-msgid "Only the owner. A Favorites collection is always private."
-msgstr "Alleen de eigenaar. Een favorietencollectie is altijd privé."
+msgid "Only the owner. A Saved collection is always private."
+msgstr "Alleen de eigenaar. Een opgeslagen verzameling is altijd privé."
 
 #: includes/Admin/CollectionMetaBox.php:234
-msgid "Manual: the member fills it with the Favorite button on any media item."
-msgstr "Handmatig: het lid vult deze in met de knop Favoriet bij elk mediaitem."
+msgid "Manual: the member fills it with the Save button on any media item."
+msgstr "Handmatig: het lid vult hem in met de knop Opslaan bij elk mediaitem."
 
 #: includes/Admin/CollectionMetaBox.php:252
 #: templates/partials/dashboard-content.php:1482
@@ -772,7 +772,7 @@ msgstr "Categorie"
 #: includes/Admin/MediaListPage.php:215 includes/Admin/MediaListPage.php:268
 #: includes/Admin/ModerationQueue.php:444 includes/Admin/OverviewPage.php:453
 #: includes/REST/Controller/CollectionController.php:685
-#: templates/admin/documents.php:169 templates/admin/documents.php:329
+#: templates/admin/documents.php:191 templates/admin/documents.php:351
 #: templates/partials/dashboard-content.php:1511
 msgid "Author"
 msgstr "Auteur"
@@ -781,8 +781,8 @@ msgstr "Auteur"
 #: includes/Admin/MediaListPage.php:217 includes/Admin/MediaListPage.php:270
 #: includes/Messaging/ChatFiles.php:363
 #: includes/REST/Controller/CollectionController.php:686
-#: includes/Services/GDPRService.php:181 templates/admin/documents.php:170
-#: templates/admin/documents.php:330 templates/album.php:214
+#: includes/Services/GDPRService.php:181 templates/admin/documents.php:192
+#: templates/admin/documents.php:352 templates/album.php:214
 #: templates/partials/dashboard-content.php:1512
 #: templates/partials/dashboard-content.php:1594
 #: templates/partials/media-edit-form.php:84
@@ -875,20 +875,20 @@ msgstr "Regel verwijderen"
 msgid "You do not have permission to view this page."
 msgstr "Je hebt geen toestemming om deze pagina te bekijken."
 
-#: includes/Admin/DocumentListPage.php:132
+#: includes/Admin/DocumentListPage.php:134
 msgid "The document list could not be loaded."
 msgstr "De documentenlijst kon niet worden geladen."
 
-#: includes/Admin/DocumentListPage.php:165
-#: includes/Admin/DocumentListPage.php:176
+#: includes/Admin/DocumentListPage.php:168
+#: includes/Admin/DocumentListPage.php:179
 msgid "That document could not be found."
 msgstr "Dat document kon niet worden gevonden."
 
-#: includes/Admin/DocumentListPage.php:543
+#: includes/Admin/DocumentListPage.php:546
 msgid "Select at least one document first."
 msgstr "Selecteer eerst minstens één document."
 
-#: includes/Admin/DocumentListPage.php:553
+#: includes/Admin/DocumentListPage.php:556
 #. translators: %s: number of documents.
 #, php-format
 msgid "%s document moved to trash."
@@ -896,7 +896,7 @@ msgid_plural "%s documents moved to trash."
 msgstr[0] "%s document naar de prullenbak verplaatst."
 msgstr[1] "%s documenten naar de prullenbak verplaatst."
 
-#: includes/Admin/DocumentListPage.php:557
+#: includes/Admin/DocumentListPage.php:560
 #. translators: %s: number of documents.
 #, php-format
 msgid "%s document restored."
@@ -904,7 +904,7 @@ msgid_plural "%s documents restored."
 msgstr[0] "%s document hersteld."
 msgstr[1] "%s documenten hersteld."
 
-#: includes/Admin/DocumentListPage.php:561
+#: includes/Admin/DocumentListPage.php:564
 #. translators: %s: number of documents.
 #, php-format
 msgid "%s document deleted."
@@ -912,11 +912,11 @@ msgid_plural "%s documents deleted."
 msgstr[0] "%s document verwijderd."
 msgstr[1] "%s documenten verwijderd."
 
-#: includes/Admin/DocumentListPage.php:564
+#: includes/Admin/DocumentListPage.php:567
 msgid "Document updated."
 msgstr "Document bijgewerkt."
 
-#: includes/Admin/DocumentListPage.php:569
+#: includes/Admin/DocumentListPage.php:572
 msgid "A document needs a title, so nothing was saved."
 msgstr "Een document heeft een titel nodig, dus er is niets opgeslagen."
 
@@ -1054,7 +1054,7 @@ msgid "All Contexts"
 msgstr "Alle contexten"
 
 #: includes/Admin/LogViewerPage.php:180 includes/Admin/MediaListPage.php:197
-#: templates/admin/documents.php:104
+#: templates/admin/documents.php:123
 msgid "Filter"
 msgstr "Filter"
 
@@ -1174,7 +1174,7 @@ msgstr "Beheer alle geüploade media in je community."
 msgid "Select bulk action"
 msgstr "Bulkactie kiezen"
 
-#: includes/Admin/MediaListPage.php:151 templates/admin/documents.php:139
+#: includes/Admin/MediaListPage.php:151 templates/admin/documents.php:158
 #: templates/explore.php:446 templates/partials/dashboard-content.php:889
 msgid "Bulk actions"
 msgstr "Bulkacties"
@@ -1182,14 +1182,22 @@ msgstr "Bulkacties"
 #: includes/Admin/MediaListPage.php:156 includes/Admin/ModerationQueue.php:417
 #: includes/Admin/TagManagementPage.php:209
 #: includes/Admin/TagManagementPage.php:265
-#: includes/Core/TemplateHelpers.php:2692 templates/admin/documents.php:144
+#: includes/Core/TemplateHelpers.php:2692 templates/admin/documents.php:166
 #: templates/documents.php:179
 msgid "Apply"
 msgstr "Toepassen"
 
+#: includes/Admin/MediaListPage.php:160 templates/admin/documents.php:103
+msgid "Filter by type"
+msgstr "Filter op type"
+
 #: includes/Admin/MediaListPage.php:161
 msgid "All Types"
 msgstr "Alle types"
+
+#: includes/Admin/MediaListPage.php:184 templates/admin/documents.php:113
+msgid "Filter by privacy"
+msgstr "Filteren op privacy"
 
 #: includes/Admin/MediaListPage.php:185
 msgid "All Privacy"
@@ -1215,8 +1223,8 @@ msgstr "Miniatuur"
 #: includes/Admin/TagManagementPage.php:872
 #: includes/Core/TemplateHelpers.php:2670 includes/Services/GDPRService.php:177
 #: includes/Services/GDPRService.php:256
-#: templates/admin/document-single.php:165 templates/admin/documents.php:167
-#: templates/admin/documents.php:317
+#: templates/admin/document-single.php:165 templates/admin/documents.php:189
+#: templates/admin/documents.php:339
 #: templates/partials/dashboard-content.php:1468
 #: templates/partials/usage-history.php:51
 msgid "Type"
@@ -1240,7 +1248,7 @@ msgstr "Er zijn geen media die aan je filters voldoen"
 msgid "Try a different search term or a different type / privacy filter."
 msgstr "Probeer een andere zoekterm of een ander type- of privacyfilter."
 
-#: includes/Admin/MediaListPage.php:244 templates/admin/documents.php:119
+#: includes/Admin/MediaListPage.php:244 templates/admin/documents.php:138
 msgid "Clear filters"
 msgstr "Filters wissen"
 
@@ -1261,14 +1269,14 @@ msgstr ""
 "prullenbak verplaatsen."
 
 #: includes/Admin/MediaListPage.php:440 includes/Admin/MediaListPage.php:577
-#: includes/Admin/MemberModeration.php:273 templates/admin/documents.php:141
-#: templates/admin/documents.php:264
+#: includes/Admin/MemberModeration.php:273 templates/admin/documents.php:160
+#: templates/admin/documents.php:286
 msgid "Restore"
 msgstr "Herstellen"
 
 #: includes/Admin/MediaListPage.php:441
 #: includes/Admin/Settings/SettingsRegistrar.php:347
-#: templates/admin/documents.php:142 templates/admin/documents.php:309
+#: templates/admin/documents.php:164 templates/admin/documents.php:331
 msgid "Delete permanently"
 msgstr "Definitief verwijderen"
 
@@ -1291,7 +1299,7 @@ msgid "AI Review"
 msgstr "AI-beoordeling"
 
 #: includes/Admin/MediaListPage.php:560 includes/Admin/MediaListPage.php:1759
-#: templates/admin/documents.php:286
+#: templates/admin/documents.php:93 templates/admin/documents.php:308
 msgid "Trash"
 msgstr "Prullenbak"
 
@@ -1469,8 +1477,8 @@ msgid "Who can see it"
 msgstr "Zichtbaarheid"
 
 #: includes/Admin/MediaListPage.php:1547
-#: templates/admin/document-single.php:173 templates/admin/documents.php:171
-#: templates/admin/documents.php:331
+#: templates/admin/document-single.php:173 templates/admin/documents.php:193
+#: templates/admin/documents.php:353
 msgid "Uploaded"
 msgstr "Geüpload"
 
@@ -1621,8 +1629,8 @@ msgstr ""
 "pagina's snel laden."
 
 #: includes/Admin/MediaListPage.php:1671
-#: templates/admin/document-single.php:169 templates/admin/documents.php:168
-#: templates/admin/documents.php:328 templates/documents.php:171
+#: templates/admin/document-single.php:169 templates/admin/documents.php:190
+#: templates/admin/documents.php:350 templates/documents.php:171
 #: build/blocks/album-viewer/index.js:1 build/blocks/explore-feed/index.js:1
 #: build/blocks/media-grid/index.js:1 build/blocks/media-player/index.js:1
 #: build/blocks/media-stats/index.js:1 build/blocks/media-upload/index.js:1
@@ -1852,6 +1860,10 @@ msgstr "Wachtrij is leeg"
 msgid "No items in this queue. All clear!"
 msgstr "Er zijn geen items in deze wachtrij. Alles is afgehandeld!"
 
+#: includes/Admin/ModerationQueue.php:412 templates/admin/documents.php:156
+msgid "Bulk action"
+msgstr "Bulkactie"
+
 #: includes/Admin/ModerationQueue.php:413
 #: includes/Admin/TagManagementPage.php:206
 #: includes/Admin/TagManagementPage.php:262
@@ -1950,7 +1962,7 @@ msgstr "Gepubliceerde media"
 #: includes/Core/TemplateHelpers.php:2209
 #: includes/Integrations/BuddyPress/ProfileTabIntegration.php:148
 #: includes/Integrations/BuddyPress/ProfileTabIntegration.php:226
-#: templates/admin/documents.php:61
+#: templates/admin/documents.php:74
 #. translators: %s: document count
 msgid "Documents"
 msgstr "Documenten"
@@ -3155,27 +3167,27 @@ msgid "AWS Rekognition AI provider"
 msgstr "AWS Rekognition AI-aanbieder"
 
 #: includes/Admin/Settings/SettingsRegistrar.php:93
-#: includes/Services/AdminAggregatesService.php:411
+#: includes/Services/AdminAggregatesService.php:413
 msgid "Amazon S3"
 msgstr "Amazon S3"
 
 #: includes/Admin/Settings/SettingsRegistrar.php:94
-#: includes/Services/AdminAggregatesService.php:415
+#: includes/Services/AdminAggregatesService.php:417
 msgid "BunnyCDN"
 msgstr "BunnyCDN"
 
 #: includes/Admin/Settings/SettingsRegistrar.php:95
-#: includes/Services/AdminAggregatesService.php:419
+#: includes/Services/AdminAggregatesService.php:421
 msgid "Cloudflare R2"
 msgstr "Cloudflare R2"
 
 #: includes/Admin/Settings/SettingsRegistrar.php:96
-#: includes/Services/AdminAggregatesService.php:423
+#: includes/Services/AdminAggregatesService.php:425
 msgid "DigitalOcean Spaces"
 msgstr "DigitalOcean Spaces"
 
 #: includes/Admin/Settings/SettingsRegistrar.php:109
-#: includes/Services/AdminAggregatesService.php:407
+#: includes/Services/AdminAggregatesService.php:409
 msgid "This server (WordPress uploads)"
 msgstr "Deze server (WordPress-uploads)"
 
@@ -3396,8 +3408,8 @@ msgid "Group your uploads into albums and gather media into collections"
 msgstr "Groepeer je uploads in albums en verzamel media in collecties"
 
 #: includes/Admin/SetupWizard.php:229
-msgid "Social features: reactions, comments, favorites, follows"
-msgstr "Sociale functies: emoji-reacties, reacties, favorieten, volgers"
+msgid "Social features: reactions, comments, saving, follows"
+msgstr "Sociale functies: reacties, opmerkingen, opslaan, volgen"
 
 #: includes/Admin/SetupWizard.php:230
 msgid "AI-powered moderation and privacy controls"
@@ -3487,7 +3499,7 @@ msgstr ""
 "te zien: voorbeeldfoto's van demoleden, met albums en emoji-reacties. Je "
 "kunt alles later verwijderen via de pagina Overzicht."
 
-#: includes/Admin/SetupWizard.php:357 includes/Core/Abilities.php:484
+#: includes/Admin/SetupWizard.php:357 includes/Core/Abilities.php:488
 msgid "Add demo content"
 msgstr "Demo-inhoud toevoegen"
 
@@ -3638,7 +3650,7 @@ msgstr ""
 "Tags verschijnen hier zodra leden ze aan hun media toevoegen. Je kunt ook "
 "zelf een tag toevoegen via Nieuwe tag toevoegen."
 
-#: includes/Admin/TagManagementPage.php:309 templates/admin/documents.php:314
+#: includes/Admin/TagManagementPage.php:309 templates/admin/documents.php:336
 msgid "Show more details"
 msgstr "Meer details tonen"
 
@@ -3648,7 +3660,7 @@ msgstr "Meer details tonen"
 msgid "Count"
 msgstr "Aantal"
 
-#: includes/Admin/TagManagementPage.php:313 templates/admin/documents.php:217
+#: includes/Admin/TagManagementPage.php:313 templates/admin/documents.php:239
 #: templates/media-single.php:787 templates/media-single.php:790
 #: templates/media-single.php:890 templates/partials/dashboard-content.php:972
 #: templates/partials/dashboard-content.php:1106
@@ -3778,6 +3790,10 @@ msgstr ""
 "Deze tag samenvoegen met de geselecteerde tag? Dit kan niet ongedaan worden "
 "gemaakt."
 
+#: includes/Admin/TagManagementPage.php:929
+msgid "Merge into"
+msgstr "Samenvoegen met"
+
 #: includes/Admin/TagManagementPage.php:930
 msgid "Choose a tag…"
 msgstr "Kies een tag…"
@@ -3860,15 +3876,15 @@ msgstr ""
 "Deze site kan geen app-wachtwoorden uitgeven. Er is een beveiligde "
 "(https-)verbinding nodig."
 
-#: includes/Auth/AppCredentials.php:175 includes/Auth/AppCredentials.php:326
+#: includes/Auth/AppCredentials.php:175 includes/Auth/AppCredentials.php:327
 msgid "The username or password you entered is incorrect."
 msgstr "De gebruikersnaam of het wachtwoord dat je hebt ingevoerd, klopt niet."
 
-#: includes/Auth/AppCredentials.php:196
+#: includes/Auth/AppCredentials.php:197
 msgid "App login is not available for this account."
 msgstr "Inloggen via de app is niet beschikbaar voor dit account."
 
-#: includes/Auth/AppCredentials.php:215
+#: includes/Auth/AppCredentials.php:216
 msgid ""
 "This site could not issue an app password. Ask the site owner to check "
 "their settings."
@@ -3876,7 +3892,7 @@ msgstr ""
 "Deze site kon geen applicatiewachtwoord aanmaken. Vraag de sitebeheerder om "
 "de instellingen te controleren."
 
-#: includes/Auth/AppCredentials.php:334
+#: includes/Auth/AppCredentials.php:335
 msgid ""
 "This site needs another step to sign you in. Use the WordPress approval "
 "screen instead."
@@ -4092,11 +4108,15 @@ msgstr ""
 "Versie, of Pro actief is, de instellingentabbladen, en of de installatie en "
 "demo-inhoud klaar zijn. Begin hier."
 
-#: includes/Core/Abilities.php:362
+#: includes/Core/Abilities.php:352
+msgid "The same as name, under the key used before 2.8.2."
+msgstr "Hetzelfde als name, onder de sleutel die vóór 2.8.2 werd gebruikt."
+
+#: includes/Core/Abilities.php:366
 msgid "Get settings"
 msgstr "Instellingen ophalen"
 
-#: includes/Core/Abilities.php:363
+#: includes/Core/Abilities.php:367
 msgid ""
 "Every MediaVerse setting with its label, tab, type, allowed choices and "
 "current value. A saved key or password reads as set, never as the key "
@@ -4106,19 +4126,19 @@ msgstr ""
 "huidige waarde. Een opgeslagen sleutel of wachtwoord wordt als ingesteld "
 "getoond, nooit als de sleutel zelf."
 
-#: includes/Core/Abilities.php:370
+#: includes/Core/Abilities.php:374
 msgid "Only these settings, for example mvs_items_per_page."
 msgstr "Alleen deze instellingen, bijvoorbeeld mvs_items_per_page."
 
-#: includes/Core/Abilities.php:374
+#: includes/Core/Abilities.php:378
 msgid "Only one settings tab, for example general or display."
 msgstr "Alleen één instellingentab, bijvoorbeeld general of display."
 
-#: includes/Core/Abilities.php:385
+#: includes/Core/Abilities.php:389
 msgid "Update settings"
 msgstr "Instellingen bijwerken"
 
-#: includes/Core/Abilities.php:386
+#: includes/Core/Abilities.php:390
 msgid ""
 "Change settings by key, checked by the settings screen's own rules. A value "
 "the screen would change or refuse is refused with what it would save, and "
@@ -4130,15 +4150,15 @@ msgstr ""
 "geschreven. Het gemaskeerde deel van een opgeslagen sleutel terugsturen "
 "behoudt die sleutel."
 
-#: includes/Core/Abilities.php:392
+#: includes/Core/Abilities.php:396
 msgid "Setting key => new value, as get-settings lists them."
 msgstr "Instellingssleutel => nieuwe waarde, zoals get-settings ze weergeeft."
 
-#: includes/Core/Abilities.php:398
+#: includes/Core/Abilities.php:402
 msgid "Check and show the change without saving it."
 msgstr "Controleer en toon de wijziging zonder op te slaan."
 
-#: includes/Core/Abilities.php:402
+#: includes/Core/Abilities.php:406
 msgid ""
 "Needed for any storage setting or key, AI provider, webhooks, public file "
 "links, members-only, view history, delete-on-uninstall and who-can roles. "
@@ -4149,11 +4169,11 @@ msgstr ""
 "deïnstallatie en wie-rollen. get-settings markeert elk met needs_confirm. "
 "Vraag het eerst aan de sitebeheerder."
 
-#: includes/Core/Abilities.php:428
+#: includes/Core/Abilities.php:432
 msgid "Get setup state"
 msgstr "Installatiestatus ophalen"
 
-#: includes/Core/Abilities.php:429
+#: includes/Core/Abilities.php:433
 msgid ""
 "Whether the setup wizard is finished, the MediaVerse pages and whether each "
 "one exists, and the display choices the wizard asks for."
@@ -4161,11 +4181,11 @@ msgstr ""
 "Of de installatiewizard klaar is, de MediaVerse-pagina's en of elk ervan "
 "bestaat, en de weergavekeuzes die de wizard vraagt."
 
-#: includes/Core/Abilities.php:442
+#: includes/Core/Abilities.php:446
 msgid "Run setup"
 msgstr "Installatie uitvoeren"
 
-#: includes/Core/Abilities.php:443
+#: includes/Core/Abilities.php:447
 msgid ""
 "Does what the setup wizard does: creates any missing MediaVerse page, saves "
 "the display choices, and marks setup finished. Pages that exist are kept."
@@ -4174,25 +4194,25 @@ msgstr ""
 "aan, slaat de weergavekeuzes op en markeert de installatie als klaar. "
 "Bestaande pagina's blijven behouden."
 
-#: includes/Core/Abilities.php:449
+#: includes/Core/Abilities.php:453
 msgid "Media shown per page."
 msgstr "Media per pagina weergegeven."
 
-#: includes/Core/Abilities.php:453
+#: includes/Core/Abilities.php:457
 msgid "Thumbnail shape, as get-settings lists the choices for mvs_thumbnail_style."
 msgstr ""
 "Vorm van miniaturen, zoals get-settings de keuzes voor mvs_thumbnail_style "
 "toont."
 
-#: includes/Core/Abilities.php:457
+#: includes/Core/Abilities.php:461
 msgid "Show what would be done without doing it."
 msgstr "Toon wat er zou gebeuren zonder het uit te voeren."
 
-#: includes/Core/Abilities.php:475
+#: includes/Core/Abilities.php:479
 msgid "Get demo content state"
 msgstr "Demo-inhoudstatus ophalen"
 
-#: includes/Core/Abilities.php:476
+#: includes/Core/Abilities.php:480
 msgid ""
 "Whether the sample gallery is on the site, and how many demo members and "
 "photos it has."
@@ -4200,7 +4220,7 @@ msgstr ""
 "Of de voorbeeldgalerij op de site staat, en hoeveel demoleden en foto's die "
 "heeft."
 
-#: includes/Core/Abilities.php:485
+#: includes/Core/Abilities.php:489
 msgid ""
 "Adds the sample gallery the Overview page adds: five demo members with "
 "photos, albums, collections, reactions and comments, from images shipped "
@@ -4212,17 +4232,17 @@ msgstr ""
 "afbeeldingen die bij de plugin zitten. Verwijder alles met remove-demo; "
 "echte leden en hun inhoud blijven ongemoeid."
 
-#: includes/Core/Abilities.php:491
+#: includes/Core/Abilities.php:495
 msgid "Accepted for the demo installer. MediaVerse adds one fixed sample gallery."
 msgstr ""
 "Geaccepteerd voor de demo-installer. MediaVerse voegt één vaste "
 "voorbeeldgalerij toe."
 
-#: includes/Core/Abilities.php:495 includes/Core/Abilities.php:504
+#: includes/Core/Abilities.php:499 includes/Core/Abilities.php:508
 msgid "Accepted for the demo installer. Not used."
 msgstr "Geaccepteerd voor de demo-installer. Niet gebruikt."
 
-#: includes/Core/Abilities.php:500
+#: includes/Core/Abilities.php:504
 msgid ""
 "Accepted for the demo installer. Not used: MediaVerse makes its own demo "
 "members."
@@ -4230,19 +4250,29 @@ msgstr ""
 "Geaccepteerd voor de demo-installer. Niet gebruikt: MediaVerse maakt zelf "
 "demoleden aan."
 
-#: includes/Core/Abilities.php:508
+#: includes/Core/Abilities.php:512
 msgid "Accepted for the demo installer. Not used: it runs in one step."
 msgstr "Geaccepteerd voor de demo-installer. Niet gebruikt: het draait in één stap."
 
-#: includes/Core/Abilities.php:513
+#: includes/Core/Abilities.php:517
 msgid "Answer whether the demo would be added, without adding it."
 msgstr "Geef aan of de demo zou worden toegevoegd, zonder hem toe te voegen."
 
 #: includes/Core/Abilities.php:527
+msgid "IDs of what was added, by kind: members, media, albums, collections."
+msgstr "ID's van wat is toegevoegd, per soort: leden, media, albums, verzamelingen."
+
+#: includes/Core/Abilities.php:531
+msgid "How many of each kind were added, or would be with dry_run."
+msgstr ""
+"Hoeveel van elke soort er zijn toegevoegd, of zouden worden toegevoegd met "
+"dry_run."
+
+#: includes/Core/Abilities.php:540
 msgid "Remove demo content"
 msgstr "Demo-inhoud verwijderen"
 
-#: includes/Core/Abilities.php:528
+#: includes/Core/Abilities.php:541
 msgid ""
 "Removes the demo members and everything they own, the demo competitions, "
 "and puts back the switches the demo turned on. Real members and their "
@@ -4252,11 +4282,11 @@ msgstr ""
 "zet de schakelaars terug die de demo aanzette. Echte leden en hun inhoud "
 "blijven ongemoeid."
 
-#: includes/Core/Abilities.php:551
+#: includes/Core/Abilities.php:564
 msgid "List member reports"
 msgstr "Ledenmeldingen weergeven"
 
-#: includes/Core/Abilities.php:552
+#: includes/Core/Abilities.php:565
 msgid ""
 "What members reported (media, members, comments, messages), as the Reports "
 "screen shows it: what was reported, by whom, the reason and their note."
@@ -4265,15 +4295,15 @@ msgstr ""
 "Meldingenscherm het toont: wat er is gemeld, door wie, de reden en hun "
 "opmerking."
 
-#: includes/Core/Abilities.php:580
+#: includes/Core/Abilities.php:593
 msgid "The Reports tab of the Moderation screen with the same status."
 msgstr "Het tabblad Meldingen van het Moderatiescherm met dezelfde status."
 
-#: includes/Core/Abilities.php:587
+#: includes/Core/Abilities.php:600
 msgid "Resolve or dismiss a report"
 msgstr "Een melding oplossen of afwijzen"
 
-#: includes/Core/Abilities.php:588
+#: includes/Core/Abilities.php:601
 msgid ""
 "Marks a member report resolved, dismissed, or pending again, as the Reports "
 "screen does. The reported content is not changed."
@@ -4281,11 +4311,11 @@ msgstr ""
 "Markeert een ledenmelding als opgelost, afgewezen of weer in behandeling, "
 "zoals het Meldingenscherm doet. De gemelde inhoud wordt niet gewijzigd."
 
-#: includes/Core/Abilities.php:614
+#: includes/Core/Abilities.php:627
 msgid "Move media to the trash"
 msgstr "Media naar de prullenbak verplaatsen"
 
-#: includes/Core/Abilities.php:615
+#: includes/Core/Abilities.php:628
 msgid ""
 "Hides a media item from the site, as Move to Trash on the Media screen "
 "does. restore-media brings it back; delete-media removes it for good."
@@ -4294,21 +4324,21 @@ msgstr ""
 "het scherm Media dat doet. restore-media haalt het terug; delete-media "
 "verwijdert het definitief."
 
-#: includes/Core/Abilities.php:627
+#: includes/Core/Abilities.php:640
 msgid "Restore media from the trash"
 msgstr "Media uit de prullenbak herstellen"
 
-#: includes/Core/Abilities.php:628
+#: includes/Core/Abilities.php:641
 msgid "Puts a trashed media item back, as Restore on the Media screen does."
 msgstr ""
 "Zet een mediabestand uit de prullenbak terug, zoals Herstellen op het "
 "scherm Media dat doet."
 
-#: includes/Core/Abilities.php:635
+#: includes/Core/Abilities.php:648
 msgid "Remove reported media"
 msgstr "Gemelde media verwijderen"
 
-#: includes/Core/Abilities.php:636
+#: includes/Core/Abilities.php:649
 msgid ""
 "Moves the media a report is about to the trash and resolves every open "
 "report on it, as Remove media and resolve on the Reports tab does. Media "
@@ -4318,11 +4348,11 @@ msgstr ""
 "elke open melding erop op, zoals Media verwijderen en oplossen op het "
 "tabblad Meldingen dat doet. Alleen mediameldingen."
 
-#: includes/Core/Abilities.php:648
+#: includes/Core/Abilities.php:661
 msgid "Suspend or restore a member"
 msgstr "Een lid opschorten of herstellen"
 
-#: includes/Core/Abilities.php:649
+#: includes/Core/Abilities.php:662
 msgid ""
 "The Suspended box on the member's profile in wp-admin. A suspended member "
 "keeps their account and content but cannot upload, comment, react or "
@@ -4335,7 +4365,7 @@ msgstr ""
 "kunnen niet worden opgeschort. Herstellen annuleert ook een "
 "accountverwijdering die het lid heeft aangevraagd."
 
-#: includes/Core/Abilities.php:661
+#: includes/Core/Abilities.php:674
 msgid ""
 "Must be true. This changes what a member can do, so ask the site owner "
 "first."
@@ -4343,31 +4373,31 @@ msgstr ""
 "Moet waar zijn. Dit verandert wat een lid kan doen, dus vraag het eerst aan "
 "de sitebeheerder."
 
-#: includes/Core/Abilities.php:722 includes/Core/Abilities.php:764
+#: includes/Core/Abilities.php:736 includes/Core/Abilities.php:778
 #. translators: %s: setting keys.
 #, php-format
 msgid "No such setting: %s"
 msgstr "Geen zo'n instelling: %s"
 
-#: includes/Core/Abilities.php:746
+#: includes/Core/Abilities.php:760
 msgid "Send at least one setting in values."
 msgstr "Stuur minstens één instelling mee in values."
 
-#: includes/Core/Abilities.php:811
+#: includes/Core/Abilities.php:825
 msgid "Send true or false."
 msgstr "Stuur true of false."
 
-#: includes/Core/Abilities.php:845
+#: includes/Core/Abilities.php:859
 msgid "The settings screen would not save this value as sent."
 msgstr "Het instellingenscherm zou deze waarde niet opslaan zoals verzonden."
 
-#: includes/Core/Abilities.php:870
+#: includes/Core/Abilities.php:884
 msgid "Nothing was saved: the settings screen would change or refuse these values."
 msgstr ""
 "Er is niets opgeslagen: het instellingenscherm zou deze waarden wijzigen of "
 "weigeren."
 
-#: includes/Core/Abilities.php:882
+#: includes/Core/Abilities.php:896
 #. translators: %s: setting keys.
 #, php-format
 msgid "Nothing was saved. Ask the site owner, then send confirm: true to change: %s"
@@ -4375,13 +4405,13 @@ msgstr ""
 "Er is niets opgeslagen. Vraag het de sitebeheerder en stuur dan confirm: "
 "true om te wijzigen: %s"
 
-#: includes/Core/Abilities.php:1023
+#: includes/Core/Abilities.php:1037
 msgid "The demo content is already on this site. Remove it first to add it again."
 msgstr ""
 "De demo-inhoud staat al op deze site. Verwijder die eerst om hem opnieuw "
 "toe te voegen."
 
-#: includes/Core/Abilities.php:1034
+#: includes/Core/Abilities.php:1052
 msgid ""
 "Would add five demo members with photos, albums, collections, reactions and "
 "comments. Nothing was added."
@@ -4389,69 +4419,91 @@ msgstr ""
 "Zou vijf demo-leden toevoegen met foto's, albums, verzamelingen, reacties "
 "en commentaar. Er is niets toegevoegd."
 
-#: includes/Core/Abilities.php:1042
+#: includes/Core/Abilities.php:1060
 msgid "The demo content could not be added."
 msgstr "De demo-inhoud kon niet worden toegevoegd."
 
-#: includes/Core/Abilities.php:1050
+#: includes/Core/Abilities.php:1066
+msgid "members"
+msgstr "leden"
+
+#: includes/Core/Abilities.php:1067
+msgid "photos"
+msgstr "foto's"
+
+#: includes/Core/Abilities.php:1068
+msgid "albums"
+msgstr "albums"
+
+#: includes/Core/Abilities.php:1069
+msgid "collections"
+msgstr "verzamelingen"
+
+#: includes/Core/Abilities.php:1074
+#. translators: 1: number added, 2: number planned, 3: what, such as photos or albums.
+#, php-format
+msgid "Only %1$d of %2$d %3$s could be added."
+msgstr "Er konden maar %1$d van %2$d %3$s worden toegevoegd."
+
+#: includes/Core/Abilities.php:1079
 #. translators: %s: input names.
 #, php-format
 msgid "MediaVerse adds one fixed sample gallery, so it did not use: %s"
 msgstr "MediaVerse voegt één vaste voorbeeldgalerij toe, dus het gebruikte niet: %s"
 
-#: includes/Core/Abilities.php:1071
+#: includes/Core/Abilities.php:1107
 msgid "The demo content could not be removed."
 msgstr "De demo-inhoud kon niet worden verwijderd."
 
-#: includes/Core/Abilities.php:1141
+#: includes/Core/Abilities.php:1177
 msgid "No such report."
 msgstr "Geen zo'n melding."
 
-#: includes/Core/Abilities.php:1181
+#: includes/Core/Abilities.php:1217
 msgid "No such media item."
 msgstr "Geen zo'n mediabestand."
 
-#: includes/Core/Abilities.php:1187
+#: includes/Core/Abilities.php:1223
 msgid "The media item could not be changed."
 msgstr "Het mediabestand kon niet worden gewijzigd."
 
-#: includes/Core/Abilities.php:1206
+#: includes/Core/Abilities.php:1242
 msgid "No media report with that id, or the media could not be removed."
 msgstr "Geen mediamelding met dat id, of de media kon niet worden verwijderd."
 
-#: includes/Core/Abilities.php:1224
+#: includes/Core/Abilities.php:1260
 msgid "No such member."
 msgstr "Geen zo'n lid."
 
-#: includes/Core/Abilities.php:1227
+#: includes/Core/Abilities.php:1263
 msgid "Administrators and your own account cannot be suspended."
 msgstr "Beheerders en je eigen account kunnen niet worden opgeschort."
 
-#: includes/Core/Abilities.php:1380
+#: includes/Core/Abilities.php:1416
 msgid "The category's short name in URLs. Made from the name when left out."
 msgstr ""
 "De korte naam van de categorie in URL's. Wordt uit de naam gemaakt als die "
 "wordt weggelaten."
 
-#: includes/Core/Abilities.php:1385
+#: includes/Core/Abilities.php:1421
 msgid "The parent category id, from list-categories. 0 for a top-level category."
 msgstr ""
 "Het id van de bovenliggende categorie, uit list-categories. 0 voor een "
 "categorie op het hoogste niveau."
 
-#: includes/Core/Abilities.php:1389
+#: includes/Core/Abilities.php:1425
 msgid "The category description, shown on its archive page."
 msgstr "De beschrijving van de categorie, getoond op de archiefpagina."
 
-#: includes/Core/Abilities.php:1438
+#: includes/Core/Abilities.php:1474
 msgid "List media"
 msgstr "Media tonen"
 
-#: includes/Core/Abilities.php:1439
+#: includes/Core/Abilities.php:1475
 msgid "Photos, videos, audio and documents, newest first, with filters."
 msgstr "Foto's, video's, audio en documenten, nieuwste eerst, met filters."
 
-#: includes/Core/Abilities.php:1460
+#: includes/Core/Abilities.php:1496
 msgid ""
 "Without author, the site feed looks one row ahead instead of counting every "
 "row: total is then at least the rows so far, and has_more is exact."
@@ -4460,7 +4512,7 @@ msgstr ""
 "tellen: total is dan minstens het aantal rijen tot nu toe, en has_more is "
 "exact."
 
-#: includes/Core/Abilities.php:1469
+#: includes/Core/Abilities.php:1505
 msgid ""
 "The Media screen with the same search and type. It has no author or sort "
 "filter, so it can list more."
@@ -4468,19 +4520,19 @@ msgstr ""
 "Het scherm Media met dezelfde zoekopdracht en hetzelfde type. Het heeft "
 "geen filter voor auteur of sortering, dus het kan meer tonen."
 
-#: includes/Core/Abilities.php:1472
+#: includes/Core/Abilities.php:1508
 msgid "Get media"
 msgstr "Media ophalen"
 
-#: includes/Core/Abilities.php:1473
+#: includes/Core/Abilities.php:1509
 msgid "One media item with its details."
 msgstr "Één mediabestand met zijn details."
 
-#: includes/Core/Abilities.php:1480
+#: includes/Core/Abilities.php:1516
 msgid "Update media"
 msgstr "Media bijwerken"
 
-#: includes/Core/Abilities.php:1481
+#: includes/Core/Abilities.php:1517
 msgid ""
 "Change a media item's title, description, privacy, tags or categories. "
 "Fields left out stay as they are."
@@ -4488,24 +4540,24 @@ msgstr ""
 "Wijzig de titel, beschrijving, privacy, tags of categorieën van een "
 "mediabestand. Velden die je weglaat blijven zoals ze zijn."
 
-#: includes/Core/Abilities.php:1503 includes/Core/Plugin.php:150
+#: includes/Core/Abilities.php:1539 includes/Core/Plugin.php:150
 #: includes/Core/TemplateHelpers.php:1882
 msgid "Delete media"
 msgstr "Media verwijderen"
 
-#: includes/Core/Abilities.php:1504
+#: includes/Core/Abilities.php:1540
 msgid "Deletes a media item with its files, comments and reactions."
 msgstr "Verwijdert een mediabestand met zijn bestanden, commentaar en reacties."
 
-#: includes/Core/Abilities.php:1534
+#: includes/Core/Abilities.php:1570
 msgid "List albums"
 msgstr "Albums tonen"
 
-#: includes/Core/Abilities.php:1535
+#: includes/Core/Abilities.php:1571
 msgid "Albums and playlists, with filters."
 msgstr "Albums en afspeellijsten, met filters."
 
-#: includes/Core/Abilities.php:1553
+#: includes/Core/Abilities.php:1589
 msgid ""
 "The Albums screen with the same search. It has no author or type filter, so "
 "it can list more."
@@ -4513,19 +4565,19 @@ msgstr ""
 "Het Albums-scherm met dezelfde zoekopdracht. Er is geen filter op auteur of "
 "type, dus je ziet er misschien meer."
 
-#: includes/Core/Abilities.php:1556
+#: includes/Core/Abilities.php:1592
 msgid "Create album"
 msgstr "Album maken"
 
-#: includes/Core/Abilities.php:1557
+#: includes/Core/Abilities.php:1593
 msgid "Creates an album owned by you."
 msgstr "Maakt een album aan dat van jou is."
 
-#: includes/Core/Abilities.php:1575
+#: includes/Core/Abilities.php:1611
 msgid "Update album"
 msgstr "Album bijwerken"
 
-#: includes/Core/Abilities.php:1576
+#: includes/Core/Abilities.php:1612
 msgid ""
 "Change an album's title, description, privacy or cover. Fields left out "
 "stay as they are. Privacy also applies to the album's photos."
@@ -4534,41 +4586,41 @@ msgstr ""
 "je weglaat blijven zoals ze zijn. Privacy geldt ook voor de foto's van het "
 "album."
 
-#: includes/Core/Abilities.php:1592
+#: includes/Core/Abilities.php:1628
 #: includes/Integrations/BuddyPress/BaseBPTabIntegration.php:700
 #: templates/album.php:193 templates/album.php:194
 msgid "Delete album"
 msgstr "Album verwijderen"
 
-#: includes/Core/Abilities.php:1593
+#: includes/Core/Abilities.php:1629
 msgid "Deletes an album. Its photos stay in the library."
 msgstr "Verwijdert een album. De foto's blijven in de bibliotheek."
 
-#: includes/Core/Abilities.php:1624
+#: includes/Core/Abilities.php:1660
 msgid "List collections"
 msgstr "Collecties weergeven"
 
-#: includes/Core/Abilities.php:1625
+#: includes/Core/Abilities.php:1661
 msgid "Curated collections, with filters."
 msgstr "Samengestelde collecties, met filters."
 
-#: includes/Core/Abilities.php:1638
+#: includes/Core/Abilities.php:1674
 msgid "The Collections screen with the same search."
 msgstr "Het Collecties-scherm met dezelfde zoekopdracht."
 
-#: includes/Core/Abilities.php:1641
+#: includes/Core/Abilities.php:1677
 msgid "Create collection"
 msgstr "Collectie maken"
 
-#: includes/Core/Abilities.php:1642
+#: includes/Core/Abilities.php:1678
 msgid "Creates a collection owned by you."
 msgstr "Maakt een collectie aan die van jou is."
 
-#: includes/Core/Abilities.php:1659
+#: includes/Core/Abilities.php:1695
 msgid "Update collection"
 msgstr "Collectie bijwerken"
 
-#: includes/Core/Abilities.php:1660
+#: includes/Core/Abilities.php:1696
 msgid ""
 "Change a collection's title, description or privacy. Fields left out stay "
 "as they are."
@@ -4576,19 +4628,19 @@ msgstr ""
 "Wijzig de titel, beschrijving of privacy van een collectie. Velden die je "
 "weglaat blijven zoals ze zijn."
 
-#: includes/Core/Abilities.php:1678
+#: includes/Core/Abilities.php:1714
 msgid "Delete collection"
 msgstr "Collectie verwijderen"
 
-#: includes/Core/Abilities.php:1679
+#: includes/Core/Abilities.php:1715
 msgid "Deletes a collection. The media in it stay in the library."
 msgstr "Verwijdert een collectie. De media erin blijven in de bibliotheek."
 
-#: includes/Core/Abilities.php:1687
+#: includes/Core/Abilities.php:1723
 msgid "Set smart collection rules"
 msgstr "Slimme collectieregels instellen"
 
-#: includes/Core/Abilities.php:1688
+#: includes/Core/Abilities.php:1724
 msgid ""
 "Makes a collection smart: it then holds every media item that matches all "
 "the rules. Replaces the rules it had. A rule the screen would not save "
@@ -4599,51 +4651,51 @@ msgstr ""
 "opslaan (onbekende sleutel, lege waarde, onbekende tag) wordt uit het "
 "antwoord weggelaten."
 
-#: includes/Core/Abilities.php:1738
+#: includes/Core/Abilities.php:1774
 msgid "List the moderation queue"
 msgstr "De moderatiewachtrij weergeven"
 
-#: includes/Core/Abilities.php:1739
+#: includes/Core/Abilities.php:1775
 msgid "Media waiting for review, flagged, or rejected."
 msgstr "Media die wachten op beoordeling, gemarkeerd of afgewezen."
 
-#: includes/Core/Abilities.php:1762
+#: includes/Core/Abilities.php:1798
 msgid "The Moderation screen on the same tab."
 msgstr "Het Moderatie-scherm op hetzelfde tabblad."
 
-#: includes/Core/Abilities.php:1765
+#: includes/Core/Abilities.php:1801
 msgid "Get moderation counts"
 msgstr "Moderatieaantallen ophalen"
 
-#: includes/Core/Abilities.php:1766
+#: includes/Core/Abilities.php:1802
 msgid "How many media items are pending, flagged and rejected."
 msgstr "Hoeveel media-items in behandeling, gemarkeerd en afgewezen zijn."
 
-#: includes/Core/Abilities.php:1780
+#: includes/Core/Abilities.php:1816
 msgid "Approve media"
 msgstr "Media goedkeuren"
 
-#: includes/Core/Abilities.php:1781
+#: includes/Core/Abilities.php:1817
 msgid "Approves a media item in the moderation queue so members can see it."
 msgstr ""
 "Keurt een media-item in de moderatiewachtrij goed, zodat leden het kunnen "
 "zien."
 
-#: includes/Core/Abilities.php:1789
+#: includes/Core/Abilities.php:1825
 msgid "Reject media"
 msgstr "Media afwijzen"
 
-#: includes/Core/Abilities.php:1790
+#: includes/Core/Abilities.php:1826
 msgid "Rejects a media item in the moderation queue, which hides it from members."
 msgstr ""
 "Wijst een media-item in de moderatiewachtrij af, waardoor leden het niet "
 "kunnen zien."
 
-#: includes/Core/Abilities.php:1801
+#: includes/Core/Abilities.php:1837
 msgid "Run the AI review again"
 msgstr "AI-beoordeling opnieuw uitvoeren"
 
-#: includes/Core/Abilities.php:1802
+#: includes/Core/Abilities.php:1838
 msgid ""
 "Sends a media item to the AI provider set on Settings > AI and stores its "
 "description, tags and moderation verdict, as the Moderation screen's "
@@ -4653,49 +4705,49 @@ msgstr ""
 "> AI en slaat de beschrijving, tags en moderatieoordeel op, zoals de knop "
 "Analyseren op het Moderatie-scherm doet."
 
-#: includes/Core/Abilities.php:1836
+#: includes/Core/Abilities.php:1872
 msgid "List tags"
 msgstr "Tags weergeven"
 
-#: includes/Core/Abilities.php:1837
+#: includes/Core/Abilities.php:1873
 msgid "Media tags with how many items use each, by name or by use."
 msgstr "Mediatags met het aantal items dat elke tag gebruikt, op naam of op gebruik."
 
-#: includes/Core/Abilities.php:1849
+#: includes/Core/Abilities.php:1885
 msgid "The Tags screen with the same search."
 msgstr "Het Tags-scherm met dezelfde zoekopdracht."
 
-#: includes/Core/Abilities.php:1852
+#: includes/Core/Abilities.php:1888
 msgid "Create tag"
 msgstr "Tag maken"
 
-#: includes/Core/Abilities.php:1853
+#: includes/Core/Abilities.php:1889
 msgid "Adds a media tag, as the Tags screen does."
 msgstr "Voegt een mediatag toe, zoals het Tags-scherm doet."
 
-#: includes/Core/Abilities.php:1866
+#: includes/Core/Abilities.php:1902
 msgid "Rename tag"
 msgstr "Tag hernoemen"
 
-#: includes/Core/Abilities.php:1867
+#: includes/Core/Abilities.php:1903
 msgid "Gives a tag a new name. The media keep the tag."
 msgstr "Geeft een tag een nieuwe naam. De media houden de tag."
 
-#: includes/Core/Abilities.php:1881
+#: includes/Core/Abilities.php:1917
 msgid "Delete tag"
 msgstr "Tag verwijderen"
 
-#: includes/Core/Abilities.php:1882
+#: includes/Core/Abilities.php:1918
 msgid "Deletes a tag and takes it off every media item. The media stay."
 msgstr ""
 "Verwijdert een tag en haalt hem bij elk media-item weg. De media blijven "
 "bestaan."
 
-#: includes/Core/Abilities.php:1895
+#: includes/Core/Abilities.php:1931
 msgid "Merge tags"
 msgstr "Tags samenvoegen"
 
-#: includes/Core/Abilities.php:1896
+#: includes/Core/Abilities.php:1932
 msgid ""
 "Moves every media item from the source tag to the target tag, then deletes "
 "the source tag."
@@ -4703,41 +4755,41 @@ msgstr ""
 "Verplaatst elk media-item van de bron-tag naar de doel-tag en verwijdert "
 "daarna de bron-tag."
 
-#: includes/Core/Abilities.php:1932
+#: includes/Core/Abilities.php:1968
 msgid "List categories"
 msgstr "Categorieën weergeven"
 
-#: includes/Core/Abilities.php:1933
+#: includes/Core/Abilities.php:1969
 msgid "Media categories with how many items use each. update-media takes their ids."
 msgstr ""
 "Mediacategorieën met hoeveel items elk gebruiken. update-media neemt hun "
 "id's."
 
-#: includes/Core/Abilities.php:1939
+#: includes/Core/Abilities.php:1975
 msgid "Only categories whose name or slug has these words."
 msgstr "Alleen categorieën waarvan de naam of slug deze woorden bevatten."
 
-#: includes/Core/Abilities.php:1947
+#: includes/Core/Abilities.php:1983
 msgid "The Categories screen with the same search."
 msgstr "Het scherm Categorieën met dezelfde zoekopdracht."
 
-#: includes/Core/Abilities.php:1950
+#: includes/Core/Abilities.php:1986
 msgid "Create category"
 msgstr "Categorie maken"
 
-#: includes/Core/Abilities.php:1951
+#: includes/Core/Abilities.php:1987
 msgid "Adds a media category, as the Categories screen does."
 msgstr "Voegt een mediacategorie toe, zoals het scherm Categorieën doet."
 
-#: includes/Core/Abilities.php:1958
+#: includes/Core/Abilities.php:1994
 msgid "The category name."
 msgstr "De naam van de categorie."
 
-#: includes/Core/Abilities.php:1964
+#: includes/Core/Abilities.php:2000
 msgid "Update category"
 msgstr "Categorie bijwerken"
 
-#: includes/Core/Abilities.php:1965
+#: includes/Core/Abilities.php:2001
 msgid ""
 "Change a category's name, slug, parent or description. Fields left out stay "
 "as they are. The answer has the old values under previous."
@@ -4746,19 +4798,19 @@ msgstr ""
 "categorie. Velden die je weglaat blijven zoals ze zijn. Het antwoord bevat "
 "de oude waarden onder previous."
 
-#: includes/Core/Abilities.php:1972
+#: includes/Core/Abilities.php:2008
 msgid "A category cannot be its own parent."
 msgstr "Een categorie kan niet haar eigen bovenliggende categorie zijn."
 
-#: includes/Core/Abilities.php:1978
+#: includes/Core/Abilities.php:2014
 msgid "The new name."
 msgstr "De nieuwe naam."
 
-#: includes/Core/Abilities.php:1992
+#: includes/Core/Abilities.php:2028
 msgid "Delete category"
 msgstr "Categorie verwijderen"
 
-#: includes/Core/Abilities.php:1993
+#: includes/Core/Abilities.php:2029
 msgid ""
 "Deletes a category and takes it off every media item. The media stay; its "
 "child categories move up a level."
@@ -4766,11 +4818,11 @@ msgstr ""
 "Verwijdert een categorie en haalt haar bij elk mediaitem weg. De media "
 "blijven bestaan; de subcategorieën schuiven één niveau omhoog."
 
-#: includes/Core/Abilities.php:2023
+#: includes/Core/Abilities.php:2059
 msgid "Get a member's storage"
 msgstr "Opslag van een lid ophalen"
 
-#: includes/Core/Abilities.php:2024
+#: includes/Core/Abilities.php:2060
 msgid ""
 "How much a member stores, in bytes, and their own limit. limit_mb is null "
 "when the site limit applies."
@@ -4778,11 +4830,11 @@ msgstr ""
 "Hoeveel een lid opslaat, in bytes, en hun eigen limiet. limit_mb is null "
 "wanneer de limiet van de site geldt."
 
-#: includes/Core/Abilities.php:2031
+#: includes/Core/Abilities.php:2067
 msgid "Set a member's storage limit"
 msgstr "Opslaglimiet van een lid instellen"
 
-#: includes/Core/Abilities.php:2032
+#: includes/Core/Abilities.php:2068
 msgid ""
 "The same control as the storage field on the member's profile in wp-admin. "
 "Nothing is deleted when the limit is lower than what they store; they "
@@ -4792,18 +4844,18 @@ msgstr ""
 "wp-admin. Er wordt niets verwijderd als de limiet lager is dan wat ze "
 "opslaan; ze kunnen dan niet meer uploaden."
 
-#: includes/Core/Abilities.php:2041
+#: includes/Core/Abilities.php:2077
 #: includes/REST/Controller/UserController.php:107
 msgid "Limit in MB, 0 for no limit, or null to use the site limit."
 msgstr ""
 "Limiet in MB, 0 voor geen limiet, of null om de limiet van de site te "
 "gebruiken."
 
-#: includes/Core/Abilities.php:2064
+#: includes/Core/Abilities.php:2100
 msgid "Show the current values and the change without saving it."
 msgstr "Toon de huidige waarden en de wijziging zonder op te slaan."
 
-#: includes/Core/Abilities.php:2072
+#: includes/Core/Abilities.php:2108
 msgid ""
 "Must be true. This reaches people or an outside service, so ask the site "
 "owner first."
@@ -4811,15 +4863,15 @@ msgstr ""
 "Moet true zijn. Dit bereikt mensen of een externe dienst, dus vraag het "
 "eerst aan de sitebeheerder."
 
-#: includes/Core/Abilities.php:2089
+#: includes/Core/Abilities.php:2125
 msgid "Every row that matches."
 msgstr "Elke rij die overeenkomt."
 
-#: includes/Core/Abilities.php:2095
+#: includes/Core/Abilities.php:2131
 msgid "The admin screen with this list."
 msgstr "Het beheerscherm met deze lijst."
 
-#: includes/Core/Abilities.php:2102
+#: includes/Core/Abilities.php:2138
 msgid ""
 "Answers 10 rows unless per_page says otherwise (100 at most), with total, "
 "has_more and more_url, the admin screen with the rest."
@@ -4827,21 +4879,21 @@ msgstr ""
 "Geeft 10 rijen terug, tenzij per_page anders aangeeft (maximaal 100), met "
 "total, has_more en more_url, het beheerscherm met de rest."
 
-#: includes/Core/Abilities.php:2479
+#: includes/Core/Abilities.php:2515
 msgid "Send a list of role slugs."
 msgstr "Stuur een lijst met rolslugs."
 
-#: includes/Core/Abilities.php:2485
+#: includes/Core/Abilities.php:2521
 #. translators: %s: role slugs.
 #, php-format
 msgid "This site has no role: %s"
 msgstr "Deze site heeft geen rol: %s"
 
-#: includes/Core/Abilities.php:2498
+#: includes/Core/Abilities.php:2534
 msgid "Not one of the layout choices."
 msgstr "Geen van de lay-outkeuzes."
 
-#: includes/Core/Abilities.php:2609
+#: includes/Core/Abilities.php:2645
 #. translators: %s: file name.
 #, php-format
 msgid "%s is missing from the plugin."
@@ -4854,10 +4906,13 @@ msgid "Collections"
 msgstr "Collecties"
 
 #: includes/Core/DashboardSections.php:450
-#: includes/Privacy/MemberDataMap.php:85 includes/Services/GDPRService.php:303
-#: includes/Social/FavoriteService.php:83
-msgid "Favorites"
-msgstr "Favorieten"
+#: includes/Privacy/MemberDataMap.php:85
+#: includes/REST/Controller/CollectionController.php:613
+#: includes/Services/GDPRService.php:303 includes/Social/FavoriteService.php:83
+#: templates/partials/shared-ui-frame.php:96
+#: templates/partials/shared-ui-frame.php:578
+msgid "Saved"
+msgstr "Opgeslagen"
 
 #: includes/Core/DashboardSections.php:468
 msgid "Edit profile"
@@ -4995,8 +5050,9 @@ msgstr "Mediacategorieën"
 msgid "Categories"
 msgstr "Categorieën"
 
-#: includes/Core/Plugin.php:1662
+#: includes/Core/Plugin.php:1662 includes/Services/UploadService.php:1336
 #. translators: %s: size limit, e.g. "100 MB".
+#. translators: %s: maximum file size, e.g. "10 MB".
 #, php-format
 msgid "This file is larger than %s, the most this site accepts."
 msgstr "Dit bestand is groter dan %s, het maximum dat deze site accepteert."
@@ -5272,10 +5328,10 @@ msgstr "Groepsinfo"
 msgid "Rename"
 msgstr "Hernoemen"
 
-#: includes/Core/Plugin.php:3137 templates/album.php:224
-#: templates/media-single.php:709 templates/media-single.php:753
-#: templates/media-single.php:825 templates/media-single.php:882
-#: templates/partials/chat-conversation.php:82
+#: includes/Core/Plugin.php:3137 includes/Core/TemplateHelpers.php:3248
+#: templates/album.php:224 templates/media-single.php:709
+#: templates/media-single.php:753 templates/media-single.php:825
+#: templates/media-single.php:882 templates/partials/chat-conversation.php:82
 #: templates/partials/dashboard-content.php:1552
 #: templates/partials/dashboard-content.php:1680
 #: templates/partials/profile-edit-panel.php:167
@@ -5672,7 +5728,7 @@ msgstr "Media uploaden"
 msgid "%s+ items"
 msgstr "%s+ items"
 
-#: includes/Core/TemplateHelpers.php:2673 templates/admin/documents.php:86
+#: includes/Core/TemplateHelpers.php:2673 templates/admin/documents.php:105
 msgid "All types"
 msgstr "Alle typen"
 
@@ -5841,20 +5897,16 @@ msgid "Network error."
 msgstr "Netwerkfout."
 
 #: includes/Core/TemplateHelpers.php:3242
-msgid "Please log in to favorite."
-msgstr "Log in om dit als favoriet op te slaan."
+msgid "Please log in to save."
+msgstr "Log in om op te slaan."
 
 #: includes/Core/TemplateHelpers.php:3243
-msgid "Could not update favorite."
-msgstr "Favoriet bijwerken mislukt."
-
-#: includes/Core/TemplateHelpers.php:3248 templates/media-single.php:729
-msgid "Add to favorites"
-msgstr "Toevoegen aan favorieten"
+msgid "Could not save. Please try again."
+msgstr "Kon niet opslaan. Probeer het opnieuw."
 
 #: includes/Core/TemplateHelpers.php:3249
-msgid "Remove from favorites"
-msgstr "Verwijderen uit favorieten"
+msgid "Remove from saved"
+msgstr "Verwijderen uit opgeslagen"
 
 #: includes/Core/TemplateHelpers.php:3251
 msgid "Please log in to comment."
@@ -6092,8 +6144,8 @@ msgstr[1] "%1$s heeft %2$d foto's geüpload naar album %3$s"
 #: includes/REST/Controller/AlbumController.php:475
 #: includes/REST/Controller/AlbumController.php:555
 #: includes/REST/Controller/AlbumController.php:718
-#: includes/REST/Controller/BulkController.php:323
-#: includes/REST/Controller/BulkController.php:331
+#: includes/REST/Controller/BulkController.php:328
+#: includes/REST/Controller/BulkController.php:336
 #: includes/Services/AlbumService.php:493
 #: includes/Services/AlbumService.php:1143 templates/album.php:40
 msgid "Album not found."
@@ -6693,7 +6745,7 @@ msgstr "Gesloten (media verwijderd)"
 msgid "Closed (reported item removed)"
 msgstr "Gesloten (gemeld item verwijderd)"
 
-#: includes/REST/CommunityPrivacyGate.php:395
+#: includes/REST/CommunityPrivacyGate.php:463
 msgid "This community is private. Please log in to view it."
 msgstr "Deze community is privé. Log in om deze te bekijken."
 
@@ -6718,8 +6770,8 @@ msgstr ""
 "annuleren."
 
 #: includes/REST/Controller/AlbumController.php:489
-#: includes/REST/Controller/BulkController.php:151
-#: includes/REST/Controller/MediaController.php:1219
+#: includes/REST/Controller/BulkController.php:152
+#: includes/REST/Controller/MediaController.php:1194
 msgid "Privacy is set by the site owner, so it cannot be edited here."
 msgstr ""
 "De privacy wordt ingesteld door de sitebeheerder, dus je kunt die hier niet "
@@ -6797,15 +6849,15 @@ msgstr "Te veel inlogpogingen. Wacht een paar minuten en probeer het opnieuw."
 msgid "MediaVerse app"
 msgstr "MediaVerse-app"
 
-#: includes/REST/Controller/BulkController.php:96
+#: includes/REST/Controller/BulkController.php:97
 msgid "No media IDs provided."
 msgstr "Er zijn geen media-ID's opgegeven."
 
-#: includes/REST/Controller/BulkController.php:100
+#: includes/REST/Controller/BulkController.php:101
 msgid "Maximum 100 items per bulk operation."
 msgstr "Maximaal 100 items per bulkactie."
 
-#: includes/REST/Controller/BulkController.php:120
+#: includes/REST/Controller/BulkController.php:121
 msgid ""
 "Documents cannot be changed through media bulk actions. Use the document "
 "routes instead."
@@ -6813,33 +6865,33 @@ msgstr ""
 "Documenten kunnen niet worden gewijzigd via bulkacties voor media. Gebruik "
 "in plaats daarvan de documentroutes."
 
-#: includes/REST/Controller/BulkController.php:134
+#: includes/REST/Controller/BulkController.php:135
 msgid "album_id is required for move_to_album."
 msgstr "album_id is vereist voor move_to_album."
 
-#: includes/REST/Controller/BulkController.php:142
+#: includes/REST/Controller/BulkController.php:143
 msgid "privacy is required for change_privacy."
 msgstr "privacy is vereist voor change_privacy."
 
-#: includes/REST/Controller/BulkController.php:147
-#: includes/REST/Controller/MediaController.php:1238
+#: includes/REST/Controller/BulkController.php:148
+#: includes/REST/Controller/MediaController.php:1212
 #: includes/Services/UploadService.php:128
 msgid "That privacy level is not available on this site."
 msgstr "Dat privacyniveau is niet beschikbaar op deze site."
 
-#: includes/REST/Controller/BulkController.php:159
+#: includes/REST/Controller/BulkController.php:164
 msgid "tags is required for add_tags."
 msgstr "tags is vereist voor add_tags."
 
-#: includes/REST/Controller/BulkController.php:165
+#: includes/REST/Controller/BulkController.php:170
 msgid "Invalid bulk action."
 msgstr "Ongeldige bulkactie."
 
-#: includes/REST/Controller/BulkController.php:333
+#: includes/REST/Controller/BulkController.php:338
 msgid "You do not have permission to add items to this album."
 msgstr "Je hebt geen toestemming om media-items aan dit album toe te voegen."
 
-#: includes/REST/Controller/BulkController.php:432
+#: includes/REST/Controller/BulkController.php:438
 msgid "You do not have permission for bulk operations."
 msgstr "Je hebt geen toestemming voor bulkbewerkingen."
 
@@ -6863,17 +6915,17 @@ msgstr "Een titel voor de collectie is verplicht."
 
 #: includes/REST/Controller/CollectionController.php:396
 msgid ""
-"Your Favorites collection keeps its name and stays private. You can change "
-"its description."
+"Your Saved collection keeps its name and stays private. You can change its "
+"description."
 msgstr ""
-"Je collectie Favorieten behoudt zijn naam en blijft privé. Je kunt de "
-"beschrijving wel wijzigen."
+"Je opgeslagen verzameling behoudt haar naam en blijft privé. Je kunt de "
+"beschrijving wijzigen."
 
 #: includes/REST/Controller/CollectionController.php:441
-msgid "Your Favorites collection cannot be deleted. Remove items from it instead."
+msgid "Your Saved collection cannot be deleted. Remove items from it instead."
 msgstr ""
-"Je favorietencollectie kan niet worden verwijderd. Verwijder er in plaats "
-"daarvan media-items uit."
+"Je opgeslagen verzameling kan niet worden verwijderd. Verwijder er liever "
+"items uit."
 
 #: includes/REST/Controller/CollectionController.php:457
 msgid "Failed to delete collection."
@@ -6901,24 +6953,24 @@ msgstr "Voor"
 #: includes/REST/Controller/CommentController.php:275
 #: includes/REST/Controller/FavoriteController.php:184
 #: includes/REST/Controller/FavoriteController.php:193
-#: includes/REST/Controller/MediaController.php:805
-#: includes/REST/Controller/MediaController.php:814
-#: includes/REST/Controller/MediaController.php:877
-#: includes/REST/Controller/MediaController.php:890
-#: includes/REST/Controller/MediaController.php:1146
-#: includes/REST/Controller/MediaController.php:1485
-#: includes/REST/Controller/MediaController.php:1837
-#: includes/REST/Controller/MediaController.php:1923
-#: includes/REST/Controller/MediaController.php:1930
-#: includes/REST/Controller/MediaController.php:2017
-#: includes/REST/Controller/MediaController.php:2024
-#: includes/REST/Controller/MediaController.php:2117
-#: includes/REST/Controller/MediaController.php:2123
-#: includes/REST/Controller/MediaController.php:2186
-#: includes/REST/Controller/MediaController.php:2208
-#: includes/REST/Controller/MediaController.php:2274
-#: includes/REST/Controller/MediaController.php:2281
-#: includes/REST/Controller/MediaController.php:2323
+#: includes/REST/Controller/MediaController.php:824
+#: includes/REST/Controller/MediaController.php:833
+#: includes/REST/Controller/MediaController.php:896
+#: includes/REST/Controller/MediaController.php:909
+#: includes/REST/Controller/MediaController.php:1261
+#: includes/REST/Controller/MediaController.php:1536
+#: includes/REST/Controller/MediaController.php:1888
+#: includes/REST/Controller/MediaController.php:1974
+#: includes/REST/Controller/MediaController.php:1981
+#: includes/REST/Controller/MediaController.php:2068
+#: includes/REST/Controller/MediaController.php:2075
+#: includes/REST/Controller/MediaController.php:2168
+#: includes/REST/Controller/MediaController.php:2174
+#: includes/REST/Controller/MediaController.php:2237
+#: includes/REST/Controller/MediaController.php:2259
+#: includes/REST/Controller/MediaController.php:2325
+#: includes/REST/Controller/MediaController.php:2332
+#: includes/REST/Controller/MediaController.php:2374
 #: includes/REST/Controller/ReactionController.php:125
 #: includes/REST/Controller/ReactionController.php:132
 #: includes/REST/Controller/ReactionController.php:173
@@ -7072,71 +7124,80 @@ msgstr ""
 "alleen toegepast als de media op een Space-drive staat (zie de filter "
 "mvs_media_drive); op een persoonlijke drive wordt het als privé behandeld."
 
-#: includes/REST/Controller/MediaController.php:100
+#: includes/REST/Controller/MediaController.php:101
 msgid "Whether viewers may download the original file."
 msgstr "Of bezoekers het originele bestand mogen downloaden."
 
-#: includes/REST/Controller/MediaController.php:104
+#: includes/REST/Controller/MediaController.php:105
 msgid "Whether members may add new comments. Existing comments stay visible."
 msgstr ""
 "Of leden nieuwe reacties mogen toevoegen. Bestaande reacties blijven "
 "zichtbaar."
 
-#: includes/REST/Controller/MediaController.php:109
+#: includes/REST/Controller/MediaController.php:110
 msgid "Tag names. Send [] to clear."
 msgstr "Tagnamen. Stuur [] om te wissen."
 
-#: includes/REST/Controller/MediaController.php:114
+#: includes/REST/Controller/MediaController.php:115
 msgid "Category term IDs. Send [] to clear."
 msgstr "Categorie-term-ID's. Stuur [] om te wissen."
 
-#: includes/REST/Controller/MediaController.php:546
+#: includes/REST/Controller/MediaController.php:134
+msgid ""
+"User IDs who may see the item. Required when privacy changes to \"custom\" "
+"(Specific People); ignored for any other level."
+msgstr ""
+"Gebruiker-ID's die het item mogen zien. Verplicht wanneer de privacy wordt "
+"gewijzigd naar \"custom\" (Specifieke personen); genegeerd bij elk ander "
+"niveau."
+
+#: includes/REST/Controller/MediaController.php:565
 msgid "Documents are not served by the media feed. Use the document routes instead."
 msgstr ""
 "Documenten worden niet via de mediafeed aangeboden. Gebruik in plaats "
 "daarvan de documentroutes."
 
-#: includes/REST/Controller/MediaController.php:683
+#: includes/REST/Controller/MediaController.php:702
 msgid "The after cursor needs the newest-first date order."
 msgstr "De after-cursor heeft de datumvolgorde nieuwste eerst nodig."
 
-#: includes/REST/Controller/MediaController.php:968
+#: includes/REST/Controller/MediaController.php:987
 #: includes/Services/UploadService.php:97
 msgid "Chat attachments are uploaded through the messages route."
 msgstr "Chatbijlagen worden geüpload via de berichtenroute."
 
-#: includes/REST/Controller/MediaController.php:1003
+#: includes/REST/Controller/MediaController.php:1027
 msgid "Stories are not available on this site."
 msgstr "Stories zijn niet beschikbaar op deze site."
 
-#: includes/REST/Controller/MediaController.php:1169
-msgid "Media title cannot be empty."
-msgstr "De titel van de media mag niet leeg zijn."
-
-#: includes/REST/Controller/MediaController.php:1230
+#: includes/REST/Controller/MediaController.php:1204
 msgid "A file sent in a message keeps the privacy of its conversation."
 msgstr ""
 "Een bestand dat in een bericht wordt verstuurd, behoudt de privacy van het "
 "gesprek."
 
-#: includes/REST/Controller/MediaController.php:1255
+#: includes/REST/Controller/MediaController.php:1229
 #: includes/Services/UploadService.php:332
 msgid "This media is not in a Space, so it cannot be limited to a Space's members."
 msgstr ""
 "Deze media staat niet in een Space, dus ze kan niet worden beperkt tot de "
 "leden van een Space."
 
-#: includes/REST/Controller/MediaController.php:1358
+#: includes/REST/Controller/MediaController.php:1284
+msgid "Media title cannot be empty."
+msgstr "De titel van de media mag niet leeg zijn."
+
+#: includes/REST/Controller/MediaController.php:1409
 #. translators: %s: comma-separated category ids.
 #, php-format
 msgid "No such category: %s. Nothing was changed."
 msgstr "Geen categorie met de naam: %s. Er is niets gewijzigd."
 
-#: includes/REST/Controller/MediaController.php:1383
+#: includes/REST/Controller/MediaController.php:1434
 msgid "Could not save categories for this media item."
 msgstr "De categorieën voor dit media-item konden niet worden opgeslagen."
 
-#: includes/REST/Controller/MediaController.php:1459
+#: includes/REST/Controller/MediaController.php:1510
 #. translators: 1: kind of the item, e.g. "Audio"; 2: kind of the picked file, e.g. "Photo".
 #, php-format
 msgid ""
@@ -7146,35 +7207,35 @@ msgstr ""
 "Vervang dit item door een bestand van hetzelfde type (%1$s). Wil je dit "
 "bestand (%2$s) delen, upload het dan als nieuwe media."
 
-#: includes/REST/Controller/MediaController.php:1497
+#: includes/REST/Controller/MediaController.php:1548
 msgid "Documents are replaced through the document routes, not the media routes."
 msgstr "Documenten worden vervangen via de documentroutes, niet via de mediaroutes."
 
-#: includes/REST/Controller/MediaController.php:1633
+#: includes/REST/Controller/MediaController.php:1684
 msgid "Failed to store the file."
 msgstr "Het bestand kon niet worden opgeslagen."
 
-#: includes/REST/Controller/MediaController.php:2034
+#: includes/REST/Controller/MediaController.php:2085
 msgid "The owner has disabled downloads for this media."
 msgstr "De eigenaar heeft downloaden voor deze media uitgeschakeld."
 
-#: includes/REST/Controller/MediaController.php:2035
+#: includes/REST/Controller/MediaController.php:2086
 msgid "Downloads are disabled on this site."
 msgstr "Downloaden is op deze site uitgeschakeld."
 
-#: includes/REST/Controller/MediaController.php:2230
+#: includes/REST/Controller/MediaController.php:2281
 msgid "You do not have permission to upload media."
 msgstr "Je hebt geen toestemming om media te uploaden."
 
-#: includes/REST/Controller/MediaController.php:2293
+#: includes/REST/Controller/MediaController.php:2344
 msgid "You do not have permission to edit this media item."
 msgstr "Je hebt geen toestemming om deze media te bewerken."
 
-#: includes/REST/Controller/MediaController.php:2303
+#: includes/REST/Controller/MediaController.php:2354
 msgid "You do not have permission to delete this media item."
 msgstr "Je hebt geen toestemming om deze media te verwijderen."
 
-#: includes/REST/Controller/MediaController.php:2877
+#: includes/REST/Controller/MediaController.php:2927
 msgid ""
 "Resolve specific media IDs to full objects in one call (e.g. album items). "
 "Max 100, privacy-gated, order preserved."
@@ -7182,7 +7243,7 @@ msgstr ""
 "Haal in één keer de volledige gegevens op van specifieke media-ID's (bijv. "
 "albumitems). Maximaal 100, rekening houdend met privacy, volgorde behouden."
 
-#: includes/REST/Controller/MediaController.php:2976
+#: includes/REST/Controller/MediaController.php:3026
 msgid ""
 "Limit to one BuddyPress group's media. Group members also get items shared "
 "with the group."
@@ -7339,15 +7400,15 @@ msgstr "Te veel verzoeken. Probeer het later opnieuw."
 msgid "This action is unavailable between you and this member."
 msgstr "Deze actie is niet beschikbaar tussen jou en dit lid."
 
-#: includes/REST/RestGuards.php:153
+#: includes/REST/RestGuards.php:157
 msgid "Your account is suspended, so you cannot post or interact right now."
 msgstr "Je account is geschorst, dus je kunt nu niets plaatsen of reageren."
 
-#: includes/Services/AccountDeletionService.php:127
+#: includes/Services/AccountDeletionService.php:139
 msgid "Account not found."
 msgstr "Account niet gevonden."
 
-#: includes/Services/AccountDeletionService.php:138
+#: includes/Services/AccountDeletionService.php:150
 msgid ""
 "Administrators cannot delete their own account here. Ask another "
 "administrator, or remove your admin role first."
@@ -7355,15 +7416,15 @@ msgstr ""
 "Beheerders kunnen hier hun eigen account niet verwijderen. Vraag een andere "
 "beheerder om hulp of verwijder eerst je beheerdersrol."
 
-#: includes/Services/AccountDeletionService.php:146
+#: includes/Services/AccountDeletionService.php:158
 msgid "That password is not correct."
 msgstr "Dat wachtwoord klopt niet."
 
-#: includes/Services/AccountDeletionService.php:158
+#: includes/Services/AccountDeletionService.php:170
 msgid "Your account and content have been permanently deleted."
 msgstr "Je account en al je inhoud zijn definitief verwijderd."
 
-#: includes/Services/AccountDeletionService.php:199
+#: includes/Services/AccountDeletionService.php:211
 #. translators: %s: date the account will be deleted.
 #, php-format
 msgid ""
@@ -7373,15 +7434,15 @@ msgstr ""
 "Je account wordt op %s definitief verwijderd. Log vóór die datum in om dit "
 "te annuleren."
 
-#: includes/Services/AccountDeletionService.php:215
+#: includes/Services/AccountDeletionService.php:227
 msgid "No deletion is scheduled for this account."
 msgstr "Er is voor dit account geen verwijdering gepland."
 
-#: includes/Services/AccountDeletionService.php:237
+#: includes/Services/AccountDeletionService.php:249
 msgid "Your account is no longer scheduled for deletion."
 msgstr "Je account staat niet meer gepland voor verwijdering."
 
-#: includes/Services/AdminAggregatesService.php:465
+#: includes/Services/AdminAggregatesService.php:467
 msgid "Other / external"
 msgstr "Overig / extern"
 
@@ -7617,11 +7678,11 @@ msgstr ""
 
 #: includes/Services/GDPRService.php:493
 msgid ""
-"Reactions, comments, follows, favorites and mentions are stored in our "
+"Reactions, comments, follows, saved items and mentions are stored in our "
 "database and linked to your account."
 msgstr ""
-"Emoji-reacties, reacties, volgers, favorieten en vermeldingen worden "
-"opgeslagen in onze database en gekoppeld aan je account."
+"Reacties, opmerkingen, volgrelaties, opgeslagen items en vermeldingen "
+"worden opgeslagen in onze database en gekoppeld aan je account."
 
 #: includes/Services/GDPRService.php:494
 msgid ""
@@ -8019,13 +8080,17 @@ msgstr ""
 "Deze HEIC-foto kon niet worden geconverteerd. Deel hem als JPEG en probeer "
 "het opnieuw."
 
-#: includes/Services/ImageMetadataStripper.php:257
+#: includes/Services/ImageMetadataStripper.php:259
 msgid ""
 "This image could not be read. Save it again from a photo app and upload the "
 "copy."
 msgstr ""
 "Deze afbeelding kon niet worden gelezen. Sla hem opnieuw op via een fotoapp "
 "en upload de kopie."
+
+#: includes/Services/PrivacyService.php:1057
+msgid "Choose at least one person to share this with."
+msgstr "Kies minstens één persoon om dit mee te delen."
 
 #: includes/Services/ProfileService.php:225
 msgid "No valid fields to update."
@@ -8194,12 +8259,6 @@ msgstr ""
 #: includes/Services/UploadService.php:1295
 msgid "This file type is not supported."
 msgstr "Dit bestandstype wordt niet ondersteund."
-
-#: includes/Services/UploadService.php:1336
-#. translators: %s: max size in MB
-#, php-format
-msgid "File exceeds the maximum upload size of %s MB."
-msgstr "Het bestand is groter dan de maximale uploadgrootte van %s MB."
 
 #: includes/Shortcodes/Shortcodes.php:94
 msgid "This block needs MediaVerse Pro."
@@ -8437,14 +8496,14 @@ msgstr "%s heeft je genoemd"
 #: includes/Social/NotificationService.php:808
 #. translators: 1: user name, 2: media title
 #, php-format
-msgid "%1$s favorited %2$s"
-msgstr "%1$s heeft %2$s als favoriet gemarkeerd"
+msgid "%1$s saved %2$s"
+msgstr "%1$s heeft %2$s opgeslagen"
 
 #: includes/Social/NotificationService.php:811
 #. translators: %s: user name
 #, php-format
-msgid "%s favorited your media"
-msgstr "%s heeft je media als favoriet gemarkeerd"
+msgid "%s saved your media"
+msgstr "%s heeft je media opgeslagen"
 
 #: includes/Social/NotificationService.php:815
 #. translators: %s: user name
@@ -8836,17 +8895,17 @@ msgstr "Eigenaar"
 
 #: templates/admin/document-single.php:162
 #: templates/admin/document-single.php:166
-#: templates/admin/document-single.php:170 templates/admin/documents.php:325
-#: templates/admin/documents.php:328 templates/admin/documents.php:329
+#: templates/admin/document-single.php:170 templates/admin/documents.php:347
+#: templates/admin/documents.php:350 templates/admin/documents.php:351
 #: templates/documents.php:247 templates/media-single.php:111
 msgid "Unknown"
 msgstr "Onbekend"
 
-#: templates/admin/document-single.php:182 templates/admin/documents.php:226
+#: templates/admin/document-single.php:182 templates/admin/documents.php:248
 msgid "View on site"
 msgstr "Op site bekijken"
 
-#: templates/admin/documents.php:63
+#: templates/admin/documents.php:76
 msgid ""
 "Every document members have uploaded. Open one to fix its title, slug or "
 "tags."
@@ -8854,47 +8913,35 @@ msgstr ""
 "Alle documenten die leden hebben geüpload. Open er een om de titel, slug of "
 "tags aan te passen."
 
-#: templates/admin/documents.php:81 templates/documents.php:82
+#: templates/admin/documents.php:100 templates/documents.php:82
 msgid "Search documents"
 msgstr "Documenten zoeken"
 
-#: templates/admin/documents.php:82
+#: templates/admin/documents.php:101
 msgid "Search by title"
 msgstr "Zoeken op titel"
 
-#: templates/admin/documents.php:84
-msgid "Filter by type"
-msgstr "Filter op type"
-
-#: templates/admin/documents.php:94
-msgid "Filter by privacy"
-msgstr "Filteren op privacy"
-
-#: templates/admin/documents.php:96
+#: templates/admin/documents.php:115
 msgid "All privacy levels"
 msgstr "Alle privacyniveaus"
 
-#: templates/admin/documents.php:115
+#: templates/admin/documents.php:134
 msgid "No documents match these filters."
 msgstr "Geen documenten voldoen aan deze filters."
 
-#: templates/admin/documents.php:124
+#: templates/admin/documents.php:143
 msgid "No documents have been uploaded yet."
 msgstr "Er zijn nog geen documenten geüpload."
 
-#: templates/admin/documents.php:125
+#: templates/admin/documents.php:144
 msgid "Documents uploaded by members appear here."
 msgstr "Documenten die leden uploaden, verschijnen hier."
 
-#: templates/admin/documents.php:137
-msgid "Bulk action"
-msgstr "Bulkactie"
-
-#: templates/admin/documents.php:140
+#: templates/admin/documents.php:162
 msgid "Move to trash"
 msgstr "Naar prullenbak verplaatsen"
 
-#: templates/admin/documents.php:151 templates/documents.php:161
+#: templates/admin/documents.php:173 templates/documents.php:161
 #. translators: %s: number of documents.
 #, php-format
 msgid "%s document"
@@ -8902,22 +8949,22 @@ msgid_plural "%s documents"
 msgstr[0] "%s document"
 msgstr[1] "%s documenten"
 
-#: templates/admin/documents.php:163 templates/explore.php:478
+#: templates/admin/documents.php:185 templates/explore.php:478
 #: templates/partials/dashboard-content.php:930
 msgid "Select all"
 msgstr "Alles selecteren"
 
-#: templates/admin/documents.php:188
+#: templates/admin/documents.php:210
 #. translators: %s: document title.
 #, php-format
 msgid "Select %s"
 msgstr "%s selecteren"
 
-#: templates/admin/documents.php:213
+#: templates/admin/documents.php:235
 msgid "Trashed"
 msgstr "In prullenbak"
 
-#: templates/admin/documents.php:291
+#: templates/admin/documents.php:313
 msgid "Delete this document permanently? This cannot be undone."
 msgstr "Dit document definitief verwijderen? Dit kan niet ongedaan worden gemaakt."
 
@@ -9613,8 +9660,8 @@ msgid "Album created!"
 msgstr "Album aangemaakt!"
 
 #: templates/partials/dashboard-content.php:274
-msgid "Removed from favorites."
-msgstr "Verwijderd uit favorieten."
+msgid "Removed from saved."
+msgstr "Verwijderd uit opgeslagen."
 
 #: templates/partials/dashboard-content.php:276
 msgid "Collection updated!"
@@ -9738,22 +9785,22 @@ msgid "Create an album to group your own uploads."
 msgstr "Maak een album aan om je eigen uploads te groeperen."
 
 #: templates/partials/dashboard-content.php:1151
-msgid "Favorites: everything you saved."
-msgstr "Favorieten: alles wat je hebt opgeslagen."
+msgid "Saved: everything you saved."
+msgstr "Opgeslagen: alles wat je hebt opgeslagen."
 
 #: templates/partials/dashboard-content.php:1174
-msgid "Search your favorites"
-msgstr "Zoek in je favorieten"
+msgid "Search your saved media"
+msgstr "Zoek in je opgeslagen media"
 
 #: templates/partials/dashboard-content.php:1249
-msgid "No favourites yet"
-msgstr "Nog geen favorieten"
+msgid "Nothing saved yet"
+msgstr "Nog niets opgeslagen"
 
 #: templates/partials/dashboard-content.php:1250
-msgid "Media you favourite appears here so you can find it again."
+msgid "Photos and videos you save appear here so you can find them again."
 msgstr ""
-"Media die je als favoriet markeert, verschijnt hier zodat je het later "
-"makkelijk terugvindt."
+"Foto's en video's die je opslaat, verschijnen hier zodat je ze weer kunt "
+"vinden."
 
 #: templates/partials/dashboard-content.php:1277
 msgid "Media from anyone on the site: what you saved, or what your rules gather."
@@ -9798,11 +9845,11 @@ msgstr ""
 
 #: templates/partials/dashboard-content.php:1436
 msgid ""
-"Your Favorites collection keeps its name and stays private: only you can "
-"see it. You can change its description."
+"Your Saved collection keeps its name and stays private: only you can see "
+"it. You can change its description."
 msgstr ""
-"Je collectie Favorieten behoudt zijn naam en blijft privé: alleen jij kunt "
-"hem zien. Je kunt de beschrijving wel wijzigen."
+"Je opgeslagen verzameling behoudt haar naam en blijft privé: alleen jij "
+"kunt hem zien. Je kunt de beschrijving wijzigen."
 
 #: templates/partials/dashboard-content.php:1444
 #: build/blocks/album-viewer/index.js:1 build/blocks/explore-feed/index.js:1
@@ -10018,11 +10065,6 @@ msgstr "Melding verstuurd. Bedankt."
 msgid "Already reported or error occurred."
 msgstr "Al gemeld, of er is een fout opgetreden."
 
-#: templates/partials/shared-ui-frame.php:96
-#: templates/partials/shared-ui-frame.php:578
-msgid "Saved"
-msgstr "Opgeslagen"
-
 #: templates/partials/shared-ui-frame.php:98
 #: templates/partials/shared-ui-frame.php:566
 msgid "Favorited"
@@ -10153,8 +10195,8 @@ msgid "Save this media to a collection"
 msgstr "Dit media opslaan in een collectie"
 
 #: templates/partials/shared-ui-frame.php:578
-msgid "Save to your Favorites"
-msgstr "Opslaan in je favorieten"
+msgid "Save this media"
+msgstr "Sla deze media op"
 
 #: templates/partials/shared-ui-frame.php:610
 msgid "Download this media to your device"
@@ -11399,6 +11441,88 @@ msgstr "48px"
 msgctxt "Space size name"
 msgid "64px"
 msgstr "64px"
+
+#~ msgid "Only the owner. A Favorites collection is always private."
+#~ msgstr "Alleen de eigenaar. Een favorietencollectie is altijd privé."
+
+#~ msgid "Manual: the member fills it with the Favorite button on any media item."
+#~ msgstr "Handmatig: het lid vult deze in met de knop Favoriet bij elk mediaitem."
+
+#~ msgid "Social features: reactions, comments, favorites, follows"
+#~ msgstr "Sociale functies: emoji-reacties, reacties, favorieten, volgers"
+
+#~ msgid "Favorites"
+#~ msgstr "Favorieten"
+
+#~ msgid "Please log in to favorite."
+#~ msgstr "Log in om dit als favoriet op te slaan."
+
+#~ msgid "Could not update favorite."
+#~ msgstr "Favoriet bijwerken mislukt."
+
+#~ msgid "Add to favorites"
+#~ msgstr "Toevoegen aan favorieten"
+
+#~ msgid "Remove from favorites"
+#~ msgstr "Verwijderen uit favorieten"
+
+#~ msgid ""
+#~ "Your Favorites collection keeps its name and stays private. You can change "
+#~ "its description."
+#~ msgstr ""
+#~ "Je collectie Favorieten behoudt zijn naam en blijft privé. Je kunt de "
+#~ "beschrijving wel wijzigen."
+
+#~ msgid "Your Favorites collection cannot be deleted. Remove items from it instead."
+#~ msgstr ""
+#~ "Je favorietencollectie kan niet worden verwijderd. Verwijder er in plaats "
+#~ "daarvan media-items uit."
+
+#~ msgid ""
+#~ "Reactions, comments, follows, favorites and mentions are stored in our "
+#~ "database and linked to your account."
+#~ msgstr ""
+#~ "Emoji-reacties, reacties, volgers, favorieten en vermeldingen worden "
+#~ "opgeslagen in onze database en gekoppeld aan je account."
+
+#, php-format
+#~ msgid "File exceeds the maximum upload size of %s MB."
+#~ msgstr "Het bestand is groter dan de maximale uploadgrootte van %s MB."
+
+#, php-format
+#~ msgid "%1$s favorited %2$s"
+#~ msgstr "%1$s heeft %2$s als favoriet gemarkeerd"
+
+#, php-format
+#~ msgid "%s favorited your media"
+#~ msgstr "%s heeft je media als favoriet gemarkeerd"
+
+#~ msgid "Removed from favorites."
+#~ msgstr "Verwijderd uit favorieten."
+
+#~ msgid "Favorites: everything you saved."
+#~ msgstr "Favorieten: alles wat je hebt opgeslagen."
+
+#~ msgid "Search your favorites"
+#~ msgstr "Zoek in je favorieten"
+
+#~ msgid "No favourites yet"
+#~ msgstr "Nog geen favorieten"
+
+#~ msgid "Media you favourite appears here so you can find it again."
+#~ msgstr ""
+#~ "Media die je als favoriet markeert, verschijnt hier zodat je het later "
+#~ "makkelijk terugvindt."
+
+#~ msgid ""
+#~ "Your Favorites collection keeps its name and stays private: only you can "
+#~ "see it. You can change its description."
+#~ msgstr ""
+#~ "Je collectie Favorieten behoudt zijn naam en blijft privé: alleen jij kunt "
+#~ "hem zien. Je kunt de beschrijving wel wijzigen."
+
+#~ msgid "Save to your Favorites"
+#~ msgstr "Opslaan in je favorieten"
 
 #~ msgid "Media management, social, and content abilities."
 #~ msgstr "Mogelijkheden voor mediabeheer, sociale functies en inhoud."
