@@ -202,6 +202,7 @@ Specific People privacy works, comment counts stay right, messages handle reacti
 * Fix      - A member whose account is waiting to be deleted can sign in to the app again to cancel it.
 * Fix      - Apps can set Specific People privacy: the people are sent with the upload, edit or bulk change, and a change without anyone named is refused.
 * Fix      - Demo content from an administrators' tool adds all its photos, sends no email or notification, and says when something could not be added.
+* Fix      - A file over a size limit below 1 MB is refused with the real limit, not "0 MB".
 * Security - The app sign-in password field accepts the account password only.
 * Security - A private or members-only album or collection has no embed card for anyone, and a card saved before it went hidden stops showing.
 * Security - Message moderation reads the text as the reader sees it, link addresses and titles included, so a coded word or a hidden link cannot pass the word filter.

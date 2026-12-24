@@ -2606,7 +2606,7 @@ Free frontend, then Free admin, settings, tools and REST, then Pro.
 - **Expected:** HTTP 413 and "This file is larger than the server allows (N MB). Choose a smaller file." An interrupted upload says so and asks to retry; other PHP errors keep "File upload error." (code `mvs_upload_error` unchanged).
 - **UX expectation:** The popup shows the server message, not a generic one.
 - **Settings that change it:** PHP `upload_max_filesize` / `post_max_size`.
-- **Edge cases:** Check: when `post_max_size` is exceeded PHP drops the whole request and the route answers "No file was uploaded." (400).
+- **Edge cases:** Above the site's own limit the answer is "This file is larger than 300 KB, the most this site accepts." with the real unit, never 0 MB (documents: "the limit here"). A file within that limit but over the member's storage gets 413 `mvs_storage_limit`, "You have used X of Y. Delete something to upload more." Check: when `post_max_size` is exceeded PHP drops the whole request and the route answers "No file was uploaded." (400).
 
 ### Area: WIZ — Setup wizard, demo data, activation
 
