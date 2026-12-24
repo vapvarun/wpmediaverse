@@ -112,6 +112,18 @@ class AccountDeletionService {
 	}
 
 	/**
+	 * Whether the member's suspension is only the one their own pending deletion set, not a moderator's.
+	 *
+	 * @since 2.8.2
+	 *
+	 * @param int $user_id Member.
+	 * @return bool
+	 */
+	public function suspended_only_by_request( int $user_id ): bool {
+		return $this->scheduled_at( $user_id ) > 0 && '1' === (string) get_user_meta( $user_id, self::META_SUSPENDED_BY_DELETION, true );
+	}
+
+	/**
 	 * Request deletion of one's own account.
 	 *
 	 * @param int    $user_id  Member deleting themselves.

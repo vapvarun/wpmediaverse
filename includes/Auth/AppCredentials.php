@@ -184,8 +184,9 @@ class AppCredentials {
 
 		// A suspended member must not mint. The REST write guards would stop
 		// their writes anyway, but handing a suspended member a fresh live
-		// credential is the wrong answer on its face.
-		$suspended = RestGuards::deny_if_suspended( (int) $user->ID );
+		// credential is the wrong answer on its face. A member whose account is
+		// only waiting to be deleted signs in: that is how they cancel it.
+		$suspended = RestGuards::deny_if_suspended( (int) $user->ID, true );
 		if ( $suspended instanceof WP_Error ) {
 			return $suspended;
 		}

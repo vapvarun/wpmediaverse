@@ -40,9 +40,9 @@ final class RestGuards {
 	private static array $block_cache = array();
 
 	/**
-	 * Per-request memo of suspension lookups, keyed by user ID.
+	 * Per-request memo of suspension lookups, keyed by user ID, with ":sign-in" when their own deletion was left out.
 	 *
-	 * @var array<int, bool>
+	 * @var array<int|string, bool>
 	 */
 	private static array $suspended_cache = array();
 
@@ -110,16 +110,20 @@ final class RestGuards {
 	 *
 	 * @since 2.1.0
 	 *
-	 * @param int $actor Acting user ID.
+	 * @param int  $actor        Acting user ID.
+	 * @param bool $but_deletion True at sign-in: a member whose suspension is only their own pending account
+	 *                           deletion may come back to cancel it. Every other source still refuses.
 	 * @return WP_Error|null WP_Error (403) when suspended, otherwise null.
 	 */
-	public static function deny_if_suspended( int $actor ): ?WP_Error {
+	public static function deny_if_suspended( int $actor, bool $but_deletion = false ): ?WP_Error {
 		if ( $actor <= 0 ) {
 			return null;
 		}
 
-		if ( ! isset( self::$suspended_cache[ $actor ] ) ) {
-			$suspended = (bool) get_user_meta( $actor, 'mvs_suspended', true );
+		$key = $actor . ( $but_deletion ? ':sign-in' : '' );
+		if ( ! isset( self::$suspended_cache[ $key ] ) ) {
+			$suspended = (bool) get_user_meta( $actor, 'mvs_suspended', true )
+				&& ! ( $but_deletion && Plugin::container()->get( 'account_deletion' )->suspended_only_by_request( $actor ) );
 
 			if ( ! $suspended && is_multisite() && function_exists( 'is_user_spammy' ) ) {
 				// is_user_spammy() treats a non-WP_User arg as a login STRING, so
@@ -144,10 +148,10 @@ final class RestGuards {
 			 * @param bool $suspended Whether the member is suspended.
 			 * @param int  $user_id   Member being checked.
 			 */
-			self::$suspended_cache[ $actor ] = (bool) apply_filters( 'mvs_user_is_suspended', $suspended, $actor );
+			self::$suspended_cache[ $key ] = (bool) apply_filters( 'mvs_user_is_suspended', $suspended, $actor );
 		}
 
-		if ( self::$suspended_cache[ $actor ] ) {
+		if ( self::$suspended_cache[ $key ] ) {
 			return new WP_Error(
 				'mvs_account_suspended',
 				__( 'Your account is suspended, so you cannot post or interact right now.', 'wpmediaverse' ),
