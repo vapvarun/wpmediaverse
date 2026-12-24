@@ -37,6 +37,8 @@ The block renders nothing when Stories is not enabled, and shows only the "Your 
 
 **MediaVerse > Stories** lists every active story site-wide with its author, title, status, expiry time and **Seen by** count, and a **Force expire** action for moderation. Only users who can manage MediaVerse settings see this screen. A site owner never needs database access to pull down a story.
 
+An upload that is cut off before its story starts (a lost connection, a server restart) is never shown to anyone. It is deleted with its files after one day, so it does not use the member's storage.
+
 **Who may post.** **MediaVerse > Settings > Display > Stories > Who can post stories** has a checkbox per role (shown while Stories is enabled). Every role that can upload keeps it by default, so no site loses the feature on update; untick a role to stop its members posting. Administrators always can. Everyone can still view stories and end their own.
 
 ## Where Story State Lives
