@@ -871,7 +871,8 @@ const { state, actions } = store( 'mvs/shared-ui', {
 			if ( downloads > 0 ) {
 				text += ' · ' + ( s?.downloads_label || ( downloads === 1 ? ( i.downloadOne || '%s download' ) : ( i.downloadMany || '%s downloads' ) ).replace( '%s', downloads ) );
 			}
-			return text;
+			const date = state.lightboxMediaData?.date_label;
+			return date ? date + ' · ' + text : text;
 		},
 		get lightboxFavoriteLabel() {
 			// Icon is rendered separately via Lucide (data-lucide="star"); label is plain text.

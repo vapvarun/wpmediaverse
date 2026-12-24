@@ -6,7 +6,7 @@ Save and curate media from anyone on your site into personal boards - like Pinte
 
 ## What You Can Do
 
-- Save any public media item with one click: to your Favorites on the free plugin, or to a collection of your choice with MediaVerse Pro
+- Save any public media item with one click: to your Saved collection on the free plugin, or to a collection of your choice with MediaVerse Pro
 - Create multiple collections for different themes or moods (e.g., "Travel Inspiration", "Black and White")
 - Let smart rules fill a collection automatically, or (with MediaVerse Pro) curate one by hand
 - Smart collections stay fresh automatically - tag a rule once and the collection updates itself
@@ -15,7 +15,7 @@ Save and curate media from anyone on your site into personal boards - like Pinte
 
 ## How It Works (for Users)
 
-> Steps 2-4 use the collection picker that **Save** opens, which comes with MediaVerse Pro. On a free-only site, **Save** puts the item straight into your private Favorites collection, and you can create a smart collection from **My Media > Collections**.
+> Steps 2-4 use the collection picker that **Save** opens, which comes with MediaVerse Pro. On a free-only site, **Save** puts the item straight into your private Saved collection, and you can create a smart collection from **My Media > Collections**.
 
 1. When you find a photo you love, click the **Save** button (bookmark icon) below it
 2. Choose an existing collection from the dropdown, or click **New Collection** to create one
@@ -38,7 +38,7 @@ Save and curate media from anyone on your site into personal boards - like Pinte
 | Type | Description |
 |------|-------------|
 | **Manual** | You add specific media items by hand. Items are stored in the `wp_mvs_favorites` table with the collection ID. |
-| **Favorites** | Every member has one, created the first time they open their collections. It holds everything they saved or favorited, is always private, and cannot be deleted. |
+| **Saved** | Every member has one, created the first time they open their collections. It holds everything they saved, is always private, and cannot be deleted. |
 | **Smart** | Rules-based. The collection resolves its item list dynamically at request time based on criteria like tag, category, media type, or date range. |
 
 ## Displaying a Collection

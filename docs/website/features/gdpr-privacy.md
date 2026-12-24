@@ -14,7 +14,7 @@ When an administrator runs a personal data export for a user, MediaVerse adds th
 |------------|-----------------|
 | Media uploads | File URLs, titles, descriptions, privacy level, upload date |
 | Reactions | Each reaction (type, media item, date) |
-| Favorites | Each media item the user saved as a favorite |
+| Saved | Each media item the user saved |
 | Following | The users the subject follows |
 | Everything else MediaVerse stores about the member | One section per data type, such as media views, activity, access grants, mentions, blocks, notifications, push device tokens, conversations, messages, message reactions, the usage ledger and the error log. With MediaVerse Pro active, its member data is included too. |
 
@@ -52,7 +52,7 @@ MediaVerse registers suggested privacy policy text via `wp_add_privacy_policy_co
 The suggested text describes:
 
 - What media details and photo location data are collected and stored
-- That reactions, comments, follows, favorites, mentions and direct messages are stored
+- That reactions, comments, follows, saved items, mentions and direct messages are stored
 - That views are recorded, and that images are sent to OpenAI if you turn on AI tagging or moderation
 - That push device tokens are stored for the mobile app
 - What erasure removes and what it keeps

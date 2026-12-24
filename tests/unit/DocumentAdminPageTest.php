@@ -136,6 +136,23 @@ class DocumentAdminPageTest extends WP_UnitTestCase {
 	}
 
 	/**
+	 * All and Trash are separate lists, so the count matches the Overview.
+	 */
+	public function test_trash_is_its_own_view(): void {
+		global $wpdb;
+		$live    = $this->row( 'document', 'application/pdf', 'Kept' );
+		$trashed = $this->row( 'document', 'application/pdf', 'Binned' );
+		$wpdb->update( $wpdb->prefix . 'mvs_media_index', array( 'status' => 'trash' ), array( 'media_id' => $trashed ) );
+
+		$ids = fn( string $status ) => array_map( 'intval', array_column( $this->repo->admin_documents( array( 'per_page' => 50, 'status' => $status ) )['items'], 'media_id' ) );
+
+		$this->assertContains( $live, $ids( 'live' ) );
+		$this->assertNotContains( $trashed, $ids( 'live' ) );
+		$this->assertContains( $trashed, $ids( 'trash' ) );
+		$this->assertNotContains( $live, $ids( 'trash' ) );
+	}
+
+	/**
 	 * The total is a real COUNT, not the size of the page.
 	 */
 	public function test_total_is_the_full_count_not_the_page(): void {
@@ -374,5 +391,26 @@ class DocumentAdminPageTest extends WP_UnitTestCase {
 				"'{$key}' is cached but not listed in CACHE_KEYS, so nothing will ever invalidate it."
 			);
 		}
+	}
+
+	/**
+	 * Trash and Restore move the saved totals at once: they are cached for a day.
+	 */
+	public function test_trash_and_restore_refresh_the_saved_totals(): void {
+		$aggregates = Plugin::container()->get( 'admin_aggregates' );
+		$repo       = Plugin::container()->get( 'media_repository' );
+		$photo      = $this->row( 'image', 'image/jpeg', 'A photo' );
+		$document   = $this->row( 'document', 'application/pdf', 'A report' );
+
+		wp_cache_flush();
+		$before = array( $aggregates->total_media(), $aggregates->total_documents() );
+
+		$repo->trash( $photo );
+		$repo->trash( $document );
+		$this->assertSame( array( $before[0] - 1, $before[1] - 1 ), array( $aggregates->total_media(), $aggregates->total_documents() ) );
+
+		$repo->restore( $photo );
+		$repo->restore( $document );
+		$this->assertSame( $before, array( $aggregates->total_media(), $aggregates->total_documents() ) );
 	}
 }

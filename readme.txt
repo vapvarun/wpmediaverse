@@ -144,6 +144,9 @@ Specific People privacy works, comment counts stay right, messages handle reacti
 * Improve  - On a phone, the chat panel's conversation list scrolls inside the panel.
 * Improve  - Adding demo content through an ability can preview first with dry_run.
 * Improve  - The chat poll says when each other member last read the conversation, so apps refresh "Seen" without reloading the chat.
+* Improve  - Save is the one word for keeping an item: My Media, collections, notifications and the privacy export say Saved instead of Favorites.
+* Improve  - Admin filters, search fields and bulk checkboxes have names for screen readers.
+* Improve  - The photo viewer shows the date.
 * Fix      - A "<" typed in the title or description of a photo, album, collection or document is kept.
 * Fix      - Comments and the details of a report keep everything a member types, backslashes included.
 * Fix      - A renamed or deleted category or tag shows correctly on its media at once. The update corrects stored category names in the background.
@@ -190,6 +193,17 @@ Specific People privacy works, comment counts stay right, messages handle reacti
 * Fix      - Saving the maximum upload size for the first time stores the size entered instead of a far larger one.
 * Fix      - With BuddyNext active, MediaVerse blocks and shortcodes on an ordinary page keep their styles, so the Explore Feed type buttons no longer show as plain browser buttons and its photos keep their grid on block themes.
 * Fix      - The Explore Feed type buttons now filter the feed and show the "Nothing of this type yet" panel when a type has no media, Load More keeps the search, the Load More button is styled on block themes, and with two feeds on one page each button and Load More act on its own feed only.
+* Fix      - The Documents screen lists live documents, with Trash as its own view, so its count matches the Overview.
+* Fix      - The media count on the Overview leaves out files sent in private messages.
+* Fix      - Overview totals update as soon as an item is trashed, restored or approved, or an album is added or removed.
+* Fix      - Buttons in dark mode have white text on a deeper colour.
+* Fix      - On phones the Upload button sits above the chat button instead of under it.
+* Fix      - With Members Only or a private community on, the album and collection lists, tag and category pages and their feeds ask visitors to sign in, and WordPress's own media list leaves out members' profile pictures.
+* Fix      - A member whose account is waiting to be deleted can sign in to the app again to cancel it.
+* Fix      - Apps can set Specific People privacy: the people are sent with the upload, edit or bulk change, and a change without anyone named is refused.
+* Fix      - Demo content from an administrators' tool adds all its photos, sends no email or notification, and says when something could not be added.
+* Fix      - A file over a size limit below 1 MB is refused with the real limit, not "0 MB".
+* Fix      - The page links under a Media Grid block open the next items, on pages and posts, and two grids on one page turn separately.
 * Security - The app sign-in password field accepts the account password only.
 * Security - A private or members-only album or collection has no embed card for anyone, and a card saved before it went hidden stops showing.
 * Security - Message moderation reads the text as the reader sees it, link addresses and titles included, so a coded word or a hidden link cannot pass the word filter.

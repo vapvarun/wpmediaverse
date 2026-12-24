@@ -266,19 +266,19 @@
     padding: 8px 20px;
     font-size: 14px;
     font-weight: 600;
-    background: var(--mvs-primary);
+    background: var(--mvs-btn-primary-bg, var(--mvs-primary));
     /* Always --mvs-on-primary on the red primary — never --mvs-bg, which
      * flips to near-black in dark mode and made the label unreadable
      * (card 10127407439). */
-    color: var(--mvs-on-primary-solid, var(--mvs-on-primary, #fff));
+    color: var(--mvs-btn-primary-fg, var(--mvs-on-primary, #fff));
     border: none;
     border-radius: 6px;
     cursor: pointer;
 }
 
 #buddypress .mvs-btn-primary:hover {
-    background: var(--mvs-primary-hover);
-    color: var(--mvs-on-primary-hover-auto, var(--mvs-on-primary, #fff));
+    background: var(--mvs-btn-primary-bg-hover, var(--mvs-primary-hover));
+    color: var(--mvs-btn-primary-fg-hover, var(--mvs-on-primary, #fff));
 }
 
 #buddypress .mvs-btn-primary:disabled {
@@ -310,9 +310,9 @@
  * dark-safe tokens so the theme never decides their colors. */
 #buddypress #mvs-bp-upload-btn,
 #buddypress #mvs-bp-create-album-btn {
-    background: var(--mvs-primary);
-    color: var(--mvs-on-primary-solid, var(--mvs-on-primary, #fff));
-    border: 1px solid var(--mvs-primary);
+    background: var(--mvs-btn-primary-bg, var(--mvs-primary));
+    color: var(--mvs-btn-primary-fg, var(--mvs-on-primary, #fff));
+    border: 1px solid var(--mvs-btn-primary-bg, var(--mvs-primary));
     border-radius: 6px;
     cursor: pointer;
 }
@@ -321,9 +321,9 @@
 #buddypress #mvs-bp-upload-btn:focus,
 #buddypress #mvs-bp-create-album-btn:hover,
 #buddypress #mvs-bp-create-album-btn:focus {
-    background: var(--mvs-primary-hover);
-    border-color: var(--mvs-primary-hover);
-    color: var(--mvs-on-primary-hover-auto, var(--mvs-on-primary, #fff));
+    background: var(--mvs-btn-primary-bg-hover, var(--mvs-primary-hover));
+    border-color: var(--mvs-btn-primary-bg-hover, var(--mvs-primary-hover));
+    color: var(--mvs-btn-primary-fg-hover, var(--mvs-on-primary, #fff));
 }
 
 /* BEM (double-dash) button variants rendered inside #buddypress (album.php

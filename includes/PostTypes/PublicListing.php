@@ -92,6 +92,10 @@ final class PublicListing {
 	public static function filter_sitemap( $args, $post_type ) {
 		if ( in_array( $post_type, self::POST_TYPES, true ) ) {
 			$args['meta_query'] = self::meta_query(); // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_query -- bounded by the sitemap page size.
+			// A community closed to this visitor names none of them.
+			if ( \WPMediaVerse\REST\CommunityPrivacyGate::is_closed_to_visitor() ) {
+				$args['post__in'] = array( 0 );
+			}
 		}
 		return $args;
 	}

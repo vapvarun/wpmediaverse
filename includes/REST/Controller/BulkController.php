@@ -49,25 +49,26 @@ class BulkController extends WP_REST_Controller {
 				'callback'            => array( $this, 'handle_bulk' ),
 				'permission_callback' => array( $this, 'bulk_permissions_check' ),
 				'args'                => array(
-					'action'    => array(
+					'action'       => array(
 						'type'     => 'string',
 						'required' => true,
 						'enum'     => array( 'delete', 'move_to_album', 'change_privacy', 'add_tags' ),
 					),
-					'media_ids' => array(
+					'media_ids'    => array(
 						'type'     => 'array',
 						'required' => true,
 						'items'    => array( 'type' => 'integer' ),
 					),
-					'album_id'  => array(
+					'album_id'     => array(
 						'type'              => 'integer',
 						'sanitize_callback' => 'absint',
 					),
-					'privacy'   => array(
+					'privacy'      => array(
 						'type'              => 'string',
 						'sanitize_callback' => 'sanitize_text_field',
 					),
-					'tags'      => array(
+					'custom_users' => MediaController::people_arg(),
+					'tags'         => array(
 						'type'  => 'array',
 						'items' => array( 'type' => 'string' ),
 					),
@@ -150,7 +151,11 @@ class BulkController extends WP_REST_Controller {
 				if ( ! \WPMediaVerse\Services\PrivacyService::user_may_choose_privacy() ) {
 					return new WP_Error( 'mvs_privacy_locked', __( 'Privacy is set by the site owner, so it cannot be edited here.', 'wpmediaverse' ), array( 'status' => 403 ) );
 				}
-				$response = $this->bulk_change_privacy( $allowed_ids, $privacy );
+				$people = 'custom' === $privacy ? \WPMediaVerse\Services\PrivacyService::people_to_save( $request->get_param( 'custom_users' ) ) : null;
+				if ( is_wp_error( $people ) ) {
+					return $people;
+				}
+				$response = $this->bulk_change_privacy( $allowed_ids, $privacy, $people );
 				break;
 
 			case 'add_tags':
@@ -351,11 +356,12 @@ class BulkController extends WP_REST_Controller {
 	/**
 	 * Bulk change privacy level.
 	 *
-	 * @param int[]  $media_ids Media IDs.
-	 * @param string $privacy   Privacy level.
+	 * @param int[]      $media_ids Media IDs.
+	 * @param string     $privacy   Privacy level.
+	 * @param int[]|null $people For "custom": who the items are shared with.
 	 * @return WP_REST_Response
 	 */
-	private function bulk_change_privacy( array $media_ids, string $privacy ): WP_REST_Response {
+	private function bulk_change_privacy( array $media_ids, string $privacy, ?array $people = null ): WP_REST_Response {
 		global $wpdb;
 		$updated = 0;
 
@@ -367,7 +373,7 @@ class BulkController extends WP_REST_Controller {
 			$before = $repo->edit_snapshot( (int) $media_id );
 			// In an album the album decides; a chat file keeps its conversation
 			// privacy and is reported, never counted as done.
-			$outcome = $privacy_svc->apply_requested_privacy( (int) $media_id, $privacy );
+			$outcome = $privacy_svc->apply_requested_privacy( (int) $media_id, $privacy, $people );
 			$repo->announce_edit( (int) $media_id, $before, get_current_user_id() );
 			if ( 'kept' === $outcome ) {
 				++$kept;

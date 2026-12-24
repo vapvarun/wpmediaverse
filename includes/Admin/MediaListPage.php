@@ -124,7 +124,7 @@ class MediaListPage {
 
 		$base_url    = admin_url( 'admin.php?page=mvs-media' );
 		$mvs_columns = self::extra_columns();
-		$mvs_out = \WPMediaVerse\Core\Plugin::container()->get( 'template_helpers' )->render_admin_page_header(
+		$mvs_out     = \WPMediaVerse\Core\Plugin::container()->get( 'template_helpers' )->render_admin_page_header(
 			array(
 				'title'       => __( 'All Media', 'wpmediaverse' ),
 				'icon'        => 'images',
@@ -157,7 +157,7 @@ class MediaListPage {
 							<?php wp_nonce_field( 'mvs_bulk_media', 'mvs_bulk_nonce' ); ?>
 						</div>
 						<div class="alignleft actions">
-							<select name="media_type">
+							<select name="media_type" aria-label="<?php esc_attr_e( 'Filter by type', 'wpmediaverse' ); ?>">
 								<option value=""><?php esc_html_e( 'All Types', 'wpmediaverse' ); ?></option>
 								<?php
 								// Documents are NOT offered here. They have their own menu
@@ -181,7 +181,7 @@ class MediaListPage {
 									<option value="<?php echo esc_attr( $t ); ?>" <?php selected( $type_filter, $t ); ?>><?php echo esc_html( self::type_label( $t ) ); ?></option>
 								<?php endforeach; ?>
 							</select>
-							<select name="privacy">
+							<select name="privacy" aria-label="<?php esc_attr_e( 'Filter by privacy', 'wpmediaverse' ); ?>">
 								<option value=""><?php esc_html_e( 'All Privacy', 'wpmediaverse' ); ?></option>
 								<?php
 								// Only levels this site's media actually uses (plus the active filter).
@@ -198,7 +198,7 @@ class MediaListPage {
 						</div>
 
 						<p class="search-box">
-							<input type="search" name="s" value="<?php echo esc_attr( $search ); ?>" placeholder="<?php esc_attr_e( 'Search media...', 'wpmediaverse' ); ?>" />
+							<input type="search" name="s" aria-label="<?php esc_attr_e( 'Search media', 'wpmediaverse' ); ?>" value="<?php echo esc_attr( $search ); ?>" placeholder="<?php esc_attr_e( 'Search media...', 'wpmediaverse' ); ?>" />
 							<?php submit_button( __( 'Search', 'wpmediaverse' ), '', '', false ); ?>
 						</p>
 

@@ -52,7 +52,7 @@ class UnreadableImageTest extends WP_UnitTestCase {
 		$path = wp_tempnam( 'mvs-unreadable' ) . '.png';
 		file_put_contents( $path, $this->png_with_corrupt_pixels() ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_put_contents_file_put_contents
 		add_filter( 'wp_image_editors', '__return_empty_array' );
-		$refusal = ImageMetadataStripper::refusal( $path );
+		$refusal = ImageMetadataStripper::refusal( $path, 'image/png' );
 		remove_filter( 'wp_image_editors', '__return_empty_array' );
 
 		$this->assertNull( $refusal, 'No editor means nothing to judge by: the upload goes on as before.' );
@@ -65,6 +65,43 @@ class UnreadableImageTest extends WP_UnitTestCase {
 		$path = wp_tempnam( 'mvs-unreadable' ) . '.png';
 		file_put_contents( $path, (string) ob_get_clean() ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_put_contents_file_put_contents
 
-		$this->assertNull( ImageMetadataStripper::refusal( $path ) );
+		$this->assertNull( ImageMetadataStripper::refusal( $path, 'image/png' ) );
+	}
+
+	/**
+	 * Importers hand over a wp_tempnam() copy, which WordPress names .tmp. ImageMagick reads the type from the name,
+	 * so it needs the type told; the stand-in below does the same where the test site only has GD.
+	 */
+	public function test_a_good_image_under_a_tmp_name_passes(): void {
+		$img = imagecreatetruecolor( 8, 8 );
+		ob_start();
+		imagepng( $img );
+		$path = wp_tempnam( 'mvs-seed-photo.png' );
+		file_put_contents( $path, (string) ob_get_clean() ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_put_contents_file_put_contents
+
+		$this->assertStringEndsWith( '.tmp', $path );
+		require_once ABSPATH . WPINC . '/class-wp-image-editor.php';
+		require_once ABSPATH . WPINC . '/class-wp-image-editor-gd.php';
+		$editor = get_class(
+			new class( $path ) extends \WP_Image_Editor_GD {
+				/** @var string|null */
+				private static $told = null;
+
+				public static function test( $args = array() ) {
+					self::$told = $args['mime_type'] ?? null;
+					return true;
+				}
+
+				public function load() {
+					return self::$told ? parent::load() : new \WP_Error( 'invalid_image', 'no decode delegate for .tmp' );
+				}
+			}
+		);
+		$only = static fn() => array( $editor );
+		add_filter( 'wp_image_editors', $only );
+		$refusal = ImageMetadataStripper::refusal( $path, 'image/png' );
+		remove_filter( 'wp_image_editors', $only );
+
+		$this->assertNull( $refusal );
 	}
 }

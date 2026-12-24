@@ -805,10 +805,10 @@ class NotificationService {
 			case 'media_favorite':
 				if ( $media_title ) {
 					/* translators: 1: user name, 2: media title */
-					return sprintf( __( '%1$s favorited %2$s', 'wpmediaverse' ), $actor_name, $media_title );
+					return sprintf( __( '%1$s saved %2$s', 'wpmediaverse' ), $actor_name, $media_title );
 				}
 				/* translators: %s: user name */
-				return sprintf( __( '%s favorited your media', 'wpmediaverse' ), $actor_name );
+				return sprintf( __( '%s saved your media', 'wpmediaverse' ), $actor_name );
 
 			case 'new_message':
 				/* translators: %s: user name */

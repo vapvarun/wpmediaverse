@@ -145,7 +145,7 @@ class UploadDoorsTest extends WP_UnitTestCase {
 
 		$this->assertSame(
 			array_keys( \WPMediaVerse\Core\TemplateHelpers::privacy_choices() ),
-			array_column( $data['privacy_choices'] ?? array(), 'value' ),
+			array_values( array_diff( array_column( $data['privacy_choices'] ?? array(), 'value' ), array( 'custom' ) ) ), // Pro adds Specific People.
 			'The app offers exactly the levels the website pickers offer, in the same order.'
 		);
 		$this->assertNotContains( 'friends', array_column( $data['privacy_choices'] ?? array(), 'value' ), 'Friends only with BuddyPress Friends.' );

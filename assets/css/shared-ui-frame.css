@@ -88,8 +88,9 @@
 
 .mvs-fab-container {
 	position: fixed;
-	bottom: var(--mvs-fab-bottom);
-	inset-inline-end: 24px;
+	/* Over the host page's bottom bar, like the chat button below it. */
+	bottom: calc(var(--mvs-fab-bottom) + var(--mvs-chat-offset-bottom, 0px));
+	inset-inline-end: 20px;
 	z-index: 99999;
 }
 
@@ -651,7 +652,7 @@ body:has(.mvs-chat-panel[data-open="true"]):not(:has(.mvs-chat-root--left)) .mvs
 .mvs-toast {
 	position: fixed;
 	/* Above the + button, never on it - see the FAB tokens at the top. */
-	bottom: calc(var(--mvs-fab-bottom) + var(--mvs-fab-diameter) + 12px + env(safe-area-inset-bottom, 0px));
+	bottom: calc(var(--mvs-fab-bottom) + var(--mvs-chat-offset-bottom, 0px) + var(--mvs-fab-diameter) + 12px + env(safe-area-inset-bottom, 0px));
 	inset-inline-end: 24px;
 	padding: 12px 20px;
 	border-radius: var(--mvs-radius-md, 8px);

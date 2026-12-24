@@ -231,8 +231,8 @@ const { state, actions } = store( 'mvs/media-social', {
 		 */
 		get favoriteLabel() {
 			return getContext().isFavorite
-				? ( state.i18n?.removeFromFavorites || 'Remove from favorites' )
-				: ( state.i18n?.addToFavorites || 'Add to favorites' );
+				? ( state.i18n?.removeFromFavorites || 'Remove from saved' )
+				: ( state.i18n?.addToFavorites || 'Save' );
 		},
 		get hideCommentActions() {
 			const item = getContext().item;
@@ -316,7 +316,7 @@ const { state, actions } = store( 'mvs/media-social', {
 		async toggleFavorite() {
 			const ctx = getContext();
 			if ( ! ctx.isLoggedIn ) {
-				sharedUI.actions.showToast( ( state.i18n?.loginToFavorite || 'Please log in to favorite.' ), 'error' );
+				sharedUI.actions.showToast( ( state.i18n?.loginToFavorite || 'Please log in to save.' ), 'error' );
 				return;
 			}
 			// Extension point: an add-on (Pro multi-collection picker) may handle
@@ -341,7 +341,7 @@ const { state, actions } = store( 'mvs/media-social', {
 				} );
 				if ( ! res.ok ) {
 					ctx.isFavorite = previous;
-					sharedUI.actions.showToast( ( state.i18n?.favoriteUpdateFailed || 'Could not update favorite.' ), 'error' );
+					sharedUI.actions.showToast( ( state.i18n?.favoriteUpdateFailed || 'Could not save. Please try again.' ), 'error' );
 				}
 			} catch ( e ) {
 				ctx.isFavorite = previous;

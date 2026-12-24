@@ -36,6 +36,9 @@
 
 namespace WPMediaVerse\REST;
 
+use WPMediaVerse\PostTypes\PublicListing;
+use WPMediaVerse\Services\ProfileService;
+
 defined( 'ABSPATH' ) || exit;
 
 /**
@@ -64,6 +67,8 @@ class CommunityPrivacyGate {
 	public static function register(): void {
 		add_filter( 'rest_pre_dispatch', array( self::class, 'gate' ), 10, 3 );
 		add_action( 'template_redirect', array( self::class, 'gate_page' ), 3 );
+		add_filter( 'rest_attachment_query', array( self::class, 'mark_media_route_query' ) );
+		add_filter( 'posts_where', array( self::class, 'leave_out_profile_pictures' ), 10, 2 );
 
 		// Priority 1: the owner's own switch is the starting answer, and a host
 		// community plugin answering at the default priority replaces it. The
@@ -174,7 +179,7 @@ class CommunityPrivacyGate {
 	 *
 	 * Same two community filters as the REST gate; scope is MediaVerse's own
 	 * server-rendered surfaces only (virtual routes, the mapped explore page,
-	 * album/collection singles). Blocks placed by the owner on arbitrary WP
+	 * tag and category pages, album/collection singles, archives and feeds). Blocks placed by the owner on arbitrary WP
 	 * pages are deliberately NOT gated here — redirecting a homepage because
 	 * it embeds a media grid would take the whole site hostage; their DATA is
 	 * still behind the REST gate, and their server-rendered tiles are the
@@ -192,7 +197,11 @@ class CommunityPrivacyGate {
 			|| get_query_var( 'mvs_media_archive' )
 			|| get_query_var( 'mvs_profile_user' )
 			|| get_query_var( 'mvs_edit_profile' )
-			|| is_singular( array( 'mvs_album', 'mvs_collection' ) )
+			|| is_singular( PublicListing::POST_TYPES )
+			// Every list of them: the archive, its feed, and a post type named in the address.
+			|| array_intersect( (array) get_query_var( 'post_type' ), PublicListing::POST_TYPES )
+			// A tag or category page is Explore, filtered.
+			|| is_tax( array( 'mvs_tag', 'mvs_category' ) )
 		);
 
 		// A virtual route reads as the Explore page (TemplateLoader::align_route_identity()); it is not Explore.
@@ -220,6 +229,65 @@ class CommunityPrivacyGate {
 		 * @param bool $is_gated_page Whether the current request is a gated MVS page.
 		 */
 		return (bool) apply_filters( 'mvs_community_gated_page', $is_gated_page );
+	}
+
+	/**
+	 * Mark WordPress's own media list (wp/v2/media) while the community is closed to this visitor.
+	 *
+	 * Members' profile pictures are ordinary WordPress media, so that list names them; the site's
+	 * other media stays listed.
+	 *
+	 * @since 2.8.2
+	 *
+	 * @param array<string, mixed> $args Query args.
+	 * @return array<string, mixed>
+	 */
+	public static function mark_media_route_query( $args ) {
+		if ( self::is_closed_to_visitor() ) {
+			$args['mvs_no_profile_pictures'] = true;
+		}
+		return $args;
+	}
+
+	/**
+	 * Leave members' profile pictures out of a marked media list, its total included.
+	 *
+	 * @since 2.8.2
+	 *
+	 * @param string    $where SQL WHERE.
+	 * @param \WP_Query $query Query.
+	 * @return string
+	 */
+	public static function leave_out_profile_pictures( $where, $query ) {
+		if ( ! $query->get( 'mvs_no_profile_pictures' ) ) {
+			return $where;
+		}
+		global $wpdb;
+		// Not correlated, so the database reads the members' pictures once, however many files the list holds.
+		return $where . $wpdb->prepare(
+			" AND {$wpdb->posts}.ID NOT IN ( SELECT CAST( meta_value AS UNSIGNED ) FROM {$wpdb->usermeta} WHERE meta_key = %s )",
+			ProfileService::AVATAR_META_KEY
+		);
+	}
+
+	/**
+	 * Is this WordPress's own media route for one member's profile picture?
+	 *
+	 * @param string $route Lower-cased route.
+	 * @return bool
+	 */
+	private static function is_profile_picture_route( string $route ): bool {
+		return preg_match( '#^/wp/v2/media/(\d+)#', $route, $match )
+			&& get_users(
+				array(
+					'meta_key'    => ProfileService::AVATAR_META_KEY, // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_key -- one picture, signed-out visitors of a closed community only.
+					'meta_value'  => $match[1], // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_value -- as above.
+					'number'      => 1,
+					'fields'      => 'ID',
+					'count_total' => false,
+					'blog_id'     => 0,
+				)
+			);
 	}
 
 	/**
@@ -294,7 +362,7 @@ class CommunityPrivacyGate {
 				break;
 			}
 		}
-		if ( ! $gated ) {
+		if ( ! $gated && ! self::is_profile_picture_route( $route ) ) {
 			return $result;
 		}
 

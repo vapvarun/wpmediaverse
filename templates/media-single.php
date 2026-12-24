@@ -722,11 +722,11 @@ $mvs_archive_url = \WPMediaVerse\Core\Plugin::container()->get( 'template_helper
 						<button class="mvs-favorite-btn mvs-btn--icon-collapse" type="button"
 							data-wp-class--active="context.isFavorite"
 							data-wp-bind--aria-pressed="context.isFavorite"
-							data-wp-bind--aria-label="state.favoriteLabel"
+							<?php if ( ! $mvs_legacy_fav ) : ?>data-wp-bind--aria-label="state.favoriteLabel"<?php endif; ?>
 							data-wp-on--click="actions.toggleFavorite"
 							data-mvs-tooltip="<?php echo esc_attr( $mvs_keep_label ); ?>"
 							aria-pressed="false"
-							aria-label="<?php esc_attr_e( 'Add to favorites', 'wpmediaverse' ); ?>">
+							aria-label="<?php echo esc_attr( $mvs_keep_label ); ?>">
 							<i data-lucide="<?php echo esc_attr( $mvs_keep_icon ); ?>" aria-hidden="true"></i>
 							<span class="mvs-btn__label"><?php echo esc_html( $mvs_keep_label ); ?></span>
 						</button>

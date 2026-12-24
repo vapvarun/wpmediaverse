@@ -246,11 +246,13 @@ final class ImageMetadataStripper {
 	 * or a type none handles, is not refused here.
 	 *
 	 * @param string $file_path Absolute path.
+	 * @param string $mime      The file's type. A temp file is often named .tmp, and WordPress otherwise
+	 *                          guesses the type from the name and calls a good photo unreadable.
 	 * @return \WP_Error|null
 	 */
-	public static function refusal( string $file_path ): ?\WP_Error {
+	public static function refusal( string $file_path, string $mime ): ?\WP_Error {
 		clearstatcache( true, $file_path );
-		$editor = 0 === (int) @filesize( $file_path ) ? null : wp_get_image_editor( $file_path ); // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged
+		$editor = 0 === (int) @filesize( $file_path ) ? null : wp_get_image_editor( $file_path, array( 'mime_type' => $mime ) ); // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged
 		if ( null !== $editor && ( ! is_wp_error( $editor ) || 'invalid_image' !== $editor->get_error_code() ) ) {
 			return null;
 		}

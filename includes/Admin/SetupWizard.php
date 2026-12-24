@@ -226,7 +226,7 @@ class SetupWizard {
 			<p><?php esc_html_e( 'Transform your WordPress site into a media sharing platform. Upload, organize, and share images, videos, and audio with your community.', 'wpmediaverse' ); ?></p>
 			<ul class="mvs-setup-features">
 				<li><i data-lucide="image"></i> <?php esc_html_e( 'Group your uploads into albums and gather media into collections', 'wpmediaverse' ); ?></li>
-				<li><i data-lucide="users"></i> <?php esc_html_e( 'Social features: reactions, comments, favorites, follows', 'wpmediaverse' ); ?></li>
+				<li><i data-lucide="users"></i> <?php esc_html_e( 'Social features: reactions, comments, saving, follows', 'wpmediaverse' ); ?></li>
 				<li><i data-lucide="shield"></i> <?php esc_html_e( 'AI-powered moderation and privacy controls', 'wpmediaverse' ); ?></li>
 				<?php
 				// Name the community plugin this site actually runs (BuddyNext owns

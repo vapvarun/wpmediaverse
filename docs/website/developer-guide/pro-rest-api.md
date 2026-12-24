@@ -59,7 +59,7 @@ Update the privacy level of a single media item. Pro-only because it supports th
 | Field | Type | Required | Default | Description |
 |-------|------|----------|---------|-------------|
 | `privacy` | string | Yes | - | Privacy level (validated against the configured set) |
-| `custom_users` | int[] | No | `[]` | User IDs allowed to view, when privacy is "Specific People" |
+| `custom_users` | int[] | When changing to `custom` | `[]` | User IDs allowed to view, when privacy is "Specific People". An item that already is keeps its list when this is left out |
 | `inherit_album` | bool | No | `false` | When true, the item follows its album's privacy |
 
 To read the current list, the item's owner and moderators get `custom_users` (`id` and `name` of each member) in the Free `GET /mvs/v1/media/{id}` answer. Nobody else gets the field.

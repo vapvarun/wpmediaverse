@@ -69,15 +69,29 @@ final class RestGate {
 		add_action(
 			'mvs_rest_gate_unresolved',
 			static function ( $route, $method, $actor ) {
-				\WPMediaVerse\Services\LoggerService::warning(
-					'rest-gate',
-					'Gated route passed through unresolved (fail-open); block/suspension was not enforced.',
-					array(
-						'route'  => (string) $route,
-						'method' => (string) $method,
-						'actor'  => (int) $actor,
-					)
-				);
+				// Logged only once the handler has accepted the write. A write to a deleted photo or
+				// conversation has no target either, but its handler refuses it, so nothing passed.
+				$log = static function ( $response, $handler, $request ) use ( &$log, $route, $method, $actor ) {
+					if ( ! $request instanceof WP_REST_Request || $request->get_route() !== $route || $request->get_method() !== $method ) {
+						return $response;
+					}
+					remove_filter( 'rest_request_after_callbacks', $log, PHP_INT_MAX );
+
+					if ( ! is_wp_error( $response ) && rest_ensure_response( $response )->get_status() < 400 ) {
+						\WPMediaVerse\Services\LoggerService::warning(
+							'rest-gate',
+							'Gated route passed through unresolved (fail-open); block/suspension was not enforced.',
+							array(
+								'route'  => (string) $route,
+								'method' => (string) $method,
+								'actor'  => (int) $actor,
+							)
+						);
+					}
+
+					return $response;
+				};
+				add_filter( 'rest_request_after_callbacks', $log, PHP_INT_MAX, 3 );
 			},
 			10,
 			3

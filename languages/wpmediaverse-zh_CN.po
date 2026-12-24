@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: MediaVerse 2.6.2\n"
 "Report-Msgid-Bugs-To: https://wbcomdesigns.com/support/\n"
-"POT-Creation-Date: 2026-12-24T03:30:48+00:00\n"
+"POT-Creation-Date: 2026-12-24T18:48:49+00:00\n"
 "PO-Revision-Date: 2026-10-13 13:26:36+00:00\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -118,14 +118,15 @@ msgstr "（无标题）"
 msgid "Search media..."
 msgstr "搜索媒体..."
 
-#: build/blocks/explore-feed/render.php:119 templates/explore.php:195
+#: build/blocks/explore-feed/render.php:119
+#: includes/Admin/MediaListPage.php:201 templates/explore.php:195
 #: templates/explore.php:200
 msgid "Search media"
 msgstr "搜索媒体"
 
 #: build/blocks/explore-feed/render.php:152
-#: includes/Admin/MediaListPage.php:307 templates/documents.php:95
-#: templates/partials/chat-list.php:39
+#: includes/Admin/MediaListPage.php:307 templates/admin/documents.php:92
+#: templates/documents.php:95 templates/partials/chat-list.php:39
 #: templates/partials/explore-tag-cloud.php:78
 #: build/blocks/album-viewer/index.js:1 build/blocks/explore-feed/index.js:1
 #: build/blocks/media-grid/index.js:1 build/blocks/media-player/index.js:1
@@ -184,33 +185,33 @@ msgid "Loading..."
 msgstr "加载中……"
 
 #: build/blocks/explore-feed/render.php:225
-#: build/blocks/media-grid/render.php:387 includes/Admin/MediaListPage.php:249
+#: build/blocks/media-grid/render.php:391 includes/Admin/MediaListPage.php:249
 #: templates/partials/dashboard-content.php:995
 msgid "No media yet"
 msgstr "暂无媒体"
 
 #: build/blocks/explore-feed/render.php:226
-#: build/blocks/media-grid/render.php:388
+#: build/blocks/media-grid/render.php:392
 msgid "No media items found."
 msgstr "未找到媒体项目。"
 
-#: build/blocks/media-grid/render.php:348 includes/Core/Plugin.php:152
+#: build/blocks/media-grid/render.php:350 includes/Core/Plugin.php:152
 #: includes/Core/TemplateHelpers.php:1891
 msgid "View media"
 msgstr "查看媒体"
 
-#: build/blocks/media-grid/render.php:361
+#: build/blocks/media-grid/render.php:363
 #. translators: 1: current page, 2: total pages
 #, php-format
 msgid "Page %1$d of %2$d (%3$d items)"
 msgstr "第 %1$d / %2$d 页（共 %3$d 项）"
 
-#: build/blocks/media-grid/render.php:371 templates/documents.php:265
+#: build/blocks/media-grid/render.php:375 templates/documents.php:265
 #: templates/partials/shared-ui-frame.php:450
 msgid "Previous"
 msgstr "上一页"
 
-#: build/blocks/media-grid/render.php:372 templates/documents.php:282
+#: build/blocks/media-grid/render.php:376 templates/documents.php:282
 #: templates/partials/shared-ui-frame.php:488
 msgid "Next"
 msgstr "下一页"
@@ -290,9 +291,8 @@ msgstr "热门媒体"
 #: includes/Admin/ModerationQueue.php:443 includes/Admin/OverviewPage.php:452
 #: includes/Admin/StatsPage.php:280 includes/Admin/TagManagementPage.php:871
 #: includes/Services/GDPRService.php:169 templates/admin/document-single.php:70
-#: templates/admin/documents.php:166 templates/admin/documents.php:195
-#: templates/album.php:202 templates/documents.php:170
-#: templates/partials/dashboard-content.php:1430
+#: templates/admin/documents.php:188 templates/album.php:202
+#: templates/documents.php:170 templates/partials/dashboard-content.php:1430
 #: templates/partials/dashboard-content.php:1577
 #: templates/partials/media-edit-form.php:30 build/blocks/media-grid/index.js:1
 msgid "Title"
@@ -586,7 +586,7 @@ msgstr "您没有查看此 PDF 的权限。"
 msgid "PDF document"
 msgstr "PDF 文档"
 
-#: cleanup-demo-data.php:53 includes/Core/Abilities.php:1063
+#: cleanup-demo-data.php:53 includes/Core/Abilities.php:1099
 msgid "This site has no demo content to remove."
 msgstr "本站没有可删除的演示内容。"
 
@@ -676,12 +676,12 @@ msgid "Who can see this collection"
 msgstr "谁可以查看此合集"
 
 #: includes/Admin/CollectionMetaBox.php:220
-msgid "Only the owner. A Favorites collection is always private."
-msgstr "仅所有者可见。“收藏”合集的隐私设置始终为私密。"
+msgid "Only the owner. A Saved collection is always private."
+msgstr "仅所有者可见。“已保存”合集始终为私密。"
 
 #: includes/Admin/CollectionMetaBox.php:234
-msgid "Manual: the member fills it with the Favorite button on any media item."
-msgstr "手动：成员通过任意媒体项上的“收藏”按钮添加内容。"
+msgid "Manual: the member fills it with the Save button on any media item."
+msgstr "手动：成员通过任意媒体项目上的“保存”按钮添加内容。"
 
 #: includes/Admin/CollectionMetaBox.php:252
 #: templates/partials/dashboard-content.php:1482
@@ -740,7 +740,7 @@ msgstr "分类"
 #: includes/Admin/MediaListPage.php:215 includes/Admin/MediaListPage.php:268
 #: includes/Admin/ModerationQueue.php:444 includes/Admin/OverviewPage.php:453
 #: includes/REST/Controller/CollectionController.php:685
-#: templates/admin/documents.php:169 templates/admin/documents.php:329
+#: templates/admin/documents.php:191 templates/admin/documents.php:351
 #: templates/partials/dashboard-content.php:1511
 msgid "Author"
 msgstr "作者"
@@ -749,8 +749,8 @@ msgstr "作者"
 #: includes/Admin/MediaListPage.php:217 includes/Admin/MediaListPage.php:270
 #: includes/Messaging/ChatFiles.php:363
 #: includes/REST/Controller/CollectionController.php:686
-#: includes/Services/GDPRService.php:181 templates/admin/documents.php:170
-#: templates/admin/documents.php:330 templates/album.php:214
+#: includes/Services/GDPRService.php:181 templates/admin/documents.php:192
+#: templates/admin/documents.php:352 templates/album.php:214
 #: templates/partials/dashboard-content.php:1512
 #: templates/partials/dashboard-content.php:1594
 #: templates/partials/media-edit-form.php:84
@@ -843,20 +843,20 @@ msgstr "删除规则"
 msgid "You do not have permission to view this page."
 msgstr "您没有权限查看此页面。"
 
-#: includes/Admin/DocumentListPage.php:132
+#: includes/Admin/DocumentListPage.php:134
 msgid "The document list could not be loaded."
 msgstr "无法加载文档列表。"
 
-#: includes/Admin/DocumentListPage.php:165
-#: includes/Admin/DocumentListPage.php:176
+#: includes/Admin/DocumentListPage.php:168
+#: includes/Admin/DocumentListPage.php:179
 msgid "That document could not be found."
 msgstr "找不到该文档。"
 
-#: includes/Admin/DocumentListPage.php:543
+#: includes/Admin/DocumentListPage.php:546
 msgid "Select at least one document first."
 msgstr "请先选择至少一个文档。"
 
-#: includes/Admin/DocumentListPage.php:553
+#: includes/Admin/DocumentListPage.php:556
 #. translators: %s: number of documents.
 #, php-format
 msgid "%s document moved to trash."
@@ -864,7 +864,7 @@ msgid_plural "%s documents moved to trash."
 msgstr[0] "%s 个文档已移至回收站。"
 msgstr[1] "%s 个文档已移至回收站。"
 
-#: includes/Admin/DocumentListPage.php:557
+#: includes/Admin/DocumentListPage.php:560
 #. translators: %s: number of documents.
 #, php-format
 msgid "%s document restored."
@@ -872,7 +872,7 @@ msgid_plural "%s documents restored."
 msgstr[0] "已恢复 %s 个文档。"
 msgstr[1] "已恢复 %s 个文档。"
 
-#: includes/Admin/DocumentListPage.php:561
+#: includes/Admin/DocumentListPage.php:564
 #. translators: %s: number of documents.
 #, php-format
 msgid "%s document deleted."
@@ -880,11 +880,11 @@ msgid_plural "%s documents deleted."
 msgstr[0] "已删除 %s 个文档。"
 msgstr[1] "已删除 %s 个文档。"
 
-#: includes/Admin/DocumentListPage.php:564
+#: includes/Admin/DocumentListPage.php:567
 msgid "Document updated."
 msgstr "文档已更新。"
 
-#: includes/Admin/DocumentListPage.php:569
+#: includes/Admin/DocumentListPage.php:572
 msgid "A document needs a title, so nothing was saved."
 msgstr "文档需要标题，因此未保存任何内容。"
 
@@ -1014,7 +1014,7 @@ msgid "All Contexts"
 msgstr "所有上下文"
 
 #: includes/Admin/LogViewerPage.php:180 includes/Admin/MediaListPage.php:197
-#: templates/admin/documents.php:104
+#: templates/admin/documents.php:123
 msgid "Filter"
 msgstr "筛选"
 
@@ -1132,7 +1132,7 @@ msgstr "管理社区中所有已上传的媒体。"
 msgid "Select bulk action"
 msgstr "选择批量操作"
 
-#: includes/Admin/MediaListPage.php:151 templates/admin/documents.php:139
+#: includes/Admin/MediaListPage.php:151 templates/admin/documents.php:158
 #: templates/explore.php:446 templates/partials/dashboard-content.php:889
 msgid "Bulk actions"
 msgstr "批量操作"
@@ -1140,14 +1140,22 @@ msgstr "批量操作"
 #: includes/Admin/MediaListPage.php:156 includes/Admin/ModerationQueue.php:417
 #: includes/Admin/TagManagementPage.php:209
 #: includes/Admin/TagManagementPage.php:265
-#: includes/Core/TemplateHelpers.php:2692 templates/admin/documents.php:144
+#: includes/Core/TemplateHelpers.php:2692 templates/admin/documents.php:166
 #: templates/documents.php:179
 msgid "Apply"
 msgstr "执行"
 
+#: includes/Admin/MediaListPage.php:160 templates/admin/documents.php:103
+msgid "Filter by type"
+msgstr "按类型筛选"
+
 #: includes/Admin/MediaListPage.php:161
 msgid "All Types"
 msgstr "所有类型"
+
+#: includes/Admin/MediaListPage.php:184 templates/admin/documents.php:113
+msgid "Filter by privacy"
+msgstr "按隐私筛选"
 
 #: includes/Admin/MediaListPage.php:185
 msgid "All Privacy"
@@ -1173,8 +1181,8 @@ msgstr "缩略图"
 #: includes/Admin/TagManagementPage.php:872
 #: includes/Core/TemplateHelpers.php:2670 includes/Services/GDPRService.php:177
 #: includes/Services/GDPRService.php:256
-#: templates/admin/document-single.php:165 templates/admin/documents.php:167
-#: templates/admin/documents.php:317
+#: templates/admin/document-single.php:165 templates/admin/documents.php:189
+#: templates/admin/documents.php:339
 #: templates/partials/dashboard-content.php:1468
 #: templates/partials/usage-history.php:51
 msgid "Type"
@@ -1198,7 +1206,7 @@ msgstr "没有符合筛选条件的媒体"
 msgid "Try a different search term or a different type / privacy filter."
 msgstr "请尝试其他搜索词，或更换其他类型或隐私筛选条件。"
 
-#: includes/Admin/MediaListPage.php:244 templates/admin/documents.php:119
+#: includes/Admin/MediaListPage.php:244 templates/admin/documents.php:138
 msgid "Clear filters"
 msgstr "清除筛选"
 
@@ -1214,14 +1222,14 @@ msgid ""
 msgstr "草稿不会在网站上显示，包括等待审核的上传内容（可在审核队列中批准）以及成员添加到未发布动态中的文件。您可以将不需要的草稿移入回收站。"
 
 #: includes/Admin/MediaListPage.php:440 includes/Admin/MediaListPage.php:577
-#: includes/Admin/MemberModeration.php:273 templates/admin/documents.php:141
-#: templates/admin/documents.php:264
+#: includes/Admin/MemberModeration.php:273 templates/admin/documents.php:160
+#: templates/admin/documents.php:286
 msgid "Restore"
 msgstr "恢复"
 
 #: includes/Admin/MediaListPage.php:441
 #: includes/Admin/Settings/SettingsRegistrar.php:347
-#: templates/admin/documents.php:142 templates/admin/documents.php:309
+#: templates/admin/documents.php:164 templates/admin/documents.php:331
 msgid "Delete permanently"
 msgstr "永久删除"
 
@@ -1244,7 +1252,7 @@ msgid "AI Review"
 msgstr "AI 审核"
 
 #: includes/Admin/MediaListPage.php:560 includes/Admin/MediaListPage.php:1759
-#: templates/admin/documents.php:286
+#: templates/admin/documents.php:93 templates/admin/documents.php:308
 msgid "Trash"
 msgstr "回收站"
 
@@ -1411,8 +1419,8 @@ msgid "Who can see it"
 msgstr "谁可以查看"
 
 #: includes/Admin/MediaListPage.php:1547
-#: templates/admin/document-single.php:173 templates/admin/documents.php:171
-#: templates/admin/documents.php:331
+#: templates/admin/document-single.php:173 templates/admin/documents.php:193
+#: templates/admin/documents.php:353
 msgid "Uploaded"
 msgstr "上传时间"
 
@@ -1549,8 +1557,8 @@ msgid "MediaVerse keeps three smaller versions of every image so pages load fast
 msgstr "MediaVerse 为每张图片保留三个较小的版本，使页面加载更快。"
 
 #: includes/Admin/MediaListPage.php:1671
-#: templates/admin/document-single.php:169 templates/admin/documents.php:168
-#: templates/admin/documents.php:328 templates/documents.php:171
+#: templates/admin/document-single.php:169 templates/admin/documents.php:190
+#: templates/admin/documents.php:350 templates/documents.php:171
 #: build/blocks/album-viewer/index.js:1 build/blocks/explore-feed/index.js:1
 #: build/blocks/media-grid/index.js:1 build/blocks/media-player/index.js:1
 #: build/blocks/media-stats/index.js:1 build/blocks/media-upload/index.js:1
@@ -1769,6 +1777,10 @@ msgstr "队列已清空"
 msgid "No items in this queue. All clear!"
 msgstr "此队列中没有项目，一切正常！"
 
+#: includes/Admin/ModerationQueue.php:412 templates/admin/documents.php:156
+msgid "Bulk action"
+msgstr "批量操作"
+
 #: includes/Admin/ModerationQueue.php:413
 #: includes/Admin/TagManagementPage.php:206
 #: includes/Admin/TagManagementPage.php:262
@@ -1860,7 +1872,7 @@ msgstr "已发布媒体"
 #: includes/Core/TemplateHelpers.php:2209
 #: includes/Integrations/BuddyPress/ProfileTabIntegration.php:148
 #: includes/Integrations/BuddyPress/ProfileTabIntegration.php:226
-#: templates/admin/documents.php:61
+#: templates/admin/documents.php:74
 #. translators: %s: document count
 msgid "Documents"
 msgstr "文档"
@@ -2972,27 +2984,27 @@ msgid "AWS Rekognition AI provider"
 msgstr "AWS Rekognition AI 服务商"
 
 #: includes/Admin/Settings/SettingsRegistrar.php:93
-#: includes/Services/AdminAggregatesService.php:411
+#: includes/Services/AdminAggregatesService.php:413
 msgid "Amazon S3"
 msgstr "Amazon S3"
 
 #: includes/Admin/Settings/SettingsRegistrar.php:94
-#: includes/Services/AdminAggregatesService.php:415
+#: includes/Services/AdminAggregatesService.php:417
 msgid "BunnyCDN"
 msgstr "BunnyCDN"
 
 #: includes/Admin/Settings/SettingsRegistrar.php:95
-#: includes/Services/AdminAggregatesService.php:419
+#: includes/Services/AdminAggregatesService.php:421
 msgid "Cloudflare R2"
 msgstr "Cloudflare R2"
 
 #: includes/Admin/Settings/SettingsRegistrar.php:96
-#: includes/Services/AdminAggregatesService.php:423
+#: includes/Services/AdminAggregatesService.php:425
 msgid "DigitalOcean Spaces"
 msgstr "DigitalOcean Spaces"
 
 #: includes/Admin/Settings/SettingsRegistrar.php:109
-#: includes/Services/AdminAggregatesService.php:407
+#: includes/Services/AdminAggregatesService.php:409
 msgid "This server (WordPress uploads)"
 msgstr "本服务器（WordPress 上传目录）"
 
@@ -3183,8 +3195,8 @@ msgid "Group your uploads into albums and gather media into collections"
 msgstr "将上传的内容归入相册，并将媒体汇集成合集"
 
 #: includes/Admin/SetupWizard.php:229
-msgid "Social features: reactions, comments, favorites, follows"
-msgstr "社交功能：表情回应、评论、收藏、关注"
+msgid "Social features: reactions, comments, saving, follows"
+msgstr "社交功能：反应、评论、保存、关注"
 
 #: includes/Admin/SetupWizard.php:230
 msgid "AI-powered moderation and privacy controls"
@@ -3267,7 +3279,7 @@ msgid ""
 "it all later from the Overview page."
 msgstr "网站目前为空？添加演示内容，直观了解 MediaVerse 的使用方式：包括来自演示成员的示例照片、相册和表情回应。您之后可以在“概览”页面中全部删除。"
 
-#: includes/Admin/SetupWizard.php:357 includes/Core/Abilities.php:484
+#: includes/Admin/SetupWizard.php:357 includes/Core/Abilities.php:488
 msgid "Add demo content"
 msgstr "添加演示内容"
 
@@ -3414,7 +3426,7 @@ msgid ""
 "with Add New Tag."
 msgstr "成员为媒体添加标签后，标签将显示在此处。您也可以使用“添加新标签”来添加。"
 
-#: includes/Admin/TagManagementPage.php:309 templates/admin/documents.php:314
+#: includes/Admin/TagManagementPage.php:309 templates/admin/documents.php:336
 msgid "Show more details"
 msgstr "显示更多详情"
 
@@ -3424,7 +3436,7 @@ msgstr "显示更多详情"
 msgid "Count"
 msgstr "数量"
 
-#: includes/Admin/TagManagementPage.php:313 templates/admin/documents.php:217
+#: includes/Admin/TagManagementPage.php:313 templates/admin/documents.php:239
 #: templates/media-single.php:787 templates/media-single.php:790
 #: templates/media-single.php:890 templates/partials/dashboard-content.php:972
 #: templates/partials/dashboard-content.php:1106
@@ -3549,6 +3561,10 @@ msgstr "此标签下的所有媒体将移至下方选择的标签，之后此标
 msgid "Merge this tag into the selected tag? This cannot be undone."
 msgstr "确定要将此标签合并到所选标签吗？此操作无法撤销。"
 
+#: includes/Admin/TagManagementPage.php:929
+msgid "Merge into"
+msgstr "合并到"
+
 #: includes/Admin/TagManagementPage.php:930
 msgid "Choose a tag…"
 msgstr "选择一个标签…"
@@ -3621,21 +3637,21 @@ msgstr "本站已关闭应用登录。请联系站点管理员将其开启。"
 msgid "This site cannot issue app passwords. It needs a secure (https) connection."
 msgstr "本站无法颁发应用密码，需要安全的（https）连接。"
 
-#: includes/Auth/AppCredentials.php:175 includes/Auth/AppCredentials.php:326
+#: includes/Auth/AppCredentials.php:175 includes/Auth/AppCredentials.php:327
 msgid "The username or password you entered is incorrect."
 msgstr "您输入的用户名或密码不正确。"
 
-#: includes/Auth/AppCredentials.php:196
+#: includes/Auth/AppCredentials.php:197
 msgid "App login is not available for this account."
 msgstr "此账户无法使用应用登录。"
 
-#: includes/Auth/AppCredentials.php:215
+#: includes/Auth/AppCredentials.php:216
 msgid ""
 "This site could not issue an app password. Ask the site owner to check "
 "their settings."
 msgstr "本站未能颁发应用密码。请联系站点管理员检查其设置。"
 
-#: includes/Auth/AppCredentials.php:334
+#: includes/Auth/AppCredentials.php:335
 msgid ""
 "This site needs another step to sign you in. Use the WordPress approval "
 "screen instead."
@@ -3831,30 +3847,34 @@ msgid ""
 "demo content are done. Start here."
 msgstr "版本、Pro 是否已启用、设置选项卡，以及设置和演示内容是否已完成。从这里开始。"
 
-#: includes/Core/Abilities.php:362
+#: includes/Core/Abilities.php:352
+msgid "The same as name, under the key used before 2.8.2."
+msgstr "与 name 相同，使用 2.8.2 之前的键名。"
+
+#: includes/Core/Abilities.php:366
 msgid "Get settings"
 msgstr "获取设置"
 
-#: includes/Core/Abilities.php:363
+#: includes/Core/Abilities.php:367
 msgid ""
 "Every MediaVerse setting with its label, tab, type, allowed choices and "
 "current value. A saved key or password reads as set, never as the key "
 "itself."
 msgstr "每个 MediaVerse 设置，包括其标签、选项卡、类型、允许的选项和当前值。已保存的密钥或密码仅显示为已设置，绝不显示密钥本身。"
 
-#: includes/Core/Abilities.php:370
+#: includes/Core/Abilities.php:374
 msgid "Only these settings, for example mvs_items_per_page."
 msgstr "仅限这些设置，例如 mvs_items_per_page。"
 
-#: includes/Core/Abilities.php:374
+#: includes/Core/Abilities.php:378
 msgid "Only one settings tab, for example general or display."
 msgstr "仅限一个设置选项卡，例如 general 或 display。"
 
-#: includes/Core/Abilities.php:385
+#: includes/Core/Abilities.php:389
 msgid "Update settings"
 msgstr "更新设置"
 
-#: includes/Core/Abilities.php:386
+#: includes/Core/Abilities.php:390
 msgid ""
 "Change settings by key, checked by the settings screen's own rules. A value "
 "the screen would change or refuse is refused with what it would save, and "
@@ -3863,15 +3883,15 @@ msgstr ""
 "按键更改设置，并由设置页面自身的规则进行检查。若页面会更改或拒绝某个值，则会拒绝该值并说明它将保存的内容，且不写入任何数据。将已保存密钥的掩码原样回传即"
 "可保留该密钥。"
 
-#: includes/Core/Abilities.php:392
+#: includes/Core/Abilities.php:396
 msgid "Setting key => new value, as get-settings lists them."
 msgstr "设置键 => 新值，与 get-settings 列出的一致。"
 
-#: includes/Core/Abilities.php:398
+#: includes/Core/Abilities.php:402
 msgid "Check and show the change without saving it."
 msgstr "检查并显示更改，但不保存。"
 
-#: includes/Core/Abilities.php:402
+#: includes/Core/Abilities.php:406
 msgid ""
 "Needed for any storage setting or key, AI provider, webhooks, public file "
 "links, members-only, view history, delete-on-uninstall and who-can roles. "
@@ -3881,49 +3901,49 @@ msgstr ""
 "服务商、Webhook、公开文件链接、仅限会员、查看历史、卸载时删除以及可操作角色的设置，都需要此确认。get-settings 会用 "
 "needs_confirm 标记每一项。请先询问网站所有者。"
 
-#: includes/Core/Abilities.php:428
+#: includes/Core/Abilities.php:432
 msgid "Get setup state"
 msgstr "获取设置状态"
 
-#: includes/Core/Abilities.php:429
+#: includes/Core/Abilities.php:433
 msgid ""
 "Whether the setup wizard is finished, the MediaVerse pages and whether each "
 "one exists, and the display choices the wizard asks for."
 msgstr "设置向导是否已完成、MediaVerse 页面及每个页面是否存在，以及向导询问的显示选项。"
 
-#: includes/Core/Abilities.php:442
+#: includes/Core/Abilities.php:446
 msgid "Run setup"
 msgstr "运行设置"
 
-#: includes/Core/Abilities.php:443
+#: includes/Core/Abilities.php:447
 msgid ""
 "Does what the setup wizard does: creates any missing MediaVerse page, saves "
 "the display choices, and marks setup finished. Pages that exist are kept."
 msgstr "执行设置向导的操作：创建缺失的 MediaVerse 页面、保存显示选项，并将设置标记为已完成。已存在的页面将保留。"
 
-#: includes/Core/Abilities.php:449
+#: includes/Core/Abilities.php:453
 msgid "Media shown per page."
 msgstr "每页显示的媒体数量。"
 
-#: includes/Core/Abilities.php:453
+#: includes/Core/Abilities.php:457
 msgid "Thumbnail shape, as get-settings lists the choices for mvs_thumbnail_style."
 msgstr "缩略图形状，选项与 get-settings 为 mvs_thumbnail_style 列出的一致。"
 
-#: includes/Core/Abilities.php:457
+#: includes/Core/Abilities.php:461
 msgid "Show what would be done without doing it."
 msgstr "显示将执行的操作，但不实际执行。"
 
-#: includes/Core/Abilities.php:475
+#: includes/Core/Abilities.php:479
 msgid "Get demo content state"
 msgstr "获取演示内容状态"
 
-#: includes/Core/Abilities.php:476
+#: includes/Core/Abilities.php:480
 msgid ""
 "Whether the sample gallery is on the site, and how many demo members and "
 "photos it has."
 msgstr "示例图库是否已添加到网站，以及它包含多少演示会员和照片。"
 
-#: includes/Core/Abilities.php:485
+#: includes/Core/Abilities.php:489
 msgid ""
 "Adds the sample gallery the Overview page adds: five demo members with "
 "photos, albums, collections, reactions and comments, from images shipped "
@@ -3933,97 +3953,105 @@ msgstr ""
 "添加概览页面所添加的示例图库：五名带照片的演示会员，以及相册、合集、反应和评论，图片来自插件随附的图像。可使用 remove-demo "
 "全部删除；真实会员及其内容不会受影响。"
 
-#: includes/Core/Abilities.php:491
+#: includes/Core/Abilities.php:495
 msgid "Accepted for the demo installer. MediaVerse adds one fixed sample gallery."
 msgstr "为演示安装程序保留。MediaVerse 只添加一个固定的示例图库。"
 
-#: includes/Core/Abilities.php:495 includes/Core/Abilities.php:504
+#: includes/Core/Abilities.php:499 includes/Core/Abilities.php:508
 msgid "Accepted for the demo installer. Not used."
 msgstr "为演示安装程序保留。未使用。"
 
-#: includes/Core/Abilities.php:500
+#: includes/Core/Abilities.php:504
 msgid ""
 "Accepted for the demo installer. Not used: MediaVerse makes its own demo "
 "members."
 msgstr "为演示安装程序保留。未使用：MediaVerse 会自行创建演示会员。"
 
-#: includes/Core/Abilities.php:508
+#: includes/Core/Abilities.php:512
 msgid "Accepted for the demo installer. Not used: it runs in one step."
 msgstr "为演示安装程序保留。未使用：该操作一步完成。"
 
-#: includes/Core/Abilities.php:513
+#: includes/Core/Abilities.php:517
 msgid "Answer whether the demo would be added, without adding it."
 msgstr "回答演示内容是否会被添加，但不实际添加。"
 
 #: includes/Core/Abilities.php:527
+msgid "IDs of what was added, by kind: members, media, albums, collections."
+msgstr "已添加项目的 ID，按类型列出：成员、媒体、相册、合集。"
+
+#: includes/Core/Abilities.php:531
+msgid "How many of each kind were added, or would be with dry_run."
+msgstr "每种类型添加的数量；若使用 dry_run，则为将会添加的数量。"
+
+#: includes/Core/Abilities.php:540
 msgid "Remove demo content"
 msgstr "删除演示内容"
 
-#: includes/Core/Abilities.php:528
+#: includes/Core/Abilities.php:541
 msgid ""
 "Removes the demo members and everything they own, the demo competitions, "
 "and puts back the switches the demo turned on. Real members and their "
 "content are not touched."
 msgstr "删除演示会员及其拥有的所有内容、演示竞赛，并恢复演示启用的开关。真实会员及其内容不会受影响。"
 
-#: includes/Core/Abilities.php:551
+#: includes/Core/Abilities.php:564
 msgid "List member reports"
 msgstr "列出会员举报"
 
-#: includes/Core/Abilities.php:552
+#: includes/Core/Abilities.php:565
 msgid ""
 "What members reported (media, members, comments, messages), as the Reports "
 "screen shows it: what was reported, by whom, the reason and their note."
 msgstr "会员举报的内容（媒体、会员、评论、消息），与举报页面显示的一致：被举报的内容、举报人、原因及其备注。"
 
-#: includes/Core/Abilities.php:580
+#: includes/Core/Abilities.php:593
 msgid "The Reports tab of the Moderation screen with the same status."
 msgstr "内容审核页面中的举报选项卡，状态相同。"
 
-#: includes/Core/Abilities.php:587
+#: includes/Core/Abilities.php:600
 msgid "Resolve or dismiss a report"
 msgstr "处理或忽略举报"
 
-#: includes/Core/Abilities.php:588
+#: includes/Core/Abilities.php:601
 msgid ""
 "Marks a member report resolved, dismissed, or pending again, as the Reports "
 "screen does. The reported content is not changed."
 msgstr "将会员举报标记为已处理、已忽略或重新设为待处理，与举报页面的操作一致。被举报的内容不会更改。"
 
-#: includes/Core/Abilities.php:614
+#: includes/Core/Abilities.php:627
 msgid "Move media to the trash"
 msgstr "将媒体移至回收站"
 
-#: includes/Core/Abilities.php:615
+#: includes/Core/Abilities.php:628
 msgid ""
 "Hides a media item from the site, as Move to Trash on the Media screen "
 "does. restore-media brings it back; delete-media removes it for good."
 msgstr "将媒体从网站中隐藏，效果与媒体库屏幕中的“移至回收站”相同。restore-media 可将其恢复；delete-media 则永久删除它。"
 
-#: includes/Core/Abilities.php:627
+#: includes/Core/Abilities.php:640
 msgid "Restore media from the trash"
 msgstr "从回收站恢复媒体"
 
-#: includes/Core/Abilities.php:628
+#: includes/Core/Abilities.php:641
 msgid "Puts a trashed media item back, as Restore on the Media screen does."
 msgstr "将回收站中的媒体恢复，效果与媒体库屏幕中的“恢复”相同。"
 
-#: includes/Core/Abilities.php:635
+#: includes/Core/Abilities.php:648
 msgid "Remove reported media"
 msgstr "移除被举报的媒体"
 
-#: includes/Core/Abilities.php:636
+#: includes/Core/Abilities.php:649
 msgid ""
 "Moves the media a report is about to the trash and resolves every open "
 "report on it, as Remove media and resolve on the Reports tab does. Media "
 "reports only."
 msgstr "将被举报的媒体移至回收站，并处理其上所有未处理的举报，效果与举报页签中的“移除媒体并处理”相同。仅适用于媒体举报。"
 
-#: includes/Core/Abilities.php:648
+#: includes/Core/Abilities.php:661
 msgid "Suspend or restore a member"
 msgstr "暂停或恢复会员"
 
-#: includes/Core/Abilities.php:649
+#: includes/Core/Abilities.php:662
 msgid ""
 "The Suspended box on the member's profile in wp-admin. A suspended member "
 "keeps their account and content but cannot upload, comment, react or "
@@ -4034,432 +4062,454 @@ msgstr ""
 "中的“已暂停”复选框。被暂停的会员会保留其账户和内容，但无法上传、评论、添加反应或发送消息。管理员和您自己的账户无法被暂停。恢复会员也会取消该会员此前提"
 "出的账户删除请求。"
 
-#: includes/Core/Abilities.php:661
+#: includes/Core/Abilities.php:674
 msgid ""
 "Must be true. This changes what a member can do, so ask the site owner "
 "first."
 msgstr "必须为 true。这会改变会员的权限，因此请先征得网站所有者同意。"
 
-#: includes/Core/Abilities.php:722 includes/Core/Abilities.php:764
+#: includes/Core/Abilities.php:736 includes/Core/Abilities.php:778
 #. translators: %s: setting keys.
 #, php-format
 msgid "No such setting: %s"
 msgstr "没有此设置：%s"
 
-#: includes/Core/Abilities.php:746
+#: includes/Core/Abilities.php:760
 msgid "Send at least one setting in values."
 msgstr "请在 values 中至少发送一项设置。"
 
-#: includes/Core/Abilities.php:811
+#: includes/Core/Abilities.php:825
 msgid "Send true or false."
 msgstr "请发送 true 或 false。"
 
-#: includes/Core/Abilities.php:845
+#: includes/Core/Abilities.php:859
 msgid "The settings screen would not save this value as sent."
 msgstr "设置页面无法保存所发送的该值。"
 
-#: includes/Core/Abilities.php:870
+#: includes/Core/Abilities.php:884
 msgid "Nothing was saved: the settings screen would change or refuse these values."
 msgstr "未保存任何内容：设置页面将更改或拒绝这些值。"
 
-#: includes/Core/Abilities.php:882
+#: includes/Core/Abilities.php:896
 #. translators: %s: setting keys.
 #, php-format
 msgid "Nothing was saved. Ask the site owner, then send confirm: true to change: %s"
 msgstr "未保存任何内容。请先征得网站所有者同意，然后发送 confirm: true 以进行更改：%s"
 
-#: includes/Core/Abilities.php:1023
+#: includes/Core/Abilities.php:1037
 msgid "The demo content is already on this site. Remove it first to add it again."
 msgstr "此网站已存在演示内容。如需重新添加，请先将其移除。"
 
-#: includes/Core/Abilities.php:1034
+#: includes/Core/Abilities.php:1052
 msgid ""
 "Would add five demo members with photos, albums, collections, reactions and "
 "comments. Nothing was added."
 msgstr "将添加五位演示会员，包括照片、相册、合集、反应和评论。目前未添加任何内容。"
 
-#: includes/Core/Abilities.php:1042
+#: includes/Core/Abilities.php:1060
 msgid "The demo content could not be added."
 msgstr "无法添加演示内容。"
 
-#: includes/Core/Abilities.php:1050
+#: includes/Core/Abilities.php:1066
+msgid "members"
+msgstr "成员"
+
+#: includes/Core/Abilities.php:1067
+msgid "photos"
+msgstr "照片"
+
+#: includes/Core/Abilities.php:1068
+msgid "albums"
+msgstr "相册"
+
+#: includes/Core/Abilities.php:1069
+msgid "collections"
+msgstr "合集"
+
+#: includes/Core/Abilities.php:1074
+#. translators: 1: number added, 2: number planned, 3: what, such as photos or albums.
+#, php-format
+msgid "Only %1$d of %2$d %3$s could be added."
+msgstr "在 %2$d 个%3$s中，只能添加 %1$d 个。"
+
+#: includes/Core/Abilities.php:1079
 #. translators: %s: input names.
 #, php-format
 msgid "MediaVerse adds one fixed sample gallery, so it did not use: %s"
 msgstr "MediaVerse 仅添加一个固定的示例图库，因此未使用：%s"
 
-#: includes/Core/Abilities.php:1071
+#: includes/Core/Abilities.php:1107
 msgid "The demo content could not be removed."
 msgstr "无法移除演示内容。"
 
-#: includes/Core/Abilities.php:1141
+#: includes/Core/Abilities.php:1177
 msgid "No such report."
 msgstr "没有此举报。"
 
-#: includes/Core/Abilities.php:1181
+#: includes/Core/Abilities.php:1217
 msgid "No such media item."
 msgstr "没有此媒体。"
 
-#: includes/Core/Abilities.php:1187
+#: includes/Core/Abilities.php:1223
 msgid "The media item could not be changed."
 msgstr "无法更改该媒体。"
 
-#: includes/Core/Abilities.php:1206
+#: includes/Core/Abilities.php:1242
 msgid "No media report with that id, or the media could not be removed."
 msgstr "没有该编号的媒体举报，或无法移除该媒体。"
 
-#: includes/Core/Abilities.php:1224
+#: includes/Core/Abilities.php:1260
 msgid "No such member."
 msgstr "没有此会员。"
 
-#: includes/Core/Abilities.php:1227
+#: includes/Core/Abilities.php:1263
 msgid "Administrators and your own account cannot be suspended."
 msgstr "管理员和您自己的账户无法被暂停。"
 
-#: includes/Core/Abilities.php:1380
+#: includes/Core/Abilities.php:1416
 msgid "The category's short name in URLs. Made from the name when left out."
 msgstr "分类在网址中使用的简称。留空时根据名称生成。"
 
-#: includes/Core/Abilities.php:1385
+#: includes/Core/Abilities.php:1421
 msgid "The parent category id, from list-categories. 0 for a top-level category."
 msgstr "父分类编号，可从 list-categories 获取。顶级分类为 0。"
 
-#: includes/Core/Abilities.php:1389
+#: includes/Core/Abilities.php:1425
 msgid "The category description, shown on its archive page."
 msgstr "分类描述，显示在其归档页面上。"
 
-#: includes/Core/Abilities.php:1438
+#: includes/Core/Abilities.php:1474
 msgid "List media"
 msgstr "列出媒体"
 
-#: includes/Core/Abilities.php:1439
+#: includes/Core/Abilities.php:1475
 msgid "Photos, videos, audio and documents, newest first, with filters."
 msgstr "照片、视频、音频和文档，按最新排序，并可筛选。"
 
-#: includes/Core/Abilities.php:1460
+#: includes/Core/Abilities.php:1496
 msgid ""
 "Without author, the site feed looks one row ahead instead of counting every "
 "row: total is then at least the rows so far, and has_more is exact."
 msgstr "不指定作者时，站点动态列表会向前多查一行，而不是统计所有行：总数至少为目前已返回的行数，has_more 则是准确的。"
 
-#: includes/Core/Abilities.php:1469
+#: includes/Core/Abilities.php:1505
 msgid ""
 "The Media screen with the same search and type. It has no author or sort "
 "filter, so it can list more."
 msgstr "与此相同搜索和类型的媒体库屏幕。它没有作者或排序筛选，因此可列出更多内容。"
 
-#: includes/Core/Abilities.php:1472
+#: includes/Core/Abilities.php:1508
 msgid "Get media"
 msgstr "获取媒体"
 
-#: includes/Core/Abilities.php:1473
+#: includes/Core/Abilities.php:1509
 msgid "One media item with its details."
 msgstr "一个媒体项目及其详细信息。"
 
-#: includes/Core/Abilities.php:1480
+#: includes/Core/Abilities.php:1516
 msgid "Update media"
 msgstr "更新媒体"
 
-#: includes/Core/Abilities.php:1481
+#: includes/Core/Abilities.php:1517
 msgid ""
 "Change a media item's title, description, privacy, tags or categories. "
 "Fields left out stay as they are."
 msgstr "更改媒体的标题、描述、隐私设置、标签或分类。省略的字段保持不变。"
 
-#: includes/Core/Abilities.php:1503 includes/Core/Plugin.php:150
+#: includes/Core/Abilities.php:1539 includes/Core/Plugin.php:150
 #: includes/Core/TemplateHelpers.php:1882
 msgid "Delete media"
 msgstr "删除媒体"
 
-#: includes/Core/Abilities.php:1504
+#: includes/Core/Abilities.php:1540
 msgid "Deletes a media item with its files, comments and reactions."
 msgstr "删除媒体项目及其文件、评论和反应。"
 
-#: includes/Core/Abilities.php:1534
+#: includes/Core/Abilities.php:1570
 msgid "List albums"
 msgstr "列出相册"
 
-#: includes/Core/Abilities.php:1535
+#: includes/Core/Abilities.php:1571
 msgid "Albums and playlists, with filters."
 msgstr "相册和播放列表，可进行筛选。"
 
-#: includes/Core/Abilities.php:1553
+#: includes/Core/Abilities.php:1589
 msgid ""
 "The Albums screen with the same search. It has no author or type filter, so "
 "it can list more."
 msgstr "与相同搜索条件下的相册页面一致。它没有作者或类型筛选，因此可能列出更多内容。"
 
-#: includes/Core/Abilities.php:1556
+#: includes/Core/Abilities.php:1592
 msgid "Create album"
 msgstr "创建相册"
 
-#: includes/Core/Abilities.php:1557
+#: includes/Core/Abilities.php:1593
 msgid "Creates an album owned by you."
 msgstr "创建一个归您所有的相册。"
 
-#: includes/Core/Abilities.php:1575
+#: includes/Core/Abilities.php:1611
 msgid "Update album"
 msgstr "更新相册"
 
-#: includes/Core/Abilities.php:1576
+#: includes/Core/Abilities.php:1612
 msgid ""
 "Change an album's title, description, privacy or cover. Fields left out "
 "stay as they are. Privacy also applies to the album's photos."
 msgstr "修改相册的标题、描述、隐私设置或封面。省略的字段保持不变。隐私设置也适用于相册中的照片。"
 
-#: includes/Core/Abilities.php:1592
+#: includes/Core/Abilities.php:1628
 #: includes/Integrations/BuddyPress/BaseBPTabIntegration.php:700
 #: templates/album.php:193 templates/album.php:194
 msgid "Delete album"
 msgstr "删除相册"
 
-#: includes/Core/Abilities.php:1593
+#: includes/Core/Abilities.php:1629
 msgid "Deletes an album. Its photos stay in the library."
 msgstr "删除相册。其中的照片仍保留在媒体库中。"
 
-#: includes/Core/Abilities.php:1624
+#: includes/Core/Abilities.php:1660
 msgid "List collections"
 msgstr "列出合集"
 
-#: includes/Core/Abilities.php:1625
+#: includes/Core/Abilities.php:1661
 msgid "Curated collections, with filters."
 msgstr "精选合集，支持筛选。"
 
-#: includes/Core/Abilities.php:1638
+#: includes/Core/Abilities.php:1674
 msgid "The Collections screen with the same search."
 msgstr "与相同搜索条件下的合集页面一致。"
 
-#: includes/Core/Abilities.php:1641
+#: includes/Core/Abilities.php:1677
 msgid "Create collection"
 msgstr "创建合集"
 
-#: includes/Core/Abilities.php:1642
+#: includes/Core/Abilities.php:1678
 msgid "Creates a collection owned by you."
 msgstr "创建一个归您所有的合集。"
 
-#: includes/Core/Abilities.php:1659
+#: includes/Core/Abilities.php:1695
 msgid "Update collection"
 msgstr "更新合集"
 
-#: includes/Core/Abilities.php:1660
+#: includes/Core/Abilities.php:1696
 msgid ""
 "Change a collection's title, description or privacy. Fields left out stay "
 "as they are."
 msgstr "修改合集的标题、描述或隐私设置。省略的字段保持不变。"
 
-#: includes/Core/Abilities.php:1678
+#: includes/Core/Abilities.php:1714
 msgid "Delete collection"
 msgstr "删除合集"
 
-#: includes/Core/Abilities.php:1679
+#: includes/Core/Abilities.php:1715
 msgid "Deletes a collection. The media in it stay in the library."
 msgstr "删除合集。其中的媒体仍保留在媒体库中。"
 
-#: includes/Core/Abilities.php:1687
+#: includes/Core/Abilities.php:1723
 msgid "Set smart collection rules"
 msgstr "设置智能合集规则"
 
-#: includes/Core/Abilities.php:1688
+#: includes/Core/Abilities.php:1724
 msgid ""
 "Makes a collection smart: it then holds every media item that matches all "
 "the rules. Replaces the rules it had. A rule the screen would not save "
 "(unknown key, empty value, unknown tag) is left out of the answer."
 msgstr "将合集设为智能合集：之后它会包含所有符合全部规则的媒体。会替换其原有规则。页面无法保存的规则（未知键、空值、未知标签）将被排除在结果之外。"
 
-#: includes/Core/Abilities.php:1738
+#: includes/Core/Abilities.php:1774
 msgid "List the moderation queue"
 msgstr "列出审核队列"
 
-#: includes/Core/Abilities.php:1739
+#: includes/Core/Abilities.php:1775
 msgid "Media waiting for review, flagged, or rejected."
 msgstr "等待审核、被标记或被拒绝的媒体。"
 
-#: includes/Core/Abilities.php:1762
+#: includes/Core/Abilities.php:1798
 msgid "The Moderation screen on the same tab."
 msgstr "同一标签页中的审核页面。"
 
-#: includes/Core/Abilities.php:1765
+#: includes/Core/Abilities.php:1801
 msgid "Get moderation counts"
 msgstr "获取审核计数"
 
-#: includes/Core/Abilities.php:1766
+#: includes/Core/Abilities.php:1802
 msgid "How many media items are pending, flagged and rejected."
 msgstr "待审核、被标记和被拒绝的媒体数量。"
 
-#: includes/Core/Abilities.php:1780
+#: includes/Core/Abilities.php:1816
 msgid "Approve media"
 msgstr "批准媒体"
 
-#: includes/Core/Abilities.php:1781
+#: includes/Core/Abilities.php:1817
 msgid "Approves a media item in the moderation queue so members can see it."
 msgstr "在审核队列中批准一个媒体项目，使成员可以看到它。"
 
-#: includes/Core/Abilities.php:1789
+#: includes/Core/Abilities.php:1825
 msgid "Reject media"
 msgstr "拒绝媒体"
 
-#: includes/Core/Abilities.php:1790
+#: includes/Core/Abilities.php:1826
 msgid "Rejects a media item in the moderation queue, which hides it from members."
 msgstr "在审核队列中拒绝一个媒体项目，使其对成员隐藏。"
 
-#: includes/Core/Abilities.php:1801
+#: includes/Core/Abilities.php:1837
 msgid "Run the AI review again"
 msgstr "重新运行 AI 审核"
 
-#: includes/Core/Abilities.php:1802
+#: includes/Core/Abilities.php:1838
 msgid ""
 "Sends a media item to the AI provider set on Settings > AI and stores its "
 "description, tags and moderation verdict, as the Moderation screen's "
 "Analyze button does."
 msgstr "将媒体项目发送给在 设置 > AI 中设置的 AI 服务商，并保存其描述、标签和审核结论，与审核页面的「分析」按钮相同。"
 
-#: includes/Core/Abilities.php:1836
+#: includes/Core/Abilities.php:1872
 msgid "List tags"
 msgstr "列出标签"
 
-#: includes/Core/Abilities.php:1837
+#: includes/Core/Abilities.php:1873
 msgid "Media tags with how many items use each, by name or by use."
 msgstr "媒体标签，按名称或使用次数排列，并显示每个标签的使用数量。"
 
-#: includes/Core/Abilities.php:1849
+#: includes/Core/Abilities.php:1885
 msgid "The Tags screen with the same search."
 msgstr "与相同搜索条件下的标签页面一致。"
 
-#: includes/Core/Abilities.php:1852
+#: includes/Core/Abilities.php:1888
 msgid "Create tag"
 msgstr "创建标签"
 
-#: includes/Core/Abilities.php:1853
+#: includes/Core/Abilities.php:1889
 msgid "Adds a media tag, as the Tags screen does."
 msgstr "添加媒体标签，与标签页面的操作一致。"
 
-#: includes/Core/Abilities.php:1866
+#: includes/Core/Abilities.php:1902
 msgid "Rename tag"
 msgstr "重命名标签"
 
-#: includes/Core/Abilities.php:1867
+#: includes/Core/Abilities.php:1903
 msgid "Gives a tag a new name. The media keep the tag."
 msgstr "为标签设置新名称。媒体仍保留该标签。"
 
-#: includes/Core/Abilities.php:1881
+#: includes/Core/Abilities.php:1917
 msgid "Delete tag"
 msgstr "删除标签"
 
-#: includes/Core/Abilities.php:1882
+#: includes/Core/Abilities.php:1918
 msgid "Deletes a tag and takes it off every media item. The media stay."
 msgstr "删除标签，并将其从所有媒体项目中移除。媒体本身保留。"
 
-#: includes/Core/Abilities.php:1895
+#: includes/Core/Abilities.php:1931
 msgid "Merge tags"
 msgstr "合并标签"
 
-#: includes/Core/Abilities.php:1896
+#: includes/Core/Abilities.php:1932
 msgid ""
 "Moves every media item from the source tag to the target tag, then deletes "
 "the source tag."
 msgstr "将所有使用源标签的媒体项目移至目标标签，然后删除源标签。"
 
-#: includes/Core/Abilities.php:1932
+#: includes/Core/Abilities.php:1968
 msgid "List categories"
 msgstr "列出分类"
 
-#: includes/Core/Abilities.php:1933
+#: includes/Core/Abilities.php:1969
 msgid "Media categories with how many items use each. update-media takes their ids."
 msgstr "媒体分类及每个分类所含的项目数量。update-media 接受其 ID。"
 
-#: includes/Core/Abilities.php:1939
+#: includes/Core/Abilities.php:1975
 msgid "Only categories whose name or slug has these words."
 msgstr "仅显示名称或别名（slug）包含这些词的分类。"
 
-#: includes/Core/Abilities.php:1947
+#: includes/Core/Abilities.php:1983
 msgid "The Categories screen with the same search."
 msgstr "带有相同搜索条件的分类页面。"
 
-#: includes/Core/Abilities.php:1950
+#: includes/Core/Abilities.php:1986
 msgid "Create category"
 msgstr "创建分类"
 
-#: includes/Core/Abilities.php:1951
+#: includes/Core/Abilities.php:1987
 msgid "Adds a media category, as the Categories screen does."
 msgstr "添加一个媒体分类，与分类页面的操作相同。"
 
-#: includes/Core/Abilities.php:1958
+#: includes/Core/Abilities.php:1994
 msgid "The category name."
 msgstr "分类名称。"
 
-#: includes/Core/Abilities.php:1964
+#: includes/Core/Abilities.php:2000
 msgid "Update category"
 msgstr "更新分类"
 
-#: includes/Core/Abilities.php:1965
+#: includes/Core/Abilities.php:2001
 msgid ""
 "Change a category's name, slug, parent or description. Fields left out stay "
 "as they are. The answer has the old values under previous."
 msgstr "更改分类的名称、别名（slug）、父级或描述。未提供的字段保持不变。响应中的 previous 下包含旧值。"
 
-#: includes/Core/Abilities.php:1972
+#: includes/Core/Abilities.php:2008
 msgid "A category cannot be its own parent."
 msgstr "分类不能将自身设为父级。"
 
-#: includes/Core/Abilities.php:1978
+#: includes/Core/Abilities.php:2014
 msgid "The new name."
 msgstr "新名称。"
 
-#: includes/Core/Abilities.php:1992
+#: includes/Core/Abilities.php:2028
 msgid "Delete category"
 msgstr "删除分类"
 
-#: includes/Core/Abilities.php:1993
+#: includes/Core/Abilities.php:2029
 msgid ""
 "Deletes a category and takes it off every media item. The media stay; its "
 "child categories move up a level."
 msgstr "删除分类，并将其从所有媒体项目中移除。媒体保留；其子分类上移一级。"
 
-#: includes/Core/Abilities.php:2023
+#: includes/Core/Abilities.php:2059
 msgid "Get a member's storage"
 msgstr "获取会员的存储空间"
 
-#: includes/Core/Abilities.php:2024
+#: includes/Core/Abilities.php:2060
 msgid ""
 "How much a member stores, in bytes, and their own limit. limit_mb is null "
 "when the site limit applies."
 msgstr "会员已存储的字节数及其个人上限。当适用站点上限时，limit_mb 为 null。"
 
-#: includes/Core/Abilities.php:2031
+#: includes/Core/Abilities.php:2067
 msgid "Set a member's storage limit"
 msgstr "设置会员的存储上限"
 
-#: includes/Core/Abilities.php:2032
+#: includes/Core/Abilities.php:2068
 msgid ""
 "The same control as the storage field on the member's profile in wp-admin. "
 "Nothing is deleted when the limit is lower than what they store; they "
 "cannot upload more."
 msgstr "与 wp-admin 中会员资料上存储字段的控件相同。上限低于其已存储量时不会删除任何内容；该会员无法再上传。"
 
-#: includes/Core/Abilities.php:2041
+#: includes/Core/Abilities.php:2077
 #: includes/REST/Controller/UserController.php:107
 msgid "Limit in MB, 0 for no limit, or null to use the site limit."
 msgstr "以 MB 为单位的上限。填 0 表示不限制，填 null 则使用站点的上限。"
 
-#: includes/Core/Abilities.php:2064
+#: includes/Core/Abilities.php:2100
 msgid "Show the current values and the change without saving it."
 msgstr "显示当前值及拟更改的内容，但不保存。"
 
-#: includes/Core/Abilities.php:2072
+#: includes/Core/Abilities.php:2108
 msgid ""
 "Must be true. This reaches people or an outside service, so ask the site "
 "owner first."
 msgstr "必须为 true。此操作会触达用户或外部服务，因此请先征得站点所有者同意。"
 
-#: includes/Core/Abilities.php:2089
+#: includes/Core/Abilities.php:2125
 msgid "Every row that matches."
 msgstr "匹配的每一行。"
 
-#: includes/Core/Abilities.php:2095
+#: includes/Core/Abilities.php:2131
 msgid "The admin screen with this list."
 msgstr "包含此列表的后台页面。"
 
-#: includes/Core/Abilities.php:2102
+#: includes/Core/Abilities.php:2138
 msgid ""
 "Answers 10 rows unless per_page says otherwise (100 at most), with total, "
 "has_more and more_url, the admin screen with the rest."
@@ -4467,21 +4517,21 @@ msgstr ""
 "默认返回 10 行，除非 per_page 另有指定（最多 100 行），并返回 total、has_more 以及 "
 "more_url（包含其余内容的后台页面）。"
 
-#: includes/Core/Abilities.php:2479
+#: includes/Core/Abilities.php:2515
 msgid "Send a list of role slugs."
 msgstr "发送角色别名（slug）列表。"
 
-#: includes/Core/Abilities.php:2485
+#: includes/Core/Abilities.php:2521
 #. translators: %s: role slugs.
 #, php-format
 msgid "This site has no role: %s"
 msgstr "本站点没有此角色：%s"
 
-#: includes/Core/Abilities.php:2498
+#: includes/Core/Abilities.php:2534
 msgid "Not one of the layout choices."
 msgstr "不是可选的布局之一。"
 
-#: includes/Core/Abilities.php:2609
+#: includes/Core/Abilities.php:2645
 #. translators: %s: file name.
 #, php-format
 msgid "%s is missing from the plugin."
@@ -4494,10 +4544,13 @@ msgid "Collections"
 msgstr "合集"
 
 #: includes/Core/DashboardSections.php:450
-#: includes/Privacy/MemberDataMap.php:85 includes/Services/GDPRService.php:303
-#: includes/Social/FavoriteService.php:83
-msgid "Favorites"
-msgstr "收藏"
+#: includes/Privacy/MemberDataMap.php:85
+#: includes/REST/Controller/CollectionController.php:613
+#: includes/Services/GDPRService.php:303 includes/Social/FavoriteService.php:83
+#: templates/partials/shared-ui-frame.php:96
+#: templates/partials/shared-ui-frame.php:578
+msgid "Saved"
+msgstr "已保存"
 
 #: includes/Core/DashboardSections.php:468
 msgid "Edit profile"
@@ -4632,8 +4685,9 @@ msgstr "媒体分类"
 msgid "Categories"
 msgstr "分类"
 
-#: includes/Core/Plugin.php:1662
+#: includes/Core/Plugin.php:1662 includes/Services/UploadService.php:1336
 #. translators: %s: size limit, e.g. "100 MB".
+#. translators: %s: maximum file size, e.g. "10 MB".
 #, php-format
 msgid "This file is larger than %s, the most this site accepts."
 msgstr "此文件大于本站允许的上限 %s。"
@@ -4909,10 +4963,10 @@ msgstr "群组信息"
 msgid "Rename"
 msgstr "重命名"
 
-#: includes/Core/Plugin.php:3137 templates/album.php:224
-#: templates/media-single.php:709 templates/media-single.php:753
-#: templates/media-single.php:825 templates/media-single.php:882
-#: templates/partials/chat-conversation.php:82
+#: includes/Core/Plugin.php:3137 includes/Core/TemplateHelpers.php:3248
+#: templates/album.php:224 templates/media-single.php:709
+#: templates/media-single.php:753 templates/media-single.php:825
+#: templates/media-single.php:882 templates/partials/chat-conversation.php:82
 #: templates/partials/dashboard-content.php:1552
 #: templates/partials/dashboard-content.php:1680
 #: templates/partials/profile-edit-panel.php:167
@@ -5302,7 +5356,7 @@ msgstr "上传媒体"
 msgid "%s+ items"
 msgstr "%s+ 个媒体项目"
 
-#: includes/Core/TemplateHelpers.php:2673 templates/admin/documents.php:86
+#: includes/Core/TemplateHelpers.php:2673 templates/admin/documents.php:105
 msgid "All types"
 msgstr "全部类型"
 
@@ -5463,20 +5517,16 @@ msgid "Network error."
 msgstr "网络错误。"
 
 #: includes/Core/TemplateHelpers.php:3242
-msgid "Please log in to favorite."
-msgstr "请登录后再收藏。"
+msgid "Please log in to save."
+msgstr "请登录后再保存。"
 
 #: includes/Core/TemplateHelpers.php:3243
-msgid "Could not update favorite."
-msgstr "无法更新收藏。"
-
-#: includes/Core/TemplateHelpers.php:3248 templates/media-single.php:729
-msgid "Add to favorites"
-msgstr "添加到收藏"
+msgid "Could not save. Please try again."
+msgstr "无法保存，请重试。"
 
 #: includes/Core/TemplateHelpers.php:3249
-msgid "Remove from favorites"
-msgstr "从收藏中移除"
+msgid "Remove from saved"
+msgstr "从已保存中移除"
 
 #: includes/Core/TemplateHelpers.php:3251
 msgid "Please log in to comment."
@@ -5714,8 +5764,8 @@ msgstr[1] "%1$s 向相册 %3$s 上传了 %2$d 张照片"
 #: includes/REST/Controller/AlbumController.php:475
 #: includes/REST/Controller/AlbumController.php:555
 #: includes/REST/Controller/AlbumController.php:718
-#: includes/REST/Controller/BulkController.php:323
-#: includes/REST/Controller/BulkController.php:331
+#: includes/REST/Controller/BulkController.php:328
+#: includes/REST/Controller/BulkController.php:336
 #: includes/Services/AlbumService.php:493
 #: includes/Services/AlbumService.php:1143 templates/album.php:40
 msgid "Album not found."
@@ -6285,7 +6335,7 @@ msgstr "已关闭（媒体已删除）"
 msgid "Closed (reported item removed)"
 msgstr "已关闭（被举报内容已删除）"
 
-#: includes/REST/CommunityPrivacyGate.php:395
+#: includes/REST/CommunityPrivacyGate.php:463
 msgid "This community is private. Please log in to view it."
 msgstr "此社区为私密社区，请登录后查看。"
 
@@ -6308,8 +6358,8 @@ msgid "Your account will be permanently deleted on %s. You can cancel until then
 msgstr "您的账户将于 %s 被永久删除。在此之前您可以取消删除。"
 
 #: includes/REST/Controller/AlbumController.php:489
-#: includes/REST/Controller/BulkController.php:151
-#: includes/REST/Controller/MediaController.php:1219
+#: includes/REST/Controller/BulkController.php:152
+#: includes/REST/Controller/MediaController.php:1194
 msgid "Privacy is set by the site owner, so it cannot be edited here."
 msgstr "隐私设置由网站管理员决定，因此无法在此编辑。"
 
@@ -6379,47 +6429,47 @@ msgstr "登录尝试次数过多，请稍等几分钟后再试。"
 msgid "MediaVerse app"
 msgstr "MediaVerse 应用"
 
-#: includes/REST/Controller/BulkController.php:96
+#: includes/REST/Controller/BulkController.php:97
 msgid "No media IDs provided."
 msgstr "未提供媒体 ID。"
 
-#: includes/REST/Controller/BulkController.php:100
+#: includes/REST/Controller/BulkController.php:101
 msgid "Maximum 100 items per bulk operation."
 msgstr "每次批量操作最多 100 个项目。"
 
-#: includes/REST/Controller/BulkController.php:120
+#: includes/REST/Controller/BulkController.php:121
 msgid ""
 "Documents cannot be changed through media bulk actions. Use the document "
 "routes instead."
 msgstr "文档无法通过媒体批量操作进行修改，请改用文档接口。"
 
-#: includes/REST/Controller/BulkController.php:134
+#: includes/REST/Controller/BulkController.php:135
 msgid "album_id is required for move_to_album."
 msgstr "执行 move_to_album 时必须提供 album_id。"
 
-#: includes/REST/Controller/BulkController.php:142
+#: includes/REST/Controller/BulkController.php:143
 msgid "privacy is required for change_privacy."
 msgstr "执行 change_privacy 时必须提供 privacy。"
 
-#: includes/REST/Controller/BulkController.php:147
-#: includes/REST/Controller/MediaController.php:1238
+#: includes/REST/Controller/BulkController.php:148
+#: includes/REST/Controller/MediaController.php:1212
 #: includes/Services/UploadService.php:128
 msgid "That privacy level is not available on this site."
 msgstr "该站点不提供此隐私级别。"
 
-#: includes/REST/Controller/BulkController.php:159
+#: includes/REST/Controller/BulkController.php:164
 msgid "tags is required for add_tags."
 msgstr "执行 add_tags 时必须提供 tags。"
 
-#: includes/REST/Controller/BulkController.php:165
+#: includes/REST/Controller/BulkController.php:170
 msgid "Invalid bulk action."
 msgstr "无效的批量操作。"
 
-#: includes/REST/Controller/BulkController.php:333
+#: includes/REST/Controller/BulkController.php:338
 msgid "You do not have permission to add items to this album."
 msgstr "您没有向此相册添加项目的权限。"
 
-#: includes/REST/Controller/BulkController.php:432
+#: includes/REST/Controller/BulkController.php:438
 msgid "You do not have permission for bulk operations."
 msgstr "您没有执行批量操作的权限。"
 
@@ -6443,13 +6493,13 @@ msgstr "合集标题为必填项。"
 
 #: includes/REST/Controller/CollectionController.php:396
 msgid ""
-"Your Favorites collection keeps its name and stays private. You can change "
-"its description."
-msgstr "您的“收藏”合集将保留其名称并保持私密。您可以修改其描述。"
+"Your Saved collection keeps its name and stays private. You can change its "
+"description."
+msgstr "您的“已保存”合集将保留其名称并保持私密。您可以修改其描述。"
 
 #: includes/REST/Controller/CollectionController.php:441
-msgid "Your Favorites collection cannot be deleted. Remove items from it instead."
-msgstr "无法删除您的“收藏”合集。请改为从中移除项目。"
+msgid "Your Saved collection cannot be deleted. Remove items from it instead."
+msgstr "“已保存”合集无法删除，请改为移除其中的项目。"
 
 #: includes/REST/Controller/CollectionController.php:457
 msgid "Failed to delete collection."
@@ -6477,24 +6527,24 @@ msgstr "之前"
 #: includes/REST/Controller/CommentController.php:275
 #: includes/REST/Controller/FavoriteController.php:184
 #: includes/REST/Controller/FavoriteController.php:193
-#: includes/REST/Controller/MediaController.php:805
-#: includes/REST/Controller/MediaController.php:814
-#: includes/REST/Controller/MediaController.php:877
-#: includes/REST/Controller/MediaController.php:890
-#: includes/REST/Controller/MediaController.php:1146
-#: includes/REST/Controller/MediaController.php:1485
-#: includes/REST/Controller/MediaController.php:1837
-#: includes/REST/Controller/MediaController.php:1923
-#: includes/REST/Controller/MediaController.php:1930
-#: includes/REST/Controller/MediaController.php:2017
-#: includes/REST/Controller/MediaController.php:2024
-#: includes/REST/Controller/MediaController.php:2117
-#: includes/REST/Controller/MediaController.php:2123
-#: includes/REST/Controller/MediaController.php:2186
-#: includes/REST/Controller/MediaController.php:2208
-#: includes/REST/Controller/MediaController.php:2274
-#: includes/REST/Controller/MediaController.php:2281
-#: includes/REST/Controller/MediaController.php:2323
+#: includes/REST/Controller/MediaController.php:824
+#: includes/REST/Controller/MediaController.php:833
+#: includes/REST/Controller/MediaController.php:896
+#: includes/REST/Controller/MediaController.php:909
+#: includes/REST/Controller/MediaController.php:1261
+#: includes/REST/Controller/MediaController.php:1536
+#: includes/REST/Controller/MediaController.php:1888
+#: includes/REST/Controller/MediaController.php:1974
+#: includes/REST/Controller/MediaController.php:1981
+#: includes/REST/Controller/MediaController.php:2068
+#: includes/REST/Controller/MediaController.php:2075
+#: includes/REST/Controller/MediaController.php:2168
+#: includes/REST/Controller/MediaController.php:2174
+#: includes/REST/Controller/MediaController.php:2237
+#: includes/REST/Controller/MediaController.php:2259
+#: includes/REST/Controller/MediaController.php:2325
+#: includes/REST/Controller/MediaController.php:2332
+#: includes/REST/Controller/MediaController.php:2374
 #: includes/REST/Controller/ReactionController.php:125
 #: includes/REST/Controller/ReactionController.php:132
 #: includes/REST/Controller/ReactionController.php:173
@@ -6634,63 +6684,69 @@ msgstr ""
 "隐私级别（public、members、loggedin、friends、group、space、private、custom，或扩展添加的级别）。仅当"
 "媒体位于空间驱动器上时，“space”才会生效（参见 mvs_media_drive 过滤器）；位于个人驱动器上时，它会解析为 private。"
 
-#: includes/REST/Controller/MediaController.php:100
+#: includes/REST/Controller/MediaController.php:101
 msgid "Whether viewers may download the original file."
 msgstr "是否允许访问者下载原始文件。"
 
-#: includes/REST/Controller/MediaController.php:104
+#: includes/REST/Controller/MediaController.php:105
 msgid "Whether members may add new comments. Existing comments stay visible."
 msgstr "是否允许成员发表新评论。现有评论仍将保持可见。"
 
-#: includes/REST/Controller/MediaController.php:109
+#: includes/REST/Controller/MediaController.php:110
 msgid "Tag names. Send [] to clear."
 msgstr "标签名称。发送 [] 可清空。"
 
-#: includes/REST/Controller/MediaController.php:114
+#: includes/REST/Controller/MediaController.php:115
 msgid "Category term IDs. Send [] to clear."
 msgstr "分类术语 ID。发送 [] 可清空。"
 
-#: includes/REST/Controller/MediaController.php:546
+#: includes/REST/Controller/MediaController.php:134
+msgid ""
+"User IDs who may see the item. Required when privacy changes to \"custom\" "
+"(Specific People); ignored for any other level."
+msgstr "可查看该项目的用户 ID。当隐私设置为“custom”（指定人员）时必填；其他级别下将被忽略。"
+
+#: includes/REST/Controller/MediaController.php:565
 msgid "Documents are not served by the media feed. Use the document routes instead."
 msgstr "文档不会通过媒体动态提供。请改用文档路由。"
 
-#: includes/REST/Controller/MediaController.php:683
+#: includes/REST/Controller/MediaController.php:702
 msgid "The after cursor needs the newest-first date order."
 msgstr "after 游标需要按日期从新到旧排序。"
 
-#: includes/REST/Controller/MediaController.php:968
+#: includes/REST/Controller/MediaController.php:987
 #: includes/Services/UploadService.php:97
 msgid "Chat attachments are uploaded through the messages route."
 msgstr "聊天附件请通过消息路由上传。"
 
-#: includes/REST/Controller/MediaController.php:1003
+#: includes/REST/Controller/MediaController.php:1027
 msgid "Stories are not available on this site."
 msgstr "本站点无法使用 Stories。"
 
-#: includes/REST/Controller/MediaController.php:1169
-msgid "Media title cannot be empty."
-msgstr "媒体标题不能为空。"
-
-#: includes/REST/Controller/MediaController.php:1230
+#: includes/REST/Controller/MediaController.php:1204
 msgid "A file sent in a message keeps the privacy of its conversation."
 msgstr "消息中发送的文件将保留其所在对话的隐私设置。"
 
-#: includes/REST/Controller/MediaController.php:1255
+#: includes/REST/Controller/MediaController.php:1229
 #: includes/Services/UploadService.php:332
 msgid "This media is not in a Space, so it cannot be limited to a Space's members."
 msgstr "此媒体不在空间中，因此无法限制为仅空间成员可见。"
 
-#: includes/REST/Controller/MediaController.php:1358
+#: includes/REST/Controller/MediaController.php:1284
+msgid "Media title cannot be empty."
+msgstr "媒体标题不能为空。"
+
+#: includes/REST/Controller/MediaController.php:1409
 #. translators: %s: comma-separated category ids.
 #, php-format
 msgid "No such category: %s. Nothing was changed."
 msgstr "没有此分类：%s。未做任何更改。"
 
-#: includes/REST/Controller/MediaController.php:1383
+#: includes/REST/Controller/MediaController.php:1434
 msgid "Could not save categories for this media item."
 msgstr "无法保存此媒体的分类。"
 
-#: includes/REST/Controller/MediaController.php:1459
+#: includes/REST/Controller/MediaController.php:1510
 #. translators: 1: kind of the item, e.g. "Audio"; 2: kind of the picked file, e.g. "Photo".
 #, php-format
 msgid ""
@@ -6698,41 +6754,41 @@ msgid ""
 "(%2$s), upload it as new media."
 msgstr "请用同一类型的文件替换此项（%1$s）。若要分享此文件（%2$s），请将其作为新媒体上传。"
 
-#: includes/REST/Controller/MediaController.php:1497
+#: includes/REST/Controller/MediaController.php:1548
 msgid "Documents are replaced through the document routes, not the media routes."
 msgstr "文档需通过文档路由替换，而非媒体路由。"
 
-#: includes/REST/Controller/MediaController.php:1633
+#: includes/REST/Controller/MediaController.php:1684
 msgid "Failed to store the file."
 msgstr "文件存储失败。"
 
-#: includes/REST/Controller/MediaController.php:2034
+#: includes/REST/Controller/MediaController.php:2085
 msgid "The owner has disabled downloads for this media."
 msgstr "发布者已禁止下载此媒体。"
 
-#: includes/REST/Controller/MediaController.php:2035
+#: includes/REST/Controller/MediaController.php:2086
 msgid "Downloads are disabled on this site."
 msgstr "本站已禁用下载。"
 
-#: includes/REST/Controller/MediaController.php:2230
+#: includes/REST/Controller/MediaController.php:2281
 msgid "You do not have permission to upload media."
 msgstr "您没有上传媒体的权限。"
 
-#: includes/REST/Controller/MediaController.php:2293
+#: includes/REST/Controller/MediaController.php:2344
 msgid "You do not have permission to edit this media item."
 msgstr "您没有编辑此媒体的权限。"
 
-#: includes/REST/Controller/MediaController.php:2303
+#: includes/REST/Controller/MediaController.php:2354
 msgid "You do not have permission to delete this media item."
 msgstr "您没有删除此媒体的权限。"
 
-#: includes/REST/Controller/MediaController.php:2877
+#: includes/REST/Controller/MediaController.php:2927
 msgid ""
 "Resolve specific media IDs to full objects in one call (e.g. album items). "
 "Max 100, privacy-gated, order preserved."
 msgstr "通过一次调用将指定的媒体 ID 解析为完整对象（例如相册项目）。最多 100 个，受隐私控制，保留顺序。"
 
-#: includes/REST/Controller/MediaController.php:2976
+#: includes/REST/Controller/MediaController.php:3026
 msgid ""
 "Limit to one BuddyPress group's media. Group members also get items shared "
 "with the group."
@@ -6882,29 +6938,29 @@ msgstr "请求过于频繁，请稍后再试。"
 msgid "This action is unavailable between you and this member."
 msgstr "您与该成员之间无法执行此操作。"
 
-#: includes/REST/RestGuards.php:153
+#: includes/REST/RestGuards.php:157
 msgid "Your account is suspended, so you cannot post or interact right now."
 msgstr "您的账户已被暂停，目前无法发布内容或互动。"
 
-#: includes/Services/AccountDeletionService.php:127
+#: includes/Services/AccountDeletionService.php:139
 msgid "Account not found."
 msgstr "未找到账户。"
 
-#: includes/Services/AccountDeletionService.php:138
+#: includes/Services/AccountDeletionService.php:150
 msgid ""
 "Administrators cannot delete their own account here. Ask another "
 "administrator, or remove your admin role first."
 msgstr "管理员无法在此删除自己的账户。请联系其他管理员，或先移除您的管理员角色。"
 
-#: includes/Services/AccountDeletionService.php:146
+#: includes/Services/AccountDeletionService.php:158
 msgid "That password is not correct."
 msgstr "密码不正确。"
 
-#: includes/Services/AccountDeletionService.php:158
+#: includes/Services/AccountDeletionService.php:170
 msgid "Your account and content have been permanently deleted."
 msgstr "您的账户和内容已被永久删除。"
 
-#: includes/Services/AccountDeletionService.php:199
+#: includes/Services/AccountDeletionService.php:211
 #. translators: %s: date the account will be deleted.
 #, php-format
 msgid ""
@@ -6912,15 +6968,15 @@ msgid ""
 "cancel."
 msgstr "您的账户将于 %s 被永久删除。如需取消，请在此之前登录。"
 
-#: includes/Services/AccountDeletionService.php:215
+#: includes/Services/AccountDeletionService.php:227
 msgid "No deletion is scheduled for this account."
 msgstr "该账户未设置删除计划。"
 
-#: includes/Services/AccountDeletionService.php:237
+#: includes/Services/AccountDeletionService.php:249
 msgid "Your account is no longer scheduled for deletion."
 msgstr "您的账户已取消删除安排。"
 
-#: includes/Services/AdminAggregatesService.php:465
+#: includes/Services/AdminAggregatesService.php:467
 msgid "Other / external"
 msgstr "其他 / 外部"
 
@@ -7144,9 +7200,9 @@ msgstr ""
 
 #: includes/Services/GDPRService.php:493
 msgid ""
-"Reactions, comments, follows, favorites and mentions are stored in our "
+"Reactions, comments, follows, saved items and mentions are stored in our "
 "database and linked to your account."
-msgstr "表情回应、评论、关注、收藏和提及会存储在我们的数据库中，并与你的账户关联。"
+msgstr "反应、评论、关注、已保存项目和提及信息会存储在我们的数据库中，并与您的账户关联。"
 
 #: includes/Services/GDPRService.php:494
 msgid ""
@@ -7486,11 +7542,15 @@ msgstr "此照片为 HEIC 格式，本站无法转换。在 iPhone 上，请将�
 msgid "This HEIC photo could not be converted. Share it as JPEG and try again."
 msgstr "此 HEIC 照片无法转换。请以 JPEG 格式分享后重试。"
 
-#: includes/Services/ImageMetadataStripper.php:257
+#: includes/Services/ImageMetadataStripper.php:259
 msgid ""
 "This image could not be read. Save it again from a photo app and upload the "
 "copy."
 msgstr "无法读取此图片。请使用照片应用重新保存，然后上传副本。"
+
+#: includes/Services/PrivacyService.php:1057
+msgid "Choose at least one person to share this with."
+msgstr "请至少选择一位用户与其共享。"
 
 #: includes/Services/ProfileService.php:225
 msgid "No valid fields to update."
@@ -7642,12 +7702,6 @@ msgstr "PDF 文件将上传到您的文档库，而非媒体库。"
 #: includes/Services/UploadService.php:1295
 msgid "This file type is not supported."
 msgstr "不支持此文件类型。"
-
-#: includes/Services/UploadService.php:1336
-#. translators: %s: max size in MB
-#, php-format
-msgid "File exceeds the maximum upload size of %s MB."
-msgstr "文件超过了 %s MB 的最大上传大小。"
 
 #: includes/Shortcodes/Shortcodes.php:94
 msgid "This block needs MediaVerse Pro."
@@ -7879,14 +7933,14 @@ msgstr "%s 提到了你"
 #: includes/Social/NotificationService.php:808
 #. translators: 1: user name, 2: media title
 #, php-format
-msgid "%1$s favorited %2$s"
-msgstr "%1$s 收藏了 %2$s"
+msgid "%1$s saved %2$s"
+msgstr "%1$s 保存了 %2$s"
 
 #: includes/Social/NotificationService.php:811
 #. translators: %s: user name
 #, php-format
-msgid "%s favorited your media"
-msgstr "%s 收藏了你的媒体"
+msgid "%s saved your media"
+msgstr "%s 保存了您的媒体"
 
 #: includes/Social/NotificationService.php:815
 #. translators: %s: user name
@@ -8248,63 +8302,51 @@ msgstr "所有者"
 
 #: templates/admin/document-single.php:162
 #: templates/admin/document-single.php:166
-#: templates/admin/document-single.php:170 templates/admin/documents.php:325
-#: templates/admin/documents.php:328 templates/admin/documents.php:329
+#: templates/admin/document-single.php:170 templates/admin/documents.php:347
+#: templates/admin/documents.php:350 templates/admin/documents.php:351
 #: templates/documents.php:247 templates/media-single.php:111
 msgid "Unknown"
 msgstr "未知"
 
-#: templates/admin/document-single.php:182 templates/admin/documents.php:226
+#: templates/admin/document-single.php:182 templates/admin/documents.php:248
 msgid "View on site"
 msgstr "在网站上查看"
 
-#: templates/admin/documents.php:63
+#: templates/admin/documents.php:76
 msgid ""
 "Every document members have uploaded. Open one to fix its title, slug or "
 "tags."
 msgstr "成员上传的所有文档。打开任一文档即可修改其标题、别名或标签。"
 
-#: templates/admin/documents.php:81 templates/documents.php:82
+#: templates/admin/documents.php:100 templates/documents.php:82
 msgid "Search documents"
 msgstr "搜索文档"
 
-#: templates/admin/documents.php:82
+#: templates/admin/documents.php:101
 msgid "Search by title"
 msgstr "按标题搜索"
 
-#: templates/admin/documents.php:84
-msgid "Filter by type"
-msgstr "按类型筛选"
-
-#: templates/admin/documents.php:94
-msgid "Filter by privacy"
-msgstr "按隐私筛选"
-
-#: templates/admin/documents.php:96
+#: templates/admin/documents.php:115
 msgid "All privacy levels"
 msgstr "所有隐私级别"
 
-#: templates/admin/documents.php:115
+#: templates/admin/documents.php:134
 msgid "No documents match these filters."
 msgstr "没有符合这些筛选条件的文档。"
 
-#: templates/admin/documents.php:124
+#: templates/admin/documents.php:143
 msgid "No documents have been uploaded yet."
 msgstr "尚未上传任何文档。"
 
-#: templates/admin/documents.php:125
+#: templates/admin/documents.php:144
 msgid "Documents uploaded by members appear here."
 msgstr "成员上传的文档将显示在此处。"
 
-#: templates/admin/documents.php:137
-msgid "Bulk action"
-msgstr "批量操作"
-
-#: templates/admin/documents.php:140
+#: templates/admin/documents.php:162
 msgid "Move to trash"
 msgstr "移至回收站"
 
-#: templates/admin/documents.php:151 templates/documents.php:161
+#: templates/admin/documents.php:173 templates/documents.php:161
 #. translators: %s: number of documents.
 #, php-format
 msgid "%s document"
@@ -8312,22 +8354,22 @@ msgid_plural "%s documents"
 msgstr[0] "%s 个文档"
 msgstr[1] "%s 个文档"
 
-#: templates/admin/documents.php:163 templates/explore.php:478
+#: templates/admin/documents.php:185 templates/explore.php:478
 #: templates/partials/dashboard-content.php:930
 msgid "Select all"
 msgstr "全选"
 
-#: templates/admin/documents.php:188
+#: templates/admin/documents.php:210
 #. translators: %s: document title.
 #, php-format
 msgid "Select %s"
 msgstr "选择 %s"
 
-#: templates/admin/documents.php:213
+#: templates/admin/documents.php:235
 msgid "Trashed"
 msgstr "已移入回收站"
 
-#: templates/admin/documents.php:291
+#: templates/admin/documents.php:313
 msgid "Delete this document permanently? This cannot be undone."
 msgstr "永久删除此文档？此操作无法撤销。"
 
@@ -9012,8 +9054,8 @@ msgid "Album created!"
 msgstr "相册已创建！"
 
 #: templates/partials/dashboard-content.php:274
-msgid "Removed from favorites."
-msgstr "已从收藏中移除。"
+msgid "Removed from saved."
+msgstr "已从已保存中移除。"
 
 #: templates/partials/dashboard-content.php:276
 msgid "Collection updated!"
@@ -9137,20 +9179,20 @@ msgid "Create an album to group your own uploads."
 msgstr "创建相册，整理你上传的内容。"
 
 #: templates/partials/dashboard-content.php:1151
-msgid "Favorites: everything you saved."
-msgstr "收藏：你保存的所有内容。"
+msgid "Saved: everything you saved."
+msgstr "已保存：您保存的全部内容。"
 
 #: templates/partials/dashboard-content.php:1174
-msgid "Search your favorites"
-msgstr "搜索你的收藏"
+msgid "Search your saved media"
+msgstr "搜索已保存的媒体"
 
 #: templates/partials/dashboard-content.php:1249
-msgid "No favourites yet"
-msgstr "还没有收藏"
+msgid "Nothing saved yet"
+msgstr "暂无已保存内容"
 
 #: templates/partials/dashboard-content.php:1250
-msgid "Media you favourite appears here so you can find it again."
-msgstr "你收藏的媒体会显示在这里，方便你随时找到。"
+msgid "Photos and videos you save appear here so you can find them again."
+msgstr "您保存的照片和视频会显示在这里，方便您再次找到。"
 
 #: templates/partials/dashboard-content.php:1277
 msgid "Media from anyone on the site: what you saved, or what your rules gather."
@@ -9189,9 +9231,9 @@ msgstr "创建一个根据你设置的规则自动填充的智能合集。"
 
 #: templates/partials/dashboard-content.php:1436
 msgid ""
-"Your Favorites collection keeps its name and stays private: only you can "
-"see it. You can change its description."
-msgstr "“收藏”合集会保留其名称并保持私密：只有你能看到它。你可以修改其描述。"
+"Your Saved collection keeps its name and stays private: only you can see "
+"it. You can change its description."
+msgstr "您的“已保存”合集将保留其名称并保持私密：仅您本人可见。您可以修改其描述。"
 
 #: templates/partials/dashboard-content.php:1444
 #: build/blocks/album-viewer/index.js:1 build/blocks/explore-feed/index.js:1
@@ -9389,11 +9431,6 @@ msgstr "举报已提交，谢谢你。"
 msgid "Already reported or error occurred."
 msgstr "已举报过，或发生错误。"
 
-#: templates/partials/shared-ui-frame.php:96
-#: templates/partials/shared-ui-frame.php:578
-msgid "Saved"
-msgstr "已保存"
-
 #: templates/partials/shared-ui-frame.php:98
 #: templates/partials/shared-ui-frame.php:566
 msgid "Favorited"
@@ -9520,8 +9557,8 @@ msgid "Save this media to a collection"
 msgstr "将此媒体保存到合集"
 
 #: templates/partials/shared-ui-frame.php:578
-msgid "Save to your Favorites"
-msgstr "保存到你的收藏"
+msgid "Save this media"
+msgstr "保存此媒体"
 
 #: templates/partials/shared-ui-frame.php:610
 msgid "Download this media to your device"
@@ -10712,6 +10749,78 @@ msgstr "48 像素"
 msgctxt "Space size name"
 msgid "64px"
 msgstr "64 像素"
+
+#~ msgid "Only the owner. A Favorites collection is always private."
+#~ msgstr "仅所有者可见。“收藏”合集的隐私设置始终为私密。"
+
+#~ msgid "Manual: the member fills it with the Favorite button on any media item."
+#~ msgstr "手动：成员通过任意媒体项上的“收藏”按钮添加内容。"
+
+#~ msgid "Social features: reactions, comments, favorites, follows"
+#~ msgstr "社交功能：表情回应、评论、收藏、关注"
+
+#~ msgid "Favorites"
+#~ msgstr "收藏"
+
+#~ msgid "Please log in to favorite."
+#~ msgstr "请登录后再收藏。"
+
+#~ msgid "Could not update favorite."
+#~ msgstr "无法更新收藏。"
+
+#~ msgid "Add to favorites"
+#~ msgstr "添加到收藏"
+
+#~ msgid "Remove from favorites"
+#~ msgstr "从收藏中移除"
+
+#~ msgid ""
+#~ "Your Favorites collection keeps its name and stays private. You can change "
+#~ "its description."
+#~ msgstr "您的“收藏”合集将保留其名称并保持私密。您可以修改其描述。"
+
+#~ msgid "Your Favorites collection cannot be deleted. Remove items from it instead."
+#~ msgstr "无法删除您的“收藏”合集。请改为从中移除项目。"
+
+#~ msgid ""
+#~ "Reactions, comments, follows, favorites and mentions are stored in our "
+#~ "database and linked to your account."
+#~ msgstr "表情回应、评论、关注、收藏和提及会存储在我们的数据库中，并与你的账户关联。"
+
+#, php-format
+#~ msgid "File exceeds the maximum upload size of %s MB."
+#~ msgstr "文件超过了 %s MB 的最大上传大小。"
+
+#, php-format
+#~ msgid "%1$s favorited %2$s"
+#~ msgstr "%1$s 收藏了 %2$s"
+
+#, php-format
+#~ msgid "%s favorited your media"
+#~ msgstr "%s 收藏了你的媒体"
+
+#~ msgid "Removed from favorites."
+#~ msgstr "已从收藏中移除。"
+
+#~ msgid "Favorites: everything you saved."
+#~ msgstr "收藏：你保存的所有内容。"
+
+#~ msgid "Search your favorites"
+#~ msgstr "搜索你的收藏"
+
+#~ msgid "No favourites yet"
+#~ msgstr "还没有收藏"
+
+#~ msgid "Media you favourite appears here so you can find it again."
+#~ msgstr "你收藏的媒体会显示在这里，方便你随时找到。"
+
+#~ msgid ""
+#~ "Your Favorites collection keeps its name and stays private: only you can "
+#~ "see it. You can change its description."
+#~ msgstr "“收藏”合集会保留其名称并保持私密：只有你能看到它。你可以修改其描述。"
+
+#~ msgid "Save to your Favorites"
+#~ msgstr "保存到你的收藏"
 
 #~ msgid "Media management, social, and content abilities."
 #~ msgstr "媒体管理、社交和内容相关能力。"

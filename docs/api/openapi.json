@@ -4411,6 +4411,15 @@
                                             "custom"
                                         ],
                                         "description": "Privacy level to apply to all selected items."
+                                    },
+                                    "custom_users": {
+                                        "type": "array",
+                                        "default": [],
+                                        "items": {
+                                            "type": "integer",
+                                            "minimum": 1
+                                        },
+                                        "description": "User IDs who can view this item (only used when privacy is \"Specific People\")."
                                     }
                                 },
                                 "required": [
@@ -11053,6 +11062,14 @@
                                         "type": "string",
                                         "pattern": "^[A-Za-z0-9_-]{8,64}$",
                                         "description": "Client-generated id; a repeat with the same id returns the first result instead of creating again."
+                                    },
+                                    "custom_users": {
+                                        "type": "array",
+                                        "items": {
+                                            "type": "integer",
+                                            "minimum": 1
+                                        },
+                                        "description": "User IDs who may see the item. Required when privacy changes to \"custom\" (Specific People); ignored for any other level."
                                     }
                                 }
                             }
@@ -11116,6 +11133,14 @@
                                     },
                                     "privacy": {
                                         "type": "string"
+                                    },
+                                    "custom_users": {
+                                        "type": "array",
+                                        "items": {
+                                            "type": "integer",
+                                            "minimum": 1
+                                        },
+                                        "description": "User IDs who may see the item. Required when privacy changes to \"custom\" (Specific People); ignored for any other level."
                                     },
                                     "tags": {
                                         "type": "array",
@@ -11236,6 +11261,14 @@
                                         "type": "string",
                                         "description": "Privacy level (public, members, loggedin, friends, group, space, private, custom, or an extension-added level). \"space\" is honoured only when the media is on a Space drive (see the mvs_media_drive filter); on a personal drive it resolves to private."
                                     },
+                                    "custom_users": {
+                                        "type": "array",
+                                        "items": {
+                                            "type": "integer",
+                                            "minimum": 1
+                                        },
+                                        "description": "User IDs who may see the item. Required when privacy changes to \"custom\" (Specific People); ignored for any other level."
+                                    },
                                     "allow_download": {
                                         "type": "boolean",
                                         "description": "Whether viewers may download the original file."
@@ -11326,6 +11359,14 @@
                                         "type": "string",
                                         "description": "Privacy level (public, members, loggedin, friends, group, space, private, custom, or an extension-added level). \"space\" is honoured only when the media is on a Space drive (see the mvs_media_drive filter); on a personal drive it resolves to private."
                                     },
+                                    "custom_users": {
+                                        "type": "array",
+                                        "items": {
+                                            "type": "integer",
+                                            "minimum": 1
+                                        },
+                                        "description": "User IDs who may see the item. Required when privacy changes to \"custom\" (Specific People); ignored for any other level."
+                                    },
                                     "allow_download": {
                                         "type": "boolean",
                                         "description": "Whether viewers may download the original file."
@@ -11415,6 +11456,14 @@
                                     "privacy": {
                                         "type": "string",
                                         "description": "Privacy level (public, members, loggedin, friends, group, space, private, custom, or an extension-added level). \"space\" is honoured only when the media is on a Space drive (see the mvs_media_drive filter); on a personal drive it resolves to private."
+                                    },
+                                    "custom_users": {
+                                        "type": "array",
+                                        "items": {
+                                            "type": "integer",
+                                            "minimum": 1
+                                        },
+                                        "description": "User IDs who may see the item. Required when privacy changes to \"custom\" (Specific People); ignored for any other level."
                                     },
                                     "allow_download": {
                                         "type": "boolean",

@@ -53,7 +53,7 @@ All registered blocks can be used in Full Site Editing (FSE) templates, template
 - Sort Direction - `asc` / `desc`
 - User ID filter (`userId`) - restrict the grid to a single author
 - Lightbox (default: on)
-- Show pagination (default: on) - page links under the grid. Turn it off for a short strip, such as the latest uploads on a home page. Grids saved before this setting existed keep their page links.
+- Show pagination (default: on) - page links under the grid. Turn it off for a short strip, such as the latest uploads on a home page. Grids saved before this setting existed keep their page links. Two grids on one page turn their pages separately.
 - Show Reactions (default: on)
 
 Grid columns and pagination inherit from **MediaVerse > Settings > Display**.

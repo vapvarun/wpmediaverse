@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: MediaVerse 2.6.2\n"
 "Report-Msgid-Bugs-To: https://wbcomdesigns.com/support/\n"
-"POT-Creation-Date: 2026-12-24T03:30:48+00:00\n"
+"POT-Creation-Date: 2026-12-24T18:48:49+00:00\n"
 "PO-Revision-Date: 2026-10-13 13:26:36+00:00\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -118,14 +118,15 @@ msgstr "（無題）"
 msgid "Search media..."
 msgstr "メディアを検索..."
 
-#: build/blocks/explore-feed/render.php:119 templates/explore.php:195
+#: build/blocks/explore-feed/render.php:119
+#: includes/Admin/MediaListPage.php:201 templates/explore.php:195
 #: templates/explore.php:200
 msgid "Search media"
 msgstr "メディアを検索"
 
 #: build/blocks/explore-feed/render.php:152
-#: includes/Admin/MediaListPage.php:307 templates/documents.php:95
-#: templates/partials/chat-list.php:39
+#: includes/Admin/MediaListPage.php:307 templates/admin/documents.php:92
+#: templates/documents.php:95 templates/partials/chat-list.php:39
 #: templates/partials/explore-tag-cloud.php:78
 #: build/blocks/album-viewer/index.js:1 build/blocks/explore-feed/index.js:1
 #: build/blocks/media-grid/index.js:1 build/blocks/media-player/index.js:1
@@ -184,33 +185,33 @@ msgid "Loading..."
 msgstr "読み込み中…"
 
 #: build/blocks/explore-feed/render.php:225
-#: build/blocks/media-grid/render.php:387 includes/Admin/MediaListPage.php:249
+#: build/blocks/media-grid/render.php:391 includes/Admin/MediaListPage.php:249
 #: templates/partials/dashboard-content.php:995
 msgid "No media yet"
 msgstr "まだメディアがありません"
 
 #: build/blocks/explore-feed/render.php:226
-#: build/blocks/media-grid/render.php:388
+#: build/blocks/media-grid/render.php:392
 msgid "No media items found."
 msgstr "メディアが見つかりませんでした。"
 
-#: build/blocks/media-grid/render.php:348 includes/Core/Plugin.php:152
+#: build/blocks/media-grid/render.php:350 includes/Core/Plugin.php:152
 #: includes/Core/TemplateHelpers.php:1891
 msgid "View media"
 msgstr "メディアを表示"
 
-#: build/blocks/media-grid/render.php:361
+#: build/blocks/media-grid/render.php:363
 #. translators: 1: current page, 2: total pages
 #, php-format
 msgid "Page %1$d of %2$d (%3$d items)"
 msgstr "%1$d / %2$d ページ（%3$d件）"
 
-#: build/blocks/media-grid/render.php:371 templates/documents.php:265
+#: build/blocks/media-grid/render.php:375 templates/documents.php:265
 #: templates/partials/shared-ui-frame.php:450
 msgid "Previous"
 msgstr "前へ"
 
-#: build/blocks/media-grid/render.php:372 templates/documents.php:282
+#: build/blocks/media-grid/render.php:376 templates/documents.php:282
 #: templates/partials/shared-ui-frame.php:488
 msgid "Next"
 msgstr "次へ"
@@ -290,9 +291,8 @@ msgstr "人気のメディア"
 #: includes/Admin/ModerationQueue.php:443 includes/Admin/OverviewPage.php:452
 #: includes/Admin/StatsPage.php:280 includes/Admin/TagManagementPage.php:871
 #: includes/Services/GDPRService.php:169 templates/admin/document-single.php:70
-#: templates/admin/documents.php:166 templates/admin/documents.php:195
-#: templates/album.php:202 templates/documents.php:170
-#: templates/partials/dashboard-content.php:1430
+#: templates/admin/documents.php:188 templates/album.php:202
+#: templates/documents.php:170 templates/partials/dashboard-content.php:1430
 #: templates/partials/dashboard-content.php:1577
 #: templates/partials/media-edit-form.php:30 build/blocks/media-grid/index.js:1
 msgid "Title"
@@ -584,7 +584,7 @@ msgstr "この PDF を表示する権限がありません。"
 msgid "PDF document"
 msgstr "PDF ドキュメント"
 
-#: cleanup-demo-data.php:53 includes/Core/Abilities.php:1063
+#: cleanup-demo-data.php:53 includes/Core/Abilities.php:1099
 msgid "This site has no demo content to remove."
 msgstr "このサイトには削除するデモコンテンツはありません。"
 
@@ -673,12 +673,12 @@ msgid "Who can see this collection"
 msgstr "このコレクションを閲覧できるユーザー"
 
 #: includes/Admin/CollectionMetaBox.php:220
-msgid "Only the owner. A Favorites collection is always private."
-msgstr "所有者のみ。「お気に入り」コレクションは常に非公開です。"
+msgid "Only the owner. A Saved collection is always private."
+msgstr "所有者のみ。「保存済み」コレクションは常に非公開です。"
 
 #: includes/Admin/CollectionMetaBox.php:234
-msgid "Manual: the member fills it with the Favorite button on any media item."
-msgstr "手動：メンバーが各メディアの「お気に入り」ボタンを使って追加します。"
+msgid "Manual: the member fills it with the Save button on any media item."
+msgstr "手動: メンバーが任意のメディア項目の「保存」ボタンで追加します。"
 
 #: includes/Admin/CollectionMetaBox.php:252
 #: templates/partials/dashboard-content.php:1482
@@ -739,7 +739,7 @@ msgstr "カテゴリー"
 #: includes/Admin/MediaListPage.php:215 includes/Admin/MediaListPage.php:268
 #: includes/Admin/ModerationQueue.php:444 includes/Admin/OverviewPage.php:453
 #: includes/REST/Controller/CollectionController.php:685
-#: templates/admin/documents.php:169 templates/admin/documents.php:329
+#: templates/admin/documents.php:191 templates/admin/documents.php:351
 #: templates/partials/dashboard-content.php:1511
 msgid "Author"
 msgstr "投稿者"
@@ -748,8 +748,8 @@ msgstr "投稿者"
 #: includes/Admin/MediaListPage.php:217 includes/Admin/MediaListPage.php:270
 #: includes/Messaging/ChatFiles.php:363
 #: includes/REST/Controller/CollectionController.php:686
-#: includes/Services/GDPRService.php:181 templates/admin/documents.php:170
-#: templates/admin/documents.php:330 templates/album.php:214
+#: includes/Services/GDPRService.php:181 templates/admin/documents.php:192
+#: templates/admin/documents.php:352 templates/album.php:214
 #: templates/partials/dashboard-content.php:1512
 #: templates/partials/dashboard-content.php:1594
 #: templates/partials/media-edit-form.php:84
@@ -842,45 +842,45 @@ msgstr "ルールを削除"
 msgid "You do not have permission to view this page."
 msgstr "このページを表示する権限がありません。"
 
-#: includes/Admin/DocumentListPage.php:132
+#: includes/Admin/DocumentListPage.php:134
 msgid "The document list could not be loaded."
 msgstr "ドキュメント一覧を読み込めませんでした。"
 
-#: includes/Admin/DocumentListPage.php:165
-#: includes/Admin/DocumentListPage.php:176
+#: includes/Admin/DocumentListPage.php:168
+#: includes/Admin/DocumentListPage.php:179
 msgid "That document could not be found."
 msgstr "そのドキュメントが見つかりませんでした。"
 
-#: includes/Admin/DocumentListPage.php:543
+#: includes/Admin/DocumentListPage.php:546
 msgid "Select at least one document first."
 msgstr "先にドキュメントを1つ以上選択してください。"
 
-#: includes/Admin/DocumentListPage.php:553
+#: includes/Admin/DocumentListPage.php:556
 #. translators: %s: number of documents.
 #, php-format
 msgid "%s document moved to trash."
 msgid_plural "%s documents moved to trash."
 msgstr[0] "%s件のドキュメントをゴミ箱に移動しました。"
 
-#: includes/Admin/DocumentListPage.php:557
+#: includes/Admin/DocumentListPage.php:560
 #. translators: %s: number of documents.
 #, php-format
 msgid "%s document restored."
 msgid_plural "%s documents restored."
 msgstr[0] "%s件のドキュメントを復元しました。"
 
-#: includes/Admin/DocumentListPage.php:561
+#: includes/Admin/DocumentListPage.php:564
 #. translators: %s: number of documents.
 #, php-format
 msgid "%s document deleted."
 msgid_plural "%s documents deleted."
 msgstr[0] "%s件のドキュメントを削除しました。"
 
-#: includes/Admin/DocumentListPage.php:564
+#: includes/Admin/DocumentListPage.php:567
 msgid "Document updated."
 msgstr "ドキュメントを更新しました。"
 
-#: includes/Admin/DocumentListPage.php:569
+#: includes/Admin/DocumentListPage.php:572
 msgid "A document needs a title, so nothing was saved."
 msgstr "ドキュメントにはタイトルが必要なため、保存されませんでした。"
 
@@ -1013,7 +1013,7 @@ msgid "All Contexts"
 msgstr "すべてのコンテキスト"
 
 #: includes/Admin/LogViewerPage.php:180 includes/Admin/MediaListPage.php:197
-#: templates/admin/documents.php:104
+#: templates/admin/documents.php:123
 msgid "Filter"
 msgstr "フィルター"
 
@@ -1127,7 +1127,7 @@ msgstr "コミュニティにアップロードされたすべてのメディア
 msgid "Select bulk action"
 msgstr "一括操作を選択"
 
-#: includes/Admin/MediaListPage.php:151 templates/admin/documents.php:139
+#: includes/Admin/MediaListPage.php:151 templates/admin/documents.php:158
 #: templates/explore.php:446 templates/partials/dashboard-content.php:889
 msgid "Bulk actions"
 msgstr "一括操作"
@@ -1135,14 +1135,22 @@ msgstr "一括操作"
 #: includes/Admin/MediaListPage.php:156 includes/Admin/ModerationQueue.php:417
 #: includes/Admin/TagManagementPage.php:209
 #: includes/Admin/TagManagementPage.php:265
-#: includes/Core/TemplateHelpers.php:2692 templates/admin/documents.php:144
+#: includes/Core/TemplateHelpers.php:2692 templates/admin/documents.php:166
 #: templates/documents.php:179
 msgid "Apply"
 msgstr "適用"
 
+#: includes/Admin/MediaListPage.php:160 templates/admin/documents.php:103
+msgid "Filter by type"
+msgstr "種類で絞り込み"
+
 #: includes/Admin/MediaListPage.php:161
 msgid "All Types"
 msgstr "すべてのタイプ"
+
+#: includes/Admin/MediaListPage.php:184 templates/admin/documents.php:113
+msgid "Filter by privacy"
+msgstr "プライバシーでフィルター"
 
 #: includes/Admin/MediaListPage.php:185
 msgid "All Privacy"
@@ -1168,8 +1176,8 @@ msgstr "サムネイル"
 #: includes/Admin/TagManagementPage.php:872
 #: includes/Core/TemplateHelpers.php:2670 includes/Services/GDPRService.php:177
 #: includes/Services/GDPRService.php:256
-#: templates/admin/document-single.php:165 templates/admin/documents.php:167
-#: templates/admin/documents.php:317
+#: templates/admin/document-single.php:165 templates/admin/documents.php:189
+#: templates/admin/documents.php:339
 #: templates/partials/dashboard-content.php:1468
 #: templates/partials/usage-history.php:51
 msgid "Type"
@@ -1193,7 +1201,7 @@ msgstr "フィルターに一致するメディアがありません"
 msgid "Try a different search term or a different type / privacy filter."
 msgstr "別の検索語や、種類・プライバシーのフィルターを変えてみてください。"
 
-#: includes/Admin/MediaListPage.php:244 templates/admin/documents.php:119
+#: includes/Admin/MediaListPage.php:244 templates/admin/documents.php:138
 msgid "Clear filters"
 msgstr "絞り込みをクリア"
 
@@ -1211,14 +1219,14 @@ msgstr ""
 "ティ投稿に追加されたファイルです。不要な下書きはゴミ箱に移動できます。"
 
 #: includes/Admin/MediaListPage.php:440 includes/Admin/MediaListPage.php:577
-#: includes/Admin/MemberModeration.php:273 templates/admin/documents.php:141
-#: templates/admin/documents.php:264
+#: includes/Admin/MemberModeration.php:273 templates/admin/documents.php:160
+#: templates/admin/documents.php:286
 msgid "Restore"
 msgstr "復元"
 
 #: includes/Admin/MediaListPage.php:441
 #: includes/Admin/Settings/SettingsRegistrar.php:347
-#: templates/admin/documents.php:142 templates/admin/documents.php:309
+#: templates/admin/documents.php:164 templates/admin/documents.php:331
 msgid "Delete permanently"
 msgstr "完全に削除"
 
@@ -1241,7 +1249,7 @@ msgid "AI Review"
 msgstr "AIレビュー"
 
 #: includes/Admin/MediaListPage.php:560 includes/Admin/MediaListPage.php:1759
-#: templates/admin/documents.php:286
+#: templates/admin/documents.php:93 templates/admin/documents.php:308
 msgid "Trash"
 msgstr "ゴミ箱"
 
@@ -1406,8 +1414,8 @@ msgid "Who can see it"
 msgstr "公開範囲"
 
 #: includes/Admin/MediaListPage.php:1547
-#: templates/admin/document-single.php:173 templates/admin/documents.php:171
-#: templates/admin/documents.php:331
+#: templates/admin/document-single.php:173 templates/admin/documents.php:193
+#: templates/admin/documents.php:353
 msgid "Uploaded"
 msgstr "アップロード日"
 
@@ -1548,8 +1556,8 @@ msgid "MediaVerse keeps three smaller versions of every image so pages load fast
 msgstr "MediaVerse は、ページを速く表示するために、すべての画像について小さいバージョンを3つ保存しています。"
 
 #: includes/Admin/MediaListPage.php:1671
-#: templates/admin/document-single.php:169 templates/admin/documents.php:168
-#: templates/admin/documents.php:328 templates/documents.php:171
+#: templates/admin/document-single.php:169 templates/admin/documents.php:190
+#: templates/admin/documents.php:350 templates/documents.php:171
 #: build/blocks/album-viewer/index.js:1 build/blocks/explore-feed/index.js:1
 #: build/blocks/media-grid/index.js:1 build/blocks/media-player/index.js:1
 #: build/blocks/media-stats/index.js:1 build/blocks/media-upload/index.js:1
@@ -1769,6 +1777,10 @@ msgstr "確認待ちはありません"
 msgid "No items in this queue. All clear!"
 msgstr "このキューに項目はありません。すべて確認済みです。"
 
+#: includes/Admin/ModerationQueue.php:412 templates/admin/documents.php:156
+msgid "Bulk action"
+msgstr "一括操作"
+
 #: includes/Admin/ModerationQueue.php:413
 #: includes/Admin/TagManagementPage.php:206
 #: includes/Admin/TagManagementPage.php:262
@@ -1862,7 +1874,7 @@ msgstr "公開済みメディア"
 #: includes/Core/TemplateHelpers.php:2209
 #: includes/Integrations/BuddyPress/ProfileTabIntegration.php:148
 #: includes/Integrations/BuddyPress/ProfileTabIntegration.php:226
-#: templates/admin/documents.php:61
+#: templates/admin/documents.php:74
 #. translators: %s: document count
 msgid "Documents"
 msgstr "書類"
@@ -3002,27 +3014,27 @@ msgid "AWS Rekognition AI provider"
 msgstr "AWS Rekognition AIプロバイダー"
 
 #: includes/Admin/Settings/SettingsRegistrar.php:93
-#: includes/Services/AdminAggregatesService.php:411
+#: includes/Services/AdminAggregatesService.php:413
 msgid "Amazon S3"
 msgstr "Amazon S3"
 
 #: includes/Admin/Settings/SettingsRegistrar.php:94
-#: includes/Services/AdminAggregatesService.php:415
+#: includes/Services/AdminAggregatesService.php:417
 msgid "BunnyCDN"
 msgstr "BunnyCDN"
 
 #: includes/Admin/Settings/SettingsRegistrar.php:95
-#: includes/Services/AdminAggregatesService.php:419
+#: includes/Services/AdminAggregatesService.php:421
 msgid "Cloudflare R2"
 msgstr "Cloudflare R2"
 
 #: includes/Admin/Settings/SettingsRegistrar.php:96
-#: includes/Services/AdminAggregatesService.php:423
+#: includes/Services/AdminAggregatesService.php:425
 msgid "DigitalOcean Spaces"
 msgstr "DigitalOcean Spaces"
 
 #: includes/Admin/Settings/SettingsRegistrar.php:109
-#: includes/Services/AdminAggregatesService.php:407
+#: includes/Services/AdminAggregatesService.php:409
 msgid "This server (WordPress uploads)"
 msgstr "このサーバー（WordPressのアップロード先）"
 
@@ -3221,8 +3233,8 @@ msgid "Group your uploads into albums and gather media into collections"
 msgstr "アップロードしたファイルをアルバムにまとめ、メディアをコレクションに集めましょう。"
 
 #: includes/Admin/SetupWizard.php:229
-msgid "Social features: reactions, comments, favorites, follows"
-msgstr "ソーシャル機能：リアクション、コメント、お気に入り、フォロー"
+msgid "Social features: reactions, comments, saving, follows"
+msgstr "ソーシャル機能: リアクション、コメント、保存、フォロー"
 
 #: includes/Admin/SetupWizard.php:230
 msgid "AI-powered moderation and privacy controls"
@@ -3307,7 +3319,7 @@ msgstr ""
 "空のサイトから始める場合は、デモコンテンツを追加すると MediaVerse "
 "の使い方を確認できます。デモメンバーのサンプル写真、アルバム、リアクションが含まれます。後から概要ページですべて削除できます。"
 
-#: includes/Admin/SetupWizard.php:357 includes/Core/Abilities.php:484
+#: includes/Admin/SetupWizard.php:357 includes/Core/Abilities.php:488
 msgid "Add demo content"
 msgstr "デモコンテンツを追加"
 
@@ -3454,7 +3466,7 @@ msgid ""
 "with Add New Tag."
 msgstr "メンバーがメディアにタグを追加すると、ここに表示されます。「新規タグを追加」からタグを追加することもできます。"
 
-#: includes/Admin/TagManagementPage.php:309 templates/admin/documents.php:314
+#: includes/Admin/TagManagementPage.php:309 templates/admin/documents.php:336
 msgid "Show more details"
 msgstr "詳細を表示"
 
@@ -3464,7 +3476,7 @@ msgstr "詳細を表示"
 msgid "Count"
 msgstr "件数"
 
-#: includes/Admin/TagManagementPage.php:313 templates/admin/documents.php:217
+#: includes/Admin/TagManagementPage.php:313 templates/admin/documents.php:239
 #: templates/media-single.php:787 templates/media-single.php:790
 #: templates/media-single.php:890 templates/partials/dashboard-content.php:972
 #: templates/partials/dashboard-content.php:1106
@@ -3590,6 +3602,10 @@ msgstr ""
 msgid "Merge this tag into the selected tag? This cannot be undone."
 msgstr "このタグを選択したタグに統合しますか？この操作は元に戻せません。"
 
+#: includes/Admin/TagManagementPage.php:929
+msgid "Merge into"
+msgstr "統合先"
+
 #: includes/Admin/TagManagementPage.php:930
 msgid "Choose a tag…"
 msgstr "タグを選択…"
@@ -3659,21 +3675,21 @@ msgstr "このサイトではアプリログインが無効になっています
 msgid "This site cannot issue app passwords. It needs a secure (https) connection."
 msgstr "このサイトはアプリパスワードを発行できません。安全な(https)接続が必要です。"
 
-#: includes/Auth/AppCredentials.php:175 includes/Auth/AppCredentials.php:326
+#: includes/Auth/AppCredentials.php:175 includes/Auth/AppCredentials.php:327
 msgid "The username or password you entered is incorrect."
 msgstr "入力されたユーザー名またはパスワードが正しくありません。"
 
-#: includes/Auth/AppCredentials.php:196
+#: includes/Auth/AppCredentials.php:197
 msgid "App login is not available for this account."
 msgstr "このアカウントではアプリログインを利用できません。"
 
-#: includes/Auth/AppCredentials.php:215
+#: includes/Auth/AppCredentials.php:216
 msgid ""
 "This site could not issue an app password. Ask the site owner to check "
 "their settings."
 msgstr "このサイトはアプリパスワードを発行できませんでした。サイト所有者に設定の確認を依頼してください。"
 
-#: includes/Auth/AppCredentials.php:334
+#: includes/Auth/AppCredentials.php:335
 msgid ""
 "This site needs another step to sign you in. Use the WordPress approval "
 "screen instead."
@@ -3869,11 +3885,15 @@ msgid ""
 "demo content are done. Start here."
 msgstr "バージョン、Pro の有効状態、設定タブ、セットアップとデモコンテンツの完了状況を表示します。まずはここから始めてください。"
 
-#: includes/Core/Abilities.php:362
+#: includes/Core/Abilities.php:352
+msgid "The same as name, under the key used before 2.8.2."
+msgstr "name と同じ値です。2.8.2 より前に使われていたキーで返されます。"
+
+#: includes/Core/Abilities.php:366
 msgid "Get settings"
 msgstr "設定を取得"
 
-#: includes/Core/Abilities.php:363
+#: includes/Core/Abilities.php:367
 msgid ""
 "Every MediaVerse setting with its label, tab, type, allowed choices and "
 "current value. A saved key or password reads as set, never as the key "
@@ -3883,19 +3903,19 @@ msgstr ""
 "のすべての設定について、ラベル、タブ、種類、選択可能な値、現在の値を表示します。保存済みのキーやパスワードは、キーそのものではなく「設定済み」として表示"
 "されます。"
 
-#: includes/Core/Abilities.php:370
+#: includes/Core/Abilities.php:374
 msgid "Only these settings, for example mvs_items_per_page."
 msgstr "例えば mvs_items_per_page など、指定した設定のみを対象にします。"
 
-#: includes/Core/Abilities.php:374
+#: includes/Core/Abilities.php:378
 msgid "Only one settings tab, for example general or display."
 msgstr "例えば general や display など、1 つの設定タブのみを対象にします。"
 
-#: includes/Core/Abilities.php:385
+#: includes/Core/Abilities.php:389
 msgid "Update settings"
 msgstr "設定を更新"
 
-#: includes/Core/Abilities.php:386
+#: includes/Core/Abilities.php:390
 msgid ""
 "Change settings by key, checked by the settings screen's own rules. A value "
 "the screen would change or refuse is refused with what it would save, and "
@@ -3904,15 +3924,15 @@ msgstr ""
 "キーを指定して設定を変更します。設定画面と同じルールで検証されます。画面で変更または拒否される値は、保存されるはずだった内容とともに拒否され、何も書き込"
 "まれません。保存済みキーのマスク表示をそのまま送り返した場合は、そのキーは維持されます。"
 
-#: includes/Core/Abilities.php:392
+#: includes/Core/Abilities.php:396
 msgid "Setting key => new value, as get-settings lists them."
 msgstr "設定キー => 新しい値です。get-settings で表示されるものと同じ形式で指定します。"
 
-#: includes/Core/Abilities.php:398
+#: includes/Core/Abilities.php:402
 msgid "Check and show the change without saving it."
 msgstr "保存せずに変更内容を確認して表示します。"
 
-#: includes/Core/Abilities.php:402
+#: includes/Core/Abilities.php:406
 msgid ""
 "Needed for any storage setting or key, AI provider, webhooks, public file "
 "links, members-only, view history, delete-on-uninstall and who-can roles. "
@@ -3922,21 +3942,21 @@ msgstr ""
 "プロバイダー、Webhook、公開ファイルリンク、会員限定、閲覧履歴、アンインストール時の削除、権限ロールの設定には、確認が必要です。get-"
 "settings は各項目に needs_confirm を付けて示します。先にサイト管理者へ確認してください。"
 
-#: includes/Core/Abilities.php:428
+#: includes/Core/Abilities.php:432
 msgid "Get setup state"
 msgstr "セットアップ状態を取得"
 
-#: includes/Core/Abilities.php:429
+#: includes/Core/Abilities.php:433
 msgid ""
 "Whether the setup wizard is finished, the MediaVerse pages and whether each "
 "one exists, and the display choices the wizard asks for."
 msgstr "セットアップウィザードが完了しているか、MediaVerse のページとそれぞれの存在状況、ウィザードで選択する表示設定を表示します。"
 
-#: includes/Core/Abilities.php:442
+#: includes/Core/Abilities.php:446
 msgid "Run setup"
 msgstr "セットアップを実行"
 
-#: includes/Core/Abilities.php:443
+#: includes/Core/Abilities.php:447
 msgid ""
 "Does what the setup wizard does: creates any missing MediaVerse page, saves "
 "the display choices, and marks setup finished. Pages that exist are kept."
@@ -3944,29 +3964,29 @@ msgstr ""
 "セットアップウィザードと同じ処理を行います。不足している MediaVerse "
 "ページを作成し、表示設定を保存して、セットアップを完了済みにします。既存のページはそのまま残ります。"
 
-#: includes/Core/Abilities.php:449
+#: includes/Core/Abilities.php:453
 msgid "Media shown per page."
 msgstr "1 ページに表示するメディアの数です。"
 
-#: includes/Core/Abilities.php:453
+#: includes/Core/Abilities.php:457
 msgid "Thumbnail shape, as get-settings lists the choices for mvs_thumbnail_style."
 msgstr "サムネイルの形状です。選択肢は get-settings で mvs_thumbnail_style について表示されるものです。"
 
-#: includes/Core/Abilities.php:457
+#: includes/Core/Abilities.php:461
 msgid "Show what would be done without doing it."
 msgstr "実行せずに、実行される内容を表示します。"
 
-#: includes/Core/Abilities.php:475
+#: includes/Core/Abilities.php:479
 msgid "Get demo content state"
 msgstr "デモコンテンツの状態を取得"
 
-#: includes/Core/Abilities.php:476
+#: includes/Core/Abilities.php:480
 msgid ""
 "Whether the sample gallery is on the site, and how many demo members and "
 "photos it has."
 msgstr "サンプルギャラリーがサイトにあるかどうか、およびデモ会員と写真の数を表示します。"
 
-#: includes/Core/Abilities.php:485
+#: includes/Core/Abilities.php:489
 msgid ""
 "Adds the sample gallery the Overview page adds: five demo members with "
 "photos, albums, collections, reactions and comments, from images shipped "
@@ -3976,68 +3996,76 @@ msgstr ""
 "概要ページが追加するのと同じサンプルギャラリーを追加します。プラグインに同梱の画像を使い、写真、アルバム、コレクション、リアクション、コメントを持つデモ"
 "会員 5 名を作成します。remove-demo ですべて削除できます。実際の会員とそのコンテンツは変更されません。"
 
-#: includes/Core/Abilities.php:491
+#: includes/Core/Abilities.php:495
 msgid "Accepted for the demo installer. MediaVerse adds one fixed sample gallery."
 msgstr "デモインストーラー用に受け付けます。MediaVerse は固定のサンプルギャラリーを 1 つ追加します。"
 
-#: includes/Core/Abilities.php:495 includes/Core/Abilities.php:504
+#: includes/Core/Abilities.php:499 includes/Core/Abilities.php:508
 msgid "Accepted for the demo installer. Not used."
 msgstr "デモインストーラー用に受け付けます。使用されません。"
 
-#: includes/Core/Abilities.php:500
+#: includes/Core/Abilities.php:504
 msgid ""
 "Accepted for the demo installer. Not used: MediaVerse makes its own demo "
 "members."
 msgstr "デモインストーラー用に受け付けます。使用されません。MediaVerse が独自のデモ会員を作成します。"
 
-#: includes/Core/Abilities.php:508
+#: includes/Core/Abilities.php:512
 msgid "Accepted for the demo installer. Not used: it runs in one step."
 msgstr "デモインストーラー用に受け付けます。使用されません。1 つの手順で実行されます。"
 
-#: includes/Core/Abilities.php:513
+#: includes/Core/Abilities.php:517
 msgid "Answer whether the demo would be added, without adding it."
 msgstr "デモを追加せずに、追加される場合の結果を回答します。"
 
 #: includes/Core/Abilities.php:527
+msgid "IDs of what was added, by kind: members, media, albums, collections."
+msgstr "追加された項目のID（種類別）: メンバー、メディア、アルバム、コレクション。"
+
+#: includes/Core/Abilities.php:531
+msgid "How many of each kind were added, or would be with dry_run."
+msgstr "種類ごとの追加件数です。dry_run の場合は、追加される予定の件数です。"
+
+#: includes/Core/Abilities.php:540
 msgid "Remove demo content"
 msgstr "デモコンテンツを削除"
 
-#: includes/Core/Abilities.php:528
+#: includes/Core/Abilities.php:541
 msgid ""
 "Removes the demo members and everything they own, the demo competitions, "
 "and puts back the switches the demo turned on. Real members and their "
 "content are not touched."
 msgstr "デモ会員とその所有物すべて、デモのコンペティションを削除し、デモで有効にされた切り替えを元に戻します。実際の会員とそのコンテンツは変更されません。"
 
-#: includes/Core/Abilities.php:551
+#: includes/Core/Abilities.php:564
 msgid "List member reports"
 msgstr "会員の通報を一覧表示"
 
-#: includes/Core/Abilities.php:552
+#: includes/Core/Abilities.php:565
 msgid ""
 "What members reported (media, members, comments, messages), as the Reports "
 "screen shows it: what was reported, by whom, the reason and their note."
 msgstr "会員から寄せられた通報（メディア、会員、コメント、メッセージ）を、通報画面と同じ形式で表示します。通報内容、通報者、理由、通報者のメモが含まれます。"
 
-#: includes/Core/Abilities.php:580
+#: includes/Core/Abilities.php:593
 msgid "The Reports tab of the Moderation screen with the same status."
 msgstr "同じステータスで表示される、モデレーション画面の通報タブです。"
 
-#: includes/Core/Abilities.php:587
+#: includes/Core/Abilities.php:600
 msgid "Resolve or dismiss a report"
 msgstr "通報を解決または却下"
 
-#: includes/Core/Abilities.php:588
+#: includes/Core/Abilities.php:601
 msgid ""
 "Marks a member report resolved, dismissed, or pending again, as the Reports "
 "screen does. The reported content is not changed."
 msgstr "通報画面と同じく、会員からの通報を解決済み、却下、または再度保留中にします。通報されたコンテンツは変更されません。"
 
-#: includes/Core/Abilities.php:614
+#: includes/Core/Abilities.php:627
 msgid "Move media to the trash"
 msgstr "メディアをゴミ箱へ移動"
 
-#: includes/Core/Abilities.php:615
+#: includes/Core/Abilities.php:628
 msgid ""
 "Hides a media item from the site, as Move to Trash on the Media screen "
 "does. restore-media brings it back; delete-media removes it for good."
@@ -4045,19 +4073,19 @@ msgstr ""
 "メディア画面の「ゴミ箱へ移動」と同様に、メディアをサイトから非表示にします。restore-media で元に戻し、delete-media "
 "で完全に削除します。"
 
-#: includes/Core/Abilities.php:627
+#: includes/Core/Abilities.php:640
 msgid "Restore media from the trash"
 msgstr "ゴミ箱からメディアを復元"
 
-#: includes/Core/Abilities.php:628
+#: includes/Core/Abilities.php:641
 msgid "Puts a trashed media item back, as Restore on the Media screen does."
 msgstr "メディア画面の「復元」と同様に、ゴミ箱のメディアを元に戻します。"
 
-#: includes/Core/Abilities.php:635
+#: includes/Core/Abilities.php:648
 msgid "Remove reported media"
 msgstr "通報されたメディアを削除"
 
-#: includes/Core/Abilities.php:636
+#: includes/Core/Abilities.php:649
 msgid ""
 "Moves the media a report is about to the trash and resolves every open "
 "report on it, as Remove media and resolve on the Reports tab does. Media "
@@ -4066,11 +4094,11 @@ msgstr ""
 "レポート・タブの「メディアを削除して解決」と同様に、通報対象のメディアをゴミ箱へ移動し、そのメディアに対する未処理のレポートをすべて解決します。メディア"
 "のレポートのみ対象です。"
 
-#: includes/Core/Abilities.php:648
+#: includes/Core/Abilities.php:661
 msgid "Suspend or restore a member"
 msgstr "メンバーを停止または復元"
 
-#: includes/Core/Abilities.php:649
+#: includes/Core/Abilities.php:662
 msgid ""
 "The Suspended box on the member's profile in wp-admin. A suspended member "
 "keeps their account and content but cannot upload, comment, react or "
@@ -4081,109 +4109,131 @@ msgstr ""
 "のメンバーのプロフィールにある「停止」ボックスです。停止されたメンバーはアカウントとコンテンツを保持しますが、アップロード、コメント、リアクション、メッ"
 "セージ送信はできません。管理者と自分のアカウントは停止できません。復元すると、メンバーが依頼したアカウント削除もキャンセルされます。"
 
-#: includes/Core/Abilities.php:661
+#: includes/Core/Abilities.php:674
 msgid ""
 "Must be true. This changes what a member can do, so ask the site owner "
 "first."
 msgstr "true である必要があります。メンバーにできることが変わるため、先にサイト管理者に確認してください。"
 
-#: includes/Core/Abilities.php:722 includes/Core/Abilities.php:764
+#: includes/Core/Abilities.php:736 includes/Core/Abilities.php:778
 #. translators: %s: setting keys.
 #, php-format
 msgid "No such setting: %s"
 msgstr "そのような設定はありません: %s"
 
-#: includes/Core/Abilities.php:746
+#: includes/Core/Abilities.php:760
 msgid "Send at least one setting in values."
 msgstr "values に設定を1つ以上含めてください。"
 
-#: includes/Core/Abilities.php:811
+#: includes/Core/Abilities.php:825
 msgid "Send true or false."
 msgstr "true または false を送信してください。"
 
-#: includes/Core/Abilities.php:845
+#: includes/Core/Abilities.php:859
 msgid "The settings screen would not save this value as sent."
 msgstr "送信されたこの値は、設定画面では保存されません。"
 
-#: includes/Core/Abilities.php:870
+#: includes/Core/Abilities.php:884
 msgid "Nothing was saved: the settings screen would change or refuse these values."
 msgstr "設定画面がこれらの値を変更するか拒否するため、何も保存されませんでした。"
 
-#: includes/Core/Abilities.php:882
+#: includes/Core/Abilities.php:896
 #. translators: %s: setting keys.
 #, php-format
 msgid "Nothing was saved. Ask the site owner, then send confirm: true to change: %s"
 msgstr "何も保存されていません。サイト管理者に確認してから、変更するには confirm: true を送信してください: %s"
 
-#: includes/Core/Abilities.php:1023
+#: includes/Core/Abilities.php:1037
 msgid "The demo content is already on this site. Remove it first to add it again."
 msgstr "デモコンテンツはこのサイトにすでにあります。再度追加するには、先に削除してください。"
 
-#: includes/Core/Abilities.php:1034
+#: includes/Core/Abilities.php:1052
 msgid ""
 "Would add five demo members with photos, albums, collections, reactions and "
 "comments. Nothing was added."
 msgstr "写真、アルバム、コレクション、リアクション、コメント付きのデモメンバーを5人追加する内容です。何も追加されていません。"
 
-#: includes/Core/Abilities.php:1042
+#: includes/Core/Abilities.php:1060
 msgid "The demo content could not be added."
 msgstr "デモコンテンツを追加できませんでした。"
 
-#: includes/Core/Abilities.php:1050
+#: includes/Core/Abilities.php:1066
+msgid "members"
+msgstr "メンバー"
+
+#: includes/Core/Abilities.php:1067
+msgid "photos"
+msgstr "写真"
+
+#: includes/Core/Abilities.php:1068
+msgid "albums"
+msgstr "アルバム"
+
+#: includes/Core/Abilities.php:1069
+msgid "collections"
+msgstr "コレクション"
+
+#: includes/Core/Abilities.php:1074
+#. translators: 1: number added, 2: number planned, 3: what, such as photos or albums.
+#, php-format
+msgid "Only %1$d of %2$d %3$s could be added."
+msgstr "%2$d件の%3$sのうち、追加できたのは%1$d件のみです。"
+
+#: includes/Core/Abilities.php:1079
 #. translators: %s: input names.
 #, php-format
 msgid "MediaVerse adds one fixed sample gallery, so it did not use: %s"
 msgstr "MediaVerse は固定のサンプルギャラリーを1つ追加するため、次の項目は使用されませんでした: %s"
 
-#: includes/Core/Abilities.php:1071
+#: includes/Core/Abilities.php:1107
 msgid "The demo content could not be removed."
 msgstr "デモコンテンツを削除できませんでした。"
 
-#: includes/Core/Abilities.php:1141
+#: includes/Core/Abilities.php:1177
 msgid "No such report."
 msgstr "そのようなレポートはありません。"
 
-#: includes/Core/Abilities.php:1181
+#: includes/Core/Abilities.php:1217
 msgid "No such media item."
 msgstr "そのようなメディアはありません。"
 
-#: includes/Core/Abilities.php:1187
+#: includes/Core/Abilities.php:1223
 msgid "The media item could not be changed."
 msgstr "メディアを変更できませんでした。"
 
-#: includes/Core/Abilities.php:1206
+#: includes/Core/Abilities.php:1242
 msgid "No media report with that id, or the media could not be removed."
 msgstr "そのIDのメディアレポートがないか、メディアを削除できませんでした。"
 
-#: includes/Core/Abilities.php:1224
+#: includes/Core/Abilities.php:1260
 msgid "No such member."
 msgstr "そのようなメンバーはいません。"
 
-#: includes/Core/Abilities.php:1227
+#: includes/Core/Abilities.php:1263
 msgid "Administrators and your own account cannot be suspended."
 msgstr "管理者と自分のアカウントは停止できません。"
 
-#: includes/Core/Abilities.php:1380
+#: includes/Core/Abilities.php:1416
 msgid "The category's short name in URLs. Made from the name when left out."
 msgstr "URL に使われるカテゴリーの短い名前です。省略するとカテゴリー名から作成されます。"
 
-#: includes/Core/Abilities.php:1385
+#: includes/Core/Abilities.php:1421
 msgid "The parent category id, from list-categories. 0 for a top-level category."
 msgstr "親カテゴリーのID（list-categories から取得）。トップレベルのカテゴリーは 0 です。"
 
-#: includes/Core/Abilities.php:1389
+#: includes/Core/Abilities.php:1425
 msgid "The category description, shown on its archive page."
 msgstr "カテゴリーの説明です。アーカイブページに表示されます。"
 
-#: includes/Core/Abilities.php:1438
+#: includes/Core/Abilities.php:1474
 msgid "List media"
 msgstr "メディアを一覧表示"
 
-#: includes/Core/Abilities.php:1439
+#: includes/Core/Abilities.php:1475
 msgid "Photos, videos, audio and documents, newest first, with filters."
 msgstr "写真、動画、音声、ドキュメントを、新しい順にフィルター付きで表示します。"
 
-#: includes/Core/Abilities.php:1460
+#: includes/Core/Abilities.php:1496
 msgid ""
 "Without author, the site feed looks one row ahead instead of counting every "
 "row: total is then at least the rows so far, and has_more is exact."
@@ -4191,124 +4241,124 @@ msgstr ""
 "author を指定しない場合、サイトのフィードは全行を数える代わりに1行先を確認します。そのため total "
 "は現時点までの行数以上となり、has_more は正確です。"
 
-#: includes/Core/Abilities.php:1469
+#: includes/Core/Abilities.php:1505
 msgid ""
 "The Media screen with the same search and type. It has no author or sort "
 "filter, so it can list more."
 msgstr "同じ検索と種類を使ったメディア画面です。author や並べ替えのフィルターはないため、より多くの項目を一覧できます。"
 
-#: includes/Core/Abilities.php:1472
+#: includes/Core/Abilities.php:1508
 msgid "Get media"
 msgstr "メディアを取得"
 
-#: includes/Core/Abilities.php:1473
+#: includes/Core/Abilities.php:1509
 msgid "One media item with its details."
 msgstr "メディア1件と詳細情報です。"
 
-#: includes/Core/Abilities.php:1480
+#: includes/Core/Abilities.php:1516
 msgid "Update media"
 msgstr "メディアを更新"
 
-#: includes/Core/Abilities.php:1481
+#: includes/Core/Abilities.php:1517
 msgid ""
 "Change a media item's title, description, privacy, tags or categories. "
 "Fields left out stay as they are."
 msgstr "メディアのタイトル、説明、公開範囲、タグ、カテゴリーを変更します。省略した項目はそのままです。"
 
-#: includes/Core/Abilities.php:1503 includes/Core/Plugin.php:150
+#: includes/Core/Abilities.php:1539 includes/Core/Plugin.php:150
 #: includes/Core/TemplateHelpers.php:1882
 msgid "Delete media"
 msgstr "メディアを削除"
 
-#: includes/Core/Abilities.php:1504
+#: includes/Core/Abilities.php:1540
 msgid "Deletes a media item with its files, comments and reactions."
 msgstr "メディアをファイル、コメント、リアクションとともに削除します。"
 
-#: includes/Core/Abilities.php:1534
+#: includes/Core/Abilities.php:1570
 msgid "List albums"
 msgstr "アルバムを一覧表示"
 
-#: includes/Core/Abilities.php:1535
+#: includes/Core/Abilities.php:1571
 msgid "Albums and playlists, with filters."
 msgstr "アルバムとプレイリストを、フィルター付きで表示します。"
 
-#: includes/Core/Abilities.php:1553
+#: includes/Core/Abilities.php:1589
 msgid ""
 "The Albums screen with the same search. It has no author or type filter, so "
 "it can list more."
 msgstr "同じ検索条件のアルバム画面です。作成者や種類による絞り込みがないため、より多くの項目が表示される場合があります。"
 
-#: includes/Core/Abilities.php:1556
+#: includes/Core/Abilities.php:1592
 msgid "Create album"
 msgstr "アルバムを作成"
 
-#: includes/Core/Abilities.php:1557
+#: includes/Core/Abilities.php:1593
 msgid "Creates an album owned by you."
 msgstr "あなたが所有するアルバムを作成します。"
 
-#: includes/Core/Abilities.php:1575
+#: includes/Core/Abilities.php:1611
 msgid "Update album"
 msgstr "アルバムを更新"
 
-#: includes/Core/Abilities.php:1576
+#: includes/Core/Abilities.php:1612
 msgid ""
 "Change an album's title, description, privacy or cover. Fields left out "
 "stay as they are. Privacy also applies to the album's photos."
 msgstr "アルバムのタイトル、説明、公開設定、カバー画像を変更します。省略した項目は現在の設定のまま残ります。公開設定はアルバム内の写真にも適用されます。"
 
-#: includes/Core/Abilities.php:1592
+#: includes/Core/Abilities.php:1628
 #: includes/Integrations/BuddyPress/BaseBPTabIntegration.php:700
 #: templates/album.php:193 templates/album.php:194
 msgid "Delete album"
 msgstr "アルバムを削除"
 
-#: includes/Core/Abilities.php:1593
+#: includes/Core/Abilities.php:1629
 msgid "Deletes an album. Its photos stay in the library."
 msgstr "アルバムを削除します。アルバム内の写真はライブラリに残ります。"
 
-#: includes/Core/Abilities.php:1624
+#: includes/Core/Abilities.php:1660
 msgid "List collections"
 msgstr "コレクションを一覧表示"
 
-#: includes/Core/Abilities.php:1625
+#: includes/Core/Abilities.php:1661
 msgid "Curated collections, with filters."
 msgstr "フィルターで絞り込める厳選コレクションです。"
 
-#: includes/Core/Abilities.php:1638
+#: includes/Core/Abilities.php:1674
 msgid "The Collections screen with the same search."
 msgstr "同じ検索条件のコレクション画面です。"
 
-#: includes/Core/Abilities.php:1641
+#: includes/Core/Abilities.php:1677
 msgid "Create collection"
 msgstr "コレクションを作成"
 
-#: includes/Core/Abilities.php:1642
+#: includes/Core/Abilities.php:1678
 msgid "Creates a collection owned by you."
 msgstr "あなたが所有するコレクションを作成します。"
 
-#: includes/Core/Abilities.php:1659
+#: includes/Core/Abilities.php:1695
 msgid "Update collection"
 msgstr "コレクションを更新"
 
-#: includes/Core/Abilities.php:1660
+#: includes/Core/Abilities.php:1696
 msgid ""
 "Change a collection's title, description or privacy. Fields left out stay "
 "as they are."
 msgstr "コレクションのタイトル、説明、公開設定を変更します。省略した項目は現在の設定のまま残ります。"
 
-#: includes/Core/Abilities.php:1678
+#: includes/Core/Abilities.php:1714
 msgid "Delete collection"
 msgstr "コレクションを削除"
 
-#: includes/Core/Abilities.php:1679
+#: includes/Core/Abilities.php:1715
 msgid "Deletes a collection. The media in it stay in the library."
 msgstr "コレクションを削除します。コレクション内のメディアはライブラリに残ります。"
 
-#: includes/Core/Abilities.php:1687
+#: includes/Core/Abilities.php:1723
 msgid "Set smart collection rules"
 msgstr "スマートコレクションのルールを設定"
 
-#: includes/Core/Abilities.php:1688
+#: includes/Core/Abilities.php:1724
 msgid ""
 "Makes a collection smart: it then holds every media item that matches all "
 "the rules. Replaces the rules it had. A rule the screen would not save "
@@ -4317,47 +4367,47 @@ msgstr ""
 "コレクションをスマートコレクションにします。すべてのルールに一致するメディアが自動的に含まれます。既存のルールは置き換えられます。画面で保存できないルー"
 "ル（不明なキー、空の値、不明なタグ）は応答から除外されます。"
 
-#: includes/Core/Abilities.php:1738
+#: includes/Core/Abilities.php:1774
 msgid "List the moderation queue"
 msgstr "モデレーションキューを一覧表示"
 
-#: includes/Core/Abilities.php:1739
+#: includes/Core/Abilities.php:1775
 msgid "Media waiting for review, flagged, or rejected."
 msgstr "審査待ち、フラグ付き、または却下されたメディアです。"
 
-#: includes/Core/Abilities.php:1762
+#: includes/Core/Abilities.php:1798
 msgid "The Moderation screen on the same tab."
 msgstr "同じタブのモデレーション画面です。"
 
-#: includes/Core/Abilities.php:1765
+#: includes/Core/Abilities.php:1801
 msgid "Get moderation counts"
 msgstr "モデレーションの件数を取得"
 
-#: includes/Core/Abilities.php:1766
+#: includes/Core/Abilities.php:1802
 msgid "How many media items are pending, flagged and rejected."
 msgstr "審査待ち、フラグ付き、却下されたメディアの件数です。"
 
-#: includes/Core/Abilities.php:1780
+#: includes/Core/Abilities.php:1816
 msgid "Approve media"
 msgstr "メディアを承認"
 
-#: includes/Core/Abilities.php:1781
+#: includes/Core/Abilities.php:1817
 msgid "Approves a media item in the moderation queue so members can see it."
 msgstr "モデレーションキュー内のメディアを承認し、会員が閲覧できるようにします。"
 
-#: includes/Core/Abilities.php:1789
+#: includes/Core/Abilities.php:1825
 msgid "Reject media"
 msgstr "メディアを却下"
 
-#: includes/Core/Abilities.php:1790
+#: includes/Core/Abilities.php:1826
 msgid "Rejects a media item in the moderation queue, which hides it from members."
 msgstr "モデレーションキュー内のメディアを却下し、会員から非表示にします。"
 
-#: includes/Core/Abilities.php:1801
+#: includes/Core/Abilities.php:1837
 msgid "Run the AI review again"
 msgstr "AI審査を再実行"
 
-#: includes/Core/Abilities.php:1802
+#: includes/Core/Abilities.php:1838
 msgid ""
 "Sends a media item to the AI provider set on Settings > AI and stores its "
 "description, tags and moderation verdict, as the Moderation screen's "
@@ -4366,123 +4416,123 @@ msgstr ""
 "メディアを 設定 > AI で設定した AI "
 "プロバイダーに送信し、説明文、タグ、モデレーションの判定を保存します。モデレーション画面の「分析」ボタンと同じ動作です。"
 
-#: includes/Core/Abilities.php:1836
+#: includes/Core/Abilities.php:1872
 msgid "List tags"
 msgstr "タグを一覧表示"
 
-#: includes/Core/Abilities.php:1837
+#: includes/Core/Abilities.php:1873
 msgid "Media tags with how many items use each, by name or by use."
 msgstr "メディアのタグと、各タグが使われている件数です。名前順または使用数順で並べられます。"
 
-#: includes/Core/Abilities.php:1849
+#: includes/Core/Abilities.php:1885
 msgid "The Tags screen with the same search."
 msgstr "同じ検索条件のタグ画面です。"
 
-#: includes/Core/Abilities.php:1852
+#: includes/Core/Abilities.php:1888
 msgid "Create tag"
 msgstr "タグを作成"
 
-#: includes/Core/Abilities.php:1853
+#: includes/Core/Abilities.php:1889
 msgid "Adds a media tag, as the Tags screen does."
 msgstr "タグ画面と同じように、メディアタグを追加します。"
 
-#: includes/Core/Abilities.php:1866
+#: includes/Core/Abilities.php:1902
 msgid "Rename tag"
 msgstr "タグの名前を変更"
 
-#: includes/Core/Abilities.php:1867
+#: includes/Core/Abilities.php:1903
 msgid "Gives a tag a new name. The media keep the tag."
 msgstr "タグに新しい名前を付けます。メディアのタグは維持されます。"
 
-#: includes/Core/Abilities.php:1881
+#: includes/Core/Abilities.php:1917
 msgid "Delete tag"
 msgstr "タグを削除"
 
-#: includes/Core/Abilities.php:1882
+#: includes/Core/Abilities.php:1918
 msgid "Deletes a tag and takes it off every media item. The media stay."
 msgstr "タグを削除し、すべてのメディアからそのタグを外します。メディア自体は残ります。"
 
-#: includes/Core/Abilities.php:1895
+#: includes/Core/Abilities.php:1931
 msgid "Merge tags"
 msgstr "タグを統合"
 
-#: includes/Core/Abilities.php:1896
+#: includes/Core/Abilities.php:1932
 msgid ""
 "Moves every media item from the source tag to the target tag, then deletes "
 "the source tag."
 msgstr "統合元のタグのメディアをすべて統合先のタグに移動し、統合元のタグを削除します。"
 
-#: includes/Core/Abilities.php:1932
+#: includes/Core/Abilities.php:1968
 msgid "List categories"
 msgstr "カテゴリーを一覧表示"
 
-#: includes/Core/Abilities.php:1933
+#: includes/Core/Abilities.php:1969
 msgid "Media categories with how many items use each. update-media takes their ids."
 msgstr "各メディアカテゴリと、それぞれを使用しているアイテム数です。update-media はそのIDを受け取ります。"
 
-#: includes/Core/Abilities.php:1939
+#: includes/Core/Abilities.php:1975
 msgid "Only categories whose name or slug has these words."
 msgstr "名前またはスラッグにこれらの語が含まれるカテゴリのみを表示します。"
 
-#: includes/Core/Abilities.php:1947
+#: includes/Core/Abilities.php:1983
 msgid "The Categories screen with the same search."
 msgstr "同じ検索条件でのカテゴリ画面です。"
 
-#: includes/Core/Abilities.php:1950
+#: includes/Core/Abilities.php:1986
 msgid "Create category"
 msgstr "カテゴリを作成"
 
-#: includes/Core/Abilities.php:1951
+#: includes/Core/Abilities.php:1987
 msgid "Adds a media category, as the Categories screen does."
 msgstr "カテゴリ画面と同じように、メディアカテゴリを追加します。"
 
-#: includes/Core/Abilities.php:1958
+#: includes/Core/Abilities.php:1994
 msgid "The category name."
 msgstr "カテゴリ名です。"
 
-#: includes/Core/Abilities.php:1964
+#: includes/Core/Abilities.php:2000
 msgid "Update category"
 msgstr "カテゴリを更新"
 
-#: includes/Core/Abilities.php:1965
+#: includes/Core/Abilities.php:2001
 msgid ""
 "Change a category's name, slug, parent or description. Fields left out stay "
 "as they are. The answer has the old values under previous."
 msgstr "カテゴリの名前、スラッグ、親、説明を変更します。省略したフィールドは変更されません。レスポンスには変更前の値が previous に含まれます。"
 
-#: includes/Core/Abilities.php:1972
+#: includes/Core/Abilities.php:2008
 msgid "A category cannot be its own parent."
 msgstr "カテゴリを自身の親にすることはできません。"
 
-#: includes/Core/Abilities.php:1978
+#: includes/Core/Abilities.php:2014
 msgid "The new name."
 msgstr "新しい名前です。"
 
-#: includes/Core/Abilities.php:1992
+#: includes/Core/Abilities.php:2028
 msgid "Delete category"
 msgstr "カテゴリを削除"
 
-#: includes/Core/Abilities.php:1993
+#: includes/Core/Abilities.php:2029
 msgid ""
 "Deletes a category and takes it off every media item. The media stay; its "
 "child categories move up a level."
 msgstr "カテゴリを削除し、すべてのメディアアイテムから外します。メディアはそのまま残り、子カテゴリは1つ上の階層に移動します。"
 
-#: includes/Core/Abilities.php:2023
+#: includes/Core/Abilities.php:2059
 msgid "Get a member's storage"
 msgstr "メンバーのストレージを取得"
 
-#: includes/Core/Abilities.php:2024
+#: includes/Core/Abilities.php:2060
 msgid ""
 "How much a member stores, in bytes, and their own limit. limit_mb is null "
 "when the site limit applies."
 msgstr "メンバーが保存している容量（バイト単位）と、メンバー個別の上限です。サイト全体の上限が適用される場合、limit_mb は null になります。"
 
-#: includes/Core/Abilities.php:2031
+#: includes/Core/Abilities.php:2067
 msgid "Set a member's storage limit"
 msgstr "メンバーのストレージ上限を設定"
 
-#: includes/Core/Abilities.php:2032
+#: includes/Core/Abilities.php:2068
 msgid ""
 "The same control as the storage field on the member's profile in wp-admin. "
 "Nothing is deleted when the limit is lower than what they store; they "
@@ -4491,30 +4541,30 @@ msgstr ""
 "wp-admin "
 "のメンバープロフィールにあるストレージ欄と同じ設定です。上限が現在の保存量を下回っても何も削除されませんが、それ以上アップロードできなくなります。"
 
-#: includes/Core/Abilities.php:2041
+#: includes/Core/Abilities.php:2077
 #: includes/REST/Controller/UserController.php:107
 msgid "Limit in MB, 0 for no limit, or null to use the site limit."
 msgstr "容量の上限（MB 単位）。0 は無制限、null はサイトの上限を使用します。"
 
-#: includes/Core/Abilities.php:2064
+#: includes/Core/Abilities.php:2100
 msgid "Show the current values and the change without saving it."
 msgstr "現在の値と変更内容を、保存せずに表示します。"
 
-#: includes/Core/Abilities.php:2072
+#: includes/Core/Abilities.php:2108
 msgid ""
 "Must be true. This reaches people or an outside service, so ask the site "
 "owner first."
 msgstr "true である必要があります。これは人または外部サービスに届くため、先にサイト管理者に確認してください。"
 
-#: includes/Core/Abilities.php:2089
+#: includes/Core/Abilities.php:2125
 msgid "Every row that matches."
 msgstr "一致するすべての行です。"
 
-#: includes/Core/Abilities.php:2095
+#: includes/Core/Abilities.php:2131
 msgid "The admin screen with this list."
 msgstr "このリストを表示する管理画面です。"
 
-#: includes/Core/Abilities.php:2102
+#: includes/Core/Abilities.php:2138
 msgid ""
 "Answers 10 rows unless per_page says otherwise (100 at most), with total, "
 "has_more and more_url, the admin screen with the rest."
@@ -4522,21 +4572,21 @@ msgstr ""
 "per_page で指定がない限り10行を返します（最大100行）。total、has_more、more_url も返します。more_url "
 "は残りの行を表示する管理画面です。"
 
-#: includes/Core/Abilities.php:2479
+#: includes/Core/Abilities.php:2515
 msgid "Send a list of role slugs."
 msgstr "ロールのスラッグのリストを送信します。"
 
-#: includes/Core/Abilities.php:2485
+#: includes/Core/Abilities.php:2521
 #. translators: %s: role slugs.
 #, php-format
 msgid "This site has no role: %s"
 msgstr "このサイトにはロールがありません: %s"
 
-#: includes/Core/Abilities.php:2498
+#: includes/Core/Abilities.php:2534
 msgid "Not one of the layout choices."
 msgstr "レイアウトの選択肢のいずれでもありません。"
 
-#: includes/Core/Abilities.php:2609
+#: includes/Core/Abilities.php:2645
 #. translators: %s: file name.
 #, php-format
 msgid "%s is missing from the plugin."
@@ -4549,10 +4599,13 @@ msgid "Collections"
 msgstr "コレクション"
 
 #: includes/Core/DashboardSections.php:450
-#: includes/Privacy/MemberDataMap.php:85 includes/Services/GDPRService.php:303
-#: includes/Social/FavoriteService.php:83
-msgid "Favorites"
-msgstr "お気に入り"
+#: includes/Privacy/MemberDataMap.php:85
+#: includes/REST/Controller/CollectionController.php:613
+#: includes/Services/GDPRService.php:303 includes/Social/FavoriteService.php:83
+#: templates/partials/shared-ui-frame.php:96
+#: templates/partials/shared-ui-frame.php:578
+msgid "Saved"
+msgstr "保存済み"
 
 #: includes/Core/DashboardSections.php:468
 msgid "Edit profile"
@@ -4685,8 +4738,9 @@ msgstr "メディアカテゴリー"
 msgid "Categories"
 msgstr "カテゴリ"
 
-#: includes/Core/Plugin.php:1662
+#: includes/Core/Plugin.php:1662 includes/Services/UploadService.php:1336
 #. translators: %s: size limit, e.g. "100 MB".
+#. translators: %s: maximum file size, e.g. "10 MB".
 #, php-format
 msgid "This file is larger than %s, the most this site accepts."
 msgstr "このファイルは、このサイトで受け付ける上限の%sを超えています。"
@@ -4960,10 +5014,10 @@ msgstr "グループ情報"
 msgid "Rename"
 msgstr "名前を変更"
 
-#: includes/Core/Plugin.php:3137 templates/album.php:224
-#: templates/media-single.php:709 templates/media-single.php:753
-#: templates/media-single.php:825 templates/media-single.php:882
-#: templates/partials/chat-conversation.php:82
+#: includes/Core/Plugin.php:3137 includes/Core/TemplateHelpers.php:3248
+#: templates/album.php:224 templates/media-single.php:709
+#: templates/media-single.php:753 templates/media-single.php:825
+#: templates/media-single.php:882 templates/partials/chat-conversation.php:82
 #: templates/partials/dashboard-content.php:1552
 #: templates/partials/dashboard-content.php:1680
 #: templates/partials/profile-edit-panel.php:167
@@ -5354,7 +5408,7 @@ msgstr "メディアをアップロード"
 msgid "%s+ items"
 msgstr "%s件以上"
 
-#: includes/Core/TemplateHelpers.php:2673 templates/admin/documents.php:86
+#: includes/Core/TemplateHelpers.php:2673 templates/admin/documents.php:105
 msgid "All types"
 msgstr "すべての種類"
 
@@ -5512,20 +5566,16 @@ msgid "Network error."
 msgstr "ネットワークエラーが発生しました。"
 
 #: includes/Core/TemplateHelpers.php:3242
-msgid "Please log in to favorite."
-msgstr "お気に入りに登録するにはログインしてください。"
+msgid "Please log in to save."
+msgstr "保存するにはログインしてください。"
 
 #: includes/Core/TemplateHelpers.php:3243
-msgid "Could not update favorite."
-msgstr "お気に入りを更新できませんでした。"
-
-#: includes/Core/TemplateHelpers.php:3248 templates/media-single.php:729
-msgid "Add to favorites"
-msgstr "お気に入りに追加"
+msgid "Could not save. Please try again."
+msgstr "保存できませんでした。もう一度お試しください。"
 
 #: includes/Core/TemplateHelpers.php:3249
-msgid "Remove from favorites"
-msgstr "お気に入りから削除"
+msgid "Remove from saved"
+msgstr "保存から削除"
 
 #: includes/Core/TemplateHelpers.php:3251
 msgid "Please log in to comment."
@@ -5761,8 +5811,8 @@ msgstr[0] "%1$s がアルバム「%3$s」に写真を%2$d件アップロード�
 #: includes/REST/Controller/AlbumController.php:475
 #: includes/REST/Controller/AlbumController.php:555
 #: includes/REST/Controller/AlbumController.php:718
-#: includes/REST/Controller/BulkController.php:323
-#: includes/REST/Controller/BulkController.php:331
+#: includes/REST/Controller/BulkController.php:328
+#: includes/REST/Controller/BulkController.php:336
 #: includes/Services/AlbumService.php:493
 #: includes/Services/AlbumService.php:1143 templates/album.php:40
 msgid "Album not found."
@@ -6334,7 +6384,7 @@ msgstr "終了（メディア削除済み）"
 msgid "Closed (reported item removed)"
 msgstr "終了（報告対象を削除済み）"
 
-#: includes/REST/CommunityPrivacyGate.php:395
+#: includes/REST/CommunityPrivacyGate.php:463
 msgid "This community is private. Please log in to view it."
 msgstr "このコミュニティは非公開です。閲覧するにはログインしてください。"
 
@@ -6357,8 +6407,8 @@ msgid "Your account will be permanently deleted on %s. You can cancel until then
 msgstr "%sにアカウントが完全に削除されます。それまでならキャンセルできます。"
 
 #: includes/REST/Controller/AlbumController.php:489
-#: includes/REST/Controller/BulkController.php:151
-#: includes/REST/Controller/MediaController.php:1219
+#: includes/REST/Controller/BulkController.php:152
+#: includes/REST/Controller/MediaController.php:1194
 msgid "Privacy is set by the site owner, so it cannot be edited here."
 msgstr "プライバシー設定はサイト管理者が行っているため、ここでは編集できません。"
 
@@ -6428,47 +6478,47 @@ msgstr "ログインの試行回数が多すぎます。数分待ってから再
 msgid "MediaVerse app"
 msgstr "MediaVerse アプリ"
 
-#: includes/REST/Controller/BulkController.php:96
+#: includes/REST/Controller/BulkController.php:97
 msgid "No media IDs provided."
 msgstr "メディアIDが指定されていません。"
 
-#: includes/REST/Controller/BulkController.php:100
+#: includes/REST/Controller/BulkController.php:101
 msgid "Maximum 100 items per bulk operation."
 msgstr "ドキュメントはメディアの一括操作では変更できません。代わりにドキュメント用のエンドポイントを使用してください。"
 
-#: includes/REST/Controller/BulkController.php:120
+#: includes/REST/Controller/BulkController.php:121
 msgid ""
 "Documents cannot be changed through media bulk actions. Use the document "
 "routes instead."
 msgstr "ドキュメントはメディアの一括操作では変更できません。代わりにドキュメント用のルートを使用してください。"
 
-#: includes/REST/Controller/BulkController.php:134
+#: includes/REST/Controller/BulkController.php:135
 msgid "album_id is required for move_to_album."
 msgstr "move_to_album には album_id が必要です。"
 
-#: includes/REST/Controller/BulkController.php:142
+#: includes/REST/Controller/BulkController.php:143
 msgid "privacy is required for change_privacy."
 msgstr "change_privacy には privacy が必要です。"
 
-#: includes/REST/Controller/BulkController.php:147
-#: includes/REST/Controller/MediaController.php:1238
+#: includes/REST/Controller/BulkController.php:148
+#: includes/REST/Controller/MediaController.php:1212
 #: includes/Services/UploadService.php:128
 msgid "That privacy level is not available on this site."
 msgstr "そのプライバシーレベルはこのサイトでは利用できません。"
 
-#: includes/REST/Controller/BulkController.php:159
+#: includes/REST/Controller/BulkController.php:164
 msgid "tags is required for add_tags."
 msgstr "add_tags には tags が必要です。"
 
-#: includes/REST/Controller/BulkController.php:165
+#: includes/REST/Controller/BulkController.php:170
 msgid "Invalid bulk action."
 msgstr "無効な一括操作です。"
 
-#: includes/REST/Controller/BulkController.php:333
+#: includes/REST/Controller/BulkController.php:338
 msgid "You do not have permission to add items to this album."
 msgstr "このアルバムにアイテムを追加する権限がありません。"
 
-#: includes/REST/Controller/BulkController.php:432
+#: includes/REST/Controller/BulkController.php:438
 msgid "You do not have permission for bulk operations."
 msgstr "一括操作を行う権限がありません。"
 
@@ -6492,13 +6542,13 @@ msgstr "コレクションのタイトルを入力してください。"
 
 #: includes/REST/Controller/CollectionController.php:396
 msgid ""
-"Your Favorites collection keeps its name and stays private. You can change "
-"its description."
-msgstr "お気に入りコレクションの名前は変更できず、非公開のままです。説明文は変更できます。"
+"Your Saved collection keeps its name and stays private. You can change its "
+"description."
+msgstr "「保存済み」コレクションは名前を保持し、非公開のままです。説明は変更できます。"
 
 #: includes/REST/Controller/CollectionController.php:441
-msgid "Your Favorites collection cannot be deleted. Remove items from it instead."
-msgstr "お気に入りコレクションは削除できません。代わりに、コレクションからアイテムを外してください。"
+msgid "Your Saved collection cannot be deleted. Remove items from it instead."
+msgstr "「保存済み」コレクションは削除できません。代わりに項目を削除してください。"
 
 #: includes/REST/Controller/CollectionController.php:457
 msgid "Failed to delete collection."
@@ -6526,24 +6576,24 @@ msgstr "以前"
 #: includes/REST/Controller/CommentController.php:275
 #: includes/REST/Controller/FavoriteController.php:184
 #: includes/REST/Controller/FavoriteController.php:193
-#: includes/REST/Controller/MediaController.php:805
-#: includes/REST/Controller/MediaController.php:814
-#: includes/REST/Controller/MediaController.php:877
-#: includes/REST/Controller/MediaController.php:890
-#: includes/REST/Controller/MediaController.php:1146
-#: includes/REST/Controller/MediaController.php:1485
-#: includes/REST/Controller/MediaController.php:1837
-#: includes/REST/Controller/MediaController.php:1923
-#: includes/REST/Controller/MediaController.php:1930
-#: includes/REST/Controller/MediaController.php:2017
-#: includes/REST/Controller/MediaController.php:2024
-#: includes/REST/Controller/MediaController.php:2117
-#: includes/REST/Controller/MediaController.php:2123
-#: includes/REST/Controller/MediaController.php:2186
-#: includes/REST/Controller/MediaController.php:2208
-#: includes/REST/Controller/MediaController.php:2274
-#: includes/REST/Controller/MediaController.php:2281
-#: includes/REST/Controller/MediaController.php:2323
+#: includes/REST/Controller/MediaController.php:824
+#: includes/REST/Controller/MediaController.php:833
+#: includes/REST/Controller/MediaController.php:896
+#: includes/REST/Controller/MediaController.php:909
+#: includes/REST/Controller/MediaController.php:1261
+#: includes/REST/Controller/MediaController.php:1536
+#: includes/REST/Controller/MediaController.php:1888
+#: includes/REST/Controller/MediaController.php:1974
+#: includes/REST/Controller/MediaController.php:1981
+#: includes/REST/Controller/MediaController.php:2068
+#: includes/REST/Controller/MediaController.php:2075
+#: includes/REST/Controller/MediaController.php:2168
+#: includes/REST/Controller/MediaController.php:2174
+#: includes/REST/Controller/MediaController.php:2237
+#: includes/REST/Controller/MediaController.php:2259
+#: includes/REST/Controller/MediaController.php:2325
+#: includes/REST/Controller/MediaController.php:2332
+#: includes/REST/Controller/MediaController.php:2374
 #: includes/REST/Controller/ReactionController.php:125
 #: includes/REST/Controller/ReactionController.php:132
 #: includes/REST/Controller/ReactionController.php:173
@@ -6683,63 +6733,69 @@ msgstr ""
 "で追加されたレベル）。\"space\" は、メディアがスペース用ドライブにある場合のみ有効です（mvs_media_drive "
 "フィルターを参照）。個人用ドライブでは private として扱われます。"
 
-#: includes/REST/Controller/MediaController.php:100
+#: includes/REST/Controller/MediaController.php:101
 msgid "Whether viewers may download the original file."
 msgstr "閲覧者が元のファイルをダウンロードできるかどうか。"
 
-#: includes/REST/Controller/MediaController.php:104
+#: includes/REST/Controller/MediaController.php:105
 msgid "Whether members may add new comments. Existing comments stay visible."
 msgstr "メンバーが新しいコメントを追加できるかどうか。既存のコメントは引き続き表示されます。"
 
-#: includes/REST/Controller/MediaController.php:109
+#: includes/REST/Controller/MediaController.php:110
 msgid "Tag names. Send [] to clear."
 msgstr "タグ名。[] を送信すると削除されます。"
 
-#: includes/REST/Controller/MediaController.php:114
+#: includes/REST/Controller/MediaController.php:115
 msgid "Category term IDs. Send [] to clear."
 msgstr "カテゴリーのターム ID。[] を送信すると解除されます。"
 
-#: includes/REST/Controller/MediaController.php:546
+#: includes/REST/Controller/MediaController.php:134
+msgid ""
+"User IDs who may see the item. Required when privacy changes to \"custom\" "
+"(Specific People); ignored for any other level."
+msgstr "この項目を閲覧できるユーザーID。公開設定が「custom」（特定のユーザー）に変わる場合は必須です。他の設定では無視されます。"
+
+#: includes/REST/Controller/MediaController.php:565
 msgid "Documents are not served by the media feed. Use the document routes instead."
 msgstr "ドキュメントはメディアフィードでは提供されません。代わりにドキュメント用のルートを使用してください。"
 
-#: includes/REST/Controller/MediaController.php:683
+#: includes/REST/Controller/MediaController.php:702
 msgid "The after cursor needs the newest-first date order."
 msgstr "after カーソルを使うには、日付を新しい順に並べる必要があります。"
 
-#: includes/REST/Controller/MediaController.php:968
+#: includes/REST/Controller/MediaController.php:987
 #: includes/Services/UploadService.php:97
 msgid "Chat attachments are uploaded through the messages route."
 msgstr "チャットの添付ファイルは、メッセージ用のルートからアップロードします。"
 
-#: includes/REST/Controller/MediaController.php:1003
+#: includes/REST/Controller/MediaController.php:1027
 msgid "Stories are not available on this site."
 msgstr "このサイトではストーリーは利用できません。"
 
-#: includes/REST/Controller/MediaController.php:1169
-msgid "Media title cannot be empty."
-msgstr "メディアのタイトルは空にできません。"
-
-#: includes/REST/Controller/MediaController.php:1230
+#: includes/REST/Controller/MediaController.php:1204
 msgid "A file sent in a message keeps the privacy of its conversation."
 msgstr "メッセージで送信されたファイルは、そのやり取りのプライバシー設定を維持します。"
 
-#: includes/REST/Controller/MediaController.php:1255
+#: includes/REST/Controller/MediaController.php:1229
 #: includes/Services/UploadService.php:332
 msgid "This media is not in a Space, so it cannot be limited to a Space's members."
 msgstr "このメディアはスペースに含まれていないため、スペースのメンバーに限定することはできません。"
 
-#: includes/REST/Controller/MediaController.php:1358
+#: includes/REST/Controller/MediaController.php:1284
+msgid "Media title cannot be empty."
+msgstr "メディアのタイトルは空にできません。"
+
+#: includes/REST/Controller/MediaController.php:1409
 #. translators: %s: comma-separated category ids.
 #, php-format
 msgid "No such category: %s. Nothing was changed."
 msgstr "そのようなカテゴリはありません: %s。何も変更されませんでした。"
 
-#: includes/REST/Controller/MediaController.php:1383
+#: includes/REST/Controller/MediaController.php:1434
 msgid "Could not save categories for this media item."
 msgstr "このメディアのカテゴリーを保存できませんでした。"
 
-#: includes/REST/Controller/MediaController.php:1459
+#: includes/REST/Controller/MediaController.php:1510
 #. translators: 1: kind of the item, e.g. "Audio"; 2: kind of the picked file, e.g. "Photo".
 #, php-format
 msgid ""
@@ -6749,35 +6805,35 @@ msgstr ""
 "このアイテムは同じ種類のファイル（%1$s）に置き換えてください。このファイル（%2$"
 "s）をシェアするには、新しいメディアとしてアップロードしてください。"
 
-#: includes/REST/Controller/MediaController.php:1497
+#: includes/REST/Controller/MediaController.php:1548
 msgid "Documents are replaced through the document routes, not the media routes."
 msgstr "ドキュメントは、メディア用ではなくドキュメント用のルートから置き換えてください。"
 
-#: includes/REST/Controller/MediaController.php:1633
+#: includes/REST/Controller/MediaController.php:1684
 msgid "Failed to store the file."
 msgstr "ファイルを保存できませんでした。"
 
-#: includes/REST/Controller/MediaController.php:2034
+#: includes/REST/Controller/MediaController.php:2085
 msgid "The owner has disabled downloads for this media."
 msgstr "投稿者がこのメディアのダウンロードを無効にしています。"
 
-#: includes/REST/Controller/MediaController.php:2035
+#: includes/REST/Controller/MediaController.php:2086
 msgid "Downloads are disabled on this site."
 msgstr "このサイトではダウンロードが無効になっています。"
 
-#: includes/REST/Controller/MediaController.php:2230
+#: includes/REST/Controller/MediaController.php:2281
 msgid "You do not have permission to upload media."
 msgstr "メディアをアップロードする権限がありません。"
 
-#: includes/REST/Controller/MediaController.php:2293
+#: includes/REST/Controller/MediaController.php:2344
 msgid "You do not have permission to edit this media item."
 msgstr "このメディアを編集する権限がありません。"
 
-#: includes/REST/Controller/MediaController.php:2303
+#: includes/REST/Controller/MediaController.php:2354
 msgid "You do not have permission to delete this media item."
 msgstr "このメディアを削除する権限がありません。"
 
-#: includes/REST/Controller/MediaController.php:2877
+#: includes/REST/Controller/MediaController.php:2927
 msgid ""
 "Resolve specific media IDs to full objects in one call (e.g. album items). "
 "Max 100, privacy-gated, order preserved."
@@ -6785,7 +6841,7 @@ msgstr ""
 "特定のメディアIDを1回の呼び出しで完全なオブジェクトに変換します（例：アルバム内のアイテム）。最大100"
 "件。プライバシー設定に従って制限され、順序は保持されます。"
 
-#: includes/REST/Controller/MediaController.php:2976
+#: includes/REST/Controller/MediaController.php:3026
 msgid ""
 "Limit to one BuddyPress group's media. Group members also get items shared "
 "with the group."
@@ -6935,29 +6991,29 @@ msgstr "リクエストが多すぎます。しばらくしてから再度お試
 msgid "This action is unavailable between you and this member."
 msgstr "このメンバーとの間では、この操作はご利用いただけません。"
 
-#: includes/REST/RestGuards.php:153
+#: includes/REST/RestGuards.php:157
 msgid "Your account is suspended, so you cannot post or interact right now."
 msgstr "アカウントが停止されているため、現在は投稿やリアクションなどの操作ができません。"
 
-#: includes/Services/AccountDeletionService.php:127
+#: includes/Services/AccountDeletionService.php:139
 msgid "Account not found."
 msgstr "アカウントが見つかりません。"
 
-#: includes/Services/AccountDeletionService.php:138
+#: includes/Services/AccountDeletionService.php:150
 msgid ""
 "Administrators cannot delete their own account here. Ask another "
 "administrator, or remove your admin role first."
 msgstr "管理者はここから自分のアカウントを削除できません。別の管理者に依頼するか、先に管理者権限を外してください。"
 
-#: includes/Services/AccountDeletionService.php:146
+#: includes/Services/AccountDeletionService.php:158
 msgid "That password is not correct."
 msgstr "パスワードが正しくありません。"
 
-#: includes/Services/AccountDeletionService.php:158
+#: includes/Services/AccountDeletionService.php:170
 msgid "Your account and content have been permanently deleted."
 msgstr "アカウントとコンテンツが完全に削除されました。"
 
-#: includes/Services/AccountDeletionService.php:199
+#: includes/Services/AccountDeletionService.php:211
 #. translators: %s: date the account will be deleted.
 #, php-format
 msgid ""
@@ -6965,15 +7021,15 @@ msgid ""
 "cancel."
 msgstr "アカウントは %s に完全に削除されます。取り消すには、それまでにログインしてください。"
 
-#: includes/Services/AccountDeletionService.php:215
+#: includes/Services/AccountDeletionService.php:227
 msgid "No deletion is scheduled for this account."
 msgstr "このアカウントには削除予定がありません。"
 
-#: includes/Services/AccountDeletionService.php:237
+#: includes/Services/AccountDeletionService.php:249
 msgid "Your account is no longer scheduled for deletion."
 msgstr "アカウントの削除予定を取り消しました。"
 
-#: includes/Services/AdminAggregatesService.php:465
+#: includes/Services/AdminAggregatesService.php:467
 msgid "Other / external"
 msgstr "その他 / 外部"
 
@@ -7198,9 +7254,9 @@ msgstr ""
 
 #: includes/Services/GDPRService.php:493
 msgid ""
-"Reactions, comments, follows, favorites and mentions are stored in our "
+"Reactions, comments, follows, saved items and mentions are stored in our "
 "database and linked to your account."
-msgstr "リアクション、コメント、フォロー、お気に入り、メンションは、データベースに保存され、お客様のアカウントに紐付けられます。"
+msgstr "リアクション、コメント、フォロー、保存した項目、メンションは当サイトのデータベースに保存され、お使いのアカウントに紐づけられます。"
 
 #: includes/Services/GDPRService.php:494
 msgid ""
@@ -7558,11 +7614,15 @@ msgstr ""
 msgid "This HEIC photo could not be converted. Share it as JPEG and try again."
 msgstr "このHEIC形式の写真は変換できませんでした。JPEG形式でシェアして、もう一度お試しください。"
 
-#: includes/Services/ImageMetadataStripper.php:257
+#: includes/Services/ImageMetadataStripper.php:259
 msgid ""
 "This image could not be read. Save it again from a photo app and upload the "
 "copy."
 msgstr "この画像を読み込めませんでした。写真アプリから画像を保存し直して、そのコピーをアップロードしてください。"
+
+#: includes/Services/PrivacyService.php:1057
+msgid "Choose at least one person to share this with."
+msgstr "共有する相手を少なくとも1人選択してください。"
 
 #: includes/Services/ProfileService.php:225
 msgid "No valid fields to update."
@@ -7716,12 +7776,6 @@ msgstr "PDFは、メディアではなくドキュメントライブラリにア
 #: includes/Services/UploadService.php:1295
 msgid "This file type is not supported."
 msgstr "このファイル形式はサポートされていません。"
-
-#: includes/Services/UploadService.php:1336
-#. translators: %s: max size in MB
-#, php-format
-msgid "File exceeds the maximum upload size of %s MB."
-msgstr "ファイルのサイズが、アップロードできる上限の %s MB を超えています。"
 
 #: includes/Shortcodes/Shortcodes.php:94
 msgid "This block needs MediaVerse Pro."
@@ -7953,14 +8007,14 @@ msgstr "%sさんがあなたをメンションしました"
 #: includes/Social/NotificationService.php:808
 #. translators: 1: user name, 2: media title
 #, php-format
-msgid "%1$s favorited %2$s"
-msgstr "%1$sさんが「%2$s」をお気に入りに登録しました"
+msgid "%1$s saved %2$s"
+msgstr "%1$sが%2$sを保存しました。"
 
 #: includes/Social/NotificationService.php:811
 #. translators: %s: user name
 #, php-format
-msgid "%s favorited your media"
-msgstr "%sさんがあなたのメディアをお気に入りに登録しました"
+msgid "%s saved your media"
+msgstr "%sがあなたのメディアを保存しました。"
 
 #: includes/Social/NotificationService.php:815
 #. translators: %s: user name
@@ -8325,85 +8379,73 @@ msgstr "オーナー"
 
 #: templates/admin/document-single.php:162
 #: templates/admin/document-single.php:166
-#: templates/admin/document-single.php:170 templates/admin/documents.php:325
-#: templates/admin/documents.php:328 templates/admin/documents.php:329
+#: templates/admin/document-single.php:170 templates/admin/documents.php:347
+#: templates/admin/documents.php:350 templates/admin/documents.php:351
 #: templates/documents.php:247 templates/media-single.php:111
 msgid "Unknown"
 msgstr "不明"
 
-#: templates/admin/document-single.php:182 templates/admin/documents.php:226
+#: templates/admin/document-single.php:182 templates/admin/documents.php:248
 msgid "View on site"
 msgstr "サイトで表示"
 
-#: templates/admin/documents.php:63
+#: templates/admin/documents.php:76
 msgid ""
 "Every document members have uploaded. Open one to fix its title, slug or "
 "tags."
 msgstr "メンバーがアップロードしたすべてのドキュメントです。開いて、タイトル、スラッグ、タグを修正できます。"
 
-#: templates/admin/documents.php:81 templates/documents.php:82
+#: templates/admin/documents.php:100 templates/documents.php:82
 msgid "Search documents"
 msgstr "ドキュメントを検索"
 
-#: templates/admin/documents.php:82
+#: templates/admin/documents.php:101
 msgid "Search by title"
 msgstr "タイトルで検索"
 
-#: templates/admin/documents.php:84
-msgid "Filter by type"
-msgstr "種類で絞り込み"
-
-#: templates/admin/documents.php:94
-msgid "Filter by privacy"
-msgstr "プライバシーでフィルター"
-
-#: templates/admin/documents.php:96
+#: templates/admin/documents.php:115
 msgid "All privacy levels"
 msgstr "すべてのプライバシーレベル"
 
-#: templates/admin/documents.php:115
+#: templates/admin/documents.php:134
 msgid "No documents match these filters."
 msgstr "これらのフィルターに一致するドキュメントはありません。"
 
-#: templates/admin/documents.php:124
+#: templates/admin/documents.php:143
 msgid "No documents have been uploaded yet."
 msgstr "まだドキュメントがアップロードされていません。"
 
-#: templates/admin/documents.php:125
+#: templates/admin/documents.php:144
 msgid "Documents uploaded by members appear here."
 msgstr "メンバーがアップロードしたドキュメントがここに表示されます。"
 
-#: templates/admin/documents.php:137
-msgid "Bulk action"
-msgstr "一括操作"
-
-#: templates/admin/documents.php:140
+#: templates/admin/documents.php:162
 msgid "Move to trash"
 msgstr "ゴミ箱に移動"
 
-#: templates/admin/documents.php:151 templates/documents.php:161
+#: templates/admin/documents.php:173 templates/documents.php:161
 #. translators: %s: number of documents.
 #, php-format
 msgid "%s document"
 msgid_plural "%s documents"
 msgstr[0] "%s 件のドキュメント"
 
-#: templates/admin/documents.php:163 templates/explore.php:478
+#: templates/admin/documents.php:185 templates/explore.php:478
 #: templates/partials/dashboard-content.php:930
 msgid "Select all"
 msgstr "すべて選択"
 
-#: templates/admin/documents.php:188
+#: templates/admin/documents.php:210
 #. translators: %s: document title.
 #, php-format
 msgid "Select %s"
 msgstr "%s を選択"
 
-#: templates/admin/documents.php:213
+#: templates/admin/documents.php:235
 msgid "Trashed"
 msgstr "ゴミ箱に移動済み"
 
-#: templates/admin/documents.php:291
+#: templates/admin/documents.php:313
 msgid "Delete this document permanently? This cannot be undone."
 msgstr "このドキュメントを完全に削除しますか？ この操作は元に戻せません。"
 
@@ -9084,8 +9126,8 @@ msgid "Album created!"
 msgstr "アルバムを作成しました！"
 
 #: templates/partials/dashboard-content.php:274
-msgid "Removed from favorites."
-msgstr "お気に入りから削除しました。"
+msgid "Removed from saved."
+msgstr "保存から削除しました。"
 
 #: templates/partials/dashboard-content.php:276
 msgid "Collection updated!"
@@ -9209,20 +9251,20 @@ msgid "Create an album to group your own uploads."
 msgstr "アルバムを作成して、自分のアップロードをまとめましょう。"
 
 #: templates/partials/dashboard-content.php:1151
-msgid "Favorites: everything you saved."
-msgstr "お気に入り：保存したすべてのもの。"
+msgid "Saved: everything you saved."
+msgstr "保存済み: 保存したすべての項目。"
 
 #: templates/partials/dashboard-content.php:1174
-msgid "Search your favorites"
-msgstr "お気に入りを検索"
+msgid "Search your saved media"
+msgstr "保存したメディアを検索"
 
 #: templates/partials/dashboard-content.php:1249
-msgid "No favourites yet"
-msgstr "お気に入りはまだありません"
+msgid "Nothing saved yet"
+msgstr "まだ保存されたものはありません"
 
 #: templates/partials/dashboard-content.php:1250
-msgid "Media you favourite appears here so you can find it again."
-msgstr "お気に入りに登録したメディアがここに表示され、あとから見つけやすくなります。"
+msgid "Photos and videos you save appear here so you can find them again."
+msgstr "保存した写真や動画がここに表示されるので、後から探し直せます。"
 
 #: templates/partials/dashboard-content.php:1277
 msgid "Media from anyone on the site: what you saved, or what your rules gather."
@@ -9261,9 +9303,9 @@ msgstr "設定したルールに基づいて中身が自動で追加されるス
 
 #: templates/partials/dashboard-content.php:1436
 msgid ""
-"Your Favorites collection keeps its name and stays private: only you can "
-"see it. You can change its description."
-msgstr "「お気に入り」コレクションは名前が固定され、非公開です。自分だけが閲覧できます。説明文は変更できます。"
+"Your Saved collection keeps its name and stays private: only you can see "
+"it. You can change its description."
+msgstr "「保存済み」コレクションは名前を保持し、非公開のままです。閲覧できるのはあなただけです。説明は変更できます。"
 
 #: templates/partials/dashboard-content.php:1444
 #: build/blocks/album-viewer/index.js:1 build/blocks/explore-feed/index.js:1
@@ -9465,11 +9507,6 @@ msgstr "報告を送信しました。ありがとうございます。"
 msgid "Already reported or error occurred."
 msgstr "すでに報告済みか、エラーが発生しました。"
 
-#: templates/partials/shared-ui-frame.php:96
-#: templates/partials/shared-ui-frame.php:578
-msgid "Saved"
-msgstr "保存済み"
-
 #: templates/partials/shared-ui-frame.php:98
 #: templates/partials/shared-ui-frame.php:566
 msgid "Favorited"
@@ -9596,8 +9633,8 @@ msgid "Save this media to a collection"
 msgstr "このメディアをコレクションに保存"
 
 #: templates/partials/shared-ui-frame.php:578
-msgid "Save to your Favorites"
-msgstr "お気に入りに保存"
+msgid "Save this media"
+msgstr "このメディアを保存"
 
 #: templates/partials/shared-ui-frame.php:610
 msgid "Download this media to your device"
@@ -10798,6 +10835,78 @@ msgstr "48px"
 msgctxt "Space size name"
 msgid "64px"
 msgstr "64px"
+
+#~ msgid "Only the owner. A Favorites collection is always private."
+#~ msgstr "所有者のみ。「お気に入り」コレクションは常に非公開です。"
+
+#~ msgid "Manual: the member fills it with the Favorite button on any media item."
+#~ msgstr "手動：メンバーが各メディアの「お気に入り」ボタンを使って追加します。"
+
+#~ msgid "Social features: reactions, comments, favorites, follows"
+#~ msgstr "ソーシャル機能：リアクション、コメント、お気に入り、フォロー"
+
+#~ msgid "Favorites"
+#~ msgstr "お気に入り"
+
+#~ msgid "Please log in to favorite."
+#~ msgstr "お気に入りに登録するにはログインしてください。"
+
+#~ msgid "Could not update favorite."
+#~ msgstr "お気に入りを更新できませんでした。"
+
+#~ msgid "Add to favorites"
+#~ msgstr "お気に入りに追加"
+
+#~ msgid "Remove from favorites"
+#~ msgstr "お気に入りから削除"
+
+#~ msgid ""
+#~ "Your Favorites collection keeps its name and stays private. You can change "
+#~ "its description."
+#~ msgstr "お気に入りコレクションの名前は変更できず、非公開のままです。説明文は変更できます。"
+
+#~ msgid "Your Favorites collection cannot be deleted. Remove items from it instead."
+#~ msgstr "お気に入りコレクションは削除できません。代わりに、コレクションからアイテムを外してください。"
+
+#~ msgid ""
+#~ "Reactions, comments, follows, favorites and mentions are stored in our "
+#~ "database and linked to your account."
+#~ msgstr "リアクション、コメント、フォロー、お気に入り、メンションは、データベースに保存され、お客様のアカウントに紐付けられます。"
+
+#, php-format
+#~ msgid "File exceeds the maximum upload size of %s MB."
+#~ msgstr "ファイルのサイズが、アップロードできる上限の %s MB を超えています。"
+
+#, php-format
+#~ msgid "%1$s favorited %2$s"
+#~ msgstr "%1$sさんが「%2$s」をお気に入りに登録しました"
+
+#, php-format
+#~ msgid "%s favorited your media"
+#~ msgstr "%sさんがあなたのメディアをお気に入りに登録しました"
+
+#~ msgid "Removed from favorites."
+#~ msgstr "お気に入りから削除しました。"
+
+#~ msgid "Favorites: everything you saved."
+#~ msgstr "お気に入り：保存したすべてのもの。"
+
+#~ msgid "Search your favorites"
+#~ msgstr "お気に入りを検索"
+
+#~ msgid "No favourites yet"
+#~ msgstr "お気に入りはまだありません"
+
+#~ msgid "Media you favourite appears here so you can find it again."
+#~ msgstr "お気に入りに登録したメディアがここに表示され、あとから見つけやすくなります。"
+
+#~ msgid ""
+#~ "Your Favorites collection keeps its name and stays private: only you can "
+#~ "see it. You can change its description."
+#~ msgstr "「お気に入り」コレクションは名前が固定され、非公開です。自分だけが閲覧できます。説明文は変更できます。"
+
+#~ msgid "Save to your Favorites"
+#~ msgstr "お気に入りに保存"
 
 #~ msgid "Media management, social, and content abilities."
 #~ msgstr "メディア管理、ソーシャル、コンテンツに関する機能です。"

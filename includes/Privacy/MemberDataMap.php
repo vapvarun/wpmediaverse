@@ -82,7 +82,7 @@ final class MemberDataMap {
 			),
 			'mvs_favorites'                 => array(
 				'columns' => array( 'user_id' ),
-				'label'   => __( 'Favorites', 'wpmediaverse' ),
+				'label'   => __( 'Saved', 'wpmediaverse' ),
 			),
 			'mvs_reactions'                 => array(
 				'columns' => array( 'user_id' ),

@@ -54,7 +54,7 @@ curl -X PUT https://yoursite.com/wp-json/mvs/v1/media/123 \
 
 ## Custom Access Lists
 
-`custom` privacy limits a media item to a list of specific people, each with an optional expiry date. The free plugin checks that list when someone opens the item, but has no screen or endpoint for building one. MediaVerse Pro uses the same list for document sharing. Expired entries are cleaned up by cron or with `wp mvs cleanup-expired`.
+`custom` privacy limits a media item to a list of specific people, each with an optional expiry date. The free plugin checks that list when someone opens the item, and the REST API saves it (`custom_users` on upload, edit and bulk privacy), but it has no screen for building one. MediaVerse Pro uses the same list for document sharing. Expired entries are cleaned up by cron or with `wp mvs cleanup-expired`.
 
 ## How Media Files Are Delivered
 

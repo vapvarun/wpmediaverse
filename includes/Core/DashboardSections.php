@@ -447,7 +447,7 @@ final class DashboardSections {
 			// Collections > Favorites is its one home; that card opens this panel,
 			// which keeps search, sort and remove. /my-media/favorites/ still works.
 			'favorites'   => array(
-				'label'     => __( 'Favorites', 'wpmediaverse' ),
+				'label'     => __( 'Saved', 'wpmediaverse' ),
 				'group'     => 'library',
 				'order'     => 60,
 				'endpoints' => 'mvs/v1/favorites',

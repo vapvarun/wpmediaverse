@@ -199,7 +199,7 @@ class UploadService {
 		if ( get_option( 'mvs_strip_exif', true ) && $this->is_image( $mime ) ) {
 			$this->strip_exif( $file['tmp_name'] );
 		}
-		$refused = $this->is_image( $mime ) ? ImageMetadataStripper::refusal( $file['tmp_name'] ) : null;
+		$refused = $this->is_image( $mime ) ? ImageMetadataStripper::refusal( $file['tmp_name'], $mime ) : null;
 		if ( $refused ) {
 			return $refused;
 		}
@@ -1332,9 +1332,9 @@ class UploadService {
 			return new WP_Error(
 				'mvs_file_too_large',
 				sprintf(
-					/* translators: %s: max size in MB */
-					__( 'File exceeds the maximum upload size of %s MB.', 'wpmediaverse' ),
-					round( $max_size / 1048576 )
+					/* translators: %s: maximum file size, e.g. "10 MB". */
+					__( 'This file is larger than %s, the most this site accepts.', 'wpmediaverse' ),
+					size_format( $max_size )
 				),
 				array( 'status' => 400 )
 			);

@@ -35,7 +35,7 @@ $mvs_finish = static function ( string $message, bool $success = true ): void {
 		wp_send_json_error( array( 'message' => $message ) );
 	}
 
-	if ( defined( 'WP_CLI' ) && WP_CLI ) {
+	if ( defined( 'WP_CLI' ) && WP_CLI && empty( $GLOBALS['mvs_demo_quiet'] ) ) {
 		if ( $success ) {
 			WP_CLI::success( $message );
 		} else {

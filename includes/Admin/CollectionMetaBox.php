@@ -217,7 +217,7 @@ class CollectionMetaBox {
 		<p class="mvs-metabox-field">
 			<label for="mvs_collection_privacy"><strong><?php esc_html_e( 'Who can see this collection', 'wpmediaverse' ); ?></strong></label><br />
 			<?php if ( 'private' === $mvs_privacy ) : ?>
-				<?php esc_html_e( 'Only the owner. A Favorites collection is always private.', 'wpmediaverse' ); ?>
+				<?php esc_html_e( 'Only the owner. A Saved collection is always private.', 'wpmediaverse' ); ?>
 			<?php else : ?>
 				<select id="mvs_collection_privacy" name="mvs_collection_privacy">
 					<?php foreach ( \WPMediaVerse\Services\CollectionService::PRIVACY_LEVELS as $mvs_level ) : ?>
@@ -231,7 +231,7 @@ class CollectionMetaBox {
 			return true;
 		}
 		?>
-		<p class="mvs-metabox-hint"><?php esc_html_e( 'Manual: the member fills it with the Favorite button on any media item.', 'wpmediaverse' ); ?></p>
+		<p class="mvs-metabox-hint"><?php esc_html_e( 'Manual: the member fills it with the Save button on any media item.', 'wpmediaverse' ); ?></p>
 		<?php
 		return false;
 	}

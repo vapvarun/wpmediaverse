@@ -284,12 +284,29 @@ class AbilitiesTest extends WP_UnitTestCase {
 		$this->assertFalse( \WPMediaVerse\Core\Plugin::messaging_enabled() );
 	}
 
+	public function test_describe_names_the_product_like_every_other_plugin(): void {
+		$about = wp_get_ability( 'wpmediaverse/describe' );
+		$this->assertSame( 'MediaVerse', $about->execute()['name'] );
+		$this->assertArrayHasKey( 'name', $about->get_output_schema()['properties'] );
+	}
+
+	public function test_seed_demo_reports_photos_that_could_not_be_added(): void {
+		delete_option( 'mvs_demo_seeded' );
+		add_filter( 'query', static fn( $q ) => in_array( $q, array( 'START TRANSACTION', 'COMMIT' ), true ) ? 'SELECT 1' : $q );
+		add_filter( 'mvs_max_upload_size', static fn() => 1 );
+		$data = $this->call( 'wpmediaverse/seed-demo' )->get_data();
+		$this->assertSame( 0, $data['counts']['media'] );
+		$this->assertMatchesRegularExpression( '/Only 0 of \d+ photos/', $data['notes'] );
+		$this->call( 'wpmediaverse/remove-demo', array( 'confirm' => true ) );
+	}
+
 	public function test_seed_demo_dry_run_adds_nothing(): void {
 		delete_option( 'mvs_demo_seeded' );
 		$users = count_users()['total_users'];
 		$r     = wp_get_ability( 'wpmediaverse/seed-demo' )->execute( array( 'dry_run' => true ) );
 		$this->assertTrue( $r['dry_run'] );
 		$this->assertFalse( $r['seeded'] );
+		$this->assertSame( array( 5, null ), array( $r['counts']['albums'], $r['next_step'] ), 'a preview says how many of each kind' );
 		$this->assertFalse( (bool) get_option( 'mvs_demo_seeded' ) );
 		$this->assertSame( $users, count_users()['total_users'] );
 	}
@@ -540,12 +557,29 @@ class AbilitiesTest extends WP_UnitTestCase {
 		$members_before = wp_get_ability( 'wpmediaverse/get-demo-state' )->execute()['demo_members'];
 		$owned          = static fn() => (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM {$wpdb->prefix}mvs_media_index WHERE post_author = %d", $real ) );
 		$owned_before   = $owned(); // Rows from earlier runs can carry a reused user id: compare, do not expect 0.
-		$res            = $this->call( 'wpmediaverse/seed-demo', array( 'people' => array( $real ) ) );
+		$planned        = $this->call( 'wpmediaverse/seed-demo', array( 'dry_run' => true ) )->get_data()['counts'];
+		$notices        = static fn() => (int) $wpdb->get_var( "SELECT COUNT(*) FROM {$wpdb->prefix}mvs_notifications" );
+		$notices_before = $notices();
+		reset_phpmailer_instance();
+		// Every new account mails somebody, as a membership plugin does.
+		$mails = static fn( $id ) => wp_mail( 'owner@example.org', 'New member', (string) $id );
+		add_action( 'user_register', $mails );
+		$res = $this->call( 'wpmediaverse/seed-demo', array( 'people' => array( $real ) ) );
+		remove_action( 'user_register', $mails );
 		$this->assertSame( 200, $res->get_status(), wp_json_encode( $res->get_data() ) );
 		$data = $res->get_data();
 		$this->assertTrue( $data['seeded'] );
 		$this->assertGreaterThan( 0, $data['demo_media'] );
 		$this->assertStringContainsString( 'people', $data['notes'] );
+		$this->assertStringNotContainsString( 'Only', $data['notes'], 'nothing failed' );
+		$this->assertSame( $planned, $data['counts'] );
+		$this->assertSame( $planned, array_map( 'count', $data['created'] ) );
+		foreach ( $data['created']['albums'] as $album ) {
+			$this->assertGreaterThan( 0, (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM {$wpdb->prefix}mvs_album_items WHERE album_id = %d", $album ) ), 'every album has photos' );
+		}
+		$this->assertSame( array(), tests_retrieve_phpmailer_instance()->mock_sent, 'no mail while seeding' );
+		$this->assertSame( $notices_before, $notices(), 'no notifications while seeding' );
+		$this->assertFalse( has_filter( 'pre_wp_mail' ), 'mail works again afterwards' );
 
 		$this->assertEmpty( get_user_meta( $real, 'mvs_demo_user', true ) );
 		$this->assertEmpty( get_user_meta( $real, \WPMediaVerse\Services\ProfileService::AVATAR_META_KEY, true ) );

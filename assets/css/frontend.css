@@ -256,7 +256,7 @@
     --mvs-btn-primary-bg: var(--mvs-primary-fill, var(--mvs-primary));
     --mvs-btn-primary-fg: var(--mvs-on-primary-auto, var(--mvs-on-primary, #ffffff));
     --mvs-btn-primary-bg-hover: var(--mvs-primary-hover);
-    --mvs-btn-primary-fg-hover: var(--mvs-on-primary-hover-auto, var(--mvs-on-primary, #ffffff));
+    --mvs-btn-primary-fg-hover: var(--mvs-btn-primary-fg-hover, var(--mvs-on-primary, #ffffff));
 
     --mvs-primary-rgb: 0, 115, 170;
     --mvs-danger: var(--red, #d63638);
@@ -546,6 +546,14 @@ body.dark-mode {
        the same bug as clamping wrongly - it only works for the accents that
        happen to pass. Basecamp 10253005724. */
     --mvs-primary-text: oklch(from var(--mvs-primary) max(l, 0.72) c h);
+    /* A filled control stays a deep shade with a white label. Themes lighten their brand for dark mode, which
+       gave pale buttons with black text. The label is relative too, so a browser without the syntax drops both
+       together and keeps the theme's own pair. */
+    --mvs-primary-fill: oklch(from var(--mvs-primary) 0.5 min(calc(c * 1.8), 0.17) h);
+    --mvs-btn-primary-bg: var(--mvs-primary-fill, var(--mvs-primary));
+    --mvs-btn-primary-fg: oklch(from var(--mvs-primary) 1 0 0);
+    --mvs-btn-primary-bg-hover: oklch(from var(--mvs-primary) 0.44 min(calc(c * 1.8), 0.17) h);
+    --mvs-btn-primary-fg-hover: oklch(from var(--mvs-primary) 1 0 0);
     /* The keyboard focus ring: the text-safe brand colour, so a pale brand (#ffd34d scored 1.38:1) still reaches the 3:1
        of WCAG 1.4.11. Controls on the dark media stage use --mvs-on-overlay instead. */
     --mvs-focus-ring: var(--mvs-primary-text, var(--mvs-primary));
@@ -8321,7 +8329,7 @@ a.mvs-dashboard-card-thumb:focus-visible {
 .mvs-lightbox-comment-post {
     flex-shrink: 0;
     min-block-size: var(--mvs-touch-min, 44px);
-    background: var(--mvs-primary, #E35656);
+    background: var(--mvs-btn-primary-bg, var(--mvs-primary, #E35656));
     border: none;
     color: var(--mvs-btn-primary-fg, #ffffff);
     font-weight: 600;
@@ -8493,8 +8501,8 @@ a.mvs-dashboard-card-thumb:focus-visible {
     font-weight: 600;
     letter-spacing: 0.04em;
     text-transform: uppercase;
-    color: var(--mvs-on-primary-solid, var(--mvs-on-primary, #fff));
-    background: var(--mvs-primary, #2271b1);
+    color: var(--mvs-btn-primary-fg, var(--mvs-on-primary, #fff));
+    background: var(--mvs-btn-primary-bg, var(--mvs-primary));
     border-radius: 999px;
     box-shadow: 0 1px 4px rgba(0, 0, 0, 0.25);
     pointer-events: none;
@@ -9562,7 +9570,7 @@ a.mvs-dashboard-tab:focus-visible {
     }
 
     body:has(.mvs-fab-container) .mvs-dashboard {
-        padding-bottom: calc(var(--mvs-fab-bottom, 80px) + var(--mvs-fab-diameter, 48px) + var(--mvs-space-2, 8px));
+        padding-bottom: calc(var(--mvs-fab-bottom, 80px) + var(--mvs-chat-offset-bottom, 0px) + var(--mvs-fab-diameter, 48px) + var(--mvs-space-2, 8px));
     }
 
     /* The floating upload button is the phone's upload control; an idle
@@ -9966,6 +9974,14 @@ a.mvs-dashboard-tab:focus-visible {
 
     select.mvs-upload-privacy {
         display: block;
+    }
+
+    .mvs-grid-pagination-links .page-numbers:not(ul) {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-width: var(--mvs-touch-min, 44px);
+        min-height: var(--mvs-touch-min, 44px);
     }
 
     .mvs-dashboard-rail-head__avatar-link,

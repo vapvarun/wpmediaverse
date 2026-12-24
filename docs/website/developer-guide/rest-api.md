@@ -107,6 +107,7 @@ Upload a new media file.
 | `title` | No | Media title (defaults to filename) |
 | `description` | No | Text description |
 | `privacy` | No | Privacy level (default: site setting) |
+| `custom_users` | When `privacy=custom` | User IDs who may see the item (Specific People) |
 | `group_id` | No | BuddyPress group ID (required when `privacy=group`) |
 | `album_id` | No | Add to this album after upload |
 | `is_story` | No | `true` to mark as a story |
@@ -123,7 +124,7 @@ Get a single media item.
 
 **Auth:** Capability - owner with `edit_mvs_medias`, or `edit_others_mvs_medias`.
 
-Update a media item. Also accepts `slug`, `allow_download` (bool), `tags` (array) and `categories` (array). Changing `privacy` also updates the item's BuddyPress activity post (fixed in 2.6.2).
+Update a media item. Also accepts `slug`, `allow_download` (bool), `tags` (array) and `categories` (array). Changing `privacy` also updates the item's BuddyPress activity post (fixed in 2.6.2). `custom_users` (user IDs) is required when `privacy` changes to `custom` (Specific People); without a member who exists the answer is `400 mvs_privacy_people_required` and nothing is saved. On an item that is already `custom`, send it again only to change the list. Any other level clears the list (2.8.2).
 
 **Body (JSON):**
 
@@ -741,6 +742,7 @@ Perform a bulk action on multiple media items.
 | `media_ids` | Yes | Array of media IDs (max 100) |
 | `album_id` | When `action=move_to_album` | Destination album ID |
 | `privacy` | When `action=change_privacy` | New privacy value |
+| `custom_users` | When `privacy=custom` | User IDs who may see the items (2.8.2) |
 | `tags` | When `action=add_tags` | Array of tags to add |
 
 ---
@@ -969,7 +971,7 @@ Single call a client makes before theming itself and deciding which feature surf
 
 The response also carries `legal`, `auth` and `uploads` blocks (not shown above).
 
-`privacy_choices` lists the privacy levels a member may pick for a new upload, in display order, from the same list the website's pickers print (filter `mvs_privacy_choices`); `friends` appears only when BuddyPress Friends is active. `default_privacy` is the level a new upload starts on. Build the upload privacy picker from these two keys, and hide it when `features.user_privacy` is `false`: the server then applies the site default to every upload. Both keys were added in 2.8.1; an older site does not send them.
+`privacy_choices` lists the privacy levels a member may pick for a new upload, in display order, from the same list the website's pickers print (filter `mvs_privacy_choices`); `friends` appears only when BuddyPress Friends is active, and `custom` (Specific People) only with Pro: send the chosen people as `custom_users` with the upload or edit. `default_privacy` is the level a new upload starts on. Build the upload privacy picker from these two keys, and hide it when `features.user_privacy` is `false`: the server then applies the site default to every upload. Both keys were added in 2.8.1; an older site does not send them.
 
 `report_reasons` lists the reasons `POST /media|comments|users|messages/{id}/report` accepts, each `{ value, label }` with the label the website shows. Build a report picker from it so the app never offers a reason the server refuses. Added in 2.8.2; an older site does not send it, so hide Report on a reader that needs it.
 

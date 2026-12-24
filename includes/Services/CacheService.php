@@ -470,6 +470,11 @@ class CacheService {
 		// can change. Low-cardinality (5 keys total) so cost is bounded.
 		add_action( 'mvs_media_uploaded', array( $this, 'on_admin_aggregate_change' ) );
 		add_action( 'mvs_media_deleted', array( $this, 'on_admin_aggregate_change' ) );
+		add_action( 'mvs_media_trashed', array( $this, 'on_admin_aggregate_change' ) );
+		add_action( 'mvs_media_restored', array( $this, 'on_admin_aggregate_change' ) );
+		add_action( 'mvs_moderation_changed', array( $this, 'on_admin_aggregate_change' ) ); // Approving publishes the item.
+		add_action( 'save_post_mvs_album', array( $this, 'on_admin_aggregate_change' ) );
+		add_action( 'mvs_album_deleted', array( $this, 'on_admin_aggregate_change' ) );
 	}
 
 	/**

@@ -1947,7 +1947,7 @@ const { state, actions } = store( 'mvs/dashboard', {
 			} );
 			if ( res.ok ) {
 				state.favorites.items = state.favorites.items.filter( ( f ) => f.media_id !== mediaId );
-				sharedUI.actions.showToast( ( state.i18n?.removedFromFavorites || 'Removed from favorites.' ), 'success' );
+				sharedUI.actions.showToast( ( state.i18n?.removedFromFavorites || 'Removed from saved.' ), 'success' );
 			}
 		},
 

@@ -305,11 +305,11 @@ class ModerationQueue {
 						$update_messages = array(
 							'taken-down'      => __( 'Media moved to the trash and its reports resolved.', 'wpmediaverse' ),
 							'takedown-failed' => __( 'That media could not be removed. It may already be deleted.', 'wpmediaverse' ),
-							'approve'   => __( 'Media item approved.', 'wpmediaverse' ),
-							'reject'    => __( 'Media item rejected.', 'wpmediaverse' ),
-							'resolved'  => __( 'Report marked as resolved.', 'wpmediaverse' ),
-							'dismissed' => __( 'Report dismissed.', 'wpmediaverse' ),
-							'pending'   => __( 'Report reopened.', 'wpmediaverse' ),
+							'approve'         => __( 'Media item approved.', 'wpmediaverse' ),
+							'reject'          => __( 'Media item rejected.', 'wpmediaverse' ),
+							'resolved'        => __( 'Report marked as resolved.', 'wpmediaverse' ),
+							'dismissed'       => __( 'Report dismissed.', 'wpmediaverse' ),
+							'pending'         => __( 'Report reopened.', 'wpmediaverse' ),
 						);
 						if ( isset( $update_messages[ $updated ] ) ) {
 							echo esc_html( $update_messages[ $updated ] );
@@ -409,7 +409,7 @@ class ModerationQueue {
 						<?php wp_nonce_field( 'mvs_moderation_bulk', 'mvs_moderation_bulk_nonce' ); ?>
 
 						<div class="mvs-bulk-actions-bar">
-							<select name="mvs_bulk_action" id="mvs-bulk-action-select">
+							<select name="mvs_bulk_action" id="mvs-bulk-action-select" aria-label="<?php esc_attr_e( 'Bulk action', 'wpmediaverse' ); ?>">
 								<option value=""><?php esc_html_e( 'Bulk Actions', 'wpmediaverse' ); ?></option>
 								<option value="bulk_approve"><?php esc_html_e( 'Approve Selected', 'wpmediaverse' ); ?></option>
 								<option value="bulk_reject"><?php esc_html_e( 'Reject Selected', 'wpmediaverse' ); ?></option>

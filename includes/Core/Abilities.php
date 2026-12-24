@@ -346,7 +346,11 @@ class Abilities {
 				'execute_callback' => array( self::class, 'describe' ),
 				'output_schema'    => self::object_schema(
 					array(
-						'plugin'         => array( 'type' => 'string' ),
+						'name'           => array( 'type' => 'string' ),
+						'plugin'         => array(
+							'type'        => 'string',
+							'description' => __( 'The same as name, under the key used before 2.8.2.', 'wpmediaverse' ),
+						),
 						'version'        => array( 'type' => 'string' ),
 						'pro_active'     => array( 'type' => 'boolean' ),
 						'pro_version'    => array( 'type' => array( 'string', 'null' ) ),
@@ -517,8 +521,17 @@ class Abilities {
 				'execute_callback' => array( self::class, 'seed_demo' ),
 				'output_schema'    => self::object_schema(
 					self::DEMO_STATE + array(
-						'dry_run' => array( 'type' => 'boolean' ),
-						'notes'   => array( 'type' => 'string' ),
+						'dry_run'   => array( 'type' => 'boolean' ),
+						'created'   => array(
+							'type'        => 'object',
+							'description' => __( 'IDs of what was added, by kind: members, media, albums, collections.', 'wpmediaverse' ),
+						),
+						'counts'    => array(
+							'type'        => 'object',
+							'description' => __( 'How many of each kind were added, or would be with dry_run.', 'wpmediaverse' ),
+						),
+						'next_step' => array( 'type' => array( 'string', 'null' ) ),
+						'notes'     => array( 'type' => 'string' ),
 					)
 				),
 				'meta'             => array( 'annotations' => array() ),
@@ -695,7 +708,8 @@ class Abilities {
 		}
 		$setup = self::get_setup_state();
 		return array(
-			'plugin'         => 'MediaVerse',
+			'name'           => 'MediaVerse',
+			'plugin'         => 'MediaVerse', // shortcut: the key read before 2.8.2; drop in 2.9.0.
 			'version'        => defined( 'MVS_VERSION' ) ? MVS_VERSION : '',
 			'pro_active'     => defined( 'MVS_PRO_VERSION' ),
 			'pro_version'    => defined( 'MVS_PRO_VERSION' ) ? MVS_PRO_VERSION : null,
@@ -1027,28 +1041,50 @@ class Abilities {
 			return $script;
 		}
 		if ( ! empty( $input['dry_run'] ) ) {
+			list( , $plan ) = self::run_script( $script, true );
 			return array_merge(
 				self::get_demo_state(),
 				array(
-					'dry_run' => true,
-					'notes'   => __( 'Would add five demo members with photos, albums, collections, reactions and comments. Nothing was added.', 'wpmediaverse' ),
+					'dry_run'   => true,
+					'created'   => new \stdClass(),
+					'counts'    => $plan['planned'],
+					'next_step' => null,
+					'notes'     => __( 'Would add five demo members with photos, albums, collections, reactions and comments. Nothing was added.', 'wpmediaverse' ),
 				)
 			);
 		}
-		self::run_script( $script );
+		list( , $run ) = self::run_script( $script );
 
 		$state = self::get_demo_state();
-		if ( ! $state['seeded'] ) {
+		if ( ! $state['seeded'] || ! is_array( $run ) ) {
 			return new \WP_Error( 'mvs_demo_failed', __( 'The demo content could not be added.', 'wpmediaverse' ), array( 'status' => 500 ) );
 		}
 		$unused = array_values( array_intersect( array( 'kinds', 'profile', 'people', 'start_date', 'step' ), array_keys( array_filter( $input, static fn( $v ) => null !== $v && array() !== $v ) ) ) );
+		$counts = array_map( 'count', $run['created'] );
+		$notes  = array();
+		$labels = array(
+			'members'     => __( 'members', 'wpmediaverse' ),
+			'media'       => __( 'photos', 'wpmediaverse' ),
+			'albums'      => __( 'albums', 'wpmediaverse' ),
+			'collections' => __( 'collections', 'wpmediaverse' ),
+		);
+		foreach ( $run['planned'] as $kind => $planned ) {
+			if ( $counts[ $kind ] < $planned ) {
+				/* translators: 1: number added, 2: number planned, 3: what, such as photos or albums. */
+				$notes[] = sprintf( __( 'Only %1$d of %2$d %3$s could be added.', 'wpmediaverse' ), $counts[ $kind ], $planned, $labels[ $kind ] );
+			}
+		}
+		if ( $unused ) {
+			/* translators: %s: input names. */
+			$notes[] = sprintf( __( 'MediaVerse adds one fixed sample gallery, so it did not use: %s', 'wpmediaverse' ), implode( ', ', $unused ) );
+		}
 		return array_merge(
 			$state,
 			array(
-				'notes' => $unused
-					/* translators: %s: input names. */
-					? sprintf( __( 'MediaVerse adds one fixed sample gallery, so it did not use: %s', 'wpmediaverse' ), implode( ', ', $unused ) )
-					: '',
+				'created'   => $run['created'],
+				'counts'    => $counts,
+				'next_step' => null,
+				'notes'     => implode( ' ', $notes ),
 			)
 		);
 	}
@@ -1066,7 +1102,7 @@ class Abilities {
 		if ( is_wp_error( $script ) ) {
 			return $script;
 		}
-		$message = trim( wp_strip_all_tags( self::run_script( $script ) ) );
+		$message = trim( wp_strip_all_tags( self::run_script( $script )[0] ) );
 		if ( get_option( 'mvs_demo_seeded' ) ) {
 			return new \WP_Error( 'mvs_demo_failed', '' !== $message ? $message : __( 'The demo content could not be removed.', 'wpmediaverse' ), array( 'status' => 500 ) );
 		}
@@ -2612,14 +2648,22 @@ class Abilities {
 	}
 
 	/**
-	 * Run a demo script and return what it printed.
+	 * Run a demo script without its command-line progress lines.
 	 *
-	 * @param string $path Script path.
+	 * @param string $path             Script path.
+	 * @param bool   $mvs_demo_dry_run Read by the seeder: answer what it would make and stop.
+	 * @return array{0: string, 1: mixed} What it printed, and what it returned.
 	 */
-	private static function run_script( string $path ): string {
+	private static function run_script( string $path, bool $mvs_demo_dry_run = false ): array { // phpcs:ignore Generic.CodeAnalysis.UnusedFunctionParameter.FoundAfterLastUsed -- the script reads it.
+		$GLOBALS['mvs_demo_quiet'] = true;
 		ob_start();
-		require $path;
-		return (string) ob_get_clean();
+		try {
+			$result = require $path;
+		} finally {
+			$printed = (string) ob_get_clean();
+			unset( $GLOBALS['mvs_demo_quiet'] );
+		}
+		return array( $printed, $result );
 	}
 
 	// -------------------------------------------------------------------------
