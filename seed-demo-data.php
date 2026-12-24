@@ -786,7 +786,8 @@ if ( ! function_exists( 'mvs_seed_import_local_image' ) ) {
  */
 if ( ! function_exists( 'mvs_seed_log' ) ) {
 	function mvs_seed_log( $message, $type = 'log' ) {
-		if ( defined( 'WP_CLI' ) && WP_CLI ) {
+		// An ability answers with a result, also under WP-CLI, so it asks for silence.
+		if ( defined( 'WP_CLI' ) && WP_CLI && empty( $GLOBALS['mvs_demo_quiet'] ) ) {
 			if ( 'success' === $type ) {
 				WP_CLI::success( $message );
 			} elseif ( 'warning' === $type ) {
@@ -840,6 +841,23 @@ if ( get_option( 'mvs_demo_seeded' ) ) {
 	}
 	return;
 }
+
+// What a full run makes; a preview (the ability's dry_run) answers with it and stops here.
+$mvs_demo_planned = array(
+	'members'     => count( $demo_users ),
+	'media'       => count( $images ),
+	'albums'      => count( $albums_config ),
+	'collections' => count( $collections_config ),
+);
+if ( ! empty( $mvs_demo_dry_run ) ) {
+	return array( 'planned' => $mvs_demo_planned );
+}
+
+// Demo activity is not news: no email and no notification leaves the site while it is added.
+$mvs_demo_no_mail   = static fn() => true;
+$mvs_demo_no_notice = static fn() => false;
+add_filter( 'pre_wp_mail', $mvs_demo_no_mail, PHP_INT_MAX );
+add_filter( 'mvs_should_send_notification', $mvs_demo_no_notice, PHP_INT_MAX );
 
 // ---------------------------------------------------------------------------
 // Create demo users (if not exists).
@@ -943,6 +961,8 @@ if ( empty( $demo_user_ids ) ) {
 	if ( defined( 'DOING_AJAX' ) && DOING_AJAX ) {
 		wp_send_json_error( array( 'message' => 'No demo member could be created. Nothing was imported.' ) );
 	}
+	remove_filter( 'pre_wp_mail', $mvs_demo_no_mail, PHP_INT_MAX );
+	remove_filter( 'mvs_should_send_notification', $mvs_demo_no_notice, PHP_INT_MAX );
 	return;
 }
 $fallback_user_id = (int) reset( $demo_user_ids );
@@ -1038,6 +1058,8 @@ foreach ( $images as $idx => $img ) {
 mvs_seed_log( '' );
 mvs_seed_log( 'Creating albums...' );
 
+$created_albums = array();
+
 foreach ( $albums_config as $album_cfg ) {
 	$album_author = $fallback_user_id;
 	if ( ! empty( $album_cfg['user'] ) && isset( $demo_user_ids[ $album_cfg['user'] ] ) ) {
@@ -1095,6 +1117,7 @@ foreach ( $albums_config as $album_cfg ) {
 		}
 	}
 
+	$created_albums[] = (int) $album_id;
 	mvs_seed_log( "Created album #{$album_id}: {$album_cfg['title']} ({$position} items)", 'success' );
 }
 
@@ -1104,6 +1127,8 @@ foreach ( $albums_config as $album_cfg ) {
 
 mvs_seed_log( '' );
 mvs_seed_log( 'Creating smart collections...' );
+
+$created_collections = array();
 
 foreach ( $collections_config as $col_cfg ) {
 	// Idempotency guard: re-running the seeder must NOT stack duplicate
@@ -1152,6 +1177,7 @@ foreach ( $collections_config as $col_cfg ) {
 		( new \WPMediaVerse\Services\CollectionService() )->save_rules( $col_id, $col_cfg['rules'] );
 	}
 
+	$created_collections[] = (int) $col_id;
 	mvs_seed_log( "Created collection #{$col_id}: {$col_cfg['title']} ({$col_cfg['type']})", 'success' );
 }
 
@@ -1709,8 +1735,8 @@ mvs_seed_log( '' );
 mvs_seed_log( 'Demo data import complete!', 'success' );
 mvs_seed_log( '  Demo users: ' . count( $demo_user_ids ) );
 mvs_seed_log( '  Media items: ' . count( $created_media ) );
-mvs_seed_log( '  Albums: ' . count( $albums_config ) );
-mvs_seed_log( '  Collections: ' . count( $collections_config ) );
+mvs_seed_log( '  Albums: ' . count( $created_albums ) );
+mvs_seed_log( '  Collections: ' . count( $created_collections ) );
 mvs_seed_log( '  Categories: 6 (Nature, Architecture, Portraits, Food, Travel, Technology)' );
 mvs_seed_log( '  Tags: 50+' );
 mvs_seed_log( '  Comments: ' . $comment_count );
@@ -1741,13 +1767,16 @@ update_option( 'mvs_demo_seeded', time(), false );
 wp_cache_delete( 'mvs_overview_stats', 'wpmediaverse' );
 wp_cache_delete( 'mvs_overview_recent', 'wpmediaverse' );
 
+remove_filter( 'pre_wp_mail', $mvs_demo_no_mail, PHP_INT_MAX );
+remove_filter( 'mvs_should_send_notification', $mvs_demo_no_notice, PHP_INT_MAX );
+
 // AJAX response.
 if ( defined( 'DOING_AJAX' ) && DOING_AJAX ) {
 	$ajax_msg = sprintf(
 		'Imported %d media items, %d albums, %d collections, %d reactions, %d comments, %d favorites, %d follows.',
 		count( $created_media ),
-		count( $albums_config ),
-		count( $collections_config ),
+		count( $created_albums ),
+		count( $created_collections ),
 		$reaction_count,
 		$comment_count,
 		$favorite_count,
@@ -1763,3 +1792,13 @@ if ( defined( 'DOING_AJAX' ) && DOING_AJAX ) {
 	}
 	wp_send_json_success( array( 'message' => $ajax_msg ) );
 }
+
+return array(
+	'planned' => $mvs_demo_planned,
+	'created' => array(
+		'members'     => array_values( array_map( 'intval', $demo_user_ids ) ),
+		'media'       => array_column( $created_media, 'media_id' ),
+		'albums'      => $created_albums,
+		'collections' => $created_collections,
+	),
+);

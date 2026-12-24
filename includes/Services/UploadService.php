@@ -199,7 +199,7 @@ class UploadService {
 		if ( get_option( 'mvs_strip_exif', true ) && $this->is_image( $mime ) ) {
 			$this->strip_exif( $file['tmp_name'] );
 		}
-		$refused = $this->is_image( $mime ) ? ImageMetadataStripper::refusal( $file['tmp_name'] ) : null;
+		$refused = $this->is_image( $mime ) ? ImageMetadataStripper::refusal( $file['tmp_name'], $mime ) : null;
 		if ( $refused ) {
 			return $refused;
 		}

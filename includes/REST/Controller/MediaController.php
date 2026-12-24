@@ -1666,7 +1666,7 @@ class MediaController extends WP_REST_Controller {
 		if ( get_option( 'mvs_strip_exif', true ) && 0 === strpos( (string) $mime, 'image/' ) ) {
 			$upload_service->strip_exif( $file['tmp_name'] );
 		}
-		$refused = 0 === strpos( (string) $mime, 'image/' ) ? \WPMediaVerse\Services\ImageMetadataStripper::refusal( $file['tmp_name'] ) : null;
+		$refused = 0 === strpos( (string) $mime, 'image/' ) ? \WPMediaVerse\Services\ImageMetadataStripper::refusal( $file['tmp_name'], (string) $mime ) : null;
 		if ( $refused ) {
 			return $refused;
 		}

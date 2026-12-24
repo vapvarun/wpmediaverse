@@ -201,6 +201,7 @@ Specific People privacy works, comment counts stay right, messages handle reacti
 * Fix      - With Members Only or a private community on, the album and collection lists, tag and category pages and their feeds ask visitors to sign in, and WordPress's own media list leaves out members' profile pictures.
 * Fix      - A member whose account is waiting to be deleted can sign in to the app again to cancel it.
 * Fix      - Apps can set Specific People privacy: the people are sent with the upload, edit or bulk change, and a change without anyone named is refused.
+* Fix      - Demo content from an administrators' tool adds all its photos, sends no email or notification, and says when something could not be added.
 * Security - The app sign-in password field accepts the account password only.
 * Security - A private or members-only album or collection has no embed card for anyone, and a card saved before it went hidden stops showing.
 * Security - Message moderation reads the text as the reader sees it, link addresses and titles included, so a coded word or a hidden link cannot pass the word filter.
