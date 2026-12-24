@@ -3,7 +3,7 @@
  * Prints text in our blocks and shortcodes exactly as it was typed.
  *
  * @package WPMediaVerse\Blocks
- * @since   2.8.3
+ * @since   2.8.2
  */
 
 namespace WPMediaVerse\Blocks;

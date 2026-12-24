@@ -8,6 +8,7 @@ import { __ } from '@wordpress/i18n';
 import { useState, useEffect } from '@wordpress/element';
 import apiFetch from '@wordpress/api-fetch';
 import { addQueryArgs } from '@wordpress/url';
+import { plainText } from '../../../assets/js/frontend/plain-text.js';
 
 /**
  * Search-and-pick list over a MediaVerse REST collection, so no block asks an
@@ -154,7 +155,7 @@ export function EntityPicker( {
 									whiteSpace: 'nowrap',
 								} }
 							>
-								{ item.title ||
+								{ plainText( item.title ) ||
 									__( 'Untitled', 'wpmediaverse' ) }
 							</span>
 						</button>

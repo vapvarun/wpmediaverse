@@ -1053,6 +1053,44 @@ class TemplateHelpers implements TemplateHelpersInterface {
 		return sanitize_textarea_field( str_replace( '<', '&lt;', (string) preg_replace( '/&(?=#?[a-z0-9]+;)/i', '&amp;', $typed ) ) );
 	}
 
+	/**
+	 * A typed one-line title, ready to store: a "<" is text and is kept as "&lt;", where WordPress would drop what follows.
+	 *
+	 * Codes already there stay, unlike in plain_text_to_save(): the MediaVerse app sends "<" as "&lt;", and a title can be
+	 * cleaned twice on its way in. Read it back with as_typed().
+	 *
+	 * @since 2.8.2
+	 *
+	 * @param mixed $typed Title from a request; a list gives ''.
+	 * @return string
+	 */
+	public static function title_to_save( $typed ): string {
+		return is_scalar( $typed ) ? sanitize_text_field( str_replace( '<', '&lt;', (string) $typed ) ) : '';
+	}
+
+	/**
+	 * A typed description, ready to store: formatting WordPress allows in a post stays, any other "<" is kept as "&lt;".
+	 *
+	 * The same rule as Listora's listing description (wb_listora_clean_html()). Cleaning twice changes nothing.
+	 *
+	 * @since 2.8.2
+	 *
+	 * @param mixed $typed Description from a request; a list gives ''.
+	 * @return string
+	 */
+	public static function description_to_save( $typed ): string {
+		if ( ! is_scalar( $typed ) ) {
+			return '';
+		}
+		$typed = (string) $typed;
+		$tags  = implode( '|', array_map( 'preg_quote', array_keys( wp_kses_allowed_html( 'post' ) ) ) );
+		// An attribute needs a value, so "a<b and c>d" is text. Possessive (++, *+): no backtracking on long input.
+		$attributes = '(?:\s*+(?:(?:allowfullscreen|autoplay|controls|disabled|hidden|loop|muted|nowrap|open|playsinline|reversed)(?=[\s/>])|[^\s"\'<>/=]++\s*+=\s*+(?:"[^"]*+"|\'[^\']*+\'|[^\s"\'<>]++)))*+';
+		$kept       = preg_replace( '~<(?!!--|/?(?:' . $tags . ')(?=[\s/>])' . $attributes . '\s*+/?>)~i', '&lt;', $typed );
+
+		return wp_kses_post( $kept ?? $typed );
+	}
+
 	public static function privacy_options( string $selected = '' ): void {
 		$choices = self::privacy_choices();
 

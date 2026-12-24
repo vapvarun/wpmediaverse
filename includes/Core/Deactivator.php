@@ -55,6 +55,8 @@ class Deactivator {
 		\WPMediaVerse\Social\CommentService::RECOUNT_HOOK,
 		\WPMediaVerse\Messaging\ChatFiles::HOOK,
 		\WPMediaVerse\Taxonomies\MediaTag::FORGET_HOOK,
+		\WPMediaVerse\Taxonomies\StoredTermNames::REFRESH_HOOK,
+		\WPMediaVerse\Taxonomies\StoredTermNames::REPAIR_HOOK,
 		\WPMediaVerse\Services\MediaFileRotator::HOOK,
 		\WPMediaVerse\Services\MediaFileRotator::LEGACY_HOOK,
 		\WPMediaVerse\Services\StorageService::PURGE_HOOK,
@@ -80,6 +82,8 @@ class Deactivator {
 		'mvs_user_deletion_purge',
 		\WPMediaVerse\Social\CommentService::RECOUNT_HOOK,
 		\WPMediaVerse\Taxonomies\MediaTag::FORGET_HOOK,
+		\WPMediaVerse\Taxonomies\StoredTermNames::REFRESH_HOOK,
+		\WPMediaVerse\Taxonomies\StoredTermNames::REPAIR_HOOK,
 		\WPMediaVerse\Services\MediaFileRotator::HOOK,
 		\WPMediaVerse\Services\StorageService::PURGE_HOOK,
 	);

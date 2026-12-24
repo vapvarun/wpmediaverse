@@ -278,7 +278,7 @@ class CommentController extends WP_REST_Controller {
 		// The comment-permission gate now lives in CommentService::add() (the
 		// single write path) so every client is covered, not just this route.
 
-		$content = sanitize_textarea_field( $request->get_param( 'content' ) );
+		$content = \WPMediaVerse\Core\TemplateHelpers::plain_text_to_save( (string) $request->get_param( 'content' ) );
 		if ( empty( $content ) ) {
 			return new WP_Error( 'mvs_empty_comment', __( 'Comment content is required.', 'wpmediaverse' ), array( 'status' => 400 ) );
 		}
@@ -382,7 +382,7 @@ class CommentController extends WP_REST_Controller {
 			);
 		}
 
-		$content = sanitize_textarea_field( $request->get_param( 'content' ) );
+		$content = \WPMediaVerse\Core\TemplateHelpers::plain_text_to_save( (string) $request->get_param( 'content' ) );
 		if ( empty( $content ) ) {
 			return new WP_Error( 'mvs_empty_comment', __( 'Comment content is required.', 'wpmediaverse' ), array( 'status' => 400 ) );
 		}
@@ -390,7 +390,7 @@ class CommentController extends WP_REST_Controller {
 		$result = wp_update_comment(
 			array(
 				'comment_ID'      => $comment_id,
-				'comment_content' => $content,
+				'comment_content' => wp_slash( wp_kses_post( $content ) ), // Unslashed when saved: a typed backslash stays.
 			)
 		);
 

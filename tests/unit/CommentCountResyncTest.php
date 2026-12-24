@@ -75,6 +75,56 @@ class CommentCountResyncTest extends WP_UnitTestCase {
 		$this->assertSame( 3, $this->stats_count(), 'Approve again' );
 	}
 
+	private function stats_rows( int $media_id ): int {
+		global $wpdb;
+		return (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM {$wpdb->prefix}mvs_media_stats WHERE media_id = %d", $media_id ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+	}
+
+	/** Card 10634796733: a deleted item recounts nothing and leaves no statistics row and no comment, trashed ones included. */
+	public function test_deleting_the_item_recounts_nothing_and_leaves_nothing(): void {
+		$comments = Plugin::container()->get( 'comments' );
+		$ids      = array();
+		foreach ( range( 1, 5 ) as $n ) {
+			$ids[] = $comments->add( $this->media, $this->member, "Comment {$n}" );
+		}
+		$ids[] = $comments->add( $this->media, $this->member, 'A reply', $ids[0] );
+		wp_trash_comment( $ids[1] );
+		wp_spam_comment( $ids[2] );
+
+		$counts = 0;
+		$watch  = static function ( $sql ) use ( &$counts ) {
+			$counts += (int) ( false !== strpos( $sql, 'mvs_media_stats (media_id, comments' ) );
+			return $sql;
+		};
+		add_filter( 'query', $watch );
+		Plugin::container()->get( 'media_repository' )->delete_cascade( $this->media );
+		remove_filter( 'query', $watch );
+
+		$this->assertSame( 0, $counts, 'No count is written.' );
+		$this->assertSame( 0, $this->stats_rows( $this->media ) );
+		$this->assertSame( array(), array_filter( array_map( 'get_comment', $ids ) ), 'Every comment is gone.' );
+	}
+
+	/** A trashed comment that an older version left behind does not bring the row back when it is removed. */
+	public function test_an_old_leftover_comment_does_not_bring_the_row_back(): void {
+		$gone = 987654;
+		$id   = self::factory()->comment->create( array( 'comment_type' => CommentService::COMMENT_TYPE ) );
+		update_comment_meta( $id, CommentService::MEDIA_META_KEY, $gone );
+		wp_delete_comment( $id, true );
+		$this->assertSame( 0, $this->stats_rows( $gone ) );
+	}
+
+	/** Migration v52 removes the rows that 2.8.2 left, never a live item's or an album's. */
+	public function test_the_update_removes_only_rows_without_media(): void {
+		global $wpdb;
+		$album = self::factory()->post->create( array( 'post_type' => 'mvs_album' ) );
+		foreach ( array( 987655, $album ) as $id ) {
+			$wpdb->replace( $wpdb->prefix . 'mvs_media_stats', array( 'media_id' => $id ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+		}
+		( new \ReflectionMethod( \WPMediaVerse\Core\Migrator::class, 'migrate_to_52' ) )->invoke( new \WPMediaVerse\Core\Migrator() );
+		$this->assertSame( array( 0, 1, 1 ), array_map( array( $this, 'stats_rows' ), array( 987655, $album, $this->media ) ) );
+	}
+
 	private function set_stored( int $media_id, int $count ): void {
 		global $wpdb;
 		$wpdb->update( $wpdb->prefix . 'mvs_media_stats', array( 'comments' => $count ), array( 'media_id' => $media_id ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery

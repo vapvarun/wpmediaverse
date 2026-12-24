@@ -138,7 +138,7 @@ async function loadPage( ctx, grid, page ) {
 		url.searchParams.set( 'page', page );
 		url.searchParams.set( 'per_page', ctx.perPage );
 		if ( ctx.filter ) url.searchParams.set( 'media_type', ctx.filter );
-		if ( ctx.search ) url.searchParams.set( 's', ctx.search );
+		// Not ctx.search: the box only suggests, so its text never changes what the grid holds.
 
 		const res = await window.mvsRest.restFetch( url.toString(), { signal: aborter.signal } );
 		if ( feedAborters.get( key ) !== aborter ) return;

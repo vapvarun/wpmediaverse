@@ -208,6 +208,7 @@ class MediaRepository implements MediaRepositoryInterface {
 		self::$blocked_cache     = array();
 		self::$tile_counts       = array();
 		self::$tile_kinds        = array();
+		self::$cpt_id_memo       = array();
 	}
 
 	/**
@@ -7724,20 +7725,7 @@ class MediaRepository implements MediaRepositoryInterface {
 		foreach ( self::MEDIA_CHILD_TABLES as $child_table ) {
 			$wpdb->delete( $wpdb->prefix . $child_table, $where, $format ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
 		}
-		// Media comments are detached from the post-ID space (comment_post_ID = 0)
-		// and linked to the media via comment meta; delete each + its meta.
-		$mvs_comment_ids = get_comments(
-			array(
-				'type'       => \WPMediaVerse\Social\CommentService::COMMENT_TYPE,
-				'meta_key'   => \WPMediaVerse\Social\CommentService::MEDIA_META_KEY, // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_key
-				'meta_value' => (string) $media_id, // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_value
-				'fields'     => 'ids',
-				'number'     => 0,
-			)
-		);
-		foreach ( $mvs_comment_ids as $mvs_comment_id ) {
-			wp_delete_comment( (int) $mvs_comment_id, true );
-		}
+		\WPMediaVerse\Social\CommentService::delete_all_of_media( $media_id );
 
 		// Taxonomy term relationships are keyed by media_id as the object id
 		// (mvs_tag / mvs_category are registered against the media object type,

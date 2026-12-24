@@ -410,7 +410,7 @@ class UploadService {
 
 		$file_url = $driver->url( $dest_path );
 
-		$title = ! empty( $args['title'] ) ? sanitize_text_field( $args['title'] ) : FilenameStrategy::title_from( (string) $file['name'] );
+		$title = ! empty( $args['title'] ) ? \WPMediaVerse\Core\TemplateHelpers::title_to_save( $args['title'] ) : FilenameStrategy::title_from( (string) $file['name'] );
 
 		// Determine status. MediaVerse is a community/engagement platform: any
 		// logged-in member's upload publishes immediately by default.
@@ -448,7 +448,7 @@ class UploadService {
 		// row that nothing ever published. An importer may pass the source time.
 		$created_at = \WPMediaVerse\Core\Dates::resolve_backdate( isset( $args['created_at'] ) ? (string) $args['created_at'] : null ) ?? current_time( 'mysql', true );
 
-		$description = ! empty( $args['description'] ) ? wp_kses_post( $args['description'] ) : '';
+		$description = ! empty( $args['description'] ) ? \WPMediaVerse\Core\TemplateHelpers::description_to_save( $args['description'] ) : '';
 
 		/**
 		 * Fires just before the media record is created.

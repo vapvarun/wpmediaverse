@@ -104,8 +104,8 @@ class MVS_CSS {
 	 * so they read the --mvs-* variables instead (font-size as a share of the block size), and fall
 	 * back to their usual look when nothing is set.
 	 *
-	 * @param array  $attrs Block attributes.
-	 * @param string $key   fontSize, fontSizeTablet or fontSizeMobile.
+	 * @param array<string, mixed> $attrs Block attributes.
+	 * @param string               $key   fontSize, fontSizeTablet or fontSizeMobile.
 	 * @return string[] The declaration, or none when the size is not set.
 	 */
 	private static function font_size_rule( $attrs, string $key ): array {

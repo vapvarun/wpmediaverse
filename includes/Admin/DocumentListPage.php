@@ -228,9 +228,9 @@ class DocumentListPage {
 		$repo = Plugin::container()->get( 'media_repository' );
 
 		// phpcs:disable WordPress.Security.NonceVerification.Missing -- verified above.
-		$title       = isset( $_POST['mvs_title'] ) ? sanitize_text_field( wp_unslash( $_POST['mvs_title'] ) ) : '';
+		$title       = isset( $_POST['mvs_title'] ) ? \WPMediaVerse\Core\TemplateHelpers::title_to_save( wp_unslash( $_POST['mvs_title'] ) ) : '';
 		$slug        = isset( $_POST['mvs_slug'] ) ? sanitize_title( wp_unslash( $_POST['mvs_slug'] ) ) : '';
-		$description = isset( $_POST['mvs_description'] ) ? wp_kses_post( wp_unslash( $_POST['mvs_description'] ) ) : '';
+		$description = isset( $_POST['mvs_description'] ) ? \WPMediaVerse\Core\TemplateHelpers::description_to_save( wp_unslash( $_POST['mvs_description'] ) ) : '';
 		$privacy     = isset( $_POST['mvs_privacy'] ) ? sanitize_key( wp_unslash( $_POST['mvs_privacy'] ) ) : '';
 		$tags_raw    = isset( $_POST['mvs_tags'] ) ? sanitize_text_field( wp_unslash( $_POST['mvs_tags'] ) ) : '';
 		// phpcs:enable WordPress.Security.NonceVerification.Missing

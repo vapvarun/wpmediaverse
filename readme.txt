@@ -133,6 +133,8 @@ Specific People privacy works, comment counts stay right, messages handle reacti
 * New      - The BuddyPress composer's "Who can see this post" shows from the start and also applies to a text-only update.
 * New      - Administrators' tools (the abilities REST API, an MCP bridge, an AI chat) can set up MediaVerse, change its settings, add or remove demo content, and manage media, albums, collections, moderation and reports.
 * New      - More abilities for administrators' tools: tags, categories, deleting albums and collections, smart collection rules, member storage limits and suspension, trash and restore, removing reported media and running the AI review again; lists answer 10 rows with a link to the admin screen, and every ability says what it answers.
+* Improve  - The small texts in a chat message are easier to read.
+* Improve  - Explore and message lists ask the database less often.
 * Improve  - Every empty Explore feed shows one panel that says why it is empty: unknown tag or category, no search results, nothing of that type, or no media yet.
 * Improve  - Member search leaves out people blocked either way, suspended members and spam accounts.
 * Improve  - An expired signed link to members-only, followers or private media still opens for a signed-in member who may see it.
@@ -142,6 +144,13 @@ Specific People privacy works, comment counts stay right, messages handle reacti
 * Improve  - On a phone, the chat panel's conversation list scrolls inside the panel.
 * Improve  - Adding demo content through an ability can preview first with dry_run.
 * Improve  - The chat poll says when each other member last read the conversation, so apps refresh "Seen" without reloading the chat.
+* Fix      - A "<" typed in the title or description of a photo, album, collection or document is kept.
+* Fix      - Comments and the details of a report keep everything a member types, backslashes included.
+* Fix      - A renamed or deleted category or tag shows correctly on its media at once. The update corrects stored category names in the background.
+* Fix      - Deleting media also deletes its statistics. The update removes statistics whose media is already gone.
+* Fix      - The number of unread messages is correct after every message.
+* Fix      - Load More on Explore works while the member suggestion box is shown.
+* Fix      - In the upload block on a phone, the privacy list stays inside its box.
 * Fix      - A media link whose name is only digits (camera files such as 1000136963.jpg) opens that item, not a missing page or another item; new uploads get a name such as media-1000136963.
 * Fix      - Hide on Desktop, Tablet and Mobile now works on every block; a block already set to hide starts hiding after the update.
 * Fix      - Specific People privacy now opens an item to the people listed; before, nobody on the list could see it.
@@ -184,6 +193,7 @@ Specific People privacy works, comment counts stay right, messages handle reacti
 * Security - The app sign-in password field accepts the account password only.
 * Security - A private or members-only album or collection has no embed card for anyone, and a card saved before it went hidden stops showing.
 * Security - Message moderation reads the text as the reader sees it, link addresses and titles included, so a coded word or a hidden link cannot pass the word filter.
+* Dev      - The REST docs say that titles, names and comments are sent as stored: decode HTML entities once.
 * Dev      - GET /mvs/v1/app/config carries the app contract: app, contract_version, app_enabled, links and messaging.max_pinned. The app connects only when a plugin answers mvs_app_enabled with true; Pro does while its licence is active.
 * Dev      - App sign-in answers in the standard shape, refuses where the app is turned off, and a reconnect replaces only our own app's older credentials.
 * Dev      - Push keeps one device row per app install, names the app with app_id, and answers the host's mediaverse_app_reaches_user filter.
@@ -197,7 +207,7 @@ Specific People privacy works, comment counts stay right, messages handle reacti
 * Dev      - /feed, /me/notifications and /media send the next page's cursor in X-MVS-Next-Cursor, and media queries take authors_not_in and search_tags.
 * Dev      - /mvs/v1/app/config carries report_reasons and the shared branding block, and follower and following lists carry follow_requested.
 * Dev      - New TemplateHelpers::as_typed() gives a saved title, description or comment back as typed, for scripts and edit fields.
-* Dev      - Templates updated (2.8.2): album.php, explore.php, partials/chat-message.php, partials/chat-panel.php, partials/dashboard-content.php.
+* Dev      - Templates updated (2.8.2): album.php, explore.php, media-single.php, partials/chat-media-card.php, partials/chat-message.php, partials/chat-panel.php, partials/dashboard-content.php.
 * Dev      - The placeholder abilities are replaced by working ones. New filters mvs_ability_public, mvs_abilities_rest_table, mvs_ability_setting_rules and mvs_file_types_field_present, and action mvs_abilities_register_settings.
 * Compat   - Requires WPMediaVerse Pro 2.8.2 when Pro is active. Install both updates together.
 

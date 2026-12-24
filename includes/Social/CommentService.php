@@ -111,8 +111,46 @@ class CommentService {
 	public static function resync_after_delete( $comment_id ): void {
 		$media_id = self::$deleting[ (int) $comment_id ] ?? 0;
 		unset( self::$deleting[ (int) $comment_id ] );
-		if ( $media_id ) {
+		if ( $media_id && $media_id !== self::$media_being_deleted ) {
 			self::sync_stats( $media_id );
+		}
+	}
+
+	/**
+	 * The media item being deleted, whose comments need no recount.
+	 *
+	 * @var int
+	 */
+	private static $media_being_deleted = 0;
+
+	/**
+	 * Delete every comment of a media item that is itself being deleted, trashed and spam ones included.
+	 *
+	 * Media comments are detached from the post-ID space (comment_post_ID = 0) and linked to the media by comment meta.
+	 *
+	 * @since 2.8.2
+	 *
+	 * @param int $media_id Media ID.
+	 */
+	public static function delete_all_of_media( int $media_id ): void {
+		$previous                  = self::$media_being_deleted;
+		self::$media_being_deleted = $media_id;
+		try {
+			$comment_ids = get_comments(
+				array_merge(
+					self::media_scope_args( $media_id ),
+					array(
+						'status' => 'any',
+						'fields' => 'ids',
+						'number' => 0,
+					)
+				)
+			);
+			foreach ( $comment_ids as $comment_id ) {
+				wp_delete_comment( (int) $comment_id, true );
+			}
+		} finally {
+			self::$media_being_deleted = $previous;
 		}
 	}
 
@@ -246,7 +284,7 @@ class CommentService {
 			return 0;
 		}
 
-		$normalised = trim( $content );
+		$normalised = trim( wp_kses_post( $content ) ); // As add() stores it.
 		if ( '' === $normalised ) {
 			return 0;
 		}
@@ -398,8 +436,8 @@ class CommentService {
 			array(
 				'comment_post_ID'  => 0,
 				'user_id'          => $user_id,
-				'comment_author'   => $user->display_name,
-				'comment_content'  => wp_kses_post( $content ),
+				'comment_author'   => wp_slash( $user->display_name ), // Both are unslashed when saved.
+				'comment_content'  => wp_slash( wp_kses_post( $content ) ),
 				'comment_type'     => self::COMMENT_TYPE,
 				'comment_parent'   => $parent_id,
 				'comment_approved' => 1,
@@ -881,6 +919,11 @@ class CommentService {
 	 * @param int $media_id Media post ID.
 	 */
 	private static function sync_stats( int $media_id ): void {
+		// Before 2.8.2 a deleted item left its trashed comments behind: removing one must not bring its row back.
+		if ( ! \WPMediaVerse\Core\Plugin::container()->get( 'media_repository' )->exists( $media_id ) ) {
+			return;
+		}
+
 		$total = (int) get_comments(
 			array_merge(
 				self::media_scope_args( $media_id ),

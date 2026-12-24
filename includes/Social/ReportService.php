@@ -645,7 +645,9 @@ class ReportService {
 	 * @return bool True if either has blocked the other.
 	 */
 	public function is_blocked_either_way( int $user_a, int $user_b ): bool {
-		return $this->is_blocked( $user_a, $user_b ) || $this->is_blocked( $user_b, $user_a );
+		// This order loads $user_a's relations once and both answers come from them, so a list asking about one member
+		// against many costs one query. Callers pass the constant side first.
+		return $this->is_blocked( $user_b, $user_a ) || $this->is_blocked( $user_a, $user_b );
 	}
 
 	/**

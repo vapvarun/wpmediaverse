@@ -113,6 +113,67 @@ class MessagingCursorTest extends WP_UnitTestCase {
 		$this->assertSame( '', $newer, 'The newest message reached.' );
 	}
 
+	/** A page read forward that is not full still names the older side, and one row around a message the newer side. */
+	public function test_forward_and_one_row_pages_name_the_side_that_has_more(): void {
+		[ $ids, $next, $newer ] = $this->read(
+			'/messages',
+			array(
+				'per_page' => 5,
+				'after'    => $this->ids[6],
+			)
+		);
+		$this->assertSame( array_slice( $this->ids, 7 ), $ids );
+		$this->assertSame( (string) $this->ids[7], $next, 'Seven older messages exist.' );
+		$this->assertSame( '', $newer );
+
+		[ $ids, $next ] = $this->read(
+			'/messages',
+			array(
+				'per_page' => 5,
+				'after'    => $this->ids[8],
+			)
+		);
+		$this->assertSame( array(), $ids );
+		[ $older ] = $this->read(
+			'/messages',
+			array(
+				'per_page' => 1,
+				'before'   => (int) $next,
+			)
+		);
+		$this->assertSame( array( $this->ids[8] ), $older, 'An empty page continues back from the message it started at.' );
+
+		[ $ids, $next, $newer ] = $this->read(
+			'/messages',
+			array(
+				'per_page' => 1,
+				'around'   => $this->ids[4],
+			)
+		);
+		$this->assertSame( array( $this->ids[4] ), $ids );
+		$this->assertSame( array( (string) $this->ids[4], (string) $this->ids[4] ), array( $next, $newer ) );
+
+		[ , $next, $newer ] = $this->read(
+			'/messages',
+			array(
+				'per_page' => 1,
+				'around'   => $this->ids[8],
+			)
+		);
+		$this->assertSame( array( (string) $this->ids[8], '' ), array( $next, $newer ), 'Nothing is newer than the last message.' );
+	}
+
+	/** Two messages inside 30 seconds make one notification, but both count as unread. */
+	public function test_a_second_quick_message_is_counted_as_unread(): void {
+		global $wpdb;
+		$wpdb->update( $wpdb->prefix . 'mvs_conversation_participants', array( 'last_read_at' => null ), array( 'user_id' => $this->them ) );
+		$start = $this->service->get_total_unread( $this->them );
+		$this->send( $this->me, 'one more' );
+		$this->assertSame( $start + 1, $this->service->get_total_unread( $this->them ) );
+		$this->send( $this->me, 'and another' );
+		$this->assertSame( $start + 2, $this->service->get_total_unread( $this->them ) );
+	}
+
 	public function test_search_pages_newest_first_without_overlap(): void {
 		[ $p1, $next ] = $this->read(
 			'/messages/search',

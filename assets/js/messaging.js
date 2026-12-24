@@ -388,6 +388,8 @@ function enrichMessage( msg ) {
 	// Show text content alongside attachments when both are present.
 	// The shown text is its own field: content stays the stored HTML, so a re-enrich never decodes twice.
 	msg.text           = messageText( msg.content );
+	msg.mediaTitle     = messageText( msg.media_share?.title );
+	msg.attachmentName = messageText( msg.attachment?.name );
 	msg.hasTextContent = !! msg.text.trim();
 	msg.noTextContent  = ! msg.hasTextContent;
 

@@ -19,7 +19,7 @@ class Migrator {
 	 */
 	const LOCK_NAME = 'mvs_migrator';
 
-	const CURRENT_VERSION = 51;
+	const CURRENT_VERSION = 52;
 
 	/**
 	 * Tables older versions created that no current version does. Uninstall
@@ -362,6 +362,17 @@ class Migrator {
 	 */
 	private function migrate_to_50(): void {
 		Jobs::when_ready( array( \WPMediaVerse\Social\CommentService::class, 'queue_recount' ) );
+	}
+
+	/**
+	 * v52 - statistics rows left behind by deleted media go, and stored category names are checked against the
+	 * categories in the background.
+	 *
+	 * @since 2.8.2
+	 */
+	private function migrate_to_52(): void {
+		( new \WPMediaVerse\Repository\MediaRepository() )->delete_rows_without_media( 'mvs_media_stats' );
+		Jobs::when_ready( array( \WPMediaVerse\Taxonomies\StoredTermNames::class, 'queue_repair' ) );
 	}
 
 	/**

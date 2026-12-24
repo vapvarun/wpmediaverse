@@ -464,6 +464,22 @@ class MediaIntegrityRepository {
 	}
 
 	/**
+	 * Media carrying a meta field, in id order after a cursor.
+	 *
+	 * @since 2.8.2
+	 *
+	 * @param string $meta_key Meta key.
+	 * @param int    $after    Last id already read.
+	 * @param int    $limit    Most ids to return.
+	 * @return int[]
+	 */
+	public function media_ids_with_meta( string $meta_key, int $after, int $limit ): array {
+		global $wpdb;
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery
+		return array_map( 'intval', $wpdb->get_col( $wpdb->prepare( "SELECT DISTINCT media_id FROM {$wpdb->prefix}mvs_media_meta WHERE meta_key = %s AND media_id > %d ORDER BY media_id LIMIT %d", $meta_key, $after, $limit ) ) );
+	}
+
+	/**
 	 * `%s` placeholder list for an IN() clause.
 	 *
 	 * @param array $values Values that will be bound.

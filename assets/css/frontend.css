@@ -5918,6 +5918,8 @@ a.mvs-dashboard-card-title:hover {
 }
 
 .mvs-upload-privacy {
+    max-width: 100%;
+    box-sizing: border-box;
     margin-top: 12px;
     padding: 6px 12px;
     border: 1px solid var(--mvs-border-control);

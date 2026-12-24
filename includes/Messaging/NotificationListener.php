@@ -63,6 +63,9 @@ class NotificationListener {
 			return;
 		}
 		foreach ( $recipient_ids as $recipient_id ) {
+			// Every message changes the unread count, also one the 30 second check below keeps quiet.
+			delete_transient( 'mvs_dm_unread_' . $recipient_id );
+
 			// Skip muted conversations — one shared check (expiry/auto-unmute
 			// included) that a host bridge must also honour.
 			if ( $this->service->is_conversation_muted( $conversation_id, $recipient_id ) ) {
@@ -75,9 +78,6 @@ class NotificationListener {
 				continue;
 			}
 			set_transient( $coalesce_key, true, MessagingService::COALESCE_SECONDS );
-
-			// Invalidate unread cache.
-			delete_transient( 'mvs_dm_unread_' . $recipient_id );
 
 			// Always through create(): on a BuddyNext site new_message is host-owned there, so it stores no bell row
 			// or email of its own but still pushes to the member's MediaVerse app (owner decision 8, 2.8.2).

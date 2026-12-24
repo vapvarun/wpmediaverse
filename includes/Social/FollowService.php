@@ -11,6 +11,8 @@
 
 namespace WPMediaVerse\Social;
 
+use WPMediaVerse\Repository\FollowRepository;
+
 defined( 'ABSPATH' ) || exit;
 
 /**
@@ -50,6 +52,8 @@ class FollowService {
 		if ( $blocked ) {
 			return false;
 		}
+
+		$this->primed = array();
 
 		/**
 		 * Filters whether a follow may be recorded.
@@ -118,6 +122,7 @@ class FollowService {
 	 */
 	public function unfollow( int $follower_id, int $following_id ): bool {
 		global $wpdb;
+		$this->primed = array();
 
 		$deleted = $wpdb->delete( // phpcs:ignore WordPress.DB.DirectDatabaseQuery
 			$wpdb->prefix . 'mvs_follows',
@@ -166,6 +171,10 @@ class FollowService {
 	 * @return bool
 	 */
 	public function is_following( int $follower_id, int $following_id ): bool {
+		if ( isset( $this->primed[ $follower_id ][ $following_id ] ) ) {
+			return $this->primed[ $follower_id ][ $following_id ];
+		}
+
 		global $wpdb;
 
 		$row = $wpdb->get_var( // phpcs:ignore WordPress.DB.DirectDatabaseQuery
@@ -177,6 +186,36 @@ class FollowService {
 		);
 
 		return (bool) $row;
+	}
+
+	/**
+	 * Answers loaded by prime_follows(): follower id => followed id => whether. Emptied by any follow or unfollow.
+	 *
+	 * @var array<int, array<int, bool>>
+	 */
+	private array $primed = array();
+
+	/**
+	 * Load the follows between one member and a page of others, both ways, in one query, for is_following().
+	 *
+	 * @since 2.8.2
+	 *
+	 * @param int   $user_id   Member.
+	 * @param int[] $other_ids The others.
+	 */
+	public function prime_follows( int $user_id, array $other_ids ): void {
+		$ids = array_values( array_unique( array_filter( array_map( 'intval', $other_ids ) ) ) );
+		if ( $user_id <= 0 || ! $ids ) {
+			return;
+		}
+		foreach ( $ids as $id ) {
+			$this->primed[ $user_id ][ $id ] = false;
+			$this->primed[ $id ][ $user_id ] = false;
+		}
+
+		foreach ( ( new FollowRepository() )->between( $user_id, $ids ) as $row ) {
+			$this->primed[ (int) $row->follower_id ][ (int) $row->following_id ] = true;
+		}
 	}
 
 	/**

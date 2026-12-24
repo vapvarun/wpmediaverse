@@ -110,7 +110,7 @@ defined( 'ABSPATH' ) || exit;
 			<img
 				class="mvs-chat-msg__image"
 				data-wp-bind--src="context.item.attachment.thumbnail"
-				alt="" data-wp-bind--alt="context.item.attachment.name"
+				alt="" data-wp-bind--alt="context.item.attachmentName"
 				loading="lazy"
 			/>
 		</a>
@@ -156,7 +156,7 @@ defined( 'ABSPATH' ) || exit;
 		>
 			<span class="mvs-chat-msg__file-icon">&#128196;</span>
 			<span>
-				<span class="mvs-chat-msg__file-name" data-wp-text="context.item.attachment.name"></span>
+				<span class="mvs-chat-msg__file-name" data-wp-text="context.item.attachmentName"></span>
 			</span>
 		</a>
 

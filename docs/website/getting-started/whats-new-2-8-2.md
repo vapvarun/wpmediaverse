@@ -18,6 +18,9 @@ MediaVerse 2.8.2 makes Specific People privacy work, shows what members type exa
 - A member who left or was removed from a group chat can no longer read it or get its notifications, and a group chat always keeps an admin.
 - Pinning more conversations than allowed says so instead of failing.
 - On a phone, the chat list scrolls inside the panel, and My Media no longer scrolls sideways when the bell shows an unread count.
+- A "<" typed in the title or description of a photo, album, collection or document is kept, and comments and the details of a report keep everything you type.
+- The number of unread messages is correct after every message, and the small texts in a chat message are easier to read.
+- **Load More** on Explore works while the member suggestion box is shown. In the upload block on a phone, the privacy list stays inside its box.
 
 ## Site owners
 
@@ -28,6 +31,8 @@ MediaVerse 2.8.2 makes Specific People privacy work, shows what members type exa
 - Edit, tags, replace, share, report and download work on a site installed in a subfolder.
 - Push and notification text arrive in each member's own language.
 - A suspended member may delete their own comment but not edit it.
+- A renamed or deleted category or tag shows correctly on its media at once. After the update, a background job corrects category names that were stored before.
+- Deleting media also deletes its statistics. The update removes statistics whose media is already gone.
 - Security: a private or members-only album or collection has no embed card, and its short address no longer shows its name to a visitor who may not open it. Message moderation reads link addresses and titles too, so a hidden link or a coded word cannot pass the word filter. The app sign-in field accepts the account password only.
 
 ## Developers
@@ -40,7 +45,7 @@ MediaVerse 2.8.2 makes Specific People privacy work, shows what members type exa
 - Push keeps one device row per app install, names the app with `app_id`, and answers the host's `mediaverse_app_reaches_user` filter.
 - New `wp mvs recount-comments`, `TemplateHelpers::render_explore_empty_state()` and `TemplateHelpers::as_typed()`.
 - REST output is unchanged for saved text: it still arrives as stored (`&amp;`, `&lt;`), so a client that inserts it as HTML stays safe. Show it as text after decoding.
-- Templates updated (2.8.2): `album.php`, `explore.php`, `partials/chat-message.php`, `partials/chat-panel.php`, `partials/dashboard-content.php`. A theme copy of one of these is flagged in Site Health.
+- Templates updated (2.8.2): `album.php`, `explore.php`, `media-single.php`, `partials/chat-media-card.php`, `partials/chat-message.php`, `partials/chat-panel.php`, `partials/dashboard-content.php`. A theme copy of one of these is flagged in Site Health.
 
 ## Pro
 
@@ -53,4 +58,8 @@ MediaVerse 2.8.2 makes Specific People privacy work, shows what members type exa
 - Document shares: only someone who can open a document, or manages its drive, sees or removes its shares. Sharing again at a lower level lowers the share, and sharing with yourself is refused. See [Documents](../pro-features/documents.md).
 - Group chats: a suspended member cannot be added, and demoting the only admin is refused.
 - App push: a direct message push opens that conversation, and signing out of the app stops that phone's pushes.
+- A player whose photo is deleted stays in the tournament, and a tournament that started without matches is cancelled instead of closing without a champion. A match shows both photos during and after the vote, and whom you voted for.
+- A photo battle ends when one of its photos is deleted, and shows who won. A battle opened by its link lists your photos.
+- A story upload that was cut off before the story started is deleted after a day. See [Stories](../pro-features/stories.md).
+- The page links of a document work on sites with plain permalinks, and a "<" typed in a folder name or document title is kept.
 - Developers: stories carry the viewer's reaction and `can_reply`; `POST /mvs-pro/v1/media/{id}/collections` takes `collection_ids`; push register returns the device id and takes `app_id`.

@@ -338,7 +338,7 @@ class CollectionController extends WP_REST_Controller {
 			return $rate_check;
 		}
 
-		$title = sanitize_text_field( $request->get_param( 'title' ) ?? '' );
+		$title = \WPMediaVerse\Core\TemplateHelpers::title_to_save( $request->get_param( 'title' ) );
 		if ( empty( $title ) ) {
 			return new WP_Error( 'mvs_missing_title', __( 'Collection title is required.', 'wpmediaverse' ), array( 'status' => 400 ) );
 		}
@@ -347,7 +347,7 @@ class CollectionController extends WP_REST_Controller {
 			array(
 				'post_type'    => 'mvs_collection',
 				'post_title'   => $title,
-				'post_content' => wp_kses_post( $request->get_param( 'description' ) ?? '' ),
+				'post_content' => \WPMediaVerse\Core\TemplateHelpers::description_to_save( $request->get_param( 'description' ) ),
 				'post_status'  => 'publish',
 				'post_author'  => get_current_user_id(),
 			),
@@ -399,7 +399,7 @@ class CollectionController extends WP_REST_Controller {
 
 		$title = $request->get_param( 'title' );
 		if ( null !== $title ) {
-			$update_data['post_title'] = sanitize_text_field( $title );
+			$update_data['post_title'] = \WPMediaVerse\Core\TemplateHelpers::title_to_save( $title );
 			// Same rule as create: an edit may not blank the title.
 			if ( '' === $update_data['post_title'] ) {
 				return new WP_Error( 'mvs_missing_title', __( 'Collection title is required.', 'wpmediaverse' ), array( 'status' => 400 ) );
@@ -408,7 +408,7 @@ class CollectionController extends WP_REST_Controller {
 
 		$description = $request->get_param( 'description' );
 		if ( null !== $description ) {
-			$update_data['post_content'] = wp_kses_post( $description );
+			$update_data['post_content'] = \WPMediaVerse\Core\TemplateHelpers::description_to_save( $description );
 		}
 
 		// Only when the caller actually sent it, so an edit of the title alone
