@@ -98,11 +98,12 @@ if ( empty( $mvs_shortcode_context ) ) {
 	\WPMediaVerse\Blocks\MVS_CSS::add( $mvs_block_uid, $attributes );
 }
 
-// Pagination support -- static front pages use 'page', archive pages use 'paged'.
-$mvs_paged = 1;
-if ( ! empty( $mvs_shortcode_context ) ) {
-	$mvs_paged = max( 1, absint( get_query_var( 'paged' ) ?: get_query_var( 'page' ) ) );
-}
+// The grid pages by its own query argument, as core's Query Loop does. /page/2/ belongs to the page it sits on:
+// WordPress strips it from a single post and answers 404 on an archive with one page of posts, and two grids on
+// one page would move together. A shortcode still honours /page/2/ links made before 2.8.2.
+$mvs_page_arg = 'mvs-page' . ( $mvs_block_uid ? '-' . sanitize_key( $mvs_block_uid ) : '' );
+$mvs_paged    = empty( $mvs_shortcode_context ) ? 1 : absint( get_query_var( 'paged' ) ?: get_query_var( 'page' ) );
+$mvs_paged    = max( 1, isset( $_GET[ $mvs_page_arg ] ) ? absint( $_GET[ $mvs_page_arg ] ) : $mvs_paged ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only page number.
 
 global $wpdb;
 // The index is the joined side of a query this template owns; the repository
@@ -367,6 +368,8 @@ if ( $show_lightbox && ! empty( $media_items ) ) {
 					echo wp_kses_post(
 						paginate_links(
 							array(
+								'base'      => add_query_arg( $mvs_page_arg, '%#%' ),
+								'format'    => '',
 								'total'     => $max_num_pages,
 								'current'   => $mvs_paged,
 								'prev_text' => '&laquo; ' . __( 'Previous', 'wpmediaverse' ),

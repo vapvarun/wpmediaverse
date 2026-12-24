@@ -53,4 +53,48 @@ class MediaGridBlockSwitchesTest extends WP_UnitTestCase {
 		$this->assertStringNotContainsString( 'data-mvs-grid-container', $html, 'Lightbox off: the tile is a plain link to the media page.' );
 		$this->assertStringContainsString( 'data-lucide="message-circle"', $html, 'Other counts stay.' );
 	}
+
+	/** The page links under a block turn its own pages, and no other grid's. */
+	public function test_the_page_links_of_a_block_turn_its_pages(): void {
+		$this->go_to( get_permalink( self::factory()->post->create() ) );
+		$author = 987654; // No account: only this test's photos belong to it.
+		$ids    = array();
+		foreach ( array( 'Oldest', 'Middle', 'Newest' ) as $i => $title ) {
+			$ids[] = (int) Plugin::container()->get( 'media_repository' )->insert(
+				array(
+					'title'             => $title . ' grid page photo',
+					'post_author'       => $author,
+					'media_type'        => 'image',
+					'status'            => 'publish',
+					'moderation_status' => 'approved',
+					'privacy'           => 'public',
+					'created_at'        => '2026-10-0' . ( $i + 1 ) . ' 10:00:00',
+				)
+			);
+		}
+		$attrs = '{"uniqueId":"abc12","perPage":2,"userId":' . $author . '}';
+
+		$first = $this->grid( $attrs );
+		$this->assertStringContainsString( 'Newest', $first );
+		$this->assertStringNotContainsString( 'Oldest', $first );
+		$this->assertStringContainsString( 'mvs-page-abc12=2', $first, 'The link names this grid.' );
+
+		$_GET['mvs-page-abc12'] = '2';
+		$second                 = $this->grid( $attrs );
+		$other                  = $this->grid( str_replace( 'abc12', 'xyz99', $attrs ) );
+		unset( $_GET['mvs-page-abc12'] );
+		$this->assertStringContainsString( 'Oldest', $second );
+		$this->assertStringNotContainsString( 'Newest', $second );
+		$this->assertStringContainsString( 'Newest', $other, 'Another grid on the page stays where it was.' );
+
+		update_option( 'mvs_items_per_page', 2 );
+		set_query_var( 'paged', 2 );
+		$shortcode = do_shortcode( '[mvs_gallery user_id="' . $author . '" layout="grid"]' );
+		set_query_var( 'paged', '' );
+		delete_option( 'mvs_items_per_page' );
+		foreach ( $ids as $id ) {
+			Plugin::container()->get( 'media_repository' )->delete_cascade( $id );
+		}
+		$this->assertStringContainsString( 'Oldest', $shortcode, 'Old /page/2/ links of a shortcode grid still work.' );
+	}
 }

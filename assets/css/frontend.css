@@ -9976,6 +9976,14 @@ a.mvs-dashboard-tab:focus-visible {
         display: block;
     }
 
+    .mvs-grid-pagination-links .page-numbers:not(ul) {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-width: var(--mvs-touch-min, 44px);
+        min-height: var(--mvs-touch-min, 44px);
+    }
+
     .mvs-dashboard-rail-head__avatar-link,
     .mvs-bulk-check,
     .mvs-rule-remove {
