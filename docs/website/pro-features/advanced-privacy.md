@@ -69,6 +69,8 @@ Update privacy for multiple media items in one request. Requires the user to be 
 }
 ```
 
+With `"privacy": "custom"` (Specific People), send `custom_users`, the user IDs who may see the items.
+
 Items the authenticated user does not own are skipped. The response lists which IDs were updated and which were skipped.
 
 **Response:**

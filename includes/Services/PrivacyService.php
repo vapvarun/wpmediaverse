@@ -1035,6 +1035,53 @@ class PrivacyService {
 	}
 
 	/**
+	 * The people a write shares a "Specific People" item with, or a refusal when it names nobody: saved without a
+	 * list, the item would open for its owner only.
+	 *
+	 * @since 2.8.2
+	 *
+	 * @param mixed $people User IDs as sent (custom_users).
+	 * @return int[]|\WP_Error Members that exist, or a 400 error.
+	 */
+	public static function people_to_save( $people ) {
+		$ids = array_filter( array_map( 'absint', (array) $people ) );
+		$ids = $ids ? get_users(
+			array(
+				'include' => $ids,
+				'fields'  => 'ID',
+			)
+		) : array();
+
+		return $ids ? array_map( 'intval', $ids ) : new \WP_Error(
+			'mvs_privacy_people_required',
+			__( 'Choose at least one person to share this with.', 'wpmediaverse' ),
+			array( 'status' => 400 )
+		);
+	}
+
+	/**
+	 * Store who a "Specific People" item is shared with; any other level clears the list.
+	 *
+	 * Every privacy writer calls this beside the level it saves.
+	 *
+	 * @since 2.8.2
+	 *
+	 * @param int        $media_id Media ID.
+	 * @param string     $privacy  Privacy slug being saved.
+	 * @param int[]|null $people   User IDs from people_to_save(); null keeps the stored list.
+	 */
+	public static function save_people( int $media_id, string $privacy, ?array $people = null ): void {
+		$repo = \WPMediaVerse\Core\Plugin::container()->get( 'media_repository' );
+		if ( 'custom' !== $privacy ) {
+			if ( self::custom_access_ids( $media_id ) ) {
+				$repo->delete( $media_id, 'custom_access' );
+			}
+		} elseif ( $people ) {
+			$repo->set( $media_id, 'custom_access', array_values( $people ) );
+		}
+	}
+
+	/**
 	 * Clear the per-request cache.
 	 */
 	public function flush_cache(): void {
@@ -1147,11 +1194,12 @@ class PrivacyService {
 	 *
 	 * @since 2.6.2
 	 *
-	 * @param int    $media_id Media ID (the caller has checked permission).
-	 * @param string $privacy  Requested privacy slug.
+	 * @param int        $media_id Media ID (the caller has checked permission).
+	 * @param string     $privacy  Requested privacy slug.
+	 * @param int[]|null $people   For 'custom': who it is shared with, from people_to_save().
 	 * @return string 'updated', 'album' (the album decides) or 'kept'.
 	 */
-	public function apply_requested_privacy( int $media_id, string $privacy ): string {
+	public function apply_requested_privacy( int $media_id, string $privacy, ?array $people = null ): string {
 		/**
 		 * Filters a requested privacy change before core applies it.
 		 *
@@ -1168,13 +1216,19 @@ class PrivacyService {
 		}
 
 		if ( \WPMediaVerse\Core\Plugin::container()->get( 'albums' )->keep_own_privacy_if_in_album( $media_id, $privacy ) ) {
+			self::save_people( $media_id, $privacy, $people );
 			return 'album';
 		}
 
 		$repo = \WPMediaVerse\Core\Plugin::container()->get( 'media_repository' );
 		$repo->set( $media_id, 'privacy', $privacy );
 
-		return (string) $repo->get( $media_id, 'privacy' ) === $privacy ? 'updated' : 'kept';
+		if ( (string) $repo->get( $media_id, 'privacy' ) !== $privacy ) {
+			return 'kept';
+		}
+		self::save_people( $media_id, $privacy, $people );
+
+		return 'updated';
 	}
 
 	/**

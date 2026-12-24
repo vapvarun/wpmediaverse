@@ -95,6 +95,7 @@ class MediaController extends WP_REST_Controller {
 				'type'        => 'string',
 				'description' => __( 'Privacy level (public, members, loggedin, friends, group, space, private, custom, or an extension-added level). "space" is honoured only when the media is on a Space drive (see the mvs_media_drive filter); on a personal drive it resolves to private.', 'wpmediaverse' ),
 			),
+			'custom_users'   => self::people_arg(),
 			'allow_download' => array(
 				'type'        => 'boolean',
 				'description' => __( 'Whether viewers may download the original file.', 'wpmediaverse' ),
@@ -113,6 +114,24 @@ class MediaController extends WP_REST_Controller {
 				'items'       => array( 'type' => 'integer' ),
 				'description' => __( 'Category term IDs. Send [] to clear.', 'wpmediaverse' ),
 			),
+		);
+	}
+
+	/**
+	 * The people list every write that takes a privacy accepts.
+	 *
+	 * @since 2.8.2
+	 *
+	 * @return array<string, mixed>
+	 */
+	public static function people_arg(): array {
+		return array(
+			'type'        => 'array',
+			'items'       => array(
+				'type'    => 'integer',
+				'minimum' => 1,
+			),
+			'description' => __( 'User IDs who may see the item. Required when privacy changes to "custom" (Specific People); ignored for any other level.', 'wpmediaverse' ),
 		);
 	}
 
@@ -153,7 +172,7 @@ class MediaController extends WP_REST_Controller {
 					'methods'             => WP_REST_Server::CREATABLE,
 					'callback'            => array( $this, 'create_item' ),
 					'permission_callback' => array( $this, 'create_item_permissions_check' ),
-					'args'                => Idempotency::args(),
+					'args'                => Idempotency::args() + array( 'custom_users' => self::people_arg() ),
 				),
 				'schema' => array( $this, 'get_public_item_schema' ),
 			)
@@ -972,6 +991,11 @@ class MediaController extends WP_REST_Controller {
 		if ( ! empty( $privacy_param ) ) {
 			$args['privacy'] = sanitize_text_field( $privacy_param );
 		}
+		// Asked before the file is stored. With privacy locked by the owner the level is not the member's, so neither is the list.
+		$people = 'custom' === ( $args['privacy'] ?? '' ) && PrivacyService::user_may_choose_privacy() ? PrivacyService::people_to_save( $request->get_param( 'custom_users' ) ) : null;
+		if ( is_wp_error( $people ) ) {
+			return $people;
+		}
 
 		// Carousel / gallery-post membership travels WITH the upload rather than
 		// being written after it returns. Listeners on mvs_media_uploaded have to
@@ -1028,6 +1052,9 @@ class MediaController extends WP_REST_Controller {
 		}
 
 		Plugin::container()->get( 'upload' )->apply_client_poster( $media_id, $files );
+		if ( $people ) {
+			PrivacyService::save_people( (int) $media_id, 'custom', $people );
+		}
 
 		// Comments and downloads chosen at upload, with the same rules as an edit.
 		$switches = $this->item_switches( $request, (int) $media_id );
@@ -1129,6 +1156,94 @@ class MediaController extends WP_REST_Controller {
 	}
 
 	/**
+	 * The privacy an edit asks for, checked, with nothing written yet.
+	 *
+	 * @since 2.8.2
+	 *
+	 * @param WP_REST_Request $request  Request.
+	 * @param int             $media_id Media ID.
+	 * @return array{0: string, 1: int[]|null}|WP_Error|null Level and, for "custom", the people; null when nothing changes.
+	 */
+	private function privacy_choice( $request, int $media_id ) {
+		// VALIDATED HERE, not just on upload. Without it this route would store whatever
+		// string it is handed: `banana` would persist and then fail closed in
+		// PrivacyService's default arm, and `space` would persist on a personal-drive
+		// item where check_space() can never resolve it — 200 OK, never applied,
+		// member believes it saved. The vocabulary is
+		// PrivacyService's single filterable list, so upload and update cannot
+		// drift apart.
+		$privacy = $request->get_param( 'privacy' );
+		if ( ! $privacy ) {
+			return null;
+		}
+		$clean_privacy = sanitize_text_field( $privacy );
+		$current       = (string) \WPMediaVerse\Core\Plugin::container()->get( 'media_repository' )->get( $media_id, 'privacy' );
+
+		// The people list decides who sees the item too; the one already stored, sent again, is no change.
+		$sent           = 'custom' === $clean_privacy ? $request->get_param( 'custom_users' ) : null;
+		$stored         = PrivacyService::custom_access_ids( $media_id );
+		$people_changed = null !== $sent && ( array_diff( $sent, $stored ) || array_diff( $stored, $sent ) );
+
+		// The owner may have locked privacy (Settings > General > Allow Users
+		// to Set Privacy). The edit screens hide the picker then, but still
+		// send the item's CURRENT level with every save, so only a change is
+		// refused - and refused out loud, never silently dropped (Rule 20).
+		if ( ! PrivacyService::user_may_choose_privacy() && ( $clean_privacy !== $current || $people_changed ) ) {
+			return new WP_Error(
+				'mvs_privacy_locked',
+				__( 'Privacy is set by the site owner, so it cannot be edited here.', 'wpmediaverse' ),
+				array( 'status' => 403 )
+			);
+		}
+
+		// A file sent in a message stays a chat file, and nothing becomes one
+		// after upload: 'dm' is uploaded by the message rules. MediaRepository refuses it too; this says so out loud.
+		if ( $clean_privacy !== $current && ( 'dm' === $current || 'dm' === $clean_privacy ) ) {
+			return new WP_Error(
+				'mvs_privacy_dm_fixed',
+				__( 'A file sent in a message keeps the privacy of its conversation.', 'wpmediaverse' ),
+				array( 'status' => 400 )
+			);
+		}
+
+		if ( ! in_array( $clean_privacy, PrivacyService::supported_levels(), true ) ) {
+			return new WP_Error(
+				'mvs_privacy_unsupported',
+				__( 'That privacy level is not available on this site.', 'wpmediaverse' ),
+				array( 'status' => 400 )
+			);
+		}
+
+		// `space` means "the members of the Space this lives on", and a media
+		// item is bound to a Space at UPLOAD, by the drive bridge. There is no
+		// move-between-drives route yet, so on a personal-drive item the level
+		// is unhonourable — refuse rather than store it and read as private.
+		if ( 'space' === $clean_privacy ) {
+			$repo       = \WPMediaVerse\Core\Plugin::container()->get( 'media_repository' );
+			$drive_type = (string) $repo->get( $media_id, 'drive_type' );
+			$drive_id   = (int) $repo->get( $media_id, 'drive_id' );
+
+			if ( 'user' === $drive_type || $drive_id <= 0 ) {
+				return new WP_Error(
+					'mvs_privacy_space_requires_drive',
+					__( 'This media is not in a Space, so it cannot be limited to a Space\'s members.', 'wpmediaverse' ),
+					array( 'status' => 400 )
+				);
+			}
+		}
+
+		// The edit screens send the CURRENT level with every save - for a
+		// photo in an album that is the album's - so an unchanged value is
+		// not a choice and must not overwrite the one set aside.
+		if ( $clean_privacy === $current && ! $people_changed ) {
+			return null;
+		}
+
+		$people = 'custom' === $clean_privacy ? PrivacyService::people_to_save( $sent ) : null;
+		return is_wp_error( $people ) ? $people : array( $clean_privacy, $people );
+	}
+
+	/**
 	 * Update a media item.
 	 *
 	 * @param WP_REST_Request $request Request.
@@ -1194,84 +1309,9 @@ class MediaController extends WP_REST_Controller {
 			$update_data['description'] = \WPMediaVerse\Core\TemplateHelpers::description_to_save( $description );
 		}
 
-		// Update privacy.
-		//
-		// VALIDATED HERE, not just on upload. Without it this route would store whatever
-		// string it is handed: `banana` would persist and then fail closed in
-		// PrivacyService's default arm, and `space` would persist on a personal-drive
-		// item where check_space() can never resolve it — 200 OK, never applied,
-		// member believes it saved. The vocabulary is
-		// PrivacyService's single filterable list, so upload and update cannot
-		// drift apart.
-		$privacy         = $request->get_param( 'privacy' );
-		$privacy_changed = false;
-		if ( $privacy ) {
-			$clean_privacy = sanitize_text_field( $privacy );
-
-			// The owner may have locked privacy (Settings > General > Allow Users
-			// to Set Privacy). The edit screens hide the picker then, but still
-			// send the item's CURRENT level with every save, so only a change is
-			// refused - and refused out loud, never silently dropped (Rule 20).
-			if ( ! PrivacyService::user_may_choose_privacy()
-				&& $clean_privacy !== (string) \WPMediaVerse\Core\Plugin::container()->get( 'media_repository' )->get( $media_id, 'privacy' ) ) {
-				return new WP_Error(
-					'mvs_privacy_locked',
-					__( 'Privacy is set by the site owner, so it cannot be edited here.', 'wpmediaverse' ),
-					array( 'status' => 403 )
-				);
-			}
-
-			// A file sent in a message stays a chat file, and nothing becomes one
-			// after upload: 'dm' is uploaded by the message rules. MediaRepository refuses it too; this says so out loud.
-			$current = (string) \WPMediaVerse\Core\Plugin::container()->get( 'media_repository' )->get( $media_id, 'privacy' );
-			if ( $clean_privacy !== $current && ( 'dm' === $current || 'dm' === $clean_privacy ) ) {
-				return new WP_Error(
-					'mvs_privacy_dm_fixed',
-					__( 'A file sent in a message keeps the privacy of its conversation.', 'wpmediaverse' ),
-					array( 'status' => 400 )
-				);
-			}
-
-			if ( ! in_array( $clean_privacy, PrivacyService::supported_levels(), true ) ) {
-				return new WP_Error(
-					'mvs_privacy_unsupported',
-					__( 'That privacy level is not available on this site.', 'wpmediaverse' ),
-					array( 'status' => 400 )
-				);
-			}
-
-			// `space` means "the members of the Space this lives on", and a media
-			// item is bound to a Space at UPLOAD, by the drive bridge. There is no
-			// move-between-drives route yet, so on a personal-drive item the level
-			// is unhonourable — refuse rather than store it and read as private.
-			if ( 'space' === $clean_privacy ) {
-				$repo       = \WPMediaVerse\Core\Plugin::container()->get( 'media_repository' );
-				$drive_type = (string) $repo->get( $media_id, 'drive_type' );
-				$drive_id   = (int) $repo->get( $media_id, 'drive_id' );
-
-				if ( 'user' === $drive_type || $drive_id <= 0 ) {
-					return new WP_Error(
-						'mvs_privacy_space_requires_drive',
-						__( 'This media is not in a Space, so it cannot be limited to a Space\'s members.', 'wpmediaverse' ),
-						array( 'status' => 400 )
-					);
-				}
-			}
-
-			// A photo in an album shows with the album's privacy; the member's
-			// choice is kept for when it leaves the album.
-			// The edit screens send the CURRENT level with every save - for a
-			// photo in an album that is the album's - so an unchanged value is
-			// not a choice and must not overwrite the one set aside.
-			$current_privacy = (string) \WPMediaVerse\Core\Plugin::container()->get( 'media_repository' )->get( $media_id, 'privacy' );
-			if ( $clean_privacy === $current_privacy ) {
-				$clean_privacy = '';
-			}
-
-			if ( '' !== $clean_privacy && ! \WPMediaVerse\Core\Plugin::container()->get( 'albums' )->keep_own_privacy_if_in_album( $media_id, $clean_privacy ) ) {
-				$update_data['privacy'] = $clean_privacy;
-				$privacy_changed        = true;
-			}
+		$choice = $this->privacy_choice( $request, $media_id );
+		if ( is_wp_error( $choice ) ) {
+			return $choice;
 		}
 
 		// JSON body inspection — used by the tags/categories block further
@@ -1290,6 +1330,17 @@ class MediaController extends WP_REST_Controller {
 
 		// Every refusal above ran before any write; from here on the edit lands.
 		$before = \WPMediaVerse\Core\Plugin::container()->get( 'media_repository' )->edit_snapshot( $media_id );
+
+		$privacy_changed = false;
+		if ( $choice ) {
+			PrivacyService::save_people( $media_id, ...$choice );
+			// A photo in an album shows with the album's privacy; the member's
+			// choice is kept for when it leaves the album.
+			if ( ! \WPMediaVerse\Core\Plugin::container()->get( 'albums' )->keep_own_privacy_if_in_album( $media_id, $choice[0] ) ) {
+				$update_data['privacy'] = $choice[0];
+				$privacy_changed        = true;
+			}
+		}
 
 		// Write all index/meta changes in one call.
 		if ( ! empty( $update_data ) ) {
