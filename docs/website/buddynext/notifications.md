@@ -10,7 +10,7 @@ With BuddyNext active, BuddyNext owns the notifications and emails for media act
 | Someone mentions you in a comment on media | A bell notification and an email. The member can turn the email off in their BuddyNext notification preferences. |
 | Someone comments on your media | A BuddyNext notification. |
 | Someone follows you | A BuddyNext notification. |
-| Someone favourites your media | A BuddyNext notification. |
+| Someone saves your media | A BuddyNext notification. |
 | You receive a message | A BuddyNext notification. |
 
 Each event produces one notification, not two. MediaVerse skips its own copy of follows, comments, favourites and messages because BuddyNext sends them.

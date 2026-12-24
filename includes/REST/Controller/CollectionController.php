@@ -393,7 +393,7 @@ class CollectionController extends WP_REST_Controller {
 		if ( \WPMediaVerse\Social\FavoriteService::favorites_owner( (int) $collection_id ) ) {
 			$sent_title = $request->get_param( 'title' );
 			if ( null !== $request->get_param( 'privacy' ) || ( null !== $sent_title && sanitize_text_field( $sent_title ) !== get_the_title( (int) $collection_id ) ) ) {
-				return new WP_Error( 'mvs_favorites_collection_locked', __( 'Your Favorites collection keeps its name and stays private. You can change its description.', 'wpmediaverse' ), array( 'status' => 400 ) );
+				return new WP_Error( 'mvs_favorites_collection_locked', __( 'Your Saved collection keeps its name and stays private. You can change its description.', 'wpmediaverse' ), array( 'status' => 400 ) );
 			}
 		}
 
@@ -438,7 +438,7 @@ class CollectionController extends WP_REST_Controller {
 		$collection_id = $request->get_param( 'id' );
 
 		if ( \WPMediaVerse\Social\FavoriteService::favorites_owner( (int) $collection_id ) ) {
-			return new WP_Error( 'mvs_favorites_collection_locked', __( 'Your Favorites collection cannot be deleted. Remove items from it instead.', 'wpmediaverse' ), array( 'status' => 400 ) );
+			return new WP_Error( 'mvs_favorites_collection_locked', __( 'Your Saved collection cannot be deleted. Remove items from it instead.', 'wpmediaverse' ), array( 'status' => 400 ) );
 		}
 
 		// Nullify collection_id in favorites referencing this collection.
@@ -610,7 +610,7 @@ class CollectionController extends WP_REST_Controller {
 
 		$data = array(
 			'id'          => $post->ID,
-			'title'       => $post->post_title,
+			'title'       => \WPMediaVerse\Social\FavoriteService::favorites_owner( $post->ID ) ? __( 'Saved', 'wpmediaverse' ) : $post->post_title,
 			'description' => $post->post_content,
 			'author'      => (int) $post->post_author,
 			'date'        => $post->post_date_gmt,

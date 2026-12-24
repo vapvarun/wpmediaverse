@@ -2454,6 +2454,8 @@ a.mvs-stat-card:focus {
  * ========================================================================== */
 
 .mvs-documents-admin__filters {
+    clear: both; /* The All | Trash links above are floated by core, */
+    padding-top: 8px; /* and a cleared float swallows margin. */
     display: flex;
     flex-wrap: wrap;
     align-items: center;

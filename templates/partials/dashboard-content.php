@@ -271,7 +271,7 @@ wp_interactivity_state(
 			'confirmDeleteAlbum'      => __( 'Delete this album? Media items will not be deleted.', 'wpmediaverse' ),
 			'albumDeleted'            => __( 'Album deleted.', 'wpmediaverse' ),
 			// Favorites.
-			'removedFromFavorites'    => __( 'Removed from favorites.', 'wpmediaverse' ),
+			'removedFromFavorites'    => __( 'Removed from saved.', 'wpmediaverse' ),
 			// Collections.
 			'collectionUpdated'       => __( 'Collection updated!', 'wpmediaverse' ),
 			'collectionCreated'       => __( 'Collection created!', 'wpmediaverse' ),
@@ -1148,7 +1148,7 @@ wp_interactivity_state(
 		?>
 		<p class="mvs-panel-lead">
 			<a href="<?php echo esc_url( \WPMediaVerse\Core\DashboardSections::url( 'collections' ) ); ?>"><?php esc_html_e( 'Collections', 'wpmediaverse' ); ?></a>
-			/ <?php esc_html_e( 'Favorites: everything you saved.', 'wpmediaverse' ); ?>
+			/ <?php esc_html_e( 'Saved: everything you saved.', 'wpmediaverse' ); ?>
 		</p>
 		<?php
 		/** This action is documented in templates/partials/dashboard-content.php */
@@ -1171,7 +1171,7 @@ wp_interactivity_state(
 				),
 				'search' => array(
 					'name'  => 'q',
-					'label' => __( 'Search your favorites', 'wpmediaverse' ),
+					'label' => __( 'Search your saved media', 'wpmediaverse' ),
 					'value' => $mvs_tb_favorites['s'],
 					'attrs' => array(
 						'data-panel'        => 'favorites',
@@ -1246,8 +1246,8 @@ wp_interactivity_state(
 			$mvs_out = $mvs_tpl->render_block_empty_state(
 				array(
 					'icon'    => 'star',
-					'title'   => __( 'No favourites yet', 'wpmediaverse' ),
-					'message' => __( 'Media you favourite appears here so you can find it again.', 'wpmediaverse' ),
+					'title'   => __( 'Nothing saved yet', 'wpmediaverse' ),
+					'message' => __( 'Photos and videos you save appear here so you can find them again.', 'wpmediaverse' ),
 				)
 			); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- helper escapes.
 			echo $mvs_out; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped by the helper.
@@ -1433,7 +1433,7 @@ wp_interactivity_state(
 						data-wp-on--input="actions.setCollectionTitle" />
 				</div>
 				<p class="mvs-field-hint" data-wp-bind--hidden="!state.collectionModal.isFavorites">
-					<?php esc_html_e( 'Your Favorites collection keeps its name and stays private: only you can see it. You can change its description.', 'wpmediaverse' ); ?>
+					<?php esc_html_e( 'Your Saved collection keeps its name and stays private: only you can see it. You can change its description.', 'wpmediaverse' ); ?>
 				</p>
 				<div class="mvs-field">
 					<label for="mvs-dash-collection-description"><?php esc_html_e( 'Description', 'wpmediaverse' ); ?></label>

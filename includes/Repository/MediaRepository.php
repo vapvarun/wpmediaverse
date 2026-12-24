@@ -2054,6 +2054,7 @@ class MediaRepository implements MediaRepositoryInterface {
 	 *     @type string $privacy  Optional privacy filter.
 	 *     @type int    $author   Optional author filter.
 	 *     @type string $search   Optional title search.
+	 *     @type string $status   live (everything but the trash)|trash. Default both.
 	 *     @type string $orderby  created_at|title|file_size. Default created_at.
 	 *     @type string $order    ASC|DESC. Default DESC.
 	 * }
@@ -2094,6 +2095,13 @@ class MediaRepository implements MediaRepositoryInterface {
 		if ( '' !== $search ) {
 			$where[]  = 'title LIKE %s';
 			$params[] = '%' . $wpdb->esc_like( $search ) . '%';
+		}
+
+		$status = isset( $args['status'] ) ? (string) $args['status'] : '';
+		if ( 'live' === $status ) {
+			$where[] = "status != 'trash'";
+		} elseif ( 'trash' === $status ) {
+			$where[] = "status = 'trash'";
 		}
 
 		// The column cannot be prepared, so it comes from a fixed allowlist.
@@ -5450,7 +5458,7 @@ class MediaRepository implements MediaRepositoryInterface {
 		);
 
 		$rows = $wpdb->get_results(
-			$wpdb->prepare( "SELECT status, COUNT(*) AS cnt FROM {$table} WHERE {$type_sql} GROUP BY status", ...$type_params ),
+			$wpdb->prepare( "SELECT status, COUNT(*) AS cnt FROM {$table} WHERE {$type_sql} AND privacy != 'dm' GROUP BY status", ...$type_params ),
 			ARRAY_A
 		);
 		// phpcs:enable WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.DirectDatabaseQuery.NoCaching

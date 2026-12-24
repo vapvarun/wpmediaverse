@@ -11,7 +11,7 @@ React, comment, follow, and share - MediaVerse turns your media site into a livi
 - React to any photo or video with emoji reactions (like, love, wow, and more)
 - Comment on media and edit your comment within 15 minutes of posting
 - Follow photographers you love - their new uploads appear in your feed
-- Save media to your favorites for quick access later
+- Save media for quick access later
 - @mention other members in comments to notify them directly
 - Share any public media item to social networks or copy a direct link
 - Report inappropriate content directly from the media page
@@ -52,9 +52,9 @@ The owner of an item can turn comments off for it: open the item's edit window a
 Reactions say how you feel about a photo; **Save** keeps it. There is one way to keep an item.
 
 1. Click **Save** (the bookmark icon) on any media item or in the lightbox
-2. The item goes into your private **Favorites** collection. Everything you favorited before 2.6.0 is already there.
-3. Find it under **My Media > Collections > Favorites**, or under **My Media > Favorites**
-4. With MediaVerse Pro, Save opens the collection picker: Favorites is the first row, and you can tick any of your own collections too
+2. The item goes into your private **Saved** collection. Everything you favorited before 2.6.0 is already there.
+3. Find it under **My Media > Collections > Saved**, or under **My Media > Saved**
+4. With MediaVerse Pro, Save opens the collection picker: Saved is the first row, and you can tick any of your own collections too
 
 ### Sharing Media
 
@@ -126,9 +126,9 @@ do_action( 'mvs_comment_created', $media_id, $user_id, $comment_id, $content, $s
 
 BuddyPress integration uses this to record activity and send notifications.
 
-## Favorites
+## Saved media
 
-Users save media items with **Save**. Saved items make up each member's private Favorites collection (a view over their favourites, always private, never deleted). The favourite REST routes below are unchanged.
+Users save media items with **Save**. Saved items make up each member's private Saved collection (always private, never deleted). The REST routes below keep their `favorite` names.
 
 To bring back the separate Favorite (star) button that the lightbox and the single media page had before 2.6.0: `add_filter( 'mvs_show_favorite_button', '__return_true' );`
 

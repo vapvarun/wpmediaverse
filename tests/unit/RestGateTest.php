@@ -272,6 +272,27 @@ class RestGateTest extends WP_UnitTestCase {
 		$this->assertSame( 0, $unresolved, 'A chat upload is the member\'s own write, not an unresolved gate.' );
 	}
 
+	public function test_only_a_write_that_went_through_unresolved_is_logged(): void {
+		$logged  = static function (): int {
+			global $wpdb;
+			return (int) $wpdb->get_var( "SELECT COUNT(*) FROM {$wpdb->prefix}mvs_error_log WHERE context = 'rest-gate' AND level = 'warning'" );
+		};
+		$comment = array( 'content' => 'Lovely light.' );
+		$before  = $logged();
+
+		$this->assertSame( 404, $this->status_as( $this->bystander, 'POST', '/mvs/v1/media/99999999/comments', $comment ) );
+		$this->assertSame( $before, $logged(), 'A write to a photo that is gone was refused, so nothing passed the gate.' );
+
+		add_filter(
+			'rest_dispatch_request',
+			static fn( $result, $request ) => '/mvs/v1/media/99999999/comments' === $request->get_route() ? new \WP_REST_Response( array(), 201 ) : $result,
+			10,
+			2
+		);
+		$this->status_as( $this->bystander, 'POST', '/mvs/v1/media/99999999/comments', $comment );
+		$this->assertSame( $before + 1, $logged(), 'An accepted write with no target is still reported.' );
+	}
+
 	public function test_uninvolved_member_is_unaffected(): void {
 		$this->assertNotSame(
 			403,

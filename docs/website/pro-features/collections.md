@@ -4,16 +4,16 @@
 
 MediaVerse Pro makes the **Save** control open a picker, so members can add a media item to any number of their named [collections](../features/collections.md). Since 2.6.0, Save is the one way to keep an item. Reactions say how you feel; Save keeps the item.
 
-## Save vs. Favorite
+## Where saved items go
 
-- **Without Pro**, Save puts the item straight into the member's private **Favorites** collection. Everything a member favorited before 2.6.0 is in that collection too.
-- **With Pro**, Save opens the collection picker. Its first row is that Favorites collection, followed by the member's other named collections. The button shows **Saved** while the item is in Favorites.
+- **Without Pro**, Save puts the item straight into the member's private **Saved** collection. Everything a member favorited before 2.6.0 is in that collection too.
+- **With Pro**, Save opens the collection picker. Its first row is that Saved collection, followed by the member's other named collections. The button shows **Saved** while the item is in it.
 - Save appears wherever media actions render (single media page, lightbox, feed cards) and only for logged-in users.
 
 ## How It Works (for Users)
 
 1. Click **Save** (bookmark icon) on a media item.
-2. The picker lists your Favorites collection first, then your other named collections, with a checkbox per row - check to add the item, uncheck to remove it.
+2. The picker lists your Saved collection first, then your other named collections, with a checkbox per row - check to add the item, uncheck to remove it.
 3. Each toggle saves automatically the moment you click it; there is no separate confirm button.
 4. Every row shows its own state inline: **Saving...**, then **Saved** or **Removed**. If a save fails, the row shows an inline error with a retry option.
 5. Don't have the right collection yet? Type a name in the **+ New collection** box and click **Create** - blank names are rejected.

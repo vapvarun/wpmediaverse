@@ -80,7 +80,7 @@ class FavoriteService {
 					'post_type'   => 'mvs_collection',
 					'post_status' => 'private',
 					'post_author' => $user_id,
-					'post_title'  => __( 'Favorites', 'wpmediaverse' ),
+					'post_title'  => __( 'Saved', 'wpmediaverse' ),
 					'meta_input'  => array(
 						self::FAVORITES_META => 1,
 						\WPMediaVerse\Services\CollectionService::PRIVACY_META => 'private',

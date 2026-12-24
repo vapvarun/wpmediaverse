@@ -926,7 +926,7 @@ class TagManagementPage {
 					<?php wp_nonce_field( 'mvs_merge_tags_' . $tag_id, '_wpnonce' ); ?>
 					<input type="hidden" name="source_tag_id" value="<?php echo esc_attr( (string) $tag_id ); ?>" />
 					<input type="hidden" name="form_action" value="merge_tags" />
-					<select name="target_tag_id" required>
+					<select name="target_tag_id" aria-label="<?php esc_attr_e( 'Merge into', 'wpmediaverse' ); ?>" required>
 						<option value=""><?php esc_html_e( 'Choose a tag…', 'wpmediaverse' ); ?></option>
 						<?php foreach ( $merge_targets as $target ) : ?>
 							<option value="<?php echo esc_attr( (string) $target->term_id ); ?>"><?php echo esc_html( $target->name ); ?></option>

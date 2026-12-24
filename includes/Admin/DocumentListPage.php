@@ -99,6 +99,7 @@ class DocumentListPage {
 		$mvs_search   = isset( $_GET['s'] ) ? sanitize_text_field( wp_unslash( $_GET['s'] ) ) : '';
 		$mvs_orderby  = isset( $_GET['orderby'] ) ? sanitize_key( wp_unslash( $_GET['orderby'] ) ) : 'created_at';
 		$mvs_order    = isset( $_GET['order'] ) && 'asc' === strtolower( (string) wp_unslash( $_GET['order'] ) ) ? 'ASC' : 'DESC';
+		$mvs_status   = isset( $_GET['status'] ) && 'trash' === $_GET['status'] ? 'trash' : 'live';
 		// phpcs:enable WordPress.Security.NonceVerification.Recommended
 
 		// An unknown type would silently widen the list back to everything, so
@@ -124,6 +125,7 @@ class DocumentListPage {
 					'doc_type' => $mvs_doc_type,
 					'privacy'  => $mvs_privacy,
 					'search'   => $mvs_search,
+					'status'   => $mvs_status,
 					'orderby'  => $mvs_orderby,
 					'order'    => $mvs_order,
 				)
@@ -136,6 +138,7 @@ class DocumentListPage {
 		$mvs_total   = $mvs_result['total'];
 		$mvs_pages   = $mvs_result['pages'];
 		$mvs_authors = self::authors_for( $mvs_items );
+		$mvs_trash   = Plugin::container()->get( 'media_repository' )->count_documents( true, array( 'status' => 'trash' ) );
 		$mvs_types   = DocumentTypes::ALL;
 		$mvs_notice  = self::consume_notice();
 

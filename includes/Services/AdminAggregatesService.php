@@ -41,6 +41,7 @@ class AdminAggregatesService {
 		// a number nothing writes any more.
 		'admin_total_media',
 		'admin_total_media_v2',
+		'admin_total_media_v3',
 		'admin_total_documents',
 		'admin_total_albums',
 		'admin_total_views',
@@ -79,8 +80,9 @@ class AdminAggregatesService {
 	 * flushed it.
 	 */
 	public function total_media(): int {
+		// Chat files are left out, as they are from the Media list this number opens.
 		return (int) $this->cache->remember_persistent(
-			'admin_total_media_v2',
+			'admin_total_media_v3',
 			static function (): int {
 				global $wpdb;
 
@@ -89,7 +91,7 @@ class AdminAggregatesService {
 				// phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.NotPrepared
 				return (int) $wpdb->get_var(
 					$wpdb->prepare(
-						"SELECT COUNT(*) FROM {$wpdb->prefix}mvs_media_index WHERE status = 'publish' AND {$type_sql}",
+						"SELECT COUNT(*) FROM {$wpdb->prefix}mvs_media_index WHERE status = 'publish' AND privacy != 'dm' AND {$type_sql}",
 						...$type_params
 					)
 				);

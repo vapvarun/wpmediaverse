@@ -12,7 +12,7 @@ When BuddyPress Notifications is active, MediaVerse sends in-app notifications f
 | Someone comments on your media | Media owner |
 | Someone @mentions you in a comment | Each mentioned user |
 | Someone follows you | The member followed |
-| Someone favourites your media | Media owner |
+| Someone saves your media | Media owner |
 | A moderator reviews a report you filed | The member who filed it |
 | MediaVerse Pro events, such as photo battle invites and competition results | The member concerned |
 
@@ -34,7 +34,7 @@ Notifications appear in the BuddyPress notification bell with these formats:
 | Comment | **Username** commented on **[media title]** (or "on your media") |
 | Mention | **Username** mentioned you |
 | Follow | **Username** started following you |
-| Favourite | **Username** favorited **[media title]** (or "your media") |
+| Saved | **Username** saved **[media title]** (or "your media") |
 | Report reviewed | A moderator reviewed your report. Thank you for helping keep the community safe. |
 
 ## Notification Filters (BP Nouveau)

@@ -3239,14 +3239,14 @@ class TemplateHelpers implements TemplateHelpersInterface {
 					'reactionSaveFailed'   => __( 'Could not save reaction.', 'wpmediaverse' ),
 					'networkError'         => __( 'Network error.', 'wpmediaverse' ),
 					// Favorites.
-					'loginToFavorite'      => __( 'Please log in to favorite.', 'wpmediaverse' ),
-					'favoriteUpdateFailed' => __( 'Could not update favorite.', 'wpmediaverse' ),
+					'loginToFavorite'      => __( 'Please log in to save.', 'wpmediaverse' ),
+					'favoriteUpdateFailed' => __( 'Could not save. Please try again.', 'wpmediaverse' ),
 					// The favourite button's accessible name, which has to change
 					// with the state. Only its CSS class moved before, so a screen
 					// reader heard "Add to favorites" whether or not the item was
 					// already a favourite.
-					'addToFavorites'       => __( 'Add to favorites', 'wpmediaverse' ),
-					'removeFromFavorites'  => __( 'Remove from favorites', 'wpmediaverse' ),
+					'addToFavorites'       => __( 'Save', 'wpmediaverse' ),
+					'removeFromFavorites'  => __( 'Remove from saved', 'wpmediaverse' ),
 					// Comments.
 					'loginToComment'       => __( 'Please log in to comment.', 'wpmediaverse' ),
 					'commentPostFailed'    => __( 'Could not post comment.', 'wpmediaverse' ),

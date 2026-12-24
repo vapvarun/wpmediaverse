@@ -56,7 +56,7 @@ Perfect for photo-sharing communities and daily uploads.
 The Instagram layout renders a vertical card feed. Each post shows the author avatar, full-width photo, reaction/comment/share buttons, like count, caption, and inline comment box - identical to the Instagram experience.
 
 - When [Stories](stories.md) is switched on, the stories bar appears above the feed
-- Each card has heart, comment, share, and favorite buttons (and a Boost button when boosts are on)
+- Each card has heart, comment, share, and save buttons (and a Boost button when boosts are on)
 - Clicking "Expand" opens the lightbox with the full media detail view
 - Other users' posts show a "Following" button in the card header
 

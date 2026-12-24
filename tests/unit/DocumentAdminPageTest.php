@@ -136,6 +136,23 @@ class DocumentAdminPageTest extends WP_UnitTestCase {
 	}
 
 	/**
+	 * All and Trash are separate lists, so the count matches the Overview.
+	 */
+	public function test_trash_is_its_own_view(): void {
+		global $wpdb;
+		$live    = $this->row( 'document', 'application/pdf', 'Kept' );
+		$trashed = $this->row( 'document', 'application/pdf', 'Binned' );
+		$wpdb->update( $wpdb->prefix . 'mvs_media_index', array( 'status' => 'trash' ), array( 'media_id' => $trashed ) );
+
+		$ids = fn( string $status ) => array_map( 'intval', array_column( $this->repo->admin_documents( array( 'per_page' => 50, 'status' => $status ) )['items'], 'media_id' ) );
+
+		$this->assertContains( $live, $ids( 'live' ) );
+		$this->assertNotContains( $trashed, $ids( 'live' ) );
+		$this->assertContains( $trashed, $ids( 'trash' ) );
+		$this->assertNotContains( $live, $ids( 'trash' ) );
+	}
+
+	/**
 	 * The total is a real COUNT, not the size of the page.
 	 */
 	public function test_total_is_the_full_count_not_the_page(): void {

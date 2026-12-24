@@ -125,6 +125,17 @@ Reaction emoji are Microsoft Fluent Emoji (https://github.com/microsoft/fluentui
 
 == Changelog ==
 
+= 2.8.3 - January 2027 =
+
+One word for keeping an item, clearer phone screens and a tidier Documents list.
+
+* Improve  - Save is the one word for keeping an item: My Media, collections, notifications and the privacy export say Saved instead of Favorites.
+* Improve  - Admin filters, search fields and bulk checkboxes have names for screen readers.
+* Fix      - The Documents screen lists live documents, with Trash as its own view, so its count matches the Overview.
+* Fix      - The media count on the Overview leaves out files sent in private messages.
+* Fix      - Buttons in dark mode have white text on a deeper colour.
+* Fix      - On phones the Upload button sits above the chat button instead of under it.
+
 = 2.8.2 - December 2026 =
 
 Specific People privacy works, comment counts stay right, messages handle reactions and deletions properly, and the app contract is complete for sign-in, push and offline sync. Lockstep with WPMediaVerse Pro 2.8.2 - install and test both together.

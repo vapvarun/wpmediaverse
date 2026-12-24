@@ -300,7 +300,7 @@ class GDPRService {
 			foreach ( $favorites as $fav ) {
 				$export_items[] = array(
 					'group_id'    => 'wpmediaverse-favorites',
-					'group_label' => __( 'Favorites', 'wpmediaverse' ),
+					'group_label' => __( 'Saved', 'wpmediaverse' ),
 					'item_id'     => "mvs-fav-{$fav->media_id}",
 					'data'        => array(
 						array(
@@ -490,7 +490,7 @@ class GDPRService {
 		// false for reports, usage records and shared conversations.
 		$paragraphs = array(
 			__( 'When you upload media to this site using MediaVerse, we store the file and its details (title, description, tags, privacy setting). Images may be processed to remove EXIF data such as location.', 'wpmediaverse' ),
-			__( 'Reactions, comments, follows, favorites and mentions are stored in our database and linked to your account.', 'wpmediaverse' ),
+			__( 'Reactions, comments, follows, saved items and mentions are stored in our database and linked to your account.', 'wpmediaverse' ),
 			__( 'Direct messages you send, and reactions on them, are stored in our database so the people in the conversation can read them.', 'wpmediaverse' ),
 			__( 'When you are logged in and open a media item, we record that you viewed it. This is used for view counts.', 'wpmediaverse' ),
 			__( 'If the site owner turns on AI tagging or moderation, images you upload are sent to OpenAI for analysis.', 'wpmediaverse' ),

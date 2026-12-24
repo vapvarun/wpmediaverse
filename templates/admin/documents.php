@@ -26,6 +26,19 @@ defined( 'ABSPATH' ) || exit;
 
 $mvs_base_url = admin_url( 'admin.php?page=' . \WPMediaVerse\Admin\DocumentListPage::SLUG );
 
+// Sorting and paging keep the filters the owner set.
+$mvs_list_url = add_query_arg(
+	array_filter(
+		array(
+			'status'   => $mvs_status,
+			's'        => rawurlencode( $mvs_search ),
+			'doc_type' => $mvs_doc_type,
+			'privacy'  => $mvs_privacy,
+		)
+	),
+	$mvs_base_url
+);
+
 /**
  * Build a sort link that flips direction when it is already the active column.
  *
@@ -75,7 +88,13 @@ $mvs_sort_link = static function ( string $column, string $label, string $active
 		<div class="notice notice-error"><p><?php echo esc_html( $mvs_error ); ?></p></div>
 	<?php else : ?>
 
+		<ul class="subsubsub">
+			<li><a href="<?php echo esc_url( $mvs_base_url ); ?>"<?php echo 'live' === $mvs_status ? ' class="current" aria-current="page"' : ''; ?>><?php esc_html_e( 'All', 'wpmediaverse' ); ?></a> |</li>
+			<li><a href="<?php echo esc_url( add_query_arg( 'status', 'trash', $mvs_base_url ) ); ?>"<?php echo 'trash' === $mvs_status ? ' class="current" aria-current="page"' : ''; ?>><?php esc_html_e( 'Trash', 'wpmediaverse' ); ?> <span class="count">(<?php echo esc_html( number_format_i18n( $mvs_trash ) ); ?>)</span></a></li>
+		</ul>
+
 		<form method="get" class="mvs-documents-admin__filters">
+			<input type="hidden" name="status" value="<?php echo esc_attr( $mvs_status ); ?>" />
 			<input type="hidden" name="page" value="<?php echo esc_attr( \WPMediaVerse\Admin\DocumentListPage::SLUG ); ?>" />
 
 			<label class="screen-reader-text" for="mvs-doc-search"><?php esc_html_e( 'Search documents', 'wpmediaverse' ); ?></label>
@@ -107,7 +126,7 @@ $mvs_sort_link = static function ( string $column, string $label, string $active
 		<?php if ( ! $mvs_items ) : ?>
 			<?php // Coding Rule 11: an empty result says WHY it is empty. ?>
 			<?php
-			$mvs_filtered = '' !== $mvs_search || '' !== $mvs_doc_type || '' !== $mvs_privacy;
+			$mvs_filtered = 'trash' === $mvs_status || '' !== $mvs_search || '' !== $mvs_doc_type || '' !== $mvs_privacy;
 			$mvs_out = \WPMediaVerse\Core\Plugin::container()->get( 'template_helpers' )->render_admin_empty_state(
 				$mvs_filtered
 					? array(
@@ -137,8 +156,11 @@ $mvs_sort_link = static function ( string $column, string $label, string $active
 						<label class="screen-reader-text" for="mvs-bulk-action"><?php esc_html_e( 'Bulk action', 'wpmediaverse' ); ?></label>
 						<select id="mvs-bulk-action" name="bulk_action">
 							<option value=""><?php esc_html_e( 'Bulk actions', 'wpmediaverse' ); ?></option>
-							<option value="trash"><?php esc_html_e( 'Move to trash', 'wpmediaverse' ); ?></option>
-							<option value="restore"><?php esc_html_e( 'Restore', 'wpmediaverse' ); ?></option>
+							<?php if ( 'trash' === $mvs_status ) : ?>
+								<option value="restore"><?php esc_html_e( 'Restore', 'wpmediaverse' ); ?></option>
+							<?php else : ?>
+								<option value="trash"><?php esc_html_e( 'Move to trash', 'wpmediaverse' ); ?></option>
+							<?php endif; ?>
 							<option value="delete"><?php esc_html_e( 'Delete permanently', 'wpmediaverse' ); ?></option>
 						</select>
 						<button type="submit" name="do_bulk" value="1" class="button"><?php esc_html_e( 'Apply', 'wpmediaverse' ); ?></button>
@@ -163,12 +185,12 @@ $mvs_sort_link = static function ( string $column, string $label, string $active
 								<label class="screen-reader-text" for="mvs-select-all"><?php esc_html_e( 'Select all', 'wpmediaverse' ); ?></label>
 								<input id="mvs-select-all" type="checkbox" />
 							</td>
-							<th scope="col" class="manage-column column-title column-primary sortable"><?php echo wp_kses_post( $mvs_sort_link( 'title', __( 'Title', 'wpmediaverse' ), $mvs_orderby, $mvs_order, $mvs_base_url ) ); ?></th>
+							<th scope="col" class="manage-column column-title column-primary sortable"><?php echo wp_kses_post( $mvs_sort_link( 'title', __( 'Title', 'wpmediaverse' ), $mvs_orderby, $mvs_order, $mvs_list_url ) ); ?></th>
 							<th scope="col" class="manage-column column-doctype"><?php esc_html_e( 'Type', 'wpmediaverse' ); ?></th>
-							<th scope="col" class="manage-column column-filesize sortable"><?php echo wp_kses_post( $mvs_sort_link( 'file_size', __( 'Size', 'wpmediaverse' ), $mvs_orderby, $mvs_order, $mvs_base_url ) ); ?></th>
+							<th scope="col" class="manage-column column-filesize sortable"><?php echo wp_kses_post( $mvs_sort_link( 'file_size', __( 'Size', 'wpmediaverse' ), $mvs_orderby, $mvs_order, $mvs_list_url ) ); ?></th>
 							<th scope="col" class="manage-column column-author"><?php esc_html_e( 'Author', 'wpmediaverse' ); ?></th>
 							<th scope="col" class="manage-column column-privacy"><?php esc_html_e( 'Privacy', 'wpmediaverse' ); ?></th>
-							<th scope="col" class="manage-column column-uploaded sortable"><?php echo wp_kses_post( $mvs_sort_link( 'created_at', __( 'Uploaded', 'wpmediaverse' ), $mvs_orderby, $mvs_order, $mvs_base_url ) ); ?></th>
+							<th scope="col" class="manage-column column-uploaded sortable"><?php echo wp_kses_post( $mvs_sort_link( 'created_at', __( 'Uploaded', 'wpmediaverse' ), $mvs_orderby, $mvs_order, $mvs_list_url ) ); ?></th>
 						</tr>
 					</thead>
 					<tbody>
@@ -192,7 +214,7 @@ $mvs_sort_link = static function ( string $column, string $label, string $active
 									</label>
 									<input id="mvs-doc-<?php echo esc_attr( (string) $mvs_id ); ?>" type="checkbox" name="document[]" value="<?php echo esc_attr( (string) $mvs_id ); ?>" />
 								</th>
-								<td class="column-title column-primary" data-colname="<?php esc_attr_e( 'Title', 'wpmediaverse' ); ?>">
+								<td class="column-title column-primary">
 									<?php
 									// The title opens the EDIT screen, the way it
 									// does in All Posts. Leaving for the front end is the one thing an admin
@@ -337,7 +359,7 @@ $mvs_sort_link = static function ( string $column, string $label, string $active
 
 			<?php if ( $mvs_pages > 1 ) : ?>
 				<div class="tablenav bottom">
-					<?php echo \WPMediaVerse\Core\TemplateHelpers::render_admin_pager( (int) $mvs_total, (int) $mvs_pages, (int) $mvs_page, $mvs_base_url ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped in render_admin_pager(). ?>
+					<?php echo \WPMediaVerse\Core\TemplateHelpers::render_admin_pager( (int) $mvs_total, (int) $mvs_pages, (int) $mvs_page, $mvs_list_url ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped in render_admin_pager(). ?>
 				</div>
 			<?php endif; ?>
 
