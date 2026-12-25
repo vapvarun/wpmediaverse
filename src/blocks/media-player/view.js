@@ -324,12 +324,19 @@ const { state } = store( 'mvs/media-player', {
 		onLoadedMetadata( event ) {
 			applyResume( getContext(), event.target );
 		},
-		// data-wp-init on the <video>: catch metadata that loaded before hydration.
+		// data-wp-init on the <video>: catch metadata, or a failure, that came before hydration.
 		initResume() {
 			const { ref } = getElement();
+			const ctx = getContext();
 			if ( ref && ref.readyState >= 1 ) {
-				applyResume( getContext(), ref );
+				applyResume( ctx, ref );
 			}
+			// Next task: a <video> just added also reads NO_SOURCE until the browser picks its source.
+			setTimeout( () => {
+				if ( ref && ref.networkState === ref.NETWORK_NO_SOURCE ) {
+					ctx.failed = true;
+				}
+			} );
 		},
 		/**
 		 * Throttled position save fired from `timeupdate` while playing.

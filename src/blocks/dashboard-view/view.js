@@ -1983,7 +1983,7 @@ const { state, actions } = store( 'mvs/dashboard', {
 							item.matchCount = 0;
 						}
 					} else {
-						item.matchCount = item.favorites ? item.favorites.length : 0;
+						item.matchCount = item.total || 0;
 					}
 				}
 				if ( page === 1 ) {

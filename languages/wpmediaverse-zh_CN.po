@@ -10750,6 +10750,15 @@ msgctxt "Space size name"
 msgid "64px"
 msgstr "64 像素"
 
+msgid "About this file"
+msgstr "关于此文件"
+
+msgid "Open the original file"
+msgstr "打开原始文件"
+
+msgid "This community is private, and your account does not have access to it."
+msgstr "此社区为私密社区，您的账户无权访问。"
+
 #~ msgid "Only the owner. A Favorites collection is always private."
 #~ msgstr "仅所有者可见。“收藏”合集的隐私设置始终为私密。"
 

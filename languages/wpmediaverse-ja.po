@@ -10836,6 +10836,15 @@ msgctxt "Space size name"
 msgid "64px"
 msgstr "64px"
 
+msgid "About this file"
+msgstr "このファイルについて"
+
+msgid "Open the original file"
+msgstr "元のファイルを開く"
+
+msgid "This community is private, and your account does not have access to it."
+msgstr "このコミュニティは非公開で、あなたのアカウントにはアクセス権がありません。"
+
 #~ msgid "Only the owner. A Favorites collection is always private."
 #~ msgstr "所有者のみ。「お気に入り」コレクションは常に非公開です。"
 

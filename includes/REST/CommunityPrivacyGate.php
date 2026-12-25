@@ -460,8 +460,9 @@ class CommunityPrivacyGate {
 
 		return new \WP_Error(
 			'mvs_community_private',
-			__( 'This community is private. Please log in to view it.', 'wpmediaverse' ),
-			array( 'status' => 401 )
+			is_user_logged_in() ? __( 'This community is private, and your account does not have access to it.', 'wpmediaverse' ) : __( 'This community is private. Please log in to view it.', 'wpmediaverse' ),
+			// 403 for a signed-in member the community refuses: the apps end the session on a 401.
+			array( 'status' => rest_authorization_required_code() )
 		);
 	}
 }

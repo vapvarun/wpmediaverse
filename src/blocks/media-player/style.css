@@ -133,7 +133,7 @@
 	text-align: center;
 	border: 1px solid var(--mvs-border, currentColor);
 	border-radius: var(--mvs-radius-md, 8px);
-	color: var(--mvs-text, inherit);
+	color: var(--mvs-on-overlay, #fff); /* the player behind it is dark in both modes */
 }
 
 .mvs-player-error[hidden] {
