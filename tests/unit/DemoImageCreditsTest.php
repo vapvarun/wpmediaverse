@@ -31,8 +31,17 @@ class DemoImageCreditsTest extends TestCase {
 		return $decoded;
 	}
 
+	/**
+	 * The gallery photos and the members' portraits.
+	 *
+	 * @return string[]
+	 */
+	private function photos(): array {
+		return array_merge( glob( $this->dir . '*.jpg' ) ?: array(), glob( $this->dir . 'avatars/*' ) ?: array() );
+	}
+
 	public function test_every_photo_has_a_credit_and_every_credit_has_a_photo(): void {
-		$files   = array_map( 'basename', glob( $this->dir . '*.jpg' ) ?: array() );
+		$files   = array_map( fn( string $file ): string => substr( $file, strlen( $this->dir ) ), $this->photos() );
 		$entries = array_column( $this->credits(), 'file' );
 		sort( $files );
 		sort( $entries );
@@ -51,7 +60,7 @@ class DemoImageCreditsTest extends TestCase {
 
 	public function test_photos_stay_small_enough_for_a_plugin_zip(): void {
 		$total = 0;
-		foreach ( glob( $this->dir . '*.jpg' ) ?: array() as $file ) {
+		foreach ( $this->photos() as $file ) {
 			$size   = (int) filesize( $file );
 			$total += $size;
 			$this->assertLessThanOrEqual( 300 * 1024, $size, basename( $file ) . ' is over 300 KB: re-encode it.' );

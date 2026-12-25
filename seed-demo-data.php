@@ -923,22 +923,22 @@ mvs_seed_log( '  Demo users ready: ' . count( $demo_user_ids ) );
 // A profile photo for each demo member, so the people side of the demo is not a
 // row of grey placeholders. The attachment is authored by the member, so the
 // cleanup's wp_delete_user() removes it with them.
-$avatar_files = glob( $demo_dir . 'avatars/*.png' ) ?: array();
 $avatar_key   = \WPMediaVerse\Services\ProfileService::AVATAR_META_KEY;
-foreach ( array_values( $demo_user_ids ) as $i => $duid ) {
-	if ( ! get_user_meta( $duid, 'mvs_demo_user', true ) || get_user_meta( $duid, $avatar_key, true ) || empty( $avatar_files ) ) {
+foreach ( $demo_user_ids as $demo_login => $duid ) {
+	$avatar_file = $demo_dir . 'avatars/' . $demo_login . '.webp';
+	if ( ! get_user_meta( $duid, 'mvs_demo_user', true ) || get_user_meta( $duid, $avatar_key, true ) || ! is_readable( $avatar_file ) ) {
 		continue;
 	}
 	require_once ABSPATH . 'wp-admin/includes/image.php';
 	require_once ABSPATH . 'wp-admin/includes/file.php';
 	require_once ABSPATH . 'wp-admin/includes/media.php';
 	$tmp = wp_tempnam( 'mvs-seed-avatar' );
-	if ( ! $tmp || ! copy( $avatar_files[ $i % count( $avatar_files ) ], $tmp ) ) {
+	if ( ! $tmp || ! copy( $avatar_file, $tmp ) ) {
 		continue;
 	}
 	$avatar_id = media_handle_sideload(
 		array(
-			'name'     => 'demo-avatar-' . $duid . '.png',
+			'name'     => 'demo-avatar-' . $duid . '.webp',
 			'tmp_name' => $tmp,
 		),
 		0,
