@@ -53,9 +53,10 @@ class ActivityService {
 	 * @param int    $media_id Related media ID (0 if none).
 	 * @param int    $album_id Related album ID (0 if none).
 	 * @param string $content  Optional text content.
+	 * @param string $created_at Optional past UTC date; now when empty or in the future.
 	 * @return int|false Activity ID or false.
 	 */
-	public function record( int $user_id, string $type, int $media_id = 0, int $album_id = 0, string $content = '' ) {
+	public function record( int $user_id, string $type, int $media_id = 0, int $album_id = 0, string $content = '', string $created_at = '' ) {
 		/**
 		 * Filters the activity types MediaVerse records.
 		 *
@@ -78,7 +79,7 @@ class ActivityService {
 				'media_id'   => $media_id,
 				'album_id'   => $album_id,
 				'content'    => sanitize_text_field( $content ),
-				'created_at' => current_time( 'mysql', true ),
+				'created_at' => \WPMediaVerse\Core\Dates::resolve_backdate( $created_at ) ?? current_time( 'mysql', true ),
 			),
 			array( '%d', '%s', '%d', '%d', '%s', '%s' )
 		);
@@ -272,7 +273,9 @@ class ActivityService {
 
 		$author = \WPMediaVerse\Core\Plugin::container()->get( 'media_repository' )->get_author( $media_id );
 		if ( $author ) {
-			$this->record( $author, 'media_upload', $media_id );
+			// An imported or backdated item is listed under its own date, not as new today.
+			$created_at = (string) \WPMediaVerse\Core\Plugin::container()->get( 'media_repository' )->get( $media_id, 'created_at' );
+			$this->record( $author, 'media_upload', $media_id, 0, '', $created_at );
 		}
 	}
 

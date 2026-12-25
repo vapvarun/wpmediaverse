@@ -358,6 +358,7 @@ class Abilities {
 						'setup_complete' => array( 'type' => 'boolean' ),
 						'missing_pages'  => array( 'type' => 'integer' ),
 						'demo_seeded'    => array( 'type' => 'boolean' ),
+						'demo_kinds'     => array( 'type' => 'array' ),
 					)
 				),
 				'meta'             => $read,
@@ -717,7 +718,36 @@ class Abilities {
 			'setup_complete' => $setup['setup_complete'],
 			'missing_pages'  => $setup['missing_pages'],
 			'demo_seeded'    => (bool) get_option( 'mvs_demo_seeded' ),
+			'demo_kinds'     => self::demo_kinds(),
 		);
+	}
+
+	/**
+	 * What the sample gallery holds, counted by the seeder's own preview.
+	 *
+	 * @return array<int, array{kind: string, label: string, default_count: int}>
+	 */
+	private static function demo_kinds(): array {
+		$script = self::script( 'seed-demo-data.php' );
+		if ( is_wp_error( $script ) ) {
+			return array();
+		}
+		list( , $plan ) = self::run_script( $script, true );
+		$labels         = array(
+			'members'     => __( 'Members', 'wpmediaverse' ),
+			'media'       => __( 'Media', 'wpmediaverse' ),
+			'albums'      => __( 'Albums', 'wpmediaverse' ),
+			'collections' => __( 'Collections', 'wpmediaverse' ),
+		);
+		$kinds          = array();
+		foreach ( $plan['planned'] ?? array() as $kind => $count ) {
+			$kinds[] = array(
+				'kind'          => (string) $kind,
+				'label'         => $labels[ $kind ] ?? (string) $kind,
+				'default_count' => (int) $count,
+			);
+		}
+		return $kinds;
 	}
 
 	/**

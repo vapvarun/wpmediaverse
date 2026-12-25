@@ -204,6 +204,8 @@ Specific People privacy works, comment counts stay right, messages handle reacti
 * Fix      - Demo content from an administrators' tool adds all its photos, sends no email or notification, and says when something could not be added.
 * Fix      - A file over a size limit below 1 MB is refused with the real limit, not "0 MB".
 * Fix      - The page links under a Media Grid block open the next items, on pages and posts, and two grids on one page turn separately.
+* Fix      - An item saved with an older date, such as an imported photo, shows in the activity stream on its own date instead of as new today.
+* Fix      - The sample gallery spreads its photos, albums and contests over the last three months, and removing it also clears its usage records.
 * Security - The app sign-in password field accepts the account password only.
 * Security - A private or members-only album or collection has no embed card for anyone, and a card saved before it went hidden stops showing.
 * Security - Message moderation reads the text as the reader sees it, link addresses and titles included, so a coded word or a hidden link cannot pass the word filter.
