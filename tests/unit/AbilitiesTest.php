@@ -564,16 +564,24 @@ class AbilitiesTest extends WP_UnitTestCase {
 		// Every new account mails somebody, as a membership plugin does.
 		$mails = static fn( $id ) => wp_mail( 'owner@example.org', 'New member', (string) $id );
 		add_action( 'user_register', $mails );
-		$res = $this->call( 'wpmediaverse/seed-demo', array( 'people' => array( $real ) ) );
+		$steps = 0;
+		$all   = array();
+		$step  = null;
+		do {
+			$res = $this->call( 'wpmediaverse/seed-demo', array( 'people' => array( $real ) ) + array_filter( array( 'step' => $step ) ) );
+			$this->assertSame( 200, $res->get_status(), wp_json_encode( $res->get_data() ) );
+			$data = $res->get_data();
+			$this->assertLessThanOrEqual( \WPMediaVerse\Core\Abilities::DEMO_BATCH, $data['counts']['media'], 'a step stays short' );
+			$all  = array_merge_recursive( $all, $data['created'] );
+			$step = $data['next_step'];
+		} while ( $step && ++$steps < 20 );
+		$this->assertGreaterThan( 1, $steps );
 		remove_action( 'user_register', $mails );
-		$this->assertSame( 200, $res->get_status(), wp_json_encode( $res->get_data() ) );
-		$data = $res->get_data();
 		$this->assertTrue( $data['seeded'] );
 		$this->assertGreaterThan( 0, $data['demo_media'] );
 		$this->assertStringContainsString( 'people', $data['notes'] );
 		$this->assertStringNotContainsString( 'Only', $data['notes'], 'nothing failed' );
-		$this->assertSame( $planned, $data['counts'] );
-		$this->assertSame( $planned, array_map( 'count', $data['created'] ) );
+		$this->assertSame( $planned, array_map( 'count', array_map( 'array_unique', $all ) ), 'all steps together make the whole gallery, nothing twice' );
 		foreach ( $data['created']['albums'] as $album ) {
 			$this->assertGreaterThan( 0, (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM {$wpdb->prefix}mvs_album_items WHERE album_id = %d", $album ) ), 'every album has photos' );
 		}
@@ -588,6 +596,7 @@ class AbilitiesTest extends WP_UnitTestCase {
 		$this->assertNotFalse( get_user_by( 'login', 'mina_aoki_demo' ), 'the demo member got the next free login' );
 
 		$this->assertSame( 409, $this->call( 'wpmediaverse/seed-demo' )->get_status(), 'no second copy' );
+		$this->assertSame( 409, $this->call( 'wpmediaverse/seed-demo', array( 'step' => 'photos' ) )->get_status(), 'nor by repeating a step' );
 
 		$res = $this->call( 'wpmediaverse/remove-demo', array( 'confirm' => true ) );
 		$this->assertSame( 200, $res->get_status(), wp_json_encode( $res->get_data() ) );

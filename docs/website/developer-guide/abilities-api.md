@@ -86,7 +86,7 @@ The update abilities change only the fields you send. A field left out stays as 
 
 ## Demo content
 
-`seed-demo` accepts the demo installer's inputs (`kinds`, `profile`, `people`, `start_date`, `step`). MediaVerse adds one fixed gallery, so the answer's `notes` names any input it did not use. It answers with `created` (the ids, by kind: members, media, albums, collections), `counts`, `next_step` (always null: one step) and `notes`, which also says when some photos or albums could not be added. With `dry_run: true`, `counts` is what would be added. No email and no notification goes out while the demo is added.
+`seed-demo` accepts the demo installer's inputs (`kinds`, `profile`, `people`, `start_date`). MediaVerse adds one fixed gallery, so the answer's `notes` names any input it did not use. It answers with `created` (the ids, by kind: members, media, albums, collections), `counts`, `next_step` and `notes`, which also says when some photos or albums could not be added. The gallery loads in several requests: while `next_step` is not null, call again with `step` set to it. `created` and `counts` are what that request added. With `dry_run: true`, `counts` is what would be added. No email and no notification goes out while the demo is added.
 
 A real member who already uses a demo login (for example `mina_aoki`) keeps their account. The demo member is made under the next free login (`mina_aoki_demo`), and the real member gets no demo photos, avatar or streak. `remove-demo` removes only accounts the seeder made. On a network it deletes an account only when no other site has it.
 

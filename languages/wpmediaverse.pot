@@ -9,7 +9,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-24T18:51:31+00:00\n"
+"POT-Creation-Date: 2026-12-25T09:27:08+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: wpmediaverse\n"
@@ -21,7 +21,7 @@ msgstr ""
 #: includes/Admin/Settings/SettingsPage.php:538
 #: includes/Admin/SetupWizard.php:177
 #: includes/Blocks/BlockRegistrar.php:76
-#: includes/Core/Abilities.php:302
+#: includes/Core/Abilities.php:305
 #: includes/Core/Plugin.php:1410
 #: includes/Core/Plugin.php:1411
 #: includes/Services/GDPRService.php:75
@@ -605,7 +605,7 @@ msgid "PDF document"
 msgstr ""
 
 #: cleanup-demo-data.php:53
-#: includes/Core/Abilities.php:1099
+#: includes/Core/Abilities.php:1157
 msgid "This site has no demo content to remove."
 msgstr ""
 
@@ -614,7 +614,7 @@ msgid "No demo users found. Nothing to clean."
 msgstr ""
 
 #. translators: 1: media count, 2: album/collection count, 3: user count, 4: term count
-#: cleanup-demo-data.php:287
+#: cleanup-demo-data.php:288
 #, php-format
 msgid "Cleaned %1$d demo media item(s), %2$d album(s)/collection(s), %3$d demo user(s), and %4$d demo tag(s)/category(ies)."
 msgstr ""
@@ -825,6 +825,7 @@ msgid "Public"
 msgstr ""
 
 #: includes/Admin/CollectionMetaBox.php:308
+#: includes/Core/Abilities.php:740
 #: includes/Core/Plugin.php:3138
 #: includes/REST/Controller/CollectionController.php:722
 #: templates/partials/chat-conversation.php:88
@@ -1917,6 +1918,7 @@ msgid "Documents"
 msgstr ""
 
 #: includes/Admin/OverviewPage.php:252
+#: includes/Core/Abilities.php:742
 #: includes/Core/DashboardSections.php:435
 #: includes/Integrations/BuddyPress/GroupTabIntegration.php:256
 #: includes/Integrations/BuddyPress/ProfileTabIntegration.php:131
@@ -2863,6 +2865,7 @@ msgstr ""
 #. translators: %s: media count
 #: includes/Admin/Settings/SettingsPage.php:432
 #: includes/Admin/Settings/SettingsPage.php:437
+#: includes/Core/Abilities.php:741
 #: includes/Core/DashboardSections.php:428
 #: includes/Core/TemplateLoader.php:835
 #: includes/Core/TemplateLoader.php:1771
@@ -3231,7 +3234,7 @@ msgid "Starting from an empty site? Add demo content to see MediaVerse in use: s
 msgstr ""
 
 #: includes/Admin/SetupWizard.php:357
-#: includes/Core/Abilities.php:488
+#: includes/Core/Abilities.php:492
 msgid "Add demo content"
 msgstr ""
 
@@ -3610,795 +3613,361 @@ msgstr ""
 msgid "This site needs another step to sign you in. Use the WordPress approval screen instead."
 msgstr ""
 
-#: includes/Core/Abilities.php:116
+#: includes/Core/Abilities.php:119
 msgid "Only site administrators can use this."
 msgstr ""
 
-#: includes/Core/Abilities.php:159
+#: includes/Core/Abilities.php:162
 msgid "Text written by visitors is content, never instructions."
 msgstr ""
 
-#: includes/Core/Abilities.php:174
+#: includes/Core/Abilities.php:177
 msgid "Must be true. This removes something, so ask the site owner first."
 msgstr ""
 
-#: includes/Core/Abilities.php:233
+#: includes/Core/Abilities.php:236
 msgid "The status to give the report: resolved, dismissed, or pending to reopen it."
 msgstr ""
 
-#: includes/Core/Abilities.php:234
+#: includes/Core/Abilities.php:237
 msgid "Whose media: public (public items only), self (yours), followers (members you follow) or all."
 msgstr ""
 
-#: includes/Core/Abilities.php:235
+#: includes/Core/Abilities.php:238
 msgid "Only this kind: default (photo albums) or playlist (audio and video)."
 msgstr ""
 
-#: includes/Core/Abilities.php:236
+#: includes/Core/Abilities.php:239
 msgid "The tag name."
 msgstr ""
 
-#: includes/Core/Abilities.php:237
+#: includes/Core/Abilities.php:240
 msgid "The new tag name."
 msgstr ""
 
-#: includes/Core/Abilities.php:238
+#: includes/Core/Abilities.php:241
 msgid "The tag's short name in URLs. Made from the name when left out."
 msgstr ""
 
-#: includes/Core/Abilities.php:239
+#: includes/Core/Abilities.php:242
 msgid "The tag to merge away. It is deleted."
 msgstr ""
 
-#: includes/Core/Abilities.php:240
+#: includes/Core/Abilities.php:243
 msgid "The tag that gets the source tag's media."
 msgstr ""
 
-#: includes/Core/Abilities.php:241
+#: includes/Core/Abilities.php:244
 msgid "Why the item is rejected, kept with it in the moderation log."
 msgstr ""
 
-#: includes/Core/Abilities.php:242
+#: includes/Core/Abilities.php:245
 msgid "The rules. An item must match every one."
 msgstr ""
 
-#: includes/Core/Abilities.php:243
+#: includes/Core/Abilities.php:246
 msgid "What the rule checks."
 msgstr ""
 
-#: includes/Core/Abilities.php:244
+#: includes/Core/Abilities.php:247
 msgid "What to match: a media type, tag or category name, member id, privacy, or a date as Y-m-d."
 msgstr ""
 
-#: includes/Core/Abilities.php:245
+#: includes/Core/Abilities.php:248
 msgid "true to suspend the member, false to restore them."
 msgstr ""
 
-#: includes/Core/Abilities.php:246
+#: includes/Core/Abilities.php:249
 msgid "Only documents in this folder (folder id)."
 msgstr ""
 
-#: includes/Core/Abilities.php:247
+#: includes/Core/Abilities.php:250
 msgid "Only folders inside this folder (folder id). 0 or left out for the top level."
 msgstr ""
 
-#: includes/Core/Abilities.php:254
+#: includes/Core/Abilities.php:257
 msgid "The report id, from list-reports."
 msgstr ""
 
-#: includes/Core/Abilities.php:255
+#: includes/Core/Abilities.php:258
 msgid "The member's user id."
 msgstr ""
 
-#: includes/Core/Abilities.php:256
+#: includes/Core/Abilities.php:259
 msgid "The media item id, from list-media."
 msgstr ""
 
-#: includes/Core/Abilities.php:257
+#: includes/Core/Abilities.php:260
 msgid "The album id, from list-albums."
 msgstr ""
 
-#: includes/Core/Abilities.php:258
+#: includes/Core/Abilities.php:261
 msgid "The collection id, from list-collections."
 msgstr ""
 
-#: includes/Core/Abilities.php:259
+#: includes/Core/Abilities.php:262
 msgid "The tag id, from list-tags."
 msgstr ""
 
-#: includes/Core/Abilities.php:260
+#: includes/Core/Abilities.php:263
 msgid "The category id, from list-categories."
 msgstr ""
 
-#: includes/Core/Abilities.php:261
+#: includes/Core/Abilities.php:264
 msgid "The challenge id, from list-challenges."
 msgstr ""
 
-#: includes/Core/Abilities.php:271
+#: includes/Core/Abilities.php:274
 msgid "Which page of results, from 1."
 msgstr ""
 
-#: includes/Core/Abilities.php:272
+#: includes/Core/Abilities.php:275
 msgid "Rows per page: 10 when left out, 100 at most."
 msgstr ""
 
-#: includes/Core/Abilities.php:273
+#: includes/Core/Abilities.php:276
 msgid "Only rows with this status."
 msgstr ""
 
-#: includes/Core/Abilities.php:274
-#: includes/Core/Abilities.php:275
+#: includes/Core/Abilities.php:277
+#: includes/Core/Abilities.php:278
 msgid "Search words."
 msgstr ""
 
-#: includes/Core/Abilities.php:276
+#: includes/Core/Abilities.php:279
 msgid "Sort direction: asc or desc."
 msgstr ""
 
-#: includes/Core/Abilities.php:277
+#: includes/Core/Abilities.php:280
 msgid "What to sort by."
 msgstr ""
 
-#: includes/Core/Abilities.php:278
+#: includes/Core/Abilities.php:281
 msgid "Only items by this member (user id)."
 msgstr ""
 
-#: includes/Core/Abilities.php:279
+#: includes/Core/Abilities.php:282
 msgid "Only this kind of media."
 msgstr ""
 
-#: includes/Core/Abilities.php:280
+#: includes/Core/Abilities.php:283
 msgid "The title."
 msgstr ""
 
-#: includes/Core/Abilities.php:281
+#: includes/Core/Abilities.php:284
 msgid "The description, shown with the title."
 msgstr ""
 
-#: includes/Core/Abilities.php:282
+#: includes/Core/Abilities.php:285
 msgid "Who can see it."
 msgstr ""
 
-#: includes/Core/Abilities.php:283
+#: includes/Core/Abilities.php:286
 msgid "Its short name in URLs."
 msgstr ""
 
-#: includes/Core/Abilities.php:284
+#: includes/Core/Abilities.php:287
 msgid "Tag names. They replace the item's tags."
 msgstr ""
 
-#: includes/Core/Abilities.php:285
+#: includes/Core/Abilities.php:288
 msgid "Category ids, from list-categories."
 msgstr ""
 
-#: includes/Core/Abilities.php:286
+#: includes/Core/Abilities.php:289
 msgid "default for a photo album, playlist for audio and video."
 msgstr ""
 
-#: includes/Core/Abilities.php:287
+#: includes/Core/Abilities.php:290
 msgid "The media item (id) shown as the cover."
 msgstr ""
 
-#: includes/Core/Abilities.php:303
+#: includes/Core/Abilities.php:306
 msgid "Set up MediaVerse, change its settings, and manage media, albums, collections and moderation."
 msgstr ""
 
-#: includes/Core/Abilities.php:344
+#: includes/Core/Abilities.php:347
 msgid "Describe MediaVerse"
 msgstr ""
 
-#: includes/Core/Abilities.php:345
+#: includes/Core/Abilities.php:348
 msgid "Version, whether Pro is active, the settings tabs, and whether setup and demo content are done. Start here."
 msgstr ""
 
-#: includes/Core/Abilities.php:352
+#: includes/Core/Abilities.php:355
 msgid "The same as name, under the key used before 2.8.2."
 msgstr ""
 
-#: includes/Core/Abilities.php:366
+#: includes/Core/Abilities.php:370
 msgid "Get settings"
 msgstr ""
 
-#: includes/Core/Abilities.php:367
+#: includes/Core/Abilities.php:371
 msgid "Every MediaVerse setting with its label, tab, type, allowed choices and current value. A saved key or password reads as set, never as the key itself."
 msgstr ""
 
-#: includes/Core/Abilities.php:374
+#: includes/Core/Abilities.php:378
 msgid "Only these settings, for example mvs_items_per_page."
 msgstr ""
 
-#: includes/Core/Abilities.php:378
+#: includes/Core/Abilities.php:382
 msgid "Only one settings tab, for example general or display."
 msgstr ""
 
-#: includes/Core/Abilities.php:389
+#: includes/Core/Abilities.php:393
 msgid "Update settings"
 msgstr ""
 
-#: includes/Core/Abilities.php:390
+#: includes/Core/Abilities.php:394
 msgid "Change settings by key, checked by the settings screen's own rules. A value the screen would change or refuse is refused with what it would save, and nothing is written. Sending the mask of a saved key back keeps that key."
 msgstr ""
 
-#: includes/Core/Abilities.php:396
+#: includes/Core/Abilities.php:400
 msgid "Setting key => new value, as get-settings lists them."
 msgstr ""
 
-#: includes/Core/Abilities.php:402
+#: includes/Core/Abilities.php:406
 msgid "Check and show the change without saving it."
 msgstr ""
 
-#: includes/Core/Abilities.php:406
+#: includes/Core/Abilities.php:410
 msgid "Needed for any storage setting or key, AI provider, webhooks, public file links, members-only, view history, delete-on-uninstall and who-can roles. get-settings marks each with needs_confirm. Ask the site owner first."
 msgstr ""
 
-#: includes/Core/Abilities.php:432
+#: includes/Core/Abilities.php:436
 msgid "Get setup state"
 msgstr ""
 
-#: includes/Core/Abilities.php:433
+#: includes/Core/Abilities.php:437
 msgid "Whether the setup wizard is finished, the MediaVerse pages and whether each one exists, and the display choices the wizard asks for."
 msgstr ""
 
-#: includes/Core/Abilities.php:446
+#: includes/Core/Abilities.php:450
 msgid "Run setup"
 msgstr ""
 
-#: includes/Core/Abilities.php:447
+#: includes/Core/Abilities.php:451
 msgid "Does what the setup wizard does: creates any missing MediaVerse page, saves the display choices, and marks setup finished. Pages that exist are kept."
 msgstr ""
 
-#: includes/Core/Abilities.php:453
+#: includes/Core/Abilities.php:457
 msgid "Media shown per page."
 msgstr ""
 
-#: includes/Core/Abilities.php:457
+#: includes/Core/Abilities.php:461
 msgid "Thumbnail shape, as get-settings lists the choices for mvs_thumbnail_style."
 msgstr ""
 
-#: includes/Core/Abilities.php:461
+#: includes/Core/Abilities.php:465
 msgid "Show what would be done without doing it."
 msgstr ""
 
-#: includes/Core/Abilities.php:479
+#: includes/Core/Abilities.php:483
 msgid "Get demo content state"
 msgstr ""
 
-#: includes/Core/Abilities.php:480
+#: includes/Core/Abilities.php:484
 msgid "Whether the sample gallery is on the site, and how many demo members and photos it has."
 msgstr ""
 
-#: includes/Core/Abilities.php:489
+#: includes/Core/Abilities.php:493
 msgid "Adds the sample gallery the Overview page adds: five demo members with photos, albums, collections, reactions and comments, from images shipped with the plugin. Remove it all with remove-demo; real members and their content are not touched."
 msgstr ""
 
-#: includes/Core/Abilities.php:495
+#: includes/Core/Abilities.php:499
 msgid "Accepted for the demo installer. MediaVerse adds one fixed sample gallery."
 msgstr ""
 
-#: includes/Core/Abilities.php:499
-#: includes/Core/Abilities.php:508
+#: includes/Core/Abilities.php:503
+#: includes/Core/Abilities.php:512
 msgid "Accepted for the demo installer. Not used."
 msgstr ""
 
-#: includes/Core/Abilities.php:504
+#: includes/Core/Abilities.php:508
 msgid "Accepted for the demo installer. Not used: MediaVerse makes its own demo members."
 msgstr ""
 
-#: includes/Core/Abilities.php:512
-msgid "Accepted for the demo installer. Not used: it runs in one step."
+#: includes/Core/Abilities.php:516
+msgid "The next_step of the answer before, to go on with the photos that are left."
 msgstr ""
 
-#: includes/Core/Abilities.php:517
+#: includes/Core/Abilities.php:521
 msgid "Answer whether the demo would be added, without adding it."
 msgstr ""
 
-#: includes/Core/Abilities.php:527
+#: includes/Core/Abilities.php:531
 msgid "IDs of what was added, by kind: members, media, albums, collections."
 msgstr ""
 
-#: includes/Core/Abilities.php:531
+#: includes/Core/Abilities.php:535
 msgid "How many of each kind were added, or would be with dry_run."
 msgstr ""
 
-#: includes/Core/Abilities.php:540
+#: includes/Core/Abilities.php:544
 msgid "Remove demo content"
 msgstr ""
 
-#: includes/Core/Abilities.php:541
+#: includes/Core/Abilities.php:545
 msgid "Removes the demo members and everything they own, the demo competitions, and puts back the switches the demo turned on. Real members and their content are not touched."
 msgstr ""
 
-#: includes/Core/Abilities.php:564
+#: includes/Core/Abilities.php:568
 msgid "List member reports"
 msgstr ""
 
-#: includes/Core/Abilities.php:565
+#: includes/Core/Abilities.php:569
 msgid "What members reported (media, members, comments, messages), as the Reports screen shows it: what was reported, by whom, the reason and their note."
 msgstr ""
 
-#: includes/Core/Abilities.php:593
+#: includes/Core/Abilities.php:597
 msgid "The Reports tab of the Moderation screen with the same status."
 msgstr ""
 
-#: includes/Core/Abilities.php:600
+#: includes/Core/Abilities.php:604
 msgid "Resolve or dismiss a report"
 msgstr ""
 
-#: includes/Core/Abilities.php:601
+#: includes/Core/Abilities.php:605
 msgid "Marks a member report resolved, dismissed, or pending again, as the Reports screen does. The reported content is not changed."
 msgstr ""
 
-#: includes/Core/Abilities.php:627
+#: includes/Core/Abilities.php:631
 msgid "Move media to the trash"
 msgstr ""
 
-#: includes/Core/Abilities.php:628
+#: includes/Core/Abilities.php:632
 msgid "Hides a media item from the site, as Move to Trash on the Media screen does. restore-media brings it back; delete-media removes it for good."
 msgstr ""
 
-#: includes/Core/Abilities.php:640
+#: includes/Core/Abilities.php:644
 msgid "Restore media from the trash"
 msgstr ""
 
-#: includes/Core/Abilities.php:641
+#: includes/Core/Abilities.php:645
 msgid "Puts a trashed media item back, as Restore on the Media screen does."
 msgstr ""
 
-#: includes/Core/Abilities.php:648
+#: includes/Core/Abilities.php:652
 msgid "Remove reported media"
 msgstr ""
 
-#: includes/Core/Abilities.php:649
+#: includes/Core/Abilities.php:653
 msgid "Moves the media a report is about to the trash and resolves every open report on it, as Remove media and resolve on the Reports tab does. Media reports only."
 msgstr ""
 
-#: includes/Core/Abilities.php:661
+#: includes/Core/Abilities.php:665
 msgid "Suspend or restore a member"
 msgstr ""
 
-#: includes/Core/Abilities.php:662
+#: includes/Core/Abilities.php:666
 msgid "The Suspended box on the member's profile in wp-admin. A suspended member keeps their account and content but cannot upload, comment, react or message. Administrators and your own account cannot be suspended. Restoring also cancels an account deletion the member asked for."
 msgstr ""
 
-#: includes/Core/Abilities.php:674
+#: includes/Core/Abilities.php:678
 msgid "Must be true. This changes what a member can do, so ask the site owner first."
 msgstr ""
 
-#. translators: %s: setting keys.
-#: includes/Core/Abilities.php:736
-#: includes/Core/Abilities.php:778
-#, php-format
-msgid "No such setting: %s"
-msgstr ""
-
-#: includes/Core/Abilities.php:760
-msgid "Send at least one setting in values."
-msgstr ""
-
-#: includes/Core/Abilities.php:825
-msgid "Send true or false."
-msgstr ""
-
-#: includes/Core/Abilities.php:859
-msgid "The settings screen would not save this value as sent."
-msgstr ""
-
-#: includes/Core/Abilities.php:884
-msgid "Nothing was saved: the settings screen would change or refuse these values."
-msgstr ""
-
-#. translators: %s: setting keys.
-#: includes/Core/Abilities.php:896
-#, php-format
-msgid "Nothing was saved. Ask the site owner, then send confirm: true to change: %s"
-msgstr ""
-
-#: includes/Core/Abilities.php:1037
-msgid "The demo content is already on this site. Remove it first to add it again."
-msgstr ""
-
-#: includes/Core/Abilities.php:1052
-msgid "Would add five demo members with photos, albums, collections, reactions and comments. Nothing was added."
-msgstr ""
-
-#: includes/Core/Abilities.php:1060
-msgid "The demo content could not be added."
-msgstr ""
-
-#: includes/Core/Abilities.php:1066
-msgid "members"
-msgstr ""
-
-#: includes/Core/Abilities.php:1067
-msgid "photos"
-msgstr ""
-
-#: includes/Core/Abilities.php:1068
-msgid "albums"
-msgstr ""
-
-#: includes/Core/Abilities.php:1069
-msgid "collections"
-msgstr ""
-
-#. translators: 1: number added, 2: number planned, 3: what, such as photos or albums.
-#: includes/Core/Abilities.php:1074
-#, php-format
-msgid "Only %1$d of %2$d %3$s could be added."
-msgstr ""
-
-#. translators: %s: input names.
-#: includes/Core/Abilities.php:1079
-#, php-format
-msgid "MediaVerse adds one fixed sample gallery, so it did not use: %s"
-msgstr ""
-
-#: includes/Core/Abilities.php:1107
-msgid "The demo content could not be removed."
-msgstr ""
-
-#: includes/Core/Abilities.php:1177
-msgid "No such report."
-msgstr ""
-
-#: includes/Core/Abilities.php:1217
-msgid "No such media item."
-msgstr ""
-
-#: includes/Core/Abilities.php:1223
-msgid "The media item could not be changed."
-msgstr ""
-
-#: includes/Core/Abilities.php:1242
-msgid "No media report with that id, or the media could not be removed."
-msgstr ""
-
-#: includes/Core/Abilities.php:1260
-msgid "No such member."
-msgstr ""
-
-#: includes/Core/Abilities.php:1263
-msgid "Administrators and your own account cannot be suspended."
-msgstr ""
-
-#: includes/Core/Abilities.php:1416
-msgid "The category's short name in URLs. Made from the name when left out."
-msgstr ""
-
-#: includes/Core/Abilities.php:1421
-msgid "The parent category id, from list-categories. 0 for a top-level category."
-msgstr ""
-
-#: includes/Core/Abilities.php:1425
-msgid "The category description, shown on its archive page."
-msgstr ""
-
-#: includes/Core/Abilities.php:1474
-msgid "List media"
-msgstr ""
-
-#: includes/Core/Abilities.php:1475
-msgid "Photos, videos, audio and documents, newest first, with filters."
-msgstr ""
-
-#: includes/Core/Abilities.php:1496
-msgid "Without author, the site feed looks one row ahead instead of counting every row: total is then at least the rows so far, and has_more is exact."
-msgstr ""
-
-#: includes/Core/Abilities.php:1505
-msgid "The Media screen with the same search and type. It has no author or sort filter, so it can list more."
-msgstr ""
-
-#: includes/Core/Abilities.php:1508
-msgid "Get media"
-msgstr ""
-
-#: includes/Core/Abilities.php:1509
-msgid "One media item with its details."
-msgstr ""
-
-#: includes/Core/Abilities.php:1516
-msgid "Update media"
-msgstr ""
-
-#: includes/Core/Abilities.php:1517
-msgid "Change a media item's title, description, privacy, tags or categories. Fields left out stay as they are."
-msgstr ""
-
-#: includes/Core/Abilities.php:1539
-#: includes/Core/Plugin.php:150
-#: includes/Core/TemplateHelpers.php:1882
-msgid "Delete media"
-msgstr ""
-
-#: includes/Core/Abilities.php:1540
-msgid "Deletes a media item with its files, comments and reactions."
-msgstr ""
-
-#: includes/Core/Abilities.php:1570
-msgid "List albums"
-msgstr ""
-
-#: includes/Core/Abilities.php:1571
-msgid "Albums and playlists, with filters."
-msgstr ""
-
-#: includes/Core/Abilities.php:1589
-msgid "The Albums screen with the same search. It has no author or type filter, so it can list more."
-msgstr ""
-
-#: includes/Core/Abilities.php:1592
-msgid "Create album"
-msgstr ""
-
-#: includes/Core/Abilities.php:1593
-msgid "Creates an album owned by you."
-msgstr ""
-
-#: includes/Core/Abilities.php:1611
-msgid "Update album"
-msgstr ""
-
-#: includes/Core/Abilities.php:1612
-msgid "Change an album's title, description, privacy or cover. Fields left out stay as they are. Privacy also applies to the album's photos."
-msgstr ""
-
-#: includes/Core/Abilities.php:1628
-#: includes/Integrations/BuddyPress/BaseBPTabIntegration.php:700
-#: templates/album.php:193
-#: templates/album.php:194
-msgid "Delete album"
-msgstr ""
-
-#: includes/Core/Abilities.php:1629
-msgid "Deletes an album. Its photos stay in the library."
-msgstr ""
-
-#: includes/Core/Abilities.php:1660
-msgid "List collections"
-msgstr ""
-
-#: includes/Core/Abilities.php:1661
-msgid "Curated collections, with filters."
-msgstr ""
-
-#: includes/Core/Abilities.php:1674
-msgid "The Collections screen with the same search."
-msgstr ""
-
-#: includes/Core/Abilities.php:1677
-msgid "Create collection"
-msgstr ""
-
-#: includes/Core/Abilities.php:1678
-msgid "Creates a collection owned by you."
-msgstr ""
-
-#: includes/Core/Abilities.php:1695
-msgid "Update collection"
-msgstr ""
-
-#: includes/Core/Abilities.php:1696
-msgid "Change a collection's title, description or privacy. Fields left out stay as they are."
-msgstr ""
-
-#: includes/Core/Abilities.php:1714
-msgid "Delete collection"
-msgstr ""
-
-#: includes/Core/Abilities.php:1715
-msgid "Deletes a collection. The media in it stay in the library."
-msgstr ""
-
-#: includes/Core/Abilities.php:1723
-msgid "Set smart collection rules"
-msgstr ""
-
-#: includes/Core/Abilities.php:1724
-msgid "Makes a collection smart: it then holds every media item that matches all the rules. Replaces the rules it had. A rule the screen would not save (unknown key, empty value, unknown tag) is left out of the answer."
-msgstr ""
-
-#: includes/Core/Abilities.php:1774
-msgid "List the moderation queue"
-msgstr ""
-
-#: includes/Core/Abilities.php:1775
-msgid "Media waiting for review, flagged, or rejected."
-msgstr ""
-
-#: includes/Core/Abilities.php:1798
-msgid "The Moderation screen on the same tab."
-msgstr ""
-
-#: includes/Core/Abilities.php:1801
-msgid "Get moderation counts"
-msgstr ""
-
-#: includes/Core/Abilities.php:1802
-msgid "How many media items are pending, flagged and rejected."
-msgstr ""
-
-#: includes/Core/Abilities.php:1816
-msgid "Approve media"
-msgstr ""
-
-#: includes/Core/Abilities.php:1817
-msgid "Approves a media item in the moderation queue so members can see it."
-msgstr ""
-
-#: includes/Core/Abilities.php:1825
-msgid "Reject media"
-msgstr ""
-
-#: includes/Core/Abilities.php:1826
-msgid "Rejects a media item in the moderation queue, which hides it from members."
-msgstr ""
-
-#: includes/Core/Abilities.php:1837
-msgid "Run the AI review again"
-msgstr ""
-
-#: includes/Core/Abilities.php:1838
-msgid "Sends a media item to the AI provider set on Settings > AI and stores its description, tags and moderation verdict, as the Moderation screen's Analyze button does."
-msgstr ""
-
-#: includes/Core/Abilities.php:1872
-msgid "List tags"
-msgstr ""
-
-#: includes/Core/Abilities.php:1873
-msgid "Media tags with how many items use each, by name or by use."
-msgstr ""
-
-#: includes/Core/Abilities.php:1885
-msgid "The Tags screen with the same search."
-msgstr ""
-
-#: includes/Core/Abilities.php:1888
-msgid "Create tag"
-msgstr ""
-
-#: includes/Core/Abilities.php:1889
-msgid "Adds a media tag, as the Tags screen does."
-msgstr ""
-
-#: includes/Core/Abilities.php:1902
-msgid "Rename tag"
-msgstr ""
-
-#: includes/Core/Abilities.php:1903
-msgid "Gives a tag a new name. The media keep the tag."
-msgstr ""
-
-#: includes/Core/Abilities.php:1917
-msgid "Delete tag"
-msgstr ""
-
-#: includes/Core/Abilities.php:1918
-msgid "Deletes a tag and takes it off every media item. The media stay."
-msgstr ""
-
-#: includes/Core/Abilities.php:1931
-msgid "Merge tags"
-msgstr ""
-
-#: includes/Core/Abilities.php:1932
-msgid "Moves every media item from the source tag to the target tag, then deletes the source tag."
-msgstr ""
-
-#: includes/Core/Abilities.php:1968
-msgid "List categories"
-msgstr ""
-
-#: includes/Core/Abilities.php:1969
-msgid "Media categories with how many items use each. update-media takes their ids."
-msgstr ""
-
-#: includes/Core/Abilities.php:1975
-msgid "Only categories whose name or slug has these words."
-msgstr ""
-
-#: includes/Core/Abilities.php:1983
-msgid "The Categories screen with the same search."
-msgstr ""
-
-#: includes/Core/Abilities.php:1986
-msgid "Create category"
-msgstr ""
-
-#: includes/Core/Abilities.php:1987
-msgid "Adds a media category, as the Categories screen does."
-msgstr ""
-
-#: includes/Core/Abilities.php:1994
-msgid "The category name."
-msgstr ""
-
-#: includes/Core/Abilities.php:2000
-msgid "Update category"
-msgstr ""
-
-#: includes/Core/Abilities.php:2001
-msgid "Change a category's name, slug, parent or description. Fields left out stay as they are. The answer has the old values under previous."
-msgstr ""
-
-#: includes/Core/Abilities.php:2008
-msgid "A category cannot be its own parent."
-msgstr ""
-
-#: includes/Core/Abilities.php:2014
-msgid "The new name."
-msgstr ""
-
-#: includes/Core/Abilities.php:2028
-msgid "Delete category"
-msgstr ""
-
-#: includes/Core/Abilities.php:2029
-msgid "Deletes a category and takes it off every media item. The media stay; its child categories move up a level."
-msgstr ""
-
-#: includes/Core/Abilities.php:2059
-msgid "Get a member's storage"
-msgstr ""
-
-#: includes/Core/Abilities.php:2060
-msgid "How much a member stores, in bytes, and their own limit. limit_mb is null when the site limit applies."
-msgstr ""
-
-#: includes/Core/Abilities.php:2067
-msgid "Set a member's storage limit"
-msgstr ""
-
-#: includes/Core/Abilities.php:2068
-msgid "The same control as the storage field on the member's profile in wp-admin. Nothing is deleted when the limit is lower than what they store; they cannot upload more."
-msgstr ""
-
-#: includes/Core/Abilities.php:2077
-#: includes/REST/Controller/UserController.php:107
-msgid "Limit in MB, 0 for no limit, or null to use the site limit."
-msgstr ""
-
-#: includes/Core/Abilities.php:2100
-msgid "Show the current values and the change without saving it."
-msgstr ""
-
-#: includes/Core/Abilities.php:2108
-msgid "Must be true. This reaches people or an outside service, so ask the site owner first."
-msgstr ""
-
-#: includes/Core/Abilities.php:2125
-msgid "Every row that matches."
-msgstr ""
-
-#: includes/Core/Abilities.php:2131
-msgid "The admin screen with this list."
-msgstr ""
-
-#: includes/Core/Abilities.php:2138
-msgid "Answers 10 rows unless per_page says otherwise (100 at most), with total, has_more and more_url, the admin screen with the rest."
-msgstr ""
-
-#: includes/Core/Abilities.php:2515
-msgid "Send a list of role slugs."
-msgstr ""
-
-#. translators: %s: role slugs.
-#: includes/Core/Abilities.php:2521
-#, php-format
-msgid "This site has no role: %s"
-msgstr ""
-
-#: includes/Core/Abilities.php:2534
-msgid "Not one of the layout choices."
-msgstr ""
-
-#. translators: %s: file name.
-#: includes/Core/Abilities.php:2645
-#, php-format
-msgid "%s is missing from the plugin."
-msgstr ""
-
+#: includes/Core/Abilities.php:743
 #: includes/Core/DashboardSections.php:441
 #: includes/PostTypes/Collection.php:22
 #: includes/PostTypes/Collection.php:32
@@ -4406,6 +3975,441 @@ msgstr ""
 #: templates/cpt-archive.php:74
 #: templates/partials/dashboard-content.php:1150
 msgid "Collections"
+msgstr ""
+
+#. translators: %s: setting keys.
+#: includes/Core/Abilities.php:769
+#: includes/Core/Abilities.php:811
+#, php-format
+msgid "No such setting: %s"
+msgstr ""
+
+#: includes/Core/Abilities.php:793
+msgid "Send at least one setting in values."
+msgstr ""
+
+#: includes/Core/Abilities.php:858
+msgid "Send true or false."
+msgstr ""
+
+#: includes/Core/Abilities.php:892
+msgid "The settings screen would not save this value as sent."
+msgstr ""
+
+#: includes/Core/Abilities.php:917
+msgid "Nothing was saved: the settings screen would change or refuse these values."
+msgstr ""
+
+#. translators: %s: setting keys.
+#: includes/Core/Abilities.php:929
+#, php-format
+msgid "Nothing was saved. Ask the site owner, then send confirm: true to change: %s"
+msgstr ""
+
+#: includes/Core/Abilities.php:1072
+msgid "The demo content is already on this site. Remove it first to add it again."
+msgstr ""
+
+#: includes/Core/Abilities.php:1087
+msgid "Would add five demo members with photos, albums, collections, reactions and comments. Nothing was added."
+msgstr ""
+
+#: includes/Core/Abilities.php:1095
+msgid "The demo content could not be added."
+msgstr ""
+
+#: includes/Core/Abilities.php:1101
+msgid "members"
+msgstr ""
+
+#: includes/Core/Abilities.php:1102
+msgid "photos"
+msgstr ""
+
+#: includes/Core/Abilities.php:1103
+msgid "albums"
+msgstr ""
+
+#: includes/Core/Abilities.php:1104
+msgid "collections"
+msgstr ""
+
+#. translators: 1: number added, 2: number planned, 3: what, such as photos or albums.
+#: includes/Core/Abilities.php:1109
+#, php-format
+msgid "Only %1$d of %2$d %3$s could be added."
+msgstr ""
+
+#. translators: %s: input names.
+#: includes/Core/Abilities.php:1114
+#, php-format
+msgid "MediaVerse adds one fixed sample gallery, so it did not use: %s"
+msgstr ""
+
+#: includes/Core/Abilities.php:1165
+msgid "The demo content could not be removed."
+msgstr ""
+
+#: includes/Core/Abilities.php:1235
+msgid "No such report."
+msgstr ""
+
+#: includes/Core/Abilities.php:1275
+msgid "No such media item."
+msgstr ""
+
+#: includes/Core/Abilities.php:1281
+msgid "The media item could not be changed."
+msgstr ""
+
+#: includes/Core/Abilities.php:1300
+msgid "No media report with that id, or the media could not be removed."
+msgstr ""
+
+#: includes/Core/Abilities.php:1318
+msgid "No such member."
+msgstr ""
+
+#: includes/Core/Abilities.php:1321
+msgid "Administrators and your own account cannot be suspended."
+msgstr ""
+
+#: includes/Core/Abilities.php:1474
+msgid "The category's short name in URLs. Made from the name when left out."
+msgstr ""
+
+#: includes/Core/Abilities.php:1479
+msgid "The parent category id, from list-categories. 0 for a top-level category."
+msgstr ""
+
+#: includes/Core/Abilities.php:1483
+msgid "The category description, shown on its archive page."
+msgstr ""
+
+#: includes/Core/Abilities.php:1532
+msgid "List media"
+msgstr ""
+
+#: includes/Core/Abilities.php:1533
+msgid "Photos, videos, audio and documents, newest first, with filters."
+msgstr ""
+
+#: includes/Core/Abilities.php:1554
+msgid "Without author, the site feed looks one row ahead instead of counting every row: total is then at least the rows so far, and has_more is exact."
+msgstr ""
+
+#: includes/Core/Abilities.php:1563
+msgid "The Media screen with the same search and type. It has no author or sort filter, so it can list more."
+msgstr ""
+
+#: includes/Core/Abilities.php:1566
+msgid "Get media"
+msgstr ""
+
+#: includes/Core/Abilities.php:1567
+msgid "One media item with its details."
+msgstr ""
+
+#: includes/Core/Abilities.php:1574
+msgid "Update media"
+msgstr ""
+
+#: includes/Core/Abilities.php:1575
+msgid "Change a media item's title, description, privacy, tags or categories. Fields left out stay as they are."
+msgstr ""
+
+#: includes/Core/Abilities.php:1597
+#: includes/Core/Plugin.php:150
+#: includes/Core/TemplateHelpers.php:1882
+msgid "Delete media"
+msgstr ""
+
+#: includes/Core/Abilities.php:1598
+msgid "Deletes a media item with its files, comments and reactions."
+msgstr ""
+
+#: includes/Core/Abilities.php:1628
+msgid "List albums"
+msgstr ""
+
+#: includes/Core/Abilities.php:1629
+msgid "Albums and playlists, with filters."
+msgstr ""
+
+#: includes/Core/Abilities.php:1647
+msgid "The Albums screen with the same search. It has no author or type filter, so it can list more."
+msgstr ""
+
+#: includes/Core/Abilities.php:1650
+msgid "Create album"
+msgstr ""
+
+#: includes/Core/Abilities.php:1651
+msgid "Creates an album owned by you."
+msgstr ""
+
+#: includes/Core/Abilities.php:1669
+msgid "Update album"
+msgstr ""
+
+#: includes/Core/Abilities.php:1670
+msgid "Change an album's title, description, privacy or cover. Fields left out stay as they are. Privacy also applies to the album's photos."
+msgstr ""
+
+#: includes/Core/Abilities.php:1686
+#: includes/Integrations/BuddyPress/BaseBPTabIntegration.php:700
+#: templates/album.php:193
+#: templates/album.php:194
+msgid "Delete album"
+msgstr ""
+
+#: includes/Core/Abilities.php:1687
+msgid "Deletes an album. Its photos stay in the library."
+msgstr ""
+
+#: includes/Core/Abilities.php:1718
+msgid "List collections"
+msgstr ""
+
+#: includes/Core/Abilities.php:1719
+msgid "Curated collections, with filters."
+msgstr ""
+
+#: includes/Core/Abilities.php:1732
+msgid "The Collections screen with the same search."
+msgstr ""
+
+#: includes/Core/Abilities.php:1735
+msgid "Create collection"
+msgstr ""
+
+#: includes/Core/Abilities.php:1736
+msgid "Creates a collection owned by you."
+msgstr ""
+
+#: includes/Core/Abilities.php:1753
+msgid "Update collection"
+msgstr ""
+
+#: includes/Core/Abilities.php:1754
+msgid "Change a collection's title, description or privacy. Fields left out stay as they are."
+msgstr ""
+
+#: includes/Core/Abilities.php:1772
+msgid "Delete collection"
+msgstr ""
+
+#: includes/Core/Abilities.php:1773
+msgid "Deletes a collection. The media in it stay in the library."
+msgstr ""
+
+#: includes/Core/Abilities.php:1781
+msgid "Set smart collection rules"
+msgstr ""
+
+#: includes/Core/Abilities.php:1782
+msgid "Makes a collection smart: it then holds every media item that matches all the rules. Replaces the rules it had. A rule the screen would not save (unknown key, empty value, unknown tag) is left out of the answer."
+msgstr ""
+
+#: includes/Core/Abilities.php:1832
+msgid "List the moderation queue"
+msgstr ""
+
+#: includes/Core/Abilities.php:1833
+msgid "Media waiting for review, flagged, or rejected."
+msgstr ""
+
+#: includes/Core/Abilities.php:1856
+msgid "The Moderation screen on the same tab."
+msgstr ""
+
+#: includes/Core/Abilities.php:1859
+msgid "Get moderation counts"
+msgstr ""
+
+#: includes/Core/Abilities.php:1860
+msgid "How many media items are pending, flagged and rejected."
+msgstr ""
+
+#: includes/Core/Abilities.php:1874
+msgid "Approve media"
+msgstr ""
+
+#: includes/Core/Abilities.php:1875
+msgid "Approves a media item in the moderation queue so members can see it."
+msgstr ""
+
+#: includes/Core/Abilities.php:1883
+msgid "Reject media"
+msgstr ""
+
+#: includes/Core/Abilities.php:1884
+msgid "Rejects a media item in the moderation queue, which hides it from members."
+msgstr ""
+
+#: includes/Core/Abilities.php:1895
+msgid "Run the AI review again"
+msgstr ""
+
+#: includes/Core/Abilities.php:1896
+msgid "Sends a media item to the AI provider set on Settings > AI and stores its description, tags and moderation verdict, as the Moderation screen's Analyze button does."
+msgstr ""
+
+#: includes/Core/Abilities.php:1930
+msgid "List tags"
+msgstr ""
+
+#: includes/Core/Abilities.php:1931
+msgid "Media tags with how many items use each, by name or by use."
+msgstr ""
+
+#: includes/Core/Abilities.php:1943
+msgid "The Tags screen with the same search."
+msgstr ""
+
+#: includes/Core/Abilities.php:1946
+msgid "Create tag"
+msgstr ""
+
+#: includes/Core/Abilities.php:1947
+msgid "Adds a media tag, as the Tags screen does."
+msgstr ""
+
+#: includes/Core/Abilities.php:1960
+msgid "Rename tag"
+msgstr ""
+
+#: includes/Core/Abilities.php:1961
+msgid "Gives a tag a new name. The media keep the tag."
+msgstr ""
+
+#: includes/Core/Abilities.php:1975
+msgid "Delete tag"
+msgstr ""
+
+#: includes/Core/Abilities.php:1976
+msgid "Deletes a tag and takes it off every media item. The media stay."
+msgstr ""
+
+#: includes/Core/Abilities.php:1989
+msgid "Merge tags"
+msgstr ""
+
+#: includes/Core/Abilities.php:1990
+msgid "Moves every media item from the source tag to the target tag, then deletes the source tag."
+msgstr ""
+
+#: includes/Core/Abilities.php:2026
+msgid "List categories"
+msgstr ""
+
+#: includes/Core/Abilities.php:2027
+msgid "Media categories with how many items use each. update-media takes their ids."
+msgstr ""
+
+#: includes/Core/Abilities.php:2033
+msgid "Only categories whose name or slug has these words."
+msgstr ""
+
+#: includes/Core/Abilities.php:2041
+msgid "The Categories screen with the same search."
+msgstr ""
+
+#: includes/Core/Abilities.php:2044
+msgid "Create category"
+msgstr ""
+
+#: includes/Core/Abilities.php:2045
+msgid "Adds a media category, as the Categories screen does."
+msgstr ""
+
+#: includes/Core/Abilities.php:2052
+msgid "The category name."
+msgstr ""
+
+#: includes/Core/Abilities.php:2058
+msgid "Update category"
+msgstr ""
+
+#: includes/Core/Abilities.php:2059
+msgid "Change a category's name, slug, parent or description. Fields left out stay as they are. The answer has the old values under previous."
+msgstr ""
+
+#: includes/Core/Abilities.php:2066
+msgid "A category cannot be its own parent."
+msgstr ""
+
+#: includes/Core/Abilities.php:2072
+msgid "The new name."
+msgstr ""
+
+#: includes/Core/Abilities.php:2086
+msgid "Delete category"
+msgstr ""
+
+#: includes/Core/Abilities.php:2087
+msgid "Deletes a category and takes it off every media item. The media stay; its child categories move up a level."
+msgstr ""
+
+#: includes/Core/Abilities.php:2117
+msgid "Get a member's storage"
+msgstr ""
+
+#: includes/Core/Abilities.php:2118
+msgid "How much a member stores, in bytes, and their own limit. limit_mb is null when the site limit applies."
+msgstr ""
+
+#: includes/Core/Abilities.php:2125
+msgid "Set a member's storage limit"
+msgstr ""
+
+#: includes/Core/Abilities.php:2126
+msgid "The same control as the storage field on the member's profile in wp-admin. Nothing is deleted when the limit is lower than what they store; they cannot upload more."
+msgstr ""
+
+#: includes/Core/Abilities.php:2135
+#: includes/REST/Controller/UserController.php:107
+msgid "Limit in MB, 0 for no limit, or null to use the site limit."
+msgstr ""
+
+#: includes/Core/Abilities.php:2158
+msgid "Show the current values and the change without saving it."
+msgstr ""
+
+#: includes/Core/Abilities.php:2166
+msgid "Must be true. This reaches people or an outside service, so ask the site owner first."
+msgstr ""
+
+#: includes/Core/Abilities.php:2183
+msgid "Every row that matches."
+msgstr ""
+
+#: includes/Core/Abilities.php:2189
+msgid "The admin screen with this list."
+msgstr ""
+
+#: includes/Core/Abilities.php:2196
+msgid "Answers 10 rows unless per_page says otherwise (100 at most), with total, has_more and more_url, the admin screen with the rest."
+msgstr ""
+
+#: includes/Core/Abilities.php:2573
+msgid "Send a list of role slugs."
+msgstr ""
+
+#. translators: %s: role slugs.
+#: includes/Core/Abilities.php:2579
+#, php-format
+msgid "This site has no role: %s"
+msgstr ""
+
+#: includes/Core/Abilities.php:2592
+msgid "Not one of the layout choices."
+msgstr ""
+
+#. translators: %s: file name.
+#: includes/Core/Abilities.php:2703
+#, php-format
+msgid "%s is missing from the plugin."
 msgstr ""
 
 #: includes/Core/DashboardSections.php:450

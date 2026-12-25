@@ -830,7 +830,7 @@ if ( ! function_exists( 'mvs_seed_flag_demo_terms' ) ) {
 // `mvs_demo_seeded` is written once the first demo member exists and removed by
 // cleanup-demo-data.php once no demo users remain, so it answers the question
 // this guard is actually asking.
-if ( get_option( 'mvs_demo_seeded' ) ) {
+if ( get_option( 'mvs_demo_seeded' ) && empty( $mvs_demo_resume ) ) {
 	mvs_seed_log( 'Demo data is already seeded. Skipping import to avoid duplicates.', 'warning' );
 	mvs_seed_log( 'To reimport, run Delete Demo Data first.' );
 	if ( defined( 'DOING_AJAX' ) && DOING_AJAX ) {
@@ -898,12 +898,13 @@ foreach ( $demo_users as $du ) {
 
 	$new_user_id = wp_insert_user(
 		array(
-			'user_login'   => $login,
-			'user_email'   => $email,
-			'user_pass'    => wp_generate_password( 24 ),
-			'display_name' => $du['display'],
-			'description'  => $du['bio'],
-			'role'         => 'author',
+			'user_login'      => $login,
+			'user_email'      => $email,
+			'user_pass'       => wp_generate_password( 24 ),
+			'display_name'    => $du['display'],
+			'description'     => $du['bio'],
+			'role'            => 'author',
+			'user_registered' => gmdate( 'Y-m-d H:i:s', time() - 95 * DAY_IN_SECONDS ),
 		)
 	);
 
@@ -922,22 +923,22 @@ mvs_seed_log( '  Demo users ready: ' . count( $demo_user_ids ) );
 // A profile photo for each demo member, so the people side of the demo is not a
 // row of grey placeholders. The attachment is authored by the member, so the
 // cleanup's wp_delete_user() removes it with them.
-$avatar_files = glob( $demo_dir . 'avatars/*.png' ) ?: array();
 $avatar_key   = \WPMediaVerse\Services\ProfileService::AVATAR_META_KEY;
-foreach ( array_values( $demo_user_ids ) as $i => $duid ) {
-	if ( ! get_user_meta( $duid, 'mvs_demo_user', true ) || get_user_meta( $duid, $avatar_key, true ) || empty( $avatar_files ) ) {
+foreach ( $demo_user_ids as $demo_login => $duid ) {
+	$avatar_file = $demo_dir . 'avatars/' . $demo_login . '.webp';
+	if ( ! get_user_meta( $duid, 'mvs_demo_user', true ) || get_user_meta( $duid, $avatar_key, true ) || ! is_readable( $avatar_file ) ) {
 		continue;
 	}
 	require_once ABSPATH . 'wp-admin/includes/image.php';
 	require_once ABSPATH . 'wp-admin/includes/file.php';
 	require_once ABSPATH . 'wp-admin/includes/media.php';
 	$tmp = wp_tempnam( 'mvs-seed-avatar' );
-	if ( ! $tmp || ! copy( $avatar_files[ $i % count( $avatar_files ) ], $tmp ) ) {
+	if ( ! $tmp || ! copy( $avatar_file, $tmp ) ) {
 		continue;
 	}
 	$avatar_id = media_handle_sideload(
 		array(
-			'name'     => 'demo-avatar-' . $duid . '.png',
+			'name'     => 'demo-avatar-' . $duid . '.webp',
 			'tmp_name' => $tmp,
 		),
 		0,
@@ -978,8 +979,55 @@ mvs_seed_log( 'Importing WPMediaVerse demo data (50 media items)...' );
 mvs_seed_log( '' );
 
 $created_media = array();
+$mvs_new_media = array();
+
+// Photos an earlier step added, by title: every demo title is used once.
+$mvs_demo_had = array();
+if ( ! empty( $mvs_demo_resume ) ) {
+	$mvs_demo_in = implode( ',', array_map( 'intval', $demo_user_ids ) );
+	foreach ( (array) $wpdb->get_results( "SELECT media_id, title, post_author, created_at FROM {$wpdb->prefix}mvs_media_index WHERE post_author IN ({$mvs_demo_in}) ORDER BY media_id LIMIT 500" ) as $mvs_row ) { // phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- ids cast to int.
+		$mvs_demo_had[ $mvs_row->title ] = $mvs_row;
+	}
+}
+
+// Spread the uploads over the last 88 days, mixed across members, and keep every
+// reaction, comment and favorite later than the photo it is on.
+$mvs_demo_date  = static function ( int $idx, int $count ): int {
+	$slot = ( $idx * 23 ) % $count;
+	return time() - (int) ( ( $slot + 0.5 ) * 88 * DAY_IN_SECONDS / $count ) - ( $idx % 7 ) * HOUR_IN_SECONDS;
+};
+$mvs_demo_later = static fn( int $at, int $days ): string => gmdate( 'Y-m-d H:i:s', wp_rand( max( $at, time() - $days * DAY_IN_SECONDS ), time() ) );
 
 foreach ( $images as $idx => $img ) {
+	if ( isset( $mvs_demo_had[ $img['title'] ] ) ) {
+		$mvs_row         = $mvs_demo_had[ $img['title'] ];
+		$created_media[] = array(
+			'media_id' => (int) $mvs_row->media_id,
+			'tags'     => $img['tags'],
+			'user'     => $img['user'] ?? '',
+			'author'   => (int) $mvs_row->post_author,
+			'at'       => (int) strtotime( $mvs_row->created_at . ' UTC' ),
+		);
+		continue;
+	}
+
+	// An ability loads the photos over several requests; everything built on them comes with the last.
+	if ( ! empty( $mvs_demo_batch ) && count( $mvs_new_media ) >= $mvs_demo_batch ) {
+		remove_filter( 'pre_wp_mail', $mvs_demo_no_mail, PHP_INT_MAX );
+		remove_filter( 'mvs_should_send_notification', $mvs_demo_no_notice, PHP_INT_MAX );
+		return array(
+			'planned' => $mvs_demo_planned,
+			'more'    => true,
+			'created' => array(
+				'members'     => empty( $mvs_demo_resume ) ? array_values( array_map( 'intval', $demo_user_ids ) ) : array(),
+				'media'       => $mvs_new_media,
+				'albums'      => array(),
+				'collections' => array(),
+			),
+		);
+	}
+
+	$media_at    = $mvs_demo_date( (int) $idx, count( $images ) );
 	$num         = $idx + 1;
 	$source_path = $demo_dir . $img['file'];
 
@@ -1003,6 +1051,7 @@ foreach ( $images as $idx => $img ) {
 		array(
 			'description' => $img['description'],
 			'privacy'     => $img['privacy'],
+			'created_at'  => gmdate( 'Y-m-d H:i:s', $media_at ),
 		)
 	);
 
@@ -1041,11 +1090,13 @@ foreach ( $images as $idx => $img ) {
 		array( '%d', '%d', '%d', '%d', '%d', '%s' )
 	);
 
+	$mvs_new_media[] = $media_id;
 	$created_media[] = array(
 		'media_id' => $media_id,
 		'tags'     => $img['tags'],
 		'user'     => $img['user'] ?? '',
 		'author'   => $post_author,
+		'at'       => $media_at,
 	);
 
 	mvs_seed_log( "  Created media #{$media_id}: {$img['title']} ({$img['privacy']})", 'success' );
@@ -1060,7 +1111,8 @@ mvs_seed_log( 'Creating albums...' );
 
 $created_albums = array();
 
-foreach ( $albums_config as $album_cfg ) {
+foreach ( array_values( $albums_config ) as $album_idx => $album_cfg ) {
+	$album_at = $mvs_demo_date( $album_idx + 1, count( $albums_config ) + 1 );
 	$album_author = $fallback_user_id;
 	if ( ! empty( $album_cfg['user'] ) && isset( $demo_user_ids[ $album_cfg['user'] ] ) ) {
 		$album_author = $demo_user_ids[ $album_cfg['user'] ];
@@ -1068,11 +1120,13 @@ foreach ( $albums_config as $album_cfg ) {
 
 	$album_id = wp_insert_post(
 		array(
-			'post_type'    => 'mvs_album',
-			'post_title'   => $album_cfg['title'],
-			'post_content' => $album_cfg['description'],
-			'post_status'  => 'publish',
-			'post_author'  => $album_author,
+			'post_type'     => 'mvs_album',
+			'post_title'    => $album_cfg['title'],
+			'post_content'  => $album_cfg['description'],
+			'post_status'   => 'publish',
+			'post_author'   => $album_author,
+			'post_date'     => get_date_from_gmt( gmdate( 'Y-m-d H:i:s', $album_at ) ),
+			'post_date_gmt' => gmdate( 'Y-m-d H:i:s', $album_at ),
 		),
 		true
 	);
@@ -1098,7 +1152,7 @@ foreach ( $albums_config as $album_cfg ) {
 					'album_id' => $album_id,
 					'media_id' => $media['media_id'],
 					'position' => $position,
-					'added_at' => gmdate( 'Y-m-d H:i:s' ),
+					'added_at' => gmdate( 'Y-m-d H:i:s', max( $album_at, $media['at'] ) ),
 				),
 				array( '%d', '%d', '%d', '%s' )
 			);
@@ -1130,7 +1184,8 @@ mvs_seed_log( 'Creating smart collections...' );
 
 $created_collections = array();
 
-foreach ( $collections_config as $col_cfg ) {
+foreach ( array_values( $collections_config ) as $col_idx => $col_cfg ) {
+	$col_at = gmdate( 'Y-m-d H:i:s', $mvs_demo_date( $col_idx + 1, count( $collections_config ) + 1 ) );
 	// Idempotency guard: re-running the seeder must NOT stack duplicate
 	// same-named collections for this author. Without this, each run created a
 	// fresh "Public Gallery"/"Nature Highlights", so repeated seeding produced
@@ -1154,11 +1209,13 @@ foreach ( $collections_config as $col_cfg ) {
 	} else {
 		$col_id = wp_insert_post(
 			array(
-				'post_type'    => 'mvs_collection',
-				'post_title'   => $col_cfg['title'],
-				'post_content' => $col_cfg['description'],
-				'post_status'  => 'publish',
-				'post_author'  => $fallback_user_id,
+				'post_type'     => 'mvs_collection',
+				'post_title'    => $col_cfg['title'],
+				'post_content'  => $col_cfg['description'],
+				'post_status'   => 'publish',
+				'post_author'   => $fallback_user_id,
+				'post_date'     => get_date_from_gmt( $col_at ),
+				'post_date_gmt' => $col_at,
 			),
 			true
 		);
@@ -1225,7 +1282,7 @@ foreach ( $created_media as $media ) {
 				'media_id'      => $media_id,
 				'user_id'       => $reactor_id,
 				'reaction_type' => $reaction,
-				'created_at'    => gmdate( 'Y-m-d H:i:s', time() - wp_rand( 0, 7 * DAY_IN_SECONDS ) ),
+				'created_at'    => $mvs_demo_later( $media['at'], 60 ),
 			),
 			array( '%d', '%d', '%s', '%s' )
 		);
@@ -1313,7 +1370,7 @@ foreach ( $media_for_comments as $ci => $media ) {
 			'type'       => 'comment',
 			'media_id'   => $media_id,
 			'content'    => $comment_texts[ $ci % count( $comment_texts ) ],
-			'created_at' => gmdate( 'Y-m-d H:i:s', time() - wp_rand( 0, 7 * DAY_IN_SECONDS ) ),
+			'created_at' => $mvs_demo_later( $media['at'], 60 ),
 		),
 		array( '%d', '%s', '%d', '%s', '%s' )
 	);
@@ -1359,7 +1416,7 @@ foreach ( $media_for_favs as $media ) {
 		array(
 			'media_id'   => $media_id,
 			'user_id'    => $fav_user,
-			'created_at' => gmdate( 'Y-m-d H:i:s', time() - wp_rand( 0, 14 * DAY_IN_SECONDS ) ),
+			'created_at' => $mvs_demo_later( $media['at'], 60 ),
 		),
 		array( '%d', '%d', '%s' )
 	);
@@ -1551,6 +1608,13 @@ if ( class_exists( '\WPMediaVersePro\Challenges\ChallengeService' ) && count( $c
 		}
 	}
 
+	// Each contest was announced before it opened, not the moment the demo was loaded.
+	foreach ( array( array( $ch1 ?? 0, 2 ), array( $ch2 ?? 0, 15 ), array( $b1 ?? 0, 3 ), array( $t1 ?? 0, 4 ) ) as list( $mvs_contest, $mvs_days ) ) {
+		if ( is_numeric( $mvs_contest ) && $mvs_contest > 0 ) {
+			$wpdb->update( $wpdb->prefix . 'mvs_competitions', array( 'created_at' => gmdate( 'Y-m-d H:i:s', time() - $mvs_days * DAY_IN_SECONDS ) ), array( 'id' => (int) $mvs_contest ), array( '%s' ), array( '%d' ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+		}
+	}
+
 	// --- Seed autopilot theme pool ---
 	if ( class_exists( '\WPMediaVersePro\Challenges\AutopilotService' ) ) {
 		$autopilot = new \WPMediaVersePro\Challenges\AutopilotService( $challenge_service );
@@ -1720,7 +1784,7 @@ if ( $play_tbl_exist && count( $created_media ) >= 5 ) {
 					'event_type'       => $etype,
 					'position_seconds' => (float) wp_rand( 0, (int) $duration ),
 					'duration_seconds' => 'complete' === $etype ? $duration : null,
-					'created_at'       => gmdate( 'Y-m-d H:i:s', time() - wp_rand( 0, 30 * DAY_IN_SECONDS ) ),
+					'created_at'       => $mvs_demo_later( $media['at'], 30 ),
 				),
 				array( '%d', '%d', '%s', '%s', '%f', '%s', '%s' )
 			);
@@ -1795,9 +1859,16 @@ if ( defined( 'DOING_AJAX' ) && DOING_AJAX ) {
 
 return array(
 	'planned' => $mvs_demo_planned,
+	'more'    => false,
+	'total'   => array(
+		'members'     => count( $demo_user_ids ),
+		'media'       => count( $created_media ),
+		'albums'      => count( $created_albums ),
+		'collections' => count( $created_collections ),
+	),
 	'created' => array(
-		'members'     => array_values( array_map( 'intval', $demo_user_ids ) ),
-		'media'       => array_column( $created_media, 'media_id' ),
+		'members'     => empty( $mvs_demo_resume ) ? array_values( array_map( 'intval', $demo_user_ids ) ) : array(),
+		'media'       => $mvs_new_media,
 		'albums'      => $created_albums,
 		'collections' => $created_collections,
 	),

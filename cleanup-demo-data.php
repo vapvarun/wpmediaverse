@@ -144,6 +144,7 @@ $social_cleanups = array(
 	'mvs_blocks'        => array( 'blocker_id', 'blocked_id' ),
 	'mvs_reports'       => array( 'reporter_id' ),
 	'mvs_access_grants' => array( 'user_id' ),
+	'mvs_transactions'  => array( 'user_id' ),
 );
 
 foreach ( $social_cleanups as $table_suffix => $columns ) {
