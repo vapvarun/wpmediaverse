@@ -830,7 +830,7 @@ if ( ! function_exists( 'mvs_seed_flag_demo_terms' ) ) {
 // `mvs_demo_seeded` is written once the first demo member exists and removed by
 // cleanup-demo-data.php once no demo users remain, so it answers the question
 // this guard is actually asking.
-if ( get_option( 'mvs_demo_seeded' ) ) {
+if ( get_option( 'mvs_demo_seeded' ) && empty( $mvs_demo_resume ) ) {
 	mvs_seed_log( 'Demo data is already seeded. Skipping import to avoid duplicates.', 'warning' );
 	mvs_seed_log( 'To reimport, run Delete Demo Data first.' );
 	if ( defined( 'DOING_AJAX' ) && DOING_AJAX ) {
@@ -979,6 +979,16 @@ mvs_seed_log( 'Importing WPMediaVerse demo data (50 media items)...' );
 mvs_seed_log( '' );
 
 $created_media = array();
+$mvs_new_media = array();
+
+// Photos an earlier step added, by title: every demo title is used once.
+$mvs_demo_had = array();
+if ( ! empty( $mvs_demo_resume ) ) {
+	$mvs_demo_in = implode( ',', array_map( 'intval', $demo_user_ids ) );
+	foreach ( (array) $wpdb->get_results( "SELECT media_id, title, post_author, created_at FROM {$wpdb->prefix}mvs_media_index WHERE post_author IN ({$mvs_demo_in}) ORDER BY media_id LIMIT 500" ) as $mvs_row ) { // phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- ids cast to int.
+		$mvs_demo_had[ $mvs_row->title ] = $mvs_row;
+	}
+}
 
 // Spread the uploads over the last 88 days, mixed across members, and keep every
 // reaction, comment and favorite later than the photo it is on.
@@ -989,6 +999,34 @@ $mvs_demo_date  = static function ( int $idx, int $count ): int {
 $mvs_demo_later = static fn( int $at, int $days ): string => gmdate( 'Y-m-d H:i:s', wp_rand( max( $at, time() - $days * DAY_IN_SECONDS ), time() ) );
 
 foreach ( $images as $idx => $img ) {
+	if ( isset( $mvs_demo_had[ $img['title'] ] ) ) {
+		$mvs_row         = $mvs_demo_had[ $img['title'] ];
+		$created_media[] = array(
+			'media_id' => (int) $mvs_row->media_id,
+			'tags'     => $img['tags'],
+			'user'     => $img['user'] ?? '',
+			'author'   => (int) $mvs_row->post_author,
+			'at'       => (int) strtotime( $mvs_row->created_at . ' UTC' ),
+		);
+		continue;
+	}
+
+	// An ability loads the photos over several requests; everything built on them comes with the last.
+	if ( ! empty( $mvs_demo_batch ) && count( $mvs_new_media ) >= $mvs_demo_batch ) {
+		remove_filter( 'pre_wp_mail', $mvs_demo_no_mail, PHP_INT_MAX );
+		remove_filter( 'mvs_should_send_notification', $mvs_demo_no_notice, PHP_INT_MAX );
+		return array(
+			'planned' => $mvs_demo_planned,
+			'more'    => true,
+			'created' => array(
+				'members'     => empty( $mvs_demo_resume ) ? array_values( array_map( 'intval', $demo_user_ids ) ) : array(),
+				'media'       => $mvs_new_media,
+				'albums'      => array(),
+				'collections' => array(),
+			),
+		);
+	}
+
 	$media_at    = $mvs_demo_date( (int) $idx, count( $images ) );
 	$num         = $idx + 1;
 	$source_path = $demo_dir . $img['file'];
@@ -1052,6 +1090,7 @@ foreach ( $images as $idx => $img ) {
 		array( '%d', '%d', '%d', '%d', '%d', '%s' )
 	);
 
+	$mvs_new_media[] = $media_id;
 	$created_media[] = array(
 		'media_id' => $media_id,
 		'tags'     => $img['tags'],
@@ -1820,9 +1859,16 @@ if ( defined( 'DOING_AJAX' ) && DOING_AJAX ) {
 
 return array(
 	'planned' => $mvs_demo_planned,
+	'more'    => false,
+	'total'   => array(
+		'members'     => count( $demo_user_ids ),
+		'media'       => count( $created_media ),
+		'albums'      => count( $created_albums ),
+		'collections' => count( $created_collections ),
+	),
 	'created' => array(
-		'members'     => array_values( array_map( 'intval', $demo_user_ids ) ),
-		'media'       => array_column( $created_media, 'media_id' ),
+		'members'     => empty( $mvs_demo_resume ) ? array_values( array_map( 'intval', $demo_user_ids ) ) : array(),
+		'media'       => $mvs_new_media,
 		'albums'      => $created_albums,
 		'collections' => $created_collections,
 	),

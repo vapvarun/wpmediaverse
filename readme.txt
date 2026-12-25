@@ -143,6 +143,7 @@ Specific People privacy works, comment counts stay right, messages handle reacti
 * Improve  - Document lists show the whole date, however long it is.
 * Improve  - On a phone, the chat panel's conversation list scrolls inside the panel.
 * Improve  - Adding demo content through an ability can preview first with dry_run.
+* Improve  - Demo content from an administrators' tool loads its photos in short steps, so slow hosting does not time out.
 * Improve  - The chat poll says when each other member last read the conversation, so apps refresh "Seen" without reloading the chat.
 * Improve  - Save is the one word for keeping an item: My Media, collections, notifications and the privacy export say Saved instead of Favorites.
 * Improve  - Admin filters, search fields and bulk checkboxes have names for screen readers.

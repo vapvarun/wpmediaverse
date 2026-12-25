@@ -55,6 +55,9 @@ class Abilities {
 		'demo_media'   => array( 'type' => 'integer' ),
 	);
 
+	/** Photos one seed-demo request adds, so slow hosting does not time out. */
+	const DEMO_BATCH = 12;
+
 	/**
 	 * Settings that change where files go, who sees what, what leaves the site, or
 	 * what is deleted. Changing one needs confirm: true.
@@ -510,7 +513,7 @@ class Abilities {
 						),
 						'step'       => array(
 							'type'        => array( 'string', 'null' ),
-							'description' => __( 'Accepted for the demo installer. Not used: it runs in one step.', 'wpmediaverse' ),
+							'description' => __( 'The next_step of the answer before, to go on with the photos that are left.', 'wpmediaverse' ),
 						),
 						'dry_run'    => array(
 							'type'        => 'boolean',
@@ -1062,8 +1065,10 @@ class Abilities {
 	 * @return array<string, mixed>|\WP_Error
 	 */
 	public static function seed_demo( $input = array() ) {
-		$input = (array) $input;
-		if ( get_option( 'mvs_demo_seeded' ) ) {
+		$input  = (array) $input;
+		$seeded = (bool) get_option( 'mvs_demo_seeded' );
+		$resume = $seeded && ! empty( $input['step'] ) && empty( $input['dry_run'] ) && ! self::demo_finished();
+		if ( $seeded && ! $resume ) {
 			return new \WP_Error( 'mvs_demo_exists', __( 'The demo content is already on this site. Remove it first to add it again.', 'wpmediaverse' ), array( 'status' => 409 ) );
 		}
 		$script = self::script( 'seed-demo-data.php' );
@@ -1083,13 +1088,13 @@ class Abilities {
 				)
 			);
 		}
-		list( , $run ) = self::run_script( $script );
+		list( , $run ) = self::run_script( $script, false, self::DEMO_BATCH, $resume );
 
 		$state = self::get_demo_state();
 		if ( ! $state['seeded'] || ! is_array( $run ) ) {
 			return new \WP_Error( 'mvs_demo_failed', __( 'The demo content could not be added.', 'wpmediaverse' ), array( 'status' => 500 ) );
 		}
-		$unused = array_values( array_intersect( array( 'kinds', 'profile', 'people', 'start_date', 'step' ), array_keys( array_filter( $input, static fn( $v ) => null !== $v && array() !== $v ) ) ) );
+		$unused = array_values( array_intersect( array( 'kinds', 'profile', 'people', 'start_date' ), array_keys( array_filter( $input, static fn( $v ) => null !== $v && array() !== $v ) ) ) );
 		$counts = array_map( 'count', $run['created'] );
 		$notes  = array();
 		$labels = array(
@@ -1098,10 +1103,10 @@ class Abilities {
 			'albums'      => __( 'albums', 'wpmediaverse' ),
 			'collections' => __( 'collections', 'wpmediaverse' ),
 		);
-		foreach ( $run['planned'] as $kind => $planned ) {
-			if ( $counts[ $kind ] < $planned ) {
+		foreach ( $run['more'] ? array() : $run['planned'] as $kind => $planned ) {
+			if ( $run['total'][ $kind ] < $planned ) {
 				/* translators: 1: number added, 2: number planned, 3: what, such as photos or albums. */
-				$notes[] = sprintf( __( 'Only %1$d of %2$d %3$s could be added.', 'wpmediaverse' ), $counts[ $kind ], $planned, $labels[ $kind ] );
+				$notes[] = sprintf( __( 'Only %1$d of %2$d %3$s could be added.', 'wpmediaverse' ), $run['total'][ $kind ], $planned, $labels[ $kind ] );
 			}
 		}
 		if ( $unused ) {
@@ -1113,8 +1118,31 @@ class Abilities {
 			array(
 				'created'   => $run['created'],
 				'counts'    => $counts,
-				'next_step' => null,
+				'next_step' => $run['more'] ? 'photos' : null,
 				'notes'     => implode( ' ', $notes ),
+			)
+		);
+	}
+
+	/**
+	 * Whether every step of the demo has run: the last one makes the albums.
+	 */
+	private static function demo_finished(): bool {
+		$members = get_users(
+			array(
+				'meta_key'   => 'mvs_demo_user', // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_key
+				'meta_value' => '1',             // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_value
+				'fields'     => 'ID',
+				'number'     => 50,
+			)
+		);
+		return $members && get_posts(
+			array(
+				'post_type'   => 'mvs_album',
+				'post_status' => 'any',
+				'author__in'  => $members,
+				'fields'      => 'ids',
+				'numberposts' => 1,
 			)
 		);
 	}
@@ -2682,9 +2710,11 @@ class Abilities {
 	 *
 	 * @param string $path             Script path.
 	 * @param bool   $mvs_demo_dry_run Read by the seeder: answer what it would make and stop.
+	 * @param int    $mvs_demo_batch   Read by the seeder: photos to add in one run (0 = all).
+	 * @param bool   $mvs_demo_resume  Read by the seeder: go on after an earlier run.
 	 * @return array{0: string, 1: mixed} What it printed, and what it returned.
 	 */
-	private static function run_script( string $path, bool $mvs_demo_dry_run = false ): array { // phpcs:ignore Generic.CodeAnalysis.UnusedFunctionParameter.FoundAfterLastUsed -- the script reads it.
+	private static function run_script( string $path, bool $mvs_demo_dry_run = false, int $mvs_demo_batch = 0, bool $mvs_demo_resume = false ): array { // phpcs:ignore Generic.CodeAnalysis.UnusedFunctionParameter.FoundAfterLastUsed, Generic.CodeAnalysis.UnusedFunctionParameter.FoundInExtendedClassAfterLastUsed -- the script reads it.
 		$GLOBALS['mvs_demo_quiet'] = true;
 		ob_start();
 		try {
