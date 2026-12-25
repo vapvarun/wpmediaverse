@@ -9,7 +9,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-25T09:27:08+00:00\n"
+"POT-Creation-Date: 2026-12-25T13:37:03+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: wpmediaverse\n"
@@ -1451,6 +1451,10 @@ msgstr ""
 msgid "About this image"
 msgstr ""
 
+#: includes/Admin/MediaListPage.php:1537
+msgid "About this file"
+msgstr ""
+
 #: includes/Admin/MediaListPage.php:1542
 msgid "Image size"
 msgstr ""
@@ -1481,6 +1485,10 @@ msgstr ""
 
 #: includes/Admin/MediaListPage.php:1548
 msgid "Open the original image"
+msgstr ""
+
+#: includes/Admin/MediaListPage.php:1548
+msgid "Open the original file"
 msgstr ""
 
 #: includes/Admin/MediaListPage.php:1553
@@ -6241,6 +6249,10 @@ msgstr ""
 
 #: includes/Repository/ReportRepository.php:132
 msgid "Closed (reported item removed)"
+msgstr ""
+
+#: includes/REST/CommunityPrivacyGate.php:463
+msgid "This community is private, and your account does not have access to it."
 msgstr ""
 
 #: includes/REST/CommunityPrivacyGate.php:463

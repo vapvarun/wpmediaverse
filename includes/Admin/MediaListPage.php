@@ -1534,7 +1534,7 @@ class MediaListPage {
 
 			<div class="mvs-admin-widget">
 				<div class="mvs-widget-body">
-					<h2><?php esc_html_e( 'About this image', 'wpmediaverse' ); ?></h2>
+					<h2><?php echo $is_img ? esc_html__( 'About this image', 'wpmediaverse' ) : esc_html__( 'About this file', 'wpmediaverse' ); ?></h2>
 					<table class="form-table" role="presentation">
 						<tbody>
 							<tr><th><?php esc_html_e( 'Title', 'wpmediaverse' ); ?></th><td><?php echo esc_html( (string) $item['title'] ); ?></td></tr>
@@ -1545,7 +1545,7 @@ class MediaListPage {
 							<tr><th><?php esc_html_e( 'Who can see it', 'wpmediaverse' ); ?></th><td><?php echo esc_html( \WPMediaVerse\Core\TemplateHelpers::admin_visibility( (string) $item['privacy'], (string) ( $item['status'] ?: 'publish' ) )['label'] ); ?></td></tr>
 							<tr><th><?php esc_html_e( 'Status', 'wpmediaverse' ); ?></th><td><?php echo esc_html( self::status_label( (string) $item['status'] ) ); ?></td></tr>
 							<tr><th><?php esc_html_e( 'Uploaded', 'wpmediaverse' ); ?></th><td><?php echo esc_html( \WPMediaVerse\Core\TemplateHelpers::date_label( (string) $item['created_at'], get_option( 'date_format' ) . ' ' . get_option( 'time_format' ) ) ); ?></td></tr>
-							<tr><th><?php esc_html_e( 'Preview', 'wpmediaverse' ); ?></th><td><a href="<?php echo esc_url( (string) $item['file_url'] ); ?>" target="_blank"><?php esc_html_e( 'Open the original image', 'wpmediaverse' ); ?> &rarr;</a></td></tr>
+							<tr><th><?php esc_html_e( 'Preview', 'wpmediaverse' ); ?></th><td><a href="<?php echo esc_url( (string) $item['file_url'] ); ?>" target="_blank"><?php echo $is_img ? esc_html__( 'Open the original image', 'wpmediaverse' ) : esc_html__( 'Open the original file', 'wpmediaverse' ); ?> &rarr;</a></td></tr>
 						</tbody>
 					</table>
 

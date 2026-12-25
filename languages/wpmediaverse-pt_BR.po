@@ -11413,6 +11413,15 @@ msgctxt "Space size name"
 msgid "64px"
 msgstr "64 px"
 
+msgid "About this file"
+msgstr "Sobre este arquivo"
+
+msgid "Open the original file"
+msgstr "Abrir o arquivo original"
+
+msgid "This community is private, and your account does not have access to it."
+msgstr "Esta comunidade é privada e sua conta não tem acesso a ela."
+
 #~ msgid "Only the owner. A Favorites collection is always private."
 #~ msgstr "Apenas o proprietário. Uma coleção de Favoritos é sempre privada."
 

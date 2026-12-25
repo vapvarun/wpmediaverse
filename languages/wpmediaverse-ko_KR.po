@@ -10825,6 +10825,15 @@ msgctxt "Space size name"
 msgid "64px"
 msgstr "64px"
 
+msgid "About this file"
+msgstr "이 파일 정보"
+
+msgid "Open the original file"
+msgstr "원본 파일 열기"
+
+msgid "This community is private, and your account does not have access to it."
+msgstr "이 커뮤니티는 비공개이며 회원님의 계정에는 접근 권한이 없습니다."
+
 #~ msgid "Only the owner. A Favorites collection is always private."
 #~ msgstr "소유자만 볼 수 있습니다. 즐겨찾기 컬렉션은 항상 비공개입니다."
 
