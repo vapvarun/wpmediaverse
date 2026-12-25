@@ -208,6 +208,7 @@ Specific People privacy works, comment counts stay right, messages handle reacti
 * Fix      - An item saved with an older date, such as an imported photo, shows in the activity stream on its own date instead of as new today.
 * Fix      - The sample gallery spreads its photos, albums and contests over the last three months, and removing it also clears its usage records.
 * Fix      - The message for a video that cannot play is readable on the dark player in light mode.
+* Fix      - The message for a video that cannot play shows every time. Often there was only an empty dark box.
 * Fix      - A collection in My Media shows how many items it holds. Collections you filled by hand always said 0 items.
 * Fix      - The details of a video, sound or document in All Media say file, not image.
 * Fix      - A signed-in member your community rules keep out gets a clear refusal (403, was 401), so the mobile app no longer signs them out.
