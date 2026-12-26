@@ -1097,6 +1097,7 @@ Return the activity feed.
 | Parameter | Type | Default | Description |
 |-----------|------|---------|-------------|
 | `scope` | string | `public` | `public` (all public media) or `following` (followed users) |
+| `type` | string | every type | Only this kind of activity: `media_upload`, `media_reaction`, `media_comment` or `user_follow` |
 | `per_page` | int | `20` | Items per page (max: 100) |
 | `page` | int | `1` | Page number |
 

@@ -95,6 +95,7 @@ class ActivityService {
 	 * @param array $args {
 	 *     Query arguments.
 	 *     @type string $scope    'public' (all), 'following' (followed users), 'user' (single user).
+	 *     @type string $type     Only this type (one of TYPES). Default: every type.
 	 *     @type int    $user_id  For 'user' scope or 'following' scope base.
 	 *     @type int    $per_page Results per page.
 	 *     @type int    $page     Page number.
@@ -130,6 +131,11 @@ class ActivityService {
 			$placeholders = implode( ',', array_fill( 0, count( $ids ), '%d' ) );
 			$where       .= " AND a.user_id IN ({$placeholders})"; // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
 			$params       = array_merge( $params, $ids );
+		}
+
+		if ( ! empty( $args['type'] ) ) {
+			$where   .= ' AND a.type = %s';
+			$params[] = (string) $args['type'];
 		}
 
 		// Exclude blocked users if viewer is logged in.

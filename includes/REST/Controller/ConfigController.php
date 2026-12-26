@@ -151,7 +151,8 @@ final class ConfigController extends WP_REST_Controller {
 			'mvs_app_config_branding',
 			array(
 				'accent_color'      => null,
-				'logo_url'          => null,
+				// The site's own logo until an add-on names another.
+				'logo_url'          => wp_get_attachment_image_url( (int) get_theme_mod( 'custom_logo' ), 'medium' ) ?: null,
 				'login_bg_url'      => null,
 				'dark_mode_default' => false,
 			)
