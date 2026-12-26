@@ -559,6 +559,9 @@ a.mvs-stat-card:focus {
 }
 
 .mvs-status-list .mvs-status-label {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
 	color: var(--mvs-text-muted);
 }
 
@@ -1304,7 +1307,7 @@ a.mvs-stat-card:focus {
 	align-items: center;
 	justify-content: space-between;
 	gap: 8px;
-	margin: 12px 0 0;
+	margin: 0 0 20px;
 	padding: 10px 14px;
 	background: var(--mvs-surface);
 	border-inline-start: 4px solid var(--mvs-success);
@@ -1584,6 +1587,12 @@ a.mvs-stat-card:focus {
 .mvs-card .form-table td select,
 .mvs-settings-card .form-table td select {
 	max-width: 320px;
+	padding-inline-end: 32px;
+}
+
+/* A button beside a field is as tall as the field. */
+.mvs-settings-card .form-table td select + .mvs-btn {
+	min-height: 40px;
 }
 
 .mvs-card .form-table tr,
