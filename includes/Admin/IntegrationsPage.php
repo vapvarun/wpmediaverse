@@ -74,13 +74,14 @@ class IntegrationsPage {
 	 */
 	public function render_free_vs_pro(): void {
 		echo '<div class="wrap wpmediaverse-admin">';
-		echo \WPMediaVerse\Core\Plugin::container()->get( 'template_helpers' )->render_admin_page_header( // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped by the helper.
+		$mvs_out = \WPMediaVerse\Core\Plugin::container()->get( 'template_helpers' )->render_admin_page_header(
 			array(
 				'title'       => __( 'Free vs Pro', 'wpmediaverse' ),
 				'icon'        => 'sparkles',
 				'description' => __( 'What you have today, and what Pro adds.', 'wpmediaverse' ),
 			)
 		);
+		echo $mvs_out; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped by the helper.
 		ProductPages::render_free_vs_pro( 'https://wbcomdesigns.com/downloads/mediaverse-pro/' );
 		echo '</div>';
 	}
