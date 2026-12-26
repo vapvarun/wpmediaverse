@@ -469,16 +469,9 @@ class SettingsPage {
 	// -------------------------------------------------------------------------
 
 	/**
-	 * Render the settings page with sidebar navigation.
+	 * Scripts of the settings screen.
 	 */
-	public function render_page(): void {
-		if ( ! current_user_can( 'manage_options' ) && ! current_user_can( 'manage_mvs_settings' ) ) {
-			wp_die( esc_html__( 'You do not have permission to access this page.', 'wpmediaverse' ) );
-		}
-
-		$sections = $this->get_registered_sections();
-		$grouped  = $this->group_sections( $sections );
-
+	private function enqueue_scripts(): void {
 		wp_enqueue_script(
 			'mvs-settings-nav',
 			MVS_PLUGIN_URL . 'assets/js/settings-nav.js',
@@ -515,6 +508,20 @@ class SettingsPage {
 				'strategy'  => 'defer',
 			)
 		);
+	}
+
+	/**
+	 * Render the settings page with sidebar navigation.
+	 */
+	public function render_page(): void {
+		if ( ! current_user_can( 'manage_options' ) && ! current_user_can( 'manage_mvs_settings' ) ) {
+			wp_die( esc_html__( 'You do not have permission to access this page.', 'wpmediaverse' ) );
+		}
+
+		$sections = $this->get_registered_sections();
+		$grouped  = $this->group_sections( $sections );
+
+		$this->enqueue_scripts();
 		?>
 		<div class="wrap wpmediaverse-admin mvs-settings-page">
 			<?php

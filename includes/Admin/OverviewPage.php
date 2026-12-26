@@ -212,31 +212,12 @@ class OverviewPage {
 	}
 
 	/**
-	 * Render the overview page.
+	 * The number cards at the top of the overview.
+	 *
+	 * @param array<string, mixed> $stats Numbers from get_stats().
 	 */
-	public function render_page(): void {
-		if ( ! current_user_can( 'edit_posts' ) ) {
-			wp_die( esc_html__( 'You do not have permission to access this page.', 'wpmediaverse' ) );
-		}
-
-		$this->enqueue_overview_script();
-
-		$stats        = $this->get_stats();
-		$recent_media = $this->get_recent_media();
-		$mvs_out      = \WPMediaVerse\Core\Plugin::container()->get( 'template_helpers' )->render_admin_page_header(
-			array(
-				'title'       => __( 'MediaVerse', 'wpmediaverse' ),
-				'icon'        => 'images',
-				'badge'       => 'v' . MVS_VERSION,
-				'description' => __( 'Your media sharing platform at a glance.', 'wpmediaverse' ),
-			)
-		);
+	private function render_stat_cards( array $stats ): void {
 		?>
-		<div class="wrap wpmediaverse-admin">
-			<?php echo $mvs_out; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped by the helper. ?>
-
-			<?php $this->render_getting_started(); ?>
-
 			<?php // --- Stat Cards --- ?>
 			<div class="mvs-admin-stats">
 				<a href="<?php echo esc_url( admin_url( 'admin.php?page=mvs-media' ) ); ?>" class="mvs-stat-card mvs-stat-card--accent">
@@ -269,6 +250,36 @@ class OverviewPage {
 					<span class="mvs-stat-label"><?php esc_html_e( 'Storage Used', 'wpmediaverse' ); ?></span>
 				</div>
 			</div>
+		<?php
+	}
+
+	/**
+	 * Render the overview page.
+	 */
+	public function render_page(): void {
+		if ( ! current_user_can( 'edit_posts' ) ) {
+			wp_die( esc_html__( 'You do not have permission to access this page.', 'wpmediaverse' ) );
+		}
+
+		$this->enqueue_overview_script();
+
+		$stats        = $this->get_stats();
+		$recent_media = $this->get_recent_media();
+		$mvs_out      = \WPMediaVerse\Core\Plugin::container()->get( 'template_helpers' )->render_admin_page_header(
+			array(
+				'title'       => __( 'MediaVerse', 'wpmediaverse' ),
+				'icon'        => 'images',
+				'badge'       => 'v' . MVS_VERSION,
+				'description' => __( 'Your media sharing platform at a glance.', 'wpmediaverse' ),
+			)
+		);
+		?>
+		<div class="wrap wpmediaverse-admin">
+			<?php echo $mvs_out; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped by the helper. ?>
+
+			<?php $this->render_getting_started(); ?>
+
+			<?php $this->render_stat_cards( $stats ); ?>
 
 			<?php // --- Main Content Grid --- ?>
 			<div class="mvs-admin-columns mvs-admin-columns--2">

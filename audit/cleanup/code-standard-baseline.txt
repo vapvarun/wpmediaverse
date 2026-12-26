@@ -5,10 +5,9 @@ wpdb	includes/Admin/LogViewerPage.php	1
 method	includes/Admin/MediaListPage.php::render	263
 method	includes/Admin/MediaListPage.php::handle_bulk_actions	169
 method	includes/Admin/MediaListPage.php::render_detail	280
-method	includes/Admin/OverviewPage.php::render_page	313
+method	includes/Admin/OverviewPage.php::render_page	289
 method	includes/Admin/Settings/AiSettingsRegistrar.php::register	224
 method	includes/Admin/Settings/GeneralSettingsRegistrar.php::register	221
-method	includes/Admin/Settings/SettingsPage.php::render_page	166
 method	includes/Admin/Settings/SettingsRegistrar.php::register_moderation_settings	195
 method	includes/Admin/StatsPage.php::render_overview_tab	166
 method	includes/Admin/TagManagementPage.php::render_edit_form	206
