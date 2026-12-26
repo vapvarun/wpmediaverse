@@ -12,7 +12,7 @@ prerequisites:
 estimated_runtime_minutes: 8
 ---
 
-# Owner configures a Collection's rules, checks Integrations, resolves the Private Community notice, and confirms role permissions live in General settings only
+# Owner configures a Collection's rules, checks Add-ons, resolves the Private Community notice, and confirms role permissions live in General settings only
 
 **Why this journey exists**: four unrelated but small admin surfaces that don't warrant
 their own files: the per-Collection meta box (manual vs. smart rules), the Integrations
@@ -62,27 +62,26 @@ General settings tab is the one real control left.
   "document"). Confirm it degrades safely, don't treat the zero-match result itself as
   a bug.
 
-### 5. Integrations page — install/activate/connected states
-- **Action**: open Integrations; for an uninstalled companion click "Install free"; for
-  an installed-but-inactive one confirm the button reads "Activate"; for an active one
-  confirm the "Connected" badge.
-- **Expect**: badge/button text matches exactly: "Connected" / "Installed, inactive" /
-  "Not installed" (`IntegrationsPage.php` L101-107, L211-217); "Install free" one-click
-  installs+activates (nonce `wpmediaverse_install_companion_{slug}`).
-- **On fail**: `includes/Admin/IntegrationsPage.php`.
+### 5. Add-ons page - install, activate and active states
+- **Action**: open MediaVerse > Add-ons (`admin.php?page=mvs-integrations`). For a plugin
+  that is not on the site click "Install free"; for one that is installed but off click
+  "Activate".
+- **Expect**: the page is grouped "On this site", "Add to your site" and "Recommended
+  themes". Badges read "Connected" (active, with something it adds to MediaVerse), "Active",
+  "Installed, not active" or "Not installed". An active card has an "Open" link. "Install
+  free" installs and activates (nonce `wpmediaverse_install_companion_{slug}`). One
+  Collection card at most, and none once the site has every Pro plugin.
+- **On fail**: `includes/Admin/ProductPages.php`, `includes/Admin/IntegrationsPage.php`.
 
-### 6. Integrations — same states/copy on the Overview summary card
-- **Action**: compare the Overview page's Integrations summary card against the full
-  Integrations page for the same companion.
-- **Expect**: identical status badge and copy ("Extend MediaVerse with the Wbcom
-  stack. Each plugin works on its own - installing one here does not tie it to
-  MediaVerse.") on both screens.
+### 6. Same states on the Overview card
+- **Action**: compare the Overview page's add-ons card with the Add-ons page.
+- **Expect**: the same badge for each plugin, and "See all add-ons and themes" opens the page.
 
-### 7. Integrations page is reachable but not in the sidebar
-- **Action**: bookmark `admin.php?page=mvs-integrations`, navigate away, then revisit
-  directly.
-- **Expect**: page still renders even though no sidebar entry links to it from any
-  other MediaVerse screen (only reachable from the Overview card).
+### 7. Free vs Pro page
+- **Action**: open MediaVerse > Free vs Pro without Pro, with Pro installed but off, and
+  with Pro on.
+- **Expect**: "Upgrade to MediaVerse Pro"; then "Activate MediaVerse Pro" with no sale line;
+  then no such menu item.
 
 ### 8. Non-privileged install attempt
 - **Action**: as a role without `install_plugins`, attempt the install action (crafted
@@ -146,7 +145,7 @@ General settings tab is the one real control left.
 ALL of the following hold:
 
 1. Collection meta box's Manual/Smart modes and all seven rule-value types behave per the documented UI, including the safe zero-match and document-type no-op cases.
-2. Integrations page and the Overview summary card show identical, correctly-worded status badges; a non-privileged install attempt is refused with the exact `wp_die()` message; the page stays reachable though absent from the sidebar.
+2. Add-ons page and the Overview summary card show identical, correctly-worded status badges; a non-privileged install attempt is refused with the exact `wp_die()` message; the page stays reachable though absent from the sidebar.
 3. The Private Community notice is a POST form (never a GET link), shows the exact documented copy, and either button choice permanently silences it — with only "Use Members Only" changing the actual setting.
 4. No Permissions tab exists anywhere in Settings; "Who can upload media" on General is the sole live control and it actually gates both the frontend upload UI and the REST route.
 5. Pre-2.6.0 role choices survived the matrix's removal, and the `mvs_settings_sections` filter can restore the old screen for anyone who wants it.

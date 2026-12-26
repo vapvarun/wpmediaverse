@@ -115,6 +115,7 @@ class DisplaySettingsRegistrar {
 			'mvs_display',
 			array(
 				'option'      => 'mvs_allow_downloads',
+				'label'       => __( 'Let people download media', 'wpmediaverse' ),
 				'description' => __( 'Shows a Download button on media. Members can turn it off for their own items.', 'wpmediaverse' ),
 			)
 		);

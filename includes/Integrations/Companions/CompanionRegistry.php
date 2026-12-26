@@ -48,7 +48,7 @@ final class CompanionRegistry {
 		$companions = (array) apply_filters(
 			'mvs_companions',
 			array(
-				'buddynext'       => array(
+				'buddynext'            => array(
 					'label'     => __( 'BuddyNext', 'wpmediaverse' ),
 					'why'       => __( 'Community engine - profiles, activity feeds, and member spaces.', 'wpmediaverse' ),
 					'detect'    => static fn() => defined( 'BUDDYNEXT_VERSION' ),
@@ -60,7 +60,7 @@ final class CompanionRegistry {
 					'store_url' => 'https://wbcomdesigns.com/downloads/buddynext/',
 					'unlocks'   => __( 'Media uploads and albums visible on member profiles and in activity feeds.', 'wpmediaverse' ),
 				),
-				'jetonomy'        => array(
+				'jetonomy'             => array(
 					'label'     => __( 'Jetonomy', 'wpmediaverse' ),
 					'why'       => __( 'Threaded discussions and Q&A spaces for members.', 'wpmediaverse' ),
 					'detect'    => static fn() => function_exists( 'jetonomy' ) || class_exists( '\\Jetonomy\\Plugin' ),
@@ -74,7 +74,7 @@ final class CompanionRegistry {
 					// line promised attachments in discussion posts that no plugin
 					// implements. Add it back with the feature.
 				),
-				'wb-gamification' => array(
+				'wb-gamification'      => array(
 					'label'     => __( 'WB Gamification', 'wpmediaverse' ),
 					'why'       => __( 'Points, badges, and leaderboards for activity.', 'wpmediaverse' ),
 					'detect'    => static fn() => defined( 'WB_GAM_VERSION' ) || function_exists( 'wb_gam_submit_event' ),
@@ -84,9 +84,9 @@ final class CompanionRegistry {
 						'basename' => 'wb-gamification/wb-gamification.php',
 					),
 					'store_url' => 'https://wbcomdesigns.com/downloads/wordpress-gamification-plugin/',
-					'unlocks'   => __( 'Points and badges awarded for media uploads, reactions, and album creation.', 'wpmediaverse' ),
+					'unlocks'   => __( 'Points for uploads, likes, comments and new followers.', 'wpmediaverse' ),
 				),
-				'learnomy'        => array(
+				'learnomy'             => array(
 					'label'     => __( 'Learnomy', 'wpmediaverse' ),
 					'why'       => __( 'Full LMS - courses, lessons, quizzes, and certificates.', 'wpmediaverse' ),
 					'detect'    => static fn() => defined( 'LEARNOMY_VERSION' ) || class_exists( '\\Learnomy\\Learnomy' ),
@@ -98,7 +98,7 @@ final class CompanionRegistry {
 					'store_url' => 'https://wbcomdesigns.com/downloads/learnomy/',
 					// No 'unlocks': no built-in integration yet (same as Jetonomy).
 				),
-				'wp-career-board' => array(
+				'wp-career-board'      => array(
 					'label'     => __( 'WP Career Board', 'wpmediaverse' ),
 					'why'       => __( 'Job listings and applicant management with employer profiles.', 'wpmediaverse' ),
 					'detect'    => static fn() => defined( 'WCB_VERSION' ) || class_exists( '\\WCB\\Core\\Plugin' ),
@@ -110,7 +110,18 @@ final class CompanionRegistry {
 					'store_url' => 'https://wbcomdesigns.com/downloads/wp-career-board/',
 					// No 'unlocks': no built-in integration yet (same as Jetonomy).
 				),
-				'wb-listora'      => array(
+				'eventonomy'           => array(
+					'label'     => 'Eventonomy',
+					'why'       => __( 'Events, RSVPs and calendars.', 'wpmediaverse' ),
+					'detect'    => static fn() => defined( 'EVENTONOMY_VERSION' ),
+					'free'      => array(
+						'item_id'  => 1666307,
+						'key'      => 'eventonomyfree7a9c2e5d1f8b4c6a3e0d9b2f7c1a8e44',
+						'basename' => 'eventonomy/eventonomy.php',
+					),
+					'store_url' => 'https://wbcomdesigns.com/downloads/eventonomy/',
+				),
+				'wb-listora'           => array(
 					'label'     => __( 'Listora', 'wpmediaverse' ),
 					'why'       => __( 'Member-submitted directory listings.', 'wpmediaverse' ),
 					'detect'    => static fn() => defined( 'WB_LISTORA_VERSION' ),
@@ -121,6 +132,16 @@ final class CompanionRegistry {
 					),
 					'store_url' => 'https://wbcomdesigns.com/downloads/listora/',
 					// No 'unlocks': no built-in integration yet (same as Jetonomy).
+				),
+				// No store key yet, so the page links to the free download instead of a one-click install.
+				'wbcom-demo-installer' => array(
+					'label'     => 'Wbcom Assistant',
+					'why'       => __( 'Sets up your site and fills it with sample people and content, then removes the samples in one click.', 'wpmediaverse' ),
+					'detect'    => static fn(): bool => defined( 'WBCOM_DEMO_DIR' ),
+					'free'      => array( 'basename' => 'wbcom-demo-installer/wbcom-demo-installer.php' ),
+					'store_url' => 'https://wbcomdesigns.com/downloads/wbcom-demo-installer/',
+					'screen'    => 'wbcom-demo',
+					'logo'      => 'wbcom',
 				),
 			)
 		);

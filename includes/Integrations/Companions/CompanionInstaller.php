@@ -48,8 +48,15 @@ final class CompanionInstaller {
 			return true;
 		}
 
-		$tier    = 'pro' === $tier ? 'pro' : 'free';
-		$config  = $entry[ $tier ] ?? array();
+		$tier   = 'pro' === $tier ? 'pro' : 'free';
+		$config = $entry[ $tier ] ?? array();
+
+		// If the plugin is already on disk (installed_inactive), just activate it.
+		$basename = (string) ( $config['basename'] ?? ( $entry['free']['basename'] ?? '' ) );
+		if ( '' !== $basename && file_exists( trailingslashit( WP_PLUGIN_DIR ) . $basename ) ) {
+			return self::activate( $basename );
+		}
+
 		$item_id = (int) ( $config['item_id'] ?? 0 );
 		if ( $item_id <= 0 ) {
 			return new WP_Error( 'wpmediaverse_no_item', __( 'This integration cannot be installed automatically. Visit the store.', 'wpmediaverse' ) );
@@ -59,12 +66,6 @@ final class CompanionInstaller {
 		$key = 'pro' === $tier ? trim( $license ) : (string) ( $config['key'] ?? '' );
 		if ( '' === $key ) {
 			return new WP_Error( 'wpmediaverse_no_license', __( 'A license key is required for this download.', 'wpmediaverse' ) );
-		}
-
-		// If the plugin is already on disk (installed_inactive), just activate it.
-		$basename = (string) ( $config['basename'] ?? ( $entry['free']['basename'] ?? '' ) );
-		if ( '' !== $basename && file_exists( trailingslashit( WP_PLUGIN_DIR ) . $basename ) ) {
-			return self::activate( $basename );
 		}
 
 		// EDD Software Licensing only authorizes package_download once the license

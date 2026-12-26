@@ -106,7 +106,7 @@ class AdminOverviewWizardTest extends WP_UnitTestCase {
 		$html = $this->overview();
 
 		$this->assertStringContainsString( 'page=mvs-integrations', $html );
-		$this->assertStringContainsString( 'View integrations', $html );
+		$this->assertStringContainsString( 'See all add-ons and themes', $html );
 	}
 
 	public function test_integrations_card_is_hidden_from_non_admins(): void {

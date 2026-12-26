@@ -223,7 +223,7 @@ class OverviewPage {
 
 		$stats        = $this->get_stats();
 		$recent_media = $this->get_recent_media();
-		$mvs_out = \WPMediaVerse\Core\Plugin::container()->get( 'template_helpers' )->render_admin_page_header(
+		$mvs_out      = \WPMediaVerse\Core\Plugin::container()->get( 'template_helpers' )->render_admin_page_header(
 			array(
 				'title'       => __( 'MediaVerse', 'wpmediaverse' ),
 				'icon'        => 'images',
@@ -243,10 +243,12 @@ class OverviewPage {
 					<span class="mvs-stat-number"><?php echo esc_html( number_format_i18n( $stats['total_media'] ) ); ?></span>
 					<span class="mvs-stat-label"><?php esc_html_e( 'Published Media', 'wpmediaverse' ); ?></span>
 				</a>
+				<?php if ( \WPMediaVerse\Core\Plugin::documents_enabled() ) : // The Documents screen exists only then. ?>
 				<a href="<?php echo esc_url( admin_url( 'admin.php?page=' . \WPMediaVerse\Admin\DocumentListPage::SLUG ) ); ?>" class="mvs-stat-card mvs-stat-card--accent">
 					<span class="mvs-stat-number"><?php echo esc_html( number_format_i18n( $stats['total_documents'] ) ); ?></span>
 					<span class="mvs-stat-label"><?php esc_html_e( 'Documents', 'wpmediaverse' ); ?></span>
 				</a>
+				<?php endif; ?>
 				<a href="<?php echo esc_url( admin_url( 'edit.php?post_type=mvs_album' ) ); ?>" class="mvs-stat-card mvs-stat-card--accent">
 					<span class="mvs-stat-number"><?php echo esc_html( number_format_i18n( $stats['total_albums'] ) ); ?></span>
 					<span class="mvs-stat-label"><?php esc_html_e( 'Albums', 'wpmediaverse' ); ?></span>

@@ -179,18 +179,18 @@ class SettingsRegistrar {
 		}
 
 		$fieldless = array(
-			'mvs_signed_url_ttl'                                     => array( 'integer', 'absint', 3600 ),
+			'mvs_signed_url_ttl'           => array( 'integer', 'absint', 3600 ),
 			// Legacy: public cloud media is always served from its CDN URL;
 			// per-request proxying is the `mvs_serve_public_cloud_direct` filter.
 			// Inert since 1.4.0: kept registered for stored values, read by nothing.
-			'mvs_cloud_direct_public_urls'                           => array( 'boolean', 'rest_sanitize_boolean', false ),
+			'mvs_cloud_direct_public_urls' => array( 'boolean', 'rest_sanitize_boolean', false ),
 			\WPMediaVerse\Services\ViewRetentionService::SETTING => array( 'integer', array( \WPMediaVerse\Services\ViewRetentionService::class, 'sanitize_setting' ), \WPMediaVerse\Services\ViewRetentionService::DEFAULT_DAYS ),
 			// Default ON when the editor can write WebP; AVIF stays opt-in.
-			$image::SETTING_GENERATE_WEBP                            => array( 'boolean', 'rest_sanitize_boolean', true ),
-			$image::SETTING_GENERATE_AVIF                            => array( 'boolean', 'rest_sanitize_boolean', false ),
+			$image::SETTING_GENERATE_WEBP  => array( 'boolean', 'rest_sanitize_boolean', true ),
+			$image::SETTING_GENERATE_AVIF  => array( 'boolean', 'rest_sanitize_boolean', false ),
 			// Hashed by default since 1.6.0; matches FilenameStrategy's runtime
 			// fallback so get_option() and resolve_strategy agree.
-			\WPMediaVerse\Services\FilenameStrategy::SETTING     => array( 'string', array( Sanitizers::class, 'sanitize_filename_strategy' ), \WPMediaVerse\Services\FilenameStrategy::effective_default() ),
+			\WPMediaVerse\Services\FilenameStrategy::SETTING => array( 'string', array( Sanitizers::class, 'sanitize_filename_strategy' ), \WPMediaVerse\Services\FilenameStrategy::effective_default() ),
 		);
 		foreach ( $fieldless as $option => $spec ) {
 			register_setting(
@@ -224,7 +224,8 @@ class SettingsRegistrar {
 			'mvs_storage',
 			array(
 				'option'      => $image::SETTING_OPTIMIZE_ORIGINALS,
-				'description' => __( 'Makes new images 10-30% smaller. JPEGs lose a little quality.', 'wpmediaverse' ),
+				'label'       => __( 'Make new images smaller', 'wpmediaverse' ),
+				'description' => __( 'Saves 10-30% of each file. JPEGs lose a little quality.', 'wpmediaverse' ),
 			)
 		);
 	}

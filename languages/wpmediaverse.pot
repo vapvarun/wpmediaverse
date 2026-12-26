@@ -3,13 +3,13 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: MediaVerse 2.8.2\n"
-"Report-Msgid-Bugs-To: https://wbcomdesigns.com/support/\n"
+"Report-Msgid-Bugs-To: https://wbcomdesigns.com/support/#submit-ticket-section\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-25T14:25:35+00:00\n"
+"POT-Creation-Date: 2026-12-26T09:13:18+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: wpmediaverse\n"
@@ -296,7 +296,7 @@ msgstr ""
 #: includes/Admin/MediaListPage.php:267
 #: includes/Admin/MediaListPage.php:1540
 #: includes/Admin/ModerationQueue.php:443
-#: includes/Admin/OverviewPage.php:452
+#: includes/Admin/OverviewPage.php:454
 #: includes/Admin/StatsPage.php:280
 #: includes/Admin/TagManagementPage.php:871
 #: includes/Services/GDPRService.php:169
@@ -757,7 +757,7 @@ msgstr ""
 #: includes/Admin/MediaListPage.php:215
 #: includes/Admin/MediaListPage.php:268
 #: includes/Admin/ModerationQueue.php:444
-#: includes/Admin/OverviewPage.php:453
+#: includes/Admin/OverviewPage.php:455
 #: includes/REST/Controller/CollectionController.php:685
 #: templates/admin/documents.php:191
 #: templates/admin/documents.php:351
@@ -867,6 +867,38 @@ msgstr ""
 msgid "Remove rule"
 msgstr ""
 
+#: includes/Admin/CollectionOffer.php:81
+msgid "Limited time: 25% off"
+msgstr ""
+
+#: includes/Admin/CollectionOffer.php:83
+msgid "The whole Wbcom Collection. One lifetime license."
+msgstr ""
+
+#. translators: %s: list of product names, e.g. BuddyNext Pro and Jetonomy Pro.
+#: includes/Admin/CollectionOffer.php:88
+#, php-format
+msgid "You already have %s. The Collection adds every other Pro plugin and our community themes. Pay once."
+msgstr ""
+
+#: includes/Admin/CollectionOffer.php:90
+msgid "BuddyNext Pro, forums, media, courses, events, listings, jobs and our community themes. Pay once."
+msgstr ""
+
+#: includes/Admin/CollectionOffer.php:101
+msgid "See the Wbcom Collection"
+msgstr ""
+
+#: includes/Admin/CollectionOffer.php:103
+msgid "Code"
+msgstr ""
+
+#. translators: %s: coupon code.
+#: includes/Admin/CollectionOffer.php:125
+#, php-format
+msgid "Limited time: 25%% off Pro with code %s"
+msgstr ""
+
 #: includes/Admin/DocumentListPage.php:83
 msgid "You do not have permission to view this page."
 msgstr ""
@@ -916,34 +948,281 @@ msgstr ""
 msgid "A document needs a title, so nothing was saved."
 msgstr ""
 
-#: includes/Admin/IntegrationsPage.php:67
-#: includes/Admin/IntegrationsPage.php:68
-#: includes/Admin/IntegrationsPage.php:92
-#: includes/Admin/IntegrationsPage.php:148
-msgid "Integrations"
+#: includes/Admin/free-vs-pro.php:14
+msgid "You have MediaVerse Free, a complete media community. Pro adds contests, documents, cloud storage and more layouts."
 msgstr ""
 
-#: includes/Admin/IntegrationsPage.php:101
-#: includes/Admin/IntegrationsPage.php:209
-#: includes/Admin/IntegrationsPage.php:249
+#: includes/Admin/free-vs-pro.php:17
+msgid "Run photo contests"
+msgstr ""
+
+#: includes/Admin/free-vs-pro.php:17
+msgid "Set a theme, let members compete one against one or in a tournament, and show the winners."
+msgstr ""
+
+#: includes/Admin/free-vs-pro.php:18
+msgid "Give creators a better stage"
+msgstr ""
+
+#: includes/Admin/free-vs-pro.php:18
+msgid "Show work the way Instagram, Pinterest, Flickr or Dribbble does."
+msgstr ""
+
+#: includes/Admin/free-vs-pro.php:19
+msgid "Share documents safely"
+msgstr ""
+
+#: includes/Admin/free-vs-pro.php:19
+msgid "Members keep files in folders, share them with chosen people and take access back later."
+msgstr ""
+
+#: includes/Admin/free-vs-pro.php:20
+msgid "Stop filling your server"
+msgstr ""
+
+#: includes/Admin/free-vs-pro.php:20
+msgid "Keep photos and videos on Amazon S3, Cloudflare R2, DigitalOcean Spaces or BunnyCDN."
+msgstr ""
+
+#: includes/Admin/free-vs-pro.php:21
+msgid "See what people watch"
+msgstr ""
+
+#: includes/Admin/free-vs-pro.php:21
+msgid "Follow views, engagement and trends for the site and for a single item."
+msgstr ""
+
+#: includes/Admin/free-vs-pro.php:22
+msgid "Protect member work"
+msgstr ""
+
+#: includes/Admin/free-vs-pro.php:22
+msgid "Add a watermark on its own, and check uploads with the AI service you prefer."
+msgstr ""
+
+#: includes/Admin/free-vs-pro.php:26
+msgid "Media and layouts"
+msgstr ""
+
+#: includes/Admin/free-vs-pro.php:28
+msgid "Photo, video and audio uploads"
+msgstr ""
+
+#: includes/Admin/free-vs-pro.php:28
+msgid "Drag and drop, with duplicate and location checks."
+msgstr ""
+
+#: includes/Admin/free-vs-pro.php:29
+msgid "Albums and collections"
+msgstr ""
+
+#: includes/Admin/free-vs-pro.php:29
+msgid "Members keep their work in order."
+msgstr ""
+
+#: includes/Admin/free-vs-pro.php:30
+msgid "Grid, rows and list layouts"
+msgstr ""
+
+#: includes/Admin/free-vs-pro.php:30
+msgid "Clean pages that work on any theme."
+msgstr ""
+
+#: includes/Admin/free-vs-pro.php:31
+msgid "Instagram, Pinterest, Flickr and Dribbble layouts"
+msgstr ""
+
+#: includes/Admin/free-vs-pro.php:31
+msgid "Pick the style that suits your members."
+msgstr ""
+
+#: includes/Admin/free-vs-pro.php:32
+msgid "Stories"
+msgstr ""
+
+#: includes/Admin/free-vs-pro.php:32
+msgid "Short posts that disappear, with seen-by."
+msgstr ""
+
+#: includes/Admin/free-vs-pro.php:33
+msgid "Watermarks"
+msgstr ""
+
+#: includes/Admin/free-vs-pro.php:33
+msgid "Text or logo, placed where you want it."
+msgstr ""
+
+#: includes/Admin/free-vs-pro.php:34
+msgid "Captions and resume playback"
+msgstr ""
+
+#: includes/Admin/free-vs-pro.php:34
+msgid "Watch without sound, and carry on later."
+msgstr ""
+
+#: includes/Admin/free-vs-pro.php:38
+msgid "Social"
+msgstr ""
+
+#: includes/Admin/free-vs-pro.php:40
+msgid "Reactions, comments, favorites and follows"
+msgstr ""
+
+#: includes/Admin/free-vs-pro.php:40
+msgid "Members respond to the work they like."
+msgstr ""
+
+#: includes/Admin/free-vs-pro.php:41
+msgid "Direct and voice messages"
+msgstr ""
+
+#: includes/Admin/free-vs-pro.php:41
+msgid "Private chat with no outside service."
+msgstr ""
+
+#: includes/Admin/free-vs-pro.php:42
+msgid "Photo challenges, battles and tournaments"
+msgstr ""
+
+#: includes/Admin/free-vs-pro.php:42
+msgid "A reason to upload again this week."
+msgstr ""
+
+#: includes/Admin/free-vs-pro.php:43
+msgid "Upload streaks and boosts"
+msgstr ""
+
+#: includes/Admin/free-vs-pro.php:43
+msgid "Reward members who keep going."
+msgstr ""
+
+#: includes/Admin/free-vs-pro.php:47
+msgid "Documents and storage"
+msgstr ""
+
+#: includes/Admin/free-vs-pro.php:49
+msgid "Storage on your own server"
+msgstr ""
+
+#: includes/Admin/free-vs-pro.php:49
+msgid "Works from the first minute."
+msgstr ""
+
+#: includes/Admin/free-vs-pro.php:50
+msgid "Document folders and sharing"
+msgstr ""
+
+#: includes/Admin/free-vs-pro.php:50
+msgid "Share with one person or a group."
+msgstr ""
+
+#: includes/Admin/free-vs-pro.php:51
+msgid "Search inside documents"
+msgstr ""
+
+#: includes/Admin/free-vs-pro.php:51
+msgid "Find a file by what it says."
+msgstr ""
+
+#: includes/Admin/free-vs-pro.php:52
+msgid "Cloud storage"
+msgstr ""
+
+#: includes/Admin/free-vs-pro.php:52
+msgid "Four services, and you can move back."
+msgstr ""
+
+#: includes/Admin/free-vs-pro.php:56
+msgid "Safety and tools"
+msgstr ""
+
+#: includes/Admin/free-vs-pro.php:58
+msgid "Privacy for every upload"
+msgstr ""
+
+#: includes/Admin/free-vs-pro.php:58
+msgid "Public, members, friends or only me."
+msgstr ""
+
+#: includes/Admin/free-vs-pro.php:59
+msgid "AI moderation with OpenAI"
+msgstr ""
+
+#: includes/Admin/free-vs-pro.php:59
+msgid "Uploads are checked before others see them."
+msgstr ""
+
+#: includes/Admin/free-vs-pro.php:60
+msgid "Google, AWS and Claude moderation"
+msgstr ""
+
+#: includes/Admin/free-vs-pro.php:60
+msgid "Use the AI service you already pay for."
+msgstr ""
+
+#: includes/Admin/free-vs-pro.php:61
+msgid "Analytics"
+msgstr ""
+
+#: includes/Admin/free-vs-pro.php:61
+msgid "See what works, for the site and each item."
+msgstr ""
+
+#: includes/Admin/free-vs-pro.php:62
+msgid "Import from rtMedia, MediaPress and BuddyBoss"
+msgstr ""
+
+#: includes/Admin/free-vs-pro.php:62
+msgid "Move over without losing anything."
+msgstr ""
+
+#: includes/Admin/IntegrationsPage.php:47
+#: includes/Admin/IntegrationsPage.php:48
+#: includes/Admin/IntegrationsPage.php:99
+#: includes/Admin/IntegrationsPage.php:151
+#: includes/Admin/Settings/SettingsPage.php:558
+msgid "Add-ons"
+msgstr ""
+
+#: includes/Admin/IntegrationsPage.php:64
+#: includes/Admin/IntegrationsPage.php:65
+#: includes/Admin/IntegrationsPage.php:79
+msgid "Free vs Pro"
+msgstr ""
+
+#: includes/Admin/IntegrationsPage.php:81
+msgid "What you have today, and what Pro adds."
+msgstr ""
+
+#: includes/Admin/IntegrationsPage.php:108
+#: includes/Admin/MemberModeration.php:241
+#: includes/Admin/OverviewPage.php:394
+#: includes/Admin/ProductPages.php:181
+#: includes/Admin/ProductPages.php:217
+msgid "Active"
+msgstr ""
+
+#: includes/Admin/IntegrationsPage.php:108
+#: includes/Admin/ProductPages.php:217
 msgid "Connected"
 msgstr ""
 
-#: includes/Admin/IntegrationsPage.php:104
-#: includes/Admin/IntegrationsPage.php:212
-msgid "Installed, inactive"
+#: includes/Admin/IntegrationsPage.php:111
+#: includes/Admin/ProductPages.php:181
+#: includes/Admin/ProductPages.php:218
+msgid "Installed, not active"
 msgstr ""
 
-#: includes/Admin/IntegrationsPage.php:107
-#: includes/Admin/IntegrationsPage.php:215
+#: includes/Admin/IntegrationsPage.php:114
+#: includes/Admin/ProductPages.php:219
 msgid "Not installed"
 msgstr ""
 
-#: includes/Admin/IntegrationsPage.php:119
-msgid "View integrations"
+#: includes/Admin/IntegrationsPage.php:126
+msgid "See all add-ons and themes"
 msgstr ""
 
-#: includes/Admin/IntegrationsPage.php:131
+#: includes/Admin/IntegrationsPage.php:138
 #: includes/Admin/LogViewerPage.php:107
 #: includes/Admin/MediaListPage.php:29
 #: includes/Admin/ModerationQueue.php:262
@@ -955,47 +1234,15 @@ msgstr ""
 msgid "You do not have permission to access this page."
 msgstr ""
 
-#: includes/Admin/IntegrationsPage.php:150
-msgid "Extend MediaVerse with the Wbcom stack. Each plugin works on its own - installing one here does not tie it to MediaVerse."
+#: includes/Admin/IntegrationsPage.php:153
+msgid "Plugins and themes that work with MediaVerse. Each one also works on its own."
 msgstr ""
 
-#: includes/Admin/IntegrationsPage.php:158
+#: includes/Admin/IntegrationsPage.php:161
 msgid "Integration installed and activated."
 msgstr ""
 
-#: includes/Admin/IntegrationsPage.php:170
-msgid "Wbcom"
-msgstr ""
-
-#: includes/Admin/IntegrationsPage.php:175
-msgid "Part of the Wbcom family"
-msgstr ""
-
-#: includes/Admin/IntegrationsPage.php:177
-msgid "MediaVerse is part of the Wbcom community stack: gamification, discussions, courses, listings, jobs, and more. Every plugin works on its own, and you can add any of them below in one click. The family keeps growing, so check back for new releases."
-msgstr ""
-
-#: includes/Admin/IntegrationsPage.php:185
-msgid "Explore the full Wbcom family"
-msgstr ""
-
-#: includes/Admin/IntegrationsPage.php:260
-msgid "Activate"
-msgstr ""
-
-#: includes/Admin/IntegrationsPage.php:261
-msgid "Install free"
-msgstr ""
-
-#: includes/Admin/IntegrationsPage.php:274
-msgid "Learn more"
-msgstr ""
-
-#: includes/Admin/IntegrationsPage.php:283
-msgid "These are standalone Wbcom products. MediaVerse detects them and lights up the matching features when present."
-msgstr ""
-
-#: includes/Admin/IntegrationsPage.php:299
+#: includes/Admin/IntegrationsPage.php:184
 #: includes/Integrations/Companions/CompanionInstaller.php:38
 msgid "You do not have permission to install plugins."
 msgstr ""
@@ -1071,7 +1318,7 @@ msgstr ""
 #: includes/Admin/MediaListPage.php:223
 #: includes/Admin/MediaListPage.php:276
 #: includes/Admin/ModerationQueue.php:447
-#: includes/Admin/OverviewPage.php:454
+#: includes/Admin/OverviewPage.php:456
 #: includes/Admin/TagManagementPage.php:873
 #: includes/Services/GDPRService.php:185
 #: includes/Services/GDPRService.php:260
@@ -1146,7 +1393,7 @@ msgstr[0] ""
 msgstr[1] ""
 
 #: includes/Admin/MediaListPage.php:129
-#: includes/Admin/OverviewPage.php:285
+#: includes/Admin/OverviewPage.php:287
 #: includes/Core/Plugin.php:1435
 #: includes/Core/Plugin.php:1436
 msgid "All Media"
@@ -1274,7 +1521,7 @@ msgid "Restore"
 msgstr ""
 
 #: includes/Admin/MediaListPage.php:441
-#: includes/Admin/Settings/SettingsRegistrar.php:347
+#: includes/Admin/Settings/SettingsRegistrar.php:348
 #: templates/admin/documents.php:164
 #: templates/admin/documents.php:331
 msgid "Delete permanently"
@@ -1286,8 +1533,8 @@ msgid "Move to Trash"
 msgstr ""
 
 #: includes/Admin/MediaListPage.php:467
-#: includes/Admin/OverviewPage.php:484
-#: includes/Admin/OverviewPage.php:487
+#: includes/Admin/OverviewPage.php:486
+#: includes/Admin/OverviewPage.php:489
 #: templates/admin/ai-review.php:62
 msgid "(no title)"
 msgstr ""
@@ -1708,11 +1955,6 @@ msgstr ""
 msgid "The member asked to delete their account, which also suspended it. Unticking Suspended cancels the deletion as well."
 msgstr ""
 
-#: includes/Admin/MemberModeration.php:241
-#: includes/Admin/OverviewPage.php:392
-msgid "Active"
-msgstr ""
-
 #: includes/Admin/MemberModeration.php:273
 msgid "Suspend"
 msgstr ""
@@ -1750,9 +1992,9 @@ msgstr ""
 #: includes/Admin/ModerationQueue.php:88
 #: includes/Admin/ModerationQueue.php:95
 #: includes/Admin/ModerationQueue.php:289
-#: includes/Admin/OverviewPage.php:294
+#: includes/Admin/OverviewPage.php:296
 #: includes/Admin/Settings/SettingsPage.php:365
-#: includes/Admin/Settings/SettingsRegistrar.php:240
+#: includes/Admin/Settings/SettingsRegistrar.php:241
 msgid "Moderation"
 msgstr ""
 
@@ -1858,7 +2100,7 @@ msgid "AI Flags"
 msgstr ""
 
 #: includes/Admin/ModerationQueue.php:533
-#: includes/Admin/OverviewPage.php:495
+#: includes/Admin/OverviewPage.php:497
 msgid "ago"
 msgstr ""
 
@@ -1876,7 +2118,7 @@ msgid "Importing..."
 msgstr ""
 
 #: includes/Admin/OverviewPage.php:202
-#: includes/Admin/OverviewPage.php:329
+#: includes/Admin/OverviewPage.php:331
 msgid "Import Demo Data"
 msgstr ""
 
@@ -1893,7 +2135,7 @@ msgid "Deleting..."
 msgstr ""
 
 #: includes/Admin/OverviewPage.php:206
-#: includes/Admin/OverviewPage.php:356
+#: includes/Admin/OverviewPage.php:358
 msgid "Delete Demo Data"
 msgstr ""
 
@@ -1914,7 +2156,7 @@ msgid "Published Media"
 msgstr ""
 
 #. translators: %s: document count
-#: includes/Admin/OverviewPage.php:248
+#: includes/Admin/OverviewPage.php:249
 #: includes/Core/Plugin.php:1452
 #: includes/Core/Plugin.php:1453
 #: includes/Core/Plugin.php:2652
@@ -1925,7 +2167,7 @@ msgstr ""
 msgid "Documents"
 msgstr ""
 
-#: includes/Admin/OverviewPage.php:252
+#: includes/Admin/OverviewPage.php:254
 #: includes/Core/Abilities.php:742
 #: includes/Core/DashboardSections.php:435
 #: includes/Integrations/BuddyPress/GroupTabIntegration.php:256
@@ -1937,138 +2179,138 @@ msgstr ""
 msgid "Albums"
 msgstr ""
 
-#: includes/Admin/OverviewPage.php:259
+#: includes/Admin/OverviewPage.php:261
 msgid "Needs review"
 msgstr ""
 
-#: includes/Admin/OverviewPage.php:263
+#: includes/Admin/OverviewPage.php:265
 #: includes/Admin/StatsPage.php:259
 msgid "Total Views"
 msgstr ""
 
-#: includes/Admin/OverviewPage.php:267
+#: includes/Admin/OverviewPage.php:269
 msgid "Storage Used"
 msgstr ""
 
-#: includes/Admin/OverviewPage.php:279
+#: includes/Admin/OverviewPage.php:281
 msgid "Quick Links"
 msgstr ""
 
-#: includes/Admin/OverviewPage.php:289
+#: includes/Admin/OverviewPage.php:291
 #: includes/Admin/Settings/SettingsPage.php:287
 #: includes/Admin/Settings/SettingsPage.php:523
 msgid "Settings"
 msgstr ""
 
-#: includes/Admin/OverviewPage.php:302
+#: includes/Admin/OverviewPage.php:304
 #: includes/Admin/StatsPage.php:48
 #: includes/Core/Plugin.php:153
 msgid "Stats"
 msgstr ""
 
-#: includes/Admin/OverviewPage.php:322
+#: includes/Admin/OverviewPage.php:324
 msgid "Quick Start with Demo Content"
 msgstr ""
 
-#: includes/Admin/OverviewPage.php:324
+#: includes/Admin/OverviewPage.php:326
 msgid "Adds sample photos from demo members, with albums, collections, reactions and comments, so your explore page shows MediaVerse in use. Remove it all later from this page; your own content is not touched."
 msgstr ""
 
-#: includes/Admin/OverviewPage.php:347
+#: includes/Admin/OverviewPage.php:349
 msgid "Demo content"
 msgstr ""
 
-#: includes/Admin/OverviewPage.php:351
+#: includes/Admin/OverviewPage.php:353
 msgid "Remove the sample members and media the demo import added. Your own content is not touched."
 msgstr ""
 
-#: includes/Admin/OverviewPage.php:366
+#: includes/Admin/OverviewPage.php:368
 msgid "Frontend Pages"
 msgstr ""
 
-#: includes/Admin/OverviewPage.php:395
+#: includes/Admin/OverviewPage.php:397
 msgid "Missing"
 msgstr ""
 
-#: includes/Admin/OverviewPage.php:405
+#: includes/Admin/OverviewPage.php:407
 msgid "Some pages are missing. Deactivate and reactivate the plugin to create them, or add pages manually with shortcodes:"
 msgstr ""
 
-#: includes/Admin/OverviewPage.php:429
+#: includes/Admin/OverviewPage.php:431
 msgid "Recent Uploads"
 msgstr ""
 
-#: includes/Admin/OverviewPage.php:437
+#: includes/Admin/OverviewPage.php:439
 msgid "No media uploaded yet."
 msgstr ""
 
-#: includes/Admin/OverviewPage.php:441
+#: includes/Admin/OverviewPage.php:443
 msgid "Upload First Media"
 msgstr ""
 
-#: includes/Admin/OverviewPage.php:507
+#: includes/Admin/OverviewPage.php:509
 msgid "View all media"
 msgstr ""
 
-#: includes/Admin/OverviewPage.php:554
+#: includes/Admin/OverviewPage.php:556
 #: includes/Admin/SetupWizard.php:225
 msgid "Welcome to MediaVerse!"
 msgstr ""
 
-#: includes/Admin/OverviewPage.php:555
+#: includes/Admin/OverviewPage.php:557
 msgid "Your media sharing platform is ready. Follow these steps to get started:"
 msgstr ""
 
-#: includes/Admin/OverviewPage.php:560
+#: includes/Admin/OverviewPage.php:562
 msgid "Configure settings"
 msgstr ""
 
-#: includes/Admin/OverviewPage.php:561
+#: includes/Admin/OverviewPage.php:563
 msgid "Upload limits, privacy, file types"
 msgstr ""
 
-#: includes/Admin/OverviewPage.php:567
+#: includes/Admin/OverviewPage.php:569
 msgid "Upload your first media"
 msgstr ""
 
-#: includes/Admin/OverviewPage.php:568
+#: includes/Admin/OverviewPage.php:570
 msgid "Images, videos, or audio files"
 msgstr ""
 
-#: includes/Admin/OverviewPage.php:574
+#: includes/Admin/OverviewPage.php:576
 msgid "Customize permissions"
 msgstr ""
 
-#: includes/Admin/OverviewPage.php:575
+#: includes/Admin/OverviewPage.php:577
 msgid "Control who can upload and manage"
 msgstr ""
 
-#: includes/Admin/OverviewPage.php:582
+#: includes/Admin/OverviewPage.php:584
 msgid "Dismiss welcome banner"
 msgstr ""
 
-#: includes/Admin/OverviewPage.php:610
+#: includes/Admin/OverviewPage.php:612
 msgid "Frontend pages created:"
 msgstr ""
 
-#: includes/Admin/OverviewPage.php:716
-#: includes/Admin/OverviewPage.php:743
+#: includes/Admin/OverviewPage.php:718
+#: includes/Admin/OverviewPage.php:745
 msgid "Permission denied."
 msgstr ""
 
-#: includes/Admin/OverviewPage.php:721
+#: includes/Admin/OverviewPage.php:723
 msgid "Demo data seeder not found."
 msgstr ""
 
-#: includes/Admin/OverviewPage.php:733
+#: includes/Admin/OverviewPage.php:735
 msgid "Seeder did not return a response."
 msgstr ""
 
-#: includes/Admin/OverviewPage.php:748
+#: includes/Admin/OverviewPage.php:750
 msgid "Cleanup script not found."
 msgstr ""
 
-#: includes/Admin/OverviewPage.php:758
+#: includes/Admin/OverviewPage.php:760
 msgid "Cleanup did not return a response."
 msgstr ""
 
@@ -2090,6 +2332,140 @@ msgstr ""
 
 #: includes/Admin/PrivateCommunityDefault.php:106
 msgid "You are not allowed to edit this setting."
+msgstr ""
+
+#. translators: %s: Pro product name.
+#: includes/Admin/ProductPages.php:45
+#, php-format
+msgid "%s is installed but not active. Activate it to use everything on this page."
+msgstr ""
+
+#. translators: %s: Pro product name.
+#: includes/Admin/ProductPages.php:50
+#, php-format
+msgid "Activate %s"
+msgstr ""
+
+#. translators: %s: Pro product name.
+#: includes/Admin/ProductPages.php:53
+#, php-format
+msgid "Upgrade to %s"
+msgstr ""
+
+#. translators: %s: Pro product name.
+#: includes/Admin/ProductPages.php:62
+#, php-format
+msgid "What you can do with %s"
+msgstr ""
+
+#: includes/Admin/ProductPages.php:73
+msgid "Every feature, and what it does for you"
+msgstr ""
+
+#: includes/Admin/ProductPages.php:78
+msgid "Feature"
+msgstr ""
+
+#: includes/Admin/ProductPages.php:79
+msgctxt "plugin edition, not a price"
+msgid "Free"
+msgstr ""
+
+#: includes/Admin/ProductPages.php:80
+#: includes/Admin/Settings/FieldRenderer.php:782
+#: includes/Admin/Settings/FieldRenderer.php:795
+#: includes/Admin/Settings/SettingsPage.php:551
+#: includes/Admin/Settings/SettingsPage.php:586
+#: includes/Admin/Settings/SettingsPage.php:684
+#: includes/Admin/Settings/SettingsPage.php:722
+#: includes/Admin/Settings/SettingsPage.php:811
+msgid "Pro"
+msgstr ""
+
+#. translators: %s: link to the customer's account, "your account".
+#: includes/Admin/ProductPages.php:102
+#, php-format
+msgid "Already bought it? Download it from %s and upload it under Plugins > Add Plugin."
+msgstr ""
+
+#: includes/Admin/ProductPages.php:103
+msgid "your account"
+msgstr ""
+
+#: includes/Admin/ProductPages.php:107
+msgid "Read the docs"
+msgstr ""
+
+#: includes/Admin/ProductPages.php:121
+msgid "Included"
+msgstr ""
+
+#: includes/Admin/ProductPages.php:124
+msgid "Not included"
+msgstr ""
+
+#: includes/Admin/ProductPages.php:143
+msgid "On this site"
+msgstr ""
+
+#: includes/Admin/ProductPages.php:144
+msgid "Add to your site"
+msgstr ""
+
+#: includes/Admin/ProductPages.php:171
+msgid "Free community theme. Our plugins follow its colors and its dark mode."
+msgstr ""
+
+#: includes/Admin/ProductPages.php:172
+msgid "Everything in BuddyX, with more header, layout and color choices."
+msgstr ""
+
+#: includes/Admin/ProductPages.php:173
+msgid "Premium community theme with ready-made designs you can start from."
+msgstr ""
+
+#: includes/Admin/ProductPages.php:175
+msgid "Recommended themes"
+msgstr ""
+
+#: includes/Admin/ProductPages.php:179
+msgid "Free"
+msgstr ""
+
+#: includes/Admin/ProductPages.php:179
+msgid "Premium"
+msgstr ""
+
+#: includes/Admin/ProductPages.php:193
+msgid "Customize"
+msgstr ""
+
+#: includes/Admin/ProductPages.php:195
+msgid "Preview and activate"
+msgstr ""
+
+#: includes/Admin/ProductPages.php:197
+#: includes/Admin/ProductPages.php:247
+msgid "Install free"
+msgstr ""
+
+#: includes/Admin/ProductPages.php:199
+#: includes/Admin/ProductPages.php:254
+msgid "Learn more"
+msgstr ""
+
+#: includes/Admin/ProductPages.php:247
+msgid "Activate"
+msgstr ""
+
+#. translators: Button verb: open this media item in a new tab (not "public").
+#: includes/Admin/ProductPages.php:251
+#: templates/partials/shared-ui-frame.php:617
+msgid "Open"
+msgstr ""
+
+#: includes/Admin/ProductPages.php:254
+msgid "Get it free"
 msgstr ""
 
 #: includes/Admin/ReportsPage.php:78
@@ -2362,6 +2738,10 @@ msgid "Allow Downloads"
 msgstr ""
 
 #: includes/Admin/Settings/DisplaySettingsRegistrar.php:118
+msgid "Let people download media"
+msgstr ""
+
+#: includes/Admin/Settings/DisplaySettingsRegistrar.php:119
 msgid "Shows a Download button on media. Members can turn it off for their own items."
 msgstr ""
 
@@ -2487,16 +2867,6 @@ msgstr ""
 
 #: includes/Admin/Settings/FieldRenderer.php:762
 msgid "Someone commented on media"
-msgstr ""
-
-#: includes/Admin/Settings/FieldRenderer.php:782
-#: includes/Admin/Settings/FieldRenderer.php:795
-#: includes/Admin/Settings/SettingsPage.php:551
-#: includes/Admin/Settings/SettingsPage.php:580
-#: includes/Admin/Settings/SettingsPage.php:678
-#: includes/Admin/Settings/SettingsPage.php:716
-#: includes/Admin/Settings/SettingsPage.php:806
-msgid "Pro"
 msgstr ""
 
 #: includes/Admin/Settings/GeneralSettingsRegistrar.php:39
@@ -2862,7 +3232,7 @@ msgid "App login and the links the mobile app shows."
 msgstr ""
 
 #: includes/Admin/Settings/SettingsPage.php:390
-#: includes/Admin/Settings/SettingsRegistrar.php:439
+#: includes/Admin/Settings/SettingsRegistrar.php:440
 msgid "Webhooks"
 msgstr ""
 
@@ -2916,53 +3286,53 @@ msgstr ""
 msgid "SETTINGS"
 msgstr ""
 
-#: includes/Admin/Settings/SettingsPage.php:617
+#: includes/Admin/Settings/SettingsPage.php:623
 msgid "Settings saved."
 msgstr ""
 
-#: includes/Admin/Settings/SettingsPage.php:618
+#: includes/Admin/Settings/SettingsPage.php:624
 msgid "Dismiss this notice"
 msgstr ""
 
-#: includes/Admin/Settings/SettingsPage.php:634
+#: includes/Admin/Settings/SettingsPage.php:640
 #: includes/Shortcodes/Shortcodes.php:870
 #: templates/profile-edit.php:215
 msgid "Save Changes"
 msgstr ""
 
-#: includes/Admin/Settings/SettingsPage.php:805
+#: includes/Admin/Settings/SettingsPage.php:810
 msgid "Get more with MediaVerse Pro"
 msgstr ""
 
-#: includes/Admin/Settings/SettingsPage.php:814
-msgid "Upgrade to Pro"
+#: includes/Admin/Settings/SettingsPage.php:818
+msgid "See what Pro adds"
 msgstr ""
 
-#: includes/Admin/Settings/SettingsPage.php:829
+#: includes/Admin/Settings/SettingsPage.php:832
 msgid "Amazon S3 cloud storage for unlimited scalability"
 msgstr ""
 
-#: includes/Admin/Settings/SettingsPage.php:830
+#: includes/Admin/Settings/SettingsPage.php:833
 msgid "BunnyCDN integration for global content delivery"
 msgstr ""
 
-#: includes/Admin/Settings/SettingsPage.php:831
+#: includes/Admin/Settings/SettingsPage.php:834
 msgid "Image watermarking with custom position and opacity"
 msgstr ""
 
-#: includes/Admin/Settings/SettingsPage.php:834
+#: includes/Admin/Settings/SettingsPage.php:837
 msgid "Video chapters and resume playback"
 msgstr ""
 
-#: includes/Admin/Settings/SettingsPage.php:835
+#: includes/Admin/Settings/SettingsPage.php:838
 msgid "Auto-generated video captions (Whisper AI)"
 msgstr ""
 
-#: includes/Admin/Settings/SettingsPage.php:838
+#: includes/Admin/Settings/SettingsPage.php:841
 msgid "Google Vision AI provider"
 msgstr ""
 
-#: includes/Admin/Settings/SettingsPage.php:839
+#: includes/Admin/Settings/SettingsPage.php:842
 msgid "AWS Rekognition AI provider"
 msgstr ""
 
@@ -3005,132 +3375,136 @@ msgid "Compress uploaded images"
 msgstr ""
 
 #: includes/Admin/Settings/SettingsRegistrar.php:227
-msgid "Makes new images 10-30% smaller. JPEGs lose a little quality."
+msgid "Make new images smaller"
 msgstr ""
 
-#: includes/Admin/Settings/SettingsRegistrar.php:255
+#: includes/Admin/Settings/SettingsRegistrar.php:228
+msgid "Saves 10-30% of each file. JPEGs lose a little quality."
+msgstr ""
+
+#: includes/Admin/Settings/SettingsRegistrar.php:256
 msgid "Community Guidelines URL"
 msgstr ""
 
-#: includes/Admin/Settings/SettingsRegistrar.php:261
+#: includes/Admin/Settings/SettingsRegistrar.php:262
 msgid "What members may and may not post. Shown in the app and alongside the Report control."
 msgstr ""
 
-#: includes/Admin/Settings/SettingsRegistrar.php:281
+#: includes/Admin/Settings/SettingsRegistrar.php:282
 msgid "Member Reporting"
 msgstr ""
 
-#: includes/Admin/Settings/SettingsRegistrar.php:287
+#: includes/Admin/Settings/SettingsRegistrar.php:288
 msgid "Allow members to report media and members"
 msgstr ""
 
-#: includes/Admin/Settings/SettingsRegistrar.php:288
+#: includes/Admin/Settings/SettingsRegistrar.php:289
 msgid "Members can flag content and people for review. Reports appear under User Reports. Turning this off hides every Report control and refuses incoming reports."
 msgstr ""
 
-#: includes/Admin/Settings/SettingsRegistrar.php:304
+#: includes/Admin/Settings/SettingsRegistrar.php:305
 msgid "AI Moderation"
 msgstr ""
 
-#: includes/Admin/Settings/SettingsRegistrar.php:310
+#: includes/Admin/Settings/SettingsRegistrar.php:311
 msgid "Check new uploads with AI and act on what it flags."
 msgstr ""
 
-#: includes/Admin/Settings/SettingsRegistrar.php:311
+#: includes/Admin/Settings/SettingsRegistrar.php:312
 msgid "Uses one AI call per new upload. What happens to a flagged upload is the action set below. Needs an AI provider on the AI tab."
 msgstr ""
 
-#: includes/Admin/Settings/SettingsRegistrar.php:333
+#: includes/Admin/Settings/SettingsRegistrar.php:334
 msgid "When AI Flags Content"
 msgstr ""
 
-#: includes/Admin/Settings/SettingsRegistrar.php:345
+#: includes/Admin/Settings/SettingsRegistrar.php:346
 msgid "Hide until I review it"
 msgstr ""
 
-#: includes/Admin/Settings/SettingsRegistrar.php:346
+#: includes/Admin/Settings/SettingsRegistrar.php:347
 msgid "Reject (move to draft)"
 msgstr ""
 
-#: includes/Admin/Settings/SettingsRegistrar.php:349
+#: includes/Admin/Settings/SettingsRegistrar.php:350
 msgid "What happens when AI flags an upload. Hidden items stay visible to their author and appear in Moderation; approving one restores it. \"Delete permanently\" removes the files too and cannot be undone."
 msgstr ""
 
-#: includes/Admin/Settings/SettingsRegistrar.php:367
+#: includes/Admin/Settings/SettingsRegistrar.php:368
 msgid "AI Flag Criteria"
 msgstr ""
 
-#: includes/Admin/Settings/SettingsRegistrar.php:375
+#: includes/Admin/Settings/SettingsRegistrar.php:376
 msgid "Nudity / sexual content"
 msgstr ""
 
-#: includes/Admin/Settings/SettingsRegistrar.php:376
+#: includes/Admin/Settings/SettingsRegistrar.php:377
 msgid "Violence / gore"
 msgstr ""
 
-#: includes/Admin/Settings/SettingsRegistrar.php:377
+#: includes/Admin/Settings/SettingsRegistrar.php:378
 msgid "Hate / harassment"
 msgstr ""
 
-#: includes/Admin/Settings/SettingsRegistrar.php:378
+#: includes/Admin/Settings/SettingsRegistrar.php:379
 msgid "Self-harm"
 msgstr ""
 
-#: includes/Admin/Settings/SettingsRegistrar.php:379
+#: includes/Admin/Settings/SettingsRegistrar.php:380
 msgid "Drugs"
 msgstr ""
 
-#: includes/Admin/Settings/SettingsRegistrar.php:380
+#: includes/Admin/Settings/SettingsRegistrar.php:381
 #: includes/Social/ReportService.php:48
 #: templates/partials/profile-actions.php:68
 msgid "Spam"
 msgstr ""
 
-#: includes/Admin/Settings/SettingsRegistrar.php:382
+#: includes/Admin/Settings/SettingsRegistrar.php:383
 msgid "Which content categories the AI flags. At least one stays enabled - unchecking all restores every category."
 msgstr ""
 
-#: includes/Admin/Settings/SettingsRegistrar.php:401
+#: includes/Admin/Settings/SettingsRegistrar.php:402
 msgid "Custom Flag Terms"
 msgstr ""
 
-#: includes/Admin/Settings/SettingsRegistrar.php:408
+#: includes/Admin/Settings/SettingsRegistrar.php:409
 msgid "Optional. Comma-separated terms the AI should also flag, in addition to the categories above - e.g. weapons, gambling, political content, competitor logos. Leave blank to use only the built-in categories."
 msgstr ""
 
-#: includes/Admin/Settings/SettingsRegistrar.php:424
+#: includes/Admin/Settings/SettingsRegistrar.php:425
 msgid "Auto-Hide Threshold"
 msgstr ""
 
-#: includes/Admin/Settings/SettingsRegistrar.php:430
+#: includes/Admin/Settings/SettingsRegistrar.php:431
 msgid "Number of reports before media is automatically hidden. Set to 0 to disable."
 msgstr ""
 
-#: includes/Admin/Settings/SettingsRegistrar.php:452
+#: includes/Admin/Settings/SettingsRegistrar.php:453
 msgid "Webhook Configuration"
 msgstr ""
 
-#: includes/Admin/Settings/SettingsRegistrar.php:470
+#: includes/Admin/Settings/SettingsRegistrar.php:471
 msgid "Pages"
 msgstr ""
 
-#: includes/Admin/Settings/SettingsRegistrar.php:474
+#: includes/Admin/Settings/SettingsRegistrar.php:475
 msgid "Assign pages for plugin features. Pages are auto-created during setup but can be changed here."
 msgstr ""
 
-#: includes/Admin/Settings/SettingsRegistrar.php:481
+#: includes/Admin/Settings/SettingsRegistrar.php:482
 msgid "My Media page"
 msgstr ""
 
-#: includes/Admin/Settings/SettingsRegistrar.php:482
+#: includes/Admin/Settings/SettingsRegistrar.php:483
 msgid "Explore Page"
 msgstr ""
 
-#: includes/Admin/Settings/SettingsRegistrar.php:483
+#: includes/Admin/Settings/SettingsRegistrar.php:484
 msgid "Upload Page"
 msgstr ""
 
-#: includes/Admin/Settings/SettingsRegistrar.php:487
+#: includes/Admin/Settings/SettingsRegistrar.php:488
 msgid "Explore Documents Page"
 msgstr ""
 
@@ -5880,55 +6254,55 @@ msgstr ""
 msgid "Unknown integration."
 msgstr ""
 
-#: includes/Integrations/Companions/CompanionInstaller.php:55
+#: includes/Integrations/Companions/CompanionInstaller.php:62
 msgid "This integration cannot be installed automatically. Visit the store."
 msgstr ""
 
-#: includes/Integrations/Companions/CompanionInstaller.php:61
+#: includes/Integrations/Companions/CompanionInstaller.php:68
 msgid "A license key is required for this download."
 msgstr ""
 
-#: includes/Integrations/Companions/CompanionInstaller.php:116
+#: includes/Integrations/Companions/CompanionInstaller.php:117
 msgid "Could not reach the store to activate the license. Please try again."
 msgstr ""
 
 #. translators: %s: the store's activation error reason.
-#: includes/Integrations/Companions/CompanionInstaller.php:136
+#: includes/Integrations/Companions/CompanionInstaller.php:137
 #, php-format
 msgid "The store would not activate this free license for your site (reason: %s). This is a store-side license configuration issue, not a site error."
 msgstr ""
 
-#: includes/Integrations/Companions/CompanionInstaller.php:160
+#: includes/Integrations/Companions/CompanionInstaller.php:161
 msgid "Could not reach the store. Please try again."
 msgstr ""
 
-#: includes/Integrations/Companions/CompanionInstaller.php:168
+#: includes/Integrations/Companions/CompanionInstaller.php:169
 msgid "That license is not valid for this product."
 msgstr ""
 
-#: includes/Integrations/Companions/CompanionInstaller.php:173
+#: includes/Integrations/Companions/CompanionInstaller.php:174
 msgid "The store did not return a download for this plugin."
 msgstr ""
 
-#: includes/Integrations/Companions/CompanionInstaller.php:195
+#: includes/Integrations/Companions/CompanionInstaller.php:196
 msgid "WordPress needs filesystem access to install plugins. Configure direct file access or install from the Plugins screen."
 msgstr ""
 
 #. translators: 1: HTTP status, 2: store reason text.
-#: includes/Integrations/Companions/CompanionInstaller.php:215
+#: includes/Integrations/Companions/CompanionInstaller.php:216
 #, php-format
 msgid "The store rejected the download (HTTP %1$d: %2$s). This is a store-side license/entitlement issue."
 msgstr ""
 
-#: includes/Integrations/Companions/CompanionInstaller.php:217
+#: includes/Integrations/Companions/CompanionInstaller.php:218
 msgid "no reason given"
 msgstr ""
 
-#: includes/Integrations/Companions/CompanionInstaller.php:229
+#: includes/Integrations/Companions/CompanionInstaller.php:230
 msgid "The plugin could not be installed."
 msgstr ""
 
-#: includes/Integrations/Companions/CompanionInstaller.php:243
+#: includes/Integrations/Companions/CompanionInstaller.php:244
 msgid "Installed, but the plugin could not be activated automatically. Activate it from the Plugins screen."
 msgstr ""
 
@@ -5961,7 +6335,7 @@ msgid "Points, badges, and leaderboards for activity."
 msgstr ""
 
 #: includes/Integrations/Companions/CompanionRegistry.php:87
-msgid "Points and badges awarded for media uploads, reactions, and album creation."
+msgid "Points for uploads, likes, comments and new followers."
 msgstr ""
 
 #: includes/Integrations/Companions/CompanionRegistry.php:90
@@ -5980,12 +6354,20 @@ msgstr ""
 msgid "Job listings and applicant management with employer profiles."
 msgstr ""
 
-#: includes/Integrations/Companions/CompanionRegistry.php:114
+#: includes/Integrations/Companions/CompanionRegistry.php:115
+msgid "Events, RSVPs and calendars."
+msgstr ""
+
+#: includes/Integrations/Companions/CompanionRegistry.php:125
 msgid "Listora"
 msgstr ""
 
-#: includes/Integrations/Companions/CompanionRegistry.php:115
+#: includes/Integrations/Companions/CompanionRegistry.php:126
 msgid "Member-submitted directory listings."
+msgstr ""
+
+#: includes/Integrations/Companions/CompanionRegistry.php:139
+msgid "Sets up your site and fills it with sample people and content, then removes the samples in one click."
 msgstr ""
 
 #: includes/Messaging/ChatFiles.php:337
@@ -9347,11 +9729,6 @@ msgstr ""
 
 #: templates/partials/shared-ui-frame.php:615
 msgid "Open this media in a new tab"
-msgstr ""
-
-#. translators: Button verb: open this media item in a new tab (not "public").
-#: templates/partials/shared-ui-frame.php:617
-msgid "Open"
 msgstr ""
 
 #: templates/partials/shared-ui-frame.php:623

@@ -305,7 +305,7 @@ class SettingsPage {
 	 */
 	private function get_registered_sections(): array {
 		$sections = array(
-			'general'     => array(
+			'general'    => array(
 				'group'        => 'general',
 				'label'        => __( 'General', 'wpmediaverse' ),
 				'icon'         => 'settings',
@@ -316,7 +316,7 @@ class SettingsPage {
 				'is_pro'       => false,
 				'priority'     => 10,
 			),
-			'display'     => array(
+			'display'    => array(
 				'group'        => 'media',
 				'label'        => __( 'Display', 'wpmediaverse' ),
 				'icon'         => 'images',
@@ -327,7 +327,7 @@ class SettingsPage {
 				'is_pro'       => false,
 				'priority'     => 20,
 			),
-			'social'      => array(
+			'social'     => array(
 				'group'        => 'general',
 				'label'        => __( 'Messages', 'wpmediaverse' ),
 				'icon'         => 'message-circle',
@@ -338,7 +338,7 @@ class SettingsPage {
 				'is_pro'       => false,
 				'priority'     => 30,
 			),
-			'storage'     => array(
+			'storage'    => array(
 				'group'        => 'media',
 				'label'        => __( 'Storage', 'wpmediaverse' ),
 				'icon'         => 'database',
@@ -349,7 +349,7 @@ class SettingsPage {
 				'is_pro'       => false,
 				'priority'     => 40,
 			),
-			'ai'          => array(
+			'ai'         => array(
 				'group'        => 'safety',
 				'label'        => __( 'AI', 'wpmediaverse' ),
 				'icon'         => 'sparkles',
@@ -360,7 +360,7 @@ class SettingsPage {
 				'is_pro'       => false,
 				'priority'     => 50,
 			),
-			'moderation'  => array(
+			'moderation' => array(
 				'group'        => 'safety',
 				'label'        => __( 'Moderation', 'wpmediaverse' ),
 				'icon'         => 'shield',
@@ -374,7 +374,7 @@ class SettingsPage {
 			// No 'permissions' entry since 2.6.0: "Who can upload media" on
 			// General answers the question owners ask. The matrix renderer
 			// and its admin_post save handler stay for anything linking there.
-			'app'         => array(
+			'app'        => array(
 				'group'        => 'access',
 				'label'        => __( 'Mobile App', 'wpmediaverse' ),
 				'icon'         => 'smartphone',
@@ -385,7 +385,7 @@ class SettingsPage {
 				'is_pro'       => false,
 				'priority'     => 72,
 			),
-			'webhooks'    => array(
+			'webhooks'   => array(
 				'group'        => 'access',
 				'label'        => __( 'Webhooks', 'wpmediaverse' ),
 				'icon'         => 'plug',
@@ -552,6 +552,12 @@ class SettingsPage {
 								<?php endif; ?>
 							</a>
 						<?php endforeach; ?>
+						<?php if ( 'access' === $group_id ) : ?>
+							<a class="mvs-settings-nav-item" href="<?php echo esc_url( admin_url( 'admin.php?page=' . \WPMediaVerse\Admin\IntegrationsPage::PAGE_SLUG ) ); ?>">
+								<i data-lucide="puzzle"></i>
+								<?php esc_html_e( 'Add-ons', 'wpmediaverse' ); ?>
+							</a>
+						<?php endif; ?>
 					</div>
 				<?php endforeach; ?>
 
@@ -575,7 +581,7 @@ class SettingsPage {
 							<div class="mvs-settings-card">
 								<div class="mvs-settings-card__head">
 									<p class="mvs-settings-card__title">
-										<?php echo esc_html( strtoupper( $section['label'] ) ); ?>
+										<?php echo esc_html( $section['label'] ); ?>
 										<?php if ( ! empty( $section['is_pro'] ) ) : ?>
 											<span class="mvs-pro-badge"><?php esc_html_e( 'Pro', 'wpmediaverse' ); ?></span>
 										<?php endif; ?>
@@ -635,14 +641,14 @@ class SettingsPage {
 								</div>
 							</form>
 						<?php endif; ?>
+						<?php
+						if ( ! \WPMediaVerse\Core\Plugin::is_pro_active() ) {
+							$this->render_pro_upsell( $section_id );
+						}
+						?>
 					</div>
 				<?php endforeach; ?>
 
-				<?php
-				if ( ! \WPMediaVerse\Core\Plugin::is_pro_active() ) {
-					$this->render_pro_upsell( 'general' );
-				}
-				?>
 			</div>
 		</div>
 		</div><!-- .wrap -->
@@ -673,7 +679,7 @@ class SettingsPage {
 			<div class="mvs-settings-card" data-section="<?php echo esc_attr( $ids[0] ?? '' ); ?>"<?php self::print_show_when( $wp_settings_sections[ $page_slug ][ $ids[0] ?? '' ]['show_when'] ?? '' ); ?>>
 				<div class="mvs-settings-card__head">
 					<p class="mvs-settings-card__title">
-						<?php echo esc_html( strtoupper( $section['label'] ) ); ?>
+						<?php echo esc_html( $section['label'] ); ?>
 						<?php if ( $is_pro ) : ?>
 							<span class="mvs-pro-badge"><?php esc_html_e( 'Pro', 'wpmediaverse' ); ?></span>
 						<?php endif; ?>
@@ -711,7 +717,7 @@ class SettingsPage {
 			<div class="mvs-settings-card" data-section="<?php echo esc_attr( $sid ); ?>"<?php self::print_show_when( $wp_section['show_when'] ?? '' ); ?>>
 				<div class="mvs-settings-card__head">
 					<p class="mvs-settings-card__title">
-						<?php echo esc_html( strtoupper( $title ) ); ?>
+						<?php echo esc_html( $title ); ?>
 						<?php if ( $is_pro ) : ?>
 							<span class="mvs-pro-badge"><?php esc_html_e( 'Pro', 'wpmediaverse' ); ?></span>
 						<?php endif; ?>
@@ -793,7 +799,6 @@ class SettingsPage {
 	 * @param string $active_tab Current tab slug.
 	 */
 	private function render_pro_upsell( string $active_tab ): void {
-		$pro_url  = 'https://wbcomdesigns.com/downloads/mediaverse-pro/';
 		$features = $this->get_pro_features_for_tab( $active_tab );
 
 		if ( empty( $features ) ) {
@@ -810,9 +815,7 @@ class SettingsPage {
 					<li><?php echo esc_html( $feature ); ?></li>
 				<?php endforeach; ?>
 			</ul>
-			<a href="<?php echo esc_url( $pro_url ); ?>" class="mvs-pro-cta" target="_blank" rel="noopener">
-				<?php esc_html_e( 'Upgrade to Pro', 'wpmediaverse' ); ?> &rarr;
-			</a>
+			<a href="<?php echo esc_url( admin_url( 'admin.php?page=' . \WPMediaVerse\Admin\IntegrationsPage::COMPARE_SLUG ) ); ?>" class="mvs-pro-cta"><?php esc_html_e( 'See what Pro adds', 'wpmediaverse' ); ?></a>
 		</div>
 		<?php
 	}
@@ -825,7 +828,7 @@ class SettingsPage {
 	 */
 	private function get_pro_features_for_tab( string $tab ): array {
 		$features = array(
-			'general' => array(
+			'storage' => array(
 				__( 'Amazon S3 cloud storage for unlimited scalability', 'wpmediaverse' ),
 				__( 'BunnyCDN integration for global content delivery', 'wpmediaverse' ),
 				__( 'Image watermarking with custom position and opacity', 'wpmediaverse' ),

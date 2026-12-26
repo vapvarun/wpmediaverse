@@ -8,7 +8,7 @@
 ( function () {
 	'use strict';
 
-	const NAV_SELECTOR = '.mvs-settings-nav-item';
+	const NAV_SELECTOR = '.mvs-settings-nav-item[data-section]';
 	const SECTION_SELECTOR = '.mvs-settings-section';
 	const ACTIVE_CLASS = 'is-active';
 
