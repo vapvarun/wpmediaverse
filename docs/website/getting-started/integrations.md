@@ -2,15 +2,15 @@
 
 MediaVerse connects with other plugins and outside services out of the box. No custom code, no middleware - configure credentials in settings and the integration activates.
 
-## Integrations Admin Page (1.8.0)
+## Add-ons Page
 
-Open the **Integrations** card on the **MediaVerse** Overview screen and click **View integrations** for a visual view of the Wbcom plugin family - the products designed to work alongside MediaVerse. Each card shows the product logo, a short "why you'd want this" description, and a status badge (**Connected**, **Installed, inactive**, or **Not installed**).
+Open **MediaVerse > Add-ons** for a visual view of the Wbcom plugin family - the products designed to work alongside MediaVerse. Each card shows the product logo, a short "why you'd want this" description, and a status badge (**Connected**, **Active**, **Installed, not active** or **Not installed**).
 
 - **Install free** - installs and activates the companion plugin's free version in one click, without leaving the page. If the plugin is already installed but off, the button reads **Activate**.
 - **Learn more** - links out to the product's page on the Wbcom store.
 - Every companion plugin works standalone - installing one from this page does not tie it to MediaVerse, and MediaVerse simply lights up the matching integration when it detects the companion is active.
 
-This page lists BuddyNext, Jetonomy, WB Gamification, Learnomy, WP Career Board and Listora; it's separate from the third-party service integrations (AI providers, cloud storage) documented below, which are configured under **Settings**.
+This page lists BuddyNext, Jetonomy, WB Gamification, Learnomy, WP Career Board, Eventonomy, Listora, the Wbcom Assistant and our recommended themes; it's separate from the third-party service integrations (AI providers, cloud storage) documented below, which are configured under **Settings**.
 
 ## Integration Map
 

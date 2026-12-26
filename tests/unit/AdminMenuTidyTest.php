@@ -37,9 +37,9 @@ class AdminMenuTidyTest extends WP_UnitTestCase {
 	}
 
 	public function tear_down(): void {
-		$_GET     = array();
-		$_POST    = array();
-		$_REQUEST = array();
+		$_GET               = array();
+		$_POST              = array();
+		$_REQUEST           = array();
 		$GLOBALS['pagenow'] = $this->pagenow;
 		delete_option( 'mvs_ai_auto_moderate' );
 		parent::tear_down();
@@ -61,6 +61,7 @@ class AdminMenuTidyTest extends WP_UnitTestCase {
 	 *
 	 * @param callable $fn Code under test.
 	 * @return string
+	 * @throws \RuntimeException Inside the filter only, to stop before the redirect exits.
 	 */
 	private function redirect_of( callable $fn ): string {
 		$caught = '';
@@ -117,15 +118,8 @@ class AdminMenuTidyTest extends WP_UnitTestCase {
 
 	// --------------------------------------------------------- integrations --
 
-	public function test_integrations_is_hidden_from_the_sidebar_on_other_screens(): void {
+	public function test_add_ons_is_in_the_menu_on_every_screen(): void {
 		$_GET = array( 'page' => 'mvs-settings' );
-		( new IntegrationsPage() )->register_submenu();
-
-		$this->assertNotContains( IntegrationsPage::PAGE_SLUG, $this->slugs_under( Plugin::ADMIN_SLUG ) );
-	}
-
-	public function test_integrations_stays_routable_on_its_own_screen(): void {
-		$_GET = array( 'page' => IntegrationsPage::PAGE_SLUG );
 		( new IntegrationsPage() )->register_submenu();
 
 		$this->assertContains( IntegrationsPage::PAGE_SLUG, $this->slugs_under( Plugin::ADMIN_SLUG ) );

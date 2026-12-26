@@ -38,4 +38,4 @@ Collections tightened up too: a collection can be public or members only, only p
 
 On layout, the `original` grid now draws true justified rows, so a row fills the width instead of stretching two tiles to cover it. The label changed with it: what the settings screen calls **Justified rows** is what it actually draws. The Pinterest layout in Pro remains a masonry board, which is a different thing and keeps its name.
 
-See the [changelog](https://wordpress.org/plugins/wpmediaverse/#developers) for the complete list.
+See the [changelog](https://wbcomdesigns.com/release-notes/) for the complete list.

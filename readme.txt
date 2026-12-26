@@ -12,7 +12,7 @@ The media layer your community site is missing. Custom database tables, AI moder
 
 == Description ==
 
-**[Try Live Demo](https://app.instawp.io/launch?s=wpmediaverse&d=v2)** | **[Get Pro](https://wbcomdesigns.com/downloads/mediaverse-pro/)** | **[Documentation](https://store.wbcomdesigns.com/wpmediaverse/docs/)**
+**[Try Live Demo](https://app.instawp.io/launch?s=wpmediaverse&d=v2)** | **[Get Pro](https://wbcomdesigns.com/downloads/mediaverse-pro/)** | **[Documentation](https://wpmediaverse.com/docs/)**
 
 MediaVerse is a complete media platform for WordPress - built on custom database tables, not wp_posts. Your community gets photo uploads, albums, reactions, comments, follows, direct messaging, AI moderation, and a full lightbox experience. Your site stays fast no matter how many uploads come in.
 
@@ -148,6 +148,9 @@ Specific People privacy works, comment counts stay right, messages handle reacti
 * Improve  - Save is the one word for keeping an item: My Media, collections, notifications and the privacy export say Saved instead of Favorites.
 * Improve  - Admin filters, search fields and bulk checkboxes have names for screen readers.
 * Improve  - The photo viewer shows the date.
+* Improve  - The Add-ons page lists the plugins on your site, what you can add, our themes and the Wbcom Collection, and installs a free plugin, the Wbcom Assistant included, in one click.
+* Improve  - A new Free vs Pro page shows what each edition does for you, and offers Activate when Pro is installed but not active.
+* Improve  - Every settings screen has the same clear layout, with larger fields and buttons and a menu that fits a phone.
 * Fix      - A "<" typed in the title or description of a photo, album, collection or document is kept.
 * Fix      - Comments and the details of a report keep everything a member types, backslashes included.
 * Fix      - A renamed or deleted category or tag shows correctly on its media at once. The update corrects stored category names in the background.
