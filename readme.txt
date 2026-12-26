@@ -125,6 +125,13 @@ Reaction emoji are Microsoft Fluent Emoji (https://github.com/microsoft/fluentui
 
 == Changelog ==
 
+= 2.8.3 - January 2027 =
+
+Small additions for the mobile app.
+
+* Improve  - The mobile app shows your site logo when no app logo is set.
+* Dev      - `GET /activity` takes a `type`: `media_upload`, `media_reaction`, `media_comment` or `user_follow`.
+
 = 2.8.2 - December 2026 =
 
 Specific People privacy works, comment counts stay right, messages handle reactions and deletions properly, and the app contract is complete for sign-in, push and offline sync. Lockstep with WPMediaVerse Pro 2.8.2 - install and test both together.
