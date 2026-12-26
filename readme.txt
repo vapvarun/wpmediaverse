@@ -130,6 +130,7 @@ Reaction emoji are Microsoft Fluent Emoji (https://github.com/microsoft/fluentui
 Small additions for the mobile app.
 
 * Improve  - The mobile app shows your site logo when no app logo is set.
+* Fix      - With BuddyNext active, the chat button, messages and media buttons use the community's color; without it, the chat button uses the theme's on every page.
 * Dev      - `GET /feed` takes a `type`: `media_upload`, `media_reaction`, `media_comment` or `user_follow`.
 
 = 2.8.2 - December 2026 =

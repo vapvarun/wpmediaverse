@@ -65,6 +65,7 @@
        buttons (Follow / Post / Add Media (+) / .mvs-btn--primary / .mvs-fab)
        match the theme's own button palette. Fall back to the theme's
        primary/link color, then to the plugin's hard-coded brand color.
+         BuddyNext active         → --bn-accent-solid, first: its own color can differ from the theme's
          BuddyX, BuddyX Pro       → --button-background-color
          BuddyBoss                → --bb-primary-button-background
          Reign + generic themes   → --color-theme-primary
@@ -73,9 +74,10 @@
        buttons — visibly off-palette next to native theme buttons.
        --mvs-on-primary picks up the theme's button text color via the
        same chain. */
-    --mvs-primary: var(--reign-site-button-bg-color, var(--button-background-color, var(--bb-primary-button-background, var(--color-theme-primary, var(--brand, #0073aa)))));
-    --mvs-primary-hover: var(--reign-site-button-bg-hover-color, var(--button-background-hover-color, var(--bb-primary-button-background-regular-hover, var(--color-theme-primary, var(--brand-hover, #005a87)))));
-    --mvs-on-primary: var(--reign-site-button-text-color, var(--button-text-color, var(--bb-primary-button-text-regular, #ffffff)));
+    --mvs-primary: var(--bn-accent-solid, var(--reign-site-button-bg-color, var(--button-background-color, var(--bb-primary-button-background, var(--color-theme-primary, var(--brand, #0073aa))))));
+    --mvs-bn-hover: color-mix(in oklab, var(--bn-accent-solid) 82%, #000); /* Without BuddyNext this is invalid, so the fallback below applies. */
+    --mvs-primary-hover: var(--mvs-bn-hover, var(--reign-site-button-bg-hover-color, var(--button-background-hover-color, var(--bb-primary-button-background-regular-hover, var(--color-theme-primary, var(--brand-hover, #005a87))))));
+    --mvs-on-primary: var(--bn-accent-fg, var(--reign-site-button-text-color, var(--button-text-color, var(--bb-primary-button-text-regular, #ffffff))));
 
     /* ── A CONTRAST FLOOR WE OWN ──────────────────────────────────────────
      *
