@@ -1593,6 +1593,7 @@ a.mvs-stat-card:focus {
 /* A button beside a field is as tall as the field. */
 .mvs-settings-card .form-table td select + .mvs-btn {
 	min-height: 40px;
+	vertical-align: middle;
 }
 
 .mvs-card .form-table tr,
