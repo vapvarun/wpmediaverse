@@ -1334,7 +1334,7 @@ class UploadService {
 				sprintf(
 					/* translators: %s: maximum file size, e.g. "10 MB". */
 					__( 'This file is larger than %s, the most this site accepts.', 'wpmediaverse' ),
-					size_format( $max_size )
+					\WPMediaVerse\Core\SettingsHelper::max_upload_size_label( $user_id )
 				),
 				array( 'status' => 400 )
 			);

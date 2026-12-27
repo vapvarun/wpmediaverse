@@ -1688,12 +1688,11 @@ class TemplateHelpers implements TemplateHelpersInterface {
 			return '';
 		}
 
-		$size = \WPMediaVerse\Core\SettingsHelper::get_max_upload_size( get_current_user_id() );
 		return sprintf(
 			/* translators: 1: file types, e.g. JPG, PNG, MP4. 2: largest file size, e.g. 2 MB. */
 			__( '%1$s up to %2$s', 'wpmediaverse' ),
 			implode( ', ', $types ),
-			size_format( $size, $size % MB_IN_BYTES ? 1 : 0 )
+			\WPMediaVerse\Core\SettingsHelper::max_upload_size_label( get_current_user_id() )
 		);
 	}
 

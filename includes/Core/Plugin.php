@@ -1660,7 +1660,7 @@ class Plugin {
 					'tooLarge'     => sprintf(
 						/* translators: %s: size limit, e.g. "100 MB". */
 						__( 'This file is larger than %s, the most this site accepts.', 'wpmediaverse' ),
-						size_format( \WPMediaVerse\Core\SettingsHelper::get_max_upload_size( get_current_user_id() ) )
+						\WPMediaVerse\Core\SettingsHelper::max_upload_size_label( get_current_user_id() )
 					),
 					'typeRefused'  => __( 'This file type is not allowed.', 'wpmediaverse' ),
 					/* translators: 1: why the files were left out, 2: comma-separated file names. */
