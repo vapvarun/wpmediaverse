@@ -402,7 +402,7 @@ class UserController extends WP_REST_Controller {
 		$user_query = new \WP_User_Query(
 			array(
 				// In the query, so the pages and the total agree.
-				'exclude'        => $current_id ? \WPMediaVerse\Core\Plugin::container()->get( 'reports' )->get_blocked_either_way_ids( $current_id ) : array(),
+				'exclude'        => \WPMediaVerse\Core\Plugin::container()->get( 'reports' )->get_blocked_either_way_ids( $current_id ),
 				'meta_query'     => array( // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_query -- one NOT EXISTS on an indexed key.
 					array(
 						'key'     => 'mvs_suspended',

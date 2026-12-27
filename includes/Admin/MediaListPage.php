@@ -1457,7 +1457,7 @@ class MediaListPage {
 		$item = \WPMediaVerse\Core\Plugin::container()
 			->get( 'media_repository' )
 			->get_batch( array( $media_id ) )[ $media_id ] ?? null;
-		if ( ! $item ) {
+		if ( ! $item || ! \WPMediaVerse\Core\Plugin::container()->get( 'privacy' )->can_view( $media_id, get_current_user_id() ) ) {
 			self::render_media_not_found();
 			return;
 		}

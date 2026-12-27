@@ -297,6 +297,23 @@ class PrivacyService {
 	}
 
 	/**
+	 * Whether a moderator is let past an item's audience: one item, or every item (0).
+	 *
+	 * `moderate_mvs_media` alone says the member may work the moderation screens. Seeing what a member kept private is a
+	 * second question, so the item id goes along with the capability and a community plugin can answer it per item
+	 * (`user_has_cap`, third argument). A role that simply holds the capability sees everything, as before.
+	 *
+	 * @since 2.8.3
+	 *
+	 * @param int $user_id  Member.
+	 * @param int $media_id Media ID, 0 to ask about every item (lists, albums).
+	 * @return bool
+	 */
+	public static function staff_sees( int $user_id, int $media_id = 0 ): bool {
+		return $user_id > 0 && user_can( $user_id, 'moderate_mvs_media', $media_id );
+	}
+
+	/**
 	 * Run a WP_Query for albums or collections, keeping only the ones the viewer
 	 * may see in a list.
 	 *
@@ -320,7 +337,7 @@ class PrivacyService {
 	public static function query_listable_spaces( array $args, int $user_id ): \WP_Query {
 		global $wpdb;
 
-		if ( $user_id && user_can( $user_id, 'moderate_mvs_media' ) ) {
+		if ( self::staff_sees( $user_id ) ) {
 			return new \WP_Query( $args );
 		}
 
@@ -505,7 +522,7 @@ class PrivacyService {
 		}
 
 		// Owners and admins always have access.
-		if ( $user_id && ( $author_id === $user_id || user_can( $user_id, 'moderate_mvs_media' ) ) ) {
+		if ( $user_id && ( $author_id === $user_id || self::staff_sees( $user_id, $treat_as_cpt ? 0 : $media_id ) ) ) {
 			return true;
 		}
 
@@ -737,7 +754,7 @@ class PrivacyService {
 		$is_media  = $args['is_media'] ?? true;
 		$author_id = isset( $args['author_id'] ) ? (int) $args['author_id'] : (int) $repo->get_author( $media_id );
 
-		if ( $user_id > 0 && ( $author_id === $user_id || user_can( $user_id, 'moderate_mvs_media' ) ) ) {
+		if ( $user_id > 0 && ( $author_id === $user_id || self::staff_sees( $user_id, $is_media ? $media_id : 0 ) ) ) {
 			return false;
 		}
 
@@ -870,7 +887,7 @@ class PrivacyService {
 		$level  = "CAST(COALESCE(NULLIF({$level_expr}, ''), '0') AS UNSIGNED)";
 		$public = "{$level} <= 0";
 
-		if ( $viewer_id > 0 && user_can( $viewer_id, 'moderate_mvs_media' ) ) {
+		if ( self::staff_sees( $viewer_id ) ) {
 			$sql = '1 = 1';
 		} elseif ( $viewer_id <= 0 ) {
 			$sql = $public;
@@ -889,10 +906,13 @@ class PrivacyService {
 				$groups  = (array) ( groups_get_user_groups( $viewer_id )['groups'] ?? array() );
 				$parts[] = "( {$level} = " . self::privacy_to_level( 'group' ) . " AND {$args['group_expr']} IN ( " . $in( $groups ) . ' ) )';
 			}
-			$sql     = '( ' . implode( ' OR ', $parts ) . ' )';
+			$sql = '( ' . implode( ' OR ', $parts ) . ' )';
+		}
+
+		if ( '1 = 1' !== $sql ) {
 			$blocked = \WPMediaVerse\Core\Plugin::container()->get( 'reports' )->get_blocked_either_way_ids( $viewer_id );
 			if ( $blocked ) {
-				$sql .= " AND {$author_expr} NOT IN ( " . $in( $blocked ) . ' )';
+				$sql .= " AND {$author_expr} NOT IN ( " . implode( ',', array_map( 'intval', $blocked ) ) . ' )';
 			}
 		}
 
@@ -1133,7 +1153,7 @@ class PrivacyService {
 	 * @param int   $viewer_id Viewer (0 = visitor).
 	 */
 	public function prime_grants( array $media_ids, int $viewer_id ): void {
-		if ( $viewer_id > 0 && user_can( $viewer_id, 'moderate_mvs_media' ) ) {
+		if ( self::staff_sees( $viewer_id ) ) {
 			return;
 		}
 		$repo   = \WPMediaVerse\Core\Plugin::container()->get( 'media_repository' );
@@ -1262,9 +1282,6 @@ class PrivacyService {
 	public function can_list( int $media_id, int $viewer_id ): bool {
 		if ( ! $this->can_view( $media_id, $viewer_id ) ) {
 			return false;
-		}
-		if ( $viewer_id <= 0 ) {
-			return true;
 		}
 
 		if ( ! isset( $this->blocked_cache[ $viewer_id ] ) ) {

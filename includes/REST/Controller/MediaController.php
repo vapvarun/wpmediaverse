@@ -662,15 +662,10 @@ class MediaController extends WP_REST_Controller {
 		}
 
 		// Exclude media from anyone on either side of a block with the viewer.
-		if ( $user_id ) {
-			$blocked_ids = \WPMediaVerse\Core\Plugin::container()->get( 'reports' )->get_blocked_either_way_ids( (int) $user_id );
-			if ( $blocked_ids ) {
-				$placeholders = implode( ',', array_fill( 0, count( $blocked_ids ), '%d' ) );
-				$where[]      = "post_author NOT IN ($placeholders)"; // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
-				foreach ( $blocked_ids as $bid ) {
-					$params[] = (int) $bid;
-				}
-			}
+		list( $hidden_sql, $hidden_params ) = \WPMediaVerse\Core\Plugin::container()->get( 'media_repository' )->hidden_authors_clause( '', (int) $user_id );
+		if ( '' !== $hidden_sql ) {
+			$where[] = $hidden_sql;
+			$params  = array_merge( $params, $hidden_params );
 		}
 
 		// Exclude non-cover gallery group items from feeds (only when explicitly requested).
@@ -2520,7 +2515,7 @@ class MediaController extends WP_REST_Controller {
 		if ( ! $previews ) {
 			return;
 		}
-		$hidden = $viewer_id > 0 ? array_flip( $container->get( 'reports' )->get_blocked_either_way_ids( $viewer_id ) ) : array();
+		$hidden = array_flip( $container->get( 'reports' )->get_blocked_either_way_ids( $viewer_id ) );
 		foreach ( $previews as $media_id => $comments ) {
 			foreach ( $comments as $comment ) {
 				if ( isset( $hidden[ (int) $comment['author'] ] ) ) {
@@ -2547,18 +2542,22 @@ class MediaController extends WP_REST_Controller {
 	 *
 	 * @param int         $album_id    Photo's album pointer.
 	 * @param string|null $own_privacy The member's own choice, or null to omit it.
+	 * @param int         $media_id    Photo.
 	 * @return array<string, mixed>|null
 	 */
-	private function album_summary( int $album_id, ?string $own_privacy ): ?array {
+	private function album_summary( int $album_id, ?string $own_privacy, int $media_id ): ?array {
 		$album = $album_id > 0 ? get_post( $album_id ) : null;
 		if ( ! $album || 'mvs_album' !== $album->post_type || 'publish' !== $album->post_status ) {
 			return null;
 		}
 
 		$summary = array(
-			'id'      => $album_id,
-			'title'   => $album->post_title,
-			'privacy' => \WPMediaVerse\Core\Plugin::container()->get( 'albums' )->get_privacy( $album_id ),
+			'id'               => $album_id,
+			'title'            => $album->post_title,
+			'privacy'          => \WPMediaVerse\Core\Plugin::container()->get( 'albums' )->get_privacy( $album_id ),
+			'link'             => (string) get_permalink( $album ),
+			// False on a host's space album: the photo keeps its own privacy there, so an edit form leaves it open.
+			'inherits_privacy' => \WPMediaVerse\Core\Plugin::container()->get( 'albums' )->inherits_privacy( $album_id, array( $media_id ) ),
 		);
 		if ( null !== $own_privacy ) {
 			$summary['own_privacy'] = '' !== $own_privacy ? $own_privacy : null;
@@ -2770,7 +2769,7 @@ class MediaController extends WP_REST_Controller {
 			'privacy'           => $privacy_value,
 			// The album this photo is in, whose privacy it shows with, or null. own_privacy (what the member chose,
 			// back in force when the photo leaves the album) only for whoever may edit the photo.
-			'album'             => $this->album_summary( (int) ( $all['album_id'] ?? 0 ), $can_edit ? (string) ( $all['own_privacy'] ?? '' ) : null ),
+			'album'             => $this->album_summary( (int) ( $all['album_id'] ?? 0 ), $can_edit ? (string) ( $all['own_privacy'] ?? '' ) : null, $media_id ),
 			'allow_download'    => $allow_download,
 			'allow_comments'    => '0' !== ( isset( $all['allow_comments'] ) ? (string) $all['allow_comments'] : '' ),
 			// Display filename — original user-provided name when the upload

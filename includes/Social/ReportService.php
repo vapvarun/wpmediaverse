@@ -694,14 +694,16 @@ class ReportService {
 	 *
 	 * @since 2.6.0
 	 *
-	 * @param int $user_id User ID.
+	 * @since 2.8.3 Asked for a visitor (0) too: they block nobody, but a community plugin may hide members from everyone.
+	 *
+	 * @param int $user_id User ID, 0 for a visitor.
 	 * @return int[]
 	 */
 	public function get_blocked_either_way_ids( int $user_id ): array {
 		global $wpdb;
 
 		$table = $wpdb->prefix . 'mvs_blocks';
-		$ids   = $wpdb->get_col( // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+		$ids   = $user_id <= 0 ? array() : $wpdb->get_col( // phpcs:ignore WordPress.DB.DirectDatabaseQuery
 			$wpdb->prepare(
 				"SELECT blocked_id FROM {$table} WHERE blocker_id = %d UNION SELECT blocker_id FROM {$table} WHERE blocked_id = %d", // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
 				$user_id,
@@ -720,7 +722,7 @@ class ReportService {
 		 * @since 2.7.0
 		 *
 		 * @param int[] $ids     Member ids in a block relationship with the viewer.
-		 * @param int   $user_id The viewer.
+		 * @param int   $user_id The viewer, 0 for a visitor.
 		 */
 		$ids = (array) apply_filters( 'mvs_blocked_either_way_ids', $ids, $user_id );
 

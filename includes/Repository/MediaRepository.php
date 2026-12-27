@@ -1158,15 +1158,15 @@ class MediaRepository implements MediaRepositoryInterface {
 				$where[]                                      = $mvs_privacy_sql;
 				$params                                       = array_merge( $params, $mvs_privacy_params );
 
-				// Lists hide media both ways across a block;
-				// the stories bar is a list.
-				$blocked = \WPMediaVerse\Core\Plugin::container()->get( 'reports' )->get_blocked_either_way_ids( $viewer_id );
-				if ( $blocked ) {
-					$where[] = 'idx.post_author NOT IN (' . implode( ',', array_fill( 0, count( $blocked ), '%d' ) ) . ')';
-					$params  = array_merge( $params, $blocked );
-				}
 			} else {
 				$where[] = "idx.privacy = 'public'";
+			}
+
+			// Lists hide media both ways across a block; the stories bar is a list.
+			list( $hidden_sql, $hidden_params ) = $this->hidden_authors_clause( 'idx', $viewer_id );
+			if ( '' !== $hidden_sql ) {
+				$where[] = $hidden_sql;
+				$params  = array_merge( $params, $hidden_params );
 			}
 		}
 
@@ -4366,7 +4366,7 @@ class MediaRepository implements MediaRepositoryInterface {
 	 */
 	private function resolve_profile_privacy_mode( int $author_id, int $viewer, bool $include_private = false ): string {
 		$is_owner_self = ( $author_id === $viewer ) && $viewer > 0;
-		$is_admin      = $viewer > 0 && user_can( $viewer, 'moderate_mvs_media' );
+		$is_admin      = \WPMediaVerse\Services\PrivacyService::staff_sees( $viewer );
 
 		if ( $is_owner_self || $include_private || $is_admin ) {
 			return 'any';
@@ -5076,25 +5076,18 @@ class MediaRepository implements MediaRepositoryInterface {
 		// query() and query_count() both build from these parts, so the list and
 		// the count can never disagree - which is the other half of that problem.
 		//
-		// Gated on viewer_id > 0, and that is sufficient rather than lucky:
-		// explore.php passes viewer_id 0 for anonymous visitors (public-only
-		// anyway) AND for moderators, who are meant to see everything. Single
+		// A visitor (viewer 0) is asked for too, since a hidden member is hidden from everyone. Not for 'any':
+		// that is no viewer's list but a job, a command or an admin screen, which must see every item. Single
 		// author listings DO reach this clause and depend on it: it is what
 		// empties the profile of an author the viewer themselves blocked, list
 		// and count alike (ProfileBlockListingTest). Since 2.6.0 it also drops
 		// authors who blocked the viewer, so Explore and feeds hide both ways.
 		$mvs_viewer = (int) $args['viewer_id'];
-		if ( $mvs_viewer > 0 ) {
-			if ( ! isset( self::$blocked_cache[ $mvs_viewer ] ) ) {
-				// Either direction: the author blocked the viewer, or the viewer
-				// blocked the author. Explore and every feed listing share this
-				// clause, and showed a blocked member the blocker's media
-				self::$blocked_cache[ $mvs_viewer ] = \WPMediaVerse\Core\Plugin::container()->get( 'reports' )->get_blocked_either_way_ids( $mvs_viewer );
-			}
-			$mvs_blocked = self::$blocked_cache[ $mvs_viewer ];
-			if ( $mvs_blocked ) {
-				$where[] = 'm.post_author NOT IN (' . implode( ',', array_fill( 0, count( $mvs_blocked ), '%d' ) ) . ')';
-				$params  = array_merge( $params, array_map( 'intval', $mvs_blocked ) );
+		if ( $mvs_viewer > 0 || 'any' !== (string) $args['privacy'] ) {
+			list( $hidden_sql, $hidden_params ) = $this->hidden_authors_clause( 'm', $mvs_viewer );
+			if ( '' !== $hidden_sql ) {
+				$where[] = $hidden_sql;
+				$params  = array_merge( $params, $hidden_params );
 			}
 		}
 
@@ -5293,7 +5286,7 @@ class MediaRepository implements MediaRepositoryInterface {
 		if ( ! $viewer_id ) {
 			return 'public';
 		}
-		if ( user_can( $viewer_id, 'moderate_mvs_media' ) ) {
+		if ( \WPMediaVerse\Services\PrivacyService::staff_sees( $viewer_id ) ) {
 			return 'any';
 		}
 		return 'visible';
@@ -6029,6 +6022,28 @@ class MediaRepository implements MediaRepositoryInterface {
 	}
 
 	/**
+	 * SQL that drops the authors hidden from a viewer: a block either way, or hidden from everyone by a community plugin.
+	 *
+	 * @since 2.8.3
+	 *
+	 * @param string $alias     Table alias holding post_author, '' for none.
+	 * @param int    $viewer_id Viewer, 0 for a visitor.
+	 * @return array{0:string,1:int[]} Fragment without a leading AND ('' when nobody is hidden) and its params.
+	 */
+	public function hidden_authors_clause( string $alias, int $viewer_id ): array {
+		if ( ! isset( self::$blocked_cache[ $viewer_id ] ) ) {
+			self::$blocked_cache[ $viewer_id ] = \WPMediaVerse\Core\Plugin::container()->get( 'reports' )->get_blocked_either_way_ids( $viewer_id );
+		}
+		$hidden = self::$blocked_cache[ $viewer_id ];
+		if ( ! $hidden ) {
+			return array( '', array() );
+		}
+		$alias = preg_replace( '/[^a-zA-Z0-9_]/', '', $alias );
+
+		return array( ( '' !== $alias ? $alias . '.' : '' ) . 'post_author NOT IN (' . implode( ',', array_fill( 0, count( $hidden ), '%d' ) ) . ')', $hidden );
+	}
+
+	/**
 	 * The same explore gate as resolve_explore_privacy_mode(), but as a raw
 	 * SQL fragment for callers that can't route through query() because they
 	 * join extra tables (story meta, Pro feed layouts). Returns
@@ -6060,7 +6075,7 @@ class MediaRepository implements MediaRepositoryInterface {
 		if ( ! $viewer_id ) {
 			return array( "{$prefix}privacy = 'public'", array() );
 		}
-		if ( user_can( $viewer_id, 'moderate_mvs_media' ) ) {
+		if ( \WPMediaVerse\Services\PrivacyService::staff_sees( $viewer_id ) ) {
 			// Everything but chat files, which live only in their conversation.
 			return array( self::not_dm_sql( $prefix ), array() );
 		}

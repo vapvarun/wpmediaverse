@@ -162,6 +162,21 @@ class AlbumPrivacyRuleTest extends WP_UnitTestCase {
 		$this->assertSame( 'private', $this->privacy( $own ) );
 	}
 
+	/** An edit form asks the photo's reply who decides, and where to change it (card 10638332396). */
+	public function test_a_photo_says_whether_its_album_decides_and_links_to_it(): void {
+		$own   = $this->photo( 'private' );
+		$album = $this->album( 'public' );
+		$this->albums()->add_items( $album, array( $own ) );
+		$request = new \WP_REST_Request( 'GET', '/mvs/v1/media/' . $own );
+
+		$reply = rest_do_request( $request )->get_data()['album'];
+		$this->assertTrue( $reply['inherits_privacy'] );
+		$this->assertSame( get_permalink( $album ), $reply['link'] );
+
+		add_filter( 'mvs_album_inherit_privacy', '__return_false' );
+		$this->assertFalse( rest_do_request( $request )->get_data()['album']['inherits_privacy'], 'A space album leaves the choice with the photo.' );
+	}
+
 	public function test_own_privacy_counts_per_level(): void {
 		$album = $this->album( 'public' );
 		$this->albums()->add_items( $album, array( $this->photo( 'private' ), $this->photo( 'private' ), $this->photo( 'public' ) ) );

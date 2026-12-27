@@ -3,7 +3,7 @@ Contributors: vapvarun, wbcomdesigns
 Tags: media, gallery, buddypress, social media, albums
 Requires at least: 6.5
 Tested up to: 7.2
-Stable tag: 2.8.2
+Stable tag: 2.8.3
 Requires PHP: 8.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
@@ -132,6 +132,14 @@ Small additions for the mobile app.
 * Improve  - The mobile app shows your site logo when no app logo is set.
 * Fix      - With BuddyNext active, the chat button, messages and media buttons use the community's color; without it, the chat button uses the theme's on every page.
 * Dev      - `GET /feed` takes a `type`: `media_upload`, `media_reaction`, `media_comment` or `user_follow`.
+
+= 2.8.3 - December 2026 =
+
+* Improve  - The photo edit window links to the album that sets who can see the photo.
+* Fix      - Saved links follow who can see an item now, not who could when the link was made.
+* Fix      - Members hidden by the community plugin are left out of every list, for visitors too.
+* Dev      - A photo's `album` in the REST reply has `link` and `inherits_privacy`.
+* Dev      - `user_can( $user, 'moderate_mvs_media', $media_id )` is asked per item, so `user_has_cap` can answer for one item (0 for every item).
 
 = 2.8.2 - December 2026 =
 

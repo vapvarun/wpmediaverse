@@ -1013,6 +1013,19 @@ class MessagingService {
 	}
 
 	/**
+	 * Whether one of these messages carries a media item, so a moderator can open the photo of a reported message.
+	 *
+	 * @since 2.8.3
+	 *
+	 * @param int[] $message_ids Message ids.
+	 * @param int   $media_id    Media id.
+	 * @return bool
+	 */
+	public function messages_carry_media( array $message_ids, int $media_id ): bool {
+		return \WPMediaVerse\Core\Plugin::container()->get( 'message_repository' )->any_carries_media( $message_ids, $media_id );
+	}
+
+	/**
 	 * Largest group conversation allowed, creator included.
 	 *
 	 * @since 2.6.2

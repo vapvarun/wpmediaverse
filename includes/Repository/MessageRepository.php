@@ -59,6 +59,27 @@ class MessageRepository {
 	}
 
 	/**
+	 * Whether one of these messages carries a media item. Read by message id, so it stays fast on a large table.
+	 *
+	 * @since 2.8.3
+	 *
+	 * @param int[] $message_ids Message ids.
+	 * @param int   $media_id    Media id.
+	 * @return bool
+	 */
+	public function any_carries_media( array $message_ids, int $media_id ): bool {
+		global $wpdb;
+		$ids = array_values( array_unique( array_filter( array_map( 'intval', $message_ids ) ) ) );
+		if ( ! $ids || $media_id <= 0 ) {
+			return false;
+		}
+		$in = implode( ',', array_fill( 0, count( $ids ), '%d' ) );
+		return (bool) $wpdb->get_var( // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+			$wpdb->prepare( "SELECT 1 FROM {$wpdb->prefix}mvs_messages WHERE id IN ({$in}) AND ( media_id = %d OR attachment_id = %d ) LIMIT 1", ...array_merge( $ids, array( $media_id, $media_id ) ) ) // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+		);
+	}
+
+	/**
 	 * How many members are active in a conversation.
 	 *
 	 * @param int $conversation_id Conversation id.

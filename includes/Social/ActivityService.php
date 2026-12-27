@@ -138,17 +138,13 @@ class ActivityService {
 			$params[] = (string) $args['type'];
 		}
 
-		// Exclude blocked users if viewer is logged in.
+		// Exclude members hidden from this viewer.
 		$viewer_id = get_current_user_id();
-		$blocked   = array();
-		if ( $viewer_id ) {
-			$reports = \WPMediaVerse\Core\Plugin::container()->get( 'reports' );
-			$blocked = $reports->get_blocked_either_way_ids( $viewer_id );
-			if ( ! empty( $blocked ) ) {
-				$block_placeholders = implode( ',', array_fill( 0, count( $blocked ), '%d' ) );
-				$where             .= " AND a.user_id NOT IN ({$block_placeholders})"; // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
-				$params             = array_merge( $params, $blocked );
-			}
+		$blocked   = \WPMediaVerse\Core\Plugin::container()->get( 'reports' )->get_blocked_either_way_ids( $viewer_id );
+		if ( $blocked ) {
+			$block_placeholders = implode( ',', array_fill( 0, count( $blocked ), '%d' ) );
+			$where             .= " AND a.user_id NOT IN ({$block_placeholders})"; // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+			$params             = array_merge( $params, $blocked );
 		}
 
 		// `since` / `after` (2.8.2): newer items only, or the page after a cursor row.

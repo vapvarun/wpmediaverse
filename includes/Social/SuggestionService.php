@@ -43,15 +43,15 @@ class SuggestionService {
 		// Exclude self + already-followed + blocked. The container always has
 		// 'follows' and 'reports' registered, so call them directly.
 		$exclude = array();
+		$container = \WPMediaVerse\Core\Plugin::container();
 		if ( $viewer_id > 0 ) {
 			$exclude[ $viewer_id ] = true;
-			$container             = \WPMediaVerse\Core\Plugin::container();
 			foreach ( $container->get( 'follows' )->get_following_ids( $viewer_id ) as $fid ) {
 				$exclude[ (int) $fid ] = true;
 			}
-			foreach ( $container->get( 'reports' )->get_blocked_either_way_ids( $viewer_id ) as $bid ) {
-				$exclude[ (int) $bid ] = true;
-			}
+		}
+		foreach ( $container->get( 'reports' )->get_blocked_either_way_ids( $viewer_id ) as $bid ) {
+			$exclude[ (int) $bid ] = true;
 		}
 
 		$candidates = array();
