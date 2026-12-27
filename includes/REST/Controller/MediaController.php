@@ -839,6 +839,11 @@ class MediaController extends WP_REST_Controller {
 			$download             = \WPMediaVerse\Core\Plugin::container()->get( 'signed_urls' )->generate( $media_id, get_current_user_id(), 0, true );
 			$data['download_url'] = is_string( $download ) ? $download : '';
 		}
+		if ( is_array( $data ) ) {
+			// What this viewer may do here, for the lightbox and the app. On the single item only: a host answers per item.
+			$data['can_comment'] = \WPMediaVerse\Social\CommentService::can_comment( $media_id, get_current_user_id() );
+			$data['can_react']   = \WPMediaVerse\Social\ReactionService::can_react( $media_id, get_current_user_id() );
+		}
 		return rest_ensure_response( $data );
 	}
 

@@ -127,7 +127,10 @@ Reaction emoji are Microsoft Fluent Emoji (https://github.com/microsoft/fluentui
 
 = 2.8.3 - January 2027 =
 
+* New      - Reorder the photos on your album page by dragging, or with buttons on a phone and by keyboard.
 * Improve  - The mobile app shows your site logo when no app logo is set.
+* Improve  - The Stats screen shows downloads, and its figures are at most 5 minutes old.
+* Improve  - A private document someone shared with you is marked Shared with you.
 * Improve  - The photo edit window links to the album that sets who can see the photo.
 * Improve  - Every upload box says which file types it takes and how large a file can be.
 * Fix      - With BuddyNext active, the chat button, messages and media buttons use the community's color; without it, the chat button uses the theme's on every page.
@@ -138,7 +141,9 @@ Reaction emoji are Microsoft Fluent Emoji (https://github.com/microsoft/fluentui
 * Fix      - Albums, collections, documents and comments leave out members in a block with the viewer.
 * Fix      - A block between two members of a group chat no longer stops them writing to the group.
 * Fix      - A message request can be reported, and a deleted message no longer counts as unread.
+* Fix      - Photos on your own album page fill the row like they do for visitors.
 * Dev      - `GET /feed` takes a `type`: `media_upload`, `media_reaction`, `media_comment` or `user_follow`.
+* Dev      - New filter `mvs_can_react`: a host plugin can close an item to new reactions. `GET /media/{id}` says so in `can_comment` and `can_react`.
 * Dev      - A photo's `album` in the REST reply has `link` and `inherits_privacy`.
 * Dev      - `user_can( $user, 'moderate_mvs_media', $media_id )` is asked per item, so `user_has_cap` can answer for one item (0 for every item).
 * Dev      - `GET /media` without `author` no longer sends `X-WP-Total`: it was an estimate that changed with every page. `X-WP-TotalPages` still says whether more follow.

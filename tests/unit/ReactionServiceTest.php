@@ -40,6 +40,30 @@ class ReactionServiceTest extends WP_UnitTestCase {
 	}
 
 	/**
+	 * A host closes an item through one filter: the route refuses, and the item says so to the lightbox and the app.
+	 */
+	public function test_a_host_can_close_an_item_to_reactions(): void {
+		wp_set_current_user( $this->user_id );
+		$react = function (): \WP_REST_Response {
+			$request = new \WP_REST_Request( 'POST', '/mvs/v1/media/' . $this->media_id . '/reactions' );
+			$request->set_param( 'reaction_type', 'like' );
+			return rest_do_request( $request );
+		};
+		$item  = fn(): array => (array) rest_do_request( new \WP_REST_Request( 'GET', '/mvs/v1/media/' . $this->media_id ) )->get_data();
+		$this->assertTrue( $item()['can_react'] );
+
+		$close = fn( bool $can, int $media_id ): bool => $media_id !== $this->media_id && $can;
+		add_filter( 'mvs_can_react', $close, 10, 2 );
+		add_filter( 'mvs_can_comment', $close, 10, 2 );
+		$this->assertSame( 403, $react()->get_status() );
+		$this->assertFalse( $item()['can_react'] );
+		$this->assertFalse( $item()['can_comment'] );
+		remove_filter( 'mvs_can_react', $close, 10 );
+		remove_filter( 'mvs_can_comment', $close, 10 );
+		$this->assertLessThan( 300, $react()->get_status() );
+	}
+
+	/**
 	 * Adding a reaction when none exists returns action=added.
 	 */
 	public function test_toggle_add_reaction(): void {

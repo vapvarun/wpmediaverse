@@ -22,7 +22,7 @@ Beside their own drive members get:
 
 - Create folders and nest them, rename them, move them, and move documents between them
 - Select several documents and folders and move them in one go
-- Set privacy per document: **Only me**, **All site members** or **Anyone**. On a space drive there is also **Everyone on this drive**
+- Set privacy per document: **Only me**, **All site members** or **Anyone**. Someone you shared an Only me document with sees it marked **Shared with you**. On a space drive there is also **Everyone on this drive**
 - Set privacy on a folder and have everything inside it follow
 - Share a document with a specific member, choose whether they can view or edit, and withdraw that access later. Sharing with a whole role is not available; use the **All site members** privacy level instead
 - Create a link that opens without signing in, only on a site that already has these links switched on. **Deprecated in 2.8.0** (see below). A link never gives more access than the person who made it has

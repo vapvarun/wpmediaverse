@@ -535,7 +535,7 @@ wp_interactivity_state(
 					foreach ( \WPMediaVerse\Social\ReactionService::TYPES as $mvs_reaction ) :
 						$mvs_state_key = ucfirst( $mvs_reaction );
 						?>
-						<button class="mvs-lightbox-reaction" type="button" data-reaction="<?php echo esc_attr( $mvs_reaction ); ?>" data-wp-on--click="actions.lightboxToggleReaction" data-wp-class--active="state.lightboxUserReactionIs<?php echo esc_attr( $mvs_state_key ); ?>" data-wp-bind--aria-pressed="state.lightboxUserReactionIs<?php echo esc_attr( $mvs_state_key ); ?>" aria-label="<?php echo esc_attr( $mvs_reaction_labels[ $mvs_reaction ] ?? $mvs_state_key ); ?>">
+						<button class="mvs-lightbox-reaction" type="button" data-reaction="<?php echo esc_attr( $mvs_reaction ); ?>" data-wp-bind--disabled="state.lightboxReactionsOff" data-wp-on--click="actions.lightboxToggleReaction" data-wp-class--active="state.lightboxUserReactionIs<?php echo esc_attr( $mvs_state_key ); ?>" data-wp-bind--aria-pressed="state.lightboxUserReactionIs<?php echo esc_attr( $mvs_state_key ); ?>" aria-label="<?php echo esc_attr( $mvs_reaction_labels[ $mvs_reaction ] ?? $mvs_state_key ); ?>">
 							<img src="<?php echo esc_url( \WPMediaVerse\Core\TemplateHelpers::emoji_url( $mvs_reaction ) ); ?>" alt="" width="20" height="20" aria-hidden="true" /> <span data-wp-text="state.lightboxReactionCount_<?php echo esc_attr( $mvs_reaction ); ?>"></span>
 						</button>
 					<?php endforeach; ?>

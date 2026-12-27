@@ -264,7 +264,9 @@ $mvs_archive_url = \WPMediaVerse\Core\Plugin::container()->get( 'template_helper
 					// so a chip on screen always means "this one is restricted".
 					if ( 'public' !== $mvs_privacy ) :
 						// The drive's words, so a file reads the same here as in its drive.
-						$mvs_privacy_labels = \WPMediaVerse\Core\Plugin::document_privacy_labels( get_current_user_id() === $mvs_author_id ? 'self' : 'owner' );
+						// Someone who is neither the owner nor site staff reads a private file because it was shared with them.
+						$mvs_reader         = \WPMediaVerse\Services\PrivacyService::staff_sees( get_current_user_id(), (int) $mvs_media_id ) ? 'owner' : 'shared';
+						$mvs_privacy_labels = \WPMediaVerse\Core\Plugin::document_privacy_labels( get_current_user_id() === $mvs_author_id ? 'self' : $mvs_reader );
 						?>
 						<span class="mvs-media-meta__privacy">
 							<i data-lucide="lock" aria-hidden="true"></i>
@@ -682,6 +684,7 @@ $mvs_archive_url = \WPMediaVerse\Core\Plugin::container()->get( 'template_helper
 							data-wp-bind--aria-pressed="context.item.active"
 							data-wp-bind--data-reaction-type="context.item.type"
 							data-wp-bind--aria-label="context.item.label"
+							<?php disabled( ! \WPMediaVerse\Social\ReactionService::can_react( (int) $mvs_media_id, get_current_user_id() ) ); ?>
 							data-wp-on--click="actions.toggleReaction">
 							<img class="mvs-reaction-emoji" data-wp-bind--src="context.item.icon" alt="" width="20" height="20" />
 							<span class="mvs-count" data-wp-text="context.item.count" data-wp-bind--hidden="!context.item.count"></span>

@@ -89,7 +89,7 @@ Free and Pro release in lockstep and share the same version number. See the [cha
 | Media list with bulk actions | Yes | Yes |
 | Settings (General, Display, Messages, Storage, AI, Moderation, Mobile App, Webhooks) | Yes | Yes |
 | Webhooks | Yes | Yes |
-| Stats page (uploads, views, reactions) | Yes | Yes |
+| Stats page (views, reactions, downloads; updated every 5 minutes) | Yes | Yes |
 | Competitions dashboard | -- | Yes |
 | Challenge manager with challenge themes | -- | Yes |
 | Tournament bracket manager | -- | Yes |

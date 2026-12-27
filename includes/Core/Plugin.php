@@ -1797,6 +1797,7 @@ class Plugin {
 			wp_enqueue_script( 'mvs-collection-filter' );
 			wp_enqueue_script( 'mvs-messages-scroll' );
 			wp_enqueue_script( 'mvs-album-cover' );
+			wp_enqueue_script( 'mvs-album-order' );
 			wp_enqueue_script( 'mvs-album-playlist' );
 
 			wp_enqueue_style(
@@ -2187,6 +2188,32 @@ class Plugin {
 			)
 		);
 
+		wp_register_script(
+			'mvs-album-order',
+			MVS_PLUGIN_URL . 'assets/js/frontend/album-order.js',
+			array( 'mvs-rest' ),
+			self::asset_version( 'assets/js/frontend/album-order.js' ),
+			array(
+				'in_footer' => true,
+				'strategy'  => 'defer',
+			)
+		);
+		wp_localize_script(
+			'mvs-album-order',
+			'mvsAlbumOrder',
+			array(
+				'i18n' => array(
+					'reorder'  => __( 'Reorder', 'wpmediaverse' ),
+					'done'     => __( 'Done', 'wpmediaverse' ),
+					'help'     => __( 'Drag an item, or use its arrows. Changes save as you go.', 'wpmediaverse' ),
+					/* translators: 1: the item's new place, 2: how many items are shown. */
+					'position' => __( 'Moved to %1$s of %2$s.', 'wpmediaverse' ),
+					'saved'    => __( 'New order saved.', 'wpmediaverse' ),
+					'failed'   => __( 'Could not save the new order, so it was put back.', 'wpmediaverse' ),
+				),
+			)
+		);
+
 		// BP-integration script — wires up per-item delete/edit actions on
 		// owner-visible grid cards. Declares `mvs-lucide` as a dep so the
 		// `<i data-lucide="trash-2">` icons we emit on action buttons are
@@ -2517,15 +2544,17 @@ class Plugin {
 	 *
 	 * @since 2.4.0
 	 *
-	 * @param string $context 'self' (the owner is reading) or 'owner' (somebody
-	 *                        else is editing this member's document).
+	 * @param string $context 'self' (the owner is reading), 'owner' (somebody
+	 *                        else is editing this member's document) or 'shared'
+	 *                        (someone it was shared with is reading; since 2.8.3).
 	 * @return array<string, string> Privacy value => label.
 	 */
 	public static function document_privacy_labels( string $context = 'self' ): array {
 		$labels = array(
-			'private' => 'owner' === $context
-				? __( 'Only the owner', 'wpmediaverse' )
-				: __( 'Only me', 'wpmediaverse' ),
+			'private' => array(
+				'owner'  => __( 'Only the owner', 'wpmediaverse' ),
+				'shared' => __( 'Shared with you', 'wpmediaverse' ),
+			)[ $context ] ?? __( 'Only me', 'wpmediaverse' ),
 			'space'   => __( 'Everyone on this drive', 'wpmediaverse' ),
 			'members' => __( 'All site members', 'wpmediaverse' ),
 			'public'  => __( 'Anyone', 'wpmediaverse' ),
@@ -2541,7 +2570,7 @@ class Plugin {
 		 * @since 2.4.0
 		 *
 		 * @param array<string, string> $labels  Privacy value => label.
-		 * @param string                $context 'self' or 'owner'.
+		 * @param string                $context 'self', 'owner' or 'shared' (since 2.8.3).
 		 */
 		$labels = (array) apply_filters( 'mvs_document_privacy_labels', $labels, $context );
 

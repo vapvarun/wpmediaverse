@@ -1841,6 +1841,7 @@ body.dark-mode .mvs-skeleton::after {
     gap: var(--mvs-grid-gap, 4px);
 }
 
+.mvs-grid--original > .mvs-album-item-wrap,
 .mvs-grid--original .mvs-grid-item {
     /* --mvs-ar is emitted per item by TemplateHelpers::grid_item_ar_style()
        (PHP) and window.mvsCardBuilders (JS). The 1.5 fallback is the same
@@ -1862,6 +1863,7 @@ body.dark-mode .mvs-skeleton::after {
    is already half the row or more: then no second tile could have shared the row (a landscape photo on a phone,
    where every row holds one), and the tile fills it like its neighbours. The (w - 50%) * 1000 term is 100% or
    more past the halfway point and negative before it. */
+.mvs-grid--original > .mvs-album-item-wrap:last-child,
 .mvs-grid--original .mvs-grid-item:last-child {
     --mvs-natural-w: calc(var(--mvs-ar, 1.5) * var(--mvs-grid-row-height));
     max-width: min(100%, max(var(--mvs-natural-w), calc((var(--mvs-natural-w) - 50%) * 1000)));
@@ -7737,6 +7739,13 @@ a.mvs-dashboard-card-thumb:focus-visible {
     transition: background .15s, border-color .15s;
 }
 
+/* Closed to reactions: the counts stay readable, the buttons do not invite a press. */
+.mvs-reaction-btn:disabled,
+.mvs-lightbox-reaction:disabled {
+    opacity: 0.5;
+    cursor: default;
+}
+
 .mvs-lightbox-reaction>span:empty {
     display: none;
 }
@@ -8502,6 +8511,46 @@ a.mvs-dashboard-card-thumb:focus-visible {
 .mvs-album-item-wrap {
     position: relative;
     display: block;
+}
+
+/* Arranging an album: the move buttons cover the item, so a click moves it instead of opening it. */
+.mvs-album-order-status {
+    margin: var(--mvs-space-2, 8px) 0 0;
+    color: var(--mvs-text-muted);
+    font-size: var(--mvs-font-sm, 0.875rem);
+}
+
+.mvs-album-order-status:empty,
+.mvs-album-move,
+.is-arranging .mvs-album-set-cover {
+    display: none;
+}
+
+.is-arranging .mvs-album-move {
+    position: absolute;
+    inset: 0;
+    z-index: 3;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--mvs-space-2, 8px);
+    background: rgba(0, 0, 0, 0.25);
+    cursor: grab;
+}
+
+.mvs-album-move .mvs-btn {
+    width: 40px;
+    height: 40px;
+    min-width: 40px;
+    padding: 0;
+}
+
+.mvs-album-item-wrap.is-dragging {
+    opacity: 0.5;
+}
+
+[dir="rtl"] .mvs-album-move svg {
+    transform: scaleX(-1);
 }
 
 .mvs-album-cover-badge {
@@ -9906,7 +9955,9 @@ a.mvs-dashboard-tab:focus-visible {
 
     /* :last-child too: the lone-orphan cap above is more specific and would
        otherwise keep the final tile narrower than its neighbours. */
+    .mvs-grid--original > .mvs-album-item-wrap,
     .mvs-grid--original .mvs-grid-item,
+    .mvs-grid--original > .mvs-album-item-wrap:last-child,
     .mvs-grid--original .mvs-grid-item:last-child {
         flex: none;
         min-width: 0;

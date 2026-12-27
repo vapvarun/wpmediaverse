@@ -11,6 +11,7 @@ use WPMediaVerse\Core\MediaTypes;
 
 defined( 'ABSPATH' ) || exit;
 
+use WPMediaVerse\Services\AdminAggregatesService;
 use WPMediaVerse\Services\AIService;
 
 /**
@@ -262,7 +263,18 @@ class StatsPage {
 				<span class="mvs-stat-number"><?php echo esc_html( number_format_i18n( (int) $totals['total_reactions'] ) ); ?></span>
 				<span class="mvs-stat-label"><?php esc_html_e( 'Reactions', 'wpmediaverse' ); ?></span>
 			</div>
+			<div class="mvs-stat-card mvs-stat-card--accent">
+				<span class="mvs-stat-number"><?php echo esc_html( number_format_i18n( (int) $totals['total_downloads'] ) ); ?></span>
+				<span class="mvs-stat-label"><?php esc_html_e( 'Downloads', 'wpmediaverse' ); ?></span>
+			</div>
 		</div>
+		<p class="description">
+			<?php
+			$mvs_minutes = (int) ( AdminAggregatesService::ENGAGEMENT_TTL / MINUTE_IN_SECONDS );
+			/* translators: %s: number of minutes. */
+			echo esc_html( sprintf( _n( 'These figures are updated every %s minute.', 'These figures are updated every %s minutes.', $mvs_minutes, 'wpmediaverse' ), number_format_i18n( $mvs_minutes ) ) );
+			?>
+		</p>
 
 		<?php // --- Two Column Layout --- ?>
 		<div class="mvs-admin-columns mvs-admin-columns--2-1">

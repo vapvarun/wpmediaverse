@@ -847,9 +847,13 @@ const { state, actions } = store( 'mvs/shared-ui', {
 		get lightboxHideDownload() {
 			return ! state.lightboxAllowDownload;
 		},
-		// The owner's per-item comments switch; absent (older builds) means on.
+		// The owner's per-item switch, or this viewer may not comment here; absent means on.
 		get lightboxCommentsOff() {
-			return state.lightboxMediaData?.allow_comments === false;
+			const d = state.lightboxMediaData;
+			return d?.allow_comments === false || d?.can_comment === false;
+		},
+		get lightboxReactionsOff() {
+			return state.lightboxMediaData?.can_react === false;
 		},
 		// "Be the first to say something" invites a comment the item refuses.
 		get lightboxHideNoComments() {

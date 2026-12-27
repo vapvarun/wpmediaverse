@@ -99,6 +99,7 @@ Every hook Free and Pro fire, generated from the code (`php bin/hooks-reference.
 | `mvs_can_edit_media` | filter | Free | 2.6.2 |
 | `mvs_can_follow` | filter | Free | 2.7.0 |
 | `mvs_can_move_to_drive` | filter | Free | 2.6.2 |
+| `mvs_can_react` | filter | Free | 2.8.3 |
 | `mvs_can_repair_thumb` | filter | Free | 1.3.0 |
 | `mvs_can_send_message` | filter | Free | 1.0.0 |
 | `mvs_can_upload` | filter | Free | 2.7.1 |
@@ -3796,7 +3797,7 @@ defaults and the document UI degrades honestly rather than showing empty slots.
 | `mvs_documents_drive_html` | filter | `'', $drive, $args` | Renders a drive listing. Free's dashboard and the `[mvs_documents]` shortcode ask; Pro answers. Empty means "no Documents engine here". |
 | `mvs_document_viewer_html` **(Pro)** | filter | `'', $media_id, $mime` | Viewer markup for a document. Markup must be fully escaped. Returning `''` keeps the honest download fallback. |
 | `mvs_document_location_label` | filter | `'', $media_id` | Human-readable folder location for a document. Folders are a Pro concept, so Free renders nothing when nobody answers. |
-| `mvs_document_privacy_labels` | filter | `$labels, $context` | Privacy value to label map, so the drive, the settings default and the admin editor cannot offer three different names for one setting. `$context` is `self` or `owner`. |
+| `mvs_document_privacy_labels` | filter | `$labels, $context` | Privacy value to label map, so the drive, the settings default and the admin editor cannot offer three different names for one setting. `$context` is `self`, `owner` or, since 2.8.3, `shared` (someone the document was shared with is reading). |
 | `mvs_document_admin_panels` | filter | `'', $media_id, $row` | Markup for the facts column of the single-document admin screen (preview link, download link, drive location). Pro answers; markup must be escaped. |
 | `mvs_document_admin_main_panels` | filter | `'', $media_id, $row` | Markup appended to the admin single-document screen's main column. Must be escaped. Companion slot to `mvs_document_admin_panels` (the facts column). |
 | `mvs_document_pdf_height` **(Pro)** | filter | `'', $media_id` | CSS height for the inline PDF viewer. `'auto'` fits the content; `''` keeps the stylesheet default (`min(80vh, 800px)`). |
@@ -3843,6 +3844,7 @@ defaults and the document UI degrades honestly rather than showing empty slots.
 | `mvs_managed_caps` | filter | `$caps` | Capability to column-label map for the Permissions tab role matrix. Adding a cap here makes it grantable per role; the matrix already enumerates every role on the site. |
 | `mvs_privacy_levels` | filter | `array( 'public', 'members', 'loggedin', 'friends', 'group', 'space', 'private', 'dm', 'custom' )` | The accepted privacy vocabulary. An extension that adds a level must add it here too, or writes of that level are refused at the edge. |
 | `mvs_can_comment` | filter | `true, $media_id, $user_id` | Whether this member may comment on this item. Checked both by `CommentService` (which returns a 403) and by the single-media template (which hides the form). |
+| `mvs_can_react` | filter | `true, $media_id, $user_id` | Whether this member may react to this item. The reactions route returns a 403 on `false`, and the item's `can_react` field turns the buttons off in the lightbox and on the single-media page. A single item also carries `can_comment`. |
 | `mvs_media_type_for_mime` | filter | `$type, $mime` | The media type resolved for an uploaded MIME. |
 | `mvs_dismissible_notices` | filter | `$notices` | The dismissible in-app banners, as banner key => user-meta key. |
 | `mvs_has_custom_avatar` | filter | `$has, $user_id` | Whether a member has a real uploaded avatar. Do not read `bp_get_user_has_avatar()` instead - it answers true for everyone once any plugin generates avatars. |
