@@ -1065,7 +1065,10 @@ class Shortcodes {
 
 		// Only the types this site actually HAS, so no chip is a dead end.
 		$mvs_doc_type_counts = \WPMediaVerse\Core\Plugin::container()->get( 'media_repository' )->document_type_counts(
-			array( 'public_only' => true )
+			array(
+				'public_only' => true,
+				'viewer_id'   => get_current_user_id(),
+			)
 		);
 
 		// phpcs:disable WordPress.Security.NonceVerification.Recommended -- read-only listing controls.
@@ -1082,6 +1085,7 @@ class Shortcodes {
 				'search'   => $mvs_doc_search,
 				'orderby'  => $mvs_doc_sort,
 				'order'    => $mvs_doc_order,
+				'viewer_id' => get_current_user_id(),
 			)
 		);
 

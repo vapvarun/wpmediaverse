@@ -129,6 +129,9 @@ class ModerationQueue {
 			$count       = 0;
 
 			foreach ( $ids as $media_id ) {
+				if ( ! \WPMediaVerse\Services\PrivacyService::staff_sees( $user_id, $media_id ) ) {
+					continue; // A private item nobody reported is not in a site moderator's queue.
+				}
 				if ( 'bulk_approve' === $bulk_action ) {
 					$this->moderation->approve( $media_id, $user_id );
 					++$count;
@@ -165,7 +168,7 @@ class ModerationQueue {
 		$action   = sanitize_text_field( wp_unslash( $_POST['mvs_moderation_action'] ) );
 		$media_id = isset( $_POST['media_id'] ) ? absint( $_POST['media_id'] ) : 0;
 
-		if ( ! $media_id ) {
+		if ( ! $media_id || ! \WPMediaVerse\Services\PrivacyService::staff_sees( $user_id, $media_id ) ) {
 			return;
 		}
 

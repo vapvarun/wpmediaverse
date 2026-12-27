@@ -199,6 +199,19 @@ class ModerationController extends WP_REST_Controller {
 	}
 
 	/**
+	 * Whether the current moderator may act on this item: it exists, and it is one they may open.
+	 *
+	 * Without the second half, rejecting a private photo was a way to open it.
+	 *
+	 * @param int $media_id Media ID.
+	 * @return bool
+	 */
+	private function may_act_on( int $media_id ): bool {
+		return \WPMediaVerse\Core\Plugin::container()->get( 'media_repository' )->exists( $media_id )
+			&& \WPMediaVerse\Services\PrivacyService::staff_sees( get_current_user_id(), $media_id );
+	}
+
+	/**
 	 * Get the moderation queue.
 	 *
 	 * @param WP_REST_Request $request Request object.
@@ -243,7 +256,7 @@ class ModerationController extends WP_REST_Controller {
 	public function approve_item( WP_REST_Request $request ) {
 		$media_id = (int) $request->get_param( 'id' );
 
-		if ( ! \WPMediaVerse\Core\Plugin::container()->get( 'media_repository' )->exists( $media_id ) ) {
+		if ( ! $this->may_act_on( $media_id ) ) {
 			return new WP_Error( 'mvs_not_found', __( 'Media not found.', 'wpmediaverse' ), array( 'status' => 404 ) );
 		}
 
@@ -261,7 +274,7 @@ class ModerationController extends WP_REST_Controller {
 	public function reject_item( WP_REST_Request $request ) {
 		$media_id = (int) $request->get_param( 'id' );
 
-		if ( ! \WPMediaVerse\Core\Plugin::container()->get( 'media_repository' )->exists( $media_id ) ) {
+		if ( ! $this->may_act_on( $media_id ) ) {
 			return new WP_Error( 'mvs_not_found', __( 'Media not found.', 'wpmediaverse' ), array( 'status' => 404 ) );
 		}
 
@@ -280,7 +293,7 @@ class ModerationController extends WP_REST_Controller {
 	public function analyze_item( WP_REST_Request $request ) {
 		$media_id = (int) $request->get_param( 'id' );
 
-		if ( ! \WPMediaVerse\Core\Plugin::container()->get( 'media_repository' )->exists( $media_id ) ) {
+		if ( ! $this->may_act_on( $media_id ) ) {
 			return new WP_Error( 'mvs_not_found', __( 'Media not found.', 'wpmediaverse' ), array( 'status' => 404 ) );
 		}
 

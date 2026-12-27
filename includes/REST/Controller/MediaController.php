@@ -2694,12 +2694,8 @@ class MediaController extends WP_REST_Controller {
 		// the button on screen and a member clicking it got a 403 from the API
 		// while a delegated "Edit Others" role had no
 		// affordance at all.
-		$can_edit   = $is_own
-			? user_can( $viewer_id, 'edit_mvs_medias' )
-			: ( $viewer_id > 0 && user_can( $viewer_id, 'edit_others_mvs_medias' ) );
-		$can_delete = $is_own
-			? user_can( $viewer_id, 'delete_mvs_medias' )
-			: ( $viewer_id > 0 && user_can( $viewer_id, 'delete_others_mvs_medias' ) );
+		$can_edit   = \WPMediaVerse\Capabilities\MediaCapabilities::can_edit_media( (int) $media_id, $viewer_id );
+		$can_delete = \WPMediaVerse\Capabilities\MediaCapabilities::can_edit_media( (int) $media_id, $viewer_id, 'delete_mvs_medias', 'delete_others_mvs_medias' );
 
 		// The same rule the /download route enforces, so the app never shows a Download button that gets a 403.
 		$allow_download_raw = isset( $all['allow_download'] ) ? (string) $all['allow_download'] : '';

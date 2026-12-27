@@ -1954,6 +1954,11 @@ class MediaRepository implements MediaRepositoryInterface {
 			$params[] = 'public';
 			$where[]  = 'moderation_status = %s';
 			$params[] = 'approved';
+			list( $hidden_sql, $hidden_ids ) = $this->hidden_authors_clause( '', (int) ( $args['viewer_id'] ?? 0 ) );
+			if ( '' !== $hidden_sql ) {
+				$where[] = $hidden_sql;
+				$params  = array_merge( $params, $hidden_ids );
+			}
 		}
 
 		if ( $author > 0 ) {
@@ -2163,6 +2168,7 @@ class MediaRepository implements MediaRepositoryInterface {
 	 *     @type int    $per_page Rows per page. Default 20.
 	 *     @type int    $page     1-based page. Default 1.
 	 *     @type string $doc_type Optional MIME-group filter, e.g. 'pdf'.
+	 *     @type int    $viewer_id Viewer; members hidden from them are left out. 0 for a visitor (since 2.8.3).
 	 * }
 	 * @return array{items: array<int, array<string, mixed>>, total: int, pages: int}
 	 */
@@ -2189,6 +2195,12 @@ class MediaRepository implements MediaRepositoryInterface {
 
 		$where  = array( $type_sql, 'privacy = %s', 'status = %s', 'moderation_status = %s' );
 		$params = array_merge( $type_params, array( 'public', 'publish', 'approved' ) );
+
+		list( $hidden_sql, $hidden_ids ) = $this->hidden_authors_clause( '', (int) ( $args['viewer_id'] ?? 0 ) );
+		if ( '' !== $hidden_sql ) {
+			$where[] = $hidden_sql;
+			$params  = array_merge( $params, $hidden_ids );
+		}
 
 		if ( '' !== $doc_type ) {
 			list( $mime_sql, $mime_params ) = $this->document_type_clause( $doc_type );
@@ -5380,6 +5392,7 @@ class MediaRepository implements MediaRepositoryInterface {
 	 *     @type string $type     One known media type; '' means the media library.
 	 *     @type string $status   Exact status; '' means everything except trash and stories.
 	 *     @type string $privacy  Exact privacy level; '' means any.
+	 *     @type bool   $open_only Only items open to members or awaiting a decision (since 2.8.3).
 	 *     @type int    $per_page Page size.
 	 *     @type int    $offset   Offset.
 	 * }
@@ -5428,7 +5441,11 @@ class MediaRepository implements MediaRepositoryInterface {
 		}
 
 		// Chat files live only in their conversation, never in a media list.
-		$where[] = "privacy != 'dm'";
+		$listable = "privacy != 'dm'";
+		if ( ! empty( $args['open_only'] ) ) {
+			$listable .= " AND ( privacy IN ( 'public', 'members', 'loggedin' ) OR moderation_status IN ( 'pending', 'flagged', 'rejected' ) )";
+		}
+		$where[] = $listable;
 		if ( '' !== $privacy ) {
 			$where[]  = 'privacy = %s';
 			$params[] = $privacy;
@@ -5451,7 +5468,7 @@ class MediaRepository implements MediaRepositoryInterface {
 		);
 
 		$rows = $wpdb->get_results(
-			$wpdb->prepare( "SELECT status, COUNT(*) AS cnt FROM {$table} WHERE {$type_sql} AND privacy != 'dm' GROUP BY status", ...$type_params ),
+			$wpdb->prepare( "SELECT status, COUNT(*) AS cnt FROM {$table} WHERE {$type_sql} AND {$listable} GROUP BY status", ...$type_params ),
 			ARRAY_A
 		);
 		// phpcs:enable WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.DirectDatabaseQuery.NoCaching

@@ -134,6 +134,10 @@ Reaction emoji are Microsoft Fluent Emoji (https://github.com/microsoft/fluentui
 * Fix      - Saved links follow who can see an item now, not who could when the link was made.
 * Fix      - Members hidden by the community plugin are left out of every list, for visitors too.
 * Fix      - An unsent or deleted message shows one note, with no reactions and no quoted reply, and takes no new reaction.
+* Fix      - A site moderator reviews public media and what is reported or held, everywhere the plugin lists or decides on media. Administrators keep full access.
+* Fix      - Albums, collections, documents and comments leave out members in a block with the viewer.
+* Fix      - A block between two members of a group chat no longer stops them writing to the group.
+* Fix      - A message request can be reported, and a deleted message no longer counts as unread.
 * Dev      - `GET /feed` takes a `type`: `media_upload`, `media_reaction`, `media_comment` or `user_follow`.
 * Dev      - A photo's `album` in the REST reply has `link` and `inherits_privacy`.
 * Dev      - `user_can( $user, 'moderate_mvs_media', $media_id )` is asked per item, so `user_has_cap` can answer for one item (0 for every item).

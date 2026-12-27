@@ -484,16 +484,22 @@ class CommentService {
 	/**
 	 * Get comments for a media item (threaded).
 	 *
-	 * @param int $media_id Media post ID.
-	 * @param int $per_page Comments per page.
-	 * @param int $page     Page number.
+	 * @param int      $media_id  Media post ID.
+	 * @param int      $per_page  Comments per page.
+	 * @param int      $page      Page number.
+	 * @param int|null $viewer_id Leave out members hidden from this viewer (since 2.8.3). Null for every comment.
 	 * @return array{comments: array, total: int}
 	 */
-	public function get_for_media( int $media_id, int $per_page = 20, int $page = 1 ): array {
+	public function get_for_media( int $media_id, int $per_page = 20, int $page = 1, ?int $viewer_id = null ): array {
+		$scope = self::media_scope_args( $media_id );
+		if ( null !== $viewer_id && ! \WPMediaVerse\Services\PrivacyService::staff_sees( $viewer_id, $media_id ) ) {
+			$scope['author__not_in'] = \WPMediaVerse\Core\Plugin::container()->get( 'reports' )->get_blocked_either_way_ids( $viewer_id );
+		}
+
 		// Count total top-level comments.
 		$total = (int) get_comments(
 			array_merge(
-				self::media_scope_args( $media_id ),
+				$scope,
 				array(
 					'parent' => 0,
 					'count'  => true,
@@ -504,7 +510,7 @@ class CommentService {
 		// Fetch top-level comments for the current page.
 		$top_level = get_comments(
 			array_merge(
-				self::media_scope_args( $media_id ),
+				$scope,
 				array(
 					'parent'  => 0,
 					'number'  => $per_page,
@@ -522,7 +528,7 @@ class CommentService {
 		if ( $top_level ) {
 			$replies_raw = get_comments(
 				array_merge(
-					self::media_scope_args( $media_id ),
+					$scope,
 					array(
 						'parent__in' => array_map( static fn( $c ) => (int) $c->comment_ID, $top_level ),
 						'orderby'    => 'comment_date_gmt',

@@ -258,7 +258,7 @@ class ReportController extends WP_REST_Controller {
 		$preview   = $messaging->get_message_preview( $message_id );
 		$convo_id  = $messaging->get_message_conversation_id( $message_id );
 
-		if ( ! $preview || ! $convo_id || '' === $messaging->get_participant_role( $convo_id, get_current_user_id() ) ) {
+		if ( ! $preview || ! $convo_id || ! $messaging->can_read_conversation( $convo_id, get_current_user_id() ) ) {
 			return new WP_Error( 'mvs_not_found', __( 'Message not found.', 'wpmediaverse' ), array( 'status' => 404 ) );
 		}
 

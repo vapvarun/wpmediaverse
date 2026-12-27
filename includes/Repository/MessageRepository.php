@@ -130,6 +130,20 @@ class MessageRepository {
 	}
 
 	/**
+	 * Whether a conversation is between two people, not a group.
+	 *
+	 * @since 2.8.3
+	 *
+	 * @param int $conversation_id Conversation id.
+	 * @return bool
+	 */
+	public function is_direct( int $conversation_id ): bool {
+		global $wpdb;
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+		return 'direct' === $wpdb->get_var( $wpdb->prepare( "SELECT type FROM {$wpdb->prefix}mvs_conversations WHERE id = %d", $conversation_id ) );
+	}
+
+	/**
 	 * Whether this is a group with active members and no active admin.
 	 *
 	 * @since 2.8.2

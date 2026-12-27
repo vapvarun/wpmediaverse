@@ -188,6 +188,12 @@
       "object_id": true,
       "writes": false
     },
+    "GET /mvs/v1/conversations": {
+      "audience": "member",
+      "permission_callback": "WPMediaVerse\\Messaging\\MessagingController::check_auth",
+      "object_id": false,
+      "writes": false
+    },
     "GET /mvs/v1/conversations/(?P<id>\\d+)": {
       "audience": "member",
       "permission_callback": "WPMediaVerse\\Messaging\\MessagingController::check_auth",

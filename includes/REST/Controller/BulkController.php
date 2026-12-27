@@ -412,18 +412,12 @@ class BulkController extends WP_REST_Controller {
 	 */
 	private function filter_allowed_ids( array $media_ids, int $user_id, string $action ): array {
 		$verb       = 'delete' === $action ? 'delete' : 'edit';
-		$can_own    = current_user_can( $verb . '_mvs_medias' );
-		$can_others = current_user_can( $verb . '_others_mvs_medias' );
 		$repo       = \WPMediaVerse\Core\Plugin::container()->get( 'media_repository' );
 
 		return array_filter(
 			$media_ids,
-			static function ( $media_id ) use ( $user_id, $can_own, $can_others, $repo ) {
-				if ( ! $repo->exists( $media_id ) ) {
-					return false;
-				}
-				return $can_others || ( $can_own && $repo->get_author( $media_id ) === $user_id );
-			}
+			static fn( $media_id ): bool => $repo->exists( $media_id )
+				&& \WPMediaVerse\Capabilities\MediaCapabilities::can_edit_media( (int) $media_id, $user_id, $verb . '_mvs_medias', $verb . '_others_mvs_medias' )
 		);
 	}
 

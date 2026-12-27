@@ -84,9 +84,7 @@ $mvs_is_owner = is_user_logged_in() && $mvs_author_id === get_current_user_id();
 // Who may drive the edit affordance. Ownership alone hid it from a role the
 // owner delegated "Edit Others" to — REST honoured the capability, the template
 // never asked (Basecamp 10285691473). Mirrors update_item_permissions_check().
-$mvs_can_edit = $mvs_is_owner
-	? current_user_can( 'edit_mvs_medias' )
-	: current_user_can( 'edit_others_mvs_medias' );
+$mvs_can_edit = \WPMediaVerse\Capabilities\MediaCapabilities::can_edit_media( $mvs_media_id, get_current_user_id() );
 
 $duration_display = '';
 if ( $mvs_duration ) {
@@ -722,7 +720,10 @@ $mvs_archive_url = \WPMediaVerse\Core\Plugin::container()->get( 'template_helper
 						<button class="mvs-favorite-btn mvs-btn--icon-collapse" type="button"
 							data-wp-class--active="context.isFavorite"
 							data-wp-bind--aria-pressed="context.isFavorite"
-							<?php if ( ! $mvs_legacy_fav ) : ?>data-wp-bind--aria-label="state.favoriteLabel"<?php endif; ?>
+							<?php
+							if ( ! $mvs_legacy_fav ) :
+								?>
+								data-wp-bind--aria-label="state.favoriteLabel"<?php endif; ?>
 							data-wp-on--click="actions.toggleFavorite"
 							data-mvs-tooltip="<?php echo esc_attr( $mvs_keep_label ); ?>"
 							aria-pressed="false"

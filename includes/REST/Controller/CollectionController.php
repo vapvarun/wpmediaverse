@@ -504,7 +504,7 @@ class CollectionController extends WP_REST_Controller {
 		}
 
 		$user_id = get_current_user_id();
-		if ( (int) $post->post_author === $user_id || current_user_can( 'moderate_mvs_media' ) ) {
+		if ( (int) $post->post_author === $user_id || \WPMediaVerse\Services\PrivacyService::staff_sees( $user_id ) ) {
 			return true;
 		}
 
@@ -529,7 +529,9 @@ class CollectionController extends WP_REST_Controller {
 	 * @return bool|WP_Error
 	 */
 	public function delete_item_permissions_check( $request ) {
-		return $this->owner_or_refuse( $request, 'moderate_mvs_media' );
+		return \WPMediaVerse\Services\PrivacyService::may_remove_space( (int) $request->get_param( 'id' ), get_current_user_id() ) && 'mvs_collection' === get_post_type( (int) $request->get_param( 'id' ) )
+			? true
+			: $this->owner_or_refuse( $request, 'manage_mvs_settings' );
 	}
 
 	/**
@@ -620,7 +622,7 @@ class CollectionController extends WP_REST_Controller {
 			'cover_url'   => $this->cover_from_media_ids( $cover_ids ),
 			'is_owner'    => $is_owner,
 			'can_edit'    => $can_edit,
-			'can_delete'  => $is_owner || ( $viewer > 0 && current_user_can( 'moderate_mvs_media' ) ),
+			'can_delete'   => \WPMediaVerse\Services\PrivacyService::may_remove_space( (int) $post->ID, $viewer ),
 			'privacy'     => $this->collections->get_privacy( $post->ID ),
 			'total'       => $total,
 			'is_favorites' => (bool) \WPMediaVerse\Social\FavoriteService::favorites_owner( $post->ID ),

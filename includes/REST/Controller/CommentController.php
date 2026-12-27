@@ -190,7 +190,7 @@ class CommentController extends WP_REST_Controller {
 		$per_page = \WPMediaVerse\REST\Pagination::resolve_per_page( $request );
 		$page     = (int) $request->get_param( 'page' );
 
-		$result = $this->comments->get_for_media( $media_id, $per_page, $page );
+		$result = $this->comments->get_for_media( $media_id, $per_page, $page, get_current_user_id() );
 
 		$response = rest_ensure_response( $result['comments'] );
 		$response->header( 'X-WP-Total', $result['total'] );

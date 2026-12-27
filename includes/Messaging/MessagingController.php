@@ -849,25 +849,7 @@ class MessagingController extends WP_REST_Controller {
 		$user_id = get_current_user_id();
 		$conv_id = (int) $request['id'];
 
-		// Block check: prevent messaging if either participant has blocked the other.
-		$container = \WPMediaVerse\Core\Plugin::container();
-		if ( $container->has( 'reports' ) ) {
-			$report_svc   = $container->get( 'reports' );
-			$participants = $this->service->get_participants( $conv_id );
-			foreach ( $participants as $p ) {
-				$pid = (int) ( $p['id'] ?? $p['user_id'] ?? 0 );
-				if ( $pid && $pid !== $user_id && $report_svc->is_blocked_either_way( $user_id, $pid ) ) {
-					return new WP_REST_Response(
-						array(
-							'error'   => 'blocked',
-							'message' => $this->service->denial_message( 'blocked' ),
-						),
-						403
-					);
-				}
-			}
-		}
-
+		// Blocks are send_message()'s answer: they close a one-to-one chat, never a whole group for two of its members.
 		$result = $this->service->send_message(
 			$conv_id,
 			$user_id,

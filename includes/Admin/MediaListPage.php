@@ -101,12 +101,14 @@ class MediaListPage {
 		// MediaRepository::admin_media_list().
 		$listing = \WPMediaVerse\Core\Plugin::container()->get( 'media_repository' )->admin_media_list(
 			array(
-				'search'   => $search,
-				'type'     => $type_filter,
-				'status'   => $status_filter,
-				'privacy'  => $privacy_filter,
-				'per_page' => $per_page,
-				'offset'   => $offset,
+				'search'    => $search,
+				'type'      => $type_filter,
+				'status'    => $status_filter,
+				'privacy'   => $privacy_filter,
+				// A site moderator lists what is open to members or needs a decision; an admin lists everything.
+				'open_only' => ! \WPMediaVerse\Services\PrivacyService::staff_sees( get_current_user_id() ),
+				'per_page'  => $per_page,
+				'offset'    => $offset,
 			)
 		);
 
@@ -778,7 +780,7 @@ class MediaListPage {
 		}
 
 		$repo = \WPMediaVerse\Core\Plugin::container()->get( 'media_repository' );
-		if ( ! $repo || ! $repo->exists( $media_id ) ) {
+		if ( ! $repo || ! $repo->exists( $media_id ) || ! \WPMediaVerse\Core\Plugin::container()->get( 'privacy' )->can_view( $media_id, get_current_user_id() ) ) {
 			self::render_media_not_found();
 			return;
 		}
@@ -1001,7 +1003,7 @@ class MediaListPage {
 				break;
 
 			case 'ai_accept':
-				if ( ! current_user_can( 'manage_options' ) && ! current_user_can( 'moderate_mvs_media' ) ) {
+				if ( ! \WPMediaVerse\Services\PrivacyService::staff_sees( get_current_user_id(), $media_id ) ) {
 					return;
 				}
 				check_admin_referer( 'mvs_ai_accept_' . $media_id );
@@ -1009,7 +1011,7 @@ class MediaListPage {
 				break;
 
 			case 'ai_reject':
-				if ( ! current_user_can( 'manage_options' ) && ! current_user_can( 'moderate_mvs_media' ) ) {
+				if ( ! \WPMediaVerse\Services\PrivacyService::staff_sees( get_current_user_id(), $media_id ) ) {
 					return;
 				}
 				check_admin_referer( 'mvs_ai_reject_' . $media_id );
@@ -1017,7 +1019,7 @@ class MediaListPage {
 				break;
 
 			case 'ai_rerun':
-				if ( ! current_user_can( 'manage_options' ) && ! current_user_can( 'moderate_mvs_media' ) ) {
+				if ( ! \WPMediaVerse\Services\PrivacyService::staff_sees( get_current_user_id(), $media_id ) ) {
 					return;
 				}
 				check_admin_referer( 'mvs_ai_rerun_' . $media_id );

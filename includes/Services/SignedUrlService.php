@@ -326,7 +326,7 @@ class SignedUrlService {
 
 		return 'trash' === (string) $repo->get( $media_id, 'status' )
 			&& ! in_array( (string) $repo->get( $media_id, 'media_type' ), \WPMediaVerse\Core\MediaTypes::DOCUMENT_LIBRARY, true )
-			&& ! user_can( $viewer_id, 'moderate_mvs_media' );
+			&& ! PrivacyService::staff_sees( $viewer_id, $media_id );
 	}
 
 	/**

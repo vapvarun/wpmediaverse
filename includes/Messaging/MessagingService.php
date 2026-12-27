@@ -883,11 +883,11 @@ class MessagingService {
 
 			if ( '' === $last_read ) {
 				$selects[] = 'SELECT %d AS conversation_id, COUNT(*) AS cnt FROM ' . $msg_table
-					. " WHERE conversation_id = %d AND sender_id != %d AND message_type != 'system' AND deleted_for_all = 0 AND id > %d";
+					. " WHERE conversation_id = %d AND sender_id != %d AND message_type != 'system' AND " . self::visible_sql() . ' AND id > %d';
 				$params    = array_merge( $params, array( $conversation_id, $conversation_id, $user_id, $cleared_up_to ) );
 			} else {
 				$selects[] = 'SELECT %d AS conversation_id, COUNT(*) AS cnt FROM ' . $msg_table
-					. " WHERE conversation_id = %d AND sender_id != %d AND message_type != 'system' AND created_at > %s AND deleted_for_all = 0 AND id > %d";
+					. " WHERE conversation_id = %d AND sender_id != %d AND message_type != 'system' AND created_at > %s AND " . self::visible_sql() . ' AND id > %d';
 				$params    = array_merge( $params, array( $conversation_id, $conversation_id, $user_id, $last_read, $cleared_up_to ) );
 			}
 		}
@@ -1147,6 +1147,27 @@ class MessagingService {
 			)
 		);
 		return null === $role ? '' : (string) $role;
+	}
+
+	/**
+	 * Whether a member can read a conversation: in it, or holding its message request.
+	 *
+	 * @since 2.8.3
+	 *
+	 * @param int $conversation_id Conversation id.
+	 * @param int $user_id         User id.
+	 * @return bool
+	 */
+	public function can_read_conversation( int $conversation_id, int $user_id ): bool {
+		global $wpdb;
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+		return null !== $wpdb->get_var(
+			$wpdb->prepare(
+				"SELECT 1 FROM {$wpdb->prefix}mvs_conversation_participants WHERE conversation_id = %d AND user_id = %d AND status IN ( 'active', 'request_pending' )",
+				$conversation_id,
+				$user_id
+			)
+		);
 	}
 
 	/**
@@ -2703,6 +2724,19 @@ class MessagingService {
 	}
 
 	/**
+	 * The same rule as is_hidden() for a query: messages a reader still sees.
+	 *
+	 * @since 2.8.3
+	 *
+	 * @param string $alias Table alias, '' for none.
+	 * @return string SQL condition, no values to bind.
+	 */
+	private static function visible_sql( string $alias = '' ): string {
+		$p = '' === $alias ? '' : $alias . '.';
+		return "{$p}deleted_for_all = 0 AND {$p}is_deleted = 0";
+	}
+
+	/**
 	 * Delete a message (delete-for-everyone, sender only).
 	 *
 	 * @param int $message_id Message ID.
@@ -3506,7 +3540,7 @@ class MessagingService {
 			return (int) $wpdb->get_var(
 				$wpdb->prepare(
 					"SELECT COUNT(*) FROM {$msg_table}
-					WHERE conversation_id = %d AND sender_id != %d AND message_type != 'system' AND deleted_for_all = 0 AND id > %d",
+					WHERE conversation_id = %d AND sender_id != %d AND message_type != 'system' AND " . self::visible_sql() . ' AND id > %d',
 					$conversation_id,
 					$user_id,
 					$cleared_up_to
@@ -3517,7 +3551,7 @@ class MessagingService {
 		return (int) $wpdb->get_var(
 			$wpdb->prepare(
 				"SELECT COUNT(*) FROM {$msg_table}
-				WHERE conversation_id = %d AND sender_id != %d AND message_type != 'system' AND created_at > %s AND deleted_for_all = 0 AND id > %d",
+				WHERE conversation_id = %d AND sender_id != %d AND message_type != 'system' AND created_at > %s AND " . self::visible_sql() . ' AND id > %d',
 				$conversation_id,
 				$user_id,
 				$last_read,
@@ -3551,7 +3585,8 @@ class MessagingService {
 		// The mute predicate mirrors is_conversation_muted(): an EXPIRED timed mute
 		// must stop suppressing here too, or the badge keeps undercounting a thread
 		// the member already un-muted by the clock.
-		$count = (int) $wpdb->get_var(
+		$visible = self::visible_sql( 'm' );
+		$count   = (int) $wpdb->get_var(
 			$wpdb->prepare(
 				"SELECT COUNT(*)
 				FROM {$msg_table} m
@@ -3560,7 +3595,7 @@ class MessagingService {
 				AND ( p.is_muted = 0 OR ( p.muted_until IS NOT NULL AND p.muted_until <= UTC_TIMESTAMP() ) )
 				AND m.sender_id != %d
 				AND m.message_type != 'system'
-				AND m.deleted_for_all = 0
+				AND {$visible}
 				AND (p.last_read_at IS NULL OR m.created_at > p.last_read_at)
 				AND m.id > p.cleared_up_to",
 				$user_id,

@@ -57,7 +57,7 @@ $mvs_archive_url = \WPMediaVerse\Core\Plugin::container()->get( 'template_helper
 		$mvs_is_playlist    = 'playlist' === $album_type;
 
 		// A moderator may take someone else's album down, never edit it.
-		$mvs_can_remove_album = $mvs_is_album_owner || ( is_user_logged_in() && current_user_can( 'moderate_mvs_media' ) );
+		$mvs_can_remove_album = \WPMediaVerse\Services\PrivacyService::may_remove_space( $mvs_album_id, get_current_user_id() );
 
 		// Media items in album order, status=publish only. Routes through
 		// AlbumService + MediaRepository::get_batch so the request-scope

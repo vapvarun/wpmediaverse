@@ -519,7 +519,7 @@ final class RestGate {
 				}
 				/** @var \WPMediaVerse\Messaging\MessagingService $messaging */
 				$messaging = Plugin::container()->get( 'messaging' );
-				return self::conversation_peers( $messaging->get_message_conversation_id( $captured ) );
+				return self::conversation_peers( $messaging->get_message_conversation_id( $captured ), $captured );
 		}
 
 		/**
@@ -542,12 +542,16 @@ final class RestGate {
 	}
 
 	/**
-	 * Everyone in a conversation except the actor.
+	 * Who a write in a conversation reaches: the other member of a one-to-one chat.
+	 *
+	 * A block between two members of a group closes nothing for the group, as MessagingService::send_message()
+	 * says. A reaction there still answers to the member who wrote the message.
 	 *
 	 * @param int $conversation_id Conversation ID.
+	 * @param int $message_id      Message reacted to, 0 for the conversation itself.
 	 * @return int[]
 	 */
-	private static function conversation_peers( int $conversation_id ): array {
+	private static function conversation_peers( int $conversation_id, int $message_id = 0 ): array {
 		if ( $conversation_id <= 0 || ! Plugin::container()->has( 'messaging' ) ) {
 			return array();
 		}
@@ -557,6 +561,11 @@ final class RestGate {
 
 		$actor = get_current_user_id();
 		$peers = array();
+
+		if ( ! Plugin::container()->get( 'message_repository' )->is_direct( $conversation_id ) ) {
+			// The actor stands for "nobody else to ask", which is not the unresolved case the gate logs.
+			return array( $message_id > 0 ? (int) ( $messaging->get_message_senders( array( $message_id ) )[ $message_id ] ?? $actor ) : $actor );
+		}
 
 		foreach ( (array) $messaging->get_participants( $conversation_id ) as $participant ) {
 			$id = 0;

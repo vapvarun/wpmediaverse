@@ -310,7 +310,27 @@ class PrivacyService {
 	 * @return bool
 	 */
 	public static function staff_sees( int $user_id, int $media_id = 0 ): bool {
-		return $user_id > 0 && user_can( $user_id, 'moderate_mvs_media', $media_id );
+		return $user_id > 0 && ( user_can( $user_id, 'manage_options' ) || user_can( $user_id, 'moderate_mvs_media', $media_id ) );
+	}
+
+	/**
+	 * Whether a member may take an album or collection down: its owner, or a moderator who can see it.
+	 *
+	 * The delete routes, their can_delete flags and every Delete button ask here.
+	 *
+	 * @since 2.8.3
+	 *
+	 * @param int $post_id Album or collection id.
+	 * @param int $user_id Member.
+	 * @return bool
+	 */
+	public static function may_remove_space( int $post_id, int $user_id ): bool {
+		if ( $user_id <= 0 ) {
+			return false;
+		}
+		return (int) get_post_field( 'post_author', $post_id ) === $user_id
+			|| ( user_can( $user_id, 'moderate_mvs_media' )
+				&& \WPMediaVerse\Core\Plugin::container()->get( 'privacy' )->can_view( $post_id, $user_id, self::SPACE_CPT ) );
 	}
 
 	/**
@@ -356,6 +376,12 @@ class PrivacyService {
 			);
 		} else {
 			$fragment = "( mvpriv.meta_value IS NULL OR mvpriv.meta_value = 'public' )";
+		}
+
+		// A member hidden from this viewer (a block either way, a shadow ban) has no albums here either.
+		list( $hidden_sql, $hidden_ids ) = \WPMediaVerse\Core\Plugin::container()->get( 'media_repository' )->hidden_authors_clause( $wpdb->posts, $user_id );
+		if ( '' !== $hidden_sql ) {
+			$fragment .= ' AND ' . $wpdb->prepare( $hidden_sql, ...$hidden_ids ); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- placeholders only.
 		}
 
 		$join_cb  = static function ( $join ) use ( $wpdb ) {
