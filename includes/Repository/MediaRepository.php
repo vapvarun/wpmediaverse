@@ -1262,10 +1262,13 @@ class MediaRepository implements MediaRepositoryInterface {
 	 *
 	 * @since 2.4.0
 	 *
+	 * @since 2.8.3 Leaves out members hidden from everyone; the board is one shared list.
+	 *
 	 * @param string $window all|30d|7d.
+	 * @param int    $keep   Member whose own rank is asked for: always counted, 0 for the board.
 	 * @return string SQL condition against alias `i`.
 	 */
-	private function ranking_condition( string $window ): string {
+	private function ranking_condition( string $window, int $keep = 0 ): string {
 		global $wpdb;
 
 		$cond = "i.status = 'publish' AND i.moderation_status = 'approved' AND i.privacy = 'public' AND i.post_author > 0";
@@ -1276,6 +1279,11 @@ class MediaRepository implements MediaRepositoryInterface {
 		list( $type_sql, $type_params ) = MediaTypes::in_clause( MediaTypes::MEDIA_LIBRARY, 'i.media_type' );
 
 		$cond .= ' AND ' . (string) $wpdb->prepare( $type_sql, $type_params ); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared
+
+		list( $hidden_sql, $hidden_ids ) = $this->hidden_authors_clause( 'i', 0 );
+		if ( '' !== $hidden_sql ) {
+			$cond .= $wpdb->prepare( " AND ( {$hidden_sql} OR i.post_author = %d )", array_merge( $hidden_ids, array( $keep ) ) ); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders
+		}
 
 		$days = array(
 			'30d' => 30,
@@ -1391,7 +1399,7 @@ class MediaRepository implements MediaRepositoryInterface {
 		$window = in_array( $window, array( 'all', '30d', '7d' ), true ) ? $window : 'all';
 
 		$index = $wpdb->prefix . 'mvs_media_index';
-		$cond  = $this->ranking_condition( $window );
+		$cond  = $this->ranking_condition( $window, $user_id );
 
 		if ( 'media_count' === $metric ) {
 			// phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.DirectDatabaseQuery.NoCaching
@@ -1950,10 +1958,10 @@ class MediaRepository implements MediaRepositoryInterface {
 		$params[] = 'publish';
 
 		if ( $public_only ) {
-			$where[]  = 'privacy = %s';
-			$params[] = 'public';
-			$where[]  = 'moderation_status = %s';
-			$params[] = 'approved';
+			$where[]                         = 'privacy = %s';
+			$params[]                        = 'public';
+			$where[]                         = 'moderation_status = %s';
+			$params[]                        = 'approved';
 			list( $hidden_sql, $hidden_ids ) = $this->hidden_authors_clause( '', (int) ( $args['viewer_id'] ?? 0 ) );
 			if ( '' !== $hidden_sql ) {
 				$where[] = $hidden_sql;
@@ -6586,6 +6594,9 @@ class MediaRepository implements MediaRepositoryInterface {
 		// The cloud is one cached list for every viewer, so it counts only what
 		// anyone may see: a tag used only on private items is not shown.
 		list( $public_sql ) = $this->explore_privacy_clause( 'm', 0 );
+		// The site-wide cloud leaves out members hidden from everyone; a profile's own tags stay as they are.
+		list( $hidden_sql, $hidden_ids ) = $author_id > 0 ? array( '', array() ) : $this->hidden_authors_clause( 'm', 0 );
+		$hidden_sql                      = '' !== $hidden_sql ? "AND {$hidden_sql}" : '';
 		// One member's tags (author_date index), for a profile.
 		$author_sql    = $author_id > 0 ? 'AND m.post_author = %d' : '';
 		$author_params = $author_id > 0 ? array( $author_id ) : array();
@@ -6601,11 +6612,12 @@ class MediaRepository implements MediaRepositoryInterface {
 				  AND m.status = 'publish'
 				  AND m.moderation_status = 'approved'
 				  AND {$public_sql}
+				  {$hidden_sql}
 				  {$author_sql}
 				GROUP BY t.term_id
 			) AS qualifying";
 
-		$type_params = array_merge( $type_params, $author_params );
+		$type_params = array_merge( $type_params, $hidden_ids, $author_params );
 
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL
 		return (int) $wpdb->get_var( $type_params ? $wpdb->prepare( $sql, $type_params ) : $sql );
@@ -6646,7 +6658,10 @@ class MediaRepository implements MediaRepositoryInterface {
 		// The cloud is one cached list for every viewer, so it counts only what
 		// anyone may see: a tag used only on private items is not shown.
 		list( $public_sql ) = $this->explore_privacy_clause( 'm', 0 );
-		$author_sql         = $author_id > 0 ? 'AND m.post_author = %d' : '';
+		// The site-wide cloud leaves out members hidden from everyone; a profile's own tags stay as they are.
+		list( $hidden_sql, $hidden_ids ) = $author_id > 0 ? array( '', array() ) : $this->hidden_authors_clause( 'm', 0 );
+		$hidden_sql                      = '' !== $hidden_sql ? "AND {$hidden_sql}" : '';
+		$author_sql                      = $author_id > 0 ? 'AND m.post_author = %d' : '';
 
 		$sql = "SELECT t.term_id, t.name, t.slug, COUNT(*) AS media_count
 			FROM {$wpdb->term_relationships} tr
@@ -6658,12 +6673,13 @@ class MediaRepository implements MediaRepositoryInterface {
 			AND m.status = 'publish'
 			AND m.moderation_status = 'approved'
 			AND {$public_sql}
+			{$hidden_sql}
 			{$author_sql}
 			GROUP BY t.term_id, t.name, t.slug
 			ORDER BY media_count DESC, MAX(m.created_at) DESC, t.name ASC
 			LIMIT %d";
 
-		$params   = array_merge( $type_params, $author_id > 0 ? array( $author_id ) : array() );
+		$params   = array_merge( $type_params, $hidden_ids, $author_id > 0 ? array( $author_id ) : array() );
 		$params[] = $limit;
 
 		$rows = $wpdb->get_results( $wpdb->prepare( $sql, $params ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL

@@ -67,4 +67,34 @@ class ProfileTagCloudTest extends \WP_UnitTestCase {
 		$this->assertContains( 'sunsets', $slugs( $repo->tag_cloud( 20 ) ), 'Without an author the whole library is offered.' );
 		$this->assertContains( 'portraits', $slugs( $repo->tag_cloud( 20 ) ) );
 	}
+
+	/**
+	 * A member a community plugin hides from everyone is on neither the site-wide tag cloud nor the
+	 * leaderboard, and still sees their own tags and rank.
+	 */
+	public function test_a_member_hidden_from_everyone_is_on_no_shared_list(): void {
+		$repo   = Plugin::container()->get( 'media_repository' );
+		$hidden = self::factory()->user->create( array( 'role' => 'author' ) );
+		$shown  = self::factory()->user->create( array( 'role' => 'author' ) );
+		$this->tagged_media( $hidden, 'hidden-tag' );
+		$this->tagged_media( $shown, 'shown-tag' );
+		$board  = static fn(): array => wp_list_pluck( $repo->author_leaderboard( 'media_count', 'all', 100 )['rows'], 'user_id' );
+		$slugs  = static fn( int $author = 0 ): array => wp_list_pluck( $repo->tag_cloud( 200, null, $author ), 'slug' );
+		$ranked = $repo->author_leaderboard( 'media_count', 'all' )['total'];
+		$tags   = $repo->tag_cloud_total();
+		$this->assertContains( $hidden, $board() );
+
+		$repo::reset_test_cache();
+		add_filter( 'mvs_blocked_either_way_ids', static fn( $ids ) => array_merge( $ids, array( $hidden ) ) );
+
+		$this->assertNotContains( $hidden, $board() );
+		$this->assertContains( $shown, $board() );
+		$this->assertSame( $ranked - 1, $repo->author_leaderboard( 'media_count', 'all' )['total'] );
+		$this->assertNotContains( 'hidden-tag', $slugs() );
+		$this->assertContains( 'shown-tag', $slugs() );
+		$this->assertSame( $tags - 1, $repo->tag_cloud_total() );
+		$this->assertContains( 'hidden-tag', $slugs( $hidden ) );
+		$this->assertSame( 1, $repo->author_leaderboard_rank( 'media_count', 'all', $hidden )['score'] );
+		$repo::reset_test_cache();
+	}
 }
