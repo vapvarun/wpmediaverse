@@ -95,10 +95,10 @@ final class PublicListing {
 		);
 		$hidden = self::hidden_authors( (array) $query->get( 'author__not_in' ) );
 		$named  = array_map( 'intval', array_merge( wp_parse_list( (string) $query->get( 'author' ) ), (array) $query->get( 'author__in' ) ) );
-		$named  = array_filter( $named, static fn( int $id ): bool => $id > 0 );
-		// WP_Query ignores the authors it is asked for once some are left out, so a listing of named
-		// members takes the hidden ones off that list instead.
-		if ( ! $named || $query->get( 'author__not_in' ) ) {
+		$named  = array_filter( $named );
+		// WP_Query ignores the authors it is asked for once some are left out (a minus sign leaves one
+		// out too), so a listing of named members only takes the hidden ones off that list instead.
+		if ( ! $named || min( $named ) < 0 || $query->get( 'author__not_in' ) ) {
 			$query->set( 'author__not_in', $hidden );
 		} elseif ( array_intersect( $named, $hidden ) ) {
 			$seen = array_values( array_diff( $named, $hidden ) );

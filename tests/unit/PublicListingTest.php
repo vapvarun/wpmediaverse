@@ -53,6 +53,7 @@ class PublicListingTest extends WP_UnitTestCase {
 		$this->assertSame( array( $one ), $feed( array( 'author__in' => array( $users[0], $users[2] ) ) ) );
 		$this->assertSame( array(), $feed( array( 'author' => $users[2] ) ), 'A hidden member lists nothing.' );
 		$this->assertSame( array( $two ), $feed( array( 'author' => '-' . $users[0] ) ), 'Leaving someone out still works.' );
+		$this->assertNotContains( $three, $feed( array( 'author' => $users[0] . ',-' . $users[1] ) ), 'Naming one and leaving one out never lists the hidden member.' );
 		remove_filter( 'mvs_blocked_either_way_ids', $hide );
 	}
 }
