@@ -142,6 +142,8 @@ Reaction emoji are Microsoft Fluent Emoji (https://github.com/microsoft/fluentui
 * Fix      - A block between two members of a group chat no longer stops them writing to the group.
 * Fix      - A message request can be reported, and a deleted message no longer counts as unread.
 * Fix      - Photos on your own album page fill the row like they do for visitors.
+* Fix      - Reordering an album keeps a move made just before Load More, and a tap on a photo while reordering no longer opens it.
+* Fix      - Comment previews and feeds of one member's albums follow the same member rules as every other list.
 * Dev      - `GET /feed` takes a `type`: `media_upload`, `media_reaction`, `media_comment` or `user_follow`.
 * Dev      - New filter `mvs_can_react`: a host plugin can close an item to new reactions. `GET /media/{id}` says so in `can_comment` and `can_react`.
 * Dev      - A photo's `album` in the REST reply has `link` and `inherits_privacy`.

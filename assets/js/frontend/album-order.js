@@ -68,7 +68,10 @@
 					if ( ! res.ok ) {
 						throw new Error();
 					}
-					list.mvsSavedOrder = order;
+					// Items that arrived while this was saving stay in the known order, after these.
+					list.mvsSavedOrder = order.concat( list.mvsSavedOrder.filter( function ( id ) {
+						return -1 === order.indexOf( id );
+					} ) );
 					// The lightbox steps through the page's order.
 					window.mvsGridRegistry = order.slice();
 					say( i18n.saved );
@@ -150,11 +153,19 @@
 		}
 	} );
 
-	// Load More appended items while arranging: they join in.
+	// Load More appended items while arranging: they join in at the end. The saved order only grows; taking it from
+	// the page again would count a move that is still waiting to be saved as saved, and it would be lost.
 	document.addEventListener( 'mvs:items-appended', function ( e ) {
 		var list = e.target;
 		if ( list.classList && list.classList.contains( 'is-arranging' ) ) {
-			arrange( list, true );
+			items( list ).forEach( function ( el ) {
+				var id = parseInt( el.dataset.mvsOrderItem, 10 );
+				el.draggable = true;
+				if ( -1 === list.mvsSavedOrder.indexOf( id ) ) {
+					list.mvsSavedOrder.push( id );
+				}
+			} );
+			syncEnds( list );
 		}
 	} );
 } )();

@@ -563,18 +563,25 @@ class CommentService {
 	 *
 	 * @since 2.7.1
 	 *
-	 * @param int[] $media_ids Media ids (a page of cards).
-	 * @param int   $per_media Comments per media, newest first.
+	 * @since 2.8.3 Takes the viewer.
+	 *
+	 * @param int[]    $media_ids Media ids (a page of cards).
+	 * @param int      $per_media Comments per media, newest first.
+	 * @param int|null $viewer_id Viewer (0 for a visitor): leaves out members hidden from them, as get_for_media() does.
 	 * @return array<int, array<int, array<string, mixed>>> media_id => formatted comments.
 	 */
-	public function get_previews_for_media( array $media_ids, int $per_media = 2 ): array {
+	public function get_previews_for_media( array $media_ids, int $per_media = 2, ?int $viewer_id = null ): array {
 		$ids       = array_values( array_unique( array_filter( array_map( 'intval', $media_ids ) ) ) );
 		$per_media = max( 1, $per_media );
 		if ( ! $ids ) {
 			return array();
 		}
 
-		$media_of = \WPMediaVerse\Core\Plugin::container()->get( 'media_repository' )->newest_comment_ids_per_media( $ids, $per_media, self::MEDIA_META_KEY, self::COMMENT_TYPE );
+		$hidden = null === $viewer_id || \WPMediaVerse\Services\PrivacyService::staff_sees( $viewer_id )
+			? array()
+			: array_flip( \WPMediaVerse\Core\Plugin::container()->get( 'reports' )->get_blocked_either_way_ids( $viewer_id ) );
+		// Two spare per media, so a preview survives the newest one or two being from someone hidden.
+		$media_of = \WPMediaVerse\Core\Plugin::container()->get( 'media_repository' )->newest_comment_ids_per_media( $ids, $per_media + ( $hidden ? 2 : 0 ), self::MEDIA_META_KEY, self::COMMENT_TYPE );
 		if ( ! $media_of ) {
 			return array();
 		}
@@ -600,7 +607,10 @@ class CommentService {
 
 		$out = array();
 		foreach ( $comments as $comment ) {
-			$out[ $media_of[ (int) $comment->comment_ID ] ][] = $this->format_comment_with_replies( $comment, array() );
+			$media_id = $media_of[ (int) $comment->comment_ID ];
+			if ( ! isset( $hidden[ (int) $comment->user_id ] ) && count( $out[ $media_id ] ?? array() ) < $per_media ) {
+				$out[ $media_id ][] = $this->format_comment_with_replies( $comment, array() );
+			}
 		}
 
 		return $out;
@@ -851,7 +861,7 @@ class CommentService {
 		$queries = new \WPMediaVerse\Repository\MediaIntegrityRepository();
 
 		// Every media item, not only those with a stats row: a never-viewed item with comments has none.
-		$rows = $queries->stored_comment_counts( $after_media_id, $limit );
+		$rows    = $queries->stored_comment_counts( $after_media_id, $limit );
 		$stopped = array(
 			'scanned' => 0,
 			'fixed'   => 0,

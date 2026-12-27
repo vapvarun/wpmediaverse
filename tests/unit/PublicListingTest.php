@@ -32,4 +32,27 @@ class PublicListingTest extends WP_UnitTestCase {
 		$collections = ( new WP_Query( apply_filters( 'wp_sitemaps_posts_query_args', array( 'post_type' => 'mvs_collection', 'fields' => 'ids', 'posts_per_page' => 50 ), 'mvs_collection' ) ) )->posts;
 		$this->assertNotContains( $favorite, $collections );
 	}
+
+	public function test_a_feed_of_named_members_keeps_to_them_when_someone_is_hidden(): void {
+		$album = static fn( int $author ): int => self::factory()->post->create( array( 'post_type' => 'mvs_album', 'post_status' => 'publish', 'post_author' => $author ) );
+		$users = self::factory()->user->create_many( 3 );
+		$one   = $album( $users[0] );
+		$two   = $album( $users[1] );
+		$three = $album( $users[2] );
+		$feed  = static function ( array $args ): array {
+			$ids = wp_list_pluck( ( new WP_Query( $args + array( 'post_type' => 'mvs_album', 'feed' => 'rss2' ) ) )->posts, 'ID' );
+			sort( $ids );
+			return $ids;
+		};
+		$hide = static fn( array $ids ): array => array_merge( $ids, array( $users[2] ) );
+		add_filter( 'mvs_blocked_either_way_ids', $hide );
+		\WPMediaVerse\Core\Plugin::container()->get( 'reports' );
+
+		$this->assertSame( array( $one, $two ), $feed( array() ), 'Everyone but the hidden member.' );
+		$this->assertSame( array( $one ), $feed( array( 'author' => $users[0] ) ) );
+		$this->assertSame( array( $one ), $feed( array( 'author__in' => array( $users[0], $users[2] ) ) ) );
+		$this->assertSame( array(), $feed( array( 'author' => $users[2] ) ), 'A hidden member lists nothing.' );
+		$this->assertSame( array( $two ), $feed( array( 'author' => '-' . $users[0] ) ), 'Leaving someone out still works.' );
+		remove_filter( 'mvs_blocked_either_way_ids', $hide );
+	}
 }

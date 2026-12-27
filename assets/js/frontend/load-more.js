@@ -117,6 +117,11 @@
 		if ( e.target.closest( 'button, input, textarea, select, label, [contenteditable]' ) ) {
 			return;
 		}
+		// The owner is arranging this album: a tap beside the arrows opens nothing.
+		if ( gridContainer.closest( '.is-arranging' ) ) {
+			e.preventDefault();
+			return;
+		}
 
 		var mediaId = parseInt( card.dataset.mediaId, 10 );
 		// Never cancel a click nothing will handle: without the lightbox the

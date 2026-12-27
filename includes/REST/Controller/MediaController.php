@@ -2518,25 +2518,15 @@ class MediaController extends WP_REST_Controller {
 	public static function prime_preview_comments( array $media_ids, int $viewer_id ): void {
 		self::$preview_comment_map = array();
 		$container                 = Plugin::container();
-		// Three per media, so a preview survives the newest one or two being from a blocked member.
-		$previews = $container->get( 'comments' )->get_previews_for_media( $media_ids, 3 );
-		if ( ! $previews ) {
-			return;
-		}
-		$hidden = array_flip( $container->get( 'reports' )->get_blocked_either_way_ids( $viewer_id ) );
-		foreach ( $previews as $media_id => $comments ) {
-			foreach ( $comments as $comment ) {
-				if ( isset( $hidden[ (int) $comment['author'] ] ) ) {
-					continue;
-				}
-				self::$preview_comment_map[ (int) $media_id ] = array(
-					'id'            => (int) $comment['id'],
-					'author_name'   => (string) $comment['author_name'],
-					'author_avatar' => (string) $comment['author_avatar'],
-					'content'       => wp_html_excerpt( wp_strip_all_tags( (string) $comment['content'] ), 140, '…' ),
-				);
-				break;
-			}
+		foreach ( $container->get( 'comments' )->get_previews_for_media( $media_ids, 1, $viewer_id ) as $media_id => $comments ) {
+			$comment = $comments[0];
+
+			self::$preview_comment_map[ (int) $media_id ] = array(
+				'id'            => (int) $comment['id'],
+				'author_name'   => (string) $comment['author_name'],
+				'author_avatar' => (string) $comment['author_avatar'],
+				'content'       => wp_html_excerpt( wp_strip_all_tags( (string) $comment['content'] ), 140, '…' ),
+			);
 		}
 	}
 

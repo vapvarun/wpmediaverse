@@ -93,7 +93,18 @@ final class PublicListing {
 				)
 				: self::meta_query()
 		);
-		$query->set( 'author__not_in', self::hidden_authors( (array) $query->get( 'author__not_in' ) ) );
+		$hidden = self::hidden_authors( (array) $query->get( 'author__not_in' ) );
+		$named  = array_map( 'intval', array_merge( wp_parse_list( (string) $query->get( 'author' ) ), (array) $query->get( 'author__in' ) ) );
+		$named  = array_filter( $named, static fn( int $id ): bool => $id > 0 );
+		// WP_Query ignores the authors it is asked for once some are left out, so a listing of named
+		// members takes the hidden ones off that list instead.
+		if ( ! $named || $query->get( 'author__not_in' ) ) {
+			$query->set( 'author__not_in', $hidden );
+		} elseif ( array_intersect( $named, $hidden ) ) {
+			$seen = array_values( array_diff( $named, $hidden ) );
+			$query->set( 'author', '' );
+			$query->set( 'author__in', $seen ? $seen : array( 0 ) );
+		}
 	}
 
 	/**
@@ -105,7 +116,7 @@ final class PublicListing {
 	 */
 	public static function filter_sitemap( $args, $post_type ) {
 		if ( in_array( $post_type, self::POST_TYPES, true ) ) {
-			$args['meta_query'] = self::meta_query(); // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_query -- bounded by the sitemap page size.
+			$args['meta_query']     = self::meta_query(); // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_query -- bounded by the sitemap page size.
 			$args['author__not_in'] = self::hidden_authors( (array) ( $args['author__not_in'] ?? array() ) );
 			// A community closed to this visitor names none of them.
 			if ( \WPMediaVerse\REST\CommunityPrivacyGate::is_closed_to_visitor() ) {
