@@ -197,6 +197,54 @@ class MessagingReactionUpdatesTest extends WP_UnitTestCase {
 	}
 
 	/**
+	 * A deleted or unsent message is one note: no reactions, no quote, and no new reaction, in the
+	 * thread and in the live poll.
+	 *
+	 * @dataProvider ways_to_remove
+	 *
+	 * @param string $remove Service method.
+	 * @return void
+	 */
+	public function test_a_removed_message_has_no_reactions_or_quote( string $remove ): void {
+		$thread = (int) $this->service->find_or_create_conversation( $this->author, $this->reactor )['conversation_id'];
+		$reply  = (int) $this->service->send_message( $thread, $this->author, array( 'content' => 'a reply', 'parent_id' => $this->message_id ) )['message_id'];
+		$this->assertTrue( $this->service->add_reaction( $reply, $this->reactor, 'like' ) );
+		$this->service->$remove( $reply, $this->author );
+
+		foreach ( array( $this->service->get_messages( $thread, $this->reactor ), $this->service->poll( $this->reactor, gmdate( 'Y-m-d H:i:s', time() - 60 ) ) ) as $rows ) {
+			$row = array_column( $rows, null, 'id' )[ $reply ];
+			$this->assertSame( '', $row->content );
+			$this->assertSame( array(), $row->reactions );
+			$this->assertObjectNotHasProperty( 'parent_preview', $row );
+		}
+		$this->assertFalse( $this->service->add_reaction( $reply, $this->reactor, 'love' ) );
+	}
+
+	/**
+	 * @return array<string,array{string}>
+	 */
+	public static function ways_to_remove(): array {
+		return array(
+			'delete' => array( 'delete_message' ),
+			'unsend' => array( 'unsend_message' ),
+		);
+	}
+
+	/**
+	 * Both addresses answer with the same list.
+	 *
+	 * @return void
+	 */
+	public function test_conversations_answer_at_both_addresses(): void {
+		wp_set_current_user( $this->author );
+		$mine = rest_do_request( new \WP_REST_Request( 'GET', '/mvs/v1/me/conversations' ) );
+		$list = rest_do_request( new \WP_REST_Request( 'GET', '/mvs/v1/conversations' ) );
+		$this->assertSame( 200, $list->get_status() );
+		$this->assertCount( 1, $list->get_data() );
+		$this->assertEquals( $mine->get_data(), $list->get_data() );
+	}
+
+	/**
 	 * The emoji and the name of one reaction are the same reaction: one from an app and one from the
 	 * website count as 2, in the thread and in the live poll. The emoji row is written straight to the
 	 * table, as sites have it from before 2.8.2.

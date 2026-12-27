@@ -323,6 +323,7 @@ function enrichMessage( msg ) {
 		msg.content      = '';
 		msg.message_type = 'text';
 		msg.metadata     = null;
+		msg.reactions    = [];
 	}
 	// A message can outlive the file it carried: the media was deleted, or the
 	// attachment was removed. The server then sends no attachment/media_share
@@ -337,7 +338,7 @@ function enrichMessage( msg ) {
 	}
 	msg.showMenu   = false;
 	msg.noMenu     = true;
-	msg.hasReply   = !! msg.parent_id && msg.parent_id !== '0';
+	msg.hasReply   = ! msg.isDeleted && !! msg.parent_id && msg.parent_id !== '0';
 	msg.noReply    = ! msg.hasReply;
 	msg.hasReactions = Array.isArray( msg.reactions ) && msg.reactions.length > 0;
 	msg.noReactions  = ! msg.hasReactions;

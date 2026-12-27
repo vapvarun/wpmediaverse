@@ -123,34 +123,36 @@ class MessagingController extends WP_REST_Controller {
 	 * Conversation routes: list, create, read, update and delete a conversation.
 	 */
 	private function register_conversation_routes(): void {
-		// GET /me/conversations
-		register_rest_route(
-			$this->namespace,
-			'/me/conversations',
-			array(
-				'methods'             => WP_REST_Server::READABLE,
-				'callback'            => array( $this, 'list_conversations' ),
-				'permission_callback' => array( $this, 'check_auth' ),
-				'args'                => array(
-					'tab'      => array(
-						'type'    => 'string',
-						'default' => 'all',
-						'enum'    => array( 'all', 'unread', 'requests', 'archived' ),
+		// GET /me/conversations, and the same list at /conversations beside its POST.
+		foreach ( array( '/me/conversations', '/conversations' ) as $route ) {
+			register_rest_route(
+				$this->namespace,
+				$route,
+				array(
+					'methods'             => WP_REST_Server::READABLE,
+					'callback'            => array( $this, 'list_conversations' ),
+					'permission_callback' => array( $this, 'check_auth' ),
+					'args'                => array(
+						'tab'      => array(
+							'type'    => 'string',
+							'default' => 'all',
+							'enum'    => array( 'all', 'unread', 'requests', 'archived' ),
+						),
+						'per_page' => array(
+							'type'    => 'integer',
+							'default' => 20,
+							'minimum' => 1,
+							'maximum' => 50,
+						),
+						'page'     => array(
+							'type'    => 'integer',
+							'default' => 1,
+							'minimum' => 1,
+						),
 					),
-					'per_page' => array(
-						'type'    => 'integer',
-						'default' => 20,
-						'minimum' => 1,
-						'maximum' => 50,
-					),
-					'page'     => array(
-						'type'    => 'integer',
-						'default' => 1,
-						'minimum' => 1,
-					),
-				),
-			)
-		);
+				)
+			);
+		}
 
 		// POST /conversations
 		register_rest_route(

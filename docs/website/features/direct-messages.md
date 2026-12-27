@@ -153,7 +153,7 @@ There are three ways to start or open a conversation:
 | Emoji reactions | React to individual messages with any emoji |
 | Typing indicators | Shows a live indicator when the other user is typing |
 | Read receipts | Delivered and read timestamps shown per message |
-| Message deletion | One "for everyone" control on your own message: **Unsend** within 15 minutes of sending removes the message and any attached file; after that, **Delete** replaces its content with "This message was deleted". Both ask before they act |
+| Message deletion | One "for everyone" control on your own message: **Unsend** within 15 minutes of sending removes the message and any attached file; after that, **Delete** removes the message. Both leave "This message was deleted" in its place, with no reactions, and ask before they act |
 
 ## Conversation Management
 
@@ -223,6 +223,8 @@ Start a new conversation.
 ---
 
 ### GET /me/conversations
+
+`GET /conversations` answers the same.
 
 List all conversations for the current user. Excludes archived conversations unless `?include_archived=1` is passed.
 
@@ -331,9 +333,7 @@ Soft-delete a message. Requires ownership of the message. The message record is 
 
 ### DELETE /messages/{id}/unsend
 
-Hard-delete a message. Only available within 15 minutes after sending. Requires ownership of the message. The message record is permanently removed.
-
-**Response:** `204 No Content`
+Remove a message and its attached file for everyone. Only available within 15 minutes after sending. Requires ownership of the message. The message stays in the thread with empty content, no reactions and `deleted_for_all` set to `1`.
 
 ---
 

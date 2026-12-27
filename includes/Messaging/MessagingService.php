@@ -2586,10 +2586,10 @@ class MessagingService {
 			$msg->created_at_gmt = self::to_iso8601( (string) $msg->created_at );
 
 			// Get reactions.
-			$msg->reactions = $reactions_by_message[ (int) $msg->id ] ?? array();
+			$msg->reactions = $is_hidden ? array() : ( $reactions_by_message[ (int) $msg->id ] ?? array() );
 
 			// Get parent message preview for reply-to.
-			if ( $msg->parent_id ) {
+			if ( $msg->parent_id && ! $is_hidden ) {
 				$msg->parent_preview = $this->get_message_preview( (int) $msg->parent_id, (int) $msg->conversation_id );
 			}
 
@@ -3144,6 +3144,8 @@ class MessagingService {
 	 * reacting in threads a member is still shown - the hole being closed is
 	 * people who were NEVER in the conversation.
 	 *
+	 * A deleted or unsent message takes no reaction, the same as is_hidden().
+	 *
 	 * @since 2.4.2
 	 *
 	 * @param int $message_id Message ID.
@@ -3166,6 +3168,8 @@ class MessagingService {
 				     ON p.conversation_id = m.conversation_id
 				  WHERE m.id = %d
 				    AND p.user_id = %d
+				    AND m.is_deleted = 0
+				    AND m.deleted_for_all = 0
 				  LIMIT 1",
 				$message_id,
 				$user_id
@@ -3667,7 +3671,7 @@ class MessagingService {
 			}
 			// Additive UTC-ISO timestamp for the app (stored value is UTC but unmarked).
 			$msg->created_at_gmt = self::to_iso8601( (string) $msg->created_at );
-			$msg->reactions      = $this->get_message_reactions( (int) $msg->id );
+			$msg->reactions      = $hidden ? array() : $this->get_message_reactions( (int) $msg->id );
 			// Don't ship attachment/media data for unsent messages either.
 			if ( $msg->attachment_id && ! $hidden ) {
 				$msg->attachment = $this->get_attachment_data( (int) $msg->attachment_id );
@@ -3676,7 +3680,7 @@ class MessagingService {
 				$msg->media_share = $this->get_media_share_data( (int) $msg->media_id, $user_id );
 				$this->attach_from_media( $msg );
 			}
-			if ( $msg->parent_id ) {
+			if ( $msg->parent_id && ! $hidden ) {
 				$msg->parent_preview = $this->get_message_preview( (int) $msg->parent_id, (int) $msg->conversation_id );
 			}
 		}
