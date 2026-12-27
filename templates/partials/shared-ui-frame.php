@@ -264,6 +264,7 @@ wp_interactivity_state(
 							<line x1="12" y1="3" x2="12" y2="15"></line>
 						</svg>
 						<p><?php esc_html_e( 'Drag & drop files here or click to browse', 'wpmediaverse' ); ?></p>
+						<p class="mvs-upload-limits"><?php echo esc_html( \WPMediaVerse\Core\TemplateHelpers::upload_limits_text() ); ?></p>
 					</div>
 				</div>
 

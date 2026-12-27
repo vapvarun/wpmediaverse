@@ -828,6 +828,7 @@ wp_interactivity_state(
 				<input type="file" multiple accept="<?php echo esc_attr( \WPMediaVerse\Services\UploadService::accept_attribute( $mvs_allowed_mimes ) ); ?>" class="mvs-upload-file-input" style="display:none"
 					data-wp-on--change="actions.handleUploadFileSelect" />
 			</div>
+			<p class="mvs-upload-limits"><?php echo esc_html( \WPMediaVerse\Core\TemplateHelpers::upload_limits_text() ); ?></p>
 			<?php
 			// Real labels, visually hidden. A placeholder is a HINT: it vanishes
 			// on the first keystroke, so a screen-reader user never hears the

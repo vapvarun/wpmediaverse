@@ -340,6 +340,11 @@ body:has(.mvs-chat-panel[data-open="true"]):not(:has(.mvs-chat-root--left)) .mvs
 	font-size: 14px;
 }
 
+.mvs-modal-dropzone-placeholder .mvs-upload-limits {
+	margin-block-start: 4px;
+	font-size: 13px;
+}
+
 /* ─── Previews ─── */
 .mvs-modal-previews {
 	display: flex;

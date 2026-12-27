@@ -166,9 +166,25 @@ class GlobalGridLookAheadTest extends WP_UnitTestCase {
 
 		$empty = $this->get( array( 'media_type' => 'audio' ) );
 		$this->assertSame( array(), $empty->get_data() );
-		$this->assertSame( 0, (int) $empty->get_headers()['X-WP-Total'] );
 		$this->assertSame( 0, (int) $empty->get_headers()['X-WP-TotalPages'] );
 		$this->assertFalse( $this->counted_index() );
+	}
+
+	/**
+	 * The site feed is not counted, so it states no total; the ability still says whether more follows.
+	 */
+	public function test_an_uncounted_listing_sends_no_total(): void {
+		wp_set_current_user( self::factory()->user->create( array( 'role' => 'administrator' ) ) );
+		foreach ( array( 1, 2 ) as $page ) {
+			$args = array(
+				'per_page' => 1,
+				'page'     => $page,
+			);
+			$this->assertArrayNotHasKey( 'X-WP-Total', $this->get( $args )->get_headers() );
+			$list = wp_get_ability( 'wpmediaverse/list-media' )->execute( $args );
+			$this->assertTrue( $list['has_more'] );
+			$this->assertSame( $page + 1, $list['total'] );
+		}
 	}
 
 	public function test_one_members_listing_keeps_its_exact_count(): void {

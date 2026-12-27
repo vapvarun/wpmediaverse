@@ -794,7 +794,10 @@ class MediaController extends WP_REST_Controller {
 		}
 
 		$response = rest_ensure_response( $items );
-		$response->header( 'X-WP-Total', $total );
+		// Without an author nothing was counted, so there is no total to state: only whether a page follows.
+		if ( $author ) {
+			$response->header( 'X-WP-Total', $total );
+		}
 		$response->header( 'X-WP-TotalPages', (int) ceil( $total / $per_page ) );
 		// Only the newest-first date order takes `after`. The cursor is the last id the query read, before
 		// `mvs_feed_media_ids` (a boost can add an older item) or prepare (an item can drop out) changed the page.

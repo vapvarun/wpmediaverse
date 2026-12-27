@@ -2329,12 +2329,15 @@ class Abilities {
 			}
 			$items[] = $item;
 		}
-		$total = isset( $result['headers']['X-WP-Total'] ) ? (int) $result['headers']['X-WP-Total'] : count( $items );
-		$out   = array(
+		$headers = (array) $result['headers'];
+		$pages   = (int) ( $headers['X-WP-TotalPages'] ?? ceil( (int) ( $headers['X-WP-Total'] ?? count( $items ) ) / max( 1, (int) $input['per_page'] ) ) );
+		$more    = $input['page'] < $pages;
+		$out     = array(
 			'items'       => $items,
-			'total'       => $total,
-			'total_pages' => (int) ( $result['headers']['X-WP-TotalPages'] ?? ( $input['per_page'] > 0 ? (int) ceil( $total / $input['per_page'] ) : 1 ) ),
-			'has_more'    => $input['page'] * $input['per_page'] < $total,
+			// A list that is not counted has no total header: at least the rows so far.
+			'total'       => (int) ( $headers['X-WP-Total'] ?? ( $input['page'] - 1 ) * $input['per_page'] + count( $items ) + ( $more ? 1 : 0 ) ),
+			'total_pages' => $pages,
+			'has_more'    => $more,
 		);
 		if ( isset( $row['more_url'] ) && is_callable( $row['more_url'] ) ) {
 			$out['more_url'] = (string) call_user_func( $row['more_url'], $input );

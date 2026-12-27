@@ -1666,6 +1666,38 @@ class TemplateHelpers implements TemplateHelpersInterface {
 	}
 
 	/**
+	 * What an upload surface takes, on one line: "JPG, PNG, MP4 up to 2 MB". The owner's types and the
+	 * member's size limit, as the upload check reads them.
+	 *
+	 * @since 2.8.3
+	 *
+	 * @return string Plain text, or '' when no type is allowed.
+	 */
+	public static function upload_limits_text(): string {
+		$mimes = \WPMediaVerse\Services\UploadService::picker_mimes();
+		$map   = \WPMediaVerse\Services\UploadService::mime_extension_map();
+		$types = array();
+		foreach ( $mimes as $mime ) {
+			$types[] = isset( $map[ $mime ] ) ? strtok( $map[ $mime ], ',' ) : (string) wp_get_default_extension_for_mime_type( $mime );
+			if ( 'video/mp4' === $mime && \WPMediaVerse\Services\UploadService::allows_quicktime( $mimes ) ) {
+				$types[] = 'mov';
+			}
+		}
+		$types = array_unique( array_filter( array_map( static fn( string $type ): string => strtoupper( ltrim( $type, '.' ) ), $types ) ) );
+		if ( array() === $types ) {
+			return '';
+		}
+
+		$size = \WPMediaVerse\Core\SettingsHelper::get_max_upload_size( get_current_user_id() );
+		return sprintf(
+			/* translators: 1: file types, e.g. JPG, PNG, MP4. 2: largest file size, e.g. 2 MB. */
+			__( '%1$s up to %2$s', 'wpmediaverse' ),
+			implode( ', ', $types ),
+			size_format( $size, $size % MB_IN_BYTES ? 1 : 0 )
+		);
+	}
+
+	/**
 	 * A gallery tile's badge: its count, and for a mix of kinds one icon per kind with the kinds in its title.
 	 * Mirrored by card-builders.js for tiles drawn in the browser.
 	 *

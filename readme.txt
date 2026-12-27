@@ -129,6 +129,7 @@ Reaction emoji are Microsoft Fluent Emoji (https://github.com/microsoft/fluentui
 
 * Improve  - The mobile app shows your site logo when no app logo is set.
 * Improve  - The photo edit window links to the album that sets who can see the photo.
+* Improve  - Every upload box says which file types it takes and how large a file can be.
 * Fix      - With BuddyNext active, the chat button, messages and media buttons use the community's color; without it, the chat button uses the theme's on every page.
 * Fix      - Saved links follow who can see an item now, not who could when the link was made.
 * Fix      - Members hidden by the community plugin are left out of every list, for visitors too.
@@ -136,6 +137,7 @@ Reaction emoji are Microsoft Fluent Emoji (https://github.com/microsoft/fluentui
 * Dev      - `GET /feed` takes a `type`: `media_upload`, `media_reaction`, `media_comment` or `user_follow`.
 * Dev      - A photo's `album` in the REST reply has `link` and `inherits_privacy`.
 * Dev      - `user_can( $user, 'moderate_mvs_media', $media_id )` is asked per item, so `user_has_cap` can answer for one item (0 for every item).
+* Dev      - `GET /media` without `author` no longer sends `X-WP-Total`: it was an estimate that changed with every page. `X-WP-TotalPages` still says whether more follow.
 * Dev      - `GET /conversations` returns the member's conversations, the same as `GET /me/conversations`.
 
 = 2.8.2 - December 2026 =

@@ -39,6 +39,12 @@
 	display: none;
 }
 
+.mvs-upload-limits {
+	margin: 0 0 8px;
+	font-size: 13px;
+	color: var(--mvs-text-secondary);
+}
+
 .mvs-upload-input {
 	display: none;
 }

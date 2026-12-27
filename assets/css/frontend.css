@@ -5923,6 +5923,17 @@ a.mvs-dashboard-card-title:hover {
     color: var(--mvs-text-secondary);
 }
 
+.mvs-upload-limits {
+    margin: 0;
+    font-size: 13px;
+    text-align: center;
+    color: var(--mvs-text-secondary);
+}
+
+.mvs-dashboard-dropzone + .mvs-upload-limits {
+    margin-block: -8px 12px;
+}
+
 .mvs-upload-input {
     display: none;
 }
