@@ -93,18 +93,19 @@ final class PublicListing {
 				)
 				: self::meta_query()
 		);
-		$hidden = self::hidden_authors( (array) $query->get( 'author__not_in' ) );
-		$named  = array_map( 'intval', array_merge( wp_parse_list( (string) $query->get( 'author' ) ), (array) $query->get( 'author__in' ) ) );
-		$named  = array_filter( $named );
-		// WP_Query ignores the authors it is asked for once some are left out (a minus sign leaves one
-		// out too), so a listing of named members only takes the hidden ones off that list instead.
-		if ( ! $named || min( $named ) < 0 || $query->get( 'author__not_in' ) ) {
-			$query->set( 'author__not_in', $hidden );
-		} elseif ( array_intersect( $named, $hidden ) ) {
-			$seen = array_values( array_diff( $named, $hidden ) );
-			$query->set( 'author', '' );
-			$query->set( 'author__in', $seen ? $seen : array( 0 ) );
+		// Read `author` the way WP_Query does: a list where a minus sign, a zero or an empty entry leaves out.
+		$raw    = urldecode( (string) $query->get( 'author' ) );
+		$listed = in_array( $raw, array( '', '0' ), true ) ? array() : array_map( 'intval', (array) preg_split( '/[,\s]+/', $raw ) );
+		$named  = array_merge( array_filter( $listed, static fn( int $id ): bool => $id > 0 ), array_map( 'intval', (array) $query->get( 'author__in' ) ) );
+		$left   = array_merge( (array) $query->get( 'author__not_in' ), array_map( 'abs', array_filter( $listed, static fn( int $id ): bool => $id <= 0 ) ) );
+		$hidden = self::hidden_authors( $left );
+		if ( $named && ! $left && ! array_intersect( $named, $hidden ) ) {
+			return;
 		}
+		// WP_Query drops the authors it is asked for once anyone is left out, so it gets one list, never both.
+		$query->set( 'author', '' );
+		$query->set( 'author__in', $named ? ( array_values( array_diff( $named, $hidden ) ) ?: array( 0 ) ) : array() );
+		$query->set( 'author__not_in', $named ? array() : $hidden );
 	}
 
 	/**
