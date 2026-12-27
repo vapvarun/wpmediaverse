@@ -426,6 +426,17 @@ body:has(.mvs-chat-panel[data-open="true"]):not(:has(.mvs-chat-root--left)) .mvs
 	transition: transform 0.15s ease;
 }
 
+/* A round 22px mark on an 80px thumbnail: the 44px floor for touch goes to the area around it, not to its shape. */
+.mvs-modal-preview .mvs-modal-preview-remove {
+	min-height: 0;
+}
+
+.mvs-modal-preview-remove::before {
+	content: "";
+	position: absolute;
+	inset: -11px;
+}
+
 .mvs-modal-preview-remove:hover,
 .mvs-modal-preview-remove:focus-visible {
 	transform: scale( 1.1 );

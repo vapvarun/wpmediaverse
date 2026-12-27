@@ -617,6 +617,9 @@ $mvs_archive_url = \WPMediaVerse\Core\Plugin::container()->get( 'template_helper
 				}
 			}
 
+			// May look but not take part (PrivacyService::can_take_part()): no Save or Share. A saved item can still be taken back.
+			$mvs_takes_part = \WPMediaVerse\Services\PrivacyService::can_take_part( (int) $mvs_media_id, $mvs_current_user_id );
+
 			$mvs_social_ctx = array(
 				'mediaId'             => $mvs_media_id,
 				'restUrl'             => esc_url_raw( rest_url( 'mvs/v1/' ) ),
@@ -709,7 +712,8 @@ $mvs_archive_url = \WPMediaVerse\Core\Plugin::container()->get( 'template_helper
 					$mvs_keep_icon      = $mvs_legacy_fav ? 'star' : 'bookmark';
 					$mvs_keep_label     = $mvs_legacy_fav ? __( 'Favorite', 'wpmediaverse' ) : __( 'Save', 'wpmediaverse' );
 					$mvs_keep_login     = $mvs_legacy_fav ? __( 'Log in to favorite', 'wpmediaverse' ) : __( 'Log in to save', 'wpmediaverse' );
-					$mvs_show_keep      = $mvs_legacy_fav || ! $mvs_collections_on;
+					$mvs_may_keep       = $mvs_takes_part || $mvs_is_favorited;
+					$mvs_show_keep      = $mvs_may_keep && ( $mvs_legacy_fav || ! $mvs_collections_on );
 					?>
 					<?php if ( $mvs_show_keep && is_user_logged_in() && ! $mvs_is_owner ) : ?>
 						<?php
@@ -746,7 +750,7 @@ $mvs_archive_url = \WPMediaVerse\Core\Plugin::container()->get( 'template_helper
 					<?php
 					// "Save to collection" is separate from the heart (a like). Rendered
 					// only when a collections backend (Pro) enables it via the filter.
-					if ( is_user_logged_in() && $mvs_collections_on ) :
+					if ( is_user_logged_in() && $mvs_collections_on && $mvs_may_keep ) :
 						?>
 						<button class="mvs-collect-btn mvs-btn--icon-collapse" type="button"
 							data-mvs-collections-trigger
@@ -774,6 +778,7 @@ $mvs_archive_url = \WPMediaVerse\Core\Plugin::container()->get( 'template_helper
 					 */
 					do_action( 'mvs_media_single_actions', $mvs_media_id, $mvs_author_id, $mvs_is_owner );
 					?>
+					<?php if ( $mvs_takes_part ) : ?>
 					<button class="mvs-share-btn mvs-btn--icon-collapse" type="button"
 						data-wp-on--click="actions.handleShare"
 						data-mvs-tooltip="<?php esc_attr_e( 'Share', 'wpmediaverse' ); ?>"
@@ -781,6 +786,7 @@ $mvs_archive_url = \WPMediaVerse\Core\Plugin::container()->get( 'template_helper
 						<i data-lucide="share-2" aria-hidden="true"></i>
 						<span class="mvs-btn__label" data-wp-text="context.shareLabel"><?php esc_html_e( 'Share', 'wpmediaverse' ); ?></span>
 					</button>
+					<?php endif; ?>
 					<?php
 					// Report button gate: the mvs_reports_enabled filter over the Reports setting.
 					$mvs_reports_enabled = \WPMediaVerse\Social\ReportService::reports_enabled();

@@ -1706,6 +1706,7 @@ class MediaRepository implements MediaRepositoryInterface {
 	 * @param array $args {
 	 *     @type int    $author Owner to scope to, or 0 for the whole site.
 	 *     @type string $status publish|trash|any. Default publish.
+	 *     @type int    $drive  Member whose own drive to count, the same rows drive_documents() lists. 2.8.3.
 	 * }
 	 * @return int
 	 */
@@ -1724,6 +1725,13 @@ class MediaRepository implements MediaRepositoryInterface {
 		if ( $author > 0 ) {
 			$where[]  = 'post_author = %d';
 			$params[] = $author;
+		}
+
+		$drive = isset( $args['drive'] ) ? (int) $args['drive'] : 0;
+		if ( $drive > 0 ) {
+			list( $drive_sql, $drive_params ) = self::own_drive_clause( $drive, $drive );
+			$where[]                          = $drive_sql;
+			$params                           = array_merge( $params, $drive_params );
 		}
 
 		// `any` is the pre-existing behaviour — trashed rows included — kept as
@@ -2539,16 +2547,10 @@ class MediaRepository implements MediaRepositoryInterface {
 				} else {
 					$where[] = $native;
 				}
-			} elseif ( self::drive_backfill_finished() ) {
-				$where[]  = 'drive_type = %s';
-				$where[]  = 'drive_id = %d';
-				$params[] = $drive_type;
-				$params[] = $drive_id;
 			} else {
-				$where[]  = '( ( drive_id = %d AND drive_type = %s ) OR ( drive_id = 0 AND post_author = %d ) )';
-				$params[] = $drive_id;
-				$params[] = $drive_type;
-				$params[] = $author > 0 ? $author : $drive_id;
+				list( $drive_sql, $drive_params ) = self::own_drive_clause( $drive_id, $author > 0 ? $author : $drive_id, $drive_type );
+				$where[]                          = $drive_sql;
+				$params                           = array_merge( $params, $drive_params );
 			}
 		}
 
@@ -2573,6 +2575,22 @@ class MediaRepository implements MediaRepositoryInterface {
 		}
 
 		return array( $where, $params );
+	}
+
+	/**
+	 * SQL for the documents that live on one drive. The list and its count both use it.
+	 *
+	 * Until the backfill has stamped every row, one without a drive belongs to its author.
+	 *
+	 * @param int    $drive_id   Drive.
+	 * @param int    $author     Author of the rows without a drive.
+	 * @param string $drive_type Drive kind.
+	 * @return array{0:string,1:array<int,scalar>} Fragment and params.
+	 */
+	private static function own_drive_clause( int $drive_id, int $author, string $drive_type = 'user' ): array {
+		return self::drive_backfill_finished()
+			? array( 'drive_type = %s AND drive_id = %d', array( $drive_type, $drive_id ) )
+			: array( '( ( drive_type = %s AND drive_id = %d ) OR ( drive_id = 0 AND post_author = %d ) )', array( $drive_type, $drive_id, $author ) );
 	}
 
 	/**

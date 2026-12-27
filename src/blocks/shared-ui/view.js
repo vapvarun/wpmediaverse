@@ -642,6 +642,9 @@ const { state, actions } = store( 'mvs/shared-ui', {
 		// first time the upload or edit modal opens).
 		popularTags: [],
 		popularTagsLoaded: false,
+		get hasPopularTags() {
+			return state.popularTags.length > 0;
+		},
 
 		get lightboxImageUrl() {
 			const d = state.lightboxMediaData;
@@ -854,6 +857,13 @@ const { state, actions } = store( 'mvs/shared-ui', {
 		},
 		get lightboxReactionsOff() {
 			return state.lightboxMediaData?.can_react === false;
+		},
+		// May look but not take part. Taking back what was saved stays possible.
+		get lightboxHideShare() {
+			return state.lightboxMediaData?.can_take_part === false;
+		},
+		get lightboxHideSave() {
+			return state.lightboxHideShare && ! state.lightboxIsFavorited;
 		},
 		// "Be the first to say something" invites a comment the item refuses.
 		get lightboxHideNoComments() {

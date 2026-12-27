@@ -149,7 +149,7 @@ wp_interactivity_state(
 			\WPMediaVerse\Services\UploadService::hard_refused_mimes()
 		)
 	);
-	$mvs_out = wp_interactivity_data_wp_context(
+	$mvs_out           = wp_interactivity_data_wp_context(
 		array(
 			'restUrl'        => $mvs_rest_url,
 			'nonce'          => $mvs_nonce,
@@ -336,7 +336,7 @@ wp_interactivity_state(
 							<div class="mvs-modal-field" data-wp-bind--hidden="!state.isCreatingNewAlbum">
 								<input type="text" placeholder="<?php esc_attr_e( 'New album name', 'wpmediaverse' ); ?>" aria-label="<?php esc_attr_e( 'New album name', 'wpmediaverse' ); ?>" data-wp-on--input="actions.updateNewAlbumName" data-wp-bind--value="state.uploadModalNewAlbumName" />
 							</div>
-							<div class="mvs-tag-pills" data-wp-bind--hidden="!state.popularTagsLoaded" role="group" aria-label="<?php esc_attr_e( 'Popular tags', 'wpmediaverse' ); ?>">
+							<div class="mvs-tag-pills" hidden data-wp-bind--hidden="!state.hasPopularTags" role="group" aria-label="<?php esc_attr_e( 'Popular tags', 'wpmediaverse' ); ?>">
 								<span class="mvs-tag-pills__label"><?php esc_html_e( 'Popular tags:', 'wpmediaverse' ); ?></span>
 								<template data-wp-each="state.popularTags">
 									<button type="button" class="mvs-tag-pill" data-wp-on--click="actions.addUploadTag" data-wp-bind--data-mvs-tag-name="context.item.name"><span data-wp-text="context.item.name"></span></button>
@@ -564,19 +564,19 @@ wp_interactivity_state(
 					$mvs_collections_on = (bool) apply_filters( 'mvs_collections_enabled', false );
 					?>
 					<?php if ( $mvs_is_logged_in && $mvs_legacy_fav ) : ?>
-						<button class="mvs-lightbox-action mvs-lb-fav" data-mvs-fav-toggle data-mvs-label-on="<?php esc_attr_e( 'Favorited', 'wpmediaverse' ); ?>" data-mvs-label-off="<?php esc_attr_e( 'Favorite', 'wpmediaverse' ); ?>" data-wp-on--click="actions.lightboxToggleFavorite" data-wp-class--active="state.lightboxIsFavorited" aria-label="<?php esc_attr_e( 'Favorite this media', 'wpmediaverse' ); ?>" data-wp-bind--aria-pressed="state.lightboxIsFavorited">
+						<button class="mvs-lightbox-action mvs-lb-fav" data-wp-bind--hidden="state.lightboxHideSave" data-mvs-fav-toggle data-mvs-label-on="<?php esc_attr_e( 'Favorited', 'wpmediaverse' ); ?>" data-mvs-label-off="<?php esc_attr_e( 'Favorite', 'wpmediaverse' ); ?>" data-wp-on--click="actions.lightboxToggleFavorite" data-wp-class--active="state.lightboxIsFavorited" aria-label="<?php esc_attr_e( 'Favorite this media', 'wpmediaverse' ); ?>" data-wp-bind--aria-pressed="state.lightboxIsFavorited">
 							<i data-lucide="star" aria-hidden="true"></i>
 							<span class="mvs-lightbox-action__label" data-wp-text="state.lightboxFavoriteLabel"></span>
 						</button>
 					<?php endif; ?>
 					<?php if ( $mvs_is_logged_in && $mvs_collections_on ) : ?>
 						<?php // Shows saved while the item is in the member's Favorites, like the Free button (Basecamp 10364776932). ?>
-						<button class="mvs-lightbox-action mvs-lb-save" type="button" data-wp-on--click="actions.lightboxOpenCollections" data-wp-class--active="state.lightboxIsFavorited" data-wp-bind--aria-pressed="state.lightboxIsFavorited" aria-pressed="false" aria-label="<?php esc_attr_e( 'Save this media to a collection', 'wpmediaverse' ); ?>">
+						<button class="mvs-lightbox-action mvs-lb-save" type="button" data-wp-on--click="actions.lightboxOpenCollections" data-wp-bind--hidden="state.lightboxHideSave" data-wp-class--active="state.lightboxIsFavorited" data-wp-bind--aria-pressed="state.lightboxIsFavorited" aria-pressed="false" aria-label="<?php esc_attr_e( 'Save this media to a collection', 'wpmediaverse' ); ?>">
 							<i data-lucide="bookmark" aria-hidden="true"></i>
 							<span class="mvs-lightbox-action__label" data-wp-text="state.lightboxSaveLabel"><?php esc_html_e( 'Save', 'wpmediaverse' ); ?></span>
 						</button>
 					<?php elseif ( $mvs_is_logged_in && ! $mvs_legacy_fav ) : ?>
-						<button class="mvs-lightbox-action mvs-lb-save" type="button" data-mvs-fav-toggle data-mvs-label-on="<?php esc_attr_e( 'Saved', 'wpmediaverse' ); ?>" data-mvs-label-off="<?php esc_attr_e( 'Save', 'wpmediaverse' ); ?>" data-wp-on--click="actions.lightboxToggleFavorite" data-wp-class--active="state.lightboxIsFavorited" data-wp-bind--aria-pressed="state.lightboxIsFavorited" aria-pressed="false" aria-label="<?php esc_attr_e( 'Save this media', 'wpmediaverse' ); ?>">
+						<button class="mvs-lightbox-action mvs-lb-save" type="button" data-mvs-fav-toggle data-wp-bind--hidden="state.lightboxHideSave" data-mvs-label-on="<?php esc_attr_e( 'Saved', 'wpmediaverse' ); ?>" data-mvs-label-off="<?php esc_attr_e( 'Save', 'wpmediaverse' ); ?>" data-wp-on--click="actions.lightboxToggleFavorite" data-wp-class--active="state.lightboxIsFavorited" data-wp-bind--aria-pressed="state.lightboxIsFavorited" aria-pressed="false" aria-label="<?php esc_attr_e( 'Save this media', 'wpmediaverse' ); ?>">
 							<i data-lucide="bookmark" aria-hidden="true"></i>
 							<span class="mvs-lightbox-action__label" data-wp-text="state.lightboxSaveLabel"></span>
 						</button>
@@ -603,7 +603,7 @@ wp_interactivity_state(
 							<span class="mvs-lightbox-action__label"><?php esc_html_e( 'Edit', 'wpmediaverse' ); ?></span>
 						</button>
 					<?php endif; ?>
-					<button class="mvs-lightbox-action mvs-lb-share" data-wp-on--click="actions.lightboxShare" aria-label="<?php esc_attr_e( 'Share this media', 'wpmediaverse' ); ?>">
+					<button class="mvs-lightbox-action mvs-lb-share" data-wp-bind--hidden="state.lightboxHideShare" data-wp-on--click="actions.lightboxShare" aria-label="<?php esc_attr_e( 'Share this media', 'wpmediaverse' ); ?>">
 						<i data-lucide="share-2" aria-hidden="true"></i>
 						<span class="mvs-lightbox-action__label"><?php esc_html_e( 'Share', 'wpmediaverse' ); ?></span>
 					</button>

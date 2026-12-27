@@ -145,6 +145,11 @@ Reaction emoji are Microsoft Fluent Emoji (https://github.com/microsoft/fluentui
 * Fix      - Reordering an album keeps a move made just before Load More, and a tap on a photo while reordering no longer opens it.
 * Fix      - Comment previews and feeds of one member's albums follow the same member rules as every other list.
 * Dev      - `GET /feed` takes a `type`: `media_upload`, `media_reaction`, `media_comment` or `user_follow`.
+* Fix      - A member who may only look at an item gets no buttons to save, share, react or comment.
+* Fix      - The Documents count is the number of files in your own library; it included files you added to a group or Space.
+* Fix      - On a phone, the button that removes a photo from the upload window is round, and "Popular tags" shows only when there are any.
+* Fix      - An item's moderation history keeps every decision; only the last one was kept and none were shown.
+* Dev      - New filter `mvs_can_take_part` and `can_take_part` in `GET /media/{id}`: one answer for reacting, commenting, saving and sharing. `ModerationService::hold()` and `release()` let a host plugin hold an item for review and end its own hold.
 * Dev      - New filter `mvs_can_react`: a host plugin can close an item to new reactions. `GET /media/{id}` says so in `can_comment` and `can_react`.
 * Dev      - A photo's `album` in the REST reply has `link` and `inherits_privacy`.
 * Dev      - `user_can( $user, 'moderate_mvs_media', $media_id )` is asked per item, so `user_has_cap` can answer for one item (0 for every item).

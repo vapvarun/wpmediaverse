@@ -841,8 +841,9 @@ class MediaController extends WP_REST_Controller {
 		}
 		if ( is_array( $data ) ) {
 			// What this viewer may do here, for the lightbox and the app. On the single item only: a host answers per item.
-			$data['can_comment'] = \WPMediaVerse\Social\CommentService::can_comment( $media_id, get_current_user_id() );
-			$data['can_react']   = \WPMediaVerse\Social\ReactionService::can_react( $media_id, get_current_user_id() );
+			$data['can_take_part'] = PrivacyService::can_take_part( $media_id, get_current_user_id() );
+			$data['can_comment']   = \WPMediaVerse\Social\CommentService::can_comment( $media_id, get_current_user_id() );
+			$data['can_react']     = \WPMediaVerse\Social\ReactionService::can_react( $media_id, get_current_user_id() );
 		}
 		return rest_ensure_response( $data );
 	}
@@ -2175,6 +2176,10 @@ class MediaController extends WP_REST_Controller {
 		if ( ! $this->privacy->can_view( $media_id, $user_id ) ) {
 			// Hidden looks exactly like missing: a 403 here told the caller a private item exists.
 			return new WP_Error( 'mvs_not_found', __( 'Media item not found.', 'wpmediaverse' ), array( 'status' => 404 ) );
+		}
+
+		if ( ! PrivacyService::can_take_part( $media_id, $user_id ) ) {
+			return new WP_Error( 'mvs_cannot_take_part', __( 'You can view this item, but not share it.', 'wpmediaverse' ), array( 'status' => 403 ) );
 		}
 
 		global $wpdb;

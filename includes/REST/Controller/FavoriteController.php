@@ -111,15 +111,15 @@ class FavoriteController extends WP_REST_Controller {
 						'sanitize_callback' => 'absint',
 					),
 					'per_page'      => array(
-						'type'              => 'integer',
-						'default'           => 20,
-						'minimum'           => 1,
-						'maximum'           => 100,
+						'type'    => 'integer',
+						'default' => 20,
+						'minimum' => 1,
+						'maximum' => 100,
 					),
 					'page'          => array(
-						'type'              => 'integer',
-						'default'           => 1,
-						'minimum'           => 1,
+						'type'    => 'integer',
+						'default' => 1,
+						'minimum' => 1,
 					),
 					's'             => array(
 						'type'              => 'string',
@@ -193,6 +193,12 @@ class FavoriteController extends WP_REST_Controller {
 			return new WP_Error( 'mvs_not_found', __( 'Media item not found.', 'wpmediaverse' ), array( 'status' => 404 ) );
 		}
 
+		if ( ! $this->favorites->is_favorited( (int) $media_id, get_current_user_id() )
+			&& 'DELETE' !== $request->get_method()
+			&& ! \WPMediaVerse\Services\PrivacyService::can_take_part( (int) $media_id, get_current_user_id() ) ) {
+			return new WP_Error( 'mvs_cannot_take_part', __( 'You can view this item, but not save it.', 'wpmediaverse' ), array( 'status' => 403 ) );
+		}
+
 		// DELETE only removes. It shares this toggle with POST, so a DELETE on an
 		// item that was not favourited would ADD it, and DELETE is exempt from
 		// the block gate: a blocked member could favourite the blocker's item.
@@ -263,8 +269,8 @@ class FavoriteController extends WP_REST_Controller {
 		if ( $collection_id && \WPMediaVerse\Social\FavoriteService::favorites_owner( (int) $collection_id ) ) {
 			$collection_id = 0; // The Favorites collection lists every favourite.
 		}
-		$per_page      = \WPMediaVerse\REST\Pagination::resolve_per_page( $request );
-		$page          = \WPMediaVerse\REST\Pagination::resolve_page( $request );
+		$per_page = \WPMediaVerse\REST\Pagination::resolve_per_page( $request );
+		$page     = \WPMediaVerse\REST\Pagination::resolve_page( $request );
 
 		$result = $this->favorites->get_user_favorites(
 			get_current_user_id(),

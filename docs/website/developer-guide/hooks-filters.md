@@ -99,6 +99,7 @@ Every hook Free and Pro fire, generated from the code (`php bin/hooks-reference.
 | `mvs_can_edit_media` | filter | Free | 2.6.2 |
 | `mvs_can_follow` | filter | Free | 2.7.0 |
 | `mvs_can_move_to_drive` | filter | Free | 2.6.2 |
+| `mvs_can_take_part` | filter | Free | 2.8.3 |
 | `mvs_can_react` | filter | Free | 2.8.3 |
 | `mvs_can_repair_thumb` | filter | Free | 1.3.0 |
 | `mvs_can_send_message` | filter | Free | 1.0.0 |
@@ -3844,6 +3845,7 @@ defaults and the document UI degrades honestly rather than showing empty slots.
 | `mvs_managed_caps` | filter | `$caps` | Capability to column-label map for the Permissions tab role matrix. Adding a cap here makes it grantable per role; the matrix already enumerates every role on the site. |
 | `mvs_privacy_levels` | filter | `array( 'public', 'members', 'loggedin', 'friends', 'group', 'space', 'private', 'dm', 'custom' )` | The accepted privacy vocabulary. An extension that adds a level must add it here too, or writes of that level are refused at the edge. |
 | `mvs_can_comment` | filter | `true, $media_id, $user_id` | Whether this member may comment on this item. Checked both by `CommentService` (which returns a 403) and by the single-media template (which hides the form). |
+| `mvs_can_take_part` | filter | `true, $media_id, $user_id` | Whether this member may do more than look at an item they can open. `false` closes reactions, comments, saving, sharing and adding to a collection at once: the routes return a 403, the buttons go, and the item's `can_take_part`, `can_react` and `can_comment` fields say so. What a member saved before can still be removed. |
 | `mvs_can_react` | filter | `true, $media_id, $user_id` | Whether this member may react to this item. The reactions route returns a 403 on `false`, and the item's `can_react` field turns the buttons off in the lightbox and on the single-media page. A single item also carries `can_comment`. |
 | `mvs_media_type_for_mime` | filter | `$type, $mime` | The media type resolved for an uploaded MIME. |
 | `mvs_dismissible_notices` | filter | `$notices` | The dismissible in-app banners, as banner key => user-meta key. |

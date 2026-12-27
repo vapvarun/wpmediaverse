@@ -344,13 +344,14 @@ class CommentService {
 		 * @since 2.4.0
 		 * @since 2.8.1 The default follows the item's allow_comments switch.
 		 *
-		 * @param bool $can      Default: the item's comments switch.
+		 * @param bool $can      Default: the item's comments switch, and whether the member may take part at all.
 		 * @param int  $media_id Media ID.
 		 * @param int  $user_id  Commenter.
 		 */
 		return (bool) apply_filters(
 			'mvs_can_comment',
-			\WPMediaVerse\Core\Plugin::container()->get( 'media_repository' )->comments_allowed( $media_id ),
+			\WPMediaVerse\Core\Plugin::container()->get( 'media_repository' )->comments_allowed( $media_id )
+				&& \WPMediaVerse\Services\PrivacyService::can_take_part( $media_id, $user_id ),
 			$media_id,
 			$user_id
 		);

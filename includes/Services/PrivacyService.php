@@ -44,6 +44,13 @@ class PrivacyService {
 	private $cache = array();
 
 	/**
+	 * Leave the moderator's own access out of the answer. See can_view_as_member().
+	 *
+	 * @var bool
+	 */
+	private $as_member = false;
+
+	/**
 	 * May this user choose a media item's privacy level?
 	 *
 	 * One answer for every picker and every write path. Settings > General >
@@ -464,6 +471,50 @@ class PrivacyService {
 	}
 
 	/**
+	 * Whether the member could open this item without a moderator's access: what can_view() says to everyone else.
+	 *
+	 * @since 2.8.3
+	 *
+	 * @param int $media_id Media ID.
+	 * @param int $user_id  Member.
+	 * @return bool
+	 */
+	public function can_view_as_member( int $media_id, int $user_id ): bool {
+		$plain            = new self();
+		$plain->as_member = true;
+
+		return $plain->can_view( $media_id, $user_id, self::SPACE_MEDIA );
+	}
+
+	/**
+	 * May this member take part in an item they can see: react, comment, save or share it?
+	 *
+	 * The one base answer. ReactionService::can_react() and CommentService::can_comment() start from it, saving and
+	 * sharing ask it directly, and the buttons follow it. Taking something back (a reaction, a saved item) is never asked.
+	 *
+	 * @since 2.8.3
+	 *
+	 * @param int $media_id Media ID.
+	 * @param int $user_id  Member, 0 for a visitor.
+	 * @return bool
+	 */
+	public static function can_take_part( int $media_id, int $user_id ): bool {
+		/**
+		 * Filters whether a member may react to, comment on, save or share an item they can see.
+		 *
+		 * For a host plugin with members who may look but not take part, such as a moderator who opens a private
+		 * photo only to review a report. `mvs_can_react` and `mvs_can_comment` narrow their own action further.
+		 *
+		 * @since 2.8.3
+		 *
+		 * @param bool $can      Default true.
+		 * @param int  $media_id Media ID.
+		 * @param int  $user_id  Member, 0 for a visitor.
+		 */
+		return (bool) apply_filters( 'mvs_can_take_part', true, $media_id, $user_id );
+	}
+
+	/**
 	 * Perform the actual access check.
 	 *
 	 * @param int $media_id Media post ID.
@@ -548,7 +599,7 @@ class PrivacyService {
 		}
 
 		// Owners and admins always have access.
-		if ( $user_id && ( $author_id === $user_id || self::staff_sees( $user_id, $treat_as_cpt ? 0 : $media_id ) ) ) {
+		if ( $user_id && ( $author_id === $user_id || ( ! $this->as_member && self::staff_sees( $user_id, $treat_as_cpt ? 0 : $media_id ) ) ) ) {
 			return true;
 		}
 
@@ -780,7 +831,7 @@ class PrivacyService {
 		$is_media  = $args['is_media'] ?? true;
 		$author_id = isset( $args['author_id'] ) ? (int) $args['author_id'] : (int) $repo->get_author( $media_id );
 
-		if ( $user_id > 0 && ( $author_id === $user_id || self::staff_sees( $user_id, $is_media ? $media_id : 0 ) ) ) {
+		if ( $user_id > 0 && ( $author_id === $user_id || ( ! $this->as_member && self::staff_sees( $user_id, $is_media ? $media_id : 0 ) ) ) ) {
 			return false;
 		}
 

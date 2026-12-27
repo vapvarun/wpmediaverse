@@ -39,11 +39,11 @@ class ReactionService {
 		 *
 		 * @since 2.8.3
 		 *
-		 * @param bool $can      Default true.
+		 * @param bool $can      Default: whether the member may take part at all (PrivacyService::can_take_part()).
 		 * @param int  $media_id Media ID.
 		 * @param int  $user_id  Member, 0 for a visitor.
 		 */
-		return (bool) apply_filters( 'mvs_can_react', true, $media_id, $user_id );
+		return (bool) apply_filters( 'mvs_can_react', \WPMediaVerse\Services\PrivacyService::can_take_part( $media_id, $user_id ), $media_id, $user_id );
 	}
 
 	/**
