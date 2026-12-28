@@ -11583,6 +11583,16 @@
                             "type": "integer"
                         },
                         "description": ""
+                    },
+                    {
+                        "name": "whole_post",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "boolean",
+                            "default": false
+                        },
+                        "description": "Delete the whole post: every photo or file of the gallery the item is in."
                     }
                 ],
                 "responses": {

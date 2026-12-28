@@ -104,10 +104,10 @@
 			event.stopPropagation();
 			var mediaId = mediaDel.dataset.mediaId;
 			if ( ! mediaId ) { return; }
-			confirmAction( t( 'confirmMedia', 'Delete this media? This cannot be undone.' ) ).then( function ( ok ) {
+			confirmAction( t( 'confirmMedia', 'Delete this post and every photo or file in it? This cannot be undone.' ) ).then( function ( ok ) {
 				if ( ! ok ) { return; }
 				mediaDel.disabled = true;
-				apiDelete( 'media/' + mediaId ).then( function ( res ) {
+				apiDelete( 'media/' + mediaId + '?whole_post=1' ).then( function ( res ) {
 					if ( res.ok ) {
 						removeCard( mediaDel );
 						toast( t( 'mediaDeleted', 'Media deleted.' ), 'success' );

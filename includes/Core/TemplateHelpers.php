@@ -3305,7 +3305,7 @@ class TemplateHelpers implements TemplateHelpersInterface {
 					'replaceFailed'        => __( 'Replace failed.', 'wpmediaverse' ),
 					// Owner delete.
 					'deleteAlbumConfirm'   => __( 'Delete this album? Media items will not be deleted.', 'wpmediaverse' ),
-					'deleteMediaConfirm'   => __( 'Delete this media item? This cannot be undone.', 'wpmediaverse' ),
+					'deleteMediaConfirm'   => __( 'Delete this post and every photo or file in it? This cannot be undone.', 'wpmediaverse' ),
 					'deleteAction'         => __( 'Delete', 'wpmediaverse' ),
 					// Report.
 					'loginToReport'        => __( 'Please log in to report content.', 'wpmediaverse' ),

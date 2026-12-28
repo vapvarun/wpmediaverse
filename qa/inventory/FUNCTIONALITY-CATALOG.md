@@ -526,6 +526,7 @@ Free frontend, then Free admin, settings, tools and REST, then Pro.
 - **UX expectation:** Success removes the card from every listing you're viewing without a full reload where technically feasible; on the single-media page itself, a redirect away makes sense after delete (verify in browser which happens). No way to trigger the delete twice from a double-click (the confirm gate itself prevents this).
 - **Settings that change it:** none.
 - **Edge cases:** Deleting an item that's inside an album must clean up the `mvs_album_items` row too (no dangling reference, no broken tile left in the album).
+- **Whole post:** the single-media page and the BuddyPress profile/group grid delete the whole post (`DELETE /mvs/v1/media/{id}?whole_post=1`): every photo or file of the gallery the item is in, by the same author, with each item's activity. The confirm says so. The dashboard's file list deletes only the file it names (no `whole_post`). Steps: post 2 photos, delete from the single page, check both are gone from the profile grid and count and from the activity feed.
 
 #### MV-MED-013 — Report a media item
 - **Edition:** Free
