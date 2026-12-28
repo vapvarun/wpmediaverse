@@ -1746,7 +1746,8 @@ class TemplateLoader {
 		}
 
 		if ( '' !== $redirect_url ) {
-			wp_safe_redirect( $redirect_url, 301 );
+			// A member's answer depends on who they are, so their browser must not keep it.
+			wp_safe_redirect( $redirect_url, is_user_logged_in() ? 302 : 301 );
 			exit;
 		}
 
