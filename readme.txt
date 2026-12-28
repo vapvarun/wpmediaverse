@@ -139,6 +139,7 @@ Reaction emoji are Microsoft Fluent Emoji (https://github.com/microsoft/fluentui
 * Fix      - Edit is offered on a message only while its sender can still write in that conversation.
 * Fix      - A chat thread loads with the same few queries however many of your messages are still open to edit.
 * Fix      - The Explore Feed, Member Photos and PDF Viewer shortcodes no longer log a PHP warning on WordPress before 7.1.
+* Fix      - Member Photos links to the BuddyPress profile without a deprecation notice on BuddyPress 12 and later.
 * Fix      - A file sent from BuddyNext or the app shows in the chat panel instead of an empty bubble.
 * Fix      - Deleting a post deletes every photo or file in it and its activity, not only the photo on screen.
 * Dev      - New action `mvs_prime_channel_access`, so the plugin that owns a channel's place can load what its answer needs for a whole list at once.
