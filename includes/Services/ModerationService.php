@@ -97,12 +97,12 @@ class ModerationService {
 	 * @param string $media_type image|video|audio|document.
 	 */
 	public function recheck_replaced( int $media_id, int $user_id, string $media_type ): void {
-		$repo = \WPMediaVerse\Core\Plugin::container()->get( 'media_repository' );
-		if ( 'draft' === (string) $repo->get_raw( $media_id, 'status' ) ) {
-			return; // Approving a pending draft publishes it, and nobody asked for that here.
-		}
-		$is_dm = 'dm' === (string) $repo->get( $media_id, 'privacy' );
-		if ( self::STATUS_APPROVED === $this->get_status( $media_id ) && self::holds_new_upload( $user_id, $media_type, $is_dm ) ) {
+		$log    = $this->get_log( $media_id );
+		$status = $this->get_status( $media_id );
+		// A hold() ends by itself with an approval, so a file changed meanwhile would come back unseen.
+		$open  = self::STATUS_APPROVED === $status || ( self::STATUS_FLAGGED === $status && ! empty( end( $log )['by'] ) );
+		$is_dm = 'dm' === (string) \WPMediaVerse\Core\Plugin::container()->get( 'media_repository' )->get( $media_id, 'privacy' );
+		if ( $open && self::holds_new_upload( $user_id, $media_type, $is_dm ) ) {
 			$this->set_status( $media_id, self::STATUS_PENDING, $user_id );
 		}
 	}
