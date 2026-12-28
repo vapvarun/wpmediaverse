@@ -1889,6 +1889,8 @@ add_filter( 'mvs_dm_denial_message', function( string $message, string $reason )
 | `mvs_message_edit_window` | filter | Seconds a member may edit a sent message. 0 (the default) turns editing off; MediaVerse Pro answers 900 | `$seconds` (int), `$user_id` (int) |
 | `mvs_message_remove_for_me` | filter | Whether a member may remove a message from their own view only. Default false; MediaVerse Pro answers true | `$allowed` (bool), `$user_id` (int) |
 | `mvs_message_edited` | action | A member edited a message | `$message_id` (int), `$conversation_id` (int), `$user_id` (int), `$content` (string) |
+| `mvs_message_changed` | action | A message was edited, deleted, unsent or reacted to (since 2.8.3) | `$message_id` (int), `$conversation_id` (int) |
+| `mvs_message_typing` | action | A member is typing or recording in a conversation (since 2.8.3) | `$conversation_id` (int), `$user_id` (int), `$type` (string) |
 | `mvs_dm_convo_rate_limit` | filter | Max new conversations/hour | `$limit` (int), default `10` | 1.0 |
 | `mvs_message_max_length` | filter | Max message character length | `$length` (int), default `2000` | 1.0 |
 | `mvs_message_types` | filter | Allowed message type slugs | `$types` (array), default `text, media_share, image, video, audio, voice, file, system` | 1.0 |

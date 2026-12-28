@@ -371,16 +371,32 @@ class MessageRepository {
 	public function delete_conversation( int $conversation_id ): void {
 		global $wpdb;
 		// phpcs:disable WordPress.DB.DirectDatabaseQuery
-		// The conversation goes first, so nobody can write into it while the rest is removed.
-		$wpdb->delete( $wpdb->prefix . 'mvs_conversations', array( 'id' => $conversation_id ), array( '%d' ) );
+		// The conversation goes last: while its row is there, a delete that was cut short can be found and run again.
 		$wpdb->delete( $wpdb->prefix . 'mvs_conversation_participants', array( 'conversation_id' => $conversation_id ), array( '%d' ) );
-		$wpdb->query(
-			$wpdb->prepare(
-				"DELETE r FROM {$wpdb->prefix}mvs_message_reactions r INNER JOIN {$wpdb->prefix}mvs_messages m ON m.id = r.message_id WHERE m.conversation_id = %d",
-				$conversation_id
-			)
-		);
-		$wpdb->delete( $wpdb->prefix . 'mvs_messages', array( 'conversation_id' => $conversation_id ), array( '%d' ) );
+		$this->delete_messages( $conversation_id );
+		$wpdb->delete( $wpdb->prefix . 'mvs_conversations', array( 'id' => $conversation_id ), array( '%d' ) );
+		// A message sent, or a member who opened the chat, while the rest was being removed.
+		$this->delete_messages( $conversation_id );
+		$wpdb->delete( $wpdb->prefix . 'mvs_conversation_participants', array( 'conversation_id' => $conversation_id ), array( '%d' ) );
 		// phpcs:enable WordPress.DB.DirectDatabaseQuery
+	}
+
+	/**
+	 * Delete a conversation's messages and their reactions, 1000 at a time so a long one does not lock the table.
+	 *
+	 * @param int $conversation_id Conversation id.
+	 */
+	private function delete_messages( int $conversation_id ): void {
+		global $wpdb;
+		// phpcs:disable WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+		do {
+			$ids = array_map( 'intval', (array) $wpdb->get_col( $wpdb->prepare( "SELECT id FROM {$wpdb->prefix}mvs_messages WHERE conversation_id = %d LIMIT 1000", $conversation_id ) ) );
+			if ( ! $ids ) {
+				return;
+			}
+			$in = implode( ',', $ids );
+			$wpdb->query( "DELETE FROM {$wpdb->prefix}mvs_message_reactions WHERE message_id IN ({$in})" );
+		} while ( $wpdb->query( "DELETE FROM {$wpdb->prefix}mvs_messages WHERE id IN ({$in})" ) );
+		// phpcs:enable WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
 	}
 }

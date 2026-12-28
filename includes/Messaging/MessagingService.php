@@ -2898,15 +2898,15 @@ class MessagingService {
 		}
 
 		if ( $result > 0 ) {
-			// Open threads learn of a delete through the poll's changed rows (any age).
-			$this->touch_message( $message_id );
-
 			// Keep the conversation's stored last-message preview honest: if the
 			// just-deleted message was the conversation's last, recompute it from
 			// the newest still-visible message (or clear it). Without this the
 			// sidebar preview stays stale on reload / other devices after a
 			// delete - the client only updates its own state optimistically.
 			$this->refresh_conversation_last_message( (int) $row->conversation_id );
+
+			// Open threads learn of a delete through the poll's changed rows (any age).
+			$this->touch_message( $message_id );
 
 			/**
 			 * Fires after a message is deleted or unsent.
@@ -3074,6 +3074,7 @@ class MessagingService {
 		 * @param string $content         The new text.
 		 */
 		do_action( 'mvs_message_edited', $message_id, $conversation_id, $user_id, $content );
+		$this->announce_change( $message_id );
 
 		return array(
 			'success' => true,
@@ -3361,6 +3362,7 @@ class MessagingService {
 
 		/** This action is documented in includes/Messaging/MessagingService.php */
 		do_action( 'mvs_message_deleted', $message_id, $user_id, true );
+		$this->announce_change( $message_id );
 
 		return array(
 			'success' => true,
@@ -3693,6 +3695,33 @@ class MessagingService {
 			array( '%s' ),
 			array( '%d' )
 		);
+		$this->announce_change( $message_id );
+	}
+
+	/**
+	 * Tell a live-update plugin that a message already on screen has changed.
+	 *
+	 * @param int $message_id Message ID.
+	 * @return void
+	 */
+	private function announce_change( int $message_id ): void {
+		global $wpdb;
+
+		if ( ! has_action( 'mvs_message_changed' ) ) {
+			return;
+		}
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+		$conversation_id = (int) $wpdb->get_var( $wpdb->prepare( "SELECT conversation_id FROM {$wpdb->prefix}mvs_messages WHERE id = %d", $message_id ) );
+
+		/**
+		 * Fires after a sent message changes: edited, deleted, unsent, or a reaction added or removed.
+		 *
+		 * @since 2.8.3
+		 *
+		 * @param int $message_id      Message ID.
+		 * @param int $conversation_id Conversation ID.
+		 */
+		do_action( 'mvs_message_changed', $message_id, $conversation_id );
 	}
 
 	/**

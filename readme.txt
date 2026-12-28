@@ -149,6 +149,10 @@ Reaction emoji are Microsoft Fluent Emoji (https://github.com/microsoft/fluentui
 * Fix      - A site moderator reviews public media and what is reported or held, everywhere the plugin lists or decides on media. Administrators keep full access.
 * Fix      - Albums, collections, documents and comments leave out members in a block with the viewer.
 * Fix      - A block between two members of a group chat no longer stops them writing to the group.
+* Fix      - A chat list shows the message before one that was deleted, on every open screen.
+* Fix      - Deleting a chat with thousands of messages finishes the job when it was cut short.
+* Fix      - A photo waiting for approval follows its Space when the Space changes who can see it or is deleted.
+* Dev      - New actions `mvs_message_changed` and `mvs_message_typing`, for live updates.
 * Fix      - A message request can be reported, and a deleted message no longer counts as unread.
 * Fix      - Photos on your own album page fill the row like they do for visitors.
 * Fix      - Reordering an album keeps a move made just before Load More, and a tap on a photo while reordering no longer opens it.

@@ -1029,11 +1029,23 @@ class MessagingController extends WP_REST_Controller {
 		// Same Rule 20 shape as the other gates in this file: `set_typing()` UPDATEs
 		// the participant row, so for a non-participant it matches nothing and
 		// this would still answer `{"success":true}`.
-		if ( ! $this->service->get_conversation( $conv_id, $user_id ) ) {
+		$conversation = $this->service->get_conversation( $conv_id, $user_id );
+		if ( ! $conversation ) {
 			return new WP_REST_Response( array( 'error' => 'not_found' ), 404 );
 		}
 
 		$this->service->set_typing( $conv_id, $user_id );
+
+		/**
+		 * Fires while a member types in a conversation, at most every few seconds.
+		 *
+		 * @since 2.8.3
+		 *
+		 * @param int    $conversation_id Conversation ID.
+		 * @param int    $user_id         Member typing.
+		 * @param string $type            Conversation type: direct, group or channel.
+		 */
+		do_action( 'mvs_message_typing', $conv_id, $user_id, (string) $conversation->type );
 		return new WP_REST_Response( array( 'success' => true ), 200 );
 	}
 

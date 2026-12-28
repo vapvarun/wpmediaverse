@@ -2317,6 +2317,14 @@ const { state, actions } = store( 'mvs/messaging', {
 				// only appeared after a full reload. Re-enrich
 				// just the affected message with the server's fresh reaction set.
 				if ( Array.isArray( data.reaction_updates ) && data.reaction_updates.length > 0 ) {
+					// A deleted or edited message changes its conversation's row, open or not. The poll repeats a change: act once.
+					const stale = data.reaction_updates.filter( ( u ) => {
+						const key = u.id + ':' + ( u.deleted ? 'deleted' : u.edited_at_gmt || '' );
+						return ( u.deleted || u.edited_at_gmt ) && ! seenUnsendIds.has( key ) && seenUnsendIds.add( key );
+					} );
+					if ( stale.length ) {
+						yield actions.loadConversations();
+					}
 					for ( const u of data.reaction_updates ) {
 						if ( String( u.conversation_id ) !== String( state.activeConversationId ) ) {
 							continue;
