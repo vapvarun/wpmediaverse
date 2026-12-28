@@ -2680,7 +2680,7 @@ class MessagingService {
 				$msg->metadata = null;
 			}
 
-			self::open_metadata( $msg, $user_id );
+			$this->open_metadata( $msg, $user_id );
 
 			// Additive UTC-ISO timestamp for the app (stored value is UTC but
 			// unmarked). Web ignores it; the app reads it for the absolute instant.
@@ -3152,9 +3152,10 @@ class MessagingService {
 	 * @param int    $user_id Reader.
 	 * @return void
 	 */
-	private static function open_metadata( object $msg, int $user_id ): void {
-		$until               = self::is_hidden( $msg ) ? 0 : self::editable_until( $msg, $user_id );
-		$msg->edit_until_gmt = $until > time() ? gmdate( 'Y-m-d\TH:i:s\Z', $until ) : '';
+	private function open_metadata( object $msg, int $user_id ): void {
+		$until = self::is_hidden( $msg ) ? 0 : self::editable_until( $msg, $user_id );
+		// Offered only where the edit would be taken. shortcut: one lookup per own message still in the edit window, batch it if that window grows.
+		$msg->edit_until_gmt = $until > time() && '' === $this->write_refusal( (int) $msg->conversation_id, $user_id ) ? gmdate( 'Y-m-d\TH:i:s\Z', $until ) : '';
 		$msg->edited_at_gmt  = '';
 		if ( ! $msg->metadata ) {
 			return;
@@ -4053,7 +4054,7 @@ class MessagingService {
 				$msg->sender_avatar      = get_avatar_url( $msg->sender_id, array( 'size' => 64 ) );
 				$msg->sender_profile_url = \WPMediaVerse\Core\Plugin::container()->get( 'template_helpers' )->get_user_profile_url( (int) $msg->sender_id );
 			}
-			self::open_metadata( $msg, $user_id );
+			$this->open_metadata( $msg, $user_id );
 			// Additive UTC-ISO timestamp for the app (stored value is UTC but unmarked).
 			$msg->created_at_gmt = self::to_iso8601( (string) $msg->created_at );
 			$msg->reactions      = $deleted ? array() : $this->get_message_reactions( (int) $msg->id );
@@ -4155,7 +4156,7 @@ class MessagingService {
 		$updates = array();
 		foreach ( (array) $rows as $row ) {
 			$deleted = self::is_hidden( $row );
-			self::open_metadata( $row, $user_id );
+			$this->open_metadata( $row, $user_id );
 			$update = array(
 				'id'              => (int) $row->id,
 				'conversation_id' => (int) $row->conversation_id,
