@@ -139,7 +139,7 @@ Reaction emoji are Microsoft Fluent Emoji (https://github.com/microsoft/fluentui
 * Improve  - After a decision, the moderation screen stays on the tab you were working through, and its menu count is right at once.
 * Improve  - The floating upload button shows an upload arrow, so it is not mistaken for a new post button.
 * Fix      - Edit is offered on a message only while its sender can still write in that conversation.
-* Fix      - A chat thread loads with the same few queries however many of your messages are still open to edit.
+* Fix      - A chat thread and its live updates load with the same few queries however many messages carry reactions or are still open to edit.
 * Fix      - The Explore Feed, Member Photos and PDF Viewer shortcodes no longer log a PHP warning on WordPress before 7.1.
 * Fix      - Member Photos links to the BuddyPress profile without a deprecation notice on BuddyPress 12 and later.
 * Fix      - A file sent from BuddyNext or the app shows in the chat panel instead of an empty bubble.

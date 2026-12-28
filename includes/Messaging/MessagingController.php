@@ -1252,6 +1252,10 @@ class MessagingController extends WP_REST_Controller {
 		// plain WordPress attachment under its original name in the public
 		// uploads folder would be listed by /wp/v2/media. handle() runs the chat
 		// type list, the chat size limit and the member's storage limit.
+		// The chat size limit holds for every chat file, also one an extension stores.
+		if ( (int) filesize( (string) $file['tmp_name'] ) > self::max_attachment_size() ) {
+			return new \WP_Error( 'mvs_file_too_large', self::attachment_too_large_message(), array( 'status' => 400 ) );
+		}
 		/**
 		 * Lets an extension store a chat file MediaVerse itself does not take (a document).
 		 *

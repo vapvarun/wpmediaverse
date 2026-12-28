@@ -3393,8 +3393,7 @@ class MessagingService {
 		);
 
 		if ( false !== $result ) {
-			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
-			$type = (string) $wpdb->get_var( $wpdb->prepare( "SELECT type FROM {$wpdb->prefix}mvs_conversations WHERE id = %d", $conversation_id ) );
+			$type = \WPMediaVerse\Core\Plugin::container()->get( 'message_repository' )->conversation_type( $conversation_id );
 
 			/**
 			 * Fires after a member marks a conversation as read.
@@ -4067,8 +4066,9 @@ class MessagingService {
 
 		// phpcs:enable
 
-		$removed  = self::removed_ids( $user_id );
-		$refusals = array();
+		$removed   = self::removed_ids( $user_id );
+		$refusals  = array();
+		$reactions = $this->get_reactions_for_messages( wp_list_pluck( (array) $new_messages, 'id' ) );
 
 		// Enrich messages.
 		foreach ( $new_messages as &$msg ) {
@@ -4088,7 +4088,7 @@ class MessagingService {
 			$this->open_metadata( $msg, $user_id, $refusals );
 			// Additive UTC-ISO timestamp for the app (stored value is UTC but unmarked).
 			$msg->created_at_gmt = self::to_iso8601( (string) $msg->created_at );
-			$msg->reactions      = $deleted ? array() : $this->get_message_reactions( (int) $msg->id );
+			$msg->reactions      = $deleted ? array() : ( $reactions[ (int) $msg->id ] ?? array() );
 			// Don't ship attachment/media data for unsent messages either.
 			if ( $msg->attachment_id && ! $deleted ) {
 				$msg->attachment = $this->get_attachment_data( (int) $msg->attachment_id );
@@ -4184,15 +4184,16 @@ class MessagingService {
 			)
 		);
 
-		$updates  = array();
-		$refusals = array();
+		$updates   = array();
+		$refusals  = array();
+		$reactions = $this->get_reactions_for_messages( wp_list_pluck( (array) $rows, 'id' ) );
 		foreach ( (array) $rows as $row ) {
 			$deleted = self::is_hidden( $row );
 			$this->open_metadata( $row, $user_id, $refusals );
 			$update = array(
 				'id'              => (int) $row->id,
 				'conversation_id' => (int) $row->conversation_id,
-				'reactions'       => $deleted ? array() : $this->get_message_reactions( (int) $row->id ),
+				'reactions'       => $deleted ? array() : ( $reactions[ (int) $row->id ] ?? array() ),
 				'deleted'         => $deleted,
 			);
 			// An edited message carries its new words: the reader has the old ones on screen.

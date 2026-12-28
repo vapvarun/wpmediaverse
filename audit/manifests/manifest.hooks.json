@@ -945,10 +945,11 @@
     {
       "name": "mvs_conversation_read",
       "type": "action",
-      "args_count": 2,
+      "args_count": 3,
       "args_signature": [
         "int $conversation_id",
-        "int $user_id"
+        "int $user_id",
+        "string $type"
       ],
       "where": "includes/Messaging/MessagingService.php:1738",
       "consumed_by": []
@@ -3014,13 +3015,14 @@
     {
       "name": "mvs_report_submitted",
       "type": "action",
-      "args_count": 5,
+      "args_count": 6,
       "args_signature": [
         "int $report_id",
         "int $reporter_id",
         "string $target_type",
         "int $target_id",
-        "string $reason"
+        "string $reason",
+        "string $details"
       ],
       "where": "includes/Social/ReportService.php:121",
       "consumed_by": []
