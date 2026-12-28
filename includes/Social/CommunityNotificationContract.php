@@ -72,7 +72,7 @@ final class CommunityNotificationContract {
 
 	/**
 	 * Build the contract payload for one notification, or `array()` when it
-	 * is not community-notification material: no real actor/recipient, the
+	 * is not community-notification material: no real recipient, the
 	 * recipient acting on themselves, a type a host already owns, or one
 	 * with no message/destination to show (`report_resolved` has neither —
 	 * it names no media and links nowhere a host's bell could deep-link to,
@@ -83,7 +83,7 @@ final class CommunityNotificationContract {
 	 * @param int    $notification_id This plugin's own notification row id.
 	 * @param int    $user_id         Recipient user id.
 	 * @param string $type            Notification type.
-	 * @param int    $actor_id        User who triggered it.
+	 * @param int    $actor_id        User who triggered it, 0 for the site itself (a moderator's decision names nobody).
 	 * @param int    $media_id        Related media id (0 if none).
 	 * @param string $message         Rendered message (NotificationService::build_message_and_link()).
 	 * @param string $link            Rendered deep link (same builder).
@@ -93,7 +93,7 @@ final class CommunityNotificationContract {
 	 * @return array<string,mixed>
 	 */
 	public static function payload( int $notification_id, int $user_id, string $type, int $actor_id, int $media_id, string $message, string $link, string $message_grouped = '', int $comment_id = 0, string $message_single = '' ): array {
-		if ( $user_id <= 0 || $actor_id <= 0 || $actor_id === $user_id ) {
+		if ( $user_id <= 0 || $actor_id === $user_id ) {
 			return array();
 		}
 
@@ -151,7 +151,7 @@ final class CommunityNotificationContract {
 
 		// Fifty reactions on one photo are one row ("Aisha and 49 others reacted
 		// to Sunset"), not fifty: one group per media item and type.
-		if ( $media_id > 0 && '' !== trim( $message_grouped ) ) {
+		if ( $media_id > 0 && $actor_id > 0 && '' !== trim( $message_grouped ) ) {
 			$payload['group_key']       = $type . '_' . $media_id;
 			$payload['message_grouped'] = trim( wp_strip_all_tags( $message_grouped ) );
 			$payload['message_single']  = trim( wp_strip_all_tags( $message_single ) );

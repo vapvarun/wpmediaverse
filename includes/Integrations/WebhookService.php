@@ -45,6 +45,7 @@ class WebhookService {
 	public function init(): void {
 		// Always register hooks — dispatch() checks for configured webhooks at send time.
 		add_action( 'mvs_media_uploaded', array( $this, 'on_media_uploaded' ) );
+		add_action( 'mvs_held_upload_published', array( $this, 'on_media_uploaded' ) );
 		add_action( 'mvs_media_deleted', array( $this, 'on_media_deleted' ), 10, 2 );
 		add_action( 'mvs_moderation_changed', array( $this, 'on_media_moderated' ), 10, 2 );
 
@@ -60,9 +61,10 @@ class WebhookService {
 	 */
 	public function on_media_uploaded( int $media_id ): void {
 		// Conversation-scoped ('dm') attachments and stories are not published
-		// media, so they are never dispatched to external webhooks.
+		// media, so they are never dispatched to external webhooks. A held upload is sent once it is approved.
 		$repo = \WPMediaVerse\Core\Plugin::container()->get( 'media_repository' );
-		if ( 'dm' === (string) $repo->get( $media_id, 'privacy' ) || 'story' === (string) $repo->get( $media_id, 'status' ) ) {
+		if ( 'dm' === (string) $repo->get( $media_id, 'privacy' ) || 'story' === (string) $repo->get( $media_id, 'status' )
+			|| 'pending' === (string) $repo->get( $media_id, 'moderation_status' ) ) {
 			return;
 		}
 		$this->dispatch( 'media.uploaded', $this->build_media_payload( $media_id ) );

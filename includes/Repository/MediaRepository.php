@@ -1747,7 +1747,11 @@ class MediaRepository implements MediaRepositoryInterface {
 			? (string) $args['status']
 			: 'any';
 
-		if ( 'any' !== $status ) {
+		if ( 'publish' === $status && ! empty( $args['held_for'] ) ) {
+			// The same rows drive_documents() lists for this member.
+			$where[]  = "( status = 'publish' OR ( status = 'draft' AND moderation_status = 'pending' AND post_author = %d ) )";
+			$params[] = (int) $args['held_for'];
+		} elseif ( 'any' !== $status ) {
 			$where[]  = 'status = %s';
 			$params[] = $status;
 		}
@@ -2333,6 +2337,7 @@ class MediaRepository implements MediaRepositoryInterface {
 	 *     @type int    $per_page  Default 50.
 	 *     @type int    $page      Default 1.
 	 *     @type string $status    publish|trash. Default publish.
+	 *     @type int    $held_for  With publish: also list this member's own uploads that wait for approval.
 	 *     @type array  $visible_to Optional viewer spec from Pro's PermissionService
 	 *                              (see document_visibility_clause()). When given,
 	 *                              rows AND total are limited to what that viewer
@@ -2393,7 +2398,7 @@ class MediaRepository implements MediaRepositoryInterface {
 				// document and wrong for a document at a Space drive ROOT, which
 				// has no folder and is not its author's. Pro's privacy ladder
 				// reads them.
-				"SELECT media_id, title, slug, description, post_author, media_type, file_type, file_size, privacy, folder_id, drive_type, drive_id, created_at
+				"SELECT media_id, title, slug, description, post_author, media_type, file_type, file_size, privacy, folder_id, drive_type, drive_id, created_at, moderation_status
 				   FROM {$index}
 				  WHERE {$where_sql}
 				  ORDER BY {$orderby} {$order}, media_id {$order}
@@ -2480,6 +2485,22 @@ class MediaRepository implements MediaRepositoryInterface {
 		$params     = ( $any_folder || $space_root )
 			? array_merge( $type_params, array( $status ) )
 			: array_merge( $type_params, array( $folder_id, $status ) );
+
+		// A held upload is a draft, so its owner would not find what they just added. Asked for only when they have one:
+		// every other listing keeps the plain `status =` the index is built for.
+		$held_for = 'publish' === $status ? (int) ( $args['held_for'] ?? 0 ) : 0;
+		$held     = $held_for > 0 ? $this->query_count(
+			array(
+				'author_id'         => $held_for,
+				'status'            => 'draft',
+				'moderation_status' => 'pending',
+				'privacy'           => 'any',
+				'media_types'       => MediaTypes::DOCUMENTS,
+			)
+		) : 0;
+		if ( $held > 0 ) {
+			$where[ (int) array_search( 'status = %s', $where, true ) ] = "( status = %s OR ( status = 'draft' AND moderation_status = 'pending' AND post_author = " . $held_for . ' ) )';
+		}
 
 		// ROOT SCOPING IS THE DRIVE, NOT THE AUTHOR.
 		//

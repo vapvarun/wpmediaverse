@@ -240,6 +240,7 @@ Every hook Free and Pro fire, generated from the code (`php bin/hooks-reference.
 | `mvs_group_conversation_max_participants` | filter | Free | 2.6.2 |
 | `mvs_has_custom_avatar` | filter | Free | 2.4.0 |
 | `mvs_hide_submenu_slugs` | filter | Free | 1.1.3 |
+| `mvs_held_upload_published` | action | Free | 2.8.3 |
 | `mvs_hold_uploads_for_moderation` | filter | Free | 1.6.0 |
 | `mvs_host_owned_notification_types` | filter | Free | 2.8.2 |
 | `mvs_layout_assets` | action | Pro | 1.0.0 |
@@ -1980,6 +1981,18 @@ Whether a site whose AI action is still stored as the retired `hide` value also 
 add_filter( 'mvs_moderation_hide_sets_private', '__return_true' );
 ```
 
+### `mvs_held_upload_published`
+
+Fires when an upload that waited for approval is published for the first time. Use it for anything that announces a new upload: `mvs_media_uploaded` runs when the file is added, while nobody else may see it yet.
+
+**Parameters:**
+
+| Parameter | Type | Description |
+|-----------|------|-------------|
+| `$media_id` | int | Media ID |
+
+---
+
 ### `mvs_moderation_changed`
 
 Fires when a media item's moderation status changes via the REST API or admin UI.
@@ -1989,7 +2002,7 @@ Fires when a media item's moderation status changes via the REST API or admin UI
 | Parameter | Type | Description |
 |-----------|------|-------------|
 | `$media_id` | int | Media post ID |
-| `$status` | string | New status: `approved`, `rejected`, `flagged` |
+| `$status` | string | New status: `approved`, `rejected`, `flagged`, `pending` |
 | `$old_status` | string | Previous moderation status |
 | `$user_id` | int | Moderator user ID (0 if system-triggered) |
 
@@ -3689,7 +3702,7 @@ Hooks marked **(Pro)** are fired by MediaVerse Pro and never run when only Free 
 |------|------|-----------|-------------|
 | `mvs_apply_exif_orientation` | filter | `true, $file_path, $mime` | Filters whether EXIF orientation is applied on upload. Escape hatch for sites that already normalise orientation upstream (some CDNs and phone-upload apps do) and would otherwise pay for the re-encode twice. Since 2.3.0. |
 | `mvs_filename_strategy_upgrade_default` | filter | `self::DEFAULT_FRESH` | Filter the default filename strategy applied when a site has not explicitly chosen one. Defaults to 'hashed' since 1.6.0. |
-| `mvs_hold_uploads_for_moderation` | filter | `false, $user_id` | Filter: hold ALL new uploads for manual moderation before they go live. Default false - members publish immediately (the engagement-first default for this community platform; the only standing limit on a member is their optional storage allowance). |
+| `mvs_hold_uploads_for_moderation` | filter | `false, $user_id, $media_type, $is_dm` | Filter: hold a new upload, or a replaced file, until a moderator approves it. Default false: uploads appear straight away. MediaVerse Pro answers it from **Approve uploads before they appear**. `$media_type` and `$is_dm` were added in 2.8.3. |
 | `mvs_list_held_uploads` | filter | `true, $user_id, $viewer` | Filter: whether a member's Media tab lists their uploads held for review (marked "Under review") to them and to moderators. Return false to list published items only. Since 2.8.0. |
 | `mvs_space_documents_move_home` | filter (Pro) | `true, $media_id` | Filter: when a BuddyNext Space is deleted, move each of its documents to its uploader's own drive as private. Return false to trash them with the Space instead. Since 2.8.0. |
 | `mvs_media_files_orphaned` | action | `$media_id, $orphaned_files` | Fires with every relative file path owned by a media item that is about to be torn down, so a cleanup listener can delete the bytes from disk and cloud asynchronously. |

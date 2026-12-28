@@ -109,6 +109,8 @@ class ModerationQueue {
 		}
 
 		$user_id = get_current_user_id();
+		// The forms post to the tab they are on: go back to it, so a moderator can work down the queue.
+		$tab = isset( $_GET['tab'] ) ? array( 'tab' => sanitize_key( $_GET['tab'] ) ) : array(); // phpcs:ignore WordPress.Security.NonceVerification.Recommended
 
 		// Bulk actions.
 		if ( isset( $_POST['mvs_bulk_action'] ) && isset( $_POST['mvs_bulk_ids'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Missing
@@ -149,7 +151,7 @@ class ModerationQueue {
 						'page'    => self::PAGE_SLUG,
 						'updated' => $redirect_action,
 						'count'   => $count,
-					),
+					) + $tab,
 					admin_url( 'admin.php' )
 				)
 			);
@@ -187,7 +189,7 @@ class ModerationQueue {
 				array(
 					'page'    => self::PAGE_SLUG,
 					'updated' => $action,
-				),
+				) + $tab,
 				admin_url( 'admin.php' )
 			)
 		);

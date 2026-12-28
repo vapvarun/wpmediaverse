@@ -1716,6 +1716,7 @@ class MediaController extends WP_REST_Controller {
 				'media_type' => $media_type,
 			)
 		);
+		\WPMediaVerse\Core\Plugin::container()->get( 'moderation' )->recheck_replaced( $media_id, get_current_user_id(), $media_type );
 
 		// Keep original_filename in sync with the replacement: store the new
 		// display name when the strategy hashed the on-disk basename (so

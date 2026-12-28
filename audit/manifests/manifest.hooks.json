@@ -1607,14 +1607,26 @@
       "consumed_by": []
     },
     {
+      "name": "mvs_held_upload_published",
+      "type": "action",
+      "args_count": 1,
+      "args_signature": [
+        "int $media_id"
+      ],
+      "where": "includes/Services/ModerationService.php:170",
+      "consumed_by": []
+    },
+    {
       "name": "mvs_hold_uploads_for_moderation",
       "type": "filter",
-      "args_count": 2,
+      "args_count": 4,
       "args_signature": [
         "bool $hold",
-        "int $user_id"
+        "int $user_id",
+        "string $media_type",
+        "bool $is_dm"
       ],
-      "where": "includes/Services/UploadService.php:395",
+      "where": "includes/Services/ModerationService.php:84",
       "consumed_by": []
     },
     {

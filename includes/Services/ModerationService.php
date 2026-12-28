@@ -51,6 +51,63 @@ class ModerationService {
 	}
 
 	/**
+	 * Whether a new upload waits for a moderator before anybody else sees it.
+	 *
+	 * The one question every upload door asks, documents included.
+	 *
+	 * @since 2.8.3
+	 *
+	 * @param int    $user_id    Uploading user ID.
+	 * @param string $media_type image|video|audio|document.
+	 * @param bool   $is_dm      Whether the file is sent in a chat.
+	 * @return bool
+	 */
+	public static function holds_new_upload( int $user_id, string $media_type, bool $is_dm = false ): bool {
+		/**
+		 * Filter: hold new uploads for manual moderation before they go live.
+		 *
+		 * Default false - members publish immediately. A site running a curated
+		 * community returns true to store the upload as draft +
+		 * moderation_status=pending, where it appears in the moderation queue for
+		 * a moderator to approve. Reactive moderation of reported content is
+		 * separate and always available. WPMediaVerse Pro answers this from its
+		 * "Approve uploads before they appear" setting.
+		 *
+		 * @since 1.6.0
+		 * @since 2.8.3 Added $media_type and $is_dm.
+		 *
+		 * @param bool   $hold       Whether to hold the upload. Default false.
+		 * @param int    $user_id    Uploading user ID.
+		 * @param string $media_type image|video|audio|document.
+		 * @param bool   $is_dm      Whether the file is sent in a chat.
+		 */
+		return (bool) apply_filters( 'mvs_hold_uploads_for_moderation', false, $user_id, $media_type, $is_dm );
+	}
+
+	/**
+	 * Send an approved item back for approval when its file was replaced and new uploads wait for a moderator.
+	 *
+	 * The item stays published, so its links, posts and folders survive; only its author and moderators see it until
+	 * it is approved again.
+	 *
+	 * @since 2.8.3
+	 *
+	 * @param int    $media_id   Media ID.
+	 * @param int    $user_id    Who replaced the file.
+	 * @param string $media_type image|video|audio|document.
+	 */
+	public function recheck_replaced( int $media_id, int $user_id, string $media_type ): void {
+		$repo = \WPMediaVerse\Core\Plugin::container()->get( 'media_repository' );
+		if ( 'draft' === (string) $repo->get_raw( $media_id, 'status' ) ) {
+			return; // Approving a pending draft publishes it, and nobody asked for that here.
+		}
+		$is_dm = 'dm' === (string) $repo->get( $media_id, 'privacy' );
+		if ( self::STATUS_APPROVED === $this->get_status( $media_id ) && self::holds_new_upload( $user_id, $media_type, $is_dm ) ) {
+			$this->set_status( $media_id, self::STATUS_PENDING, $user_id );
+		}
+	}
+
+	/**
 	 * Get the moderation status for a media item.
 	 *
 	 * @param int $media_id Media ID (mvs_media_index PK, not a wp_posts ID).
@@ -84,6 +141,7 @@ class ModerationService {
 		// and safety_refuses() kept hiding it from everyone but the owner and moderators.
 		if ( self::STATUS_APPROVED === $status && self::STATUS_PENDING === $old_status && 'draft' === (string) $repo->get_raw( $media_id, 'status' ) ) {
 			$repo->set( $media_id, 'status', 'publish' );
+			$went_live = true;
 		}
 
 		// Log moderation action.
@@ -100,6 +158,20 @@ class ModerationService {
 		 * @param int    $user_id    Moderator user ID (0 for automated).
 		 */
 		do_action( 'mvs_moderation_changed', $media_id, $status, $old_status, $user_id );
+
+		if ( ! empty( $went_live ) ) {
+			/**
+			 * Fires when an upload that waited for approval is published for the first time.
+			 *
+			 * Whatever announces a new upload (an activity entry, a webhook, a copy to another account) skips a held
+			 * one on mvs_media_uploaded and runs here instead.
+			 *
+			 * @since 2.8.3
+			 *
+			 * @param int $media_id Media ID.
+			 */
+			do_action( 'mvs_held_upload_published', $media_id );
+		}
 
 		return true;
 	}

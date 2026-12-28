@@ -107,6 +107,7 @@ All four are on the **Mobile App** tab since 2.6.0. App Sign-In moved there from
 |---|---|---|---|
 | `mvs_guidelines_url` | Community Guidelines URL | string | *(empty)* |
 | `mvs_enable_reports` | Member Reporting | boolean | `true` |
+| `mvs_upload_approval` (Pro) | Approve uploads before they appear | string: `off`, `first`, `all` | `off` |
 | `mvs_report_auto_hide_threshold` | Auto-Hide Threshold | integer | `3` |
 | `mvs_ai_auto_moderate` | AI Moderation | boolean | `false` |
 | `mvs_moderation_auto_action` | When AI Flags Content | string | `flag` |

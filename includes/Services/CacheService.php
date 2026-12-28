@@ -409,6 +409,7 @@ class CacheService {
 	 * Invalidate moderation counts cache.
 	 */
 	public function invalidate_moderation_counts(): void {
+		delete_transient( 'mvs_moderation_counts' ); // The menu badge.
 		$this->delete( 'moderation_counts' );
 	}
 
