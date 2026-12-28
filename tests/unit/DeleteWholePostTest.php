@@ -99,13 +99,28 @@ class DeleteWholePostTest extends WP_UnitTestCase {
 	}
 
 	public function test_a_post_never_reaches_another_authors_item(): void {
-		$other = self::factory()->user->create( array( 'role' => 'author' ) );
-		$a     = $this->item( $this->owner, 'g-shared', 0 );
+		$other  = self::factory()->user->create( array( 'role' => 'author' ) );
+		$a      = $this->item( $this->owner, 'g-shared', 0 );
 		$theirs = $this->item( $other, 'g-shared', 1 );
 
 		wp_set_current_user( $this->owner );
 		$this->assertSame( 200, $this->delete( $a, true ) );
 		$this->assertSame( array( $a ), $this->last->get_data()['deleted'], 'Another author\'s item is never named as deleted.' );
 		$this->assertTrue( Plugin::container()->get( 'media_repository' )->exists( $theirs ) );
+	}
+
+	public function test_group_ids_by_status_and_author_in_position_order(): void {
+		$other  = self::factory()->user->create( array( 'role' => 'author' ) );
+		$b      = $this->item( $this->owner, 'g-ids', 1 );
+		$a      = $this->item( $this->owner, 'g-ids', 0 );
+		$draft  = $this->item( $this->owner, 'g-ids', 2 );
+		$theirs = $this->item( $other, 'g-ids', 3 );
+		$repo   = Plugin::container()->get( 'media_repository' );
+		global $wpdb;
+		$wpdb->update( $wpdb->prefix . 'mvs_media_index', array( 'status' => 'draft' ), array( 'media_id' => $draft ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+
+		$this->assertSame( array( $a, $b, $theirs ), $repo->get_group_media_ids( 'g-ids' ), 'Default: published, any author, by position.' );
+		$this->assertSame( array( $a, $b, $draft ), $repo->get_group_media_ids( 'g-ids', '', $this->owner ), 'Any status, one author.' );
+		$this->assertSame( array( $b, $a, $draft ), $repo->post_media_ids( $b ), 'The post: the item first, then its own gallery.' );
 	}
 }

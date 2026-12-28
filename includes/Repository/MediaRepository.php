@@ -4254,33 +4254,44 @@ class MediaRepository implements MediaRepositoryInterface {
 	 *
 	 * Sister method to `count_by_group()`. The gallery group is identified by
 	 * the `media_group` meta value (a generated key shared across all items
-	 * in one gallery upload). Group items are ordered by the `group_position`
-	 * meta cast to UNSIGNED so positions sort numerically rather than
-	 * lexically. Status filter ensures only published items appear in the
-	 * gallery expansion.
+	 * in one gallery upload; UploadService writes `group_position` with it).
+	 * Group items are ordered by the `group_position` meta cast to UNSIGNED so
+	 * positions sort numerically rather than lexically.
 	 *
 	 * @since 1.3.0
+	 * @since 2.8.3 `$status` '' means any status; `$author_id` limits to one author.
 	 *
 	 * @param string $media_group Group key (from `media_group` meta).
-	 * @param string $status      Status filter on mvs_media_index. Default 'publish'.
+	 * @param string $status      Status filter on mvs_media_index, '' for any. Default 'publish'.
+	 * @param int    $author_id   Only this author's items; 0 for any. Default 0.
 	 * @return array<int> Media IDs in group-position order.
 	 */
-	public function get_group_media_ids( string $media_group, string $status = 'publish' ): array {
+	public function get_group_media_ids( string $media_group, string $status = 'publish', int $author_id = 0 ): array {
 		global $wpdb;
 
 		if ( '' === $media_group ) {
 			return array();
 		}
 
+		$where = '';
+		$args  = array( $media_group );
+		if ( '' !== $status ) {
+			$where .= ' AND mi.status = %s';
+			$args[] = $status;
+		}
+		if ( $author_id > 0 ) {
+			$where .= ' AND mi.post_author = %d';
+			$args[] = $author_id;
+		}
+
 		$rows = $wpdb->get_col( // phpcs:ignore WordPress.DB.DirectDatabaseQuery
-			$wpdb->prepare(
+			$wpdb->prepare( // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- $where holds only placeholders.
 				"SELECT mm1.media_id FROM {$wpdb->prefix}mvs_media_meta mm1
 				INNER JOIN {$wpdb->prefix}mvs_media_meta mm2 ON mm1.media_id = mm2.media_id AND mm2.meta_key = 'group_position'
-				INNER JOIN {$wpdb->prefix}mvs_media_index mi ON mm1.media_id = mi.media_id AND mi.status = %s
-				WHERE mm1.meta_key = 'media_group' AND mm1.meta_value = %s
+				INNER JOIN {$wpdb->prefix}mvs_media_index mi ON mm1.media_id = mi.media_id
+				WHERE mm1.meta_key = 'media_group' AND mm1.meta_value = %s{$where}
 				ORDER BY CAST(mm2.meta_value AS UNSIGNED) ASC",
-				$status,
-				$media_group
+				$args
 			)
 		);
 
@@ -4301,24 +4312,10 @@ class MediaRepository implements MediaRepositoryInterface {
 	 * @return int[] Media ids, the given one included.
 	 */
 	public function post_media_ids( int $media_id ): array {
-		global $wpdb;
-
-		$group = (string) $this->get( $media_id, 'media_group' );
-		if ( '' === $group ) {
-			return array( $media_id );
-		}
-
-		$ids = $wpdb->get_col( // phpcs:ignore WordPress.DB.DirectDatabaseQuery
-			$wpdb->prepare(
-				"SELECT mm.media_id FROM {$wpdb->prefix}mvs_media_meta mm
-				INNER JOIN {$wpdb->prefix}mvs_media_index mi ON mi.media_id = mm.media_id AND mi.post_author = %d
-				WHERE mm.meta_key = 'media_group' AND mm.meta_value = %s",
-				(int) $this->get_author( $media_id ),
-				$group
-			)
-		);
-
-		return array_values( array_unique( array_merge( array( $media_id ), array_map( 'intval', (array) $ids ) ) ) );
+		$group  = (string) $this->get( $media_id, 'media_group' );
+		$author = (int) $this->get_author( $media_id );
+		$ids    = $author > 0 ? $this->get_group_media_ids( $group, '', $author ) : array();
+		return array_values( array_unique( array_merge( array( $media_id ), $ids ) ) );
 	}
 
 	/**
