@@ -90,10 +90,11 @@ class DepartingMemberTest extends WP_UnitTestCase {
 	 * Run the media cascade account deletion queues, as Action Scheduler would.
 	 */
 	private function run_deletion_queue(): void {
-		$service = \WPMediaVerse\Core\Plugin::container()->get( 'user_deletion' );
-		for ( $run = 0; $run < 10 && \WPMediaVerse\Services\UserDeletionService::cascade_pending( $this->leaver ); $run++ ) {
-			as_unschedule_all_actions( \WPMediaVerse\Services\UserDeletionService::CASCADE_HOOK, array( $this->leaver ) );
-			$service->process_cascade_batch( $this->leaver );
+		$service = \WPMediaVerse\Core\Plugin::container()->get( 'account_deletion' );
+		$args    = array( $this->leaver, get_current_blog_id() );
+		for ( $run = 0; $run < 50 && as_next_scheduled_action( \WPMediaVerse\Services\AccountDeletionService::ERASE_HOOK, $args ); $run++ ) {
+			$service->run_job( $this->leaver, get_current_blog_id() );
+			\WPMediaVerse\Repository\MediaRepository::reset_test_cache();
 		}
 		\WPMediaVerse\Repository\MediaRepository::reset_test_cache();
 	}

@@ -465,6 +465,12 @@ class PrivacyService {
 
 		$result = $this->check_access( $media_id, $user_id, $space );
 
+		// Media of a member paused for deletion is hidden from everyone but them and the site's moderators.
+		if ( $result && \WPMediaVerse\Services\AccountDeletionService::paused_ids() ) {
+			$author = (int) \WPMediaVerse\Core\Plugin::container()->get( 'media_repository' )->get_author( $media_id );
+			$result = $author === $user_id || ! \WPMediaVerse\Services\AccountDeletionService::is_paused( $author ) || user_can( $user_id, 'moderate_mvs_media' );
+		}
+
 		$this->cache[ $cache_key ] = $result;
 
 		return $result;

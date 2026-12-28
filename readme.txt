@@ -128,6 +128,9 @@ Reaction emoji are Microsoft Fluent Emoji (https://github.com/microsoft/fluentui
 = 2.8.3 - January 2027 =
 
 * New      - Reorder the photos on your album page by dragging, or with buttons on a phone and by keyboard.
+* New      - Delete account on the Edit Profile page: confirm with your password, or by an emailed link if you have none, then the account is paused for 7 days with a Cancel link before everything you posted is deleted.
+* New      - Users > Deletion pending lists the accounts waiting to be deleted, soonest first, each with Cancel.
+* Improve  - Deleting a member clears their MediaVerse data in small background steps, so a very active member never times out.
 * Improve  - The mobile app shows your site logo when no app logo is set.
 * Improve  - Online Status Visibility also covers when a member read a direct message, and BuddyNext follows it.
 * Improve  - With BuddyNext active, its account deletion setting also decides whether the MediaVerse app can delete an account.

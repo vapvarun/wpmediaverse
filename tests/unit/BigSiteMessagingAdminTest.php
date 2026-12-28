@@ -182,7 +182,7 @@ class BigSiteMessagingAdminTest extends WP_UnitTestCase {
 			}
 		);
 
-		as_unschedule_all_actions( UserDeletionService::CASCADE_HOOK );
+		as_unschedule_all_actions( \WPMediaVerse\Services\AccountDeletionService::ERASE_HOOK );
 
 		Plugin::container()->get( 'user_deletion' )->handle_user_deletion( $author );
 
@@ -194,8 +194,8 @@ class BigSiteMessagingAdminTest extends WP_UnitTestCase {
 			'delete_cascade() must not run inline on the deleted_user request when Action Scheduler is available — it must be batched.'
 		);
 		$this->assertNotFalse(
-			as_next_scheduled_action( UserDeletionService::CASCADE_HOOK ),
-			'Deleting a user must schedule the cascade batch rather than silently doing nothing.'
+			as_next_scheduled_action( \WPMediaVerse\Services\AccountDeletionService::ERASE_HOOK ),
+			'Deleting a user must schedule the paged delete job rather than silently doing nothing.'
 		);
 
 		// Don't leave a live job pointed at this fixture author for whatever

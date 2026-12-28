@@ -12,6 +12,7 @@ use WPMediaVerse\Core\Plugin;
 use WPMediaVerse\Privacy\MemberPurger;
 use WPMediaVerse\Repository\MediaRepository;
 use WPMediaVerse\Services\StorageCleanupService;
+use WPMediaVerse\Services\AccountDeletionService;
 use WPMediaVerse\Services\UserDeletionService;
 
 /**
@@ -54,24 +55,31 @@ class MemberDeletionRemovesFilesTest extends WP_UnitTestCase {
 	private function cleanup_queued(): bool {
 		// Paths are queued at shutdown, in a few packed actions per request: flush as shutdown would.
 		Plugin::container()->get( 'storage_cleanup' )->flush();
-		return (bool) as_get_scheduled_actions( array( 'hook' => StorageCleanupService::CLEANUP_HOOK, 'status' => 'pending' ), 'ids' );
+		return (bool) as_get_scheduled_actions(
+			array(
+				'hook'   => StorageCleanupService::CLEANUP_HOOK,
+				'status' => 'pending',
+			),
+			'ids'
+		);
 	}
 
 	public function test_account_deletion_leaves_media_to_the_cascade_and_queues_file_cleanup(): void {
 		list( $user, $ids ) = $this->member_with_media();
 		$this->assertGreaterThan( 0, $this->meta_rows( $ids ) );
 
-		as_unschedule_all_actions( UserDeletionService::CASCADE_HOOK );
+		as_unschedule_all_actions( AccountDeletionService::ERASE_HOOK );
 		as_unschedule_all_actions( StorageCleanupService::CLEANUP_HOOK );
-		$service = Plugin::container()->get( 'user_deletion' );
-		$service->handle_user_deletion( $user );
+		Plugin::container()->get( 'user_deletion' )->handle_user_deletion( $user );
 
-		// The purge that runs in the same request must not take the rows first.
+		// Nothing heavy runs in the delete request itself: the job does it.
 		MediaRepository::reset_test_cache();
 		$this->assertCount( 3, Plugin::container()->get( 'media_repository' )->author_media_ids( $user ) );
 
-		as_unschedule_all_actions( UserDeletionService::CASCADE_HOOK );
-		$service->process_cascade_batch( $user );
+		for ( $run = 0; $run < 10 && as_next_scheduled_action( AccountDeletionService::ERASE_HOOK, array( $user, get_current_blog_id() ) ); $run++ ) {
+			Plugin::container()->get( 'account_deletion' )->run_job( $user, get_current_blog_id() );
+			MediaRepository::reset_test_cache();
+		}
 
 		MediaRepository::reset_test_cache();
 		$this->assertSame( array(), Plugin::container()->get( 'media_repository' )->author_media_ids( $user ) );
@@ -97,13 +105,32 @@ class MemberDeletionRemovesFilesTest extends WP_UnitTestCase {
 		global $wpdb;
 		$user  = self::factory()->user->create( array( 'role' => 'subscriber' ) );
 		$other = self::factory()->user->create( array( 'role' => 'subscriber' ) );
-		$media = Plugin::container()->get( 'media_repository' )->insert( array( 'title' => 'Viewed', 'post_author' => $other, 'status' => 'publish', 'media_type' => 'image', 'privacy' => 'public' ) );
+		$media = Plugin::container()->get( 'media_repository' )->insert(
+			array(
+				'title'       => 'Viewed',
+				'post_author' => $other,
+				'status'      => 'publish',
+				'media_type'  => 'image',
+				'privacy'     => 'public',
+			)
+		);
 		$views = $wpdb->prefix . 'mvs_media_views';
 		for ( $i = 0; $i < 700; $i++ ) {
-			$wpdb->insert( $views, array( 'media_id' => $media, 'user_id' => $user, 'ip_hash' => 'h' . $i ) );
+			$wpdb->insert(
+				$views,
+				array(
+					'media_id' => $media,
+					'user_id'  => $user,
+					'ip_hash'  => 'h' . $i,
+				)
+			);
 		}
 
 		Plugin::container()->get( 'user_deletion' )->handle_user_deletion( $user );
+		for ( $run = 0; $run < 20 && as_next_scheduled_action( AccountDeletionService::ERASE_HOOK, array( $user, get_current_blog_id() ) ); $run++ ) {
+			Plugin::container()->get( 'account_deletion' )->run_job( $user, get_current_blog_id() );
+			MediaRepository::reset_test_cache();
+		}
 
 		$this->assertSame( 0, (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM {$views} WHERE user_id = %d", $user ) ), 'Every row goes, not just the first purge batch.' ); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.DirectDatabaseQuery
 	}

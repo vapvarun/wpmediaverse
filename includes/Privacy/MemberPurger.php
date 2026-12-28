@@ -43,10 +43,12 @@ class MemberPurger {
 	 * Delete the member from every ERASE table, and anonymise them in every
 	 * RETAIN table.
 	 *
-	 * @param int $user_id Member being erased.
+	 * @param int  $user_id       Member being erased.
+	 * @param bool $keep_messages The member's own account deletion: the messages they sent stay in the other
+	 *                            person's conversation, from a deleted account (sender cleared), instead of going.
 	 * @return array{removed:int, retained:int} Counts.
 	 */
-	public function purge( int $user_id ): array {
+	public function purge( int $user_id, bool $keep_messages = false ): array {
 		global $wpdb;
 
 		$removed  = 0;
@@ -59,7 +61,12 @@ class MemberPurger {
 			);
 		}
 
-		foreach ( MemberDataMap::erase_map() as $table => $spec ) {
+		list( $erase_map, $retain_map ) = self::maps( $keep_messages );
+
+		// Media comments are WordPress comments, not a mapped table: a page of them, each with its replies.
+		$removed += $this->purge_comments( $user_id );
+
+		foreach ( $erase_map as $table => $spec ) {
 			$full = $wpdb->prefix . $table;
 
 			if ( ! $this->table_exists( $full ) ) {
@@ -88,7 +95,7 @@ class MemberPurger {
 
 		// Retained rows are anonymised, not left intact. The record survives; the
 		// person does not.
-		foreach ( MemberDataMap::retain_map() as $table => $spec ) {
+		foreach ( $retain_map as $table => $spec ) {
 			$full = $wpdb->prefix . $table;
 
 			if ( ! $this->table_exists( $full ) ) {
@@ -125,6 +132,91 @@ class MemberPurger {
 			'removed'  => $removed,
 			'retained' => $retained,
 		);
+	}
+
+	/**
+	 * The erase and retain maps, with the member's sent messages moved to retain for their own deletion.
+	 *
+	 * @param bool $keep_messages Keep sent messages, from a deleted account.
+	 * @return array{0: array<string, array<string, mixed>>, 1: array<string, array<string, mixed>>}
+	 */
+	private static function maps( bool $keep_messages ): array {
+		$erase  = MemberDataMap::erase_map();
+		$retain = MemberDataMap::retain_map();
+		if ( $keep_messages && isset( $erase['mvs_messages'] ) ) {
+			$retain['mvs_messages'] = $erase['mvs_messages'];
+			unset( $erase['mvs_messages'] );
+		}
+		return array( $erase, $retain );
+	}
+
+	/**
+	 * Delete a page of the member's media comments (WordPress comments of the mvs_comment type).
+	 *
+	 * @param int $user_id Member.
+	 * @return int Comments deleted.
+	 */
+	private function purge_comments( int $user_id ): int {
+		$ids     = get_comments(
+			array(
+				'user_id' => $user_id,
+				'type'    => \WPMediaVerse\Social\CommentService::COMMENT_TYPE,
+				'status'  => 'all',
+				'fields'  => 'ids',
+				'number'  => self::MEDIA_BATCH,
+				'orderby' => 'comment_ID',
+				'order'   => 'ASC',
+			)
+		);
+		$deleted = 0;
+		foreach ( (array) $ids as $id ) {
+			$deleted += wp_delete_comment( (int) $id, true ) ? 1 : 0;
+		}
+		return $deleted;
+	}
+
+	/**
+	 * Whether anything of this member is left in either map, or in their media comments: decides whether a delete
+	 * job is queued at all. One `LIMIT 1` read per table and column.
+	 *
+	 * @since 2.8.3
+	 *
+	 * @param int $user_id Member.
+	 * @return bool
+	 */
+	public function holds( int $user_id ): bool {
+		global $wpdb;
+
+		if ( $user_id <= 0 ) {
+			return false;
+		}
+		if ( get_comments(
+			array(
+				'user_id' => $user_id,
+				'type'    => \WPMediaVerse\Social\CommentService::COMMENT_TYPE,
+				'status'  => 'all',
+				'fields'  => 'ids',
+				'number'  => 1,
+			)
+		) ) {
+			return true;
+		}
+		// The two maps can name one table (each with its own column), so they are walked apart.
+		$rows = new \WPMediaVerse\Repository\MemberEraseRepository();
+		foreach ( array( MemberDataMap::erase_map(), MemberDataMap::retain_map() ) as $map ) {
+			foreach ( $map as $table => $spec ) {
+				$full = $wpdb->prefix . $table;
+				if ( ! $this->table_exists( $full ) ) {
+					continue;
+				}
+				foreach ( $spec['columns'] as $column ) {
+					if ( $this->column_exists( $full, $column ) && $rows->any_row( $full, MemberDataMap::member_condition( $spec, $column, $user_id ) ) ) {
+						return true;
+					}
+				}
+			}
+		}
+		return false;
 	}
 
 	/**

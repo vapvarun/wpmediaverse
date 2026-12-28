@@ -823,6 +823,24 @@
       "permission_callback": "WPMediaVerse\\REST\\Controller\\UserController::manage_users_check",
       "object_id": true,
       "writes": true
+    },
+    "POST /mvs/v1/account/delete": {
+      "audience": "member",
+      "permission_callback": "WPMediaVerse\\REST\\Controller\\AccountController::auth_check",
+      "object_id": false,
+      "writes": true
+    },
+    "GET /mvs/v1/account/delete": {
+      "audience": "member",
+      "permission_callback": "WPMediaVerse\\REST\\Controller\\AccountController::auth_check",
+      "object_id": false,
+      "writes": false
+    },
+    "POST /mvs/v1/account/delete/cancel": {
+      "audience": "member",
+      "permission_callback": "WPMediaVerse\\REST\\Controller\\AccountController::auth_check",
+      "object_id": false,
+      "writes": true
     }
   }
 }

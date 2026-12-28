@@ -363,6 +363,8 @@ final class ConfigController extends WP_REST_Controller {
 			'eula_url'                 => (string) get_option( 'mvs_eula_url', '' ),
 			'community_guidelines_url' => (string) get_option( 'mvs_guidelines_url', '' ),
 			'abuse_contact_email'      => '' !== $abuse ? $abuse : (string) get_option( 'admin_email' ),
+			// The plugin's own words for Delete my account (the wait, what goes, what stays); the app shows them.
+			'account_deletion_notice'  => \WPMediaVerse\Services\AccountDeletionService::notice( 0 ),
 		);
 
 		/**

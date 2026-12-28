@@ -52,6 +52,8 @@ class MemberModeration {
 		add_filter( 'user_row_actions', array( $this, 'add_row_action' ), 10, 2 );
 		add_action( 'admin_init', array( $this, 'handle_row_action' ) );
 		add_action( 'admin_notices', array( $this, 'render_notice' ) );
+		add_filter( 'views_users', array( $this, 'add_pending_view' ) );
+		add_action( 'pre_get_users', array( $this, 'filter_pending_view' ) );
 	}
 
 	/**
@@ -141,7 +143,7 @@ class MemberModeration {
 							?>
 						</strong>
 						<a href="<?php echo esc_url( $this->action_url( (int) $user->ID, 'cancel_deletion' ) ); ?>"><?php esc_html_e( 'Cancel deletion', 'wpmediaverse' ); ?></a>
-						<p class="description"><?php esc_html_e( 'The member asked to delete their account, which also suspended it. Unticking Suspended cancels the deletion as well.', 'wpmediaverse' ); ?></p>
+						<p class="description"><?php esc_html_e( 'The member asked to delete their account. It is paused until then: they cannot post, and others cannot see them or their media.', 'wpmediaverse' ); ?></p>
 					</td>
 				</tr>
 			<?php endif; ?>
@@ -179,6 +181,46 @@ class MemberModeration {
 		} else {
 			update_user_meta( $user_id, \WPMediaVerse\Services\StorageLimitService::USER_META, absint( $mvs_limit ) );
 		}
+	}
+
+	/**
+	 * "Deletion pending (N)" on the Users screen: the members waiting for their own deletion, soonest first,
+	 * paged like every Users view, each with Cancel in its MediaVerse column.
+	 *
+	 * @param array<string, string> $views Views.
+	 * @return array<string, string>
+	 */
+	public function add_pending_view( $views ): array {
+		$count = count( \WPMediaVerse\Services\AccountDeletionService::paused_ids() );
+		if ( ! $count ) {
+			return (array) $views;
+		}
+		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- a read-only list filter.
+		$current                  = isset( $_GET['mvs_deletion'] ) && 'pending' === $_GET['mvs_deletion'];
+		$views['mvs_pending_del'] = sprintf(
+			'<a href="%s"%s>%s <span class="count">(%s)</span></a>',
+			esc_url( add_query_arg( 'mvs_deletion', 'pending', admin_url( 'users.php' ) ) ),
+			$current ? ' class="current" aria-current="page"' : '',
+			esc_html__( 'Deletion pending', 'wpmediaverse' ),
+			esc_html( number_format_i18n( $count ) )
+		);
+		return (array) $views;
+	}
+
+	/**
+	 * Narrow the Users screen to that view.
+	 *
+	 * @param \WP_User_Query $query Query.
+	 */
+	public function filter_pending_view( $query ): void {
+		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- a read-only list filter.
+		if ( ! is_admin() || ! isset( $_GET['mvs_deletion'] ) || 'pending' !== $_GET['mvs_deletion'] || 'users' !== ( get_current_screen()->id ?? '' ) ) {
+			return;
+		}
+		global $wpdb;
+		$query->set( 'meta_key', $wpdb->get_blog_prefix() . \WPMediaVerse\Services\AccountDeletionService::PAUSE_OPTION ); // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_key -- indexed meta_key.
+		$query->set( 'orderby', 'meta_value_num' );
+		$query->set( 'order', 'ASC' );
 	}
 
 	/**

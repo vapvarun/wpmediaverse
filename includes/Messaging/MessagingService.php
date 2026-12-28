@@ -767,11 +767,10 @@ class MessagingService {
 	 * @return array<int,array<string,mixed>>
 	 */
 	public function mask_blocked_presence( array $participants, int $viewer_id, ?array $blocked = null ): array {
-		$blocked = $blocked ?? ( $viewer_id ? array_map( 'intval', \WPMediaVerse\Core\Plugin::container()->get( 'reports' )->get_blocked_either_way_ids( $viewer_id ) ) : array() );
+		$blocked = $blocked ?? $this->blocked_ids( $viewer_id );
 		foreach ( $participants as &$p ) {
 			$id = (int) ( $p['id'] ?? 0 );
-			/** This filter is documented in includes/Messaging/MessagingService.php */
-			if ( $id !== $viewer_id && ( in_array( $id, $blocked, true ) || ! apply_filters( 'mvs_show_online_status', true, $viewer_id, $id ) ) ) {
+			if ( $this->presence_hidden( $viewer_id, $id, $blocked ) ) {
 				$p['is_online']        = false;
 				$p['last_active']      = null;
 				$p['last_read_at']     = null;
@@ -780,6 +779,47 @@ class MessagingService {
 		}
 		unset( $p );
 		return $participants;
+	}
+
+	/**
+	 * Whether a viewer must not see a member's presence (online, last active, last read, typing): a block either
+	 * way, or the member's online status hidden from this viewer. The one rule for every presence signal.
+	 *
+	 * @since 2.8.3
+	 *
+	 * @param int        $viewer_id Member looking.
+	 * @param int        $member_id Member whose presence it is.
+	 * @param int[]|null $blocked   The viewer's blocks, when a list already has them.
+	 * @return bool
+	 */
+	public function presence_hidden( int $viewer_id, int $member_id, ?array $blocked = null ): bool {
+		if ( $member_id <= 0 || $member_id === $viewer_id ) {
+			return false;
+		}
+		$blocked = $blocked ?? $this->blocked_ids( $viewer_id );
+		if ( in_array( $member_id, $blocked, true ) ) {
+			return true;
+		}
+		/**
+		 * Whether the viewer may see a member's online status.
+		 *
+		 * @since 1.0.0
+		 *
+		 * @param bool $show      Default true.
+		 * @param int  $viewer_id Current user ID.
+		 * @param int  $user_id   Member whose status is asked.
+		 */
+		return ! apply_filters( 'mvs_show_online_status', true, $viewer_id, $member_id );
+	}
+
+	/**
+	 * Members blocked either way by the viewer, as ints.
+	 *
+	 * @param int $viewer_id Member.
+	 * @return int[]
+	 */
+	private function blocked_ids( int $viewer_id ): array {
+		return $viewer_id ? array_map( 'intval', \WPMediaVerse\Core\Plugin::container()->get( 'reports' )->get_blocked_either_way_ids( $viewer_id ) ) : array();
 	}
 
 	/**
@@ -3148,13 +3188,13 @@ class MessagingService {
 		// Offered only where the edit would be taken.
 		$msg->edit_until_gmt = '';
 		if ( $until > time() ) {
-			$conversation_id               = (int) $msg->conversation_id;
+			$conversation_id                = (int) $msg->conversation_id;
 			$refusals[ $conversation_id ] ??= $this->write_refusal( $conversation_id, $user_id );
 			if ( '' === $refusals[ $conversation_id ] ) {
 				$msg->edit_until_gmt = gmdate( 'Y-m-d\TH:i:s\Z', $until );
 			}
 		}
-		$msg->edited_at_gmt  = '';
+		$msg->edited_at_gmt = '';
 		if ( ! $msg->metadata ) {
 			return;
 		}
@@ -3485,12 +3525,14 @@ class MessagingService {
 			return array();
 		}
 
-		// Typing is presence: a blocked pair never sees each other type, the same rule as mask_blocked_presence().
-		$blocked    = $exclude_user_id ? array_map( 'intval', \WPMediaVerse\Core\Plugin::container()->get( 'reports' )->get_blocked_either_way_ids( $exclude_user_id ) ) : array();
-		$typing_ids = array_diff( array_map( 'intval', $typing_ids ), $blocked );
-		$typing     = array();
+		// Typing is presence: the same rule as online status (presence_hidden()).
+		$blocked = $this->blocked_ids( $exclude_user_id );
+		$typing  = array();
 
-		foreach ( $typing_ids as $id ) {
+		foreach ( array_map( 'intval', $typing_ids ) as $id ) {
+			if ( $this->presence_hidden( $exclude_user_id, $id, $blocked ) ) {
+				continue;
+			}
 			$user = get_userdata( $id );
 			if ( $user ) {
 				$typing[] = array(
@@ -3840,17 +3882,7 @@ class MessagingService {
 	 * @return bool
 	 */
 	public function is_user_online( int $user_id ): bool {
-		/**
-		 * Whether the viewer may see a member's online status.
-		 *
-		 * @since 1.0.0
-		 *
-		 * @param bool $show      Default true.
-		 * @param int  $viewer_id Current user ID.
-		 * @param int  $user_id   Member whose status is asked.
-		 */
-		$show = apply_filters( 'mvs_show_online_status', true, get_current_user_id(), $user_id );
-		if ( ! $show ) {
+		if ( $this->presence_hidden( get_current_user_id(), $user_id ) ) {
 			return false;
 		}
 
@@ -3865,9 +3897,7 @@ class MessagingService {
 	 * @return string ISO 8601 datetime or empty.
 	 */
 	public function get_last_active( int $user_id ): string {
-		/** This filter is documented in includes/Messaging/MessagingService.php */
-		$show = apply_filters( 'mvs_show_online_status', true, get_current_user_id(), $user_id );
-		if ( ! $show ) {
+		if ( $this->presence_hidden( get_current_user_id(), $user_id ) ) {
 			return '';
 		}
 

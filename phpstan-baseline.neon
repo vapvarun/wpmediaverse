@@ -2230,10 +2230,6 @@ parameters:
 			count: 1
 			path: includes/Services/UploadService.php
 
-		-
-			message: "#^Unable to resolve the template type T in call to function array_values$#"
-			count: 1
-			path: includes/Services/UserDeletionService.php
 
 		-
 			message: "#^Method WPMediaVerse\\\\Services\\\\ViewRetentionService\\:\\:sanitize_setting\\(\\) has parameter \\$value with no type specified\\.$#"

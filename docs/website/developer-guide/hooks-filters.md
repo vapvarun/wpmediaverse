@@ -17,10 +17,13 @@ Every hook Free and Pro fire, generated from the code (`php bin/hooks-reference.
 | `mvs_abilities_rest_table` | filter | Free | 2.8.2 |
 | `mvs_ability_public` | filter | Free | 2.8.2 |
 | `mvs_ability_setting_rules` | filter | Free | 2.8.2 |
+| `mvs_account_delete_batch` | filter | Free | 2.8.3 |
+| `mvs_account_delete_gap` | filter | Free | 2.8.3 |
+| `mvs_account_delete_wait` | filter | Free | 2.8.3 |
 | `mvs_account_deletion_allowed` | filter | Free | 2.8.3 |
 | `mvs_account_deletion_cancelled` | action | Free | 2.1.0 |
 | `mvs_account_deletion_executing` | action | Free | 2.1.0 |
-| `mvs_account_deletion_grace_days` | filter | Free | 2.1.0 |
+| `mvs_account_deletion_grace_days` | filter | Free | Deprecated 2.8.3, use `mvs_account_delete_wait` |
 | `mvs_account_deletion_password_required` | filter | Free | 2.1.0 |
 | `mvs_account_deletion_requested` | action | Free | 2.1.0 |
 | `mvs_active_layout` | filter | Pro | 1.0.0 |
@@ -216,6 +219,7 @@ Every hook Free and Pro fire, generated from the code (`php bin/hooks-reference.
 | `mvs_email_headers` | filter | Free | 2.8.0 |
 | `mvs_email_subject` | filter | Free | 2.6.0 |
 | `mvs_email_types` | filter | Free | 2.6.2 |
+| `mvs_erase_user_pass` | filter | Free | 2.8.3 |
 | `mvs_explore_query_args` | filter | Free | 1.4.0 |
 | `mvs_explore_tag_cloud_limit` | filter | Free | 2.3.0 |
 | `mvs_external_privacy_map` | filter | Free | 2.6.2 |
@@ -301,6 +305,7 @@ Every hook Free and Pro fire, generated from the code (`php bin/hooks-reference.
 | `mvs_media_updated` | action | Free | 2.8.0 |
 | `mvs_media_uploaded` | action | Free + Pro | 1.0.0 |
 | `mvs_member_erase_map` | filter | Free | 2.1.0 |
+| `mvs_member_has_data` | filter | Free | 2.8.3 |
 | `mvs_member_purged` | action | Free | 2.1.0 |
 | `mvs_member_retain_map` | filter | Free | 2.1.0 |
 | `mvs_member_suspension_changed` | action | Free | 2.1.0 |
@@ -3683,9 +3688,14 @@ Hooks marked **(Pro)** are fired by MediaVerse Pro and never run when only Free 
 | `mvs_account_deletion_cancelled` | action | `$user_id` | Fires when a member cancels their pending account deletion. |
 | `mvs_account_deletion_executing` | action | `$user_id` | Fires immediately before a member's account is destroyed. |
 | `mvs_account_deletion_allowed` | filter | `true` | Whether members may delete their own account. BuddyNext answers it with its own setting. Since 2.8.3 |
-| `mvs_account_deletion_grace_days` | filter | `self::DEFAULT_GRACE_DAYS` | Filter the account-deletion grace period, in days. Return 0 to delete immediately on request. |
-| `mvs_account_deletion_password_required` | filter | `true, $user->ID` | Filter whether account deletion requires the account password. |
-| `mvs_account_deletion_requested` | action | `$user_id, $when` | Fires when a member schedules their own account deletion. |
+| `mvs_account_deletion_grace_days` | filter | `7` | Deprecated 2.8.3: use `mvs_account_delete_wait` (seconds). |
+| `mvs_account_deletion_password_required` | filter | `true, $user_id` | Whether the final Delete account confirm asks for the account password. A member without one uses the email link. |
+| `mvs_account_delete_wait` | filter | `WEEK_IN_SECONDS, $user_id` | Seconds between the confirm and the start of the deleting; the account is paused meanwhile. Since 2.8.3 |
+| `mvs_account_delete_batch` | filter | `100` | Rows per kind one page of the delete job clears. Since 2.8.3 |
+| `mvs_account_delete_gap` | filter | `5` | Seconds between two pages of the delete job. Since 2.8.3 |
+| `mvs_erase_user_pass` | filter | `$work, $uid, $batch, $page, $own` | Rows an extension erased for a departing member in this page; return more than 0 while rows remain. Since 2.8.3 |
+| `mvs_member_has_data` | filter | `false, $uid` | Whether an extension holds data for this user, so the delete job is queued. Since 2.8.3 |
+| `mvs_account_deletion_requested` | action | `$user_id, $when` | Fires when a member's account is paused for deletion; the deleting starts at `$when`. |
 | `mvs_member_erase_map` | filter | `$map` | Filter the tables erased when a member is removed. The seam Pro uses to register its own member-bearing tables, so Pro data is covered by export, erasure, purge and verification without Pro reimplementing any of them. |
 | `mvs_member_purged` | action | `$user_id` | Fires after a member has been purged from the mapped tables. |
 | `mvs_member_retain_map` | filter | `$map` | Filter the tables retained (anonymised) when a member is erased. |

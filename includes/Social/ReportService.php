@@ -618,7 +618,7 @@ class ReportService {
 			$rows = (array) $wpdb->get_results( // phpcs:ignore WordPress.DB.DirectDatabaseQuery
 				$wpdb->prepare( "SELECT blocker_id, blocked_id FROM {$wpdb->prefix}mvs_blocks WHERE blocker_id = %d OR blocked_id = %d", $user_id, $user_id )
 			);
-			$rel = array(
+			$rel  = array(
 				'blocks'     => array(),
 				'blocked_by' => array(),
 			);
@@ -654,6 +654,11 @@ class ReportService {
 	public function is_blocked_either_way( int $user_a, int $user_b ): bool {
 		// This order loads $user_a's relations once and both answers come from them, so a list asking about one member
 		// against many costs one query. Callers pass the constant side first.
+		// A member paused for deletion is out of reach both ways: no follows, no messages in new or existing threads.
+		$paused = \WPMediaVerse\Services\AccountDeletionService::paused_ids();
+		if ( $paused && $user_a !== $user_b && array_intersect( array( $user_a, $user_b ), $paused ) ) {
+			return true;
+		}
 		return $this->is_blocked( $user_b, $user_a ) || $this->is_blocked( $user_a, $user_b );
 	}
 
@@ -732,6 +737,9 @@ class ReportService {
 		 * @param int   $user_id The viewer, 0 for a visitor.
 		 */
 		$ids = (array) apply_filters( 'mvs_blocked_either_way_ids', $ids, $user_id );
+
+		// A member paused for deletion is hidden from everyone else, the same way.
+		$ids = array_merge( $ids, array_diff( \WPMediaVerse\Services\AccountDeletionService::paused_ids(), array( $user_id ) ) );
 
 		return array_values( array_unique( array_map( 'intval', $ids ) ) );
 	}
