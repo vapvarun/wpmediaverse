@@ -10,7 +10,7 @@ Send private messages, share photos, record voice notes, and have real conversat
 - Attach photos, videos, or audio, or share a media item from the gallery straight into chat
 - Record and send short voice messages
 - React to individual messages with any emoji
-- See typing indicators and read receipts in real time
+- See typing indicators in real time
 - Mute noisy conversations, pin important ones, or archive old chats
 - Search across all your messages to find anything instantly
 - Control who can message you: everyone, followers only, mutual followers only, or nobody
@@ -154,7 +154,6 @@ There are three ways to start or open a conversation:
 | Voice messages | Record and send short audio clips |
 | Emoji reactions | React to individual messages with any emoji |
 | Typing indicators | Shows a live indicator when the other user is typing |
-| Read receipts | Delivered and read timestamps shown per message |
 | Message deletion | One "for everyone" control on your own message: **Unsend** within 15 minutes of sending removes the message and any attached file; after that, **Delete** removes the message. Both leave "This message was deleted" in its place, with no reactions, and ask before they act |
 
 ## Conversation Management

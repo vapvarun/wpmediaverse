@@ -156,7 +156,7 @@ MediaVerse Free is not a stripped-down trial. It is a complete media platform wi
 - Full upload system with drag & drop, bulk upload, and duplicate detection
 - Albums, collections, and gallery groups
 - Complete social layer: follows, reactions, comments, favorites, mentions, sharing
-- Built-in direct messaging with voice messages, file sharing, and read receipts
+- Built-in direct messaging with voice messages and file sharing
 - User profiles with follow/message buttons and media grids
 - AI content moderation and tagging via OpenAI
 - A fair-use storage limit per member
