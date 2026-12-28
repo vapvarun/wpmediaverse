@@ -52,8 +52,9 @@ done
 
 # Intentional override-knob tokens: legitimately undefined in CSS because they
 # are set inline by the block editor / JS (they always carry a fallback). Any
-# OTHER used-but-undefined token is a bug.
-ALLOW='^--mvs-(grid-gap|blur|overlay-opacity|container-width|story-avatar-size|pro-(padding|margin)-(tablet|mobile))$'
+# OTHER used-but-undefined token is a bug. The font-* / letter-spacing /
+# text-transform knobs are the block Typography values MVS_CSS writes inline.
+ALLOW='^--mvs-(grid-gap|blur|overlay-opacity|container-width|story-avatar-size|pro-(padding|margin)-(tablet|mobile)|font-size|font-weight|letter-spacing|text-transform)$'
 
 fail=0
 

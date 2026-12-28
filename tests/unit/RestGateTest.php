@@ -438,6 +438,7 @@ class RestGateTest extends WP_UnitTestCase {
 			// The member's own file, stored before any conversation may exist; delivering it is the gated send.
 			'upload DM attachment'  => array( 'POST', '/mvs/v1/messages/upload', 'self' ),
 			'react to message'      => array( 'POST', '/mvs/v1/messages/1/reactions', 'gated' ),
+			'edit sent message'     => array( 'PATCH', '/mvs/v1/messages/1', 'gated' ),
 			'accept msg request'    => array( 'POST', '/mvs/v1/conversations/1/accept', 'gated' ),
 
 			// --- Free: safety valves. Must never be gated. --------------------
@@ -662,6 +663,7 @@ class RestGateTest extends WP_UnitTestCase {
 			'PATCH /mvs/v1/collections/1/rules' => 'self',
 			'PATCH /mvs/v1/conversations/1' => 'self',
 			'PATCH /mvs/v1/me/profile' => 'self',
+			'PATCH /mvs/v1/messages/1' => 'gated',
 			'PATCH /mvs/v1/media/1' => 'self',
 			'PATCH /mvs/v1/media/1/comments/1' => 'self',
 			'PATCH /mvs/v1/tags/1' => 'self',

@@ -2543,44 +2543,9 @@ class MediaRepository implements MediaRepositoryInterface {
 			// ownerless row belongs to no personal drive, so listing it under
 			// one was never right.
 			if ( 'space' === $drive_type ) {
-				// A SPACE DRIVE LISTS TWO SETS AS ONE: the documents whose HOME is
-				// this space, plus documents linked in from another home drive via
-				// mvs_media_spaces (a member adding an existing file to this space).
-				// The link is what lets one file appear in several spaces without a
-				// copy — see Migrator v33 / MediaSpaceRepository.
-				//
-				// The subquery costs the drive index the same way the legacy OR
-				// above does, and for the same reason (an OR/IN can't satisfy the
-				// composite left-to-right). Accepted here: a space drive is a
-				// bounded, human-sized library (one community's files), not the
-				// whole-site personal-drive hot path the index comment agonises
-				// over. mvs_media_spaces.space_id is indexed, so the inner lookup
-				// is a key read.
-				// ponytail: correlated subquery per space-root listing; denormalise
-				// a space_id column onto the index if a single space ever grows past
-				// what this comfortably scans.
-				//
-				// The folder predicate applies to the NATIVE set only (see
-				// $space_root above): a linked file sits at the space root
-				// whatever folder it is filed in at home.
-				//
-				// Linked files join the LIVE listing only. `status` above already
-				// keeps a linked file its owner trashed out of the live view; the
-				// trash view is the space's OWN bin, and a file trashed on its
-				// owner's drive is theirs to restore there, not the space's.
-				$native   = $space_root
-					? '( drive_type = %s AND drive_id = %d AND folder_id = 0 )'
-					: '( drive_type = %s AND drive_id = %d )';
-				$params[] = $drive_type;
-				$params[] = $drive_id;
-
-				if ( 'publish' === $status ) {
-					$spaces_tbl = $wpdb->prefix . 'mvs_media_spaces';
-					$where[]    = "( {$native} OR media_id IN ( SELECT media_id FROM {$spaces_tbl} WHERE space_id = %d ) )";
-					$params[]   = $drive_id;
-				} else {
-					$where[] = $native;
-				}
+				list( $space_sql, $space_params ) = $this->space_drive_clause( $drive_id, $space_root, $status );
+				$where[]                          = $space_sql;
+				$params                           = array_merge( $params, $space_params );
 			} else {
 				list( $drive_sql, $drive_params ) = self::own_drive_clause( $drive_id, $author > 0 ? $author : $drive_id, $drive_type );
 				$where[]                          = $drive_sql;
@@ -2609,6 +2574,54 @@ class MediaRepository implements MediaRepositoryInterface {
 		}
 
 		return array( $where, $params );
+	}
+
+	/**
+	 * SQL for the documents a space drive lists: those whose home is the space, plus those linked into it.
+	 *
+	 * @since 2.8.3
+	 *
+	 * @param int    $space_id   Space drive id.
+	 * @param bool   $space_root Listing the space root (native rows filed in no folder).
+	 * @param string $status     Listing status; linked files join the live listing only.
+	 * @return array{0: string, 1: array} WHERE part and its params.
+	 */
+	private function space_drive_clause( int $space_id, bool $space_root, string $status ): array {
+		global $wpdb;
+
+		// A SPACE DRIVE LISTS TWO SETS AS ONE: the documents whose HOME is
+		// this space, plus documents linked in from another home drive via
+		// mvs_media_spaces (a member adding an existing file to this space).
+		// The link is what lets one file appear in several spaces without a
+		// copy — see Migrator v33 / MediaSpaceRepository.
+		//
+		// The subquery costs the drive index the same way the legacy OR
+		// in drive_documents_scope() does, and for the same reason (an OR/IN can't satisfy the
+		// composite left-to-right). Accepted here: a space drive is a
+		// bounded, human-sized library (one community's files), not the
+		// whole-site personal-drive hot path the index comment agonises
+		// over. mvs_media_spaces.space_id is indexed, so the inner lookup
+		// is a key read.
+		// ponytail: correlated subquery per space-root listing; denormalise
+		// a space_id column onto the index if a single space ever grows past
+		// what this comfortably scans.
+		//
+		// The folder predicate applies to the NATIVE set only (see
+		// $space_root in drive_documents_scope()): a linked file sits at the space root
+		// whatever folder it is filed in at home.
+		//
+		// Linked files join the LIVE listing only. The `status` predicate already
+		// keeps a linked file its owner trashed out of the live view; the
+		// trash view is the space's OWN bin, and a file trashed on its
+		// owner's drive is theirs to restore there, not the space's.
+		$native = $space_root
+			? '( drive_type = %s AND drive_id = %d AND folder_id = 0 )'
+			: '( drive_type = %s AND drive_id = %d )';
+		if ( 'publish' !== $status ) {
+			return array( $native, array( 'space', $space_id ) );
+		}
+		$spaces_tbl = $wpdb->prefix . 'mvs_media_spaces';
+		return array( "( {$native} OR media_id IN ( SELECT media_id FROM {$spaces_tbl} WHERE space_id = %d ) )", array( 'space', $space_id, $space_id ) );
 	}
 
 	/**

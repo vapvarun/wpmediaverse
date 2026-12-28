@@ -2667,7 +2667,8 @@ class MessagingService {
 		/** This action is documented in includes/Messaging/MessagingService.php */
 		do_action( 'mvs_users_primed', $mvs_primed_ids );
 
-		$removed = self::removed_ids( $user_id );
+		$removed  = self::removed_ids( $user_id );
+		$refusals = array();
 
 		// Enrich messages.
 		foreach ( $messages as &$msg ) {
@@ -2680,7 +2681,7 @@ class MessagingService {
 				$msg->metadata = null;
 			}
 
-			$this->open_metadata( $msg, $user_id );
+			$this->open_metadata( $msg, $user_id, $refusals );
 
 			// Additive UTC-ISO timestamp for the app (stored value is UTC but
 			// unmarked). Web ignores it; the app reads it for the absolute instant.
@@ -2974,16 +2975,13 @@ class MessagingService {
 	 * @return array{success: bool, error: string, message?: string}
 	 */
 	public function edit_message( int $message_id, int $user_id, string $content ): array {
-		global $wpdb;
-
-		$msg_table = $wpdb->prefix . 'mvs_messages';
-		$fail      = static fn( string $error ) => array(
+		$repo = \WPMediaVerse\Core\Plugin::container()->get( 'message_repository' );
+		$fail = static fn( string $error ) => array(
 			'success' => false,
 			'error'   => $error,
 		);
 
-		// phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
-		$msg = $wpdb->get_row( $wpdb->prepare( "SELECT * FROM {$msg_table} WHERE id = %d", $message_id ) );
+		$msg = $repo->find( $message_id );
 		if ( ! $msg || self::is_hidden( $msg ) ) {
 			return $fail( 'not_found' );
 		}
@@ -3045,19 +3043,8 @@ class MessagingService {
 			--$spare;
 		}
 
-		// phpcs:ignore WordPress.DB.DirectDatabaseQuery
-		$saved = $wpdb->update(
-			$msg_table,
-			array(
-				'content'    => $content,
-				'metadata'   => $json,
-				'updated_at' => $now, // Open threads learn of it through the poll's changed rows.
-			),
-			array( 'id' => $message_id ),
-			array( '%s', '%s', '%s' ),
-			array( '%d' )
-		);
-		if ( ! $saved ) {
+		// Open threads learn of it through the poll's changed rows (updated_at).
+		if ( ! $repo->save_edit( $message_id, $content, $json, $now ) ) {
 			return $fail( 'db_error' );
 		}
 
@@ -3149,14 +3136,23 @@ class MessagingService {
 	 * A message row's details as members may read them: when it was edited, and until when they may edit it.
 	 * The earlier words never leave the server this way; moderators read get_message_for_moderation().
 	 *
-	 * @param object $msg     Message row; changed in place.
-	 * @param int    $user_id Reader.
+	 * @param object             $msg       Message row; changed in place.
+	 * @param int                $user_id   Reader.
+	 * @param array<int, string> $refusals  The reader's write refusal per conversation, filled as it goes, so a
+	 *                                      page of messages asks once per conversation instead of once per message.
 	 * @return void
 	 */
-	private function open_metadata( object $msg, int $user_id ): void {
+	private function open_metadata( object $msg, int $user_id, array &$refusals = array() ): void {
 		$until = self::is_hidden( $msg ) ? 0 : self::editable_until( $msg, $user_id );
-		// Offered only where the edit would be taken. shortcut: one lookup per own message still in the edit window, batch it if that window grows.
-		$msg->edit_until_gmt = $until > time() && '' === $this->write_refusal( (int) $msg->conversation_id, $user_id ) ? gmdate( 'Y-m-d\TH:i:s\Z', $until ) : '';
+		// Offered only where the edit would be taken.
+		$msg->edit_until_gmt = '';
+		if ( $until > time() ) {
+			$conversation_id               = (int) $msg->conversation_id;
+			$refusals[ $conversation_id ] ??= $this->write_refusal( $conversation_id, $user_id );
+			if ( '' === $refusals[ $conversation_id ] ) {
+				$msg->edit_until_gmt = gmdate( 'Y-m-d\TH:i:s\Z', $until );
+			}
+		}
 		$msg->edited_at_gmt  = '';
 		if ( ! $msg->metadata ) {
 			return;
@@ -3705,13 +3701,10 @@ class MessagingService {
 	 * @return void
 	 */
 	private function announce_change( int $message_id ): void {
-		global $wpdb;
-
 		if ( ! has_action( 'mvs_message_changed' ) ) {
 			return;
 		}
-		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
-		$conversation_id = (int) $wpdb->get_var( $wpdb->prepare( "SELECT conversation_id FROM {$wpdb->prefix}mvs_messages WHERE id = %d", $message_id ) );
+		$conversation_id = $this->get_message_conversation_id( $message_id );
 
 		/**
 		 * Fires after a sent message changes: edited, deleted, unsent, or a reaction added or removed.
@@ -4068,7 +4061,8 @@ class MessagingService {
 
 		// phpcs:enable
 
-		$removed = self::removed_ids( $user_id );
+		$removed  = self::removed_ids( $user_id );
+		$refusals = array();
 
 		// Enrich messages.
 		foreach ( $new_messages as &$msg ) {
@@ -4085,7 +4079,7 @@ class MessagingService {
 				$msg->sender_avatar      = get_avatar_url( $msg->sender_id, array( 'size' => 64 ) );
 				$msg->sender_profile_url = \WPMediaVerse\Core\Plugin::container()->get( 'template_helpers' )->get_user_profile_url( (int) $msg->sender_id );
 			}
-			$this->open_metadata( $msg, $user_id );
+			$this->open_metadata( $msg, $user_id, $refusals );
 			// Additive UTC-ISO timestamp for the app (stored value is UTC but unmarked).
 			$msg->created_at_gmt = self::to_iso8601( (string) $msg->created_at );
 			$msg->reactions      = $deleted ? array() : $this->get_message_reactions( (int) $msg->id );
@@ -4184,10 +4178,11 @@ class MessagingService {
 			)
 		);
 
-		$updates = array();
+		$updates  = array();
+		$refusals = array();
 		foreach ( (array) $rows as $row ) {
 			$deleted = self::is_hidden( $row );
-			$this->open_metadata( $row, $user_id );
+			$this->open_metadata( $row, $user_id, $refusals );
 			$update = array(
 				'id'              => (int) $row->id,
 				'conversation_id' => (int) $row->conversation_id,

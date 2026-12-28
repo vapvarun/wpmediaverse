@@ -1,6 +1,45 @@
 {
   "hooks_fired": [
     {
+      "name": "mvs_abilities_register_settings",
+      "type": "action",
+      "args_count": 0,
+      "args_signature": [],
+      "where": "includes/Core/Abilities.php:2445",
+      "consumed_by": []
+    },
+    {
+      "name": "mvs_abilities_rest_table",
+      "type": "filter",
+      "args_count": 1,
+      "args_signature": [
+        "array $rows"
+      ],
+      "where": "includes/Core/Abilities.php:1371",
+      "consumed_by": []
+    },
+    {
+      "name": "mvs_ability_public",
+      "type": "filter",
+      "args_count": 2,
+      "args_signature": [
+        "bool $is_public",
+        "string $name"
+      ],
+      "where": "includes/Core/Abilities.php:160",
+      "consumed_by": []
+    },
+    {
+      "name": "mvs_ability_setting_rules",
+      "type": "filter",
+      "args_count": 1,
+      "args_signature": [
+        "array $rules"
+      ],
+      "where": "includes/Core/Abilities.php:2554",
+      "consumed_by": []
+    },
+    {
       "name": "mvs_account_deletion_cancelled",
       "type": "action",
       "args_count": 1,
@@ -342,6 +381,16 @@
       "consumed_by": []
     },
     {
+      "name": "mvs_app_enabled",
+      "type": "filter",
+      "args_count": 1,
+      "args_signature": [
+        "bool $enabled"
+      ],
+      "where": "includes/Auth/AppCredentials.php:91",
+      "consumed_by": []
+    },
+    {
       "name": "mvs_app_interests_cache_ttl",
       "type": "filter",
       "args_count": 1,
@@ -616,6 +665,18 @@
       "consumed_by": []
     },
     {
+      "name": "mvs_can_react",
+      "type": "filter",
+      "args_count": 3,
+      "args_signature": [
+        "bool $can",
+        "int $media_id",
+        "int $user_id"
+      ],
+      "where": "includes/Social/ReactionService.php:46",
+      "consumed_by": []
+    },
+    {
       "name": "mvs_can_repair_thumb",
       "type": "filter",
       "args_count": 4,
@@ -662,6 +723,31 @@
         "int $recipient_id"
       ],
       "where": "includes/Messaging/MessagingService.php:59",
+      "consumed_by": []
+    },
+    {
+      "name": "mvs_can_take_part",
+      "type": "filter",
+      "args_count": 3,
+      "args_signature": [
+        "bool $can",
+        "int $media_id",
+        "int $user_id"
+      ],
+      "where": "includes/Services/PrivacyService.php:514",
+      "consumed_by": []
+    },
+    {
+      "name": "mvs_channel_access",
+      "type": "filter",
+      "args_count": 4,
+      "args_signature": [
+        "array $access",
+        "string $container_type",
+        "int $container_id",
+        "int $user_id"
+      ],
+      "where": "includes/Messaging/Channels.php:62",
       "consumed_by": []
     },
     {
@@ -1051,6 +1137,54 @@
       "consumed_by": [
         "wpmediaverse-pro"
       ]
+    },
+    {
+      "name": "mvs_file_types_field_present",
+      "type": "filter",
+      "args_count": 1,
+      "args_signature": [
+        "bool $present"
+      ],
+      "where": "includes/Admin/Settings/Sanitizers.php:190",
+      "consumed_by": []
+    },
+    {
+      "name": "mvs_member_text_check",
+      "type": "filter",
+      "args_count": 6,
+      "args_signature": [
+        "true|WP_Error $result",
+        "array $asked",
+        "string $kind",
+        "int $object_id",
+        "int $user_id",
+        "array $context"
+      ],
+      "where": "includes/Services/MemberText.php:62",
+      "consumed_by": []
+    },
+    {
+      "name": "mvs_member_text_saved",
+      "type": "action",
+      "args_count": 3,
+      "args_signature": [
+        "string $kind",
+        "int $object_id",
+        "int $user_id"
+      ],
+      "where": "includes/Services/MemberText.php:84",
+      "consumed_by": []
+    },
+    {
+      "name": "mvs_message_changed",
+      "type": "action",
+      "args_count": 2,
+      "args_signature": [
+        "int $message_id",
+        "int $conversation_id"
+      ],
+      "where": "includes/Messaging/MessagingService.php:3717",
+      "consumed_by": []
     },
     {
       "name": "mvs_message_media_share",
@@ -2221,15 +2355,16 @@
     {
       "name": "mvs_message_sent",
       "type": "action",
-      "args_count": 5,
+      "args_count": 6,
       "args_signature": [
         "int $message_id",
         "int $conversation_id",
         "int $sender_id",
         "array $recipient_ids",
-        "string $message_type"
+        "string $message_type",
+        "array $message"
       ],
-      "where": "includes/Messaging/MessagingService.php:2128",
+      "where": "includes/Messaging/MessagingService.php:2338",
       "consumed_by": [
         {
           "plugin": "wpmediaverse-pro",
@@ -2244,6 +2379,18 @@
       "args_signature": [],
       "args_count": 1,
       "where": "includes/Messaging/MessagingService.php:1409",
+      "consumed_by": []
+    },
+    {
+      "name": "mvs_message_typing",
+      "type": "action",
+      "args_count": 3,
+      "args_signature": [
+        "int $conversation_id",
+        "int $user_id",
+        "string $type"
+      ],
+      "where": "includes/Messaging/MessagingController.php:1054",
       "consumed_by": []
     },
     {
@@ -2291,6 +2438,16 @@
       "args_signature": [],
       "args_count": 1,
       "where": "includes/Core/Plugin.php:1851",
+      "consumed_by": []
+    },
+    {
+      "name": "mvs_min_app_version",
+      "type": "filter",
+      "args_count": 1,
+      "args_signature": [
+        "string $version"
+      ],
+      "where": "includes/REST/Controller/ConfigController.php:283",
       "consumed_by": []
     },
     {
@@ -2487,6 +2644,17 @@
         "int $user_id"
       ],
       "where": "includes/Messaging/MessagingService.php:946",
+      "consumed_by": []
+    },
+    {
+      "name": "mvs_prime_channel_access",
+      "type": "action",
+      "args_count": 2,
+      "args_signature": [
+        "object[] $rows",
+        "int $user_id"
+      ],
+      "where": "includes/Messaging/Channels.php:96",
       "consumed_by": []
     },
     {

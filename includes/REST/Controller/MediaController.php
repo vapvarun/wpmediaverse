@@ -239,6 +239,42 @@ class MediaController extends WP_REST_Controller {
 			)
 		);
 
+		$this->register_item_info_routes();
+
+		// GET /media/{id}/group — get all items in same gallery group.
+		register_rest_route(
+			$this->namespace,
+			'/' . $this->rest_base . '/(?P<id>[\d]+)/group',
+			array(
+				'methods'             => WP_REST_Server::READABLE,
+				'callback'            => array( $this, 'get_group_items' ),
+				'permission_callback' => '__return_true',
+				'args'                => $this->group_route_args(),
+			)
+		);
+
+		// GET /me/media — current user's media.
+		register_rest_route(
+			$this->namespace,
+			'/me/media',
+			array(
+				'methods'             => WP_REST_Server::READABLE,
+				'callback'            => array( $this, 'get_my_items' ),
+				'permission_callback' => function () {
+					return is_user_logged_in();
+				},
+				'args'                => $this->get_collection_params(),
+			)
+		);
+	}
+
+	/**
+	 * Routes that answer about one item without returning it: view, download and
+	 * share events, linked spaces, a viewability check.
+	 *
+	 * @since 2.6.2
+	 */
+	private function register_item_info_routes(): void {
 		// POST /media/{id}/view — record a view.
 		register_rest_route(
 			$this->namespace,
@@ -275,42 +311,6 @@ class MediaController extends WP_REST_Controller {
 			)
 		);
 
-		$this->register_item_info_routes();
-
-		// GET /media/{id}/group — get all items in same gallery group.
-		register_rest_route(
-			$this->namespace,
-			'/' . $this->rest_base . '/(?P<id>[\d]+)/group',
-			array(
-				'methods'             => WP_REST_Server::READABLE,
-				'callback'            => array( $this, 'get_group_items' ),
-				'permission_callback' => '__return_true',
-				'args'                => $this->group_route_args(),
-			)
-		);
-
-		// GET /me/media — current user's media.
-		register_rest_route(
-			$this->namespace,
-			'/me/media',
-			array(
-				'methods'             => WP_REST_Server::READABLE,
-				'callback'            => array( $this, 'get_my_items' ),
-				'permission_callback' => function () {
-					return is_user_logged_in();
-				},
-				'args'                => $this->get_collection_params(),
-			)
-		);
-	}
-
-	/**
-	 * Routes that answer about one item without returning it: share events,
-	 * linked spaces, a viewability check.
-	 *
-	 * @since 2.6.2
-	 */
-	private function register_item_info_routes(): void {
 		// POST /media/{id}/share — record a share event + increment shares stat.
 		register_rest_route(
 			$this->namespace,
@@ -1531,6 +1531,31 @@ class MediaController extends WP_REST_Controller {
 	}
 
 	/**
+	 * Refuse to replace a document through the media route.
+	 *
+	 * Documents are replaced through the Pro document route, which keeps the old version
+	 * (`_mvs_replaced_from`) and checks folder grants. Here the new bytes would be stored in the
+	 * MEDIA tree on the active driver (a public cloud bucket), the row re-typed from its MIME, and
+	 * the old file deleted through the cloud driver while the local copy stayed on disk. Same
+	 * refusal as the media feed.
+	 *
+	 * @since 2.8.3
+	 *
+	 * @param int $media_id Media item.
+	 * @return \WP_Error|null Null when the item is not a document.
+	 */
+	private static function document_replace_refusal( int $media_id ): ?\WP_Error {
+		if ( ! in_array( (string) Plugin::container()->get( 'media_repository' )->get_raw( $media_id, 'media_type' ), MediaTypes::DOCUMENTS, true ) ) {
+			return null;
+		}
+		return new \WP_Error(
+			'mvs_document_route',
+			__( 'Documents are replaced through the document routes, not the media routes.', 'wpmediaverse' ),
+			array( 'status' => 400 )
+		);
+	}
+
+	/**
 	 * Replace the file of an existing media item.
 	 *
 	 * Accepts a new file upload, stores it, updates the media index,
@@ -1551,18 +1576,9 @@ class MediaController extends WP_REST_Controller {
 			return new \WP_Error( 'mvs_not_found', __( 'Media item not found.', 'wpmediaverse' ), array( 'status' => 404 ) );
 		}
 
-		// Documents are replaced through the Pro document route, which keeps
-		// the old version (`_mvs_replaced_from`) and checks folder grants. Here
-		// the new bytes would be stored in the MEDIA tree on the active driver
-		// (a public cloud bucket), the row re-typed from its MIME, and the old
-		// file deleted through the cloud driver while the local copy stayed on
-		// disk. Same refusal as the media feed.
-		if ( in_array( (string) \WPMediaVerse\Core\Plugin::container()->get( 'media_repository' )->get_raw( $media_id, 'media_type' ), MediaTypes::DOCUMENTS, true ) ) {
-			return new \WP_Error(
-				'mvs_document_route',
-				__( 'Documents are replaced through the document routes, not the media routes.', 'wpmediaverse' ),
-				array( 'status' => 400 )
-			);
+		$mvs_refusal = self::document_replace_refusal( $media_id );
+		if ( $mvs_refusal ) {
+			return $mvs_refusal;
 		}
 
 		$files       = $request->get_file_params();
