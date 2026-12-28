@@ -61,6 +61,9 @@ class MessageRepository {
 	/**
 	 * Whether one of these messages carries a media item. Read by message id, so it stays fast on a large table.
 	 *
+	 * Only `media_id` is compared: `attachment_id` holds a WordPress attachment (a legacy chat file), a different
+	 * number space, and no media item maps to an attachment, so attachment N must never open media item N.
+	 *
 	 * @since 2.8.3
 	 *
 	 * @param int[] $message_ids Message ids.
@@ -75,7 +78,7 @@ class MessageRepository {
 		}
 		$in = implode( ',', array_fill( 0, count( $ids ), '%d' ) );
 		return (bool) $wpdb->get_var( // phpcs:ignore WordPress.DB.DirectDatabaseQuery
-			$wpdb->prepare( "SELECT 1 FROM {$wpdb->prefix}mvs_messages WHERE id IN ({$in}) AND ( media_id = %d OR attachment_id = %d ) LIMIT 1", ...array_merge( $ids, array( $media_id, $media_id ) ) ) // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+			$wpdb->prepare( "SELECT 1 FROM {$wpdb->prefix}mvs_messages WHERE id IN ({$in}) AND media_id = %d LIMIT 1", ...array_merge( $ids, array( $media_id ) ) ) // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
 		);
 	}
 
