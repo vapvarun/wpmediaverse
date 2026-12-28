@@ -104,7 +104,7 @@ Upload a new media file.
 | Field | Required | Description |
 |-------|----------|-------------|
 | `file` | Yes | The file to upload |
-| `title` | No | Media title (defaults to filename) |
+| `title` | No | Media title, up to 255 characters (defaults to filename). A longer one returns 400 `mvs_title_too_long` |
 | `description` | No | Text description |
 | `privacy` | No | Privacy level (default: site setting) |
 | `custom_users` | When `privacy=custom` | User IDs who may see the item (Specific People) |

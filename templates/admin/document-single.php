@@ -69,7 +69,7 @@ $mvs_privacy  = (string) ( $mvs_row['privacy'] ?? 'private' );
 					<tr>
 						<th scope="row"><label for="mvs-title"><?php esc_html_e( 'Title', 'wpmediaverse' ); ?></label></th>
 						<td>
-							<input id="mvs-title" name="mvs_title" type="text" class="regular-text"
+							<input id="mvs-title" name="mvs_title" type="text" maxlength="<?php echo esc_attr( (string) \WPMediaVerse\Services\MemberText::TITLE_LENGTH ); ?>" class="regular-text"
 								value="<?php echo esc_attr( (string) ( $mvs_row['title'] ?? '' ) ); ?>" required />
 							<p class="description"><?php esc_html_e( 'What the member and everyone they share it with sees.', 'wpmediaverse' ); ?></p>
 						</td>

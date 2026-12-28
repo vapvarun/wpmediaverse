@@ -841,7 +841,7 @@ wp_interactivity_state(
 			<div class="mvs-dashboard-upload-fields" data-wp-bind--hidden="!state.upload.hasPending" hidden>
 				<p class="mvs-upload-fields-hint" hidden data-wp-bind--hidden="!state.uploadAppliesToAll" data-wp-text="state.uploadAppliesToAll"></p>
 				<label class="mvs-sr-only" for="mvs-upload-meta-title"><?php esc_html_e( 'Media title', 'wpmediaverse' ); ?></label>
-				<input type="text" id="mvs-upload-meta-title" placeholder="<?php esc_attr_e( 'Title (optional)', 'wpmediaverse' ); ?>" class="mvs-upload-meta-title"
+				<input type="text" id="mvs-upload-meta-title" maxlength="<?php echo esc_attr( (string) \WPMediaVerse\Services\MemberText::TITLE_LENGTH ); ?>" placeholder="<?php esc_attr_e( 'Title (optional)', 'wpmediaverse' ); ?>" class="mvs-upload-meta-title"
 					data-wp-on--input="actions.setUploadTitle" />
 				<label class="mvs-sr-only" for="mvs-upload-meta-desc"><?php esc_html_e( 'Media description', 'wpmediaverse' ); ?></label>
 				<textarea id="mvs-upload-meta-desc" placeholder="<?php esc_attr_e( 'Description (optional)', 'wpmediaverse' ); ?>" class="mvs-upload-meta-desc" rows="2"

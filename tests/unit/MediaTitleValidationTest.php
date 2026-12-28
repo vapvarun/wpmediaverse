@@ -143,4 +143,13 @@ class MediaTitleValidationTest extends WP_UnitTestCase {
 		$this->assertLessThan( 300, $res->get_status() );
 		$this->assertSame( 'Untouched', $this->stored_title( $id ) );
 	}
+
+	/**
+	 * A title longer than the column holds is refused in words, never a failed or silently lost save.
+	 */
+	public function test_a_title_over_the_limit_is_refused(): void {
+		$refusal = static fn( int $length ) => \WPMediaVerse\Services\MemberText::refusal( 'media', 0, 1, array( 'title' => str_repeat( 'a', $length ) ) );
+		$this->assertNull( $refusal( 255 ) );
+		$this->assertSame( 'mvs_title_too_long', $refusal( 256 )->get_error_code() );
+	}
 }

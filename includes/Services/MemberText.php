@@ -20,6 +20,11 @@ defined( 'ABSPATH' ) || exit;
 final class MemberText {
 
 	/**
+	 * Characters the title column of a media item or document holds.
+	 */
+	public const TITLE_LENGTH = 255;
+
+	/**
 	 * Why these words may not be saved, or null when they may.
 	 *
 	 * Call after every other refusal and before the write.
@@ -33,6 +38,16 @@ final class MemberText {
 	 * @return \WP_Error|null
 	 */
 	public static function refusal( string $kind, int $object_id, int $user_id, array $fields, array $context = array(), array $before = array() ): ?\WP_Error {
+		$title = \WPMediaVerse\Core\TemplateHelpers::title_to_save( $fields['title'] ?? '' );
+		if ( in_array( $kind, array( 'media', 'document' ), true ) && mb_strlen( $title ) > self::TITLE_LENGTH ) {
+			return new \WP_Error(
+				'mvs_title_too_long',
+				/* translators: %d: number of characters. */
+				sprintf( __( 'That title is too long. Use up to %d characters, and put the rest in the description.', 'wpmediaverse' ), self::TITLE_LENGTH ),
+				array( 'status' => 400 )
+			);
+		}
+
 		$asked = array();
 		foreach ( $fields as $field => $text ) {
 			$text = MessagingService::moderation_text( (string) $text );

@@ -2417,7 +2417,7 @@ class MessagingService {
 
 		global $wpdb;
 		$msg_table = $wpdb->prefix . 'mvs_messages';
-		$like      = '%' . $wpdb->esc_like( $query ) . '%';
+		$like      = '%' . $wpdb->esc_like( $query ) . '%'; // Matched against the text as read: "R&D" is stored as "R&amp;D".
 		$limit     = max( 1, min( 100, $limit ) );
 
 		// History this user deleted stays deleted (per-user clear watermark).
@@ -2441,7 +2441,7 @@ class MessagingService {
 				 WHERE m.conversation_id = %d
 				   AND m.is_deleted = 0
 				   AND m.deleted_for_all = 0
-				   AND m.content LIKE %s{$cleared_sql}
+				   AND REPLACE( REPLACE( REPLACE( m.content, '&lt;', '<' ), '&gt;', '>' ), '&amp;', '&' ) LIKE %s{$cleared_sql}
 				 ORDER BY m.id DESC
 				 LIMIT %d",
 				$params
@@ -4238,7 +4238,7 @@ class MessagingService {
 	 */
 	private function sanitize_message( string $content ): string {
 		return wp_kses(
-			$content,
+			\WPMediaVerse\Core\TemplateHelpers::description_to_save( $content ), // "x<y please" is text: kses alone drops everything after the "<".
 			array(
 				'a'      => array(
 					'href'  => array(),

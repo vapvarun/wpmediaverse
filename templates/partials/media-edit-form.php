@@ -28,7 +28,7 @@ $mvs_edit_prefix = isset( $mvs_edit_prefix ) ? sanitize_html_class( (string) $mv
 	<div class="mvs-modal-fields" data-wp-bind--hidden="state.editModalLoading">
 		<div class="mvs-modal-field">
 			<label for="<?php echo esc_attr( $mvs_edit_prefix ); ?>-title"><?php esc_html_e( 'Title', 'wpmediaverse' ); ?></label>
-			<input type="text" id="<?php echo esc_attr( $mvs_edit_prefix ); ?>-title" class="mvs-modal-field-input"
+			<input type="text" id="<?php echo esc_attr( $mvs_edit_prefix ); ?>-title" class="mvs-modal-field-input" maxlength="<?php echo esc_attr( (string) \WPMediaVerse\Services\MemberText::TITLE_LENGTH ); ?>"
 				aria-describedby="<?php echo esc_attr( $mvs_edit_prefix ); ?>-title-hint"
 				data-wp-on--input="actions.updateEditTitle"
 				data-wp-bind--value="state.editModalTitle"
