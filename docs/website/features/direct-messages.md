@@ -118,7 +118,7 @@ When someone types, a two-person chat shows "typing...". A group chat shows "Ben
 4. A member can make their own setting stricter than the site's (for example, mutual followers only), never looser.
 5. Set a **Minimum Account Age** (in days) to stop brand-new accounts from sending messages.
 6. The chat panel appears automatically for signed-in members, no shortcode needed. **Chat Panel Visibility** limits where it shows: everywhere (default), MediaVerse pages only, BuddyPress pages only (when BuddyPress is active), or never (members use only the /messages/ page).
-7. **Online Status Visibility** sets who can see that a member is online: everyone (default), followers only, or nobody. How often the chat checks for new messages is set in code, see Transport below.
+7. **Online Status Visibility** sets who can see that a member is online, and when they read a direct message: everyone (default), followers only, or nobody. How often the chat checks for new messages is set in code, see Transport below.
 
 Messaging yourself is refused with "You can't send a message to yourself".
 

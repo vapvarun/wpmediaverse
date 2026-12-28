@@ -129,6 +129,7 @@ Reaction emoji are Microsoft Fluent Emoji (https://github.com/microsoft/fluentui
 
 * New      - Reorder the photos on your album page by dragging, or with buttons on a phone and by keyboard.
 * Improve  - The mobile app shows your site logo when no app logo is set.
+* Improve  - Online Status Visibility also covers when a member read a direct message, and BuddyNext follows it.
 * Improve  - The Stats screen shows downloads, and its figures are at most 5 minutes old.
 * Improve  - A private document someone shared with you is marked Shared with you.
 * Improve  - The photo edit window links to the album that sets who can see the photo.
@@ -142,6 +143,7 @@ Reaction emoji are Microsoft Fluent Emoji (https://github.com/microsoft/fluentui
 * Fix      - Member Photos links to the BuddyPress profile without a deprecation notice on BuddyPress 12 and later.
 * Fix      - A file sent from BuddyNext or the app shows in the chat panel instead of an empty bubble.
 * Fix      - Deleting a post deletes every photo or file in it and its activity, not only the photo on screen.
+* Dev      - `mvs_report_submitted` passes what the member wrote, and `mvs_conversation_read` passes the conversation type.
 * Dev      - New action `mvs_prime_channel_access`, so the plugin that owns a channel's place can load what its answer needs for a whole list at once.
 * Dev      - `mvs_hold_uploads_for_moderation` also passes the media type and whether the file is sent in a chat. New action `mvs_held_upload_published`.
 * Dev      - New filters `mvs_message_edit_window` and `mvs_message_remove_for_me`, action `mvs_message_edited`, and `PATCH /messages/{id}`.

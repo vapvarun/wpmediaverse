@@ -1496,7 +1496,7 @@ add_filter( 'mvs_blocked_either_way_ids', function ( $ids, $user_id ) {
 | `mvs_mentions_created` | action | @mentions parsed from a comment | `$media_id`, `$mentioned_ids`, `$context`, `$comment_id` | 1.0 |
 | `mvs_user_unfollowed` | action | Follow relationship removed | `$follower_id`, `$following_id` | 1.0 |
 | `mvs_media_shared` | action | Media shared to external platform | `$media_id`, `$user_id`, `$platform` | 1.0 |
-| `mvs_report_submitted` | action | Content report filed | `$report_id`, `$reporter_id`, `$target_type`, `$target_id`, `$reason` | 1.0 |
+| `mvs_report_submitted` | action | Content report filed | `$report_id`, `$reporter_id`, `$target_type`, `$target_id`, `$reason`, `$details` (since 2.8.3) | 1.0 |
 | `mvs_report_resolved` | action | A pending report was resolved or dismissed (the reporter is notified that it was reviewed) | `$report_id`, `$reporter_id`, `$status` (`resolved` or `dismissed`) | 2.6.0 |
 | `mvs_email_subject` | filter | Subject of a member email | `$subject` (string), `$type` (`battle_invite`, `document_shared`, `report_resolved`, `new_follower`, `media_comment`, `account_deletion`), `$user_id` (int) | 2.6.0 |
 | `mvs_email_body` | filter | Plain-text body of a member email | `$body` (string), `$type`, `$user_id` (int) | 2.6.0 |
@@ -1890,7 +1890,7 @@ add_filter( 'mvs_dm_denial_message', function( string $message, string $reason )
 | `mvs_message_deleted` | action | Message deleted | `$message_id`, `$user_id`, `$is_unsend` | 1.0 |
 | `mvs_message_reaction_added` | action | Emoji reaction added to a message | `$message_id`, `$user_id`, `$emoji` | 1.0 |
 | `mvs_voice_message_sent` | action | Voice message sent | `$message_id`, `$conversation_id`, `$duration` | 1.0 |
-| `mvs_conversation_read` | action | Conversation marked as read | `$conversation_id`, `$user_id` | 1.0 |
+| `mvs_conversation_read` | action | Conversation marked as read | `$conversation_id`, `$user_id`, `$type` (since 2.8.3) | 1.0 |
 | `mvs_dm_access_level` | filter | Override DM access check result | `$access`, `$sender_id`, `$recipient_id` | 1.0 |
 | `mvs_dm_message_rate_limit` | filter | Max messages/minute per user | `$limit` (int), default `20` | 1.0 |
 | `mvs_dm_store_file` | filter | Store a chat upload yourself, for a type the media library does not take. Return the new media ID, a `WP_Error` to refuse, or `null` to let MediaVerse store it | `$media_id` (null), `$file` (array), `$user_id` | 2.8.3 |

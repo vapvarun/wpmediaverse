@@ -44,20 +44,22 @@ class ReportRepository {
 	 *
 	 * @param string $target_type Target type (media, album, comment...).
 	 * @param int    $target_id   Target id.
+	 * @param int[]  $reporters   Only reports filed by these members; empty for everyone's.
 	 * @return int[] Report ids, oldest first.
 	 */
-	public function pending_ids_for_target( string $target_type, int $target_id ): array {
+	public function pending_ids_for_target( string $target_type, int $target_id, array $reporters = array() ): array {
 		global $wpdb;
 
-		$ids = $wpdb->get_col( // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+		$rows = $wpdb->get_results( // phpcs:ignore WordPress.DB.DirectDatabaseQuery
 			$wpdb->prepare(
-				"SELECT id FROM {$wpdb->prefix}mvs_reports WHERE target_type = %s AND target_id = %d AND status = 'pending' ORDER BY id ASC",
+				"SELECT id, reporter_id FROM {$wpdb->prefix}mvs_reports WHERE target_type = %s AND target_id = %d AND status = 'pending' ORDER BY id ASC",
 				$target_type,
 				$target_id
 			)
 		);
 
-		return array_map( 'intval', (array) $ids );
+		$ids = wp_list_pluck( (array) $rows, 'reporter_id', 'id' );
+		return array_keys( $reporters ? array_intersect( array_map( 'intval', $ids ), $reporters ) : $ids );
 	}
 
 	/**

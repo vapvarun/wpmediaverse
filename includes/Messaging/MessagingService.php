@@ -755,9 +755,11 @@ class MessagingService {
 	 * Hide presence across a block: a blocked pair never sees each other online,
 	 * nor when the other last read the chat (a read time that moves says the
 	 * other is active). Both directions of the block; every route that returns
-	 * participants passes through here, so they cannot differ.
+	 * participants passes through here, so they cannot differ. The same goes for
+	 * anyone whose online status this viewer may not see (mvs_show_online_status).
 	 *
 	 * @since 2.8.2 Also nulls last_read_at and last_read_at_gmt.
+	 * @since 2.8.3 Also covers a member whose online status is hidden.
 	 *
 	 * @param array<int,array<string,mixed>> $participants Participant rows.
 	 * @param int                            $viewer_id    Member reading them.
@@ -766,11 +768,10 @@ class MessagingService {
 	 */
 	public function mask_blocked_presence( array $participants, int $viewer_id, ?array $blocked = null ): array {
 		$blocked = $blocked ?? ( $viewer_id ? array_map( 'intval', \WPMediaVerse\Core\Plugin::container()->get( 'reports' )->get_blocked_either_way_ids( $viewer_id ) ) : array() );
-		if ( ! $blocked ) {
-			return $participants;
-		}
 		foreach ( $participants as &$p ) {
-			if ( in_array( (int) ( $p['id'] ?? 0 ), $blocked, true ) ) {
+			$id = (int) ( $p['id'] ?? 0 );
+			/** This filter is documented in includes/Messaging/MessagingService.php */
+			if ( $id !== $viewer_id && ( in_array( $id, $blocked, true ) || ! apply_filters( 'mvs_show_online_status', true, $viewer_id, $id ) ) ) {
 				$p['is_online']        = false;
 				$p['last_active']      = null;
 				$p['last_read_at']     = null;
@@ -2788,11 +2789,11 @@ class MessagingService {
 		$sender = get_userdata( (int) $msg->sender_id );
 
 		return array(
-			'content' => mb_substr( wp_strip_all_tags( (string) $msg->content ), 0, 100 ),
+			'content' => mb_substr( wp_strip_all_tags( (string) $msg->content ), 0, 500 ),
 			'sender'  => $sender ? $sender->display_name : '',
 			'deleted' => self::is_hidden( $msg ),
 			'earlier' => array_map(
-				static fn( $was ) => mb_substr( wp_strip_all_tags( (string) $was ), 0, 100 ),
+				static fn( $was ) => mb_substr( wp_strip_all_tags( (string) $was ), 0, 500 ),
 				array_column( (array) ( json_decode( (string) $msg->metadata, true )['earlier'] ?? array() ), 'content' )
 			),
 		);
@@ -3392,15 +3393,20 @@ class MessagingService {
 		);
 
 		if ( false !== $result ) {
+			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+			$type = (string) $wpdb->get_var( $wpdb->prepare( "SELECT type FROM {$wpdb->prefix}mvs_conversations WHERE id = %d", $conversation_id ) );
+
 			/**
 			 * Fires after a member marks a conversation as read.
 			 *
 			 * @since 1.0.0
+			 * @since 2.8.3 Added $type.
 			 *
-			 * @param int $conversation_id Conversation ID.
-			 * @param int $user_id         Member who read it.
+			 * @param int    $conversation_id Conversation ID.
+			 * @param int    $user_id         Member who read it.
+			 * @param string $type            Conversation type: direct, group or channel.
 			 */
-			do_action( 'mvs_conversation_read', $conversation_id, $user_id );
+			do_action( 'mvs_conversation_read', $conversation_id, $user_id, $type );
 		}
 
 		return false !== $result;

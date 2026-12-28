@@ -172,7 +172,7 @@ add_action( 'mvs_user_blocked', function( $blocker_id, $blocked_id ) {
 Fires after a report is submitted. The `$target_type` is `user`, `media`, `comment` or `message`.
 
 ```php
-add_action( 'mvs_report_submitted', function( $report_id, $reporter_id, $target_type, $target_id, $reason ) {
-    // Notify a Slack channel, send to an external moderation service, etc.
-}, 10, 5 );
+add_action( 'mvs_report_submitted', function( $report_id, $reporter_id, $target_type, $target_id, $reason, $details ) {
+    // Notify a Slack channel, send to an external moderation service, etc. $details is what the member wrote (since 2.8.3).
+}, 10, 6 );
 ```

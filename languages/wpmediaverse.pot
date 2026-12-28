@@ -9,7 +9,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-28T13:55:23+00:00\n"
+"POT-Creation-Date: 2026-12-28T14:06:43+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: wpmediaverse\n"
@@ -136,7 +136,7 @@ msgstr ""
 #: includes/Core/Plugin.php:151
 #: includes/Core/Plugin.php:3138
 #: includes/Core/TemplateHelpers.php:1634
-#: includes/Messaging/MessagingService.php:3202
+#: includes/Messaging/MessagingService.php:3203
 #: includes/REST/Controller/CollectionController.php:743
 #: templates/partials/dashboard-content.php:173
 #: templates/partials/usage-history.php:31
@@ -152,7 +152,7 @@ msgstr ""
 #: includes/Core/Plugin.php:3139
 #: includes/Core/TemplateHelpers.php:1635
 #: includes/Core/TemplateHelpers.php:2709
-#: includes/Messaging/MessagingService.php:3203
+#: includes/Messaging/MessagingService.php:3204
 #: includes/REST/Controller/CollectionController.php:744
 #: templates/partials/dashboard-content.php:174
 #: templates/partials/usage-history.php:32
@@ -1340,8 +1340,8 @@ msgstr ""
 
 #. translators: %d: message ID.
 #: includes/Admin/LogViewerPage.php:231
-#: includes/Social/ReportService.php:307
-#: includes/Social/ReportService.php:319
+#: includes/Social/ReportService.php:308
+#: includes/Social/ReportService.php:320
 #: templates/partials/profile-actions.php:104
 msgid "Message"
 msgstr ""
@@ -1685,7 +1685,7 @@ msgstr ""
 
 #. translators: %d: media ID.
 #: includes/Admin/MediaListPage.php:1524
-#: includes/Social/ReportService.php:275
+#: includes/Social/ReportService.php:276
 #, php-format
 msgid "Media #%d"
 msgstr ""
@@ -3078,7 +3078,7 @@ msgid "Nobody"
 msgstr ""
 
 #: includes/Admin/Settings/MessagingSettingsRegistrar.php:147
-msgid "Who can see that a member is online right now."
+msgid "Who can see that a member is online right now, and when they read a direct message."
 msgstr ""
 
 #: includes/Admin/Settings/MessagingSettingsRegistrar.php:175
@@ -3254,7 +3254,7 @@ msgstr ""
 #: includes/Integrations/BuddyPress/ProfileTabIntegration.php:120
 #: includes/Integrations/BuddyPress/ProfileTabIntegration.php:183
 #: includes/Privacy/MemberDataMap.php:77
-#: includes/Social/ReportService.php:279
+#: includes/Social/ReportService.php:280
 #: templates/admin/ai-review.php:57
 #: templates/explore.php:195
 #: build/blocks/media-player/index.js:1
@@ -5201,31 +5201,31 @@ msgid "Reaction"
 msgstr ""
 
 #: includes/Core/Plugin.php:3136
-#: includes/Messaging/MessagingService.php:3200
+#: includes/Messaging/MessagingService.php:3201
 msgid "Voice message"
 msgstr ""
 
 #: includes/Core/Plugin.php:3137
 #: includes/Core/TemplateHelpers.php:1633
-#: includes/Messaging/MessagingService.php:3201
+#: includes/Messaging/MessagingService.php:3202
 msgid "Photo"
 msgstr ""
 
 #: includes/Core/Plugin.php:3140
-#: includes/Messaging/MessagingService.php:3204
 #: includes/Messaging/MessagingService.php:3205
+#: includes/Messaging/MessagingService.php:3206
 #: templates/media-single.php:521
 #: templates/media-single.php:524
 msgid "File"
 msgstr ""
 
 #: includes/Core/Plugin.php:3141
-#: includes/Messaging/MessagingService.php:3206
+#: includes/Messaging/MessagingService.php:3207
 msgid "Shared a media"
 msgstr ""
 
 #: includes/Core/Plugin.php:3142
-#: includes/Messaging/MessagingService.php:3220
+#: includes/Messaging/MessagingService.php:3221
 msgid "Attachment"
 msgstr ""
 
@@ -6550,7 +6550,7 @@ msgid "This message could not be delivered."
 msgstr ""
 
 #. translators: %d: how many conversations a member may pin
-#: includes/Messaging/MessagingService.php:1392
+#: includes/Messaging/MessagingService.php:1393
 #, php-format
 msgid "You can pin up to %d conversation. Unpin one first."
 msgid_plural "You can pin up to %d conversations. Unpin one first."
@@ -6558,7 +6558,7 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %d: number of other members added.
-#: includes/Messaging/MessagingService.php:1635
+#: includes/Messaging/MessagingService.php:1636
 #, php-format
 msgid "%d other"
 msgid_plural "%d others"
@@ -6566,12 +6566,12 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: 1: member who added people, 2: the people added, as a list ("Ben, Carol and Dan").
-#: includes/Messaging/MessagingService.php:1643
+#: includes/Messaging/MessagingService.php:1644
 #, php-format
 msgid "%1$s added %2$s"
 msgstr ""
 
-#: includes/Messaging/MessagingService.php:2752
+#: includes/Messaging/MessagingService.php:2753
 #: templates/partials/chat-message.php:101
 msgid "This message was deleted"
 msgstr ""
@@ -6708,11 +6708,11 @@ msgstr ""
 msgid "Activity media links"
 msgstr ""
 
-#: includes/Repository/ReportRepository.php:131
+#: includes/Repository/ReportRepository.php:133
 msgid "Closed (media removed)"
 msgstr ""
 
-#: includes/Repository/ReportRepository.php:132
+#: includes/Repository/ReportRepository.php:134
 msgid "Closed (reported item removed)"
 msgstr ""
 
@@ -8258,60 +8258,60 @@ msgid "Other"
 msgstr ""
 
 #. translators: %d: media ID.
-#: includes/Social/ReportService.php:277
+#: includes/Social/ReportService.php:278
 #, php-format
 msgid "Media #%d (deleted)"
 msgstr ""
 
 #. translators: %d: comment ID.
-#: includes/Social/ReportService.php:287
+#: includes/Social/ReportService.php:288
 #, php-format
 msgid "Comment #%d (deleted)"
 msgstr ""
 
 #. translators: %d: comment ID.
-#: includes/Social/ReportService.php:287
-#: includes/Social/ReportService.php:293
+#: includes/Social/ReportService.php:288
+#: includes/Social/ReportService.php:294
 msgid "Comment"
 msgstr ""
 
 #. translators: 1: comment excerpt, 2: author name.
-#: includes/Social/ReportService.php:291
+#: includes/Social/ReportService.php:292
 #, php-format
 msgid "\"%1$s\" by %2$s"
 msgstr ""
 
 #. translators: %d: message ID.
-#: includes/Social/ReportService.php:307
+#: includes/Social/ReportService.php:308
 #, php-format
 msgid "Message #%d (deleted)"
 msgstr ""
 
 #. translators: 1: message excerpt, 2: sender name.
-#: includes/Social/ReportService.php:311
+#: includes/Social/ReportService.php:312
 #, php-format
 msgid "\"%1$s\" from %2$s (deleted by the sender)"
 msgstr ""
 
 #. translators: 1: message excerpt, 2: sender name.
-#: includes/Social/ReportService.php:313
+#: includes/Social/ReportService.php:314
 #, php-format
 msgid "\"%1$s\" from %2$s"
 msgstr ""
 
 #. translators: %s: the message's wording before each edit, separated by " / ".
-#: includes/Social/ReportService.php:317
+#: includes/Social/ReportService.php:318
 #, php-format
 msgid "(edited, before: %s)"
 msgstr ""
 
 #. translators: %d: user ID.
-#: includes/Social/ReportService.php:327
+#: includes/Social/ReportService.php:328
 #, php-format
 msgid "Member #%d (deleted)"
 msgstr ""
 
-#: includes/Social/ReportService.php:329
+#: includes/Social/ReportService.php:330
 #: build/blocks/member-photos/index.js:1
 msgid "Member"
 msgstr ""

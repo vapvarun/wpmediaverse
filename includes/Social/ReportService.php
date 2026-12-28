@@ -242,8 +242,9 @@ class ReportService {
 		 * @param string $target_type Target type.
 		 * @param int    $target_id   Target ID.
 		 * @param string $reason      Report reason.
+		 * @param string $details     What the member wrote with it. Since 2.8.3.
 		 */
-		do_action( 'mvs_report_submitted', $report_id, $reporter_id, $target_type, $target_id, $reason );
+		do_action( 'mvs_report_submitted', $report_id, $reporter_id, $target_type, $target_id, $reason, sanitize_textarea_field( $details ) );
 
 		return $report_id;
 	}
@@ -492,15 +493,16 @@ class ReportService {
 	 * @param string $target_type Target type.
 	 * @param int    $target_id   Target id.
 	 * @param string $status      resolved | dismissed.
+	 * @param int[]  $reporters   Only the reports of these members; empty for everyone's. Since 2.8.3.
 	 * @return int Rows closed.
 	 */
-	public function close_pending_for_target( string $target_type, int $target_id, string $status ): int {
+	public function close_pending_for_target( string $target_type, int $target_id, string $status, array $reporters = array() ): int {
 		if ( ! in_array( $status, array( 'resolved', 'dismissed' ), true ) ) {
 			return 0;
 		}
 
 		$closed = 0;
-		foreach ( ( new \WPMediaVerse\Repository\ReportRepository() )->pending_ids_for_target( $target_type, $target_id ) as $id ) {
+		foreach ( ( new \WPMediaVerse\Repository\ReportRepository() )->pending_ids_for_target( $target_type, $target_id, $reporters ) as $id ) {
 			$closed += $this->update_status( $id, $status ) ? 1 : 0;
 		}
 
