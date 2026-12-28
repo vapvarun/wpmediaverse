@@ -51,7 +51,7 @@ class MessageRepository {
 		$rows = (array) $wpdb->get_results( // phpcs:ignore WordPress.DB.DirectDatabaseQuery
 			$wpdb->prepare( "SELECT id, sender_id FROM {$wpdb->prefix}mvs_messages WHERE id IN ({$in})", ...$ids ) // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
 		);
-		$out = array();
+		$out  = array();
 		foreach ( $rows as $row ) {
 			$out[ (int) $row->id ] = (int) $row->sender_id;
 		}
@@ -221,5 +221,144 @@ class MessageRepository {
 			$wpdb->prepare( "SELECT sender_id, content, is_deleted, deleted_for_all FROM {$msg_table} WHERE id = %d", $message_id ) // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
 		);
 		return $msg ? $msg : null;
+	}
+
+	/**
+	 * The place a channel belongs to, or null when the conversation is not a channel.
+	 *
+	 * @since 2.8.3
+	 *
+	 * @param int $conversation_id Conversation id.
+	 * @return array{type:string,id:int}|null
+	 */
+	public function channel_place( int $conversation_id ): ?array {
+		global $wpdb;
+		$row = $wpdb->get_row( // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+			$wpdb->prepare( "SELECT container_type, container_id FROM {$wpdb->prefix}mvs_conversations WHERE id = %d AND type = 'channel'", $conversation_id )
+		);
+		return $row ? array(
+			'type' => (string) $row->container_type,
+			'id'   => (int) $row->container_id,
+		) : null;
+	}
+
+	/**
+	 * The channel of a place.
+	 *
+	 * @since 2.8.3
+	 *
+	 * @param string $container_type Place namespace.
+	 * @param int    $container_id   Place id.
+	 * @return int Conversation id, 0 when there is none.
+	 */
+	public function channel_id( string $container_type, int $container_id ): int {
+		global $wpdb;
+		return (int) $wpdb->get_var( // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+			$wpdb->prepare( "SELECT id FROM {$wpdb->prefix}mvs_conversations WHERE container_type = %s AND container_id = %d AND type = 'channel' ORDER BY id LIMIT 1", $container_type, $container_id )
+		);
+	}
+
+	/**
+	 * Channels a member has opened, with the place each belongs to.
+	 *
+	 * @since 2.8.3
+	 *
+	 * @param int $user_id Member.
+	 * @return object[] Rows with id, container_type and container_id.
+	 */
+	public function channels_of_member( int $user_id ): array {
+		global $wpdb;
+		return (array) $wpdb->get_results( // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+			$wpdb->prepare(
+				"SELECT c.id, c.container_type, c.container_id FROM {$wpdb->prefix}mvs_conversation_participants p
+				INNER JOIN {$wpdb->prefix}mvs_conversations c ON c.id = p.conversation_id AND c.type = 'channel'
+				WHERE p.user_id = %d AND p.status = 'active'",
+				$user_id
+			)
+		);
+	}
+
+	/**
+	 * Store a new channel.
+	 *
+	 * @since 2.8.3
+	 *
+	 * @param string $container_type Place namespace.
+	 * @param int    $container_id   Place id.
+	 * @param int    $user_id        Member who opened it first.
+	 * @param string $title          Name.
+	 * @return int Conversation id, 0 on failure.
+	 */
+	public function create_channel( string $container_type, int $container_id, int $user_id, string $title ): int {
+		global $wpdb;
+		$now = current_time( 'mysql', true );
+		$wpdb->insert( // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+			$wpdb->prefix . 'mvs_conversations',
+			array(
+				'type'             => 'channel',
+				'container_type'   => $container_type,
+				'container_id'     => $container_id,
+				'title'            => $title,
+				'created_by'       => $user_id,
+				'last_activity_at' => $now,
+				'created_at'       => $now,
+			),
+			array( '%s', '%s', '%d', '%s', '%d', '%s', '%s' )
+		);
+		return (int) $wpdb->insert_id;
+	}
+
+	/**
+	 * Give a member their own row in a channel, and keep the channel's name current.
+	 *
+	 * What was said before they came is history, not unread.
+	 *
+	 * @since 2.8.3
+	 *
+	 * @param int    $conversation_id Channel.
+	 * @param int    $user_id         Member.
+	 * @param string $title           Name.
+	 */
+	public function join_channel( int $conversation_id, int $user_id, string $title ): void {
+		global $wpdb;
+		$now = current_time( 'mysql', true );
+		$wpdb->query( // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+			$wpdb->prepare(
+				"INSERT INTO {$wpdb->prefix}mvs_conversation_participants (conversation_id, user_id, role, status, last_read_at, joined_at)
+				VALUES (%d, %d, 'member', 'active', %s, %s) ON DUPLICATE KEY UPDATE status = 'active'",
+				$conversation_id,
+				$user_id,
+				$now,
+				$now
+			)
+		);
+		if ( '' !== $title ) {
+			$wpdb->query( // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+				$wpdb->prepare( "UPDATE {$wpdb->prefix}mvs_conversations SET title = %s WHERE id = %d AND title <> %s", $title, $conversation_id, $title )
+			);
+		}
+	}
+
+	/**
+	 * Delete a conversation with its messages, reactions and participants.
+	 *
+	 * @since 2.8.3
+	 *
+	 * @param int $conversation_id Conversation id.
+	 */
+	public function delete_conversation( int $conversation_id ): void {
+		global $wpdb;
+		// phpcs:disable WordPress.DB.DirectDatabaseQuery
+		// The conversation goes first, so nobody can write into it while the rest is removed.
+		$wpdb->delete( $wpdb->prefix . 'mvs_conversations', array( 'id' => $conversation_id ), array( '%d' ) );
+		$wpdb->delete( $wpdb->prefix . 'mvs_conversation_participants', array( 'conversation_id' => $conversation_id ), array( '%d' ) );
+		$wpdb->query(
+			$wpdb->prepare(
+				"DELETE r FROM {$wpdb->prefix}mvs_message_reactions r INNER JOIN {$wpdb->prefix}mvs_messages m ON m.id = r.message_id WHERE m.conversation_id = %d",
+				$conversation_id
+			)
+		);
+		$wpdb->delete( $wpdb->prefix . 'mvs_messages', array( 'conversation_id' => $conversation_id ), array( '%d' ) );
+		// phpcs:enable WordPress.DB.DirectDatabaseQuery
 	}
 }

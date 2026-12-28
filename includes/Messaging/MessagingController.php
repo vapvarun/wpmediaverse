@@ -136,7 +136,7 @@ class MessagingController extends WP_REST_Controller {
 						'tab'      => array(
 							'type'    => 'string',
 							'default' => 'all',
-							'enum'    => array( 'all', 'unread', 'requests', 'archived' ),
+							'enum'    => array( 'all', 'unread', 'requests', 'archived', 'channels' ),
 						),
 						'per_page' => array(
 							'type'    => 'integer',
@@ -870,6 +870,7 @@ class MessagingController extends WP_REST_Controller {
 			// conversation creation — see MessagingService::send_message().
 			$status_map = array(
 				'not_participant'        => 403,
+				'channel_read_only'      => 403,
 				'request_declined'       => 403,
 				'rate_limited'           => 429,
 				'dms_disabled'           => 403,
@@ -1050,6 +1051,11 @@ class MessagingController extends WP_REST_Controller {
 					),
 					200
 				);
+			}
+
+			if ( Channels::TYPE === $conversation->type ) {
+				$messages         = array_merge( $messages, $this->service->poll( $user_id, $since, $conv_id ) );
+				$reaction_updates = array_merge( $reaction_updates, $this->service->poll_reaction_updates( $user_id, (string) $since, $conv_id ) );
 			}
 
 			$typing = $this->service->get_typing_users( $conv_id, $user_id );

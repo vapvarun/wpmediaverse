@@ -211,6 +211,7 @@ class MessagingService {
 			'cannot_message_self'    => __( 'You can’t send a message to yourself.', 'wpmediaverse' ),
 			'rate_limited'           => __( 'You’re sending messages too quickly. Please wait a moment and try again.', 'wpmediaverse' ),
 			'not_participant'        => __( 'You can no longer post to this conversation.', 'wpmediaverse' ),
+			'channel_read_only'      => __( 'You can read this chat but not write in it.', 'wpmediaverse' ),
 			'request_declined'       => __( 'This member isn’t accepting messages from you.', 'wpmediaverse' ),
 			'content_too_long'       => __( 'That message is too long to send.', 'wpmediaverse' ),
 			'empty_content'          => __( 'Your message is empty.', 'wpmediaverse' ),
@@ -628,6 +629,15 @@ class MessagingService {
 		$where_parts = array( 'p.user_id = %d', "( c.type <> 'direct' OR c.last_message_id IS NOT NULL OR c.created_by = %d )" );
 		$params      = array( $user_id, $user_id );
 
+		// A place's channel has its own tab, so a busy one never buries personal conversations.
+		if ( 'channels' === $tab ) {
+			$ids           = Channels::readable_ids( $user_id );
+			$where_parts[] = "p.status = 'active'";
+			$where_parts[] = $ids ? 'c.id IN (' . implode( ',', $ids ) . ')' : '1 = 0';
+			return array( implode( ' AND ', $where_parts ), $params );
+		}
+		$where_parts[] = "c.type <> 'channel'";
+
 		switch ( $tab ) {
 			case 'unread':
 				$where_parts[] = "p.status = 'active'";
@@ -698,6 +708,10 @@ class MessagingService {
 			$conv->last_activity_at_gmt = self::to_iso8601( (string) ( $conv->last_activity_at ?? '' ) );
 			self::cast_member_flags( $conv );
 			$this->suppress_cleared_preview( $conv );
+			// The last line may be from someone this member does not see.
+			if ( $blocked && Channels::TYPE === ( $conv->type ?? '' ) ) {
+				$conv->last_message_preview = '';
+			}
 		}
 		unset( $conv );
 
@@ -806,7 +820,10 @@ class MessagingService {
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
 		$rows = $wpdb->get_results(
 			$wpdb->prepare(
-				"SELECT conversation_id, user_id, role, status, last_read_at FROM {$part_table} WHERE conversation_id IN ({$placeholders})",
+				// A channel lists nobody: its members are the place's, and there can be thousands.
+				"SELECT p.conversation_id, p.user_id, p.role, p.status, p.last_read_at FROM {$part_table} p
+				INNER JOIN {$wpdb->prefix}mvs_conversations c ON c.id = p.conversation_id AND c.type <> 'channel'
+				WHERE p.conversation_id IN ({$placeholders})",
 				$conversation_ids
 			)
 		);
@@ -943,6 +960,17 @@ class MessagingService {
 			return null;
 		}
 
+		if ( Channels::TYPE === ( $conv->type ?? '' ) ) {
+			$access = Channels::access( (string) $conv->container_type, (int) $conv->container_id, $user_id );
+			if ( ! $access['read'] || 'active' !== $conv->participant_status ) {
+				return null;
+			}
+			$conv->can = $access;
+			if ( Channels::hidden_senders( $conversation_id, $user_id ) ) {
+				$conv->last_message_preview = '';
+			}
+		}
+
 		// A group left without an admin (before 2.8.2 nothing replaced one) gets one the first time it is opened.
 		if ( 'group' === ( $conv->type ?? '' ) ) {
 			$this->ensure_group_admin( $conversation_id );
@@ -1072,9 +1100,7 @@ class MessagingService {
 		/**
 		 * Filters whether a member may create a group conversation.
 		 *
-		 * Fires for every group, including space and group channels created
-		 * through get_or_create_channel(); a host that only wants to stop
-		 * member-created groups can check $opts['container_type'].
+		 * Not asked for a place's channel (see Channels::access()).
 		 *
 		 * @since 2.7.1
 		 *
@@ -1087,7 +1113,7 @@ class MessagingService {
 	}
 
 	/**
-	 * Get participants of a conversation.
+	 * Get participants of a conversation. Empty for a channel, whose members are its place's.
 	 *
 	 * @param int $conversation_id Conversation ID.
 	 * @return array
@@ -1100,7 +1126,9 @@ class MessagingService {
 
 		$rows = $wpdb->get_results(
 			$wpdb->prepare(
-				"SELECT user_id, role, status, last_read_at FROM {$part_table} WHERE conversation_id = %d",
+				"SELECT p.user_id, p.role, p.status, p.last_read_at FROM {$part_table} p
+				INNER JOIN {$wpdb->prefix}mvs_conversations c ON c.id = p.conversation_id AND c.type <> 'channel'
+				WHERE p.conversation_id = %d",
 				$conversation_id
 			)
 		);
@@ -1146,7 +1174,22 @@ class MessagingService {
 				$user_id
 			)
 		);
-		return null === $role ? '' : (string) $role;
+		return null === $role || ! $this->place_allows( $conversation_id, $user_id, 'read' ) ? '' : (string) $role;
+	}
+
+	/**
+	 * Whether the place a channel belongs to allows this. True for every other kind of conversation.
+	 *
+	 * @since 2.8.3
+	 *
+	 * @param int    $conversation_id Conversation id.
+	 * @param int    $user_id         User id.
+	 * @param string $action          read, write, react or moderate.
+	 * @return bool
+	 */
+	private function place_allows( int $conversation_id, int $user_id, string $action ): bool {
+		$place = Channels::place_of( $conversation_id );
+		return ! $place || Channels::access( $place['type'], $place['id'], $user_id )[ $action ];
 	}
 
 	/**
@@ -1167,7 +1210,7 @@ class MessagingService {
 				$conversation_id,
 				$user_id
 			)
-		);
+		) && $this->place_allows( $conversation_id, $user_id, 'read' );
 	}
 
 	/**
@@ -1219,7 +1262,7 @@ class MessagingService {
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
 		$rows = $wpdb->get_results(
 			$wpdb->prepare(
-				"SELECT DISTINCT m.media_id, m.sender_id
+				"SELECT DISTINCT m.media_id, m.sender_id, m.conversation_id
 				   FROM {$part_table} p
 				   INNER JOIN {$msg_table} m ON m.conversation_id = p.conversation_id
 				  WHERE p.user_id = %d
@@ -1235,7 +1278,13 @@ class MessagingService {
 		// Only the owner's own share counts.
 		$repo     = \WPMediaVerse\Core\Plugin::container()->get( 'media_repository' );
 		$received = array();
+		$readable = array();
 		foreach ( (array) $rows as $row ) {
+			$conv_id                = (int) $row->conversation_id;
+			$readable[ $conv_id ] ??= $this->place_allows( $conv_id, $user_id, 'read' );
+			if ( ! $readable[ $conv_id ] ) {
+				continue;
+			}
 			$owner_id = (int) $repo->get( (int) $row->media_id, 'post_author' );
 			if ( $owner_id > 0 && $owner_id === (int) $row->sender_id ) {
 				$received[] = (int) $row->media_id;
@@ -1405,7 +1454,8 @@ class MessagingService {
 		// a timestamp: ids are strictly monotonic, so a message sent in the
 		// same second as the delete is still delivered.
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery
-		$watermark = (int) $wpdb->get_var(
+		// Leaving a channel only takes it off the member's list: its history belongs to the place.
+		$watermark = Channels::place_of( $conversation_id ) ? 0 : (int) $wpdb->get_var(
 			$wpdb->prepare(
 				"SELECT COALESCE( MAX( id ), 0 ) FROM {$msg_table} WHERE conversation_id = %d",
 				$conversation_id
@@ -1563,50 +1613,6 @@ class MessagingService {
 				/* translators: 1: member who added people, 2: the people added, as a list ("Ben, Carol and Dan"). */
 				'content'      => sprintf( __( '%1$s added %2$s', 'wpmediaverse' ), $actor->display_name, wp_sprintf( '%l', $names ) ),
 				'message_type' => 'system',
-			)
-		);
-	}
-
-	/**
-	 * Get (or lazily create) the single group conversation for a container.
-	 *
-	 * Used for "space channels": one group conversation per container
-	 * (`bn_space:ID`, `bp_group:ID`). Returns the existing channel id if present.
-	 *
-	 * @param string $container_type Container namespace.
-	 * @param int    $container_id   Container id.
-	 * @param int    $creator_id     Creator if the channel must be created.
-	 * @param string $title          Title used on creation.
-	 * @return int Conversation id, or 0 on failure.
-	 */
-	public function get_or_create_channel( string $container_type, int $container_id, int $creator_id, string $title = '' ): int {
-		global $wpdb;
-
-		$container_type = sanitize_key( $container_type );
-		if ( '' === $container_type || $container_id <= 0 ) {
-			return 0;
-		}
-
-		$conv_table = $wpdb->prefix . 'mvs_conversations';
-		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
-		$existing = (int) $wpdb->get_var(
-			$wpdb->prepare(
-				"SELECT id FROM {$conv_table} WHERE type = 'group' AND container_type = %s AND container_id = %d LIMIT 1",
-				$container_type,
-				$container_id
-			)
-		);
-		if ( $existing > 0 ) {
-			return $existing;
-		}
-
-		return $this->create_group_conversation(
-			$creator_id,
-			array(),
-			$title,
-			array(
-				'container_type' => $container_type,
-				'container_id'   => $container_id,
 			)
 		);
 	}
@@ -1973,7 +1979,7 @@ class MessagingService {
 		// round trip.
 		$participant = $wpdb->get_row(
 			$wpdb->prepare(
-				"SELECT p.status, c.type
+				"SELECT p.status, c.type, c.container_type, c.container_id
 				FROM {$part_table} p
 				INNER JOIN {$conv_table} c ON c.id = p.conversation_id
 				WHERE p.conversation_id = %d AND p.user_id = %d",
@@ -1988,6 +1994,17 @@ class MessagingService {
 				'message_id' => 0,
 				'error'      => 'not_participant',
 			);
+		}
+
+		if ( Channels::TYPE === $participant->type ) {
+			$access = Channels::access( (string) $participant->container_type, (int) $participant->container_id, $sender_id );
+			if ( ! $access['write'] || 'active' !== $participant->status ) {
+				return array(
+					'success'    => false,
+					'message_id' => 0,
+					'error'      => $access['read'] ? 'channel_read_only' : 'not_participant',
+				);
+			}
 		}
 
 		// Re-check DM privacy at SEND time, not just at conversation-creation
@@ -2197,7 +2214,7 @@ class MessagingService {
 		// next message from any other member must not silently re-add someone
 		// who left. 'removed' is untouched by this query already (only 'left'
 		// rows match), so a removed member is never reactivated either way.
-		if ( 'group' !== $participant->type ) {
+		if ( 'direct' === $participant->type ) {
 			$wpdb->update(
 				$part_table,
 				array(
@@ -2264,9 +2281,22 @@ class MessagingService {
 		 * @param int    $conversation_id Conversation ID.
 		 * @param int    $sender_id       Sender user ID.
 		 * @param int[]  $recipient_ids   Recipient user IDs; since 2.8.2 never someone who left or was removed.
+		 *                                Empty for a channel: its owner plugin decides who is told (Channels::place_of()).
 		 * @param string $message_type    text, media_share, image, video, audio, voice, file or system (since 2.8.0).
+		 * @param array  $message         Its `content` and `parent_id` (0 when not a reply), since 2.8.3.
 		 */
-		do_action( 'mvs_message_sent', $message_id, $conversation_id, $sender_id, $recipient_ids, $message_type );
+		do_action(
+			'mvs_message_sent',
+			$message_id,
+			$conversation_id,
+			$sender_id,
+			$recipient_ids,
+			$message_type,
+			array(
+				'content'   => $content,
+				'parent_id' => (int) ( $insert_data['parent_id'] ?? 0 ),
+			)
+		);
 
 		if ( 'voice' === $message_type ) {
 			$duration = 0;
@@ -2341,7 +2371,7 @@ class MessagingService {
 
 		// History this user deleted stays deleted (per-user clear watermark).
 		$cleared_up_to = $this->get_cleared_up_to( $conversation_id, $user_id );
-		$cleared_sql   = $cleared_up_to > 0 ? ' AND m.id > %d' : '';
+		$cleared_sql   = ( $cleared_up_to > 0 ? ' AND m.id > %d' : '' ) . self::not_from_sql( Channels::hidden_senders( $conversation_id, $user_id ) );
 		$params        = array( $conversation_id, $like );
 		if ( $cleared_up_to > 0 ) {
 			$params[] = $cleared_up_to;
@@ -2426,7 +2456,7 @@ class MessagingService {
 
 		// History this user deleted stays deleted (per-user clear watermark).
 		$cleared_up_to = $this->get_cleared_up_to( $conversation_id, $user_id );
-		$cleared_sql   = $cleared_up_to > 0 ? ' AND m.id > %d' : '';
+		$cleared_sql   = ( $cleared_up_to > 0 ? ' AND m.id > %d' : '' ) . self::not_from_sql( Channels::hidden_senders( $conversation_id, $user_id ) );
 		$params        = array( $conversation_id );
 		if ( $cleared_up_to > 0 ) {
 			$params[] = $cleared_up_to;
@@ -2538,7 +2568,8 @@ class MessagingService {
 		// Exactly backwards from the label, with no time limit on it.
 		// Members already have a real per-user hide: the cleared_up_to
 		// watermark applied just below.
-		$where  = 'm.conversation_id = %d';
+		$hidden = Channels::hidden_senders( $conversation_id, $user_id );
+		$where  = 'm.conversation_id = %d' . self::not_from_sql( $hidden );
 		$params = array( $conversation_id );
 
 		// History this user deleted stays deleted (per-user clear watermark).
@@ -2611,7 +2642,7 @@ class MessagingService {
 
 			// Get parent message preview for reply-to.
 			if ( $msg->parent_id && ! $is_hidden ) {
-				$msg->parent_preview = $this->get_message_preview( (int) $msg->parent_id, (int) $msg->conversation_id );
+				$msg->parent_preview = $this->get_message_preview( (int) $msg->parent_id, (int) $msg->conversation_id, $hidden );
 			}
 
 			// Add sender info.
@@ -2640,12 +2671,13 @@ class MessagingService {
 	/**
 	 * Get a brief preview of a message (for reply-to).
 	 *
-	 * @param int $message_id      Message ID.
-	 * @param int $conversation_id Conversation the preview is shown in; when set, a
-	 *                             message from any other conversation yields null.
+	 * @param int   $message_id      Message ID.
+	 * @param int   $conversation_id Conversation the preview is shown in; when set, a
+	 *                               message from any other conversation yields null.
+	 * @param int[] $hidden_senders Senders the viewer does not see (Channels::hidden_senders()); their message yields null.
 	 * @return array|null
 	 */
-	public function get_message_preview( int $message_id, int $conversation_id = 0 ) {
+	public function get_message_preview( int $message_id, int $conversation_id = 0, array $hidden_senders = array() ) {
 		global $wpdb;
 
 		$msg_table = $wpdb->prefix . 'mvs_messages';
@@ -2659,7 +2691,7 @@ class MessagingService {
 		);
 
 		// Also hides rows stored before send_message() checked the conversation.
-		if ( ! $msg || ( $conversation_id > 0 && (int) $msg->conversation_id !== $conversation_id ) ) {
+		if ( ! $msg || ( $conversation_id > 0 && (int) $msg->conversation_id !== $conversation_id ) || in_array( (int) $msg->sender_id, $hidden_senders, true ) ) {
 			return null;
 		}
 
@@ -2737,7 +2769,19 @@ class MessagingService {
 	}
 
 	/**
-	 * Delete a message (delete-for-everyone, sender only).
+	 * SQL that leaves out messages from these senders.
+	 *
+	 * @since 2.8.3
+	 *
+	 * @param int[] $sender_ids Senders.
+	 * @return string '' for none.
+	 */
+	private static function not_from_sql( array $sender_ids ): string {
+		return $sender_ids ? ' AND m.sender_id NOT IN (' . implode( ',', array_map( 'intval', $sender_ids ) ) . ')' : '';
+	}
+
+	/**
+	 * Delete a message (delete-for-everyone): the sender, or a moderator of the place a channel belongs to.
 	 *
 	 * @param int $message_id Message ID.
 	 * @param int $user_id    User requesting deletion.
@@ -2767,11 +2811,14 @@ class MessagingService {
 			);
 		}
 
+		$moderates = (int) $row->sender_id !== $user_id && Channels::place_of( (int) $row->conversation_id )
+			&& $this->place_allows( (int) $row->conversation_id, $user_id, 'moderate' );
+
 		// Delete-for-everyone is sender-only. A recipient hiding only their own
 		// copy needs per-participant deletion, which is part of the
 		// group-conversation work (tracked separately) - until then a recipient
 		// gets a clear 403 rather than a confusing 400.
-		if ( (int) $row->sender_id !== $user_id ) {
+		if ( (int) $row->sender_id !== $user_id && ! $moderates ) {
 			// Outside the conversation the message does not exist, or ids are probeable.
 			return array(
 				'success' => false,
@@ -2788,12 +2835,9 @@ class MessagingService {
 		$result = $wpdb->update(
 			$msg_table,
 			array( 'is_deleted' => 1 ),
-			array(
-				'id'        => $message_id,
-				'sender_id' => $user_id,
-			),
+			array( 'id' => $message_id ),
 			array( '%d' ),
-			array( '%d', '%d' )
+			array( '%d' )
 		);
 
 		if ( false === $result ) {
@@ -3144,12 +3188,12 @@ class MessagingService {
 		$typing_ids = array_map( 'intval', $typing_ids );
 		$typing     = array();
 
-		// Resolve display names from the already-cached participant set.
-		foreach ( $this->get_participants( $conversation_id ) as $p ) {
-			if ( in_array( (int) $p['id'], $typing_ids, true ) ) {
+		foreach ( $typing_ids as $id ) {
+			$user = get_userdata( $id );
+			if ( $user ) {
 				$typing[] = array(
-					'id'   => (int) $p['id'],
-					'name' => $p['display_name'],
+					'id'   => $id,
+					'name' => $user->display_name,
 				);
 			}
 		}
@@ -3194,9 +3238,9 @@ class MessagingService {
 		}
 
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
-		return (bool) $wpdb->get_var(
+		$conversation_id = (int) $wpdb->get_var(
 			$wpdb->prepare(
-				"SELECT p.user_id
+				"SELECT p.conversation_id
 				   FROM {$wpdb->prefix}mvs_messages AS m
 			 INNER JOIN {$wpdb->prefix}mvs_conversation_participants AS p
 				     ON p.conversation_id = m.conversation_id
@@ -3209,6 +3253,7 @@ class MessagingService {
 				$user_id
 			)
 		);
+		return $conversation_id > 0 && $this->place_allows( $conversation_id, $user_id, 'react' );
 	}
 
 	/**
@@ -3255,8 +3300,8 @@ class MessagingService {
 				'reacted_at' => '',
 			);
 
-			$seen['count']     += (int) $row->count;
-			$seen['user_ids']   = array_merge( $seen['user_ids'], array_map( 'intval', explode( ',', (string) $row->user_ids ) ) );
+			$seen['count']   += (int) $row->count;
+			$seen['user_ids'] = array_merge( $seen['user_ids'], array_map( 'intval', explode( ',', (string) $row->user_ids ) ) );
 			// Latest reaction of this kind (UTC); normalizer adds reacted_at_gmt.
 			$seen['reacted_at'] = max( $seen['reacted_at'], (string) $row->reacted_at );
 
@@ -3591,6 +3636,7 @@ class MessagingService {
 				"SELECT COUNT(*)
 				FROM {$msg_table} m
 				INNER JOIN {$part_table} p ON p.conversation_id = m.conversation_id AND p.user_id = %d
+				INNER JOIN {$wpdb->prefix}mvs_conversations c ON c.id = p.conversation_id AND c.type <> 'channel'
 				WHERE p.status = 'active'
 				AND ( p.is_muted = 0 OR ( p.muted_until IS NOT NULL AND p.muted_until <= UTC_TIMESTAMP() ) )
 				AND m.sender_id != %d
@@ -3617,11 +3663,13 @@ class MessagingService {
 	/**
 	 * Get new messages since a timestamp (for polling).
 	 *
-	 * @param int    $user_id User ID.
-	 * @param string $since   ISO 8601 datetime.
+	 * @param int    $user_id    User ID.
+	 * @param string $since      ISO 8601 datetime.
+	 * @param int    $channel_id A channel the caller has checked this member can read: only its messages.
+	 *                           0 = every other conversation; channels are left out, or a busy one would fill the page.
 	 * @return array
 	 */
-	public function poll( int $user_id, string $since ): array {
+	public function poll( int $user_id, string $since, int $channel_id = 0 ): array {
 		global $wpdb;
 
 		// phpcs:disable WordPress.DB.DirectDatabaseQuery
@@ -3664,13 +3712,17 @@ class MessagingService {
 		// for a few polls is harmless.
 		$unsend_window_start = gmdate( 'Y-m-d H:i:s', time() - self::UNSEND_WINDOW_SECONDS - MINUTE_IN_SECONDS );
 
+		$hidden = $channel_id > 0 ? Channels::hidden_senders( $channel_id, $user_id ) : array();
+		$scope  = self::poll_scope_sql( $channel_id ) . self::not_from_sql( $hidden );
+
 		// Get new messages across all user's conversations.
 		$new_messages = $wpdb->get_results(
 			$wpdb->prepare(
 				"SELECT m.*
 				FROM {$msg_table} m
 				INNER JOIN {$part_table} p ON p.conversation_id = m.conversation_id AND p.user_id = %d
-				WHERE p.status IN ('active', 'request_pending')
+				INNER JOIN {$wpdb->prefix}mvs_conversations c ON c.id = p.conversation_id
+				WHERE p.status IN ('active', 'request_pending'){$scope}
 				AND m.id > p.cleared_up_to
 				AND (
 					( m.deleted_for_all = 0 AND m.created_at > %s )
@@ -3690,8 +3742,8 @@ class MessagingService {
 		foreach ( $new_messages as &$msg ) {
 			// Same blanking as get_messages(): an unsent message must never
 			// ship its original content/metadata to other participants.
-			$hidden = self::is_hidden( $msg );
-			if ( $hidden ) {
+			$deleted = self::is_hidden( $msg );
+			if ( $deleted ) {
 				$msg->content  = '';
 				$msg->metadata = null;
 			}
@@ -3706,21 +3758,33 @@ class MessagingService {
 			}
 			// Additive UTC-ISO timestamp for the app (stored value is UTC but unmarked).
 			$msg->created_at_gmt = self::to_iso8601( (string) $msg->created_at );
-			$msg->reactions      = $hidden ? array() : $this->get_message_reactions( (int) $msg->id );
+			$msg->reactions      = $deleted ? array() : $this->get_message_reactions( (int) $msg->id );
 			// Don't ship attachment/media data for unsent messages either.
-			if ( $msg->attachment_id && ! $hidden ) {
+			if ( $msg->attachment_id && ! $deleted ) {
 				$msg->attachment = $this->get_attachment_data( (int) $msg->attachment_id );
 			}
-			if ( $msg->media_id && ! $hidden ) {
+			if ( $msg->media_id && ! $deleted ) {
 				$msg->media_share = $this->get_media_share_data( (int) $msg->media_id, $user_id );
 				$this->attach_from_media( $msg );
 			}
-			if ( $msg->parent_id && ! $hidden ) {
-				$msg->parent_preview = $this->get_message_preview( (int) $msg->parent_id, (int) $msg->conversation_id );
+			if ( $msg->parent_id && ! $deleted ) {
+				$msg->parent_preview = $this->get_message_preview( (int) $msg->parent_id, (int) $msg->conversation_id, $hidden );
 			}
 		}
 
 		return $new_messages;
+	}
+
+	/**
+	 * Which conversations a poll reads: one channel, or everything that is not a channel.
+	 *
+	 * @since 2.8.3
+	 *
+	 * @param int $channel_id Channel, 0 for the rest.
+	 * @return string
+	 */
+	private static function poll_scope_sql( int $channel_id ): string {
+		return $channel_id > 0 ? " AND c.id = {$channel_id}" : " AND c.type <> 'channel'";
 	}
 
 	/**
@@ -3739,14 +3803,16 @@ class MessagingService {
 	 *
 	 * @param int    $user_id Viewer.
 	 * @param string $since   Client's last-poll time (any strtotime-able string).
+	 * @param int    $channel_id Only this channel, 0 for everything that is not one. As in poll().
 	 * @return array<int,array{id:int,conversation_id:int,reactions:array,deleted:bool}>
 	 */
-	public function poll_reaction_updates( int $user_id, string $since ): array {
+	public function poll_reaction_updates( int $user_id, string $since, int $channel_id = 0 ): array {
 		global $wpdb;
 
 		$msg_table  = $wpdb->prefix . 'mvs_messages';
 		$part_table = $wpdb->prefix . 'mvs_conversation_participants';
 		$since_ts   = strtotime( $since );
+		$scope      = self::poll_scope_sql( $channel_id ) . ( $channel_id > 0 ? self::not_from_sql( Channels::hidden_senders( $channel_id, $user_id ) ) : '' );
 
 		/*
 		 * Sweep a couple of seconds BEHIND the cursor.
@@ -3776,7 +3842,8 @@ class MessagingService {
 				"SELECT m.id, m.conversation_id, m.is_deleted, m.deleted_for_all
 				FROM {$msg_table} m
 				INNER JOIN {$part_table} p ON p.conversation_id = m.conversation_id AND p.user_id = %d
-				WHERE p.status IN ('active', 'request_pending')
+				INNER JOIN {$wpdb->prefix}mvs_conversations c ON c.id = p.conversation_id
+				WHERE p.status IN ('active', 'request_pending'){$scope}
 				AND m.id > p.cleared_up_to
 				AND m.updated_at > %s
 				AND m.created_at <= %s

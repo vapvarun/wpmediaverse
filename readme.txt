@@ -150,6 +150,8 @@ Reaction emoji are Microsoft Fluent Emoji (https://github.com/microsoft/fluentui
 * Fix      - On a phone, the button that removes a photo from the upload window is round, and "Popular tags" shows only when there are any.
 * Fix      - An item's moderation history keeps every decision; only the last one was kept and none were shown.
 * Dev      - New filter `mvs_can_take_part` and `can_take_part` in `GET /media/{id}`: one answer for reacting, commenting, saving and sharing. `ModerationService::hold()` and `release()` let a host plugin hold an item for review and end its own hold.
+* Dev      - Channels: a plugin that owns a place can give it one conversation (`Messaging\Channels`) and decide who reads, writes, reacts and moderates through the new filter `mvs_channel_access`.
+* Dev      - `mvs_message_sent` passes a sixth argument with the message's `content` and `parent_id`.
 * Dev      - New filter `mvs_can_react`: a host plugin can close an item to new reactions. `GET /media/{id}` says so in `can_comment` and `can_react`.
 * Dev      - A photo's `album` in the REST reply has `link` and `inherits_privacy`.
 * Dev      - `user_can( $user, 'moderate_mvs_media', $media_id )` is asked per item, so `user_has_cap` can answer for one item (0 for every item).
