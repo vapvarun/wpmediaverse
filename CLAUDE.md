@@ -333,7 +333,7 @@ All docs (Free + Pro) live in this plugin. Pro carries only its own `docs/standa
 
 | Path | Contents |
 |------|----------|
-| `docs/plans/HANDOFF.md`, `PRODUCT-DIRECTION.md`, `2.8.0-PLAN.md` | **Start here in a new session**: current state and open hand-offs, owner-decided product direction (what we build and do not build), and the next version's cards by theme |
+| `docs/plans/PRODUCT-DIRECTION.md`, `2.8.0-PLAN.md` | **Start here in a new session**: owner-decided product direction (what we build and do not build), and the next version's cards by theme |
 | `docs/architecture/MASTER_PLAN.md` | **Forward-looking** - current state + roadmap (Free + Pro). Trim shipped rows each release; do not add a "completed" section. |
 | `docs/architecture/ARCHITECTURE.md` | Free architecture |
 | `docs/architecture/FUNCTIONALITY-CATALOG.md` | Engineering view of every functional area (the tester-facing catalog is `qa/inventory/FUNCTIONALITY-CATALOG.md`) |
@@ -452,3 +452,5 @@ Ask these places instead of deciding again; plan: `plan/2026-11-29-271-one-door-
 - **What a member's Media tab lists and counts**: `MediaRepository::author_listing_scope()` (used by `query_by_author()`, `count_visible_by_author()`, the REST author list and the profile templates; its `with_held` adds uploads held for review for the author and moderators). The tile marker for those is `TemplateHelpers::review_badge()` (JS: `window.mvsReviewBadge`).
 - **Which file types and how big**: `SettingsHelper::get_allowed_file_types()` (option plus the `mvs_allowed_file_types` filter; default `DEFAULT_ALLOWED_FILE_TYPES`) and `SettingsHelper::get_max_upload_size()` (never above the server; unsaved default `default_max_upload_size()`). The upload check is `UploadService::admit()`; templates and pickers never read the option themselves.
 - **Chat scope** is set by the server (`_dm_context`), never by the client's privacy field.
+
+Handoff and resume point: in the private Pro repo, docs/plans/HANDOFF.md (app: docs/plans/app/HANDOFF.md).
