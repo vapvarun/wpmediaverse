@@ -138,6 +138,7 @@ Reaction emoji are Microsoft Fluent Emoji (https://github.com/microsoft/fluentui
 * Improve  - The floating upload button shows an upload arrow, so it is not mistaken for a new post button.
 * Fix      - Edit is offered on a message only while its sender can still write in that conversation.
 * Fix      - A file sent from BuddyNext or the app shows in the chat panel instead of an empty bubble.
+* Fix      - Deleting a post deletes every photo or file in it and its activity, not only the photo on screen.
 * Dev      - New action `mvs_prime_channel_access`, so the plugin that owns a channel's place can load what its answer needs for a whole list at once.
 * Dev      - `mvs_hold_uploads_for_moderation` also passes the media type and whether the file is sent in a chat. New action `mvs_held_upload_published`.
 * Dev      - New filters `mvs_message_edit_window` and `mvs_message_remove_for_me`, action `mvs_message_edited`, and `PATCH /messages/{id}`.

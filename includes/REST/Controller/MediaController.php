@@ -211,6 +211,11 @@ class MediaController extends WP_REST_Controller {
 							'required'          => true,
 							'sanitize_callback' => 'absint',
 						),
+						'whole_post' => array(
+							'description' => __( 'Delete the whole post: every photo or file of the gallery the item is in.', 'wpmediaverse' ),
+							'type'        => 'boolean',
+							'default'     => false,
+						),
 					),
 				),
 			)
@@ -1893,13 +1898,24 @@ class MediaController extends WP_REST_Controller {
 			return new WP_Error( 'mvs_not_found', __( 'Media item not found.', 'wpmediaverse' ), array( 'status' => 404 ) );
 		}
 
-		$author_id = \WPMediaVerse\Core\Plugin::container()->get( 'media_repository' )->get_author( $media_id );
+		$repo = \WPMediaVerse\Core\Plugin::container()->get( 'media_repository' );
+
+		// whole_post: the member deletes the post, so every photo or file of its
+		// gallery goes with it. Without it only the named item is deleted (a
+		// library list, where each file is its own row).
+		$ids = $request->get_param( 'whole_post' ) ? $repo->post_media_ids( $media_id ) : array( $media_id );
 
 		// delete_all() -> delete_cascade() fires `mvs_media_files_orphaned` first, so
 		// StorageCleanupService reclaims the original AND every variant (thumbnails,
-		// WebP/AVIF, posters) from local + cloud asynchronously, and also clears
-		// mvs_tag/mvs_category term relationships. No inline cleanup here.
-		\WPMediaVerse\Core\Plugin::container()->get( 'media_repository' )->delete_all( $media_id );
+		// WebP/AVIF, posters) from local + cloud asynchronously, clears
+		// mvs_tag/mvs_category term relationships and, through mvs_media_deleted,
+		// the item's activity. A sibling the member may not edit stays.
+		$user_id = get_current_user_id();
+		foreach ( $ids as $id ) {
+			if ( $id === $media_id || \WPMediaVerse\Capabilities\MediaCapabilities::can_edit_media( $id, $user_id, 'delete_mvs_medias', 'delete_others_mvs_medias' ) ) {
+				$repo->delete_all( $id );
+			}
+		}
 
 		// mvs_media_deleted is now fired inside MediaRepository::delete_cascade()
 		// (the single funnel for every delete path), so it is NOT fired here —

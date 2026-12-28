@@ -633,10 +633,11 @@ const { state, actions } = store( 'mvs/media-social', {
 			const ctx = getContext();
 			const msg = ctx.type === 'album'
 				? ( state.i18n?.deleteAlbumConfirm || 'Delete this album? Media items will not be deleted.' )
-				: ( state.i18n?.deleteMediaConfirm || 'Delete this media item? This cannot be undone.' );
+				: ( state.i18n?.deleteMediaConfirm || 'Delete this post and every photo or file in it? This cannot be undone.' );
 			sharedUI.actions.showConfirm( msg, async () => {
 				const ep = endpoint( ctx );
-				const res = await window.mvsRest.restFetch( ctx.restUrl + ep + ctx.mediaId, {
+				// A media item is deleted as its whole post (every item of its gallery).
+				const res = await window.mvsRest.restFetch( ctx.restUrl + ep + ctx.mediaId + ( ctx.type === 'album' ? '' : '?whole_post=1' ), {
 					method: 'DELETE',
 				} );
 				if ( res.ok ) {

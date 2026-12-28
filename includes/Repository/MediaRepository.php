@@ -4269,6 +4269,40 @@ class MediaRepository implements MediaRepositoryInterface {
 	}
 
 	/**
+	 * Every item of the post a media item belongs to: its gallery (`media_group`)
+	 * members by the same author, in any status, or just the item itself.
+	 *
+	 * Deleting a post deletes all of it (owner rule, 2.8.3): a gallery is one
+	 * post on the website grid and in the app, so deleting its cover alone left
+	 * the other photos, and their activity, behind.
+	 *
+	 * @since 2.8.3
+	 *
+	 * @param int $media_id Any item of the post.
+	 * @return int[] Media ids, the given one included.
+	 */
+	public function post_media_ids( int $media_id ): array {
+		global $wpdb;
+
+		$group = (string) $this->get( $media_id, 'media_group' );
+		if ( '' === $group ) {
+			return array( $media_id );
+		}
+
+		$ids = $wpdb->get_col( // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+			$wpdb->prepare(
+				"SELECT mm.media_id FROM {$wpdb->prefix}mvs_media_meta mm
+				INNER JOIN {$wpdb->prefix}mvs_media_index mi ON mi.media_id = mm.media_id AND mi.post_author = %d
+				WHERE mm.meta_key = 'media_group' AND mm.meta_value = %s",
+				(int) $this->get_author( $media_id ),
+				$group
+			)
+		);
+
+		return array_values( array_unique( array_merge( array( $media_id ), array_map( 'intval', (array) $ids ) ) ) );
+	}
+
+	/**
 	 * Status and moderation limits for listing one author's media to a viewer.
 	 *
 	 * The ONE place, used by query_by_author(), count_visible_by_author() and the profile grids so a count can never

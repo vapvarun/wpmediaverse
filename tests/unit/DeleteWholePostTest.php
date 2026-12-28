@@ -1,0 +1,106 @@
+<?php
+/**
+ * Deleting a post deletes every photo or file in it, and their activity.
+ *
+ * @package WPMediaVerse
+ */
+
+namespace WPMediaVerse\Tests\Unit;
+
+use WP_REST_Request;
+use WP_UnitTestCase;
+use WPMediaVerse\Core\Plugin;
+
+class DeleteWholePostTest extends WP_UnitTestCase {
+
+	private int $owner;
+
+	public function set_up(): void {
+		parent::set_up();
+		( new \WPMediaVerse\Core\Migrator() )->run();
+		$this->owner = self::factory()->user->create( array( 'role' => 'author' ) );
+		do_action( 'rest_api_init' ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound
+	}
+
+	public function tear_down(): void {
+		\WPMediaVerse\Repository\MediaRepository::reset_test_cache();
+		parent::tear_down();
+	}
+
+	private function item( int $author, string $group, int $position ): int {
+		$repo = Plugin::container()->get( 'media_repository' );
+		$id   = (int) $repo->insert(
+			array(
+				'title'             => 'Post item',
+				'post_author'       => $author,
+				'media_type'        => 'image',
+				'status'            => 'publish',
+				'moderation_status' => 'approved',
+				'privacy'           => 'public',
+				'file_path'         => '2026/12/post.jpg',
+				'file_type'         => 'image/jpeg',
+				'slug'              => 'post-' . wp_generate_password( 8, false, false ),
+			)
+		);
+		if ( '' !== $group ) {
+			$repo->set( $id, 'media_group', $group );
+			$repo->set( $id, 'group_position', (string) $position );
+		}
+		Plugin::container()->get( 'activity' )->record( $author, 'media_upload', $id );
+		return $id;
+	}
+
+	private function activity_count( array $ids ): int {
+		global $wpdb;
+		$in = implode( ',', array_map( 'intval', $ids ) );
+		return (int) $wpdb->get_var( "SELECT COUNT(*) FROM {$wpdb->prefix}mvs_activity WHERE media_id IN ($in)" ); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.DirectDatabaseQuery
+	}
+
+	private function delete( int $id, bool $whole ): int {
+		$req = new WP_REST_Request( 'DELETE', '/mvs/v1/media/' . $id );
+		if ( $whole ) {
+			$req->set_param( 'whole_post', true );
+		}
+		return rest_do_request( $req )->get_status();
+	}
+
+	public function test_deleting_a_post_deletes_every_item_and_its_activity(): void {
+		$a    = $this->item( $this->owner, 'g-whole', 0 );
+		$b    = $this->item( $this->owner, 'g-whole', 1 );
+		$solo = $this->item( $this->owner, '', 0 );
+		$this->assertSame( 2, $this->activity_count( array( $a, $b ) ) );
+
+		wp_set_current_user( $this->owner );
+		$this->assertSame( 204, $this->delete( $a, true ) );
+
+		$repo = Plugin::container()->get( 'media_repository' );
+		$this->assertFalse( $repo->exists( $a ) );
+		$this->assertFalse( $repo->exists( $b ), 'The second photo of the post is deleted with it.' );
+		$this->assertSame( 0, $this->activity_count( array( $a, $b ) ) );
+		$this->assertTrue( $repo->exists( $solo ), 'Another post stays.' );
+	}
+
+	public function test_deleting_one_item_keeps_the_rest_and_drops_its_activity(): void {
+		$a = $this->item( $this->owner, 'g-one', 0 );
+		$b = $this->item( $this->owner, 'g-one', 1 );
+
+		wp_set_current_user( $this->owner );
+		$this->assertSame( 204, $this->delete( $a, false ) );
+
+		$repo = Plugin::container()->get( 'media_repository' );
+		$this->assertFalse( $repo->exists( $a ) );
+		$this->assertSame( 0, $this->activity_count( array( $a ) ) );
+		$this->assertTrue( $repo->exists( $b ) );
+		$this->assertSame( 1, $this->activity_count( array( $b ) ) );
+	}
+
+	public function test_a_post_never_reaches_another_authors_item(): void {
+		$other = self::factory()->user->create( array( 'role' => 'author' ) );
+		$a     = $this->item( $this->owner, 'g-shared', 0 );
+		$theirs = $this->item( $other, 'g-shared', 1 );
+
+		wp_set_current_user( $this->owner );
+		$this->assertSame( 204, $this->delete( $a, true ) );
+		$this->assertTrue( Plugin::container()->get( 'media_repository' )->exists( $theirs ) );
+	}
+}
