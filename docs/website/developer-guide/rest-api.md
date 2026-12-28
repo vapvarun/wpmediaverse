@@ -1366,7 +1366,7 @@ Responses:
 - `409` `mvs_request_open`: the site owner already filed an erasure request for this address.
 - `403` `mvs_account_deletion_disabled`: the site turned account deletion off (`mvs_account_deletion_allowed`, which BuddyNext answers with its own setting). `features.account_deletion` in `/app/config` says the same, and `features.account_deletion_notice` holds the wording for the warning screen.
 
-A legacy `confirm` field is ignored. While paused, the member can sign in but every other write answers `403` `mvs_account_paused`, and their profile, media and messages are hidden from everyone else. After the wait, one background job deletes everything they posted in pages and then deletes the account; content they authored outside MediaVerse goes to the first administrator. Messages they sent stay in the other person's conversation, from a deleted account.
+A legacy `confirm` field is ignored. While paused, the member's sessions and app passwords may read, but every write on any REST route, core's included, answers `403` `mvs_account_paused`, except the account deletion routes and `/me/devices` (signing out). Cancelling from any entry point emails the member that the deletion was cancelled, with a link to change their password, and their profile, media and messages are hidden from everyone else. After the wait, one background job deletes everything they posted in pages and then deletes the account; content they authored outside MediaVerse goes to the first administrator. Messages they sent stay in the other person's conversation, from a deleted account.
 
 ### GET /account/delete
 

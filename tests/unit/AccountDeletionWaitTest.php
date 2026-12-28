@@ -319,9 +319,11 @@ class AccountDeletionWaitTest extends WP_UnitTestCase {
 		wp_set_current_user( $this->member );
 		$this->service()->request( $this->member, 'pw-12345' );
 
+		reset_phpmailer_instance();
 		$response = rest_get_server()->dispatch( new WP_REST_Request( 'POST', '/mvs/v1/account/delete/cancel' ) );
 		$this->assertSame( 200, $response->get_status() );
 		$this->assertSame( 'active', $response->get_data()['status'] );
+		$this->assertCancelEmail();
 		$this->assertSame( 0, AccountDeletionService::delete_after( $this->member ) );
 		$this->assertNull( \WPMediaVerse\REST\RestGuards::deny_if_suspended( $this->member ) );
 		$this->assertNotContains( $this->member, Plugin::container()->get( 'reports' )->get_blocked_either_way_ids( $this->friend ) );
@@ -353,6 +355,7 @@ class AccountDeletionWaitTest extends WP_UnitTestCase {
 			unset( $e );
 		}
 		$this->assertSame( 0, AccountDeletionService::delete_after( $this->member ) );
+		$this->assertCancelEmail();
 		$_REQUEST = array();
 		$_GET     = array();
 	}
@@ -465,5 +468,40 @@ class AccountDeletionWaitTest extends WP_UnitTestCase {
 		$legal = rest_do_request( new \WP_REST_Request( 'GET', '/mvs/v1/app/config' ) )->get_data()['legal'];
 		$this->assertIsString( $legal['account_deletion_notice'] );
 		$this->assertStringContainsString( '7 days', $legal['account_deletion_notice'] );
+	}
+
+	/** The last email went to the member and says the deletion was cancelled, with the change-password advice. */
+	private function assertCancelEmail(): void {
+		$mailer = tests_retrieve_phpmailer_instance();
+		$sent   = $mailer->get_sent( count( $mailer->mock_sent ) - 1 );
+		$this->assertNotFalse( $sent, 'No email after the cancel.' );
+		$this->assertSame( get_userdata( $this->member )->user_email, $sent->to[0][0] );
+		$this->assertStringContainsString( 'deletion was cancelled', $sent->subject );
+		$this->assertStringContainsString( "If this wasn't you, change your password", $sent->body );
+	}
+
+	public function test_wp_admin_cancel_emails_the_member_too(): void {
+		wp_set_current_user( $this->member );
+		$this->service()->request( $this->member, 'pw-12345' );
+		reset_phpmailer_instance();
+		$moderation = Plugin::container()->get( 'admin.member_moderation' );
+		$cancel     = new \ReflectionMethod( $moderation, 'cancel_deletion' );
+		$cancel->setAccessible( true );
+		$this->assertTrue( $cancel->invoke( $moderation, $this->member ) );
+		$this->assertCancelEmail();
+	}
+
+	public function test_paused_credentials_read_but_write_only_deletion_and_sign_out(): void {
+		wp_set_current_user( $this->member );
+		$this->service()->request( $this->member, 'pw-12345' );
+		$server = rest_get_server();
+		foreach ( array( array( 'POST', '/mvs/v1/users/' . $this->friend . '/follow' ), array( 'POST', '/wp/v2/users/me' ), array( 'POST', '/mvs/v1/me/profile' ) ) as $call ) {
+			$response = $server->dispatch( new WP_REST_Request( $call[0], $call[1] ) );
+			$this->assertSame( 'mvs_account_paused', $response->as_error() ? $response->as_error()->get_error_code() : '', implode( ' ', $call ) );
+		}
+		$this->assertSame( 200, $server->dispatch( new WP_REST_Request( 'GET', '/wp/v2/users/me' ) )->get_status(), 'Reads stay open.' );
+		$this->assertSame( 200, $server->dispatch( new WP_REST_Request( 'GET', '/mvs/v1/account/delete' ) )->get_status() );
+		$this->assertSame( 200, $server->dispatch( new WP_REST_Request( 'POST', '/mvs/v1/account/delete/cancel' ) )->get_status() );
+		$this->assertSame( 200, $server->dispatch( new WP_REST_Request( 'POST', '/wp/v2/users/me' ) )->get_status(), 'Writes come back after the cancel.' );
 	}
 }

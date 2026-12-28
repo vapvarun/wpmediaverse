@@ -58,4 +58,20 @@ class TypingHidesBlockedTest extends WP_UnitTestCase {
 		$seen_by_b = self::ids( $service->get_typing_users( $convo, $b ) );
 		$this->assertSame( array( $a ), array_values( $seen_by_b ), 'A block between two others hides nobody from a third member.' );
 	}
+
+	public function test_typing_follows_the_online_status_setting(): void {
+		$a = self::factory()->user->create( array( 'role' => 'subscriber' ) );
+		$b = self::factory()->user->create( array( 'role' => 'subscriber' ) );
+
+		$service = Plugin::container()->get( 'messaging' );
+		$convo   = (int) $service->find_or_create_conversation( $a, $b )['conversation_id'];
+		$service->set_typing( $convo, $a );
+		$this->assertSame( array( $a ), self::ids( $service->get_typing_users( $convo, $b ) ) );
+
+		// A hides their online status: typing says they are here just as much.
+		update_user_meta( $a, '_mvs_show_online', 'nobody' );
+		$this->assertSame( array(), self::ids( $service->get_typing_users( $convo, $b ) ), 'Typing shows a member whose online status is hidden.' );
+		$this->assertTrue( $service->presence_hidden( $b, $a ) );
+		$this->assertFalse( $service->presence_hidden( $a, $a ), 'A member always sees their own presence.' );
+	}
 }

@@ -60,6 +60,7 @@ final class RestGate {
 	 */
 	public static function register(): void {
 		add_filter( 'rest_request_before_callbacks', array( self::class, 'gate' ), 10, 3 );
+		add_filter( 'rest_request_before_callbacks', array( self::class, 'paused_gate' ), 9, 3 );
 
 		// Make the gate observable. The fail-open branch (a gated route whose
 		// targets don't resolve) passes the write through and fires
@@ -460,6 +461,45 @@ final class RestGate {
 	}
 
 	/**
+	 * Writes a paused member's sign-ins may still make: ask for or cancel the deletion, and sign out (drop a
+	 * device). Pattern => methods.
+	 */
+	private const PAUSED_WRITES = array(
+		'#^/mvs/v1/account/delete(/cancel)?$#' => array( 'POST' ),
+		'#^/mvs/v1/me/deletion$#'              => array( 'DELETE' ),
+		'#^/mvs/v1/me/devices(/.+)?$#'         => array( 'POST', 'DELETE' ),
+	);
+
+	/**
+	 * A member waiting for their own deletion keeps their sessions and app passwords so they can cancel from the
+	 * app. Those credentials may read, but make no write on any REST route (ours, core's or another plugin's)
+	 * except the deletion and sign-out ones above.
+	 *
+	 * @param mixed           $response Result so far.
+	 * @param mixed           $handler  Route handler.
+	 * @param WP_REST_Request $request  Request.
+	 * @return mixed
+	 */
+	public static function paused_gate( $response, $handler, $request ) {
+		if ( is_wp_error( $response ) || ! $request instanceof WP_REST_Request ) {
+			return $response;
+		}
+		$method = strtoupper( (string) $request->get_method() );
+		$actor  = get_current_user_id();
+		if ( ! in_array( $method, self::WRITE_METHODS, true ) || $actor <= 0 || ! \WPMediaVerse\Services\AccountDeletionService::is_paused( $actor ) ) {
+			return $response;
+		}
+		$route = (string) $request->get_route();
+		foreach ( self::PAUSED_WRITES as $pattern => $methods ) {
+			if ( preg_match( $pattern, $route ) && in_array( $method, $methods, true ) ) {
+				return $response;
+			}
+		}
+		self::denied( $route, $method, $actor, 'paused' );
+		return new WP_Error( 'mvs_account_paused', \WPMediaVerse\Services\AccountDeletionService::paused_message(), array( 'status' => 403 ) );
+	}
+
+	/**
 	 * Classify a route + method against the map.
 	 *
 	 * Unmatched write routes fall through to `self`: the suspension gate still
@@ -615,7 +655,7 @@ final class RestGate {
 	 * @param string $route  Route path.
 	 * @param string $method HTTP method.
 	 * @param int    $actor  Acting user ID.
-	 * @param string $reason 'blocked' or 'suspended'.
+	 * @param string $reason 'blocked', 'suspended' or 'paused'.
 	 */
 	private static function denied( string $route, string $method, int $actor, string $reason ): void {
 		/**
@@ -626,7 +666,7 @@ final class RestGate {
 		 * @param string $route  Route path.
 		 * @param string $method HTTP method.
 		 * @param int    $actor  Acting user ID.
-		 * @param string $reason 'blocked' or 'suspended'.
+		 * @param string $reason 'blocked', 'suspended' or 'paused'.
 		 */
 		do_action( 'mvs_rest_gate_denied', $route, $method, $actor, $reason );
 	}

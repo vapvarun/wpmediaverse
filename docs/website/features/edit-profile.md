@@ -71,7 +71,7 @@ At the bottom of the editor, **Delete account** removes your account and everyth
 2. Enter your password and click **Delete my account** again. If you signed up with Google or Apple, or don't know your password, click **I don't know my password** instead: you get an email with a confirmation link, and opening it confirms.
 3. Your account is paused at once and deleted 7 days later. You get an email with the date and a **Cancel** link.
 
-While it waits you can't post, and others can't see you or your media. Changed your mind? Click **Cancel deletion** here, or the link in the email, before the date. Site administrators delete accounts from **Users** in wp-admin instead.
+While it waits you can't post, and others can't see you or your media. Changed your mind? Click **Cancel deletion** here, or the link in the email, before the date. You get an email saying the deletion was cancelled; if you did not cancel it, change your password. Site administrators delete accounts from **Users** in wp-admin instead.
 
 ## Related
 

@@ -1193,6 +1193,36 @@
         "permission": "closure (logged-in check)",
         "purpose": "Get suggested users to follow",
         "file": "includes/REST/Controller/UserController.php:156"
+      },
+      {
+        "route": "/mvs/v1/account/delete",
+        "methods": [
+          "POST"
+        ],
+        "handler": "AccountController::delete_account",
+        "permission": "auth_check",
+        "purpose": "Delete my account: the password, or method=email for WordPress's confirmation link; starts the 7-day wait",
+        "file": "includes/REST/Controller/AccountController.php:61"
+      },
+      {
+        "route": "/mvs/v1/account/delete",
+        "methods": [
+          "GET"
+        ],
+        "handler": "AccountController::get_status",
+        "permission": "auth_check",
+        "purpose": "Where the member's account deletion stands",
+        "file": "includes/REST/Controller/AccountController.php:61"
+      },
+      {
+        "route": "/mvs/v1/account/delete/cancel",
+        "methods": [
+          "POST"
+        ],
+        "handler": "AccountController::cancel_deletion",
+        "permission": "auth_check",
+        "purpose": "Cancel a pending account deletion",
+        "file": "includes/REST/Controller/AccountController.php:61"
       }
     ]
   },

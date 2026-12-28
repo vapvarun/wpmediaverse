@@ -51,6 +51,7 @@ class EmailService {
 	public function init(): void {
 		add_action( 'mvs_notification_created', array( $this, 'on_notification' ), 20, 8 );
 		add_action( 'mvs_account_deletion_requested', array( $this, 'on_deletion_requested' ), 10, 2 );
+		add_action( 'mvs_account_deletion_cancelled', array( $this, 'on_deletion_cancelled' ), 10, 1 );
 		add_action( 'template_redirect', array( $this, 'maybe_unsubscribe' ), 1 );
 	}
 
@@ -308,6 +309,33 @@ class EmailService {
 		$switched = switch_to_user_locale( $user_id );
 		try {
 			$this->deletion_email( $user_id, (int) $scheduled_at );
+		} finally {
+			if ( $switched ) {
+				restore_previous_locale();
+			}
+		}
+	}
+
+	/**
+	 * Tell the member their deletion was cancelled, from whichever door (app, website, email link, wp-admin).
+	 * The paused account keeps its sign-ins so the member can cancel, so a cancel by someone holding a stolen
+	 * session must not pass unnoticed.
+	 *
+	 * @param int|string $user_id Member.
+	 */
+	public function on_deletion_cancelled( $user_id ): void {
+		$user_id  = (int) $user_id;
+		$switched = switch_to_user_locale( $user_id );
+		try {
+			$site = wp_specialchars_decode( get_bloginfo( 'name' ), ENT_QUOTES ); // decode-ok: site name for a plain-text email subject.
+			/* translators: %s: site name. */
+			$subject = sprintf( __( 'Your %s account deletion was cancelled', 'wpmediaverse' ), $site );
+			$body    = __( 'Your account deletion was cancelled. Your account and everything you posted stay as they were.', 'wpmediaverse' ) . "\n\n" . sprintf(
+				/* translators: %s: link to reset the password. */
+				__( "If this wasn't you, change your password now:\n%s", 'wpmediaverse' ),
+				wp_lostpassword_url()
+			);
+			$this->send( $user_id, 'account_deletion', $subject, $body, false );
 		} finally {
 			if ( $switched ) {
 				restore_previous_locale();
