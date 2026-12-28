@@ -343,11 +343,17 @@ class CollectionController extends WP_REST_Controller {
 			return new WP_Error( 'mvs_missing_title', __( 'Collection title is required.', 'wpmediaverse' ), array( 'status' => 400 ) );
 		}
 
+		$description  = \WPMediaVerse\Core\TemplateHelpers::description_to_save( $request->get_param( 'description' ) );
+		$text_refusal = \WPMediaVerse\Services\MemberText::refusal( 'collection', 0, get_current_user_id(), compact( 'title', 'description' ) );
+		if ( $text_refusal ) {
+			return $text_refusal;
+		}
+
 		$post_id = wp_insert_post(
 			array(
 				'post_type'    => 'mvs_collection',
 				'post_title'   => $title,
-				'post_content' => \WPMediaVerse\Core\TemplateHelpers::description_to_save( $request->get_param( 'description' ) ),
+				'post_content' => $description,
 				'post_status'  => 'publish',
 				'post_author'  => get_current_user_id(),
 			),
@@ -357,6 +363,7 @@ class CollectionController extends WP_REST_Controller {
 		if ( is_wp_error( $post_id ) ) {
 			return $post_id;
 		}
+		\WPMediaVerse\Services\MemberText::saved( 'collection', (int) $post_id, get_current_user_id() );
 
 		// Visibility. Two levels only - see CollectionService::PRIVACY_LEVELS.
 		$this->collections->set_privacy( $post_id, (string) ( $request->get_param( 'privacy' ) ?? 'public' ) );
@@ -411,6 +418,25 @@ class CollectionController extends WP_REST_Controller {
 			$update_data['post_content'] = \WPMediaVerse\Core\TemplateHelpers::description_to_save( $description );
 		}
 
+		$post         = get_post( (int) $collection_id );
+		$text_refusal = \WPMediaVerse\Services\MemberText::refusal(
+			'collection',
+			(int) $collection_id,
+			get_current_user_id(),
+			array(
+				'title'       => $update_data['post_title'] ?? '',
+				'description' => $update_data['post_content'] ?? '',
+			),
+			array(),
+			array(
+				'title'       => (string) ( $post->post_title ?? '' ),
+				'description' => (string) ( $post->post_content ?? '' ),
+			)
+		);
+		if ( $text_refusal ) {
+			return $text_refusal;
+		}
+
 		// Only when the caller actually sent it, so an edit of the title alone
 		// does not reset visibility to the default.
 		$privacy = $request->get_param( 'privacy' );
@@ -423,6 +449,7 @@ class CollectionController extends WP_REST_Controller {
 			if ( is_wp_error( $result ) ) {
 				return $result;
 			}
+			\WPMediaVerse\Services\MemberText::saved( 'collection', (int) $collection_id, get_current_user_id() );
 		}
 
 		return rest_ensure_response( $this->prepare_collection_response( get_post( $collection_id ) ) );

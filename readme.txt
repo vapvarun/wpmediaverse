@@ -153,6 +153,7 @@ Reaction emoji are Microsoft Fluent Emoji (https://github.com/microsoft/fluentui
 * Fix      - Deleting a chat with thousands of messages finishes the job when it was cut short.
 * Fix      - A photo waiting for approval follows its Space when the Space changes who can see it or is deleted.
 * Dev      - New actions `mvs_message_changed` and `mvs_message_typing`, for live updates.
+* Dev      - New filter `mvs_member_text_check` and action `mvs_member_text_saved`: a host plugin checks captions, comments, and album, collection, document and folder names, new and edited, in one place.
 * Fix      - A message request can be reported, and a deleted message no longer counts as unread.
 * Fix      - Photos on your own album page fill the row like they do for visitors.
 * Fix      - Reordering an album keeps a move made just before Load More, and a tap on a photo while reordering no longer opens it.

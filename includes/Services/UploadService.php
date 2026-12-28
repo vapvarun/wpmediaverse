@@ -153,6 +153,20 @@ class UploadService {
 			return $mvs_refusal;
 		}
 
+		$text_refusal = $is_dm ? null : MemberText::refusal(
+			'media',
+			0,
+			$user_id,
+			array(
+				'title'       => (string) ( $args['title'] ?? '' ),
+				'description' => (string) ( $args['description'] ?? '' ),
+			),
+			$args
+		);
+		if ( $text_refusal ) {
+			return $text_refusal;
+		}
+
 		$mime   = $this->admit( $file, $user_id, $is_dm );
 		$normal = is_wp_error( $mime ) ? $mime : HeicConverter::normalise( $file, $mime );
 		if ( is_wp_error( $normal ) ) {
@@ -624,6 +638,10 @@ class UploadService {
 			$user_id,
 			$media_type
 		);
+
+		if ( ! $is_dm ) {
+			MemberText::saved( 'media', (int) $media_id, $user_id );
+		}
 
 		return $media_id;
 	}

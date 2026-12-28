@@ -1337,8 +1337,13 @@ class MediaController extends WP_REST_Controller {
 
 		$update_data = array_merge( $update_data, $this->item_switches( $request, $media_id ) );
 
+		$before       = \WPMediaVerse\Core\Plugin::container()->get( 'media_repository' )->edit_snapshot( $media_id );
+		$text_refusal = \WPMediaVerse\Services\MemberText::refusal( 'media', $media_id, get_current_user_id(), array_intersect_key( $update_data, array_flip( array( 'title', 'description' ) ) ), array(), $before );
+		if ( $text_refusal ) {
+			return $text_refusal;
+		}
+
 		// Every refusal above ran before any write; from here on the edit lands.
-		$before = \WPMediaVerse\Core\Plugin::container()->get( 'media_repository' )->edit_snapshot( $media_id );
 
 		$privacy_changed = false;
 		if ( $choice ) {
@@ -1376,6 +1381,7 @@ class MediaController extends WP_REST_Controller {
 
 		// Announced before a refusal too: the fields written above did change.
 		\WPMediaVerse\Core\Plugin::container()->get( 'media_repository' )->announce_edit( $media_id, $before, get_current_user_id() );
+		\WPMediaVerse\Services\MemberText::saved( 'media', $media_id, get_current_user_id() );
 		if ( $refused ) {
 			return $refused;
 		}

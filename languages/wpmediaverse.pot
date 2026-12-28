@@ -9,7 +9,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-28T13:49:06+00:00\n"
+"POT-Creation-Date: 2026-12-28T13:55:23+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: wpmediaverse\n"
@@ -137,7 +137,7 @@ msgstr ""
 #: includes/Core/Plugin.php:3138
 #: includes/Core/TemplateHelpers.php:1634
 #: includes/Messaging/MessagingService.php:3202
-#: includes/REST/Controller/CollectionController.php:716
+#: includes/REST/Controller/CollectionController.php:743
 #: templates/partials/dashboard-content.php:173
 #: templates/partials/usage-history.php:31
 #: build/blocks/explore-feed/index.js:1
@@ -153,7 +153,7 @@ msgstr ""
 #: includes/Core/TemplateHelpers.php:1635
 #: includes/Core/TemplateHelpers.php:2709
 #: includes/Messaging/MessagingService.php:3203
-#: includes/REST/Controller/CollectionController.php:717
+#: includes/REST/Controller/CollectionController.php:744
 #: templates/partials/dashboard-content.php:174
 #: templates/partials/usage-history.php:32
 #: build/blocks/explore-feed/index.js:1
@@ -734,21 +734,21 @@ msgid "-- Select --"
 msgstr ""
 
 #: includes/Admin/CollectionMetaBox.php:282
-#: includes/REST/Controller/CollectionController.php:684
+#: includes/REST/Controller/CollectionController.php:711
 #: templates/partials/dashboard-content.php:1509
 #: build/blocks/media-grid/index.js:1
 msgid "Media Type"
 msgstr ""
 
 #: includes/Admin/CollectionMetaBox.php:283
-#: includes/REST/Controller/CollectionController.php:685
+#: includes/REST/Controller/CollectionController.php:712
 #: templates/partials/dashboard-content.php:1510
 #: build/blocks/media-grid/index.js:1
 msgid "Tag"
 msgstr ""
 
 #: includes/Admin/CollectionMetaBox.php:284
-#: includes/REST/Controller/CollectionController.php:686
+#: includes/REST/Controller/CollectionController.php:713
 #: templates/partials/dashboard-content.php:1511
 #: build/blocks/media-grid/index.js:1
 msgid "Category"
@@ -759,7 +759,7 @@ msgstr ""
 #: includes/Admin/MediaListPage.php:270
 #: includes/Admin/ModerationQueue.php:449
 #: includes/Admin/OverviewPage.php:466
-#: includes/REST/Controller/CollectionController.php:687
+#: includes/REST/Controller/CollectionController.php:714
 #: templates/admin/documents.php:191
 #: templates/admin/documents.php:351
 #: templates/partials/dashboard-content.php:1512
@@ -770,7 +770,7 @@ msgstr ""
 #: includes/Admin/MediaListPage.php:219
 #: includes/Admin/MediaListPage.php:272
 #: includes/Messaging/ChatFiles.php:363
-#: includes/REST/Controller/CollectionController.php:688
+#: includes/REST/Controller/CollectionController.php:715
 #: includes/Services/GDPRService.php:181
 #: templates/admin/documents.php:192
 #: templates/admin/documents.php:352
@@ -799,7 +799,7 @@ msgstr ""
 #: includes/Admin/CollectionMetaBox.php:296
 #: includes/Admin/MediaListPage.php:1674
 #: includes/Admin/MediaListPage.php:1740
-#: includes/REST/Controller/CollectionController.php:715
+#: includes/REST/Controller/CollectionController.php:742
 #: templates/partials/dashboard-content.php:172
 #: templates/partials/usage-history.php:30
 msgid "Image"
@@ -809,7 +809,7 @@ msgstr ""
 #: includes/Admin/MediaListPage.php:1743
 #: includes/Core/TemplateHelpers.php:1636
 #: includes/Core/TemplateHelpers.php:1637
-#: includes/REST/Controller/CollectionController.php:718
+#: includes/REST/Controller/CollectionController.php:745
 #: templates/partials/dashboard-content.php:175
 #: templates/partials/usage-history.php:33
 msgid "Document"
@@ -820,7 +820,7 @@ msgid "Privacy value"
 msgstr ""
 
 #: includes/Admin/CollectionMetaBox.php:307
-#: includes/REST/Controller/CollectionController.php:723
+#: includes/REST/Controller/CollectionController.php:750
 #: templates/partials/dashboard-content.php:176
 msgid "Public"
 msgstr ""
@@ -828,14 +828,14 @@ msgstr ""
 #: includes/Admin/CollectionMetaBox.php:308
 #: includes/Core/Abilities.php:740
 #: includes/Core/Plugin.php:3168
-#: includes/REST/Controller/CollectionController.php:724
+#: includes/REST/Controller/CollectionController.php:751
 #: templates/partials/chat-conversation.php:88
 #: templates/partials/follows-modal.php:30
 msgid "Members"
 msgstr ""
 
 #: includes/Admin/CollectionMetaBox.php:309
-#: includes/REST/Controller/CollectionController.php:725
+#: includes/REST/Controller/CollectionController.php:752
 #: templates/partials/dashboard-content.php:178
 msgid "Private"
 msgstr ""
@@ -4805,7 +4805,7 @@ msgstr ""
 
 #: includes/Core/DashboardSections.php:450
 #: includes/Privacy/MemberDataMap.php:85
-#: includes/REST/Controller/CollectionController.php:615
+#: includes/REST/Controller/CollectionController.php:642
 #: includes/Services/GDPRService.php:303
 #: includes/Social/FavoriteService.php:83
 #: templates/partials/shared-ui-frame.php:96
@@ -4965,13 +4965,13 @@ msgstr ""
 #. translators: %s: size limit, e.g. "100 MB".
 #. translators: %s: maximum file size, e.g. "10 MB".
 #: includes/Core/Plugin.php:1662
-#: includes/Services/UploadService.php:1318
+#: includes/Services/UploadService.php:1336
 #, php-format
 msgid "This file is larger than %s, the most this site accepts."
 msgstr ""
 
 #: includes/Core/Plugin.php:1665
-#: includes/Services/UploadService.php:880
+#: includes/Services/UploadService.php:898
 msgid "This file type is not allowed."
 msgstr ""
 
@@ -6121,8 +6121,8 @@ msgstr[1] ""
 #: includes/REST/Controller/AlbumController.php:720
 #: includes/REST/Controller/BulkController.php:328
 #: includes/REST/Controller/BulkController.php:336
-#: includes/Services/AlbumService.php:493
-#: includes/Services/AlbumService.php:1143
+#: includes/Services/AlbumService.php:508
+#: includes/Services/AlbumService.php:1180
 #: templates/album.php:40
 msgid "Album not found."
 msgstr ""
@@ -6858,10 +6858,10 @@ msgstr ""
 #: includes/REST/Controller/CollectionController.php:255
 #: includes/REST/Controller/CollectionController.php:283
 #: includes/REST/Controller/CollectionController.php:287
-#: includes/REST/Controller/CollectionController.php:498
-#: includes/REST/Controller/CollectionController.php:512
-#: includes/REST/Controller/CollectionController.php:549
-#: includes/REST/Controller/CollectionController.php:558
+#: includes/REST/Controller/CollectionController.php:525
+#: includes/REST/Controller/CollectionController.php:539
+#: includes/REST/Controller/CollectionController.php:576
+#: includes/REST/Controller/CollectionController.php:585
 #: includes/Shortcodes/Shortcodes.php:633
 #: includes/Shortcodes/Shortcodes.php:640
 #: templates/collection.php:37
@@ -6869,35 +6869,35 @@ msgid "Collection not found."
 msgstr ""
 
 #: includes/REST/Controller/CollectionController.php:343
-#: includes/REST/Controller/CollectionController.php:405
+#: includes/REST/Controller/CollectionController.php:412
 msgid "Collection title is required."
 msgstr ""
 
-#: includes/REST/Controller/CollectionController.php:396
+#: includes/REST/Controller/CollectionController.php:403
 msgid "Your Saved collection keeps its name and stays private. You can change its description."
 msgstr ""
 
-#: includes/REST/Controller/CollectionController.php:441
+#: includes/REST/Controller/CollectionController.php:468
 msgid "Your Saved collection cannot be deleted. Remove items from it instead."
 msgstr ""
 
-#: includes/REST/Controller/CollectionController.php:457
+#: includes/REST/Controller/CollectionController.php:484
 msgid "Failed to delete collection."
 msgstr ""
 
-#: includes/REST/Controller/CollectionController.php:474
+#: includes/REST/Controller/CollectionController.php:501
 msgid "Rules must be an array."
 msgstr ""
 
-#: includes/REST/Controller/CollectionController.php:561
+#: includes/REST/Controller/CollectionController.php:588
 msgid "You do not have permission to edit this collection."
 msgstr ""
 
-#: includes/REST/Controller/CollectionController.php:689
+#: includes/REST/Controller/CollectionController.php:716
 msgid "After"
 msgstr ""
 
-#: includes/REST/Controller/CollectionController.php:690
+#: includes/REST/Controller/CollectionController.php:717
 msgid "Before"
 msgstr ""
 
@@ -6912,19 +6912,19 @@ msgstr ""
 #: includes/REST/Controller/MediaController.php:905
 #: includes/REST/Controller/MediaController.php:918
 #: includes/REST/Controller/MediaController.php:1270
-#: includes/REST/Controller/MediaController.php:1545
-#: includes/REST/Controller/MediaController.php:1898
-#: includes/REST/Controller/MediaController.php:2001
-#: includes/REST/Controller/MediaController.php:2008
-#: includes/REST/Controller/MediaController.php:2095
-#: includes/REST/Controller/MediaController.php:2102
-#: includes/REST/Controller/MediaController.php:2195
+#: includes/REST/Controller/MediaController.php:1551
+#: includes/REST/Controller/MediaController.php:1904
+#: includes/REST/Controller/MediaController.php:2007
+#: includes/REST/Controller/MediaController.php:2014
+#: includes/REST/Controller/MediaController.php:2101
+#: includes/REST/Controller/MediaController.php:2108
 #: includes/REST/Controller/MediaController.php:2201
-#: includes/REST/Controller/MediaController.php:2268
-#: includes/REST/Controller/MediaController.php:2290
-#: includes/REST/Controller/MediaController.php:2356
-#: includes/REST/Controller/MediaController.php:2363
-#: includes/REST/Controller/MediaController.php:2405
+#: includes/REST/Controller/MediaController.php:2207
+#: includes/REST/Controller/MediaController.php:2274
+#: includes/REST/Controller/MediaController.php:2296
+#: includes/REST/Controller/MediaController.php:2362
+#: includes/REST/Controller/MediaController.php:2369
+#: includes/REST/Controller/MediaController.php:2411
 #: includes/REST/Controller/ReactionController.php:125
 #: includes/REST/Controller/ReactionController.php:132
 #: includes/REST/Controller/ReactionController.php:173
@@ -6936,14 +6936,14 @@ msgstr ""
 #: includes/REST/Controller/SignedUrlController.php:236
 #: includes/REST/Controller/StatsController.php:108
 #: includes/REST/Controller/StatsController.php:114
-#: includes/Services/AlbumService.php:1156
+#: includes/Services/AlbumService.php:1193
 msgid "Media item not found."
 msgstr ""
 
 #. translators: %s: human-readable time difference, e.g. "2 days"
 #: includes/REST/Controller/CommentController.php:245
-#: includes/Social/CommentService.php:697
-#: includes/Social/CommentService.php:777
+#: includes/Social/CommentService.php:703
+#: includes/Social/CommentService.php:783
 #: includes/Social/NotificationService.php:636
 #: templates/admin/webhook-failures.php:41
 #, php-format
@@ -6967,18 +6967,18 @@ msgid_plural "Comments can only be edited within %d minutes of posting."
 msgstr[0] ""
 msgstr[1] ""
 
-#: includes/REST/Controller/CommentController.php:399
+#: includes/REST/Controller/CommentController.php:404
 msgid "Failed to update comment."
 msgstr ""
 
-#: includes/REST/Controller/CommentController.php:476
+#: includes/REST/Controller/CommentController.php:482
 #: includes/REST/Controller/ReportController.php:229
-#: includes/Social/CommentService.php:631
+#: includes/Social/CommentService.php:637
 msgid "Comment not found."
 msgstr ""
 
-#: includes/REST/Controller/CommentController.php:490
-#: includes/REST/Controller/CommentController.php:522
+#: includes/REST/Controller/CommentController.php:496
+#: includes/REST/Controller/CommentController.php:528
 msgid "You must be logged in to comment."
 msgstr ""
 
@@ -7100,7 +7100,7 @@ msgid "A file sent in a message keeps the privacy of its conversation."
 msgstr ""
 
 #: includes/REST/Controller/MediaController.php:1238
-#: includes/Services/UploadService.php:332
+#: includes/Services/UploadService.php:346
 msgid "This media is not in a Space, so it cannot be limited to a Space's members."
 msgstr ""
 
@@ -7109,58 +7109,58 @@ msgid "Media title cannot be empty."
 msgstr ""
 
 #. translators: %s: comma-separated category ids.
-#: includes/REST/Controller/MediaController.php:1418
+#: includes/REST/Controller/MediaController.php:1424
 #, php-format
 msgid "No such category: %s. Nothing was changed."
 msgstr ""
 
-#: includes/REST/Controller/MediaController.php:1443
+#: includes/REST/Controller/MediaController.php:1449
 msgid "Could not save categories for this media item."
 msgstr ""
 
 #. translators: 1: kind of the item, e.g. "Audio"; 2: kind of the picked file, e.g. "Photo".
-#: includes/REST/Controller/MediaController.php:1519
+#: includes/REST/Controller/MediaController.php:1525
 #, php-format
 msgid "Replace this item with a file of the same kind (%1$s). To share this file (%2$s), upload it as new media."
 msgstr ""
 
-#: includes/REST/Controller/MediaController.php:1557
+#: includes/REST/Controller/MediaController.php:1563
 msgid "Documents are replaced through the document routes, not the media routes."
 msgstr ""
 
-#: includes/REST/Controller/MediaController.php:1693
+#: includes/REST/Controller/MediaController.php:1699
 msgid "Failed to store the file."
 msgstr ""
 
-#: includes/REST/Controller/MediaController.php:2112
+#: includes/REST/Controller/MediaController.php:2118
 msgid "The owner has disabled downloads for this media."
 msgstr ""
 
-#: includes/REST/Controller/MediaController.php:2113
+#: includes/REST/Controller/MediaController.php:2119
 msgid "Downloads are disabled on this site."
 msgstr ""
 
-#: includes/REST/Controller/MediaController.php:2205
+#: includes/REST/Controller/MediaController.php:2211
 msgid "You can view this item, but not share it."
 msgstr ""
 
-#: includes/REST/Controller/MediaController.php:2312
+#: includes/REST/Controller/MediaController.php:2318
 msgid "You do not have permission to upload media."
 msgstr ""
 
-#: includes/REST/Controller/MediaController.php:2375
+#: includes/REST/Controller/MediaController.php:2381
 msgid "You do not have permission to edit this media item."
 msgstr ""
 
-#: includes/REST/Controller/MediaController.php:2385
+#: includes/REST/Controller/MediaController.php:2391
 msgid "You do not have permission to delete this media item."
 msgstr ""
 
-#: includes/REST/Controller/MediaController.php:2948
+#: includes/REST/Controller/MediaController.php:2954
 msgid "Resolve specific media IDs to full objects in one call (e.g. album items). Max 100, privacy-gated, order preserved."
 msgstr ""
 
-#: includes/REST/Controller/MediaController.php:3047
+#: includes/REST/Controller/MediaController.php:3053
 msgid "Limit to one BuddyPress group's media. Group members also get items shared with the group."
 msgstr ""
 
@@ -7376,16 +7376,16 @@ msgstr ""
 msgid "Album title is required."
 msgstr ""
 
-#: includes/Services/AlbumService.php:1166
+#: includes/Services/AlbumService.php:1203
 #: templates/partials/dashboard-content.php:269
 msgid "Cover image must be an image (not video or audio)."
 msgstr ""
 
-#: includes/Services/AlbumService.php:1181
+#: includes/Services/AlbumService.php:1218
 msgid "That photo is not public. Add it to the album first, or make it public, then choose it as the cover."
 msgstr ""
 
-#: includes/Services/AlbumService.php:1189
+#: includes/Services/AlbumService.php:1226
 msgid "Could not add the selected media to this album (the album type may not accept it)."
 msgstr ""
 
@@ -7886,74 +7886,74 @@ msgstr ""
 msgid "You have used %1$s of %2$s. Delete something to upload more."
 msgstr ""
 
-#: includes/Services/UploadService.php:177
+#: includes/Services/UploadService.php:191
 msgid "This file has already been uploaded."
 msgstr ""
 
-#: includes/Services/UploadService.php:375
+#: includes/Services/UploadService.php:389
 msgid "Failed to store the uploaded file."
 msgstr ""
 
-#: includes/Services/UploadService.php:468
+#: includes/Services/UploadService.php:482
 msgid "Failed to create media record."
 msgstr ""
 
-#: includes/Services/UploadService.php:826
+#: includes/Services/UploadService.php:844
 msgid "That file is empty. Try selecting it again."
 msgstr ""
 
-#: includes/Services/UploadService.php:905
+#: includes/Services/UploadService.php:923
 msgid "This file extension is not allowed."
 msgstr ""
 
 #. translators: %s: the server's maximum upload size, e.g. 2 MB.
-#: includes/Services/UploadService.php:924
+#: includes/Services/UploadService.php:942
 #, php-format
 msgid "This file is larger than the server allows (%s). Choose a smaller file."
 msgstr ""
 
-#: includes/Services/UploadService.php:929
+#: includes/Services/UploadService.php:947
 msgid "No file was uploaded."
 msgstr ""
 
-#: includes/Services/UploadService.php:932
+#: includes/Services/UploadService.php:950
 msgid "The upload was interrupted. Please try again."
 msgstr ""
 
-#: includes/Services/UploadService.php:935
+#: includes/Services/UploadService.php:953
 msgid "File upload error."
 msgstr ""
 
-#: includes/Services/UploadService.php:1076
+#: includes/Services/UploadService.php:1094
 msgid "You cannot upload right now."
 msgstr ""
 
-#: includes/Services/UploadService.php:1102
-#: includes/Services/UploadService.php:1114
+#: includes/Services/UploadService.php:1120
+#: includes/Services/UploadService.php:1132
 msgid "This image is not a normal photo file. Save it again from a photo editor and try again."
 msgstr ""
 
 #. translators: 1: width, 2: height, 3: megapixels allowed
-#: includes/Services/UploadService.php:1142
+#: includes/Services/UploadService.php:1160
 #, php-format
 msgid "This image is %1$d x %2$d pixels, which is too large to process. Resize it to under %3$d megapixels and try again."
 msgstr ""
 
 #. translators: 1: width, 2: height, 3: longest side allowed in pixels
-#: includes/Services/UploadService.php:1149
+#: includes/Services/UploadService.php:1167
 #, php-format
 msgid "This image is %1$d x %2$d pixels, and its longest side is too long to process. Resize it to under %3$s pixels on a side and try again."
 msgstr ""
 
-#: includes/Services/UploadService.php:1161
+#: includes/Services/UploadService.php:1179
 msgid "This image contains data that is not allowed. Save it again from a photo editor and try again."
 msgstr ""
 
-#: includes/Services/UploadService.php:1269
+#: includes/Services/UploadService.php:1287
 msgid "PDFs are uploaded to your Documents library rather than to media."
 msgstr ""
 
-#: includes/Services/UploadService.php:1277
+#: includes/Services/UploadService.php:1295
 msgid "This file type is not supported."
 msgstr ""
 
@@ -8121,11 +8121,11 @@ msgstr ""
 msgid "You have already posted that comment."
 msgstr ""
 
-#: includes/Social/CommentService.php:449
+#: includes/Social/CommentService.php:454
 msgid "Failed to create comment."
 msgstr ""
 
-#: includes/Social/CommentService.php:636
+#: includes/Social/CommentService.php:642
 msgid "You cannot delete this comment."
 msgstr ""
 

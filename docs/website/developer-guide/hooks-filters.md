@@ -1890,6 +1890,8 @@ add_filter( 'mvs_dm_denial_message', function( string $message, string $reason )
 | `mvs_message_remove_for_me` | filter | Whether a member may remove a message from their own view only. Default false; MediaVerse Pro answers true | `$allowed` (bool), `$user_id` (int) |
 | `mvs_message_edited` | action | A member edited a message | `$message_id` (int), `$conversation_id` (int), `$user_id` (int), `$content` (string) |
 | `mvs_message_changed` | action | A message was edited, deleted, unsent or reacted to (since 2.8.3) | `$message_id` (int), `$conversation_id` (int) |
+| `mvs_member_text_check` | filter | What a member writes about media, before it is saved (since 2.8.3). Return a `WP_Error` to refuse it | `$allowed` (true), `$text` (field name => new or changed words), `$kind` (`media`, `document`, `album`, `collection`, `folder`, `comment`), `$object_id` (0 for a new item), `$user_id`, `$context` |
+| `mvs_member_text_saved` | action | The words asked about in `mvs_member_text_check` were saved (since 2.8.3) | `$kind`, `$object_id`, `$user_id` |
 | `mvs_message_typing` | action | A member is typing or recording in a conversation (since 2.8.3) | `$conversation_id` (int), `$user_id` (int), `$type` (string) |
 | `mvs_dm_convo_rate_limit` | filter | Max new conversations/hour | `$limit` (int), default `10` | 1.0 |
 | `mvs_message_max_length` | filter | Max message character length | `$length` (int), default `2000` | 1.0 |

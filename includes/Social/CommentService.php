@@ -430,6 +430,11 @@ class CommentService {
 			);
 		}
 
+		$text_refusal = \WPMediaVerse\Services\MemberText::refusal( 'comment', 0, $user_id, array( 'content' => $content ), array( 'media_id' => $media_id ) );
+		if ( $text_refusal ) {
+			return $text_refusal;
+		}
+
 		// comment_post_ID is deliberately 0: a media comment is NOT tied to a WP
 		// post. The media id lives in the MEDIA_META_KEY meta. See the constant's
 		// docblock for why storing it in comment_post_ID leaked onto real posts.
@@ -465,6 +470,7 @@ class CommentService {
 		 * @param string $source     Source of the comment (e.g. 'bp_activity').
 		 */
 		do_action( 'mvs_comment_created', $media_id, $user_id, $comment_id, $content, $source );
+		\WPMediaVerse\Services\MemberText::saved( 'comment', (int) $comment_id, $user_id );
 
 		// Parse @mentions in the comment so mentioned users get notified. The
 		// whole mention pipeline (MentionService -> mvs_mentions_created ->
