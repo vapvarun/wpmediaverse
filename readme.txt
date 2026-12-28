@@ -151,10 +151,12 @@ Reaction emoji are Microsoft Fluent Emoji (https://github.com/microsoft/fluentui
 * Fix      - Member Photos links to the BuddyPress profile without a deprecation notice on BuddyPress 12 and later.
 * Fix      - A file sent from BuddyNext or the app shows in the chat panel instead of an empty bubble.
 * Fix      - Deleting a post deletes every photo or file in it and its activity, not only the photo on screen.
+* Fix      - On a multisite network, a member's profile photo is no longer lost when their profile is viewed on another site.
 * Dev      - `mvs_report_submitted` passes what the member wrote, and `mvs_conversation_read` passes the conversation type.
 * Dev      - New action `mvs_prime_channel_access`, so the plugin that owns a channel's place can load what its answer needs for a whole list at once.
 * Dev      - `mvs_hold_uploads_for_moderation` also passes the media type and whether the file is sent in a chat. New action `mvs_held_upload_published`.
 * Dev      - New filters `mvs_message_edit_window` and `mvs_message_remove_for_me`, action `mvs_message_edited`, and `PATCH /messages/{id}`.
+* Dev      - `UserDeletionService::purge_member_rows()`, `process_cascade_batch()` and `cascade_pending()` are deprecated and forward to the one account erase job.
 * Fix      - With BuddyNext active, the chat button, messages and media buttons use the community's color; without it, the chat button uses the theme's on every page.
 * Fix      - Saved links follow who can see an item now, not who could when the link was made.
 * Fix      - Members hidden by the community plugin are left out of every list, for visitors too.
