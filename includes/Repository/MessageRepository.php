@@ -141,9 +141,21 @@ class MessageRepository {
 	 * @return bool
 	 */
 	public function is_direct( int $conversation_id ): bool {
+		return 'direct' === $this->conversation_type( $conversation_id );
+	}
+
+	/**
+	 * A conversation's type: direct, group or channel; '' when it is gone.
+	 *
+	 * @since 2.8.3
+	 *
+	 * @param int $conversation_id Conversation id.
+	 * @return string
+	 */
+	public function conversation_type( int $conversation_id ): string {
 		global $wpdb;
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
-		return 'direct' === $wpdb->get_var( $wpdb->prepare( "SELECT type FROM {$wpdb->prefix}mvs_conversations WHERE id = %d", $conversation_id ) );
+		return (string) $wpdb->get_var( $wpdb->prepare( "SELECT type FROM {$wpdb->prefix}mvs_conversations WHERE id = %d", $conversation_id ) );
 	}
 
 	/**

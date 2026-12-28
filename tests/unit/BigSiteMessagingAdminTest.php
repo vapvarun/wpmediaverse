@@ -93,6 +93,56 @@ class BigSiteMessagingAdminTest extends WP_UnitTestCase {
 	}
 
 	/**
+	 * The live poll and its reaction sweep read reactions for all their rows at once:
+	 * 12 reacted messages cost what 3 do.
+	 */
+	public function test_poll_and_reaction_sweep_query_count_does_not_grow_with_message_count(): void {
+		$this->assertSame( $this->poll_costs( 3 ), $this->poll_costs( 12 ) );
+	}
+
+	/**
+	 * Queries poll() and poll_reaction_updates() run for a thread of $count reacted messages.
+	 *
+	 * @param int $count Messages.
+	 * @return array{poll:int, sweep:int}
+	 */
+	private function poll_costs( int $count ): array {
+		global $wpdb;
+		$service      = Plugin::container()->get( 'messaging' );
+		$author       = self::factory()->user->create();
+		$other        = self::factory()->user->create();
+		$conversation = $service->find_or_create_conversation( $author, $other );
+		$ids          = array();
+		for ( $i = 0; $i < $count; $i++ ) {
+			$message = $service->send_message( (int) $conversation['conversation_id'], $author, array( 'content' => 'msg ' . $i ) );
+			$ids[]   = (int) $message['message_id'];
+			$service->add_reaction( (int) $message['message_id'], $other, 'love' );
+		}
+		$since = gmdate( 'Y-m-d H:i:s', time() - HOUR_IN_SECONDS );
+
+		$before = $wpdb->num_queries;
+		$polled = $service->poll( $other, $since );
+		$poll   = $wpdb->num_queries - $before;
+
+		// Old messages that changed since the cursor are the sweep's rows.
+		$ids_in = implode( ',', $ids );
+		$wpdb->query( "UPDATE {$wpdb->prefix}mvs_messages SET created_at = DATE_SUB( UTC_TIMESTAMP(), INTERVAL 2 HOUR ), updated_at = UTC_TIMESTAMP() WHERE id IN ({$ids_in})" ); // phpcs:ignore WordPress.DB
+		$before = $wpdb->num_queries;
+		$swept  = $service->poll_reaction_updates( $other, $since );
+		$sweep  = $wpdb->num_queries - $before;
+
+		$this->assertCount( $count, $polled );
+		$this->assertCount( $count, $swept );
+		foreach ( array_merge( $polled, $swept ) as $row ) {
+			$this->assertNotEmpty( is_array( $row ) ? $row['reactions'] : $row->reactions, 'Every fixture message carries its reaction.' );
+		}
+		return array(
+			'poll'  => $poll,
+			'sweep' => $sweep,
+		);
+	}
+
+	/**
 	 * Deleting a user with media schedules the cascade batch instead of
 	 * running `delete_cascade()` inline on the `deleted_user` request.
 	 *
@@ -179,7 +229,7 @@ class BigSiteMessagingAdminTest extends WP_UnitTestCase {
 		// a no-op on a missing row (deletes 0 child rows, still returns true —
 		// MediaRepository::delete_cascade()), so the padding proves the batch
 		// cap without needing 150 real uploads.
-		$media_ids   = array_merge( array( $media_id ), range( 900001, 900001 + 148 ) );
+		$media_ids = array_merge( array( $media_id ), range( 900001, 900001 + 148 ) );
 		$this->assertCount( 150, $media_ids );
 
 		as_unschedule_all_actions( UserDeletionService::CASCADE_HOOK );
@@ -224,8 +274,8 @@ class BigSiteMessagingAdminTest extends WP_UnitTestCase {
 			)
 		);
 
-		$activity_id  = 555001;
-		$activity_obj = new \stdClass();
+		$activity_id      = 555001;
+		$activity_obj     = new \stdClass();
 		$activity_obj->id = $activity_id;
 
 		add_filter( 'mvs_activity_media_ids', fn() => array( $media_id ) );
