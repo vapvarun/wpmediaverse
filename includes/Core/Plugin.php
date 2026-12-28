@@ -147,7 +147,7 @@ class Plugin {
 	private static function card_builders_i18n(): array {
 		return array(
 			'timeZone'     => TemplateHelpers::display_timezone(),
-			'deleteMedia'  => __( 'Delete media', 'wpmediaverse' ),
+			'deleteMedia'  => __( 'Delete post', 'wpmediaverse' ),
 			'video'        => __( 'Video', 'wpmediaverse' ),
 			'viewMedia'    => __( 'View media', 'wpmediaverse' ),
 			'stats'        => __( 'Stats', 'wpmediaverse' ),

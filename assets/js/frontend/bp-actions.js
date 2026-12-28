@@ -110,7 +110,7 @@
 				apiDelete( 'media/' + mediaId + '?whole_post=1' ).then( function ( res ) {
 					if ( res.ok ) {
 						removeCard( mediaDel );
-						toast( t( 'mediaDeleted', 'Media deleted.' ), 'success' );
+						toast( t( 'mediaDeleted', 'Post deleted.' ), 'success' );
 					} else {
 						mediaDel.disabled = false;
 						toast( res.error, 'error' );
