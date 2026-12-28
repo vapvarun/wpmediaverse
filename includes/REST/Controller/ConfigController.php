@@ -119,7 +119,7 @@ final class ConfigController extends WP_REST_Controller {
 				// whether this site's plugin is new enough to offer the endpoint,
 				// so an older site degrades to a web fallback instead of showing a
 				// button that 404s.
-				'account_deletion' => true,
+				'account_deletion' => \WPMediaVerse\Services\AccountDeletionService::allowed(),
 
 				// May a member sign in by typing their WordPress password
 				// (POST /auth/app-password), or must they go through the

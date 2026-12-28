@@ -17,6 +17,7 @@ Every hook Free and Pro fire, generated from the code (`php bin/hooks-reference.
 | `mvs_abilities_rest_table` | filter | Free | 2.8.2 |
 | `mvs_ability_public` | filter | Free | 2.8.2 |
 | `mvs_ability_setting_rules` | filter | Free | 2.8.2 |
+| `mvs_account_deletion_allowed` | filter | Free | 2.8.3 |
 | `mvs_account_deletion_cancelled` | action | Free | 2.1.0 |
 | `mvs_account_deletion_executing` | action | Free | 2.1.0 |
 | `mvs_account_deletion_grace_days` | filter | Free | 2.1.0 |
@@ -3681,6 +3682,7 @@ Hooks marked **(Pro)** are fired by MediaVerse Pro and never run when only Free 
 |------|------|-----------|-------------|
 | `mvs_account_deletion_cancelled` | action | `$user_id` | Fires when a member cancels their pending account deletion. |
 | `mvs_account_deletion_executing` | action | `$user_id` | Fires immediately before a member's account is destroyed. |
+| `mvs_account_deletion_allowed` | filter | `true` | Whether members may delete their own account. BuddyNext answers it with its own setting. Since 2.8.3 |
 | `mvs_account_deletion_grace_days` | filter | `self::DEFAULT_GRACE_DAYS` | Filter the account-deletion grace period, in days. Return 0 to delete immediately on request. |
 | `mvs_account_deletion_password_required` | filter | `true, $user->ID` | Filter whether account deletion requires the account password. |
 | `mvs_account_deletion_requested` | action | `$user_id, $when` | Fires when a member schedules their own account deletion. |

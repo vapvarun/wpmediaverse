@@ -84,6 +84,27 @@ class AccountDeletionService {
 	}
 
 	/**
+	 * Whether members may delete their own account here. The delete request and /app/config both ask this.
+	 *
+	 * @since 2.8.3
+	 *
+	 * @return bool
+	 */
+	public static function allowed(): bool {
+		/**
+		 * Filter whether members may delete their own account.
+		 *
+		 * A community plugin with its own switch answers it, so the two never disagree.
+		 * An app that offers sign-up must also offer deletion (App Store guideline 5.1.1).
+		 *
+		 * @since 2.8.3
+		 *
+		 * @param bool $allowed Default true.
+		 */
+		return (bool) apply_filters( 'mvs_account_deletion_allowed', true );
+	}
+
+	/**
 	 * Grace period in days. 0 deletes immediately.
 	 *
 	 * @return int
@@ -138,6 +159,14 @@ class AccountDeletionService {
 				'mvs_user_not_found',
 				__( 'Account not found.', 'wpmediaverse' ),
 				array( 'status' => 404 )
+			);
+		}
+
+		if ( ! self::allowed() ) {
+			return new WP_Error(
+				'mvs_account_deletion_disabled',
+				__( 'Account deletion is not available on this site.', 'wpmediaverse' ),
+				array( 'status' => 403 )
 			);
 		}
 

@@ -130,6 +130,7 @@ Reaction emoji are Microsoft Fluent Emoji (https://github.com/microsoft/fluentui
 * New      - Reorder the photos on your album page by dragging, or with buttons on a phone and by keyboard.
 * Improve  - The mobile app shows your site logo when no app logo is set.
 * Improve  - Online Status Visibility also covers when a member read a direct message, and BuddyNext follows it.
+* Improve  - With BuddyNext active, its account deletion setting also decides whether the MediaVerse app can delete an account.
 * Improve  - The Stats screen shows downloads, and its figures are at most 5 minutes old.
 * Improve  - A private document someone shared with you is marked Shared with you.
 * Improve  - The photo edit window links to the album that sets who can see the photo.

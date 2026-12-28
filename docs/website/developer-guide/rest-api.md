@@ -1359,6 +1359,8 @@ Schedule deletion of the authenticated member's own account.
 
 Deletion is not immediate. The request starts a grace period (default 30 days, filterable via `mvs_account_deletion_grace_days`; return `0` to delete on request). During the grace period the member can still cancel.
 
+Returns `403` `mvs_account_deletion_disabled` when the site has turned account deletion off (`mvs_account_deletion_allowed`, which BuddyNext answers with its own setting). `features.account_deletion` in `/app/config` says the same, so an app can hide the option.
+
 ### GET /me/deletion
 
 Return the authenticated member's pending deletion request, if any - including when it is scheduled to execute.
