@@ -676,13 +676,15 @@ class AccountDeletionService {
 				wp_die( esc_html__( 'This link no longer cancels anything: the deletion was already cancelled or has started.', 'wpmediaverse' ), '', array( 'response' => 410 ) );
 			}
 			if ( ! $post ) {
+				// This page loads no plugin stylesheet; the one rule lifts the button to the 44px tap target.
 				wp_die(
 					'<p>' . esc_html__( 'Cancel the deletion of your account? It works again at once, with everything you posted.', 'wpmediaverse' ) . '</p>'
 					. '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '">'
 					. '<input type="hidden" name="action" value="mvs_cancel_account_deletion" />'
 					. '<input type="hidden" name="user_id" value="' . (int) $user_id . '" />'
 					. '<input type="hidden" name="key" value="' . esc_attr( $key ) . '" />'
-					. '<button type="submit" class="button button-primary button-large">' . esc_html__( 'Cancel deletion', 'wpmediaverse' ) . '</button></form>',
+					. '<style>.mvs-cancel-deletion{min-height:44px;padding:10px 20px;line-height:1.4}</style>'
+					. '<button type="submit" class="button button-primary button-large mvs-cancel-deletion">' . esc_html__( 'Cancel deletion', 'wpmediaverse' ) . '</button></form>',
 					esc_html__( 'Cancel account deletion', 'wpmediaverse' ),
 					array( 'response' => 200 )
 				);

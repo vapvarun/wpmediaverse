@@ -710,9 +710,8 @@ class ProfileService {
 	public function get_custom_avatar_id( int $user_id ): int {
 		$id = (int) get_user_meta( $user_id, self::AVATAR_META_KEY, true );
 
-		// Verify attachment still exists.
+		// The meta is network-wide on multisite: a picture held by another site is missing here, not gone.
 		if ( $id && ! wp_attachment_is_image( $id ) ) {
-			delete_user_meta( $user_id, self::AVATAR_META_KEY );
 			return 0;
 		}
 

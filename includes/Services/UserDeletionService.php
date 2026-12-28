@@ -286,6 +286,48 @@ class UserDeletionService {
 	}
 
 	/**
+	 * Erase a member's rows.
+	 *
+	 * @since 2.6.2
+	 * @deprecated 2.8.3 Use AccountDeletionService::queue_erase(). Removal 4.0.0.
+	 *
+	 * @param int $user_id Member being erased.
+	 */
+	public function purge_member_rows( int $user_id ): void {
+		_deprecated_function( __METHOD__, '2.8.3', 'AccountDeletionService::queue_erase()' );
+		\WPMediaVerse\Core\Plugin::container()->get( 'account_deletion' )->queue_erase( $user_id );
+	}
+
+	/**
+	 * Whether a member's erase job is still queued.
+	 *
+	 * @since 2.6.2
+	 * @deprecated 2.8.3 The erase runs as AccountDeletionService::ERASE_HOOK. Removal 4.0.0.
+	 *
+	 * @param int $user_id Member.
+	 * @return bool
+	 */
+	public static function cascade_pending( int $user_id ): bool {
+		_deprecated_function( __METHOD__, '2.8.3' );
+		return \WPMediaVerse\Core\Jobs::is_queued( AccountDeletionService::ERASE_HOOK, array( $user_id, get_current_blog_id() ) );
+	}
+
+	/**
+	 * Delete the next batch of a member's media.
+	 *
+	 * @since 2.6.0
+	 * @deprecated 2.8.3 Use AccountDeletionService::queue_erase(). Removal 4.0.0.
+	 *
+	 * @param int   $user_id   Deleted user id.
+	 * @param int[] $media_ids Unused.
+	 */
+	public function process_cascade_batch( int $user_id, array $media_ids = array() ): void {
+		unset( $media_ids );
+		_deprecated_function( __METHOD__, '2.8.3', 'AccountDeletionService::queue_erase()' );
+		\WPMediaVerse\Core\Plugin::container()->get( 'account_deletion' )->queue_erase( $user_id );
+	}
+
+	/**
 	 * Multisite variant — `remove_user_from_blog` fires with ( user_id, blog_id ).
 	 * Delegates to the same cascade so per-site data is cleaned when a user is
 	 * removed from an individual site without being deleted network-wide.
