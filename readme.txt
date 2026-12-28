@@ -137,6 +137,7 @@ Reaction emoji are Microsoft Fluent Emoji (https://github.com/microsoft/fluentui
 * Improve  - After a decision, the moderation screen stays on the tab you were working through, and its menu count is right at once.
 * Fix      - Edit is offered on a message only while its sender can still write in that conversation.
 * Fix      - A file sent from BuddyNext or the app shows in the chat panel instead of an empty bubble.
+* Dev      - New action `mvs_prime_channel_access`, so the plugin that owns a channel's place can load what its answer needs for a whole list at once.
 * Dev      - `mvs_hold_uploads_for_moderation` also passes the media type and whether the file is sent in a chat. New action `mvs_held_upload_published`.
 * Dev      - New filters `mvs_message_edit_window` and `mvs_message_remove_for_me`, action `mvs_message_edited`, and `PATCH /messages/{id}`.
 * Fix      - With BuddyNext active, the chat button, messages and media buttons use the community's color; without it, the chat button uses the theme's on every page.

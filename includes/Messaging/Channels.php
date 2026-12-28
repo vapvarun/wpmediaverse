@@ -81,8 +81,21 @@ final class Channels {
 	 * @return int[] Conversation ids.
 	 */
 	public static function readable_ids( int $user_id ): array {
-		$ids = array();
-		foreach ( Plugin::container()->get( 'message_repository' )->channels_of_member( $user_id ) as $row ) {
+		$ids  = array();
+		$rows = Plugin::container()->get( 'message_repository' )->channels_of_member( $user_id );
+
+		/**
+		 * Fires before a member's channels are checked one by one, so the plugin that owns the places can load
+		 * what its `mvs_channel_access` answer needs for all of them at once.
+		 *
+		 * @since 2.8.3
+		 *
+		 * @param object[] $rows    Rows with id, container_type and container_id.
+		 * @param int      $user_id Member.
+		 */
+		do_action( 'mvs_prime_channel_access', $rows, $user_id );
+
+		foreach ( $rows as $row ) {
 			if ( self::access( (string) $row->container_type, (int) $row->container_id, $user_id )['read'] ) {
 				$ids[] = (int) $row->id;
 			}
