@@ -335,14 +335,36 @@ class MessagingController extends WP_REST_Controller {
 	 * count, message requests and attachment upload.
 	 */
 	private function register_message_action_routes(): void {
-		// DELETE /messages/{id}
+		// PATCH /messages/{id} edits it; DELETE /messages/{id} deletes it for everyone, or with for=me from the caller's own view.
 		register_rest_route(
 			$this->namespace,
 			'/messages/(?P<id>\d+)',
 			array(
-				'methods'             => WP_REST_Server::DELETABLE,
-				'callback'            => array( $this, 'delete_message' ),
-				'permission_callback' => array( $this, 'check_auth' ),
+				array(
+					'methods'             => 'PATCH',
+					'callback'            => array( $this, 'edit_message' ),
+					'permission_callback' => array( $this, 'check_auth' ),
+					'args'                => array(
+						'content' => array(
+							'description' => __( 'The new text.', 'wpmediaverse' ),
+							'type'        => 'string',
+							'required'    => true,
+						),
+					),
+				),
+				array(
+					'methods'             => WP_REST_Server::DELETABLE,
+					'callback'            => array( $this, 'delete_message' ),
+					'permission_callback' => array( $this, 'check_auth' ),
+					'args'                => array(
+						'for' => array(
+							'description' => __( 'everyone deletes the message; me removes it from your own view only.', 'wpmediaverse' ),
+							'type'        => 'string',
+							'enum'        => array( 'everyone', 'me' ),
+							'default'     => 'everyone',
+						),
+					),
+				),
 			)
 		);
 
@@ -895,9 +917,54 @@ class MessagingController extends WP_REST_Controller {
 	}
 
 	/**
+	 * PATCH /messages/{id}
+	 *
+	 * @param WP_REST_Request $request Request.
+	 * @return WP_REST_Response The message as the caller now sees it.
+	 */
+	public function edit_message( WP_REST_Request $request ): WP_REST_Response {
+		$id      = (int) $request['id'];
+		$user_id = get_current_user_id();
+		$result  = $this->service->edit_message( $id, $user_id, (string) $request['content'] );
+		if ( ! $result['success'] ) {
+			return $this->refused( $result );
+		}
+		return new WP_REST_Response( $this->sent_message( $this->service->get_message_conversation_id( $id ), $user_id, $id ), 200 );
+	}
+
+	/**
+	 * A refused edit or removal: its reason code, and the words for it.
+	 *
+	 * @param array{error:string,message?:string} $result Service result.
+	 * @return WP_REST_Response
+	 */
+	private function refused( array $result ): WP_REST_Response {
+		$status = array(
+			'not_found'        => 404,
+			'window_expired'   => 410,
+			'rate_limited'     => 429,
+			'empty_content'    => 400,
+			'content_too_long' => 400,
+			'db_error'         => 500,
+		);
+		return new WP_REST_Response(
+			array(
+				'error'   => $result['error'],
+				'message' => $this->service->denial_message( $result['error'], (string) ( $result['message'] ?? '' ) ),
+			),
+			$status[ $result['error'] ] ?? 403
+		);
+	}
+
+	/**
 	 * DELETE /messages/{id}
 	 */
 	public function delete_message( WP_REST_Request $request ): WP_REST_Response {
+		if ( 'me' === $request['for'] ) {
+			$removed = $this->service->remove_message_for( (int) $request['id'], get_current_user_id() );
+			return $removed['success'] ? new WP_REST_Response( array( 'success' => true ), 200 ) : $this->refused( $removed );
+		}
+
 		$result = $this->service->delete_message( (int) $request['id'], get_current_user_id() );
 
 		if ( ! empty( $result['success'] ) ) {

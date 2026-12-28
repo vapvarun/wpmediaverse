@@ -12,7 +12,7 @@
  * (e.g. notDeleted, notText) set by enrichMessage() in messaging.js.
  *
  * @package WPMediaVerse
- * @version 2.8.2
+ * @version 2.8.3
  * @since   1.1.0
  */
 
@@ -69,6 +69,12 @@ defined( 'ABSPATH' ) || exit;
 		<?php endforeach; ?>
 		<button class="mvs-chat-msg__context-btn" data-wp-on--click="actions.setReplyTo" type="button" title="<?php esc_attr_e( 'Reply', 'wpmediaverse' ); ?>" aria-label="<?php esc_attr_e( 'Reply', 'wpmediaverse' ); ?>">
 			<svg viewBox="0 0 24 24" width="16" height="16" xmlns="http://www.w3.org/2000/svg"><path d="M10 9V5l-7 7 7 7v-4.1c5 0 8.5 1.6 11 5.1-1-5-4-10-11-11z" fill="currentColor"/></svg>
+		</button>
+		<button class="mvs-chat-msg__context-btn" data-wp-on--click="actions.startEdit" data-wp-bind--hidden="state.hideEdit" type="button" title="<?php esc_attr_e( 'Edit', 'wpmediaverse' ); ?>" aria-label="<?php esc_attr_e( 'Edit message', 'wpmediaverse' ); ?>">
+			<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+		</button>
+		<button class="mvs-chat-msg__context-btn" data-wp-on--click="actions.removeMessage" data-wp-bind--hidden="state.hideRemoveForMe" type="button" title="<?php esc_attr_e( 'Remove for me', 'wpmediaverse' ); ?>" aria-label="<?php esc_attr_e( 'Remove for me', 'wpmediaverse' ); ?>">
+			<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 10 8 10 8a18.5 18.5 0 0 1-2.16 3.19"/><path d="M6.61 6.61A18.4 18.4 0 0 0 2 12s3 8 10 8a9.1 9.1 0 0 0 5.39-1.61"/><path d="M14.12 14.12a3 3 0 1 1-4.24-4.24"/><path d="m2 2 20 20"/></svg>
 		</button>
 		<button class="mvs-chat-msg__context-btn mvs-chat-msg__context-btn--delete" data-wp-on--click="actions.deleteMessage" data-wp-bind--hidden="state.hideDeleteMessage" type="button" title="<?php esc_attr_e( 'Delete for everyone', 'wpmediaverse' ); ?>" aria-label="<?php esc_attr_e( 'Delete for everyone', 'wpmediaverse' ); ?>">
 			<svg viewBox="0 0 24 24" width="16" height="16" xmlns="http://www.w3.org/2000/svg"><path d="M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V7H6v12zM19 4h-3.5l-1-1h-5l-1 1H5v2h14V4z" fill="currentColor"/></svg>
@@ -173,6 +179,7 @@ defined( 'ABSPATH' ) || exit;
 	<!-- Timestamp + send status / read receipt -->
 	<div class="mvs-chat-msg__meta" data-wp-bind--hidden="context.item.isSystem">
 		<span data-wp-text="context.item.timeLabel"></span>
+		<span data-wp-bind--hidden="context.item.notEdited"><?php esc_html_e( 'Edited', 'wpmediaverse' ); ?></span>
 		<span class="mvs-chat-msg__sending" data-wp-bind--hidden="context.item.notSending" title="<?php esc_attr_e( 'Sending…', 'wpmediaverse' ); ?>" aria-hidden="true">&#128338;</span>
 		<button class="mvs-chat-msg__retry" data-wp-bind--hidden="context.item.hideRetry" data-wp-on--click="actions.retrySend" type="button">
 			<span aria-hidden="true">&#9888;</span> <?php esc_html_e( 'Not sent - Retry', 'wpmediaverse' ); ?>

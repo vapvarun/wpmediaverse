@@ -107,6 +107,8 @@ When someone types, a two-person chat shows "typing...". A group chat shows "Ben
 - If a message is refused, the reason appears on the message and there is no **Retry** button.
 - If you block a member, or they block you, neither of you can reopen the conversation, and neither sees the other's online status.
 - A deleted message has no menu, reactions or Reply.
+- With MediaVerse Pro you can edit your own message for 15 minutes after sending it. Everyone in the conversation sees the new words and the note **Edited**, on an open screen too. Only site moderators can read the earlier wording, and only when the message is reported.
+- With MediaVerse Pro you can use **Remove for me** on any message, yours or not. It leaves your view and your search. Everyone else still sees it, and it cannot be brought back.
 
 ## For Site Owners
 
@@ -328,6 +330,14 @@ Delete a conversation for the current user. The conversation remains visible to 
 ### DELETE /messages/{id}
 
 Soft-delete a message. Requires ownership of the message. The message record is kept but its content is replaced and `is_deleted` is set to `1`.
+
+Add `?for=me` to remove any message from your own view only (Pro, since 2.8.3).
+
+---
+
+### PATCH /messages/{id}
+
+Edit your own message: `{ "content": "New text" }` (Pro, since 2.8.3). Returns the message. Codes: `not_found` (404), `not_sender` and `edit_unavailable` (403), `window_expired` (410), `empty_content` and `content_too_long` (400), `rate_limited` (429). A message carries `edited_at_gmt` ('' when never edited) and `edit_until_gmt` ('' when you cannot edit it). `messaging.edit_window` and `messaging.remove_for_me` in `GET /app/config` say what the site allows.
 
 ---
 

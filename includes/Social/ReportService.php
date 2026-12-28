@@ -311,7 +311,12 @@ class ReportService {
 				? __( '"%1$s" from %2$s (deleted by the sender)', 'wpmediaverse' )
 				/* translators: 1: message excerpt, 2: sender name. */
 				: __( '"%1$s" from %2$s', 'wpmediaverse' );
-			return array( sprintf( $label, $preview['content'], $preview['sender'] ), '', __( 'Message', 'wpmediaverse' ) );
+			$label = sprintf( $label, $preview['content'], $preview['sender'] );
+			if ( $preview['earlier'] ) {
+				/* translators: %s: the message's wording before each edit, separated by " / ". */
+				$label .= ' ' . sprintf( __( '(edited, before: %s)', 'wpmediaverse' ), implode( ' / ', $preview['earlier'] ) );
+			}
+			return array( $label, '', __( 'Message', 'wpmediaverse' ) );
 		}
 
 		$user = get_userdata( $id );

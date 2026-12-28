@@ -1217,7 +1217,11 @@ Decline a message request - removes the conversation from the inbox.
 
 ### DELETE /messages/{id}
 
-Soft-delete a message for the current user (content hidden, record retained).
+Delete your own message for everyone (content hidden, record retained). `?for=me` removes any message from your own view only (Pro, since 2.8.3).
+
+### PATCH /messages/{id}
+
+Edit your own message while `edit_until_gmt` has not passed: `{ "content": "New text" }` (Pro, since 2.8.3). Returns the message with `edited_at_gmt` set. Changed messages also arrive in the poll's `reaction_updates`, with `content` and `edited_at_gmt`.
 
 ### DELETE /messages/{id}/unsend
 

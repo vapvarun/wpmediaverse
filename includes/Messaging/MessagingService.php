@@ -25,6 +25,7 @@ class MessagingService {
 	const MAX_GROUP_PARTICIPANTS = 50; // Group conversation hard cap (incl. creator).
 	const POLL_OVERLAP           = 2; // Seconds BOTH poll cursors look back (see poll()).
 	const COALESCE_SECONDS       = 30;
+	const REMOVED_META           = '_mvs_removed_message'; // User meta, one row per message removed for that member.
 
 	// -------------------------------------------------------------------------
 	// Privacy & Access
@@ -215,6 +216,12 @@ class MessagingService {
 			'request_declined'       => __( 'This member isn’t accepting messages from you.', 'wpmediaverse' ),
 			'content_too_long'       => __( 'That message is too long to send.', 'wpmediaverse' ),
 			'empty_content'          => __( 'Your message is empty.', 'wpmediaverse' ),
+			'not_found'              => __( 'That message is no longer here.', 'wpmediaverse' ),
+			'not_sender'             => __( 'You can only edit your own messages.', 'wpmediaverse' ),
+			'window_expired'         => __( 'The time to edit this message has passed.', 'wpmediaverse' ),
+			'edit_unavailable'       => __( 'This message cannot be edited.', 'wpmediaverse' ),
+			'remove_unavailable'     => __( 'Removing a message for yourself is turned off here.', 'wpmediaverse' ),
+			'db_error'               => __( 'That could not be saved. Try again.', 'wpmediaverse' ),
 			'invalid_recipient'      => __( 'That member could not be found.', 'wpmediaverse' ),
 			'attachment_unavailable' => __( 'That file can’t be sent. It may have been removed or made private.', 'wpmediaverse' ),
 		);
@@ -699,6 +706,7 @@ class MessagingService {
 		$participants_by_conversation = $this->get_participants_for_conversations( $conversation_ids );
 		$unread_by_conversation       = $this->batch_unread_counts( $conversations, $user_id );
 
+		$removed = self::removed_ids( $user_id );
 		$blocked = $user_id ? array_map( 'intval', \WPMediaVerse\Core\Plugin::container()->get( 'reports' )->get_blocked_either_way_ids( $user_id ) ) : array();
 		foreach ( $conversations as &$conv ) {
 			$cid                        = (int) $conv->id;
@@ -708,6 +716,7 @@ class MessagingService {
 			$conv->last_activity_at_gmt = self::to_iso8601( (string) ( $conv->last_activity_at ?? '' ) );
 			self::cast_member_flags( $conv );
 			$this->suppress_cleared_preview( $conv );
+			$this->preview_past_removed( $conv, $removed, $user_id );
 			// The last line may be from someone this member does not see.
 			if ( $blocked && Channels::TYPE === ( $conv->type ?? '' ) ) {
 				$conv->last_message_preview = '';
@@ -891,8 +900,9 @@ class MessagingService {
 		global $wpdb;
 		$msg_table = $wpdb->prefix . 'mvs_messages';
 
-		$selects = array();
-		$params  = array();
+		$not_removed = self::not_removed_sql( $user_id, '' );
+		$selects     = array();
+		$params      = array();
 		foreach ( $conversations as $conv ) {
 			$conversation_id = (int) $conv->id;
 			$cleared_up_to   = (int) ( $conv->cleared_up_to ?? 0 );
@@ -900,11 +910,11 @@ class MessagingService {
 
 			if ( '' === $last_read ) {
 				$selects[] = 'SELECT %d AS conversation_id, COUNT(*) AS cnt FROM ' . $msg_table
-					. " WHERE conversation_id = %d AND sender_id != %d AND message_type != 'system' AND " . self::visible_sql() . ' AND id > %d';
+					. " WHERE conversation_id = %d AND sender_id != %d AND message_type != 'system' AND " . self::visible_sql() . $not_removed . ' AND id > %d';
 				$params    = array_merge( $params, array( $conversation_id, $conversation_id, $user_id, $cleared_up_to ) );
 			} else {
 				$selects[] = 'SELECT %d AS conversation_id, COUNT(*) AS cnt FROM ' . $msg_table
-					. " WHERE conversation_id = %d AND sender_id != %d AND message_type != 'system' AND created_at > %s AND " . self::visible_sql() . ' AND id > %d';
+					. " WHERE conversation_id = %d AND sender_id != %d AND message_type != 'system' AND created_at > %s AND " . self::visible_sql() . $not_removed . ' AND id > %d';
 				$params    = array_merge( $params, array( $conversation_id, $conversation_id, $user_id, $last_read, $cleared_up_to ) );
 			}
 		}
@@ -982,6 +992,7 @@ class MessagingService {
 		$conv->last_activity_at_gmt = self::to_iso8601( (string) ( $conv->last_activity_at ?? '' ) );
 		self::cast_member_flags( $conv );
 		$this->suppress_cleared_preview( $conv );
+		$this->preview_past_removed( $conv, self::removed_ids( $user_id ), $user_id );
 
 		return $conv;
 	}
@@ -1010,6 +1021,24 @@ class MessagingService {
 			$conv->last_message_id      = null;
 			$conv->last_message_preview = '';
 		}
+	}
+
+	/**
+	 * When this member removed the conversation's last message for themselves, their list shows the one before it.
+	 *
+	 * @param object $conv    Conversation row; changed in place.
+	 * @param int[]  $removed Messages the member removed (removed_ids()).
+	 * @param int    $user_id Member.
+	 * @return void
+	 */
+	private function preview_past_removed( object $conv, array $removed, int $user_id ): void {
+		// An empty preview was blanked on purpose and stays so.
+		if ( '' === (string) ( $conv->last_message_preview ?? '' ) || ! in_array( (int) ( $conv->last_message_id ?? 0 ), $removed, true ) ) {
+			return;
+		}
+		$last                       = \WPMediaVerse\Core\Plugin::container()->get( 'message_repository' )->newest_visible( (int) $conv->id, (int) ( $conv->cleared_up_to ?? 0 ), self::not_removed_sql( $user_id ) );
+		$conv->last_message_id      = $last ? (int) $last->id : null;
+		$conv->last_message_preview = $last ? $this->build_message_preview( (string) $last->content, (string) $last->message_type, (int) $last->attachment_id, (int) $last->media_id ) : '';
 	}
 
 	/**
@@ -1956,6 +1985,81 @@ class MessagingService {
 	}
 
 	/**
+	 * Why this member may not write in a conversation now, '' when they may. Sending and editing both ask it.
+	 *
+	 * @since 2.8.3
+	 *
+	 * @param int    $conversation_id Conversation.
+	 * @param int    $user_id         Writer.
+	 * @param string $type            Set to the conversation's type.
+	 * @return string
+	 */
+	private function write_refusal( int $conversation_id, int $user_id, string &$type = '' ): string {
+		global $wpdb;
+
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+		$participant = $wpdb->get_row(
+			$wpdb->prepare(
+				"SELECT p.status, c.type, c.container_type, c.container_id
+				FROM {$wpdb->prefix}mvs_conversation_participants p
+				INNER JOIN {$wpdb->prefix}mvs_conversations c ON c.id = p.conversation_id
+				WHERE p.conversation_id = %d AND p.user_id = %d",
+				$conversation_id,
+				$user_id
+			)
+		);
+
+		if ( ! $participant || ! in_array( $participant->status, array( 'active', 'request_pending' ), true ) ) {
+			return 'not_participant';
+		}
+		$type = (string) $participant->type;
+
+		if ( Channels::TYPE === $type ) {
+			$access = Channels::access( (string) $participant->container_type, (int) $participant->container_id, $user_id );
+			if ( ! $access['write'] || 'active' !== $participant->status ) {
+				return $access['read'] ? 'channel_read_only' : 'not_participant';
+			}
+		}
+
+		// Asked at every write, not only when the conversation starts: it can outlive a later
+		// block or privacy change. One to one only; a group is not governed by one member's setting.
+		return 'direct' === $type ? $this->direct_send_refusal( $conversation_id, $user_id ) : '';
+	}
+
+	/**
+	 * What the site's content check says about a message's words. Sending and editing both ask it.
+	 *
+	 * @since 2.8.3
+	 *
+	 * @param string $content         Sanitized message HTML.
+	 * @param int    $sender_id       Sender.
+	 * @param int    $conversation_id Conversation.
+	 * @return array{error:string,message:string}|null Null when allowed.
+	 */
+	private function content_refusal( string $content, int $sender_id, int $conversation_id ): ?array {
+		/**
+		 * Content moderation for a direct message before it is sent or an edit is saved.
+		 *
+		 * Return a WP_Error to refuse it.
+		 *
+		 * @since 1.9.0
+		 *
+		 * @param true|\WP_Error $result          Default true.
+		 * @param string         $content         Message text as a reader sees it (tags removed, entities decoded), then each link's address and title.
+		 * @param int            $sender_id       Sender user ID.
+		 * @param int            $conversation_id Conversation ID.
+		 */
+		$moderation = apply_filters( 'mvs_message_content_check', true, self::moderation_text( $content ), $sender_id, $conversation_id );
+		if ( ! is_wp_error( $moderation ) ) {
+			return null;
+		}
+		return array(
+			'error'   => $moderation->get_error_code() ? (string) $moderation->get_error_code() : 'content_blocked',
+			'message' => $moderation->get_error_message(),
+		);
+	}
+
+	/**
 	 * Send a message in a conversation.
 	 *
 	 * @param int   $conversation_id Conversation ID.
@@ -1974,47 +2078,8 @@ class MessagingService {
 		$part_table = $wpdb->prefix . 'mvs_conversation_participants';
 		$msg_table  = $wpdb->prefix . 'mvs_messages';
 
-		// Verify sender is a participant. Also pull the conversation type in
-		// the same query so the DM re-check below doesn't need a second
-		// round trip.
-		$participant = $wpdb->get_row(
-			$wpdb->prepare(
-				"SELECT p.status, c.type, c.container_type, c.container_id
-				FROM {$part_table} p
-				INNER JOIN {$conv_table} c ON c.id = p.conversation_id
-				WHERE p.conversation_id = %d AND p.user_id = %d",
-				$conversation_id,
-				$sender_id
-			)
-		);
-
-		if ( ! $participant || ! in_array( $participant->status, array( 'active', 'request_pending' ), true ) ) {
-			return array(
-				'success'    => false,
-				'message_id' => 0,
-				'error'      => 'not_participant',
-			);
-		}
-
-		if ( Channels::TYPE === $participant->type ) {
-			$access = Channels::access( (string) $participant->container_type, (int) $participant->container_id, $sender_id );
-			if ( ! $access['write'] || 'active' !== $participant->status ) {
-				return array(
-					'success'    => false,
-					'message_id' => 0,
-					'error'      => $access['read'] ? 'channel_read_only' : 'not_participant',
-				);
-			}
-		}
-
-		// Re-check DM privacy at SEND time, not just at conversation-creation
-		// time. A conversation can outlive a later privacy change (recipient
-		// sets DM access to "nobody", blocks the sender, admin flips the
-		// site-wide setting) — without this, every send into an
-		// already-open conversation silently bypassed can_message() forever
-		// Only applies to 1:1 `direct` conversations;
-		// group DM access isn't governed by per-recipient DM privacy rules.
-		$refusal = 'direct' === $participant->type ? $this->direct_send_refusal( $conversation_id, $sender_id ) : '';
+		$type    = '';
+		$refusal = $this->write_refusal( $conversation_id, $sender_id, $type );
 		if ( '' !== $refusal ) {
 			return array(
 				'success'    => false,
@@ -2081,33 +2146,14 @@ class MessagingService {
 			);
 		}
 
-		// Content-moderation seam. MediaVerse ships standalone, so it only fires a
-		// filter; a host (e.g. BuddyNext auto-moderation) can hook it to scan the
-		// message text (an empty string for an attachment-only send). A WP_Error return blocks the send.
-		// Fires for attachment-only sends too (empty text), so a host that refuses
+		// Attachment-only sends are checked too (empty text), so a host that refuses
 		// a sender, for example a suspended member, covers every send path.
-		if ( '' !== $content || $has_attachment ) {
-			/**
-			 * Content moderation for a direct message before it is sent.
-			 *
-			 * Return a WP_Error to block the send.
-			 *
-			 * @since 1.9.0
-			 *
-			 * @param true|\WP_Error $result          Default true.
-			 * @param string         $content         Message text as a reader sees it (tags removed, entities decoded), then each link's address and title.
-			 * @param int            $sender_id       Sender user ID.
-			 * @param int            $conversation_id Conversation ID.
-			 */
-			$moderation = apply_filters( 'mvs_message_content_check', true, self::moderation_text( $content ), $sender_id, $conversation_id );
-			if ( is_wp_error( $moderation ) ) {
-				return array(
-					'success'    => false,
-					'message_id' => 0,
-					'error'      => $moderation->get_error_code() ? $moderation->get_error_code() : 'content_blocked',
-					'message'    => $moderation->get_error_message(),
-				);
-			}
+		$refused = '' !== $content || $has_attachment ? $this->content_refusal( $content, $sender_id, $conversation_id ) : null;
+		if ( $refused ) {
+			return array(
+				'success'    => false,
+				'message_id' => 0,
+			) + $refused;
 		}
 
 		/**
@@ -2163,6 +2209,10 @@ class MessagingService {
 			$insert_formats[]         = '%d';
 		}
 
+		// Only an edit writes these two.
+		if ( is_array( $data['metadata'] ?? null ) ) {
+			unset( $data['metadata']['edited_at'], $data['metadata']['earlier'] );
+		}
 		if ( ! empty( $data['metadata'] ) ) {
 			$insert_data['metadata'] = wp_json_encode( $data['metadata'] );
 			$insert_formats[]        = '%s';
@@ -2214,7 +2264,7 @@ class MessagingService {
 		// next message from any other member must not silently re-add someone
 		// who left. 'removed' is untouched by this query already (only 'left'
 		// rows match), so a removed member is never reactivated either way.
-		if ( 'direct' === $participant->type ) {
+		if ( 'direct' === $type ) {
 			$wpdb->update(
 				$part_table,
 				array(
@@ -2371,7 +2421,7 @@ class MessagingService {
 
 		// History this user deleted stays deleted (per-user clear watermark).
 		$cleared_up_to = $this->get_cleared_up_to( $conversation_id, $user_id );
-		$cleared_sql   = ( $cleared_up_to > 0 ? ' AND m.id > %d' : '' ) . self::not_from_sql( Channels::hidden_senders( $conversation_id, $user_id ) );
+		$cleared_sql   = ( $cleared_up_to > 0 ? ' AND m.id > %d' : '' ) . self::not_from_sql( Channels::hidden_senders( $conversation_id, $user_id ) ) . self::not_removed_sql( $user_id );
 		$params        = array( $conversation_id, $like );
 		if ( $cleared_up_to > 0 ) {
 			$params[] = $cleared_up_to;
@@ -2456,7 +2506,7 @@ class MessagingService {
 
 		// History this user deleted stays deleted (per-user clear watermark).
 		$cleared_up_to = $this->get_cleared_up_to( $conversation_id, $user_id );
-		$cleared_sql   = ( $cleared_up_to > 0 ? ' AND m.id > %d' : '' ) . self::not_from_sql( Channels::hidden_senders( $conversation_id, $user_id ) );
+		$cleared_sql   = ( $cleared_up_to > 0 ? ' AND m.id > %d' : '' ) . self::not_from_sql( Channels::hidden_senders( $conversation_id, $user_id ) ) . self::not_removed_sql( $user_id );
 		$params        = array( $conversation_id );
 		if ( $cleared_up_to > 0 ) {
 			$params[] = $cleared_up_to;
@@ -2569,7 +2619,7 @@ class MessagingService {
 		// Members already have a real per-user hide: the cleared_up_to
 		// watermark applied just below.
 		$hidden = Channels::hidden_senders( $conversation_id, $user_id );
-		$where  = 'm.conversation_id = %d' . self::not_from_sql( $hidden );
+		$where  = 'm.conversation_id = %d' . self::not_from_sql( $hidden ) . self::not_removed_sql( $user_id );
 		$params = array( $conversation_id );
 
 		// History this user deleted stays deleted (per-user clear watermark).
@@ -2617,6 +2667,8 @@ class MessagingService {
 		/** This action is documented in includes/Messaging/MessagingService.php */
 		do_action( 'mvs_users_primed', $mvs_primed_ids );
 
+		$removed = self::removed_ids( $user_id );
+
 		// Enrich messages.
 		foreach ( $messages as &$msg ) {
 			// Hide content for deleted messages (unsent for everyone, or
@@ -2628,10 +2680,7 @@ class MessagingService {
 				$msg->metadata = null;
 			}
 
-			// Parse metadata JSON.
-			if ( $msg->metadata ) {
-				$msg->metadata = json_decode( $msg->metadata, true );
-			}
+			self::open_metadata( $msg, $user_id );
 
 			// Additive UTC-ISO timestamp for the app (stored value is UTC but
 			// unmarked). Web ignores it; the app reads it for the absolute instant.
@@ -2641,7 +2690,7 @@ class MessagingService {
 			$msg->reactions = $is_hidden ? array() : ( $reactions_by_message[ (int) $msg->id ] ?? array() );
 
 			// Get parent message preview for reply-to.
-			if ( $msg->parent_id && ! $is_hidden ) {
+			if ( $msg->parent_id && ! $is_hidden && ! in_array( (int) $msg->parent_id, $removed, true ) ) {
 				$msg->parent_preview = $this->get_message_preview( (int) $msg->parent_id, (int) $msg->conversation_id, $hidden );
 			}
 
@@ -2728,7 +2777,7 @@ class MessagingService {
 	 * @since 2.8.2
 	 *
 	 * @param int $message_id Message ID.
-	 * @return array{content:string,sender:string,deleted:bool}|null
+	 * @return array{content:string,sender:string,deleted:bool,earlier:string[]}|null `earlier`: its wording before each edit, oldest first.
 	 */
 	public function get_message_for_moderation( int $message_id ): ?array {
 		$msg = \WPMediaVerse\Core\Plugin::container()->get( 'message_repository' )->moderation_row( $message_id );
@@ -2741,6 +2790,10 @@ class MessagingService {
 			'content' => mb_substr( wp_strip_all_tags( (string) $msg->content ), 0, 100 ),
 			'sender'  => $sender ? $sender->display_name : '',
 			'deleted' => self::is_hidden( $msg ),
+			'earlier' => array_map(
+				static fn( $was ) => mb_substr( wp_strip_all_tags( (string) $was ), 0, 100 ),
+				array_column( (array) ( json_decode( (string) $msg->metadata, true )['earlier'] ?? array() ), 'content' )
+			),
 		);
 	}
 
@@ -2814,10 +2867,7 @@ class MessagingService {
 		$moderates = (int) $row->sender_id !== $user_id && Channels::place_of( (int) $row->conversation_id )
 			&& $this->place_allows( (int) $row->conversation_id, $user_id, 'moderate' );
 
-		// Delete-for-everyone is sender-only. A recipient hiding only their own
-		// copy needs per-participant deletion, which is part of the
-		// group-conversation work (tracked separately) - until then a recipient
-		// gets a clear 403 rather than a confusing 400.
+		// Delete-for-everyone is sender-only. Taking it out of your own view is remove_message_for().
 		if ( (int) $row->sender_id !== $user_id && ! $moderates ) {
 			// Outside the conversation the message does not exist, or ids are probeable.
 			return array(
@@ -2871,6 +2921,250 @@ class MessagingService {
 		}
 
 		return array( 'success' => true );
+	}
+
+	/**
+	 * How long after sending a member may edit a message, in seconds. 0 = editing is off.
+	 *
+	 * @since 2.8.3
+	 *
+	 * @param int $user_id Member.
+	 * @return int
+	 */
+	public static function edit_window( int $user_id ): int {
+		/**
+		 * Filters how long after sending a message can be edited, in seconds.
+		 *
+		 * @since 2.8.3
+		 *
+		 * @param int $seconds Default 0: no editing.
+		 * @param int $user_id Member.
+		 */
+		return max( 0, (int) apply_filters( 'mvs_message_edit_window', 0, $user_id ) );
+	}
+
+	/**
+	 * Whether a member may remove a message from their own view, leaving it for everyone else.
+	 *
+	 * @since 2.8.3
+	 *
+	 * @param int $user_id Member.
+	 * @return bool
+	 */
+	public static function can_remove_for_me( int $user_id ): bool {
+		/**
+		 * Filters whether members can remove a message for themselves only.
+		 *
+		 * @since 2.8.3
+		 *
+		 * @param bool $allowed Default false.
+		 * @param int  $user_id Member.
+		 */
+		return $user_id > 0 && (bool) apply_filters( 'mvs_message_remove_for_me', false, $user_id );
+	}
+
+	/**
+	 * Change the words of a message you sent. The earlier words are kept for moderators.
+	 *
+	 * @since 2.8.3
+	 *
+	 * @param int    $message_id Message ID.
+	 * @param int    $user_id    Member editing.
+	 * @param string $content    New text.
+	 * @return array{success: bool, error: string, message?: string}
+	 */
+	public function edit_message( int $message_id, int $user_id, string $content ): array {
+		global $wpdb;
+
+		$msg_table = $wpdb->prefix . 'mvs_messages';
+		$fail      = static fn( string $error ) => array(
+			'success' => false,
+			'error'   => $error,
+		);
+
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+		$msg = $wpdb->get_row( $wpdb->prepare( "SELECT * FROM {$msg_table} WHERE id = %d", $message_id ) );
+		if ( ! $msg || self::is_hidden( $msg ) ) {
+			return $fail( 'not_found' );
+		}
+		$conversation_id = (int) $msg->conversation_id;
+		if ( (int) $msg->sender_id !== $user_id ) {
+			// Outside the conversation the message does not exist, or ids are probeable.
+			return $fail( '' === $this->get_participant_role( $conversation_id, $user_id ) ? 'not_found' : 'not_sender' );
+		}
+		$until = self::editable_until( $msg, $user_id );
+		if ( 0 === $until ) {
+			return $fail( 'edit_unavailable' );
+		}
+		if ( time() > $until ) {
+			return $fail( 'window_expired' );
+		}
+		$refusal = $this->write_refusal( $conversation_id, $user_id );
+		if ( '' !== $refusal ) {
+			return $fail( $refusal );
+		}
+
+		$content = $this->sanitize_message( $content );
+		if ( '' === trim( $content ) ) {
+			return $fail( 'empty_content' );
+		}
+		if ( $content === (string) $msg->content ) {
+			return array(
+				'success' => true,
+				'error'   => '',
+			);
+		}
+		/** This filter is documented in includes/Messaging/MessagingService.php */
+		if ( mb_strlen( $content ) > (int) apply_filters( 'mvs_message_max_length', self::MAX_MESSAGE_LENGTH ) ) {
+			return $fail( 'content_too_long' );
+		}
+		if ( ! $this->check_message_rate( $user_id ) ) {
+			return $fail( 'rate_limited' );
+		}
+		$refused = $this->content_refusal( $content, $user_id, $conversation_id );
+		if ( $refused ) {
+			return array( 'success' => false ) + $refused;
+		}
+
+		$now                   = current_time( 'mysql', true );
+		$metadata              = json_decode( (string) $msg->metadata, true );
+		$metadata              = is_array( $metadata ) ? $metadata : array();
+		$metadata['earlier'][] = array(
+			'content' => (string) $msg->content,
+			'until'   => $now,
+		);
+		$metadata['edited_at'] = $now;
+		// The column holds 64 KB: keep the first wording and the newest ones.
+		$json  = (string) wp_json_encode( $metadata, JSON_UNESCAPED_UNICODE );
+		$bytes = strlen( $json );
+		$spare = count( $metadata['earlier'] ) - 1;
+		while ( $bytes > 60000 && $spare > 0 ) {
+			array_splice( $metadata['earlier'], 1, 1 );
+			$json  = (string) wp_json_encode( $metadata, JSON_UNESCAPED_UNICODE );
+			$bytes = strlen( $json );
+			--$spare;
+		}
+
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery
+		$saved = $wpdb->update(
+			$msg_table,
+			array(
+				'content'    => $content,
+				'metadata'   => $json,
+				'updated_at' => $now, // Open threads learn of it through the poll's changed rows.
+			),
+			array( 'id' => $message_id ),
+			array( '%s', '%s', '%s' ),
+			array( '%d' )
+		);
+		if ( ! $saved ) {
+			return $fail( 'db_error' );
+		}
+
+		$this->refresh_conversation_last_message( $conversation_id );
+
+		/**
+		 * Fires after a member edits a message.
+		 *
+		 * @since 2.8.3
+		 *
+		 * @param int    $message_id      Message ID.
+		 * @param int    $conversation_id Conversation ID.
+		 * @param int    $user_id         Sender.
+		 * @param string $content         The new text.
+		 */
+		do_action( 'mvs_message_edited', $message_id, $conversation_id, $user_id, $content );
+
+		return array(
+			'success' => true,
+			'error'   => '',
+		);
+	}
+
+	/**
+	 * Until when this member may edit a message (Unix time), 0 when never: not theirs, no words, or editing is off.
+	 *
+	 * @param object $msg     Message row.
+	 * @param int    $user_id Member.
+	 * @return int
+	 */
+	private static function editable_until( object $msg, int $user_id ): int {
+		$window = (int) $msg->sender_id === $user_id ? self::edit_window( $user_id ) : 0;
+		return $window > 0 && 'system' !== $msg->message_type && '' !== trim( (string) $msg->content ) ? (int) strtotime( $msg->created_at . ' UTC' ) + $window : 0;
+	}
+
+	/**
+	 * Remove one message from this member's own view. Everyone else keeps it.
+	 *
+	 * @since 2.8.3
+	 *
+	 * @param int $message_id Message ID.
+	 * @param int $user_id    Member.
+	 * @return array{success: bool, error: string}
+	 */
+	public function remove_message_for( int $message_id, int $user_id ): array {
+		$conversation_id = $this->get_message_conversation_id( $message_id );
+		$error           = '';
+		if ( ! $conversation_id || ! $this->can_read_conversation( $conversation_id, $user_id ) ) {
+			$error = 'not_found';
+		} elseif ( ! self::can_remove_for_me( $user_id ) ) {
+			$error = 'remove_unavailable';
+		}
+		if ( '' === $error && ! in_array( $message_id, self::removed_ids( $user_id ), true ) ) {
+			// One row per message, so two removals at once both stay.
+			add_user_meta( $user_id, self::REMOVED_META, $message_id );
+			delete_transient( 'mvs_dm_unread_' . $user_id );
+		}
+		return array(
+			'success' => '' === $error,
+			'error'   => $error,
+		);
+	}
+
+	/**
+	 * Messages this member removed for themselves. Every read of messages leaves them out.
+	 * shortcut: one id list per member, hand-removed one by one; move to a table if members reach thousands.
+	 *
+	 * @param int $user_id Member.
+	 * @return int[]
+	 */
+	private static function removed_ids( int $user_id ): array {
+		return $user_id > 0 ? array_map( 'intval', (array) get_user_meta( $user_id, self::REMOVED_META, false ) ) : array();
+	}
+
+	/**
+	 * SQL that leaves out the messages a member removed for themselves.
+	 *
+	 * @param int    $user_id Member.
+	 * @param string $alias   Table alias, '' for none.
+	 * @return string '' for none.
+	 */
+	private static function not_removed_sql( int $user_id, string $alias = 'm' ): string {
+		$ids = self::removed_ids( $user_id );
+		return $ids ? ' AND ' . ( '' === $alias ? '' : $alias . '.' ) . 'id NOT IN (' . implode( ',', $ids ) . ')' : '';
+	}
+
+	/**
+	 * A message row's details as members may read them: when it was edited, and until when they may edit it.
+	 * The earlier words never leave the server this way; moderators read get_message_for_moderation().
+	 *
+	 * @param object $msg     Message row; changed in place.
+	 * @param int    $user_id Reader.
+	 * @return void
+	 */
+	private static function open_metadata( object $msg, int $user_id ): void {
+		$until               = self::is_hidden( $msg ) ? 0 : self::editable_until( $msg, $user_id );
+		$msg->edit_until_gmt = $until > time() ? gmdate( 'Y-m-d\TH:i:s\Z', $until ) : '';
+		$msg->edited_at_gmt  = '';
+		if ( ! $msg->metadata ) {
+			return;
+		}
+		$metadata = json_decode( $msg->metadata, true );
+		if ( is_array( $metadata ) ) {
+			$msg->edited_at_gmt = isset( $metadata['edited_at'] ) ? self::to_iso8601( (string) $metadata['edited_at'] ) : '';
+			unset( $metadata['edited_at'], $metadata['earlier'] );
+		}
+		$msg->metadata = $metadata ? $metadata : null;
 	}
 
 	/**
@@ -3052,9 +3346,10 @@ class MessagingService {
 			array(
 				'deleted_for_all' => 1,
 				'content'         => '',
+				'metadata'        => null, // An edited message keeps its earlier words here.
 			),
 			array( 'id' => $message_id ),
-			array( '%d', '%s' ),
+			array( '%d', '%s', '%s' ),
 			array( '%d' )
 		);
 
@@ -3581,12 +3876,14 @@ class MessagingService {
 		$last_read     = $participant ? (string) $participant->last_read_at : '';
 		$cleared_up_to = $participant ? (int) $participant->cleared_up_to : 0;
 
+		$not_removed = self::not_removed_sql( $user_id, '' );
+
 		// History this user deleted can never count as unread.
 		if ( '' === $last_read ) {
 			return (int) $wpdb->get_var(
 				$wpdb->prepare(
 					"SELECT COUNT(*) FROM {$msg_table}
-					WHERE conversation_id = %d AND sender_id != %d AND message_type != 'system' AND " . self::visible_sql() . ' AND id > %d',
+					WHERE conversation_id = %d AND sender_id != %d AND message_type != 'system' AND " . self::visible_sql() . $not_removed . ' AND id > %d',
 					$conversation_id,
 					$user_id,
 					$cleared_up_to
@@ -3597,7 +3894,7 @@ class MessagingService {
 		return (int) $wpdb->get_var(
 			$wpdb->prepare(
 				"SELECT COUNT(*) FROM {$msg_table}
-				WHERE conversation_id = %d AND sender_id != %d AND message_type != 'system' AND created_at > %s AND " . self::visible_sql() . ' AND id > %d',
+				WHERE conversation_id = %d AND sender_id != %d AND message_type != 'system' AND created_at > %s AND " . self::visible_sql() . $not_removed . ' AND id > %d',
 				$conversation_id,
 				$user_id,
 				$last_read,
@@ -3631,7 +3928,7 @@ class MessagingService {
 		// The mute predicate mirrors is_conversation_muted(): an EXPIRED timed mute
 		// must stop suppressing here too, or the badge keeps undercounting a thread
 		// the member already un-muted by the clock.
-		$visible = self::visible_sql( 'm' );
+		$visible = self::visible_sql( 'm' ) . self::not_removed_sql( $user_id );
 		$count   = (int) $wpdb->get_var(
 			$wpdb->prepare(
 				"SELECT COUNT(*)
@@ -3714,7 +4011,7 @@ class MessagingService {
 		$unsend_window_start = gmdate( 'Y-m-d H:i:s', time() - self::UNSEND_WINDOW_SECONDS - MINUTE_IN_SECONDS );
 
 		$hidden = $channel_id > 0 ? Channels::hidden_senders( $channel_id, $user_id ) : array();
-		$scope  = self::poll_scope_sql( $channel_id ) . self::not_from_sql( $hidden );
+		$scope  = self::poll_scope_sql( $channel_id ) . self::not_from_sql( $hidden ) . self::not_removed_sql( $user_id );
 
 		// Get new messages across all user's conversations.
 		$new_messages = $wpdb->get_results(
@@ -3739,6 +4036,8 @@ class MessagingService {
 
 		// phpcs:enable
 
+		$removed = self::removed_ids( $user_id );
+
 		// Enrich messages.
 		foreach ( $new_messages as &$msg ) {
 			// Same blanking as get_messages(): an unsent message must never
@@ -3754,9 +4053,7 @@ class MessagingService {
 				$msg->sender_avatar      = get_avatar_url( $msg->sender_id, array( 'size' => 64 ) );
 				$msg->sender_profile_url = \WPMediaVerse\Core\Plugin::container()->get( 'template_helpers' )->get_user_profile_url( (int) $msg->sender_id );
 			}
-			if ( $msg->metadata ) {
-				$msg->metadata = json_decode( $msg->metadata, true );
-			}
+			self::open_metadata( $msg, $user_id );
 			// Additive UTC-ISO timestamp for the app (stored value is UTC but unmarked).
 			$msg->created_at_gmt = self::to_iso8601( (string) $msg->created_at );
 			$msg->reactions      = $deleted ? array() : $this->get_message_reactions( (int) $msg->id );
@@ -3768,7 +4065,7 @@ class MessagingService {
 				$msg->media_share = $this->media_share_for( (int) $msg->media_id, $user_id );
 				$this->attach_from_media( $msg );
 			}
-			if ( $msg->parent_id && ! $deleted ) {
+			if ( $msg->parent_id && ! $deleted && ! in_array( (int) $msg->parent_id, $removed, true ) ) {
 				$msg->parent_preview = $this->get_message_preview( (int) $msg->parent_id, (int) $msg->conversation_id, $hidden );
 			}
 		}
@@ -3798,14 +4095,13 @@ class MessagingService {
 	 * or before `$since` (a newer message already ships its reactions in poll()),
 	 * whose updated_at moved past `$since` because a reaction was added or removed.
 	 *
-	 * Returns just id + conversation_id + the fresh reaction set — never the
-	 * message body, which has not changed and must not be re-shipped (an unsent
-	 * message's blanking, for one, must not be undone here).
+	 * Returns id + conversation_id + the fresh reaction set, and the words only of an
+	 * edited message that can still be read (a deleted one stays blank).
 	 *
 	 * @param int    $user_id Viewer.
 	 * @param string $since   Client's last-poll time (any strtotime-able string).
 	 * @param int    $channel_id Only this channel, 0 for everything that is not one. As in poll().
-	 * @return array<int,array{id:int,conversation_id:int,reactions:array,deleted:bool}>
+	 * @return array<int,array{id:int,conversation_id:int,reactions:array,deleted:bool,content?:string,edited_at_gmt?:string}>
 	 */
 	public function poll_reaction_updates( int $user_id, string $since, int $channel_id = 0 ): array {
 		global $wpdb;
@@ -3813,7 +4109,7 @@ class MessagingService {
 		$msg_table  = $wpdb->prefix . 'mvs_messages';
 		$part_table = $wpdb->prefix . 'mvs_conversation_participants';
 		$since_ts   = strtotime( $since );
-		$scope      = self::poll_scope_sql( $channel_id ) . ( $channel_id > 0 ? self::not_from_sql( Channels::hidden_senders( $channel_id, $user_id ) ) : '' );
+		$scope      = self::poll_scope_sql( $channel_id ) . ( $channel_id > 0 ? self::not_from_sql( Channels::hidden_senders( $channel_id, $user_id ) ) : '' ) . self::not_removed_sql( $user_id );
 
 		/*
 		 * Sweep a couple of seconds BEHIND the cursor.
@@ -3840,7 +4136,7 @@ class MessagingService {
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
 		$rows = $wpdb->get_results(
 			$wpdb->prepare(
-				"SELECT m.id, m.conversation_id, m.is_deleted, m.deleted_for_all
+				"SELECT m.id, m.conversation_id, m.sender_id, m.message_type, m.content, m.metadata, m.created_at, m.is_deleted, m.deleted_for_all
 				FROM {$msg_table} m
 				INNER JOIN {$part_table} p ON p.conversation_id = m.conversation_id AND p.user_id = %d
 				INNER JOIN {$wpdb->prefix}mvs_conversations c ON c.id = p.conversation_id
@@ -3858,13 +4154,20 @@ class MessagingService {
 
 		$updates = array();
 		foreach ( (array) $rows as $row ) {
-			$deleted   = self::is_hidden( $row );
-			$updates[] = array(
+			$deleted = self::is_hidden( $row );
+			self::open_metadata( $row, $user_id );
+			$update = array(
 				'id'              => (int) $row->id,
 				'conversation_id' => (int) $row->conversation_id,
 				'reactions'       => $deleted ? array() : $this->get_message_reactions( (int) $row->id ),
 				'deleted'         => $deleted,
 			);
+			// An edited message carries its new words: the reader has the old ones on screen.
+			if ( ! $deleted && '' !== $row->edited_at_gmt ) {
+				$update['content']       = (string) $row->content;
+				$update['edited_at_gmt'] = $row->edited_at_gmt;
+			}
+			$updates[] = $update;
 		}
 
 		return $updates;
@@ -4064,13 +4367,14 @@ class MessagingService {
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery
 		$messages = $wpdb->get_results(
 			$wpdb->prepare(
-				"SELECT id, conversation_id, content, message_type, created_at FROM {$msg_table} WHERE sender_id = %d AND is_deleted = 0 ORDER BY created_at ASC",
+				"SELECT id, conversation_id, content, message_type, metadata, created_at FROM {$msg_table} WHERE sender_id = %d AND is_deleted = 0 ORDER BY created_at ASC",
 				$user_id
 			)
 		);
 
 		foreach ( $messages as $msg ) {
-			$data[] = array(
+			$earlier = array_column( (array) ( json_decode( (string) $msg->metadata, true )['earlier'] ?? array() ), 'content' );
+			$data[]  = array(
 				'group_id'    => 'mvs-messages',
 				'group_label' => 'WPMediaVerse Messages',
 				'item_id'     => 'message-' . $msg->id,
@@ -4082,6 +4386,10 @@ class MessagingService {
 					array(
 						'name'  => 'Content',
 						'value' => $msg->content,
+					),
+					array(
+						'name'  => 'Earlier wording',
+						'value' => implode( "\n", $earlier ),
 					),
 					array(
 						'name'  => 'Type',
@@ -4122,7 +4430,7 @@ class MessagingService {
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery
 		$count = $wpdb->query(
 			$wpdb->prepare(
-				"UPDATE {$msg_table} SET is_deleted = 1, content = '' WHERE sender_id = %d",
+				"UPDATE {$msg_table} SET is_deleted = 1, content = '', metadata = NULL WHERE sender_id = %d",
 				$user_id
 			)
 		);

@@ -1067,6 +1067,47 @@
       ]
     },
     {
+      "name": "mvs_message_edit_window",
+      "type": "filter",
+      "args_signature": [
+        "int $seconds",
+        "int $user_id"
+      ],
+      "args_count": 2,
+      "where": "includes/Messaging/MessagingService.php",
+      "consumed_by": [
+        "wpmediaverse-pro"
+      ]
+    },
+    {
+      "name": "mvs_message_remove_for_me",
+      "type": "filter",
+      "args_signature": [
+        "bool $allowed",
+        "int $user_id"
+      ],
+      "args_count": 2,
+      "where": "includes/Messaging/MessagingService.php",
+      "consumed_by": [
+        "wpmediaverse-pro"
+      ]
+    },
+    {
+      "name": "mvs_message_edited",
+      "type": "action",
+      "args_signature": [
+        "int $message_id",
+        "int $conversation_id",
+        "int $user_id",
+        "string $content"
+      ],
+      "args_count": 4,
+      "where": "includes/Messaging/MessagingService.php",
+      "consumed_by": [
+        "buddynext"
+      ]
+    },
+    {
       "name": "mvs_dm_convo_rate_limit",
       "type": "filter",
       "args_count": 1,

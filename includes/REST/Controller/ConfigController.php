@@ -218,7 +218,9 @@ final class ConfigController extends WP_REST_Controller {
 
 			// Limits a client shows before the server refuses (a refused pin answers mvs_pin_limit with the same number).
 			'messaging'         => array(
-				'max_pinned' => \WPMediaVerse\Messaging\MessagingService::MAX_PINNED,
+				'max_pinned'    => \WPMediaVerse\Messaging\MessagingService::MAX_PINNED,
+				'edit_window'   => \WPMediaVerse\Messaging\MessagingService::edit_window( get_current_user_id() ),
+				'remove_for_me' => \WPMediaVerse\Messaging\MessagingService::can_remove_for_me( get_current_user_id() ),
 			),
 		);
 
@@ -508,11 +510,13 @@ final class ConfigController extends WP_REST_Controller {
 					'additionalProperties' => array( 'type' => 'boolean' ),
 				),
 				'messaging'         => array(
-					'description' => __( 'Messaging limits: max_pinned, how many conversations a member may pin.', 'wpmediaverse' ),
+					'description' => __( 'Messaging limits: max_pinned, how many conversations a member may pin; edit_window, seconds a sent message can be edited (0 = off); remove_for_me, whether a member may remove a message from their own view.', 'wpmediaverse' ),
 					'type'        => 'object',
 					'context'     => array( 'view' ),
 					'properties'  => array(
-						'max_pinned' => array( 'type' => 'integer' ),
+						'max_pinned'    => array( 'type' => 'integer' ),
+						'edit_window'   => array( 'type' => 'integer' ),
+						'remove_for_me' => array( 'type' => 'boolean' ),
 					),
 				),
 				'uploads'           => array(

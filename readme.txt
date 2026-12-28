@@ -134,6 +134,8 @@ Reaction emoji are Microsoft Fluent Emoji (https://github.com/microsoft/fluentui
 * Improve  - The photo edit window links to the album that sets who can see the photo.
 * Improve  - Every upload box says which file types it takes and how large a file can be.
 * Improve  - The chat attach button names the file types and size it takes.
+* Fix      - A file sent from BuddyNext or the app shows in the chat panel instead of an empty bubble.
+* Dev      - New filters `mvs_message_edit_window` and `mvs_message_remove_for_me`, action `mvs_message_edited`, and `PATCH /messages/{id}`.
 * Fix      - With BuddyNext active, the chat button, messages and media buttons use the community's color; without it, the chat button uses the theme's on every page.
 * Fix      - Saved links follow who can see an item now, not who could when the link was made.
 * Fix      - Members hidden by the community plugin are left out of every list, for visitors too.

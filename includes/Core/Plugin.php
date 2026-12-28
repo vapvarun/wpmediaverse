@@ -3096,6 +3096,7 @@ class Plugin {
 			// Checked before upload, so an over-limit video is refused at once
 			// instead of after the member waits for the whole file to send.
 			'attachmentMaxBytes' => \WPMediaVerse\Messaging\MessagingController::max_attachment_size(),
+			'removeForMe'        => \WPMediaVerse\Messaging\MessagingService::can_remove_for_me( get_current_user_id() ),
 			'attachmentAccept'   => \WPMediaVerse\Services\UploadService::accept_attribute( \WPMediaVerse\Messaging\MessagingController::allowed_attachment_types() ),
 			'attachmentTooLarge' => \WPMediaVerse\Messaging\MessagingController::attachment_too_large_message(),
 			'nonce'              => wp_create_nonce( 'wp_rest' ),
@@ -3170,11 +3171,12 @@ class Plugin {
 				'Search users…'                        => __( 'Search users…', 'wpmediaverse' ),
 				'Remove member'                        => __( 'Remove member', 'wpmediaverse' ),
 				'Remove this member from the group?'   => __( 'Remove this member from the group?', 'wpmediaverse' ),
-				'Remove'                               => __( 'Remove', 'wpmediaverse' ),
 				'Leave group'                          => __( 'Leave group', 'wpmediaverse' ),
 				'Leave this group? You will no longer receive its messages.' => __( 'Leave this group? You will no longer receive its messages.', 'wpmediaverse' ),
 				'Leave'                                => __( 'Leave', 'wpmediaverse' ),
 				'Delete this message for everyone? This cannot be undone.' => __( 'Delete this message for everyone? This cannot be undone.', 'wpmediaverse' ),
+				'Remove this message for you? Everyone else still sees it. This cannot be undone.' => __( 'Remove this message for you? Everyone else still sees it. This cannot be undone.', 'wpmediaverse' ),
+				'Remove'                               => __( 'Remove', 'wpmediaverse' ),
 				'Unsend this message for everyone? Any attached file is deleted too.' => __( 'Unsend this message for everyone? Any attached file is deleted too.', 'wpmediaverse' ),
 				'Delete'                               => __( 'Delete', 'wpmediaverse' ),
 				'Unsend'                               => __( 'Unsend', 'wpmediaverse' ),

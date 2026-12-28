@@ -917,9 +917,8 @@ body:has(.mvs-chat-root--left) .mvs-fab-container {
 	background: var(--mvs-chat-bg);
 	border-radius: 20px;
 	box-shadow: var(--mvs-chat-shadow);
-	padding: 4px 8px;
-	display: flex;
-	gap: 4px;
+	padding: 4px;
+	display: flex; /* No gap: your own message has ten buttons and the panel is 360px wide. */
 	z-index: 10;
 }
 

@@ -218,9 +218,28 @@ class MessageRepository {
 		$msg_table = $wpdb->prefix . 'mvs_messages';
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery
 		$msg = $wpdb->get_row(
-			$wpdb->prepare( "SELECT sender_id, content, is_deleted, deleted_for_all FROM {$msg_table} WHERE id = %d", $message_id ) // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+			$wpdb->prepare( "SELECT sender_id, content, metadata, is_deleted, deleted_for_all FROM {$msg_table} WHERE id = %d", $message_id ) // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
 		);
 		return $msg ? $msg : null;
+	}
+
+	/**
+	 * The newest message of a conversation a reader still sees, or null.
+	 *
+	 * @since 2.8.3
+	 *
+	 * @param int    $conversation_id Conversation id.
+	 * @param int    $after           Only messages after this id (the reader's cleared history).
+	 * @param string $and             More conditions on `m`, already safe SQL.
+	 * @return object|null
+	 */
+	public function newest_visible( int $conversation_id, int $after, string $and ): ?object {
+		global $wpdb;
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+		return $wpdb->get_row(
+			// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+			$wpdb->prepare( "SELECT m.id, m.content, m.message_type, m.attachment_id, m.media_id FROM {$wpdb->prefix}mvs_messages m WHERE m.conversation_id = %d AND m.id > %d AND m.is_deleted = 0 AND m.deleted_for_all = 0{$and} ORDER BY m.id DESC LIMIT 1", $conversation_id, $after )
+		);
 	}
 
 	/**

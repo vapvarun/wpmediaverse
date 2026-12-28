@@ -1884,6 +1884,9 @@ add_filter( 'mvs_dm_denial_message', function( string $message, string $reason )
 | `mvs_dm_message_rate_limit` | filter | Max messages/minute per user | `$limit` (int), default `20` | 1.0 |
 | `mvs_dm_store_file` | filter | Store a chat upload yourself, for a type the media library does not take. Return the new media ID, a `WP_Error` to refuse, or `null` to let MediaVerse store it | `$media_id` (null), `$file` (array), `$user_id` | 2.8.3 |
 | `mvs_message_media_share` | filter | The attached item a message shows. Set `url`, `download_url` and `detail` (a short second line) for your own file type | `$data` (array), `$media_id`, `$viewer_id` | 2.8.3 |
+| `mvs_message_edit_window` | filter | Seconds a member may edit a sent message. 0 (the default) turns editing off; MediaVerse Pro answers 900 | `$seconds` (int), `$user_id` (int) |
+| `mvs_message_remove_for_me` | filter | Whether a member may remove a message from their own view only. Default false; MediaVerse Pro answers true | `$allowed` (bool), `$user_id` (int) |
+| `mvs_message_edited` | action | A member edited a message | `$message_id` (int), `$conversation_id` (int), `$user_id` (int), `$content` (string) |
 | `mvs_dm_convo_rate_limit` | filter | Max new conversations/hour | `$limit` (int), default `10` | 1.0 |
 | `mvs_message_max_length` | filter | Max message character length | `$length` (int), default `2000` | 1.0 |
 | `mvs_message_types` | filter | Allowed message type slugs | `$types` (array), default `text, media_share, image, video, audio, voice, file, system` | 1.0 |

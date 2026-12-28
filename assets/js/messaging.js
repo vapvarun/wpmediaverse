@@ -336,9 +336,15 @@ function enrichMessage( msg ) {
 	if ( msg.fileGone ) {
 		msg.message_type = 'text';
 	}
+	// BuddyNext and the app send a file without naming its type: draw it as what it is.
+	if ( 'text' === msg.message_type && msg.attachment?.url && ! msg.isDeleted ) {
+		const kind = String( msg.attachment.mime || '' ).split( '/' )[ 0 ];
+		msg.message_type = [ 'image', 'video', 'audio' ].includes( kind ) ? kind : 'file';
+	}
 	msg.showMenu   = false;
 	msg.noMenu     = true;
-	msg.hasReply   = ! msg.isDeleted && !! msg.parent_id && msg.parent_id !== '0';
+	// No preview: this member removed the quoted message for themselves.
+	msg.hasReply   = ! msg.isDeleted && !! msg.parent_id && msg.parent_id !== '0' && !! msg.parent_preview;
 	msg.noReply    = ! msg.hasReply;
 	msg.hasReactions = Array.isArray( msg.reactions ) && msg.reactions.length > 0;
 	msg.noReactions  = ! msg.hasReactions;
@@ -393,6 +399,7 @@ function enrichMessage( msg ) {
 	msg.attachmentName = messageText( msg.attachment?.name );
 	msg.attachmentInfo = msg.attachment?.detail || '';
 	msg.hasTextContent = !! msg.text.trim();
+	msg.notEdited      = msg.isDeleted || ! msg.edited_at_gmt;
 	msg.noTextContent  = ! msg.hasTextContent;
 
 	// Parse metadata if it's a JSON string.
@@ -413,6 +420,24 @@ function enrichMessage( msg ) {
 	}
 	msg.parentText = messageText( msg.parent_preview.content );
 	return msg;
+}
+
+/**
+ * An edited message shows its new words, and so does every reply that quotes it.
+ *
+ * @param {Array}  messages Messages on screen.
+ * @param {Object} edited   { id, content, edited_at_gmt } from the server.
+ * @return {Array} Messages.
+ */
+function showEdited( messages, edited ) {
+	return messages.map( ( m ) => {
+		if ( String( m.id ) === String( edited.id ) ) {
+			return enrichMessage( { ...m, content: edited.content, edited_at_gmt: edited.edited_at_gmt } );
+		}
+		return String( m.parent_id ) === String( edited.id )
+			? enrichMessage( { ...m, parent_preview: { ...m.parent_preview, content: messageText( edited.content ).slice( 0, 100 ) } } )
+			: m;
+	} );
 }
 
 /**
@@ -440,6 +465,8 @@ const { state, actions } = store( 'mvs/messaging', {
 		messages: [],
 		composerText: '',
 		replyingTo: null,
+		editingId: 0, // The sent message whose words are in the composer.
+		draftText: '', // What was being written before the edit.
 		sendingMessage: false,
 		totalUnread: 0,
 		requestCount: 0, // pending message requests (GET /me/messages/unread-count 'requests')
@@ -775,6 +802,14 @@ const { state, actions } = store( 'mvs/messaging', {
 			}
 		},
 
+		// The server says until when the words may change ('' = never).
+		get hideEdit() {
+			const msg = getContext().item;
+			return ! msg || ! msg.edit_until_gmt || Date.now() > Date.parse( msg.edit_until_gmt );
+		},
+
+		get hideRemoveForMe() { return ! config.removeForMe; },
+
 		get hideUnsend() {
 			const ctx = getContext();
 			const msg = ctx.item;
@@ -913,6 +948,7 @@ const { state, actions } = store( 'mvs/messaging', {
 			state.messages = [];
 			state.typingUsers = [];
 			state.replyingTo = null;
+			if ( state.editingId ) actions.cancelEdit();
 			state.contextMenuMessageId = null;
 			// Drop a pending media share. It was only ever consumed by
 			// createOrOpenConversation(), so backing out to the list left the id
@@ -1020,6 +1056,7 @@ const { state, actions } = store( 'mvs/messaging', {
 			state.messages = [];
 			state.hasMoreMessages = true;
 			state.replyingTo = null;
+			if ( state.editingId ) actions.cancelEdit();
 			state.contextMenuMessageId = null;
 
 			yield actions.loadMessages();
@@ -1463,6 +1500,10 @@ const { state, actions } = store( 'mvs/messaging', {
 
 		*sendMessage() {
 			if ( ! state.canSend || ! state.activeConversationId ) return;
+			if ( state.editingId ) {
+				yield actions.saveEdit();
+				return;
+			}
 
 			state.sendingMessage = true;
 			const content = typedHtml( state.composerText.trim() );
@@ -1613,6 +1654,64 @@ const { state, actions } = store( 'mvs/messaging', {
 				() => actions.unsendMessageNow( msgId ),
 				__( 'Unsend' )
 			);
+		},
+
+		// Edit: the words go into the composer and Send saves them.
+		startEdit() {
+			const msg = state.messages.find( m => String( m.id ) === String( getContext().messageId || state.contextMenuMessageId ) );
+			actions.hideContextMenu();
+			if ( ! msg ) return;
+			if ( ! state.editingId ) state.draftText = state.composerText;
+			state.replyingTo = null;
+			state.editingId = msg.id;
+			state.composerText = msg.text;
+			setTimeout( () => document.querySelector( '.mvs-chat-composer__input' )?.focus(), 50 );
+		},
+
+		cancelEdit() {
+			state.editingId = 0;
+			state.composerText = state.draftText;
+			state.draftText = '';
+			resetComposerHeight();
+		},
+
+		*saveEdit() {
+			const id = state.editingId;
+			state.sendingMessage = true;
+			try {
+				const saved = yield apiFetch( '/messages/' + id, { method: 'PATCH', body: JSON.stringify( { content: typedHtml( state.composerText.trim() ) } ) } );
+				state.messages = showEdited( state.messages, saved );
+				actions.cancelEdit();
+				yield actions.loadConversations();
+			} catch ( e ) {
+				// The words stay in the composer for another try.
+				actions.showToast( e.message );
+			}
+			state.sendingMessage = false;
+		},
+
+		// Takes a message out of your own view; everyone else keeps it.
+		removeMessage() {
+			const msgId = getContext().messageId || state.contextMenuMessageId;
+			actions.hideContextMenu();
+			if ( ! msgId ) return;
+			store( 'mvs/shared-ui' ).actions.showConfirm(
+				__( 'Remove this message for you? Everyone else still sees it. This cannot be undone.' ),
+				() => actions.removeMessageNow( msgId ),
+				__( 'Remove' )
+			);
+		},
+
+		*removeMessageNow( msgId ) {
+			try {
+				yield apiFetch( '/messages/' + msgId + '?for=me', { method: 'DELETE' } );
+				state.messages = state.messages
+					.filter( m => String( m.id ) !== String( msgId ) )
+					.map( m => String( m.parent_id ) === String( msgId ) ? enrichMessage( { ...m, parent_id: null, parent_preview: null } ) : m );
+				yield actions.loadConversations();
+			} catch ( e ) {
+				actions.showToast( e.message );
+			}
 		},
 
 		*unsendMessageNow( msgId ) {
@@ -2021,6 +2120,7 @@ const { state, actions } = store( 'mvs/messaging', {
 
 		// ---- Reply ----
 		setReplyTo() {
+			if ( state.editingId ) actions.cancelEdit();
 			const ctx = getContext();
 			// Reply is triggered from the message context menu, which records the
 			// target in state.contextMenuMessageId — ctx.messageId is not set on
@@ -2063,6 +2163,11 @@ const { state, actions } = store( 'mvs/messaging', {
 		},
 
 		handleComposerKeydown( event ) {
+			if ( event.key === 'Escape' && state.editingId ) {
+				event.stopPropagation(); // Leave the edit, not the whole panel.
+				actions.cancelEdit();
+				return;
+			}
 			if ( event.key === 'Enter' && ! event.shiftKey ) {
 				event.preventDefault();
 				actions.sendMessage();
@@ -2186,6 +2291,8 @@ const { state, actions } = store( 'mvs/messaging', {
 								state.messages = [ ...state.messages, msg ];
 								appended = true;
 								changed  = true;
+							} else if ( msg.edited_at_gmt ) {
+								state.messages = showEdited( state.messages, msg );
 							}
 						} else {
 							// New message in another conversation — refresh the
@@ -2217,6 +2324,9 @@ const { state, actions } = store( 'mvs/messaging', {
 						if ( u.deleted ) {
 							state.messages = hideMessage( state.messages, u.id, 'is_deleted' );
 							continue;
+						}
+						if ( u.edited_at_gmt ) {
+							state.messages = showEdited( state.messages, u );
 						}
 						state.messages = state.messages.map( m =>
 							String( m.id ) === String( u.id )

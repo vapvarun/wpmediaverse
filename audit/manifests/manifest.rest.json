@@ -153,6 +153,16 @@
         "file": "includes/Messaging/MessagingController.php:228"
       },
       {
+        "route": "/mvs/v1/messages/(?P<id>\\d+)",
+        "methods": [
+          "PATCH"
+        ],
+        "handler": "MessagingController::edit_message",
+        "permission": "check_auth",
+        "purpose": "Delete a message",
+        "file": "includes/Messaging/MessagingController.php:228"
+      },
+      {
         "route": "/mvs/v1/messages/(?P<id>\\d+)/reactions",
         "methods": [
           "DELETE"

@@ -516,6 +516,12 @@
       "object_id": true,
       "writes": true
     },
+    "PATCH /mvs/v1/messages/(?P<id>\\d+)": {
+      "audience": "member",
+      "permission_callback": "WPMediaVerse\\Messaging\\MessagingController::check_auth",
+      "object_id": true,
+      "writes": true
+    },
     "POST /mvs/v1/admin/welcome/dismiss": {
       "audience": "guarded",
       "permission_callback": "WPMediaVerse\\REST\\Controller\\AdminController::logged_in_permissions_check",
