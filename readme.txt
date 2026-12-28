@@ -135,6 +135,7 @@ Reaction emoji are Microsoft Fluent Emoji (https://github.com/microsoft/fluentui
 * Improve  - Every upload box says which file types it takes and how large a file can be.
 * Improve  - The chat attach button names the file types and size it takes.
 * Improve  - After a decision, the moderation screen stays on the tab you were working through, and its menu count is right at once.
+* Improve  - The floating upload button shows an upload arrow, so it is not mistaken for a new post button.
 * Fix      - Edit is offered on a message only while its sender can still write in that conversation.
 * Fix      - A file sent from BuddyNext or the app shows in the chat panel instead of an empty bubble.
 * Dev      - New action `mvs_prime_channel_access`, so the plugin that owns a channel's place can load what its answer needs for a whole list at once.
