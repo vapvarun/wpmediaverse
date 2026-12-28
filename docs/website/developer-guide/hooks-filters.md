@@ -1882,10 +1882,12 @@ add_filter( 'mvs_dm_denial_message', function( string $message, string $reason )
 | `mvs_conversation_read` | action | Conversation marked as read | `$conversation_id`, `$user_id` | 1.0 |
 | `mvs_dm_access_level` | filter | Override DM access check result | `$access`, `$sender_id`, `$recipient_id` | 1.0 |
 | `mvs_dm_message_rate_limit` | filter | Max messages/minute per user | `$limit` (int), default `20` | 1.0 |
+| `mvs_dm_store_file` | filter | Store a chat upload yourself, for a type the media library does not take. Return the new media ID, a `WP_Error` to refuse, or `null` to let MediaVerse store it | `$media_id` (null), `$file` (array), `$user_id` | 2.8.3 |
+| `mvs_message_media_share` | filter | The attached item a message shows. Set `url`, `download_url` and `detail` (a short second line) for your own file type | `$data` (array), `$media_id`, `$viewer_id` | 2.8.3 |
 | `mvs_dm_convo_rate_limit` | filter | Max new conversations/hour | `$limit` (int), default `10` | 1.0 |
 | `mvs_message_max_length` | filter | Max message character length | `$length` (int), default `2000` | 1.0 |
 | `mvs_message_types` | filter | Allowed message type slugs | `$types` (array), default `text, media_share, image, video, audio, voice, file, system` | 1.0 |
-| `mvs_dm_allowed_file_types` | filter | Allowed MIME types for DM attachments. Since 2.2.0 the default is media only (image/video/audio) - `application/pdf` was removed; add it back here per-site to re-allow documents | `$types` (array), default image + video + audio MIME list | 1.0 |
+| `mvs_dm_allowed_file_types` | filter | Allowed MIME types for DM attachments. The default is media only (image/video/audio); MediaVerse Pro adds the document types its settings allow | `$types` (array), default image + video + audio MIME list | 1.0 |
 | `mvs_messaging_poll_intervals` | filter | Polling intervals (ms) for the chat client | `$intervals` (array), keys `active`/`list`/`background` | 1.0 |
 | `mvs_messaging_transport` | filter | Swap the messaging transport object (e.g. WebSocket instead of REST polling) | `$transport` (TransportInterface) | 1.0 |
 | `mvs_show_online_status` | filter | Filter online status visibility | `$show` (bool), `$viewer_id`, `$user_id` | 1.0 |

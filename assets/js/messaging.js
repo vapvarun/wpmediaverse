@@ -391,6 +391,7 @@ function enrichMessage( msg ) {
 	msg.text           = messageText( msg.content );
 	msg.mediaTitle     = messageText( msg.media_share?.title );
 	msg.attachmentName = messageText( msg.attachment?.name );
+	msg.attachmentInfo = msg.attachment?.detail || '';
 	msg.hasTextContent = !! msg.text.trim();
 	msg.noTextContent  = ! msg.hasTextContent;
 
@@ -1674,14 +1675,16 @@ const { state, actions } = store( 'mvs/messaging', {
 				if ( ! file ) return;
 
 				// Determine type. The accept attribute is advisory (the picker's
-				// "All Files" option bypasses it), so reject non-media here too.
+				// "All Files" option bypasses it), so reject what the server does not take here too.
+				const accepted = String( config.attachmentAccept || '' ).split( ',' );
 				let type = '';
 				if ( file.type.startsWith( 'image/' ) ) type = 'image';
 				else if ( file.type.startsWith( 'video/' ) ) type = 'video';
 				else if ( file.type.startsWith( 'audio/' ) ) type = 'audio';
+				else if ( accepted.includes( '.' + file.name.split( '.' ).pop().toLowerCase() ) ) type = 'file';
 
 				if ( ! type ) {
-					actions.showToast( __( 'Only image, video, and audio files can be shared in messages.' ) );
+					actions.showToast( __( 'This type of file cannot be sent in a message.' ) );
 					return;
 				}
 

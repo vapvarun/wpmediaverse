@@ -3121,7 +3121,7 @@ class Plugin {
 				'Upload failed'                        => __( 'Upload failed', 'wpmediaverse' ),
 				/* translators: %s: file name */
 				'Uploading %s…'                        => __( 'Uploading %s…', 'wpmediaverse' ),
-				'Only image, video, and audio files can be shared in messages.' => __( 'Only image, video, and audio files can be shared in messages.', 'wpmediaverse' ),
+				'This type of file cannot be sent in a message.' => __( 'This type of file cannot be sent in a message.', 'wpmediaverse' ),
 				'Microphone access denied'             => __( 'Microphone access denied', 'wpmediaverse' ),
 				'You reacted. Tap to remove.'          => __( 'You reacted. Tap to remove.', 'wpmediaverse' ),
 				'Reacted'                              => __( 'Reacted', 'wpmediaverse' ),

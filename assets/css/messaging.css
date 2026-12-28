@@ -1031,7 +1031,12 @@ body:has(.mvs-chat-root--left) .mvs-fab-container {
 	font-size: 24px;
 }
 
+.mvs-chat-msg__file > span:last-child {
+	min-width: 0;
+}
+
 .mvs-chat-msg__file-name {
+	display: block;
 	font-size: 13px;
 	font-weight: 500;
 	overflow: hidden;

@@ -1039,6 +1039,34 @@
       "consumed_by": []
     },
     {
+      "name": "mvs_dm_store_file",
+      "type": "filter",
+      "args_signature": [
+        "null|int|WP_Error $media_id",
+        "array $file",
+        "int $user_id"
+      ],
+      "args_count": 3,
+      "where": "includes/Messaging/MessagingController.php",
+      "consumed_by": [
+        "wpmediaverse-pro"
+      ]
+    },
+    {
+      "name": "mvs_message_media_share",
+      "type": "filter",
+      "args_signature": [
+        "array $data",
+        "int $media_id",
+        "int $viewer_id"
+      ],
+      "args_count": 3,
+      "where": "includes/Messaging/MessagingService.php",
+      "consumed_by": [
+        "wpmediaverse-pro"
+      ]
+    },
+    {
       "name": "mvs_dm_convo_rate_limit",
       "type": "filter",
       "args_count": 1,

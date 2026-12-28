@@ -2497,7 +2497,7 @@ class MessagingService {
 			if ( (int) $row->attachment_id > 0 ) {
 				$payload = $this->get_attachment_data( (int) $row->attachment_id );
 			} elseif ( (int) $row->media_id > 0 ) {
-				$payload = $this->get_media_share_data( (int) $row->media_id, $user_id );
+				$payload = $this->media_share_for( (int) $row->media_id, $user_id );
 			}
 			if ( ! $payload ) {
 				continue;
@@ -2660,7 +2660,7 @@ class MessagingService {
 			}
 
 			if ( $msg->media_id && ! $is_hidden ) {
-				$msg->media_share = $this->get_media_share_data( (int) $msg->media_id, $user_id );
+				$msg->media_share = $this->media_share_for( (int) $msg->media_id, $user_id );
 				$this->attach_from_media( $msg );
 			}
 		}
@@ -2906,6 +2906,7 @@ class MessagingService {
 			'video'       => __( 'Video', 'wpmediaverse' ),
 			'audio'       => __( 'Audio', 'wpmediaverse' ),
 			'file'        => __( 'File', 'wpmediaverse' ),
+			'document'    => __( 'File', 'wpmediaverse' ),
 			'media_share' => __( 'Shared a media', 'wpmediaverse' ),
 		);
 
@@ -3764,7 +3765,7 @@ class MessagingService {
 				$msg->attachment = $this->get_attachment_data( (int) $msg->attachment_id );
 			}
 			if ( $msg->media_id && ! $deleted ) {
-				$msg->media_share = $this->get_media_share_data( (int) $msg->media_id, $user_id );
+				$msg->media_share = $this->media_share_for( (int) $msg->media_id, $user_id );
 				$this->attach_from_media( $msg );
 			}
 			if ( $msg->parent_id && ! $deleted ) {
@@ -3964,7 +3965,8 @@ class MessagingService {
 	 * @return void
 	 */
 	private function attach_from_media( \stdClass $msg ): void {
-		if ( 'media_share' === $msg->message_type || ! empty( $msg->attachment ) || empty( $msg->media_share['url'] ) ) {
+		$is_file = 'document' === ( $msg->media_share['type'] ?? '' ); // Shown by name even when it cannot be opened.
+		if ( 'media_share' === $msg->message_type || ! empty( $msg->attachment ) || ( empty( $msg->media_share['url'] ) && ! $is_file ) ) {
 			return;
 		}
 		$repo            = \WPMediaVerse\Core\Plugin::container()->get( 'media_repository' );
@@ -3975,6 +3977,7 @@ class MessagingService {
 			'mime'      => (string) $repo->get( $media_id, 'file_type' ),
 			'name'      => (string) $msg->media_share['title'],
 			'size'      => (int) $repo->get( $media_id, 'file_size' ),
+			'detail'    => (string) ( $msg->media_share['detail'] ?? '' ),
 			'thumbnail' => '' !== (string) ( $msg->media_share['thumbnail'] ?? '' ) ? $msg->media_share['thumbnail'] : null,
 		);
 	}
@@ -3994,9 +3997,9 @@ class MessagingService {
 	 *
 	 * @param int $media_id  mvs_media post ID.
 	 * @param int $viewer_id User the URLs are signed for (the message viewer).
-	 * @return array|null
+	 * @return array<string, mixed>|null
 	 */
-	private function get_media_share_data( int $media_id, int $viewer_id ) {
+	public function media_share_for( int $media_id, int $viewer_id ) {
 		$container = \WPMediaVerse\Core\Plugin::container();
 		$repo      = $container->get( 'media_repository' );
 		if ( ! $repo->exists( $media_id ) ) {
@@ -4016,6 +4019,7 @@ class MessagingService {
 			'id'             => $media_id,
 			'title'          => $repo->get( $media_id, 'title' ),
 			'type'           => $repo->get( $media_id, 'media_type' ) ?: 'image',
+			'size'           => (int) $repo->get( $media_id, 'file_size' ),
 			'allow_download' => $allow_download,
 		);
 
@@ -4026,6 +4030,17 @@ class MessagingService {
 			$data['url']          = is_string( $view ) ? $view : '';
 			$data['download_url'] = is_string( $download ) ? $download : '';
 		}
+
+		/**
+		 * Filters the item a message carries, as sent to one viewer who may open it.
+		 *
+		 * @since 2.8.3
+		 *
+		 * @param array $data      id, title, type, url, download_url, thumbnail, allow_download, size; `detail` is an optional second line ("PDF, 240 KB").
+		 * @param int   $media_id  Media id.
+		 * @param int   $viewer_id Viewer the links are for.
+		 */
+		$data = (array) apply_filters( 'mvs_message_media_share', $data, $media_id, $viewer_id );
 
 		return $data;
 	}

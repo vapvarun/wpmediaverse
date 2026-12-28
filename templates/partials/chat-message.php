@@ -157,6 +157,7 @@ defined( 'ABSPATH' ) || exit;
 			<span class="mvs-chat-msg__file-icon">&#128196;</span>
 			<span>
 				<span class="mvs-chat-msg__file-name" data-wp-text="context.item.attachmentName"></span>
+				<span class="mvs-chat-msg__file-size" data-wp-text="context.item.attachmentInfo"></span>
 			</span>
 		</a>
 

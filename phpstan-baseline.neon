@@ -1056,11 +1056,6 @@ parameters:
 			path: includes/Messaging/MessagingService.php
 
 		-
-			message: "#^Method WPMediaVerse\\\\Messaging\\\\MessagingService\\:\\:get_media_share_data\\(\\) return type has no value type specified in iterable type array\\.$#"
-			count: 1
-			path: includes/Messaging/MessagingService.php
-
-		-
 			message: "#^Method WPMediaVerse\\\\Messaging\\\\MessagingService\\:\\:get_message_preview\\(\\) return type has no value type specified in iterable type array\\.$#"
 			count: 1
 			path: includes/Messaging/MessagingService.php

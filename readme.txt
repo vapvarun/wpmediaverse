@@ -133,6 +133,7 @@ Reaction emoji are Microsoft Fluent Emoji (https://github.com/microsoft/fluentui
 * Improve  - A private document someone shared with you is marked Shared with you.
 * Improve  - The photo edit window links to the album that sets who can see the photo.
 * Improve  - Every upload box says which file types it takes and how large a file can be.
+* Improve  - The chat attach button names the file types and size it takes.
 * Fix      - With BuddyNext active, the chat button, messages and media buttons use the community's color; without it, the chat button uses the theme's on every page.
 * Fix      - Saved links follow who can see an item now, not who could when the link was made.
 * Fix      - Members hidden by the community plugin are left out of every list, for visitors too.
@@ -144,6 +145,7 @@ Reaction emoji are Microsoft Fluent Emoji (https://github.com/microsoft/fluentui
 * Fix      - Photos on your own album page fill the row like they do for visitors.
 * Fix      - Reordering an album keeps a move made just before Load More, and a tap on a photo while reordering no longer opens it.
 * Fix      - Comment previews and feeds of one member's albums follow the same member rules as every other list.
+* Dev      - New filters `mvs_dm_store_file` and `mvs_message_media_share`: an add-on can store its own file type in a chat and say how the message shows it.
 * Dev      - `GET /feed` takes a `type`: `media_upload`, `media_reaction`, `media_comment` or `user_follow`.
 * Fix      - A member who may only look at an item gets no buttons to save, share, react or comment.
 * Fix      - The Documents count is the number of files in your own library; it included files you added to a group or Space.

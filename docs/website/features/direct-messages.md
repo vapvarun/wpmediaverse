@@ -147,7 +147,7 @@ There are three ways to start or open a conversation:
 | Feature | Description |
 |---------|-------------|
 | Text messages | Plain text with @mention support |
-| Media attachments | Attach images, video, or audio. MediaVerse is a media platform, so documents (PDF, DOC, ZIP) are not accepted in chat as of 2.2.0 - a developer can extend the list with the `mvs_dm_allowed_file_types` filter. While a file uploads, the composer shows an "Uploading..." chip and Send waits for the upload to finish |
+| Media attachments | Attach images, video, or audio. With MediaVerse Pro and Documents turned on, members can also send a PDF, Word, Excel, PowerPoint, OpenDocument, text, Markdown, CSV or RTF file (Pro, since 2.8.3). Only the people in that conversation can open it: a PDF opens in the browser, other files download, and the file does not appear in anyone's document library. When downloads are off, only PDFs can be sent. ZIP files are not accepted. While a file uploads, the composer shows an "Uploading..." chip and Send waits for the upload to finish |
 | Media sharing | Share a MediaVerse media item directly into a conversation |
 | Voice messages | Record and send short audio clips |
 | Emoji reactions | React to individual messages with any emoji |
@@ -291,7 +291,7 @@ Upload a file to use as a DM attachment. Returns the WordPress attachment ID to 
 
 **Body:** `multipart/form-data` with a `file` field.
 
-**Allowed types (2.2.0):** media only - `image/jpeg`, `image/png`, `image/gif`, `image/webp`, `audio/webm`, `audio/mp4`, `audio/mpeg`, `audio/ogg`, `video/mp4`, `video/webm`. The real MIME is sniffed server-side (`finfo`), so renaming a file does not bypass the check; anything else returns `400 File type not allowed.` Extend the list with the `mvs_dm_allowed_file_types` filter. (The `file` message type remains for messages sent before 2.2.0.)
+**Allowed types:** media - `image/jpeg`, `image/png`, `image/gif`, `image/webp`, `audio/webm`, `audio/mp4`, `audio/mpeg`, `audio/ogg`, `video/mp4`, `video/webm`. The real MIME is sniffed server-side (`finfo`), so renaming a file does not bypass the check; anything else returns `400 File type not allowed.` MediaVerse Pro adds the document types its Documents settings allow (2.8.3). Extend the list with the `mvs_dm_allowed_file_types` filter; a plugin that stores a type itself answers `mvs_dm_store_file`. `GET /app/config` lists the accepted types and size under `uploads.chat`. A document message carries `media_share.url`, `media_share.download_url` and `media_share.detail` (for example `PDF, 240 KB`).
 
 **Response:** `200 OK`
 

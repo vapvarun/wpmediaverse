@@ -1167,31 +1167,45 @@ class MessagingController extends WP_REST_Controller {
 		// plain WordPress attachment under its original name in the public
 		// uploads folder would be listed by /wp/v2/media. handle() runs the chat
 		// type list, the chat size limit and the member's storage limit.
-		$media_id = \WPMediaVerse\Core\Plugin::container()->get( 'upload' )->handle(
-			$file,
-			get_current_user_id(),
-			array(
-				'privacy'     => 'dm',
-				'_dm_context' => true,
-			)
-		);
+		/**
+		 * Lets an extension store a chat file MediaVerse itself does not take (a document).
+		 *
+		 * Return the new item's id (stored with the 'dm' privacy), a WP_Error to refuse the
+		 * file, or null to leave it to MediaVerse. Its links come from `mvs_message_media_share`.
+		 *
+		 * @since 2.8.3
+		 *
+		 * @param int|\WP_Error|null $media_id Default null.
+		 * @param array              $file     The uploaded file (a `$_FILES` entry).
+		 * @param int                $user_id  Sender.
+		 */
+		$media_id = apply_filters( 'mvs_dm_store_file', null, $file, get_current_user_id() );
+		if ( null === $media_id ) {
+			$media_id = \WPMediaVerse\Core\Plugin::container()->get( 'upload' )->handle(
+				$file,
+				get_current_user_id(),
+				array(
+					'privacy'     => 'dm',
+					'_dm_context' => true,
+				)
+			);
+		}
 		if ( is_wp_error( $media_id ) ) {
 			return $media_id;
 		}
 		\WPMediaVerse\Core\Plugin::container()->get( 'upload' )->apply_client_poster( (int) $media_id, $files );
 		$real_mime = (string) \WPMediaVerse\Core\Plugin::container()->get( 'media_repository' )->get( (int) $media_id, 'file_type' );
 
-		$repo   = \WPMediaVerse\Core\Plugin::container()->get( 'media_repository' );
-		$signed = \WPMediaVerse\Core\Plugin::container()->get( 'signed_urls' );
-		$url    = $signed->generate( (int) $media_id, get_current_user_id() );
-		$thumb  = 'image' === $repo->get( (int) $media_id, 'media_type' ) ? $signed->generate_thumbnail( (int) $media_id, get_current_user_id() ) : '';
+		$share = (array) $this->service->media_share_for( (int) $media_id, get_current_user_id() );
+		$url   = (string) ( $share['url'] ?? '' );
+		$thumb = 'image' === ( $share['type'] ?? '' ) ? (string) ( $share['thumbnail'] ?? '' ) : '';
 
 		return new WP_REST_Response(
 			array(
 				'id'         => (int) $media_id,
 				'media_id'   => (int) $media_id,
-				'source_url' => is_string( $url ) ? $url : '',
-				'thumbnail'  => is_string( $thumb ) && '' !== $thumb ? $thumb : null,
+				'source_url' => $url,
+				'thumbnail'  => '' !== $thumb ? $thumb : null,
 				'type'       => $real_mime,
 			),
 			201
@@ -1199,8 +1213,19 @@ class MessagingController extends WP_REST_Controller {
 	}
 
 	/**
+	 * What a message may carry, on one line: "JPG, PNG, PDF up to 10 MB", as the upload route checks it.
+	 *
+	 * @since 2.8.3
+	 *
+	 * @return string Plain text, or '' when no type is allowed.
+	 */
+	public static function attachment_limits_text(): string {
+		return \WPMediaVerse\Core\TemplateHelpers::upload_limits_text( self::allowed_attachment_types(), size_format( self::max_attachment_size() ) );
+	}
+
+	/**
 	 * The file types a message attachment may be: the media types (image, video,
-	 * audio, voice notes); documents are out of scope. One list for this route
+	 * audio, voice notes), plus documents when Pro adds them. One list for this route
 	 * and for UploadService when it stores 'dm' media.
 	 *
 	 * @since 2.6.2

@@ -153,7 +153,7 @@ class UploadService {
 			return $mvs_refusal;
 		}
 
-		$mime = $this->admit( $file, $user_id, $is_dm );
+		$mime   = $this->admit( $file, $user_id, $is_dm );
 		$normal = is_wp_error( $mime ) ? $mime : HeicConverter::normalise( $file, $mime );
 		if ( is_wp_error( $normal ) ) {
 			return $normal;
@@ -867,7 +867,7 @@ class UploadService {
 		// (pdf-viewer block, legacy_document rows, /serve content-type
 		// whitelist) is intentionally left intact so historical PDF media keeps
 		// rendering. We only block NEW uploads here.
-		$allowed    = $is_dm ? \WPMediaVerse\Messaging\MessagingController::allowed_attachment_types() : $this->get_allowed_types();
+		$allowed     = $is_dm ? \WPMediaVerse\Messaging\MessagingController::allowed_attachment_types() : $this->get_allowed_types();
 		$mvs_refusal = $this->reject_unsupported_mime( $mime );
 		if ( $mvs_refusal ) {
 			LoggerService::error(
@@ -1384,16 +1384,31 @@ class UploadService {
 	 */
 	public static function mime_extension_map(): array {
 		return array(
-			'image/jpeg' => '.jpg,.jpeg',
-			'image/png'  => '.png',
-			'image/gif'  => '.gif',
-			'image/webp' => '.webp',
-			'video/mp4'  => '.mp4,.m4v',
-			'video/webm' => '.webm',
-			'audio/mpeg' => '.mp3',
-			'audio/ogg'  => '.ogg',
-			'audio/mp4'  => '.m4a',
-			'image/heic' => '.heic,.heif',
+			'image/jpeg'                              => '.jpg,.jpeg',
+			'image/png'                               => '.png',
+			'image/gif'                               => '.gif',
+			'image/webp'                              => '.webp',
+			'video/mp4'                               => '.mp4,.m4v',
+			'video/webm'                              => '.webm',
+			'audio/mpeg'                              => '.mp3',
+			'audio/ogg'                               => '.ogg',
+			'audio/mp4'                               => '.m4a',
+			'image/heic'                              => '.heic,.heif',
+			// Documents, for the chat picker when Pro adds them.
+			'application/pdf'                         => '.pdf',
+			'application/msword'                      => '.doc',
+			'application/vnd.openxmlformats-officedocument.wordprocessingml.document' => '.docx',
+			'application/vnd.ms-excel'                => '.xls',
+			'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' => '.xlsx',
+			'application/vnd.ms-powerpoint'           => '.ppt',
+			'application/vnd.openxmlformats-officedocument.presentationml.presentation' => '.pptx',
+			'application/vnd.oasis.opendocument.text' => '.odt',
+			'application/vnd.oasis.opendocument.spreadsheet' => '.ods',
+			'application/vnd.oasis.opendocument.presentation' => '.odp',
+			'text/plain'                              => '.txt',
+			'text/markdown'                           => '.md',
+			'text/csv'                                => '.csv',
+			'application/rtf'                         => '.rtf',
 		);
 	}
 

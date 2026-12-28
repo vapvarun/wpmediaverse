@@ -1568,7 +1568,7 @@ class TemplateHelpers implements TemplateHelpersInterface {
 		}
 		$valid_sizes = array_merge( get_intermediate_image_sizes(), array( 'full' ) );
 		$safe_size   = in_array( $size, $valid_sizes, true ) ? $size : \WPMediaVerse\Core\SettingsHelper::get_grid_thumb_size_key();
-		$mvs_out = $this->media_thumbnail(
+		$mvs_out     = $this->media_thumbnail(
 			$media_id,
 			array(
 				'size' => esc_attr( $safe_size ),
@@ -1671,10 +1671,12 @@ class TemplateHelpers implements TemplateHelpersInterface {
 	 *
 	 * @since 2.8.3
 	 *
+	 * @param string[]|null $mimes Types to list; the media library's by default.
+	 * @param string        $size  Size limit as shown; the member's upload limit by default.
 	 * @return string Plain text, or '' when no type is allowed.
 	 */
-	public static function upload_limits_text(): string {
-		$mimes = \WPMediaVerse\Services\UploadService::picker_mimes();
+	public static function upload_limits_text( ?array $mimes = null, string $size = '' ): string {
+		$mimes = $mimes ?? \WPMediaVerse\Services\UploadService::picker_mimes();
 		$map   = \WPMediaVerse\Services\UploadService::mime_extension_map();
 		$types = array();
 		foreach ( $mimes as $mime ) {
@@ -1692,7 +1694,7 @@ class TemplateHelpers implements TemplateHelpersInterface {
 			/* translators: 1: file types, e.g. JPG, PNG, MP4. 2: largest file size, e.g. 2 MB. */
 			__( '%1$s up to %2$s', 'wpmediaverse' ),
 			implode( ', ', $types ),
-			\WPMediaVerse\Core\SettingsHelper::max_upload_size_label( get_current_user_id() )
+			'' !== $size ? $size : \WPMediaVerse\Core\SettingsHelper::max_upload_size_label( get_current_user_id() )
 		);
 	}
 

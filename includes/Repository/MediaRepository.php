@@ -1555,13 +1555,15 @@ class MediaRepository implements MediaRepositoryInterface {
 		$limit = max( 1, min( 1000, $limit ) );
 		$like  = '%' . $wpdb->esc_like( $query ) . '%';
 
+		$not_chat = self::not_dm_sql( '' );
+
 		if ( $scope ) {
 			list( $scope_sql, $scope_params ) = $this->document_scope_clause( 'media_id', $scope );
 			// phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.DirectDatabaseQuery.NoCaching
 			$ids = (array) $wpdb->get_col(
 				$wpdb->prepare(
 					"SELECT media_id FROM {$wpdb->prefix}mvs_media_index
-					  WHERE media_type = 'document' AND status = 'publish' AND title LIKE %s AND {$scope_sql}
+					  WHERE media_type = 'document' AND status = 'publish' AND title LIKE %s AND {$scope_sql} AND {$not_chat}
 					  ORDER BY title ASC LIMIT %d", // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
 					...array_merge( array( $like ), $scope_params, array( $limit ) )
 				)
@@ -1577,8 +1579,9 @@ class MediaRepository implements MediaRepositoryInterface {
 				  WHERE media_type = 'document'
 				    AND status = 'publish'
 				    AND title LIKE %s
+				    AND {$not_chat}
 				  ORDER BY title ASC
-				  LIMIT %d",
+				  LIMIT %d", // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
 				$like,
 				$limit
 			)
@@ -1623,6 +1626,8 @@ class MediaRepository implements MediaRepositoryInterface {
 		$limit = max( 1, min( 500, $limit ) );
 		$like  = '%' . $wpdb->esc_like( $query ) . '%';
 
+		$not_chat = self::not_dm_sql( 'm.' );
+
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.DirectDatabaseQuery.NoCaching
 		$ids = (array) $wpdb->get_col(
 			$wpdb->prepare(
@@ -1636,8 +1641,9 @@ class MediaRepository implements MediaRepositoryInterface {
 				    AND m.status = 'publish'
 				    AND m.post_author = %d
 				    AND ( t.name LIKE %s OR t.slug LIKE %s )
+				    AND {$not_chat}
 				  ORDER BY m.created_at DESC
-				  LIMIT %d",
+				  LIMIT %d", // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
 				$author_id,
 				$like,
 				$like,
@@ -1668,8 +1674,9 @@ class MediaRepository implements MediaRepositoryInterface {
 
 		list( $type_sql, $type_params ) = MediaTypes::in_clause( MediaTypes::DOCUMENTS );
 
-		$index  = $wpdb->prefix . 'mvs_media_index';
-		$params = array_merge( $type_params, array( $cursor, $limit ) );
+		$index     = $wpdb->prefix . 'mvs_media_index';
+		$params    = array_merge( $type_params, array( $cursor, $limit ) );
+		$type_sql .= ' AND ' . self::not_dm_sql( '' );
 
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.NotPrepared
 		$ids = (array) $wpdb->get_col(
@@ -1717,7 +1724,7 @@ class MediaRepository implements MediaRepositoryInterface {
 
 		list( $type_sql, $type_params ) = MediaTypes::in_clause( $types );
 
-		$where  = array( $type_sql );
+		$where  = array( $type_sql, self::not_dm_sql( '' ) );
 		$params = $type_params;
 
 		$author = isset( $args['author'] ) ? (int) $args['author'] : 0;
@@ -1962,7 +1969,7 @@ class MediaRepository implements MediaRepositoryInterface {
 
 		list( $type_sql, $params ) = MediaTypes::in_clause( $types );
 
-		$where    = array( $type_sql, 'status = %s' );
+		$where    = array( $type_sql, 'status = %s', self::not_dm_sql( '' ) );
 		$params[] = 'publish';
 
 		if ( $public_only ) {
@@ -2093,7 +2100,7 @@ class MediaRepository implements MediaRepositoryInterface {
 
 		list( $type_sql, $type_params ) = MediaTypes::in_clause( MediaTypes::DOCUMENT_LIBRARY );
 
-		$where  = array( $type_sql );
+		$where  = array( $type_sql, self::not_dm_sql( '' ) );
 		$params = $type_params;
 
 		if ( '' !== $doc_type ) {
@@ -2468,8 +2475,8 @@ class MediaRepository implements MediaRepositoryInterface {
 		// yet openable there by id.
 		$space_root = ! $any_folder && 0 === $folder_id && 'space' === $drive_type && $drive_id > 0;
 		$where      = ( $any_folder || $space_root )
-			? array( $type_sql, 'status = %s' )
-			: array( $type_sql, 'folder_id = %d', 'status = %s' );
+			? array( $type_sql, 'status = %s', self::not_dm_sql( '' ) )
+			: array( $type_sql, 'folder_id = %d', 'status = %s', self::not_dm_sql( '' ) );
 		$params     = ( $any_folder || $space_root )
 			? array_merge( $type_params, array( $status ) )
 			: array_merge( $type_params, array( $folder_id, $status ) );
