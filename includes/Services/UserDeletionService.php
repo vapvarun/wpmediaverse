@@ -34,18 +34,6 @@ class UserDeletionService {
 	public const PURGE_HOOK = 'mvs_user_deletion_purge';
 
 	/**
-	 * Purge passes run inside the delete request before the rest moves to a PURGE_HOOK job.
-	 */
-	private const PURGE_INLINE_PASSES = 40;
-
-	/**
-	 * Media items torn down per batch. Running the whole cascade (file I/O + child-table deletes per
-	 * item) inline on the `deleted_user` request does not scale for a member with thousands of uploads; this bounds each request
-	 * / AS run to a fixed amount of work.
-	 */
-	private const CASCADE_BATCH_SIZE = 100;
-
-	/**
 	 * Register WordPress hooks.
 	 */
 	public function init(): void {
@@ -55,8 +43,17 @@ class UserDeletionService {
 		// WordPress only offers that choice when the user owns posts, so a member
 		// with only media was never asked and lost it all.
 		add_filter( 'users_have_additional_content', array( $this, 'users_have_media' ), 10, 2 );
-		add_action( self::CASCADE_HOOK, array( $this, 'process_cascade_batch' ), 10, 2 ); // 1 arg from 2.6.2, 2 for older jobs.
-		add_action( self::PURGE_HOOK, array( $this, 'purge_member_rows' ) );
+		// The member's own photo goes before core hands their posts to the "Attribute all content to" user.
+		add_action( 'delete_user', array( $this, 'delete_avatar' ) );
+		// Jobs queued before 2.8.3 land on the one paged delete job.
+		foreach ( array( self::CASCADE_HOOK, self::PURGE_HOOK ) as $hook ) {
+			add_action(
+				$hook,
+				static function ( $user_id ): void {
+					\WPMediaVerse\Core\Plugin::container()->get( 'account_deletion' )->queue_erase( (int) $user_id );
+				}
+			);
+		}
 	}
 
 	/**
@@ -272,89 +269,20 @@ class UserDeletionService {
 	}
 
 	/**
-	 * Erase a member from every mapped table, however many rows they have.
+	 * Delete a departing member's own profile photo, never handed to another account. On multisite it stays while
+	 * they still belong to another site, where it is shown too.
 	 *
-	 * The purge works in batches; this runs passes until one finds nothing.
-	 * When the request's share runs out with rows left, the rest continues in a
-	 * background job, so erasure never stops part way.
+	 * @since 2.8.3
 	 *
-	 * @since 2.6.2
-	 *
-	 * @param int $user_id Member being erased.
+	 * @param int $user_id The departing member.
 	 */
-	public function purge_member_rows( int $user_id ): void {
-		if ( $user_id <= 0 ) {
+	public function delete_avatar( $user_id ): void {
+		$user_id   = (int) $user_id;
+		$container = \WPMediaVerse\Core\Plugin::container();
+		if ( $user_id <= 0 || ! $container->has( 'profile' ) || ( is_multisite() && count( get_blogs_of_user( $user_id ) ) > 1 ) ) {
 			return;
 		}
-		$purger = new \WPMediaVerse\Privacy\MemberPurger();
-		for ( $pass = 0; $pass < self::PURGE_INLINE_PASSES; $pass++ ) {
-			$counts = $purger->purge( $user_id );
-			if ( 0 === $counts['removed'] + $counts['retained'] ) {
-				return;
-			}
-		}
-
-		if ( \WPMediaVerse\Core\Jobs::async( self::PURGE_HOOK, array( $user_id ) ) ) {
-			return;
-		}
-
-		// Scheduler not ready: finish now rather than leave rows behind.
-		do {
-			$counts = $purger->purge( $user_id );
-		} while ( $counts['removed'] + $counts['retained'] > 0 );
-	}
-
-	/**
-	 * Whether a deletion cascade is still queued for this member's media.
-	 *
-	 * @since 2.6.2
-	 *
-	 * @param int $user_id Member.
-	 * @return bool
-	 */
-	public static function cascade_pending( int $user_id ): bool {
-		return \WPMediaVerse\Core\Jobs::is_queued( self::CASCADE_HOOK, array( $user_id ) );
-	}
-
-	/**
-	 * Action Scheduler callback: deletes the next batch of the user's media and
-	 * re-enqueues itself while more remain. Re-reading by author means a
-	 * retried or duplicated job is harmless.
-	 *
-	 * @since 2.6.0
-	 *
-	 * @param int   $user_id   Deleted user id.
-	 * @param int[] $media_ids Ids carried by a job queued before 2.6.2; new jobs
-	 *                         carry none.
-	 */
-	public function process_cascade_batch( int $user_id, array $media_ids = array() ): void {
-		$repo  = \WPMediaVerse\Core\Plugin::container()->get( 'media_repository' );
-		$batch = $media_ids
-			? array_slice( $media_ids, 0, self::CASCADE_BATCH_SIZE )
-			: $repo->author_media_ids( $user_id, self::CASCADE_BATCH_SIZE );
-
-		$deleted = 0;
-		foreach ( $batch as $media_id ) {
-			$deleted += $repo->delete_cascade( (int) $media_id ) ? 1 : 0;
-		}
-
-		if ( $media_ids ) {
-			$rest = array_slice( $media_ids, self::CASCADE_BATCH_SIZE );
-			if ( $rest ) {
-				\WPMediaVerse\Core\Jobs::async( self::CASCADE_HOOK, array( $user_id, $rest ) );
-			}
-			return;
-		}
-
-		if ( count( $batch ) < self::CASCADE_BATCH_SIZE ) {
-			return;
-		}
-		if ( 0 === $deleted ) {
-			// A full batch that deletes nothing would re-read the same ids forever.
-			\WPMediaVerse\Services\LoggerService::error( 'user_deletion', 'Media cascade stopped: a batch deleted nothing.', array( 'user_id' => $user_id ) );
-			return;
-		}
-		\WPMediaVerse\Core\Jobs::async( self::CASCADE_HOOK, array( $user_id ) );
+		$container->get( 'profile' )->delete_avatar( $user_id );
 	}
 
 	/**

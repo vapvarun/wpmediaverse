@@ -54,6 +54,9 @@ class AccountDeletionService {
 	/** Pages before a job that keeps finding work stops and logs. */
 	private const MAX_PAGES = 100000;
 
+	/** Mapped tables erase_pass() clears itself, with their side effects (files, view counts, emptied threads). */
+	private const ERASED_HERE = array( 'mvs_media_index', 'mvs_media_views', 'mvs_conversation_participants' );
+
 	/** Requests per member per hour. */
 	private const REQUESTS_PER_HOUR = 5;
 
@@ -83,7 +86,9 @@ class AccountDeletionService {
 		add_action( \WPMediaVerse\Core\Maintenance::HOOK, array( $this, 'move_legacy' ), 10, 0 );
 		add_action( 'admin_post_mvs_request_account_deletion', array( $this, 'handle_request_post' ) );
 		// "I don't know my password": core's confirmation link starts the wait (after core marks it confirmed, at 10).
+		add_action( 'user_request_action_confirmed', array( $this, 'confirm_needs_member' ), 5 );
 		add_action( 'user_request_action_confirmed', array( $this, 'on_request_confirmed' ), 20 );
+		add_action( 'profile_update', array( $this, 'drop_links_on_email_change' ), 10, 3 );
 		// The email's Cancel link works signed out: it carries its own key.
 		add_action( 'admin_post_mvs_cancel_account_deletion', array( $this, 'handle_cancel_post' ) );
 		add_action( 'admin_post_nopriv_mvs_cancel_account_deletion', array( $this, 'handle_cancel_post' ) );
@@ -261,8 +266,75 @@ class AccountDeletionService {
 		}
 		$user_id = (int) ( $request->request_data[ self::REQUEST_USER_KEY ] ?? 0 );
 		$user    = $this->may_request( $user_id );
-		if ( $user instanceof WP_User && self::member_request( $request_id, $user_id ) && ! self::delete_after( $user_id ) ) {
+		// The link went to the request's address: it counts only while that is still the account's address.
+		if ( $user instanceof WP_User && 0 === strcasecmp( (string) $request->email, (string) $user->user_email ) && self::member_request( $request_id, $user_id ) && ! self::delete_after( $user_id ) ) {
 			$this->start_wait( $request_id, $user, time() + self::wait_seconds( $user_id ) );
+		}
+	}
+
+	/**
+	 * The emailed link of a member's own request counts only when the member opens it signed in: a forwarded email
+	 * or a link scanner must not start the wait. Anyone else is asked to sign in and open it again, and the request
+	 * stays pending (this runs before core marks it confirmed).
+	 *
+	 * @param int $request_id The user_request post.
+	 */
+	public function confirm_needs_member( $request_id ): void {
+		$request = wp_get_user_request( (int) $request_id );
+		if ( ! $request || 'request-pending' !== $request->status || empty( $request->request_data[ self::REQUEST_FLAG ] ) ) {
+			return;
+		}
+		$user_id = (int) ( $request->request_data[ self::REQUEST_USER_KEY ] ?? 0 );
+		if ( $user_id > 0 && get_current_user_id() === $user_id ) {
+			return;
+		}
+		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- core checked the key before this action fired.
+		$key  = isset( $_GET['confirm_key'] ) ? sanitize_text_field( wp_unslash( $_GET['confirm_key'] ) ) : '';
+		$back = add_query_arg(
+			array(
+				'action'      => 'confirmaction',
+				'request_id'  => (int) $request_id,
+				'confirm_key' => $key,
+			),
+			wp_login_url()
+		);
+		wp_die(
+			'<p>' . esc_html__( 'Sign in to confirm. Sign in to the account that asked to be deleted, and this link opens again. Nothing changes until then.', 'wpmediaverse' ) . '</p>'
+			. '<p><a class="button button-primary button-large" href="' . esc_url( wp_login_url( $back ) ) . '">' . esc_html__( 'Sign in', 'wpmediaverse' ) . '</a></p>',
+			esc_html__( 'Sign in to confirm', 'wpmediaverse' ),
+			array( 'response' => 403 )
+		);
+	}
+
+	/**
+	 * A member who changes their email address drops their own unconfirmed deletion link: it went to the old
+	 * address, which may no longer be theirs.
+	 *
+	 * @param int                  $user_id  The member.
+	 * @param WP_User              $old_user The account before the change.
+	 * @param array<string, mixed> $userdata The saved fields.
+	 */
+	public function drop_links_on_email_change( $user_id, $old_user, $userdata = array() ): void {
+		unset( $userdata );
+		$user = get_userdata( (int) $user_id );
+		if ( ! $user || ! $old_user instanceof WP_User || 0 === strcasecmp( (string) $user->user_email, (string) $old_user->user_email ) ) {
+			return;
+		}
+		$ids = get_posts(
+			array(
+				'post_type'      => 'user_request',
+				'post_name__in'  => array( 'remove_personal_data' ),
+				'title'          => (string) $old_user->user_email,
+				'post_status'    => 'request-pending',
+				'fields'         => 'ids',
+				'posts_per_page' => 5,
+				'no_found_rows'  => true,
+			)
+		);
+		foreach ( $ids as $request_id ) {
+			if ( self::member_request( (int) $request_id, (int) $user_id ) ) {
+				wp_delete_post( (int) $request_id, true );
+			}
 		}
 	}
 
@@ -443,6 +515,30 @@ class AccountDeletionService {
 	}
 
 	/**
+	 * What a privacy eraser answers while a member's own deletion waits (the owner pressed Erase in Tools > Erase
+	 * Personal Data): nothing is erased early, so Cancel still restores everything, and the job deletes it all on the
+	 * date. Null when no deletion is waiting.
+	 *
+	 * @param string $email The request's email address.
+	 * @param bool   $say   Add the message naming the date (one eraser says it, the others stay quiet).
+	 * @return array{items_removed:bool,items_retained:bool,messages:string[],done:bool}|null
+	 */
+	public static function eraser_hold( string $email, bool $say = true ): ?array {
+		$user  = get_user_by( 'email', $email );
+		$after = $user ? self::delete_after( (int) $user->ID ) : 0;
+		if ( $after <= time() ) {
+			return null;
+		}
+		return array(
+			'items_removed'  => false,
+			'items_retained' => false,
+			/* translators: %s: date the deletion starts. */
+			'messages'       => $say ? array( sprintf( __( 'MediaVerse: this member asked to delete their own account. Nothing is erased before %s; then the account and everything they posted are deleted.', 'wpmediaverse' ), \WPMediaVerse\Core\TemplateHelpers::date_label( $after ) ) ) : array(),
+			'done'           => true,
+		);
+	}
+
+	/**
 	 * When the member's own account deletion starts, or 0. Kept for the moderation screens.
 	 *
 	 * @param int $user_id Member.
@@ -502,7 +598,7 @@ class AccountDeletionService {
 	 */
 	public static function notice( int $after ): string {
 		$what = __( 'with everything you posted: your photos, videos, documents, albums, comments, reactions, follows and saved items.', 'wpmediaverse' )
-			. ' ' . __( 'Messages you sent stay in the other person\'s conversation, from a deleted account. Usage records are kept for accounting, without your name.', 'wpmediaverse' );
+			. ' ' . __( 'Messages you sent stay in the other person\'s conversation, from a deleted account, without the photos and files you sent in them. Usage records are kept for accounting, without your name.', 'wpmediaverse' );
 		if ( $after ) {
 			/* translators: 1: date, 2: what is deleted and what is kept. */
 			return sprintf( __( 'Your account will be deleted on %1$s, %2$s', 'wpmediaverse' ), \WPMediaVerse\Core\TemplateHelpers::date_label( $after ), $what )
@@ -558,22 +654,38 @@ class AccountDeletionService {
 	}
 
 	/**
-	 * Cancel from the email link (its key), the member's profile page (their own) or wp-admin (anyone's, for a
-	 * user manager), then back where it came from.
+	 * Cancel from the email link (its key) or the member's own Cancel button on their profile page (a nonce), then
+	 * back where it came from. Only a POST cancels: opening the email link shows a one-button form, so a link
+	 * scanner that follows it cancels nothing.
 	 */
 	public function handle_cancel_post(): void {
-		// phpcs:disable WordPress.Security.NonceVerification.Recommended -- the key or the nonce is checked below.
-		$user_id = isset( $_REQUEST['user_id'] ) ? absint( $_REQUEST['user_id'] ) : get_current_user_id();
-		$key     = isset( $_REQUEST['key'] ) ? sanitize_text_field( wp_unslash( $_REQUEST['key'] ) ) : '';
-		// phpcs:enable WordPress.Security.NonceVerification.Recommended
-		if ( '' !== $key ) {
+		$post = isset( $_SERVER['REQUEST_METHOD'] ) && 'POST' === $_SERVER['REQUEST_METHOD'];
+		// phpcs:disable WordPress.Security.NonceVerification -- the key or the nonce is checked below.
+		$in  = $post ? $_POST : $_GET;
+		$key = isset( $in['key'] ) ? sanitize_text_field( wp_unslash( $in['key'] ) ) : '';
+		// phpcs:enable WordPress.Security.NonceVerification
+		if ( '' === $key ) {
+			if ( ! $post ) {
+				wp_die( esc_html__( 'Use the Cancel deletion button on your profile page.', 'wpmediaverse' ), '', array( 'response' => 405 ) );
+			}
+			check_admin_referer( 'mvs_cancel_account_deletion' );
+			$user_id = get_current_user_id();
+		} else {
+			$user_id = isset( $in['user_id'] ) ? absint( $in['user_id'] ) : 0;
 			if ( ! self::delete_after( $user_id ) || ! hash_equals( self::cancel_key( $user_id ), $key ) ) {
 				wp_die( esc_html__( 'This link no longer cancels anything: the deletion was already cancelled or has started.', 'wpmediaverse' ), '', array( 'response' => 410 ) );
 			}
-		} else {
-			check_admin_referer( 'mvs_cancel_account_deletion_' . $user_id );
-			if ( get_current_user_id() !== $user_id && ! current_user_can( 'edit_users' ) ) {
-				wp_die( esc_html__( 'You can only cancel your own account deletion.', 'wpmediaverse' ), '', array( 'response' => 403 ) );
+			if ( ! $post ) {
+				wp_die(
+					'<p>' . esc_html__( 'Cancel the deletion of your account? It works again at once, with everything you posted.', 'wpmediaverse' ) . '</p>'
+					. '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '">'
+					. '<input type="hidden" name="action" value="mvs_cancel_account_deletion" />'
+					. '<input type="hidden" name="user_id" value="' . (int) $user_id . '" />'
+					. '<input type="hidden" name="key" value="' . esc_attr( $key ) . '" />'
+					. '<button type="submit" class="button button-primary button-large">' . esc_html__( 'Cancel deletion', 'wpmediaverse' ) . '</button></form>',
+					esc_html__( 'Cancel account deletion', 'wpmediaverse' ),
+					array( 'response' => 200 )
+				);
 			}
 		}
 		$result = $this->cancel( $user_id );
@@ -583,25 +695,6 @@ class AccountDeletionService {
 		$back = wp_get_referer() ? wp_get_referer() : home_url( '/' );
 		wp_safe_redirect( add_query_arg( 'mvs_deletion', is_wp_error( $result ) ? 'not_cancelled' : 'cancelled', remove_query_arg( 'mvs_deletion', $back ) ) );
 		exit;
-	}
-
-	/**
-	 * The nonce-signed Cancel link of the profile page and wp-admin.
-	 *
-	 * @param int $user_id The member.
-	 * @return string
-	 */
-	public static function signed_cancel_url( int $user_id ): string {
-		return wp_nonce_url(
-			add_query_arg(
-				array(
-					'action'  => 'mvs_cancel_account_deletion',
-					'user_id' => $user_id,
-				),
-				admin_url( 'admin-post.php' )
-			),
-			'mvs_cancel_account_deletion_' . $user_id
-		);
 	}
 
 	/**
@@ -659,7 +752,7 @@ class AccountDeletionService {
 				'tries' => 0,
 			)
 		);
-		if ( empty( $state['request'] ) && ! self::has_data( $user_id ) ) {
+		if ( empty( $state['request'] ) && ! self::holds( $user_id ) ) {
 			return;
 		}
 		update_option( $key, $state, false );
@@ -771,8 +864,8 @@ class AccountDeletionService {
 	 * @param int  $uid   The member.
 	 * @param int  $page  1-based page.
 	 * @param int  $batch Row cap per kind.
-	 * @param bool $own   The member's own deletion: their team files go to the team first, their messages stay from a
-	 *                    deleted account, and their avatar goes with the last page.
+	 * @param bool $own   The member's own deletion: their team files go to the team first, and their messages stay
+	 *                    from a deleted account. Their avatar goes on `delete_user` (UserDeletionService).
 	 * @return int Rows touched; 0 means drained; -1 when a page was found and none of it could be removed.
 	 */
 	private function erase_pass( int $uid, int $page, int $batch, bool $own ): int {
@@ -801,24 +894,18 @@ class AccountDeletionService {
 		}
 		$work = $deleted;
 
-		// Albums and collections (their item rows go with them), then views on other members' media (recounted).
+		// Albums and collections (their item rows go with them), views on other members' media (recounted), and the
+		// member's conversations (a thread left with nobody goes with its messages).
 		$rows = new \WPMediaVerse\Repository\MemberEraseRepository();
 		foreach ( $rows->album_ids( $uid, $batch ) as $album_id ) {
 			$work += wp_delete_post( $album_id, true ) ? 1 : 0;
 		}
 		$work += $rows->delete_views( $uid, $batch );
+		$work += $rows->leave_conversations( $uid, $batch );
 
 		// Every other mapped table, a page each (Pro's tables too), and media comments.
-		$counts = ( new \WPMediaVerse\Privacy\MemberPurger() )->purge( $uid, $own );
+		$counts = ( new \WPMediaVerse\Privacy\MemberPurger() )->purge( $uid, $own, $batch, self::ERASED_HERE );
 		$work  += $counts['removed'] + $counts['retained'];
-
-		if ( 0 === $work ) {
-			$work += $rows->delete_empty_conversations( $batch ); // Threads that lost their last participant.
-		}
-		if ( 0 === $work && $own && $container->has( 'profile' ) ) {
-			// Their own profile photo, before the account goes: never handed to the admin.
-			$container->get( 'profile' )->delete_avatar( $uid );
-		}
 
 		/**
 		 * Filter the rows an extension erased for a departing member in this page (at most `$batch` per table).
@@ -885,8 +972,8 @@ class AccountDeletionService {
 	}
 
 	/**
-	 * The member a confirmed "Delete my account" request is about, or null when it must not finish on its own (not
-	 * confirmed, not flagged, another member, or an administrator).
+	 * The member a confirmed (or completed) "Delete my account" request is about, or null when it must not finish on
+	 * its own (pending or withdrawn, not flagged, another member, or an administrator).
 	 *
 	 * @param int $request_id  The user_request post.
 	 * @param int $expect_user The member it must name.
@@ -894,7 +981,9 @@ class AccountDeletionService {
 	 */
 	private static function member_to_delete( int $request_id, int $expect_user ): ?WP_User {
 		$request = wp_get_user_request( $request_id );
-		if ( ! $request || 'remove_personal_data' !== $request->action_name || 'request-confirmed' !== $request->status || empty( $request->request_data[ self::REQUEST_FLAG ] ) ) {
+		// Completed counts too: the owner pressed Erase in Tools during the wait. The erasers held off (eraser_hold()),
+		// so the job still deletes everything and the account on the date, never unpauses the member.
+		if ( ! $request || 'remove_personal_data' !== $request->action_name || ! in_array( $request->status, array( 'request-confirmed', 'request-completed' ), true ) || empty( $request->request_data[ self::REQUEST_FLAG ] ) ) {
 			return null;
 		}
 		if ( (int) ( $request->request_data[ self::REQUEST_USER_KEY ] ?? 0 ) !== $expect_user ) {
@@ -910,14 +999,8 @@ class AccountDeletionService {
 	 * @param int $uid The member.
 	 * @return bool
 	 */
-	private static function has_data( int $uid ): bool {
-		if ( \WPMediaVerse\Core\Plugin::container()->get( 'media_repository' )->author_media_ids( $uid, 1 ) ) {
-			return true;
-		}
-		if ( ( new \WPMediaVerse\Repository\MemberEraseRepository() )->album_ids( $uid, 1 ) ) {
-			return true;
-		}
-		if ( ( new \WPMediaVerse\Privacy\MemberPurger() )->holds( $uid ) ) {
+	private static function holds( int $uid ): bool {
+		if ( ( new \WPMediaVerse\Privacy\MemberPurger() )->holds( $uid ) || ( new \WPMediaVerse\Repository\MemberEraseRepository() )->album_ids( $uid, 1 ) ) {
 			return true;
 		}
 		/**
@@ -1069,14 +1152,5 @@ class AccountDeletionService {
 	 */
 	private static function unfinished_message( int $user_id, string $why ): string {
 		return "Deleting the MediaVerse data of user {$user_id} stopped: {$why}. Finish it in Tools > Erase Personal Data, then delete the user in Users.";
-	}
-
-	/**
-	 * A page of the members paused for deletion, soonest first, for the Users screen's "Deletion pending" view.
-	 *
-	 * @return int[] User ids (all of them: the Users screen pages them).
-	 */
-	public static function paused_members(): array {
-		return self::paused_ids();
 	}
 }

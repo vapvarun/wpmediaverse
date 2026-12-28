@@ -462,12 +462,13 @@ final class RestGate {
 
 	/**
 	 * Writes a paused member's sign-ins may still make: ask for or cancel the deletion, and sign out (drop a
-	 * device). Pattern => methods.
+	 * device, revoke the app's own application password). Pattern => methods.
 	 */
 	private const PAUSED_WRITES = array(
 		'#^/mvs/v1/account/delete(/cancel)?$#' => array( 'POST' ),
 		'#^/mvs/v1/me/deletion$#'              => array( 'DELETE' ),
 		'#^/mvs/v1/me/devices(/.+)?$#'         => array( 'POST', 'DELETE' ),
+		'#^/wp/v2/users/(me|\d+)/application-passwords(/.+)?$#' => array( 'DELETE' ),
 	);
 
 	/**

@@ -161,6 +161,10 @@ class NotificationListener {
 	 * @return array
 	 */
 	public function erase_data( string $email_address, int $page = 1 ): array {
+		$hold = \WPMediaVerse\Services\AccountDeletionService::eraser_hold( $email_address, false ); // The member's own deletion is waiting.
+		if ( $hold ) {
+			return $hold;
+		}
 		$user = get_user_by( 'email', $email_address );
 		if ( ! $user ) {
 			return array(

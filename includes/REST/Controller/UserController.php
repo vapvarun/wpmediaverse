@@ -282,7 +282,7 @@ class UserController extends WP_REST_Controller {
 		$is_self_or_admin = ( $current_id === (int) $user_id )
 			|| ( $current_id > 0 && user_can( $current_id, 'list_users' ) );
 
-		$profile                     = array(
+		$profile = array(
 			'id'           => $user_id,
 			'name'         => $user->display_name,
 			'bio'          => \WPMediaVerse\Core\TemplateHelpers::as_typed( (string) $user->description ),
@@ -462,10 +462,10 @@ class UserController extends WP_REST_Controller {
 				continue;
 			}
 			$results[] = array(
-				'id'               => $uid,
-				'name'             => $user->display_name,
-				'avatar'           => get_avatar_url( $uid, array( 'size' => 48 ) ),
-				'profile_url'      => \WPMediaVerse\Core\Plugin::container()->get( 'template_helpers' )->get_user_profile_url( $uid ),
+				'id'           => $uid,
+				'name'         => $user->display_name,
+				'avatar'       => get_avatar_url( $uid, array( 'size' => 48 ) ),
+				'profile_url'  => \WPMediaVerse\Core\Plugin::container()->get( 'template_helpers' )->get_user_profile_url( $uid ),
 				'is_following'     => isset( $following_map[ $uid ] ),
 				'follow_requested' => self::follow_requested( get_current_user_id(), $uid, isset( $following_map[ $uid ] ) ),
 			);
@@ -538,11 +538,11 @@ class UserController extends WP_REST_Controller {
 				continue;
 			}
 			$results[] = array(
-				'id'               => $uid,
-				'name'             => $user->display_name,
-				'avatar'           => get_avatar_url( $uid, array( 'size' => 96 ) ),
-				'profile_url'      => (string) $tpl->get_user_profile_url( $uid ),
-				'follower_count'   => (int) $s['follower_count'],
+				'id'             => $uid,
+				'name'           => $user->display_name,
+				'avatar'         => get_avatar_url( $uid, array( 'size' => 96 ) ),
+				'profile_url'    => (string) $tpl->get_user_profile_url( $uid ),
+				'follower_count' => (int) $s['follower_count'],
 				'is_following'     => false,
 				'follow_requested' => self::follow_requested( get_current_user_id(), $uid, false ),
 				'sample_media'     => $this->sample_media_thumbs( $uid, 3, $tpl ),

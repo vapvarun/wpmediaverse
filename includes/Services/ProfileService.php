@@ -590,7 +590,11 @@ class ProfileService {
 			return false;
 		}
 
-		wp_delete_attachment( $attachment_id, true );
+		// The meta is network-wide on multisite: the file is deleted only on the site that holds it, as theirs.
+		$file = get_post( $attachment_id );
+		if ( $file && 'attachment' === $file->post_type && (int) $file->post_author === $user_id ) {
+			wp_delete_attachment( $attachment_id, true );
+		}
 		delete_user_meta( $user_id, self::AVATAR_META_KEY );
 
 		/**

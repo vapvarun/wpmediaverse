@@ -204,18 +204,15 @@ class BigSiteMessagingAdminTest extends WP_UnitTestCase {
 	}
 
 	/**
-	 * A batch over the per-run cap reschedules the remainder instead of
-	 * processing everything inline — and running a batch actually deletes.
+	 * A cascade job queued before 2.8.3 lands on the one paged delete job of the member, nothing deleted inline.
 	 */
-	public function test_user_deletion_batch_processes_and_reschedules_remainder(): void {
+	public function test_legacy_cascade_job_lands_on_the_paged_delete_job(): void {
 		if ( ! function_exists( 'as_next_scheduled_action' ) || ! function_exists( 'as_unschedule_all_actions' ) ) {
 			$this->markTestSkipped( 'Action Scheduler not loaded.' );
 		}
 
-		$service = Plugin::container()->get( 'user_deletion' );
-		$repo    = Plugin::container()->get( 'media_repository' );
-		$author  = self::factory()->user->create();
-
+		$repo     = Plugin::container()->get( 'media_repository' );
+		$author   = self::factory()->user->create();
 		$media_id = (int) $repo->insert(
 			array(
 				'title'       => 'Batch fixture',
@@ -224,23 +221,13 @@ class BigSiteMessagingAdminTest extends WP_UnitTestCase {
 				'file_url'    => 'https://example.com/wp-content/uploads/wpmediaverse/2026/09/batch-fixture.jpg',
 			)
 		);
+		as_unschedule_all_actions( \WPMediaVerse\Services\AccountDeletionService::ERASE_HOOK );
 
-		// 150 ids: a real one plus 149 already-gone ones. delete_cascade() is
-		// a no-op on a missing row (deletes 0 child rows, still returns true —
-		// MediaRepository::delete_cascade()), so the padding proves the batch
-		// cap without needing 150 real uploads.
-		$media_ids = array_merge( array( $media_id ), range( 900001, 900001 + 148 ) );
-		$this->assertCount( 150, $media_ids );
+		do_action( UserDeletionService::CASCADE_HOOK, $author, array( $media_id ) );
 
-		as_unschedule_all_actions( UserDeletionService::CASCADE_HOOK );
-
-		$service->process_cascade_batch( $author, $media_ids );
-
-		$this->assertFalse( $repo->exists( $media_id ), 'The real media item in the first batch must be deleted.' );
-		$this->assertNotFalse(
-			as_next_scheduled_action( UserDeletionService::CASCADE_HOOK ),
-			'150 ids is more than one batch (100) — the remainder must be rescheduled, not dropped.'
-		);
+		$this->assertTrue( $repo->exists( $media_id ), 'Nothing is deleted inline.' );
+		$this->assertNotFalse( as_next_scheduled_action( \WPMediaVerse\Services\AccountDeletionService::ERASE_HOOK, array( $author, get_current_blog_id() ) ), 'The member\'s paged delete job is queued.' );
+		as_unschedule_all_actions( \WPMediaVerse\Services\AccountDeletionService::ERASE_HOOK );
 	}
 
 	/**

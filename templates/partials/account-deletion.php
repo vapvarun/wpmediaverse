@@ -38,7 +38,11 @@ $mvs_ad_notes  = array(
 	<?php if ( 'active' !== $mvs_ad_status['status'] ) : ?>
 		<p class="mvs-account-deletion__text"><?php echo esc_html( $mvs_ad_status['message'] ); ?></p>
 		<?php if ( $mvs_ad_status['can_cancel'] ) : ?>
-			<a class="mvs-btn mvs-btn--primary" href="<?php echo esc_url( \WPMediaVerse\Services\AccountDeletionService::signed_cancel_url( $mvs_ad_user_id ) ); ?>"><?php esc_html_e( 'Cancel deletion', 'wpmediaverse' ); ?></a>
+			<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" class="mvs-account-deletion__form">
+				<input type="hidden" name="action" value="mvs_cancel_account_deletion" />
+				<?php wp_nonce_field( 'mvs_cancel_account_deletion' ); ?>
+				<button type="submit" class="mvs-btn mvs-btn--primary"><?php esc_html_e( 'Cancel deletion', 'wpmediaverse' ); ?></button>
+			</form>
 		<?php endif; ?>
 	<?php else : ?>
 		<details class="mvs-account-deletion__confirm">
