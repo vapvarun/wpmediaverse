@@ -3452,10 +3452,10 @@ class MessagingService {
 	 * One indexed query against `mvs_conversation_participants` (KEY conv_typing),
 	 * so it works identically with or without a persistent object cache. A row is
 	 * "typing" while its `typing_until` is in the future; stale markers simply
-	 * fall out of the window with no cleanup pass needed.
+	 * fall out of the window with no cleanup pass needed. Members blocked either way by the viewer are left out.
 	 *
 	 * @param int $conversation_id Conversation ID.
-	 * @param int $exclude_user_id User to exclude (current user).
+	 * @param int $exclude_user_id User to exclude (current user), the viewer.
 	 * @return array<int, array{id: int, name: string}> Users currently typing.
 	 */
 	public function get_typing_users( int $conversation_id, int $exclude_user_id ): array {
@@ -3482,7 +3482,9 @@ class MessagingService {
 			return array();
 		}
 
-		$typing_ids = array_map( 'intval', $typing_ids );
+		// Typing is presence: a blocked pair never sees each other type, the same rule as mask_blocked_presence().
+		$blocked    = $exclude_user_id ? array_map( 'intval', \WPMediaVerse\Core\Plugin::container()->get( 'reports' )->get_blocked_either_way_ids( $exclude_user_id ) ) : array();
+		$typing_ids = array_diff( array_map( 'intval', $typing_ids ), $blocked );
 		$typing     = array();
 
 		foreach ( $typing_ids as $id ) {
