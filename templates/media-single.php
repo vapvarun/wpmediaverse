@@ -6,7 +6,7 @@
  * Override by copying to your-theme/wpmediaverse/media-single.php
  *
  * @package WPMediaVerse
- * @version 2.8.2
+ * @version 2.8.3
  */
 
 defined( 'ABSPATH' ) || exit;
@@ -802,7 +802,7 @@ $mvs_archive_url = \WPMediaVerse\Core\Plugin::container()->get( 'template_helper
 						<button class="mvs-btn mvs-btn--small mvs-btn--danger mvs-btn--icon-collapse" type="button"
 							data-wp-on--click="actions.confirmDelete"
 							data-mvs-tooltip="<?php esc_attr_e( 'Delete', 'wpmediaverse' ); ?>"
-							aria-label="<?php esc_attr_e( 'Delete this media', 'wpmediaverse' ); ?>">
+							aria-label="<?php esc_attr_e( 'Delete this post', 'wpmediaverse' ); ?>">
 							<i data-lucide="trash-2" aria-hidden="true"></i>
 							<span class="mvs-btn__label"><?php esc_html_e( 'Delete', 'wpmediaverse' ); ?></span>
 						</button>

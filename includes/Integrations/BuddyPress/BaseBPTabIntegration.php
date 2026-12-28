@@ -430,7 +430,7 @@ abstract class BaseBPTabIntegration {
 				'i18n'    => array(
 					'confirmMedia' => __( 'Delete this post and every photo or file in it? This cannot be undone.', 'wpmediaverse' ),
 					'confirmAlbum' => __( 'Delete this album? Media items inside it will remain in your library.', 'wpmediaverse' ),
-					'mediaDeleted' => __( 'Media deleted.', 'wpmediaverse' ),
+					'mediaDeleted' => __( 'Post deleted.', 'wpmediaverse' ),
 					'albumDeleted' => __( 'Album deleted.', 'wpmediaverse' ),
 					'deleteFailed' => __( 'Delete failed.', 'wpmediaverse' ),
 				),

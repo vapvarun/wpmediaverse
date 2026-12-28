@@ -506,7 +506,7 @@
 		if ( item.can_edit && showActions ) {
 			var actions = el( 'div', 'mvs-grid-item-actions' );
 			var cbI18n = window.mvsCardBuildersI18n || {};
-			var deleteMediaLabel = cbI18n.deleteMedia || 'Delete media';
+			var deleteMediaLabel = cbI18n.deleteMedia || 'Delete post';
 			var delBtn = el( 'button', 'mvs-grid-item-action mvs-grid-item-action--danger mvs-media-delete-btn', {
 				type: 'button',
 				'data-media-id': mediaId,
