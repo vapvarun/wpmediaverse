@@ -6,7 +6,7 @@
  * after page load by the infinite-scroll builder.
  *
  * REST endpoints used:
- *   DELETE /wp-json/mvs/v1/media/{id}    — delete a single media item
+ *   DELETE /wp-json/mvs/v1/media/{id}?whole_post=1 — delete the item's whole post (answers the deleted ids)
  *   DELETE /wp-json/mvs/v1/albums/{id}   — delete an album (media kept)
  *
  * Expects `window.mvsBpActions` (localized by the PHP enqueue) with
@@ -50,7 +50,7 @@
 			method: 'DELETE',
 		} ).then( function ( res ) {
 			if ( res.status === 204 || res.ok ) {
-				return { ok: true };
+				return { ok: true, data: res.data };
 			}
 			var body = res.data;
 			return { ok: false, error: body && body.message ? body.message : t( 'deleteFailed', 'Delete failed.' ) };
@@ -58,7 +58,10 @@
 	}
 
 	function removeCard( btn ) {
-		var card = btn.closest( '.mvs-grid-item' );
+		fadeOut( btn.closest( '.mvs-grid-item' ) );
+	}
+
+	function fadeOut( card ) {
 		if ( card ) {
 			card.style.opacity = '0';
 			card.style.transition = 'opacity 0.2s ease';
@@ -66,6 +69,13 @@
 				card.parentNode && card.parentNode.removeChild( card );
 			}, 220 );
 		}
+	}
+
+	// A deleted post takes every tile of its photos or files with it (an album page shows them one by one).
+	function removePostCards( ids ) {
+		( ids || [] ).forEach( function ( id ) {
+			document.querySelectorAll( '.mvs-grid-item[data-media-id="' + parseInt( id, 10 ) + '"]' ).forEach( fadeOut );
+		} );
 	}
 
 	// Localized strings from BaseBPTabIntegration; English fallback.
@@ -110,6 +120,7 @@
 				apiDelete( 'media/' + mediaId + '?whole_post=1' ).then( function ( res ) {
 					if ( res.ok ) {
 						removeCard( mediaDel );
+						removePostCards( res.data && res.data.deleted );
 						toast( t( 'mediaDeleted', 'Post deleted.' ), 'success' );
 					} else {
 						mediaDel.disabled = false;

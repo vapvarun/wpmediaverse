@@ -1911,9 +1911,11 @@ class MediaController extends WP_REST_Controller {
 		// mvs_tag/mvs_category term relationships and, through mvs_media_deleted,
 		// the item's activity. A sibling the member may not edit stays.
 		$user_id = get_current_user_id();
+		$deleted = array();
 		foreach ( $ids as $id ) {
 			if ( $id === $media_id || \WPMediaVerse\Capabilities\MediaCapabilities::can_edit_media( $id, $user_id, 'delete_mvs_medias', 'delete_others_mvs_medias' ) ) {
 				$repo->delete_all( $id );
+				$deleted[] = $id;
 			}
 		}
 
@@ -1921,6 +1923,10 @@ class MediaController extends WP_REST_Controller {
 		// (the single funnel for every delete path), so it is NOT fired here —
 		// doing so would double-fire it on the REST path (audit 2026-06-04).
 
+		// A post's items can show as separate tiles (an album page): the ids tell the page every tile to take away.
+		if ( $request->get_param( 'whole_post' ) ) {
+			return new WP_REST_Response( array( 'deleted' => $deleted ), 200 );
+		}
 		return new WP_REST_Response( null, 204 );
 	}
 
