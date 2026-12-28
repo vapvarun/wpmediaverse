@@ -134,6 +134,38 @@ class UploadService {
 	}
 
 	/**
+	 * Duplicate detection, per the `mvs_duplicate_action` setting.
+	 *
+	 * `skip` refuses a file the member already uploaded; `warn` lets it through and records the
+	 * existing id, which the REST response surfaces through get_last_duplicate_warning().
+	 *
+	 * @since 2.8.3
+	 *
+	 * @param string $hash    SHA-256 of the file.
+	 * @param int    $user_id Uploader.
+	 * @return WP_Error|null Null when the upload may go on.
+	 */
+	private function duplicate_refusal( string $hash, int $user_id ): ?WP_Error {
+		$duplicate_action = get_option( 'mvs_duplicate_action', 'warn' );
+		$existing         = 'allow' === $duplicate_action ? 0 : (int) $this->find_by_hash( $hash, $user_id );
+		if ( ! $existing ) {
+			return null;
+		}
+		if ( 'skip' === $duplicate_action ) {
+			return new WP_Error(
+				'mvs_duplicate',
+				__( 'This file has already been uploaded.', 'wpmediaverse' ),
+				array(
+					'status'            => 409,
+					'existing_media_id' => $existing,
+				)
+			);
+		}
+		$this->last_duplicate_warning = $existing;
+		return null;
+	}
+
+	/**
 	 * Handle a file upload.
 	 *
 	 * @param array $file    $_FILES array element (tmp_name, name, size, type).
@@ -148,12 +180,8 @@ class UploadService {
 		// Chat scope is set by the messaging flow through a server-side flag, never by the client's privacy field.
 		$is_dm = ! empty( $args['_dm_context'] );
 
-		$mvs_refusal = $this->host_refusal( $file, $user_id, $args );
-		if ( $mvs_refusal ) {
-			return $mvs_refusal;
-		}
-
-		$text_refusal = $is_dm ? null : MemberText::refusal(
+		// The host's refusal first, then the site's word check on the title and caption (a chat file has neither).
+		$mvs_refusal = $this->host_refusal( $file, $user_id, $args ) ?? ( $is_dm ? null : MemberText::refusal(
 			'media',
 			0,
 			$user_id,
@@ -162,9 +190,9 @@ class UploadService {
 				'description' => (string) ( $args['description'] ?? '' ),
 			),
 			$args
-		);
-		if ( $text_refusal ) {
-			return $text_refusal;
+		) );
+		if ( $mvs_refusal ) {
+			return $mvs_refusal;
 		}
 
 		$mime   = $this->admit( $file, $user_id, $is_dm );
@@ -180,25 +208,9 @@ class UploadService {
 		// Compute SHA-256 hash.
 		$hash = hash_file( 'sha256', $file['tmp_name'] );
 
-		// Duplicate detection.
-		$duplicate_action = get_option( 'mvs_duplicate_action', 'warn' );
-		if ( 'allow' !== $duplicate_action && ! $is_dm ) {
-			$existing = $this->find_by_hash( $hash, $user_id );
-			if ( $existing ) {
-				if ( 'skip' === $duplicate_action ) {
-					return new WP_Error(
-						'mvs_duplicate',
-						__( 'This file has already been uploaded.', 'wpmediaverse' ),
-						array(
-							'status'            => 409,
-							'existing_media_id' => $existing,
-						)
-					);
-				}
-				// 'warn' — upload proceeds, but record the existing ID so the
-				// REST response can surface a warning via $upload_service->get_last_duplicate_warning().
-				$this->last_duplicate_warning = (int) $existing;
-			}
+		$duplicate = $is_dm ? null : $this->duplicate_refusal( $hash, $user_id );
+		if ( $duplicate ) {
+			return $duplicate;
 		}
 
 		// Normalise orientation BEFORE anything reads or rewrites the pixels.

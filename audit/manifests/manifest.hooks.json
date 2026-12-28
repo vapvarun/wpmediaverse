@@ -1149,6 +1149,44 @@
       "consumed_by": []
     },
     {
+      "name": "mvs_member_text_check",
+      "type": "filter",
+      "args_count": 6,
+      "args_signature": [
+        "true|WP_Error $result",
+        "array $asked",
+        "string $kind",
+        "int $object_id",
+        "int $user_id",
+        "array $context"
+      ],
+      "where": "includes/Services/MemberText.php:62",
+      "consumed_by": []
+    },
+    {
+      "name": "mvs_member_text_saved",
+      "type": "action",
+      "args_count": 3,
+      "args_signature": [
+        "string $kind",
+        "int $object_id",
+        "int $user_id"
+      ],
+      "where": "includes/Services/MemberText.php:84",
+      "consumed_by": []
+    },
+    {
+      "name": "mvs_message_changed",
+      "type": "action",
+      "args_count": 2,
+      "args_signature": [
+        "int $message_id",
+        "int $conversation_id"
+      ],
+      "where": "includes/Messaging/MessagingService.php:3717",
+      "consumed_by": []
+    },
+    {
       "name": "mvs_message_media_share",
       "type": "filter",
       "args_signature": [
@@ -2341,6 +2379,18 @@
       "args_signature": [],
       "args_count": 1,
       "where": "includes/Messaging/MessagingService.php:1409",
+      "consumed_by": []
+    },
+    {
+      "name": "mvs_message_typing",
+      "type": "action",
+      "args_count": 3,
+      "args_signature": [
+        "int $conversation_id",
+        "int $user_id",
+        "string $type"
+      ],
+      "where": "includes/Messaging/MessagingController.php:1054",
       "consumed_by": []
     },
     {

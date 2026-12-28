@@ -303,7 +303,10 @@ Every hook Free and Pro fire, generated from the code (`php bin/hooks-reference.
 | `mvs_member_purged` | action | Free | 2.1.0 |
 | `mvs_member_retain_map` | filter | Free | 2.1.0 |
 | `mvs_member_suspension_changed` | action | Free | 2.1.0 |
+| `mvs_member_text_check` | filter | Free | 2.8.3 |
+| `mvs_member_text_saved` | action | Free | 2.8.3 |
 | `mvs_mentions_created` | action | Free | 1.0.0 |
+| `mvs_message_changed` | action | Free | 2.8.3 |
 | `mvs_message_content_check` | filter | Free | 1.9.0 |
 | `mvs_message_deleted` | action | Free | 1.0.0 |
 | `mvs_message_edit_window` | filter | Free | 2.8.3 |
@@ -315,6 +318,7 @@ Every hook Free and Pro fire, generated from the code (`php bin/hooks-reference.
 | `mvs_message_request_accepted` | action | Free | 1.0.0 |
 | `mvs_message_sent` | action | Free | 1.0.0 |
 | `mvs_message_types` | filter | Free | 1.0.0 |
+| `mvs_message_typing` | action | Free | 2.8.3 |
 | `mvs_messages_slug` | filter | Free | 2.5.0 |
 | `mvs_messages_url` | filter | Free | 2.5.0 |
 | `mvs_messaging_enabled` | filter | Free | 2.6.0 |

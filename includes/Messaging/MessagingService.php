@@ -3701,13 +3701,10 @@ class MessagingService {
 	 * @return void
 	 */
 	private function announce_change( int $message_id ): void {
-		global $wpdb;
-
 		if ( ! has_action( 'mvs_message_changed' ) ) {
 			return;
 		}
-		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
-		$conversation_id = (int) $wpdb->get_var( $wpdb->prepare( "SELECT conversation_id FROM {$wpdb->prefix}mvs_messages WHERE id = %d", $message_id ) );
+		$conversation_id = $this->get_message_conversation_id( $message_id );
 
 		/**
 		 * Fires after a sent message changes: edited, deleted, unsent, or a reaction added or removed.
