@@ -221,6 +221,7 @@ wp_enqueue_style( 'mvs-frontend' );
 	<?php
 	// Shared with the dashboard so there is one blocked-members implementation.
 	require MVS_PLUGIN_DIR . 'templates/partials/blocked-members.php';
+	require MVS_PLUGIN_DIR . 'templates/partials/account-deletion.php';
 	?>
 </div>
 <?php

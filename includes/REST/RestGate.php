@@ -242,6 +242,17 @@ final class RestGate {
 				'methods' => array( 'DELETE' ),
 				'mode'    => 'exempt',
 			),
+			array(
+				'pattern' => '#^/mvs/v1/account/delete(/cancel)?$#',
+				'methods' => array( 'POST' ),
+				'mode'    => 'exempt',
+			),
+			// Signing out (dropping this device's push token) works for a paused or suspended member too.
+			array(
+				'pattern' => '#^/mvs/v1/me/devices(/.+)?$#',
+				'methods' => array( 'DELETE' ),
+				'mode'    => 'exempt',
+			),
 		);
 	}
 

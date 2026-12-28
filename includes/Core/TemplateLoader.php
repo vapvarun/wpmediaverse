@@ -275,6 +275,8 @@ class TemplateLoader {
 			'/' . Plugin::messages_slug() . '/', // Messaging: polling, typeahead, file-upload.
 			'/media/edit-profile/', // Profile-edit composer form.
 			'/album/',          // Album CPT single (rewrite slug = 'album').
+			// wp-admin is never a front page: an admin-post link (Cancel deletion) does its work and redirects.
+			(string) wp_parse_url( admin_url( '/' ), PHP_URL_PATH ),
 		);
 
 		// Mapped-page routes: resolve the WP page permalink to a path so
@@ -1858,6 +1860,11 @@ class TemplateLoader {
 		// links never 404. sanitize_user() mirrors the original lookup exactly.
 		if ( ! $user ) {
 			$user = get_user_by( 'login', sanitize_user( $username, true ) );
+		}
+
+		// A member paused for deletion is hidden from everyone but themselves and the site's moderators.
+		if ( $user && get_current_user_id() !== (int) $user->ID && \WPMediaVerse\Services\AccountDeletionService::is_paused( (int) $user->ID ) && ! current_user_can( 'moderate_mvs_media' ) ) {
+			$user = false;
 		}
 
 		if ( ! $user ) {

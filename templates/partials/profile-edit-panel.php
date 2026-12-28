@@ -181,6 +181,7 @@ $mvs_deferred  = $mvs_community['fields'];
 					// Rendered here, inside the mvs/profile-edit region that owns
 					// actions.unblockMember, it reaches every install.
 					require MVS_PLUGIN_DIR . 'templates/partials/blocked-members.php';
+					require MVS_PLUGIN_DIR . 'templates/partials/account-deletion.php';
 					?>
 			</div>
 			</div>

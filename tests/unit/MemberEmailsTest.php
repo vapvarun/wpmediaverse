@@ -160,7 +160,7 @@ class MemberEmailsTest extends WP_UnitTestCase {
 		do_action( 'mvs_account_deletion_requested', $this->member, time() + 7 * DAY_IN_SECONDS );
 
 		$this->assertCount( 1, $this->sent(), 'The deletion confirmation was not sent.' );
-		$this->assertStringContainsString( wp_login_url(), $this->sent()[0]['body'] );
+		$this->assertStringContainsString( 'action=mvs_cancel_account_deletion', $this->sent()[0]['body'], 'The notice carries a Cancel link.' );
 		$this->assertStringNotContainsString( 'mvs_unsubscribe', $this->sent()[0]['body'], 'A security email carried an unsubscribe link.' );
 	}
 

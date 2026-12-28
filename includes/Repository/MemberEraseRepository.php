@@ -1,0 +1,109 @@
+<?php
+/**
+ * Reads and writes of a member's account deletion (AccountDeletionService, MemberPurger).
+ *
+ * Every query is bounded (`LIMIT`) or keyed on an indexed column, so one page of the delete job is small however
+ * much the member posted. Erasure reads tables directly on purpose: it must reach every row, whatever a query
+ * filter or a visibility plugin would hide.
+ *
+ * @package WPMediaVerse
+ * @since   2.8.3
+ */
+
+namespace WPMediaVerse\Repository;
+
+defined( 'ABSPATH' ) || exit;
+
+// phpcs:disable WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- table names come from $wpdb.
+
+/**
+ * Account deletion queries.
+ */
+class MemberEraseRepository {
+
+	/**
+	 * Users holding a per-site user option (the deletion pause), read through the indexed meta_key.
+	 *
+	 * @param string $meta_key Full meta key (blog prefix included).
+	 * @return int[]
+	 */
+	public function users_with_meta( string $meta_key ): array {
+		global $wpdb;
+		return array_map( 'intval', (array) $wpdb->get_col( $wpdb->prepare( "SELECT user_id FROM {$wpdb->usermeta} WHERE meta_key = %s", $meta_key ) ) );
+	}
+
+	/**
+	 * A page of the member's albums and collections.
+	 *
+	 * @param int $user_id Member.
+	 * @param int $limit   Page size.
+	 * @return int[]
+	 */
+	public function album_ids( int $user_id, int $limit ): array {
+		global $wpdb;
+		return array_map( 'intval', (array) $wpdb->get_col( $wpdb->prepare( "SELECT ID FROM {$wpdb->posts} WHERE post_type IN ( 'mvs_album', 'mvs_collection' ) AND post_author = %d ORDER BY ID ASC LIMIT %d", $user_id, $limit ) ) );
+	}
+
+	/**
+	 * Delete a page of the member's views and recount the items they were on.
+	 *
+	 * @param int $user_id Member.
+	 * @param int $limit   Rows per page.
+	 * @return int View rows deleted.
+	 */
+	public function delete_views( int $user_id, int $limit ): int {
+		global $wpdb;
+		$views = $wpdb->prefix . 'mvs_media_views';
+		$rows  = (array) $wpdb->get_results( $wpdb->prepare( "SELECT id, media_id FROM {$views} WHERE user_id = %d LIMIT %d", $user_id, $limit ) );
+		if ( ! $rows ) {
+			return 0;
+		}
+		$ids     = implode( ',', array_map( 'intval', wp_list_pluck( $rows, 'id' ) ) );
+		$media   = implode( ',', array_unique( array_map( 'intval', wp_list_pluck( $rows, 'media_id' ) ) ) );
+		$deleted = (int) $wpdb->query( "DELETE FROM {$views} WHERE id IN ( {$ids} )" ); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- lists of ints.
+		$wpdb->query( "UPDATE {$wpdb->prefix}mvs_media_stats s SET views = ( SELECT COUNT(*) FROM {$views} v WHERE v.media_id = s.media_id ) WHERE s.media_id IN ( {$media} )" ); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- lists of ints.
+		return $deleted;
+	}
+
+	/**
+	 * Delete a page of conversations with no participant left, and their messages.
+	 *
+	 * @param int $limit Page size.
+	 * @return int Conversations deleted.
+	 */
+	public function delete_empty_conversations( int $limit ): int {
+		global $wpdb;
+		$conversations = $wpdb->prefix . 'mvs_conversations';
+		$ids           = array_map( 'intval', (array) $wpdb->get_col( $wpdb->prepare( "SELECT c.id FROM {$conversations} c LEFT JOIN {$wpdb->prefix}mvs_conversation_participants p ON p.conversation_id = c.id WHERE p.conversation_id IS NULL LIMIT %d", $limit ) ) );
+		$deleted       = 0;
+		foreach ( $ids as $id ) {
+			$wpdb->delete( $wpdb->prefix . 'mvs_messages', array( 'conversation_id' => $id ), array( '%d' ) );
+			$deleted += (int) $wpdb->delete( $conversations, array( 'id' => $id ), array( '%d' ) );
+		}
+		return $deleted;
+	}
+
+	/**
+	 * Remove every push device of a departing user at once: no push may reach a phone of an account that is gone.
+	 * A member has a handful of devices, on an indexed column.
+	 *
+	 * @param int $user_id User.
+	 * @return int Rows deleted.
+	 */
+	public function delete_devices( int $user_id ): int {
+		global $wpdb;
+		return (int) $wpdb->delete( $wpdb->prefix . 'mvs_device_tokens', array( 'user_id' => $user_id ), array( '%d' ) );
+	}
+
+	/**
+	 * Whether a table holds a row matching a prepared member condition.
+	 *
+	 * @param string $table     Prefixed table name.
+	 * @param string $condition SQL condition, prepared by MemberDataMap::member_condition().
+	 * @return bool
+	 */
+	public function any_row( string $table, string $condition ): bool {
+		global $wpdb;
+		return (bool) $wpdb->get_var( "SELECT 1 FROM `{$table}` WHERE {$condition} LIMIT 1" ); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- prepared by MemberDataMap::member_condition().
+	}
+}

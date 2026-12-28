@@ -107,6 +107,11 @@ class NotificationService {
 			return false;
 		}
 
+		// A member paused for deletion gets no bell, push or email.
+		if ( \WPMediaVerse\Services\AccountDeletionService::is_paused( $user_id ) ) {
+			return false;
+		}
+
 		/**
 		 * Filters the allowed notification type list.
 		 *

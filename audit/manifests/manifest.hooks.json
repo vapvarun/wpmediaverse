@@ -44,7 +44,7 @@
       "type": "filter",
       "args_count": 1,
       "args_signature": [],
-      "where": "includes/Services/AccountDeletionService.php:104",
+      "where": "includes/Services/AccountDeletionService.php:110",
       "consumed_by": []
     },
     {
@@ -52,7 +52,7 @@
       "type": "action",
       "args_count": 1,
       "args_signature": [],
-      "where": "includes/Services/AccountDeletionService.php:216",
+      "where": "includes/Services/AccountDeletionService.php:425",
       "consumed_by": []
     },
     {
@@ -60,7 +60,7 @@
       "type": "action",
       "args_count": 1,
       "args_signature": [],
-      "where": "includes/Services/AccountDeletionService.php:244",
+      "where": "includes/Services/AccountDeletionService.php:860",
       "consumed_by": []
     },
     {
@@ -68,7 +68,7 @@
       "type": "filter",
       "args_count": 1,
       "args_signature": [],
-      "where": "includes/Services/AccountDeletionService.php:95",
+      "where": "includes/Services/AccountDeletionService.php:122",
       "consumed_by": []
     },
     {
@@ -76,7 +76,7 @@
       "type": "filter",
       "args_count": 2,
       "args_signature": [],
-      "where": "includes/Services/AccountDeletionService.php:300",
+      "where": "includes/Services/AccountDeletionService.php:190",
       "consumed_by": []
     },
     {
@@ -84,7 +84,7 @@
       "type": "action",
       "args_count": 2,
       "args_signature": [],
-      "where": "includes/Services/AccountDeletionService.php:177",
+      "where": "includes/Services/AccountDeletionService.php:368",
       "consumed_by": []
     },
     {
@@ -4241,6 +4241,46 @@
       "consumed_by": [
         "buddynext (planned 1.3.5)"
       ]
+    },
+    {
+      "name": "mvs_account_delete_wait",
+      "type": "filter",
+      "args_count": 2,
+      "args_signature": [],
+      "where": "includes/Services/AccountDeletionService.php:122",
+      "consumed_by": []
+    },
+    {
+      "name": "mvs_erase_user_pass",
+      "type": "filter",
+      "args_count": 5,
+      "args_signature": [],
+      "where": "includes/Services/AccountDeletionService.php:829",
+      "consumed_by": []
+    },
+    {
+      "name": "mvs_member_has_data",
+      "type": "filter",
+      "args_count": 2,
+      "args_signature": [],
+      "where": "includes/Services/AccountDeletionService.php:927",
+      "consumed_by": []
+    },
+    {
+      "name": "mvs_account_delete_batch",
+      "type": "filter",
+      "args_count": 1,
+      "args_signature": [],
+      "where": "includes/Services/AccountDeletionService.php:943",
+      "consumed_by": []
+    },
+    {
+      "name": "mvs_account_delete_gap",
+      "type": "filter",
+      "args_count": 1,
+      "args_signature": [],
+      "where": "includes/Services/AccountDeletionService.php:959",
+      "consumed_by": []
     }
   ],
   "generated": {

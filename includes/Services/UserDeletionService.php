@@ -104,7 +104,7 @@ class UserDeletionService {
 	 * @param int $user_id The departing member.
 	 * @return int[] Media ids that were reassigned and must NOT be cascaded.
 	 */
-	private function reassign_team_drive_media( int $user_id ): array {
+	public function reassign_team_drive_media( int $user_id ): array {
 		$repo = \WPMediaVerse\Core\Plugin::container()->get( 'media_repository' );
 		$rows = $repo->author_team_drive_media( $user_id );
 
@@ -225,17 +225,12 @@ class UserDeletionService {
 	}
 
 	/**
-	 * Clean up all MVS data owned by a deleted user.
+	 * Whoever deletes a user (wp-admin, WP-CLI, another plugin, the member's own deletion), clear what MediaVerse
+	 * stored for that id, in pages, in the background.
 	 *
-	 * Runs in two phases:
-	 *   1. Cascade-delete every media item the user owned (via \WPMediaVerse\Core\Plugin::container()->get( 'media_repository' )->delete_cascade,
-	 *      which reuses the centralised teardown for media-scoped rows).
-	 *   2. Purge rows that reference the user directly (reactions, favorites, follows, blocks,
-	 *      reports, access grants, mentions, conversation participation, messages).
-	 *
-	 * When the admin chose "Attribute all content to", phase 1 hands the media
-	 * to that member instead, as WordPress does with posts; only DM attachments,
-	 * which live inside the erased messages, still go.
+	 * What others depend on is handed over first, here: team-drive documents to the team (or an administrator),
+	 * each group chat the member ran to a new admin, and, when the admin chose "Attribute all content to", the
+	 * member's media to that person. Everything else goes in AccountDeletionService's one paged job.
 	 *
 	 * @param int      $user_id  User ID being deleted.
 	 * @param int|null $reassign Member receiving the content, or null to erase it.
@@ -244,182 +239,36 @@ class UserDeletionService {
 		if ( $user_id <= 0 ) {
 			return;
 		}
+		$container = \WPMediaVerse\Core\Plugin::container();
 
-		global $wpdb;
+		$this->reassign_team_drive_media( $user_id );
 
-		// Phase 1 — cascade-delete every media item owned by the user. Each
-		// call reuses \WPMediaVerse\Core\Plugin::container()->get( 'media_repository' )->delete_cascade(), which tears down
-		// access rules/grants, reactions, favorites, stats, etc.
-		// UNFILTERED on purpose — deleting an account must reach everything the
-		// person authored, whatever its privacy or status. See
-		// MediaRepository::author_media_ids().
-		$media_ids = \WPMediaVerse\Core\Plugin::container()
-			->get( 'media_repository' )
-			->author_media_ids( $user_id );
-
-		// Phase 1a — HAND BACK what was never personally theirs, before anything
-		// is deleted (§15 T1).
-		//
-		// A document uploaded into a Space belongs to that Space. The departing
-		// member is its author, not its owner, and the cascade below reads
-		// `post_author` alone — so leaving a team took the team's files with you.
-		// Silent, permanent, and triggered by an ordinary event: someone leaves.
-		//
-		// Reassignment rather than retention-in-place, because the row must stop
-		// naming a person who has been erased. The successor is asked for, never
-		// derived: MediaVerse does not know what a Space is, let alone who owns
-		// one. Anything not reassigned falls through to the cascade unchanged.
-		$reassigned = $this->reassign_team_drive_media( $user_id );
-
-		// Phase 1a (cont.) — the admin chose "Attribute all content to": everything else
-		// the member uploaded goes to that member instead of being erased. Space
-		// files were already handed to their Space above; this takes the rest.
 		$reassign = (int) $reassign;
 		if ( $reassign > 0 && $reassign !== $user_id && get_userdata( $reassign ) ) {
-			$container  = \WPMediaVerse\Core\Plugin::container();
-			$reassigned = array_merge( $reassigned, $container->get( 'media_repository' )->reassign_author_media( $user_id, $reassign ) );
-
+			$container->get( 'media_repository' )->reassign_author_media( $user_id, $reassign );
 			if ( $container->has( 'cache' ) ) {
 				$container->get( 'cache' )->flush_all();
 			}
 		}
 
-		if ( ! empty( $reassigned ) ) {
-			$media_ids = array_values( array_diff( $media_ids, $reassigned ) );
-		}
-
-		// Batched via Action Scheduler — running every delete_cascade() (file I/O + child-table deletes)
-		// inline on this request for a member with thousands of uploads would be
-		// big-site checklist item 3 in one hook.
-		$this->cascade_media_deletion( $user_id, $media_ids );
-
-		// Phase 1b — delete the user's albums and collections (CPTs). These were
-		// never removed, orphaning the album's mvs_album_items rows and (for
-		// collections) Pro's mvs_pro_collection_items rows (audit 2026-06-04,
-		// #12). wp_delete_post fires the before_delete_post handlers in
-		// PostTypes\Album / PostTypes\Collection, which do the custom-table
-		// cleanup + fire mvs_album_deleted / mvs_collection_deleted.
-		// Direct query on purpose: data-erasure must see every row regardless
-		// of query filters (multilingual or visibility plugins must not hide
-		// posts from the cleanup), matching the other queries in this service.
-		$cpt_ids = $wpdb->get_col( // phpcs:ignore WordPress.DB.DirectDatabaseQuery
-			$wpdb->prepare(
-				"SELECT ID FROM {$wpdb->posts} WHERE post_type IN ( 'mvs_album', 'mvs_collection' ) AND post_author = %d",
-				$user_id
-			)
-		);
-		foreach ( $cpt_ids as $cpt_id ) {
-			wp_delete_post( (int) $cpt_id, true );
-		}
-
-		// Capture the media this user VIEWED (on other people's media) before we
-		// delete those view rows, so we can recompute the affected aggregates
-		// afterwards — otherwise mvs_media_stats.views stays inflated by the
-		// deleted user forever (audit 2026-06-04, #28).
-		$viewed_media_ids = $wpdb->get_col( // phpcs:ignore WordPress.DB.DirectDatabaseQuery
-			$wpdb->prepare(
-				"SELECT DISTINCT media_id FROM {$wpdb->prefix}mvs_media_views WHERE user_id = %d",
-				$user_id
-			)
-		);
-
-		// Phase 2 - erase the member from every mapped table (Free's and every
-		// plugin's that adds to MemberDataMap), the same purge the privacy eraser
-		// runs. Rows a member does not own outright (reports, conversations they
-		// started, ledger rows) are kept and anonymised. Batched per pass, so it
-		// runs until a pass finds nothing; media is left to the cascade above.
-		// Groups this member ran: they leave first, which hands each one a new admin now. The purge below may
-		// finish in a background job, and a group must not wait for it without an admin.
+		// A group must not wait for the background job without an admin.
 		$messaging = \WPMediaVerse\Core\Plugin::messaging_service();
 		foreach ( $messaging->admin_group_ids( $user_id ) as $group_id ) {
 			$messaging->leave_conversation( $group_id, $user_id );
 		}
 
-		$this->purge_member_rows( $user_id );
-
-		// Conversations that just lost their last participant are dead shells:
-		// remove them and any residual messages. The per-user purge above clears
-		// participants + messages but never the thread row, so deleting every
-		// member of a conversation would leave an orphaned mvs_conversations
-		// row behind. This sweeps any now-empty thread (cheap; cleanup path only).
-		$empty_conversation_ids = $wpdb->get_col( // phpcs:ignore WordPress.DB.DirectDatabaseQuery
-			"SELECT c.id FROM {$wpdb->prefix}mvs_conversations c
-			 LEFT JOIN {$wpdb->prefix}mvs_conversation_participants p ON p.conversation_id = c.id
-			 WHERE p.conversation_id IS NULL" // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
-		);
-		foreach ( $empty_conversation_ids as $conversation_id ) {
-			$conversation_id = (int) $conversation_id;
-			$wpdb->delete( // phpcs:ignore WordPress.DB.DirectDatabaseQuery
-				$wpdb->prefix . 'mvs_messages',
-				array( 'conversation_id' => $conversation_id ),
-				array( '%d' )
-			);
-			$wpdb->delete( // phpcs:ignore WordPress.DB.DirectDatabaseQuery
-				$wpdb->prefix . 'mvs_conversations',
-				array( 'id' => $conversation_id ),
-				array( '%d' )
-			);
-		}
-
-		// Recompute view aggregates for media the deleted user had viewed, now
-		// that their raw mvs_media_views rows are gone — otherwise the public
-		// view count stays inflated by the deleted user (audit 2026-06-04, #28).
-		// The media itself belongs to OTHER (still-existing) users.
-		foreach ( $viewed_media_ids as $viewed_media_id ) {
-			$wpdb->query( // phpcs:ignore WordPress.DB.DirectDatabaseQuery
-				$wpdb->prepare(
-					"UPDATE {$wpdb->prefix}mvs_media_stats
-					SET views = ( SELECT COUNT(*) FROM {$wpdb->prefix}mvs_media_views WHERE media_id = %d )
-					WHERE media_id = %d",
-					(int) $viewed_media_id,
-					(int) $viewed_media_id
-				)
-			);
-		}
-
-		// Custom profile avatar — delete the attachment + its file. Without
-		// this the _mvs_custom_avatar attachment (and the uploaded image on
-		// disk) was orphaned on user deletion (audit 2026-06-04).
-		$mvs_container = \WPMediaVerse\Core\Plugin::container();
-		if ( $mvs_container->has( 'profile' ) ) {
-			$mvs_container->get( 'profile' )->delete_avatar( $user_id );
-		}
+		( new \WPMediaVerse\Repository\MemberEraseRepository() )->delete_devices( $user_id );
+		$container->get( 'account_deletion' )->queue_erase( $user_id );
 
 		/**
-		 * Fires after a user's wpmediaverse data has been purged.
+		 * Fires after a user's MediaVerse data was handed over and its deletion queued.
 		 *
 		 * @since 1.1.2
+		 * @since 2.8.3 The rows go in a background job that starts now; `mvs_erase_user_pass` sees each page.
 		 *
 		 * @param int $user_id Deleted user ID.
 		 */
 		do_action( 'mvs_user_data_purged', $user_id );
-	}
-
-	/**
-	 * Cascade-delete a user's media, batched via Action Scheduler when it is
-	 * available, synchronous otherwise (headless / no AS runner).
-	 *
-	 * @since 2.6.0
-	 *
-	 * @param int   $user_id   Deleted user id (carried through for logging/reschedule).
-	 * @param int[] $media_ids Media ids owned by the user.
-	 */
-	private function cascade_media_deletion( int $user_id, array $media_ids ): void {
-		if ( empty( $media_ids ) ) {
-			return;
-		}
-
-		// Only the user id: each batch re-reads what is still theirs. The id
-		// list must not travel in the job: Action Scheduler refuses
-		// arguments over 8,000 characters, so deleting a member with ~1,100+
-		// media would throw out of the delete.
-		if ( \WPMediaVerse\Core\Jobs::async( self::CASCADE_HOOK, array( $user_id ) ) ) {
-			return;
-		}
-
-		foreach ( $media_ids as $media_id ) {
-			\WPMediaVerse\Core\Plugin::container()->get( 'media_repository' )->delete_cascade( (int) $media_id );
-		}
 	}
 
 	/**

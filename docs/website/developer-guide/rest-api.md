@@ -1346,34 +1346,41 @@ Always send this over HTTPS. Store the returned credential in the platform keych
 
 ## Account
 
-### DELETE /me
+### POST /account/delete
 
-Schedule deletion of the authenticated member's own account.
+Start deleting the authenticated member's own account. The app (or website) shows a warning first; this call is the final confirm.
 
-**Auth:** Authenticated.
+**Auth:** Authenticated. Not available to administrators (`403` `mvs_delete_forbidden`).
 
 | Parameter | Type | Required | Description |
 |-----------|------|----------|-------------|
-| `confirm` | string | yes | Must be the literal string `DELETE`. |
-| `password` | string | conditional | The account password, re-entered. Required unless `mvs_account_deletion_password_required` is filtered to `false`. |
+| `password` | string | yes, unless `method` is `email` | The account password. |
+| `method` | string | no | `password` (default) or `email`. With `email`, WordPress emails its privacy confirmation link to the account address; opening it starts the wait. For members who signed up with Google or Apple, or forgot their password. |
 
-Deletion is not immediate. The request starts a grace period (default 30 days, filterable via `mvs_account_deletion_grace_days`; return `0` to delete on request). During the grace period the member can still cancel.
+Responses:
 
-Returns `403` `mvs_account_deletion_disabled` when the site has turned account deletion off (`mvs_account_deletion_allowed`, which BuddyNext answers with its own setting). `features.account_deletion` in `/app/config` says the same, so an app can hide the option.
+- `200` with `status: scheduled`: the account is paused at once and deleted after a 7-day wait (`mvs_account_delete_wait`, seconds). The member gets one email with the date and a Cancel link.
+- `200` with `status: pending`: (`method=email`) the confirmation link was sent; nothing changes until it is opened.
+- `403` `mvs_bad_password`: wrong password.
+- `429` `mvs_rate_limited`: too many tries. Password tries (5 an hour) and email links (3 an hour) are counted per member, before the password is checked.
+- `409` `mvs_request_open`: the site owner already filed an erasure request for this address.
+- `403` `mvs_account_deletion_disabled`: the site turned account deletion off (`mvs_account_deletion_allowed`, which BuddyNext answers with its own setting). `features.account_deletion` in `/app/config` says the same, and `features.account_deletion_notice` holds the wording for the warning screen.
 
-### GET /me/deletion
+A legacy `confirm` field is ignored. While paused, the member can sign in but every other write answers `403` `mvs_account_paused`, and their profile, media and messages are hidden from everyone else. After the wait, one background job deletes everything they posted in pages and then deletes the account; content they authored outside MediaVerse goes to the first administrator. Messages they sent stay in the other person's conversation, from a deleted account.
 
-Return the authenticated member's pending deletion request, if any - including when it is scheduled to execute.
+### GET /account/delete
 
-**Auth:** Authenticated.
+Where the member's deletion stands: `status` is `active`, `scheduled` (with `delete_after`, `scheduled_for` and `can_cancel`) or `deleting` (started, no way back), plus `message`, the plugin's wording.
 
-### DELETE /me/deletion
+### POST /account/delete/cancel
 
-Cancel a pending deletion request and restore the account to normal standing.
+Cancel a pending deletion: the account works again at once. `409` once deleting has started, `404` when nothing is waiting.
 
-**Auth:** Authenticated.
+### DELETE /me, GET /me/deletion, DELETE /me/deletion
 
-> These three routes are the member-facing half of GDPR erasure. The admin-facing export and erasure tools are covered in [GDPR & Privacy](../features/gdpr-privacy.md).
+The 2.1 names of the three calls above, kept for apps already installed. `DELETE /me` takes `password`.
+
+> These routes are the member-facing half of GDPR erasure. The admin-facing export and erasure tools are covered in [GDPR & Privacy](../features/gdpr-privacy.md).
 
 ### GET /me/transactions
 
