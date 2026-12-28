@@ -227,6 +227,48 @@ class MessageRepository {
 	}
 
 	/**
+	 * A whole message row, whatever its state.
+	 *
+	 * @since 2.8.3
+	 *
+	 * @param int $message_id Message id.
+	 * @return object|null Null when it is gone.
+	 */
+	public function find( int $message_id ): ?object {
+		global $wpdb;
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery
+		$msg = $wpdb->get_row( $wpdb->prepare( "SELECT * FROM {$wpdb->prefix}mvs_messages WHERE id = %d", $message_id ) );
+		return $msg ? $msg : null;
+	}
+
+	/**
+	 * Save an edited message's words and its metadata (edit time, earlier wordings).
+	 *
+	 * @since 2.8.3
+	 *
+	 * @param int    $message_id Message id.
+	 * @param string $content    The new words.
+	 * @param string $metadata   Metadata JSON.
+	 * @param string $now        UTC time of the edit; also the row's updated_at, which open threads poll.
+	 * @return bool Whether the row changed.
+	 */
+	public function save_edit( int $message_id, string $content, string $metadata, string $now ): bool {
+		global $wpdb;
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery
+		return (bool) $wpdb->update(
+			$wpdb->prefix . 'mvs_messages',
+			array(
+				'content'    => $content,
+				'metadata'   => $metadata,
+				'updated_at' => $now,
+			),
+			array( 'id' => $message_id ),
+			array( '%s', '%s', '%s' ),
+			array( '%d' )
+		);
+	}
+
+	/**
 	 * The newest message of a conversation a reader still sees, or null.
 	 *
 	 * @since 2.8.3

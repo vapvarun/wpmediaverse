@@ -9,7 +9,7 @@
  * - Toast notifications
  *
  * @package WPMediaVerse
- * @version 2.8.1
+ * @version 2.8.3
  */
 
 defined( 'ABSPATH' ) || exit;

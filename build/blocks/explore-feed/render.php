@@ -66,7 +66,7 @@ $mvs_classes = trim(
 		)
 	)
 );
-$wrapper  = get_block_wrapper_attributes( array( 'class' => $mvs_classes ) );
+$wrapper  = empty( $mvs_shortcode_context ) ? get_block_wrapper_attributes( array( 'class' => $mvs_classes ) ) : 'class="' . esc_attr( $mvs_classes ) . '"';
 $rest_url = esc_url( rest_url( 'mvs/v1/media' ) );
 
 // i18n for the mvs/explore-feed store (script module — English-locked __()). Seed

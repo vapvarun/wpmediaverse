@@ -7,7 +7,7 @@
  * Override by copying to your-theme/wpmediaverse/explore.php
  *
  * @package WPMediaVerse
- * @version 2.8.2
+ * @version 2.8.3
  */
 
 defined( 'ABSPATH' ) || exit;

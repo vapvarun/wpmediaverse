@@ -117,6 +117,7 @@ class MessagingController extends WP_REST_Controller {
 		$this->register_conversation_routes();
 		$this->register_thread_routes();
 		$this->register_message_action_routes();
+		$this->register_request_and_upload_routes();
 	}
 
 	/**
@@ -331,8 +332,8 @@ class MessagingController extends WP_REST_Controller {
 	}
 
 	/**
-	 * What a member does with messages and threads: delete, unsend, read, typing, reactions, the poll, unread
-	 * count, message requests and attachment upload.
+	 * What a member does with messages and threads: edit, delete, unsend, read, typing, reactions, the poll and
+	 * the unread count.
 	 */
 	private function register_message_action_routes(): void {
 		// PATCH /messages/{id} edits it; DELETE /messages/{id} deletes it for everyone, or with for=me from the caller's own view.
@@ -460,7 +461,12 @@ class MessagingController extends WP_REST_Controller {
 				'permission_callback' => array( $this, 'check_auth' ),
 			)
 		);
+	}
 
+	/**
+	 * Message requests (accept, decline) and the attachment upload.
+	 */
+	private function register_request_and_upload_routes(): void {
 		// POST /conversations/{id}/accept
 		register_rest_route(
 			$this->namespace,

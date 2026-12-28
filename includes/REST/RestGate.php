@@ -292,6 +292,13 @@ final class RestGate {
 				'mode'     => 'gated',
 				'resolver' => 'conversation_peers',
 			),
+			// Editing a sent message puts new words in front of the other member, the same as sending one.
+			array(
+				'pattern'  => '#^/mvs/v1/messages/(\d+)$#',
+				'methods'  => array( 'PATCH' ),
+				'mode'     => 'gated',
+				'resolver' => 'message_peers',
+			),
 			// Reacting to a message someone sent you. Same shape as reacting to
 			// their media, and it was missed for the same reason: the block gate
 			// was applied per-controller instead of per-route.

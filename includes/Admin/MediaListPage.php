@@ -159,43 +159,7 @@ class MediaListPage {
 							<?php wp_nonce_field( 'mvs_bulk_media', 'mvs_bulk_nonce' ); ?>
 						</div>
 						<div class="alignleft actions">
-							<select name="media_type" aria-label="<?php esc_attr_e( 'Filter by type', 'wpmediaverse' ); ?>">
-								<option value=""><?php esc_html_e( 'All Types', 'wpmediaverse' ); ?></option>
-								<?php
-								// Documents are NOT offered here. They have their own menu
-								// (page=mvs-documents), their own categorisation, and their own
-								// listing that renders them as rows with a type chip - a media
-								// grid draws pictures and a PDF has none. Owner, 2026-09-13:
-								// "Documents categorization is different as we already have
-								// different menu for it, do not mix files with media." Same
-								// call as Activator's "documents get their OWN listing page,
-								// not a corner of Explore" (2026-08-09).
-								//
-								// The one exception is an owner who ALREADY has the filter
-								// applied: leaving it out of the list then would blank their
-								// current view with no way back to it.
-								$mvs_types = array( 'image', 'video', 'audio' );
-								if ( 'document' === $type_filter ) {
-									$mvs_types[] = 'document';
-								}
-								?>
-								<?php foreach ( $mvs_types as $t ) : ?>
-									<option value="<?php echo esc_attr( $t ); ?>" <?php selected( $type_filter, $t ); ?>><?php echo esc_html( self::type_label( $t ) ); ?></option>
-								<?php endforeach; ?>
-							</select>
-							<select name="privacy" aria-label="<?php esc_attr_e( 'Filter by privacy', 'wpmediaverse' ); ?>">
-								<option value=""><?php esc_html_e( 'All Privacy', 'wpmediaverse' ); ?></option>
-								<?php
-								// Only levels this site's media actually uses (plus the active filter).
-								$mvs_privacy_in_use = \WPMediaVerse\Core\Plugin::container()->get( 'admin_aggregates' )->privacy_levels_in_use();
-								if ( '' !== $privacy_filter ) {
-									$mvs_privacy_in_use[] = $privacy_filter;
-								}
-								foreach ( array_unique( $mvs_privacy_in_use ) as $p ) :
-									?>
-									<option value="<?php echo esc_attr( $p ); ?>" <?php selected( $privacy_filter, $p ); ?>><?php echo esc_html( \WPMediaVerse\Core\TemplateHelpers::privacy_label( $p ) ); ?></option>
-								<?php endforeach; ?>
-							</select>
+							<?php self::render_filter_selects( $type_filter, $privacy_filter ); ?>
 							<?php submit_button( __( 'Filter', 'wpmediaverse' ), '', 'filter_action', false ); ?>
 						</div>
 
@@ -287,6 +251,56 @@ class MediaListPage {
 				</div>
 			</form>
 		</div>
+		<?php
+	}
+
+	/**
+	 * The type and privacy filters above the list.
+	 *
+	 * @since 2.8.3
+	 *
+	 * @param string $type_filter    Type being filtered on, or ''.
+	 * @param string $privacy_filter Privacy level being filtered on, or ''.
+	 */
+	private static function render_filter_selects( string $type_filter, string $privacy_filter ): void {
+		?>
+		<select name="media_type" aria-label="<?php esc_attr_e( 'Filter by type', 'wpmediaverse' ); ?>">
+			<option value=""><?php esc_html_e( 'All Types', 'wpmediaverse' ); ?></option>
+			<?php
+			// Documents are NOT offered here. They have their own menu
+			// (page=mvs-documents), their own categorisation, and their own
+			// listing that renders them as rows with a type chip - a media
+			// grid draws pictures and a PDF has none. Owner, 2026-09-13:
+			// "Documents categorization is different as we already have
+			// different menu for it, do not mix files with media." Same
+			// call as Activator's "documents get their OWN listing page,
+			// not a corner of Explore" (2026-08-09).
+			//
+			// The one exception is an owner who ALREADY has the filter
+			// applied: leaving it out of the list then would blank their
+			// current view with no way back to it.
+			$mvs_types = array( 'image', 'video', 'audio' );
+			if ( 'document' === $type_filter ) {
+				$mvs_types[] = 'document';
+			}
+			?>
+			<?php foreach ( $mvs_types as $t ) : ?>
+				<option value="<?php echo esc_attr( $t ); ?>" <?php selected( $type_filter, $t ); ?>><?php echo esc_html( self::type_label( $t ) ); ?></option>
+			<?php endforeach; ?>
+		</select>
+		<select name="privacy" aria-label="<?php esc_attr_e( 'Filter by privacy', 'wpmediaverse' ); ?>">
+			<option value=""><?php esc_html_e( 'All Privacy', 'wpmediaverse' ); ?></option>
+			<?php
+			// Only levels this site's media actually uses (plus the active filter).
+			$mvs_privacy_in_use = \WPMediaVerse\Core\Plugin::container()->get( 'admin_aggregates' )->privacy_levels_in_use();
+			if ( '' !== $privacy_filter ) {
+				$mvs_privacy_in_use[] = $privacy_filter;
+			}
+			foreach ( array_unique( $mvs_privacy_in_use ) as $p ) :
+				?>
+				<option value="<?php echo esc_attr( $p ); ?>" <?php selected( $privacy_filter, $p ); ?>><?php echo esc_html( \WPMediaVerse\Core\TemplateHelpers::privacy_label( $p ) ); ?></option>
+			<?php endforeach; ?>
+		</select>
 		<?php
 	}
 

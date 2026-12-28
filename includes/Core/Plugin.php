@@ -1704,6 +1704,39 @@ class Plugin {
 	}
 
 	/**
+	 * The album reorder control's script and its words. Registered only; an album page enqueues it.
+	 *
+	 * @since 2.8.3
+	 */
+	private static function register_album_order_script(): void {
+		wp_register_script(
+			'mvs-album-order',
+			MVS_PLUGIN_URL . 'assets/js/frontend/album-order.js',
+			array( 'mvs-rest' ),
+			self::asset_version( 'assets/js/frontend/album-order.js' ),
+			array(
+				'in_footer' => true,
+				'strategy'  => 'defer',
+			)
+		);
+		wp_localize_script(
+			'mvs-album-order',
+			'mvsAlbumOrder',
+			array(
+				'i18n' => array(
+					'reorder'  => __( 'Reorder', 'wpmediaverse' ),
+					'done'     => __( 'Done', 'wpmediaverse' ),
+					'help'     => __( 'Drag an item, or use its arrows. Changes save as you go.', 'wpmediaverse' ),
+					/* translators: 1: the item's new place, 2: how many items are shown. */
+					'position' => __( 'Moved to %1$s of %2$s.', 'wpmediaverse' ),
+					'saved'    => __( 'New order saved.', 'wpmediaverse' ),
+					'failed'   => __( 'Could not save the new order, so it was put back.', 'wpmediaverse' ),
+				),
+			)
+		);
+	}
+
+	/**
 	 * Enqueue frontend styles and scripts on MVS pages.
 	 */
 	public static function enqueue_frontend_assets(): void {
@@ -2188,31 +2221,7 @@ class Plugin {
 			)
 		);
 
-		wp_register_script(
-			'mvs-album-order',
-			MVS_PLUGIN_URL . 'assets/js/frontend/album-order.js',
-			array( 'mvs-rest' ),
-			self::asset_version( 'assets/js/frontend/album-order.js' ),
-			array(
-				'in_footer' => true,
-				'strategy'  => 'defer',
-			)
-		);
-		wp_localize_script(
-			'mvs-album-order',
-			'mvsAlbumOrder',
-			array(
-				'i18n' => array(
-					'reorder'  => __( 'Reorder', 'wpmediaverse' ),
-					'done'     => __( 'Done', 'wpmediaverse' ),
-					'help'     => __( 'Drag an item, or use its arrows. Changes save as you go.', 'wpmediaverse' ),
-					/* translators: 1: the item's new place, 2: how many items are shown. */
-					'position' => __( 'Moved to %1$s of %2$s.', 'wpmediaverse' ),
-					'saved'    => __( 'New order saved.', 'wpmediaverse' ),
-					'failed'   => __( 'Could not save the new order, so it was put back.', 'wpmediaverse' ),
-				),
-			)
-		);
+		self::register_album_order_script();
 
 		// BP-integration script — wires up per-item delete/edit actions on
 		// owner-visible grid cards. Declares `mvs-lucide` as a dep so the

@@ -91,7 +91,7 @@ $mvs_classes = trim(
 		)
 	)
 );
-$wrapper = get_block_wrapper_attributes( array( 'class' => $mvs_classes ) );
+$wrapper = empty( $mvs_shortcode_context ) ? get_block_wrapper_attributes( array( 'class' => $mvs_classes ) ) : 'class="' . esc_attr( $mvs_classes ) . '"';
 
 // Empty state — no user resolvable.
 if ( $mvs_member_resolved_user_id <= 0 ) {

@@ -902,6 +902,38 @@ class Shortcodes {
 	}
 
 	/**
+	 * A drive view of the documents shortcode (a folder, or a root such as `shared`), which Pro's drive renders.
+	 *
+	 * @param string $drive   Drive key, e.g. 'my-drive'.
+	 * @param array  $args    Listing args; the page is added from the request.
+	 * @param string $missing What an editor is told when nothing renders it (Pro absent).
+	 * @return string
+	 */
+	private function drive_listing( string $drive, array $args, string $missing ): string {
+		$args['page'] = max( 1, (int) ( $_GET['doc_page'] ?? 1 ) ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+
+		/**
+		 * Filters the HTML of a document drive listing.
+		 *
+		 * Free's dashboard and the [mvs_documents] shortcode ask; Pro answers. Empty means there is
+		 * no Documents engine on the site.
+		 *
+		 * @since 2.4.0
+		 *
+		 * @param string $html  Default ''.
+		 * @param string $drive Drive key, e.g. 'my-drive'.
+		 * @param array  $args  Listing args: folder, page.
+		 */
+		$html = (string) apply_filters( 'mvs_documents_drive_html', '', $drive, $args );
+
+		// Empty means nothing can render it here. Saying so to an editor beats printing nothing and looking broken.
+		if ( '' === $html ) {
+			return current_user_can( 'manage_options' ) ? '<p class="mvs-documents__notice">' . esc_html( $missing ) . '</p>' : '';
+		}
+		return $html;
+	}
+
+	/**
 	 * Render the [mvs_documents] shortcode — the public document listing.
 	 *
 	 * Documents get their own page rather than a corner of Explore (owner,
@@ -968,37 +1000,7 @@ class Shortcodes {
 		$mvs_doc_folder_att = (int) $atts['folder'];
 
 		if ( $mvs_doc_folder_att > 0 ) {
-			/**
-			 * Filters the HTML of a document drive listing.
-			 *
-			 * Free's dashboard and the [mvs_documents] shortcode ask; Pro answers. Empty means there is
-			 * no Documents engine on the site.
-			 *
-			 * @since 2.4.0
-			 *
-			 * @param string $html  Default ''.
-			 * @param string $drive Drive key, e.g. 'my-drive'.
-			 * @param array  $args  Listing args: folder, page.
-			 */
-			$mvs_doc_folder_html = (string) apply_filters(
-				'mvs_documents_drive_html',
-				'',
-				'my-drive',
-				array(
-					'folder' => $mvs_doc_folder_att,
-					'page'   => max( 1, (int) ( $_GET['doc_page'] ?? 1 ) ), // phpcs:ignore WordPress.Security.NonceVerification.Recommended
-				)
-			);
-
-			// Empty means nothing can render a folder here — Pro absent. Saying
-			// so to an editor beats printing nothing and looking broken.
-			if ( '' === $mvs_doc_folder_html ) {
-				return current_user_can( 'manage_options' )
-					? '<p class="mvs-documents__notice">' . esc_html__( 'Folder listings need MediaVerse Pro.', 'wpmediaverse' ) . '</p>'
-					: '';
-			}
-
-			return $mvs_doc_folder_html;
+			return $this->drive_listing( 'my-drive', array( 'folder' => $mvs_doc_folder_att ), __( 'Folder listings need MediaVerse Pro.', 'wpmediaverse' ) );
 		}
 
 		$mvs_doc_per_page = max( 1, min( 100, (int) $atts['per_page'] ) );
@@ -1037,23 +1039,7 @@ class Shortcodes {
 		// stays: it still answers when that redirect is filtered off, when there
 		// is no dashboard page, and for themes/embeds that call the shortcode.
 		if ( '' !== $mvs_doc_root ) {
-			/** This filter is documented in includes/Shortcodes/Shortcodes.php */
-			$mvs_doc_root_html = (string) apply_filters(
-				'mvs_documents_drive_html',
-				'',
-				$mvs_doc_root,
-				array(
-					'page' => max( 1, (int) ( $_GET['doc_page'] ?? 1 ) ), // phpcs:ignore WordPress.Security.NonceVerification.Recommended
-				)
-			);
-
-			if ( '' === $mvs_doc_root_html ) {
-				return current_user_can( 'manage_options' )
-					? '<p class="mvs-documents__notice">' . esc_html__( 'This drive view needs MediaVerse Pro.', 'wpmediaverse' ) . '</p>'
-					: '';
-			}
-
-			return $mvs_doc_root_html;
+			return $this->drive_listing( $mvs_doc_root, array(), __( 'This drive view needs MediaVerse Pro.', 'wpmediaverse' ) );
 		}
 
 		if ( wp_script_is( 'mvs-lucide', 'registered' ) ) {
