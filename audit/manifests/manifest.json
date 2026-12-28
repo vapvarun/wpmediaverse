@@ -7088,7 +7088,7 @@
       ],
       "qa_bounces": [
         "Dashboard album Edit reads GET /albums/{id} for its selection; filter mvs_album_list_include_items",
-        "MemberPurger routes mvs_media_index through delete_cascade (batch 50); skips while UserDeletionService::cascade_pending()",
+        "MemberPurger routes mvs_media_index through delete_cascade (batch 50); the delete job passes its own batch and clears media, views and threads itself",
         "Migrator::acquire_lock() wraps WP_Upgrader::create_lock (LOCK_NAME mvs_migrator)",
         "bp-tab-upload.js uses mvsRest.uploadMedia (fields.extra)",
         "admin_media_list and privacy_levels_in_use leave out 'dm'",

@@ -340,29 +340,47 @@ class AccountDeletionWaitTest extends WP_UnitTestCase {
 		);
 	}
 
-	public function test_email_cancel_link_works_signed_out_once(): void {
+	public function test_email_cancel_link_shows_a_form_and_cancels_only_on_post(): void {
 		wp_set_current_user( $this->member );
 		$this->service()->request( $this->member, 'pw-12345' );
 		$url = AccountDeletionService::cancel_url( $this->member );
 		wp_set_current_user( 0 );
 		parse_str( (string) wp_parse_url( $url, PHP_URL_QUERY ), $args );
-		$_REQUEST = $args;
-		$_GET     = $args;
 		add_filter( 'wp_die_handler', array( $this, 'die_handler' ) );
+
+		// A link scanner (or the member) opens the link: a one-button form, nothing cancelled.
+		$_SERVER['REQUEST_METHOD'] = 'GET';
+		$_GET                      = $args;
+		$_REQUEST                  = $args;
+		$this->assertStringContainsString( 'method="post"', $this->die_message() );
+		$this->assertGreaterThan( time(), AccountDeletionService::delete_after( $this->member ), 'A GET cancelled the deletion.' );
+
+		// The button posts the key: cancelled.
+		$_SERVER['REQUEST_METHOD'] = 'POST';
+		$_GET                      = array();
+		$_POST                     = $args;
+		$_REQUEST                  = $args;
+		$this->die_message();
+		$this->assertSame( 0, AccountDeletionService::delete_after( $this->member ) );
+		$this->assertCancelEmail();
+		$_REQUEST                  = array();
+		$_POST                     = array();
+		$_SERVER['REQUEST_METHOD'] = 'GET';
+	}
+
+	/** Run the cancel handler and return what wp_die() was given. */
+	private function die_message(): string {
 		try {
 			$this->service()->handle_cancel_post();
 		} catch ( \WPDieException $e ) {
-			unset( $e );
+			return $e->getMessage();
 		}
-		$this->assertSame( 0, AccountDeletionService::delete_after( $this->member ) );
-		$this->assertCancelEmail();
-		$_REQUEST = array();
-		$_GET     = array();
+		return '';
 	}
 
 	public function die_handler(): callable {
-		return static function () {
-			throw new \WPDieException( 'died' );
+		return static function ( $message = '' ) {
+			throw new \WPDieException( is_string( $message ) ? $message : 'died' ); // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- a test reads it back.
 		};
 	}
 
@@ -486,7 +504,6 @@ class AccountDeletionWaitTest extends WP_UnitTestCase {
 		reset_phpmailer_instance();
 		$moderation = Plugin::container()->get( 'admin.member_moderation' );
 		$cancel     = new \ReflectionMethod( $moderation, 'cancel_deletion' );
-		$cancel->setAccessible( true );
 		$this->assertTrue( $cancel->invoke( $moderation, $this->member ) );
 		$this->assertCancelEmail();
 	}
@@ -503,5 +520,201 @@ class AccountDeletionWaitTest extends WP_UnitTestCase {
 		$this->assertSame( 200, $server->dispatch( new WP_REST_Request( 'GET', '/mvs/v1/account/delete' ) )->get_status() );
 		$this->assertSame( 200, $server->dispatch( new WP_REST_Request( 'POST', '/mvs/v1/account/delete/cancel' ) )->get_status() );
 		$this->assertSame( 200, $server->dispatch( new WP_REST_Request( 'POST', '/wp/v2/users/me' ) )->get_status(), 'Writes come back after the cancel.' );
+	}
+
+	public function test_paused_member_can_revoke_the_app_password_to_sign_out(): void {
+		add_filter( 'wp_is_application_passwords_available', '__return_true' );
+		$created = \WP_Application_Passwords::create_new_application_password( $this->member, array( 'name' => 'app' ) );
+		wp_set_current_user( $this->member );
+		$this->service()->request( $this->member, 'pw-12345' );
+		$response = rest_get_server()->dispatch( new WP_REST_Request( 'DELETE', '/wp/v2/users/me/application-passwords/' . $created[1]['uuid'] ) );
+		$this->assertSame( 200, $response->get_status(), wp_json_encode( $response->get_data() ) );
+		$this->assertEmpty( \WP_Application_Passwords::get_user_application_passwords( $this->member ) );
+	}
+
+	/** Every registered eraser, the way Tools > Erase Personal Data runs them, then core completes the request. */
+	private function erase_in_tools( int $request_id ): array {
+		$email    = get_userdata( $this->member )->user_email;
+		$messages = array();
+		foreach ( apply_filters( 'wp_privacy_personal_data_erasers', array() ) as $eraser ) { // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- core hook.
+			for ( $page = 1; $page < 50; $page++ ) {
+				$result   = call_user_func( $eraser['callback'], $email, $page );
+				$messages = array_merge( $messages, (array) $result['messages'] );
+				if ( $result['done'] ) {
+					break;
+				}
+			}
+		}
+		_wp_privacy_completed_request( $request_id );
+		return $messages;
+	}
+
+	public function test_erase_in_tools_during_the_wait_erases_nothing_and_the_job_still_deletes(): void {
+		global $wpdb;
+		$seeded = $this->seed( 3 );
+		wp_set_current_user( $this->member );
+		$this->service()->request( $this->member, 'pw-12345' );
+		$request_id = (int) get_option( 'mvs_erase_' . $this->member )['request'];
+
+		$messages = $this->erase_in_tools( $request_id );
+
+		$this->assertSame( 3, $this->count_rows( 'mvs_media_index', 'post_author', $this->member ), 'Media went before the wait ended.' );
+		$this->assertSame( (string) $this->member, (string) $wpdb->get_var( $wpdb->prepare( "SELECT sender_id FROM {$wpdb->prefix}mvs_messages WHERE id = %d", $seeded['sent'] ) ), 'Messages went before the wait ended.' );
+		$this->assertCount( 1, array_filter( $messages, static fn( $m ) => false !== strpos( $m, 'asked to delete their own account' ) ), 'The owner is told the date once.' );
+		$this->assertGreaterThan( time(), AccountDeletionService::delete_after( $this->member ) );
+
+		// After the wait the job still deletes everything and the account: never unpauses.
+		$this->run_job( $this->member );
+		$this->assertFalse( get_userdata( $this->member ), 'The account was left behind.' );
+		$this->assertSame( 0, $this->count_rows( 'mvs_media_index', 'post_author', $this->member ) );
+	}
+
+	public function test_email_link_needs_the_member_signed_in(): void {
+		wp_set_current_user( $this->member );
+		$this->service()->send_link( $this->member );
+		$request_id = (int) get_posts(
+			array(
+				'post_type'   => 'user_request',
+				'post_status' => 'request-pending',
+				'fields'      => 'ids',
+			)
+		)[0];
+		add_filter( 'wp_die_handler', array( $this, 'die_handler' ) );
+		foreach ( array( 0, $this->friend ) as $visitor ) {
+			wp_set_current_user( $visitor );
+			try {
+				do_action( 'user_request_action_confirmed', $request_id ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- core hook.
+				$this->fail( 'No sign-in page.' );
+			} catch ( \WPDieException $e ) {
+				$this->assertStringContainsString( 'Sign in', $e->getMessage() );
+			}
+			$this->assertSame( 'request-pending', get_post_status( $request_id ) );
+			$this->assertSame( 0, AccountDeletionService::delete_after( $this->member ) );
+		}
+	}
+
+	public function test_email_link_counts_only_for_the_current_address(): void {
+		global $wpdb;
+		wp_set_current_user( $this->member );
+		$this->service()->send_link( $this->member );
+		$pending = static fn() => get_posts(
+			array(
+				'post_type'   => 'user_request',
+				'post_status' => 'request-pending',
+				'fields'      => 'ids',
+			)
+		);
+		$this->assertCount( 1, $pending() );
+
+		// The member changes their address: the link sent to the old one is withdrawn.
+		wp_update_user(
+			array(
+				'ID'         => $this->member,
+				'user_email' => 'new-address@example.org',
+			)
+		);
+		$this->assertCount( 0, $pending(), 'The old address\'s link still stands.' );
+
+		// An address changed without the profile hook: the old link opens, but no wait starts.
+		$this->service()->send_link( $this->member );
+		$request_id = (int) $pending()[0];
+		$wpdb->update( $wpdb->users, array( 'user_email' => 'third@example.org' ), array( 'ID' => $this->member ) );
+		clean_user_cache( $this->member );
+		do_action( 'user_request_action_confirmed', $request_id ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- core hook.
+		$this->assertSame( 0, AccountDeletionService::delete_after( $this->member ) );
+	}
+
+	public function test_the_batch_filter_reaches_every_table(): void {
+		global $wpdb;
+		$this->seed( 0 );
+		$friend_media = (int) $wpdb->get_var( $wpdb->prepare( "SELECT id FROM {$wpdb->prefix}mvs_media_index WHERE post_author = %d", $this->friend ) );
+		for ( $i = 2; $i < 7; $i++ ) {
+			$wpdb->insert(
+				$wpdb->prefix . 'mvs_favorites',
+				array(
+					'media_id'   => $friend_media + $i,
+					'user_id'    => $this->member,
+					'created_at' => current_time( 'mysql', true ),
+				)
+			);
+		}
+		$this->assertSame( 5, $this->count_rows( 'mvs_favorites', 'user_id', $this->member ) );
+		add_filter( 'mvs_account_delete_batch', static fn() => 2 );
+		wp_set_current_user( $this->member );
+		$this->service()->request( $this->member, 'pw-12345' );
+		update_user_option( $this->member, AccountDeletionService::PAUSE_OPTION, time() - 1 );
+		$this->run_through_scheduler( $this->member );
+		$this->assertSame( 3, $this->count_rows( 'mvs_favorites', 'user_id', $this->member ), 'One page took more than the batch.' );
+	}
+
+	public function test_the_job_sweeps_only_the_members_own_emptied_threads(): void {
+		global $wpdb;
+		$seeded = $this->seed( 0 );
+		// Somebody else's thread with nobody left: not the member's job to delete.
+		$wpdb->insert(
+			$wpdb->prefix . 'mvs_conversations',
+			array(
+				'type'       => 'direct',
+				'created_by' => $this->friend,
+				'created_at' => current_time( 'mysql', true ),
+			)
+		);
+		$stranger = (int) $wpdb->insert_id;
+		// The friend already left the member's thread, so the member leaving empties it.
+		$thread = (int) $wpdb->get_var( $wpdb->prepare( "SELECT conversation_id FROM {$wpdb->prefix}mvs_messages WHERE id = %d", $seeded['sent'] ) );
+		$wpdb->delete(
+			$wpdb->prefix . 'mvs_conversation_participants',
+			array(
+				'conversation_id' => $thread,
+				'user_id'         => $this->friend,
+			)
+		);
+
+		wp_delete_user( $this->member );
+		$this->run_job( $this->member );
+
+		$this->assertSame( 1, (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM {$wpdb->prefix}mvs_conversations WHERE id = %d", $stranger ) ), 'Another member\'s thread was swept.' );
+		$this->assertSame( 0, (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM {$wpdb->prefix}mvs_conversations WHERE id = %d", $thread ) ), 'The thread the member emptied stayed.' );
+	}
+
+	/** An avatar attachment of this site, by $author, set as the member's custom avatar. */
+	private function avatar( int $author ): int {
+		$id = self::factory()->attachment->create(
+			array(
+				'post_author'    => $author,
+				'post_mime_type' => 'image/jpeg',
+				'file'           => 'avatar-' . $author . '.jpg',
+			)
+		);
+		update_user_meta( $this->member, \WPMediaVerse\Services\ProfileService::AVATAR_META_KEY, $id );
+		return $id;
+	}
+
+	public function test_wp_admin_delete_with_attribute_to_deletes_the_avatar(): void {
+		$file  = $this->avatar( $this->member );
+		$admin = (int) get_users(
+			array(
+				'role'   => 'administrator',
+				'number' => 1,
+				'fields' => 'ID',
+			)
+		)[0];
+		wp_delete_user( $this->member, $admin );
+		$this->assertNull( get_post( $file ), 'The member\'s avatar was handed to the admin.' );
+	}
+
+	public function test_avatar_meta_naming_someone_elses_attachment_deletes_no_file(): void {
+		// Multisite: the network-wide meta holds an id of another site; here that id is someone else's file.
+		$file = $this->avatar( $this->friend );
+		Plugin::container()->get( 'profile' )->delete_avatar( $this->member );
+		$this->assertNotNull( get_post( $file ), 'Another member\'s file was deleted.' );
+		$this->assertSame( '', get_user_meta( $this->member, \WPMediaVerse\Services\ProfileService::AVATAR_META_KEY, true ) );
+	}
+
+	public function test_users_sitemap_leaves_out_a_paused_member(): void {
+		wp_set_current_user( $this->member );
+		$this->service()->request( $this->member, 'pw-12345' );
+		$args = apply_filters( 'wp_sitemaps_users_query_args', array() ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- core hook.
+		$this->assertContains( $this->member, (array) ( $args['exclude'] ?? array() ) );
 	}
 }

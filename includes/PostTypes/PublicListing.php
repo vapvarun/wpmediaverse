@@ -29,6 +29,22 @@ final class PublicListing {
 	public static function register(): void {
 		add_action( 'pre_get_posts', array( self::class, 'filter_listing' ) );
 		add_filter( 'wp_sitemaps_posts_query_args', array( self::class, 'filter_sitemap' ), 10, 2 );
+		add_filter( 'wp_sitemaps_users_query_args', array( self::class, 'filter_users_sitemap' ) );
+	}
+
+	/**
+	 * Core's users sitemap lists every author of a public post type, albums included: a member paused for deletion
+	 * is left out, the same as everywhere else.
+	 *
+	 * @param array<string, mixed> $args WP_User_Query args.
+	 * @return array<string, mixed>
+	 */
+	public static function filter_users_sitemap( $args ) {
+		$paused = \WPMediaVerse\Services\AccountDeletionService::paused_ids();
+		if ( $paused ) {
+			$args['exclude'] = array_merge( (array) ( $args['exclude'] ?? array() ), $paused );
+		}
+		return $args;
 	}
 
 	/**

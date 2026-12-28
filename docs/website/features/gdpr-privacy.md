@@ -35,7 +35,7 @@ When an administrator runs a personal data erasure for a user, MediaVerse remove
 
 Deleting a member's account, or erasing their data, also deletes their media files from storage, and an account deletion always runs to the end, in small background steps so a very active member never times out.
 
-When members delete their own account ([Edit Profile](edit-profile.md) or the app), their request shows in **Tools > Erase Personal Data**, confirmed. The account is paused for 7 days, then deleted with everything they posted; messages they sent stay in the other person's conversation, from a deleted account. **Users > Deletion pending** lists the paused members, soonest first, each with **Cancel**. Erasure is permanent and cannot be undone. WordPress is told the request is finished only when nothing is left to remove.
+When members delete their own account ([Edit Profile](edit-profile.md) or the app), their request shows in **Tools > Erase Personal Data**, confirmed. The account is paused for 7 days, then deleted with everything they posted; messages they sent stay in the other person's conversation, from a deleted account. **Users > Deletion pending** lists the paused members, soonest first, each with **Cancel**. Pressing **Erase personal data** on such a request during the wait erases nothing early: MediaVerse answers with the date, and the account and everything the member posted are deleted then. Erasure is permanent and cannot be undone. WordPress is told the request is finished only when nothing is left to remove.
 
 A few records are kept, with the member's name removed, and the erasure result says so:
 

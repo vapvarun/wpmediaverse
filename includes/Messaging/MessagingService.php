@@ -3188,13 +3188,13 @@ class MessagingService {
 		// Offered only where the edit would be taken.
 		$msg->edit_until_gmt = '';
 		if ( $until > time() ) {
-			$conversation_id                = (int) $msg->conversation_id;
+			$conversation_id               = (int) $msg->conversation_id;
 			$refusals[ $conversation_id ] ??= $this->write_refusal( $conversation_id, $user_id );
 			if ( '' === $refusals[ $conversation_id ] ) {
 				$msg->edit_until_gmt = gmdate( 'Y-m-d\TH:i:s\Z', $until );
 			}
 		}
-		$msg->edited_at_gmt = '';
+		$msg->edited_at_gmt  = '';
 		if ( ! $msg->metadata ) {
 			return;
 		}

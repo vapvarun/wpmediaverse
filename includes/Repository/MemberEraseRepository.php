@@ -66,21 +66,29 @@ class MemberEraseRepository {
 	}
 
 	/**
-	 * Delete a page of conversations with no participant left, and their messages.
+	 * The member leaves a page of their conversations; each thread that leaves empty goes, with its messages. Only
+	 * the threads of this page are checked (both reads use indexed columns).
 	 *
-	 * @param int $limit Page size.
-	 * @return int Conversations deleted.
+	 * @param int $user_id Member.
+	 * @param int $limit   Page size.
+	 * @return int Participant rows deleted.
 	 */
-	public function delete_empty_conversations( int $limit ): int {
+	public function leave_conversations( int $user_id, int $limit ): int {
 		global $wpdb;
-		$conversations = $wpdb->prefix . 'mvs_conversations';
-		$ids           = array_map( 'intval', (array) $wpdb->get_col( $wpdb->prepare( "SELECT c.id FROM {$conversations} c LEFT JOIN {$wpdb->prefix}mvs_conversation_participants p ON p.conversation_id = c.id WHERE p.conversation_id IS NULL LIMIT %d", $limit ) ) );
-		$deleted       = 0;
-		foreach ( $ids as $id ) {
-			$wpdb->delete( $wpdb->prefix . 'mvs_messages', array( 'conversation_id' => $id ), array( '%d' ) );
-			$deleted += (int) $wpdb->delete( $conversations, array( 'id' => $id ), array( '%d' ) );
+		$participants = $wpdb->prefix . 'mvs_conversation_participants';
+		$ids          = array_map( 'intval', (array) $wpdb->get_col( $wpdb->prepare( "SELECT conversation_id FROM {$participants} WHERE user_id = %d ORDER BY conversation_id LIMIT %d", $user_id, $limit ) ) );
+		if ( ! $ids ) {
+			return 0;
 		}
-		return $deleted;
+		$in   = implode( ',', $ids );
+		$left = (int) $wpdb->query( $wpdb->prepare( "DELETE FROM {$participants} WHERE user_id = %d AND conversation_id IN ( {$in} )", $user_id ) ); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- list of ints.
+		$kept = array_map( 'intval', (array) $wpdb->get_col( "SELECT DISTINCT conversation_id FROM {$participants} WHERE conversation_id IN ( {$in} )" ) ); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- list of ints.
+		$gone = implode( ',', array_diff( $ids, $kept ) );
+		if ( '' !== $gone ) {
+			$wpdb->query( "DELETE FROM {$wpdb->prefix}mvs_messages WHERE conversation_id IN ( {$gone} )" ); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- list of ints.
+			$wpdb->query( "DELETE FROM {$wpdb->prefix}mvs_conversations WHERE id IN ( {$gone} )" ); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- list of ints.
+		}
+		return $left;
 	}
 
 	/**

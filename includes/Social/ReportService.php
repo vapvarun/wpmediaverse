@@ -618,7 +618,7 @@ class ReportService {
 			$rows = (array) $wpdb->get_results( // phpcs:ignore WordPress.DB.DirectDatabaseQuery
 				$wpdb->prepare( "SELECT blocker_id, blocked_id FROM {$wpdb->prefix}mvs_blocks WHERE blocker_id = %d OR blocked_id = %d", $user_id, $user_id )
 			);
-			$rel  = array(
+			$rel = array(
 				'blocks'     => array(),
 				'blocked_by' => array(),
 			);

@@ -444,9 +444,12 @@ class AdminActionAuthorityTest extends WP_UnitTestCase {
 
 			if ( ! $this->calls_one_of( $source, self::CAPABILITY_FUNCTIONS ) ) {
 				// "Logged in IS the authority" is a legitimate answer for a
-				// self-scoped preference write - but it has to be declared and
-				// justified, exactly like a public REST route.
-				if ( 'member' === ( $declared['audience'] ?? '' ) && '' !== trim( (string) ( $declared['reason'] ?? '' ) ) ) {
+				// self-scoped preference write, and a signed-out link whose key is
+				// the authority (the deletion email's Cancel) for a nopriv one -
+				// but either has to be declared and justified, exactly like a
+				// public REST route.
+				$exempt = 'member' === ( $declared['audience'] ?? '' ) || ( 'public' === ( $declared['audience'] ?? '' ) && 'admin_post_nopriv' === ( $declared['surface'] ?? '' ) );
+				if ( $exempt && '' !== trim( (string) ( $declared['reason'] ?? '' ) ) ) {
 					continue;
 				}
 
