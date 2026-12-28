@@ -56,12 +56,15 @@ class DeleteWholePostTest extends WP_UnitTestCase {
 		return (int) $wpdb->get_var( "SELECT COUNT(*) FROM {$wpdb->prefix}mvs_activity WHERE media_id IN ($in)" ); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.DirectDatabaseQuery
 	}
 
+	private ?\WP_REST_Response $last = null;
+
 	private function delete( int $id, bool $whole ): int {
 		$req = new WP_REST_Request( 'DELETE', '/mvs/v1/media/' . $id );
 		if ( $whole ) {
 			$req->set_param( 'whole_post', true );
 		}
-		return rest_do_request( $req )->get_status();
+		$this->last = rest_do_request( $req );
+		return $this->last->get_status();
 	}
 
 	public function test_deleting_a_post_deletes_every_item_and_its_activity(): void {
@@ -71,7 +74,8 @@ class DeleteWholePostTest extends WP_UnitTestCase {
 		$this->assertSame( 2, $this->activity_count( array( $a, $b ) ) );
 
 		wp_set_current_user( $this->owner );
-		$this->assertSame( 204, $this->delete( $a, true ) );
+		$this->assertSame( 200, $this->delete( $a, true ) );
+		$this->assertSame( array( $a, $b ), $this->last->get_data()['deleted'], 'The page is told every tile of the post to take away.' );
 
 		$repo = Plugin::container()->get( 'media_repository' );
 		$this->assertFalse( $repo->exists( $a ) );
@@ -100,7 +104,8 @@ class DeleteWholePostTest extends WP_UnitTestCase {
 		$theirs = $this->item( $other, 'g-shared', 1 );
 
 		wp_set_current_user( $this->owner );
-		$this->assertSame( 204, $this->delete( $a, true ) );
+		$this->assertSame( 200, $this->delete( $a, true ) );
+		$this->assertSame( array( $a ), $this->last->get_data()['deleted'], 'Another author\'s item is never named as deleted.' );
 		$this->assertTrue( Plugin::container()->get( 'media_repository' )->exists( $theirs ) );
 	}
 }
