@@ -683,7 +683,7 @@ class AccountDeletionService {
 					. '<input type="hidden" name="action" value="mvs_cancel_account_deletion" />'
 					. '<input type="hidden" name="user_id" value="' . (int) $user_id . '" />'
 					. '<input type="hidden" name="key" value="' . esc_attr( $key ) . '" />'
-					. '<style>.mvs-cancel-deletion{min-height:44px;padding:10px 20px;line-height:1.4}</style>'
+					. '<style>.button.button-large.mvs-cancel-deletion{min-height:44px;padding:10px 20px;line-height:1.4}</style>'
 					. '<button type="submit" class="button button-primary button-large mvs-cancel-deletion">' . esc_html__( 'Cancel deletion', 'wpmediaverse' ) . '</button></form>',
 					esc_html__( 'Cancel account deletion', 'wpmediaverse' ),
 					array( 'response' => 200 )
