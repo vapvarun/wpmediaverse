@@ -842,4 +842,54 @@ class AccountDeletionWaitTest extends WP_UnitTestCase {
 		$preview = (string) $wpdb->get_var( $wpdb->prepare( "SELECT last_message_preview FROM {$wpdb->prefix}mvs_conversations WHERE id = %d", $thread ) );
 		$this->assertStringNotContainsString( 'last word of the member', $preview, 'The inbox previews a message that is gone.' );
 	}
+	public function test_paused_members_own_follow_lists_answer_not_found(): void {
+		$this->seed( 0 );
+		wp_set_current_user( $this->member );
+		$this->service()->request( $this->member, 'pw-12345' );
+		foreach ( array( 'followers', 'following' ) as $list ) {
+			wp_set_current_user( $this->member );
+			$this->assertSame( 200, rest_get_server()->dispatch( new WP_REST_Request( 'GET', "/mvs/v1/users/{$this->member}/{$list}" ) )->get_status(), 'The member lost their own ' . $list );
+			foreach ( array( $this->friend, 0 ) as $viewer ) {
+				wp_set_current_user( $viewer );
+				$this->assertSame( 404, rest_get_server()->dispatch( new WP_REST_Request( 'GET', "/mvs/v1/users/{$this->member}/{$list}" ) )->get_status(), $list . ' of a paused member answered ' . $viewer );
+			}
+		}
+	}
+
+	public function test_paused_members_author_feed_prints_nothing_of_them(): void {
+		wp_update_user(
+			array(
+				'ID'           => $this->member,
+				'display_name' => 'Zed Pausedname',
+			)
+		);
+		self::factory()->post->create(
+			array(
+				'post_author' => $this->member,
+				'post_title'  => 'Secret post title',
+				'post_status' => 'publish',
+			)
+		);
+		wp_set_current_user( $this->member );
+		$this->service()->request( $this->member, 'pw-12345' );
+		wp_set_current_user( $this->friend );
+
+		$this->go_to( '/?feed=rss2&author=' . $this->member );
+		$this->assertTrue( is_feed() );
+		\WPMediaVerse\PostTypes\PublicListing::hide_paused_member_page();
+		$this->assertTrue( is_404() );
+		$this->assertFalse( is_feed(), 'The feed still runs.' );
+
+		// The feed body is the loop: what it would print for each item.
+		ob_start();
+		while ( have_posts() ) {
+			the_post();
+			the_title_rss();
+			the_author();
+		}
+		$body = (string) ob_get_clean();
+		$this->assertSame( 0, $GLOBALS['wp_query']->post_count );
+		$this->assertStringNotContainsString( 'Secret post title', $body );
+		$this->assertStringNotContainsString( 'Zed Pausedname', $body );
+	}
 }

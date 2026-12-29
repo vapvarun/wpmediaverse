@@ -51,6 +51,12 @@ final class PublicListing {
 		}
 		global $wp_query;
 		$wp_query->set_404();
+		// set_404() keeps is_feed and the posts: the author feed would still print them, with the name.
+		$wp_query->is_feed     = false;
+		$wp_query->posts       = array();
+		$wp_query->post        = null;
+		$wp_query->post_count  = 0;
+		$wp_query->found_posts = 0;
 		status_header( 404 );
 		nocache_headers();
 	}
