@@ -28,6 +28,7 @@ final class PublicListing {
 	 */
 	public static function register(): void {
 		add_action( 'pre_get_posts', array( self::class, 'filter_listing' ) );
+		add_action( 'pre_get_posts', array( self::class, 'filter_author_listing' ) );
 		add_filter( 'wp_sitemaps_posts_query_args', array( self::class, 'filter_sitemap' ), 10, 2 );
 		add_filter( 'wp_sitemaps_users_query_args', array( self::class, 'filter_users_sitemap' ) );
 		add_filter( 'rest_user_query', array( self::class, 'filter_rest_users' ) );
@@ -174,12 +175,44 @@ final class PublicListing {
 				)
 				: self::meta_query()
 		);
+		self::narrow_authors( $query, array( self::class, 'hidden_authors' ) );
+	}
+
+	/**
+	 * Front-end author lists and feeds of any post type (?author=1,<id>, author__in) leave out the members paused for
+	 * deletion. A single-author page is left to hide_paused_member_page(), which answers 404.
+	 *
+	 * @param \WP_Query $query Query.
+	 */
+	public static function filter_author_listing( $query ): void {
+		if ( is_admin() || ! ( $query->is_main_query() || $query->is_feed() ) || $query->is_singular()
+			|| array_intersect( (array) $query->get( 'post_type' ), self::POST_TYPES ) // filter_listing() covers these.
+			|| '' !== (string) $query->get( 'author_name' ) ) { // /author/<name>/: one member, the 404 gate's job.
+			return;
+		}
+		$paused = \WPMediaVerse\Services\AccountDeletionService::hidden_from_viewer_ids();
+		if ( ! $paused || ( ! $query->get( 'author' ) && ! $query->get( 'author__in' ) ) ) {
+			return;
+		}
+		if ( ctype_digit( (string) $query->get( 'author' ) ) && ! $query->get( 'author__in' ) ) {
+			return; // ?author=<id>: one member, the 404 gate's job.
+		}
+		self::narrow_authors( $query, static fn( array $left ): array => array_merge( $left, $paused ) );
+	}
+
+	/**
+	 * Leave the hidden members out of a query's authors.
+	 *
+	 * @param \WP_Query $query Query.
+	 * @param callable  $hide  Authors already left out => every author to leave out.
+	 */
+	private static function narrow_authors( $query, callable $hide ): void {
 		// Read `author` the way WP_Query does: a list where a minus sign, a zero or an empty entry leaves out.
 		$raw    = urldecode( (string) $query->get( 'author' ) );
 		$listed = in_array( $raw, array( '', '0' ), true ) ? array() : array_map( 'intval', (array) preg_split( '/[,\s]+/', $raw ) );
 		$named  = array_merge( array_filter( $listed, static fn( int $id ): bool => $id > 0 ), array_map( 'intval', (array) $query->get( 'author__in' ) ) );
 		$left   = array_merge( (array) $query->get( 'author__not_in' ), array_map( 'abs', array_filter( $listed, static fn( int $id ): bool => $id <= 0 ) ) );
-		$hidden = self::hidden_authors( $left );
+		$hidden = $hide( $left );
 		if ( $named && ! $left && ! array_intersect( $named, $hidden ) ) {
 			return;
 		}
