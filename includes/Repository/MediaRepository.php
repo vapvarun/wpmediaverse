@@ -5825,9 +5825,9 @@ class MediaRepository implements MediaRepositoryInterface {
 	 *
 	 * Used when an account is deleted with "Attribute all content to". Privacy is untouched. A personal drive IS its owner, so a
 	 * `user` drive that named the old author now names the new one; team drives
-	 * keep their drive. DM attachments are left out: they live inside the
-	 * sender's messages, which are erased with the account, so the caller
-	 * deletes them with those messages (owner decision 2026-09-27). Stories are
+	 * keep their drive. DM attachments are left out: they belong to the
+	 * sender's messages, which stay from a deleted account without their files,
+	 * so the erase job deletes them (owner decisions 2026-09-27, 2026-12-29). Stories are
 	 * left out too: they are the departing member's own 24 hour posts, so the
 	 * author cascade deletes them.
 	 *
