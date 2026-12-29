@@ -593,7 +593,11 @@ class MessagingController extends WP_REST_Controller {
 		);
 
 		if ( ! $result['conversation_id'] ) {
-			$status = 'rate_limited' === $result['status'] ? 429 : 403;
+			// invalid_recipient answers 400, as for a recipient that does not exist above.
+			$status = array(
+				'rate_limited'      => 429,
+				'invalid_recipient' => 400,
+			)[ $result['status'] ] ?? 403;
 			return new WP_REST_Response(
 				array(
 					'error'   => $result['status'],
