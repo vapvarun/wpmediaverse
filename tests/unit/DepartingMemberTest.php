@@ -169,20 +169,34 @@ class DepartingMemberTest extends WP_UnitTestCase {
 	}
 
 	/**
-	 * "Attribute all content to" keeps the member's media.
-	 *
-	 * WordPress hands posts to the chosen member; media goes to them too instead
-	 * of being erased. Everything moves with its privacy kept, a personal drive follows
-	 * its new owner, Space files still go to their Space, and only DM
-	 * attachments are deleted; their messages stay, from a deleted account.
+	 * "Attribute all content to" hands over the member's WordPress posts, never their MediaVerse photos, albums or
+	 * collections: those are always deleted (owner, 2026-12-29). Space files still go to their Space.
 	 */
-	public function test_attribute_all_content_to_keeps_the_media(): void {
-		$heir     = self::factory()->user->create( array( 'role' => 'administrator' ) );
-		$public   = $this->seed_document( $this->leaver, 'user', $this->leaver, 'public' );
-		$private  = $this->seed_document( $this->leaver, 'user', $this->leaver, 'private' );
-		$dm       = $this->seed_document( $this->leaver, 'user', $this->leaver, 'dm' );
-		$team     = $this->seed_document( $this->leaver, 'space', 4242 );
-		$outsider = $this->seed_document( $this->successor, 'user', $this->successor, 'public' );
+	public function test_attribute_all_content_to_still_deletes_the_members_media_albums_and_collections(): void {
+		$heir       = self::factory()->user->create( array( 'role' => 'administrator' ) );
+		$public     = $this->seed_document( $this->leaver, 'user', $this->leaver, 'public' );
+		$private    = $this->seed_document( $this->leaver, 'user', $this->leaver, 'private' );
+		$dm         = $this->seed_document( $this->leaver, 'user', $this->leaver, 'dm' );
+		$team       = $this->seed_document( $this->leaver, 'space', 4242 );
+		$outsider   = $this->seed_document( $this->successor, 'user', $this->successor, 'public' );
+		$album      = self::factory()->post->create(
+			array(
+				'post_type'   => 'mvs_album',
+				'post_author' => $this->leaver,
+			)
+		);
+		$collection = self::factory()->post->create(
+			array(
+				'post_type'   => 'mvs_collection',
+				'post_author' => $this->leaver,
+			)
+		);
+		$page       = self::factory()->post->create(
+			array(
+				'post_type'   => 'page',
+				'post_author' => $this->leaver,
+			)
+		);
 
 		$successor = $this->successor;
 		add_filter(
@@ -197,30 +211,14 @@ class DepartingMemberTest extends WP_UnitTestCase {
 		wp_delete_user( $this->leaver, $heir );
 		$this->run_deletion_queue();
 
-		foreach ( array( $public, $private ) as $id ) {
-			$this->assertTrue( $this->exists( $id ), 'Media was erased although the admin chose to keep the content.' );
-			$this->assertSame( $heir, $this->author_of( $id ) );
+		foreach ( array( $public, $private, $dm ) as $id ) {
+			$this->assertFalse( $this->exists( $id ), 'The member\'s media went to the heir instead of being deleted.' );
 		}
-
-		$repo = Plugin::container()->get( 'media_repository' );
-		$this->assertSame( 'private', (string) $repo->get( $private, 'privacy' ), 'Privacy must not change hands with the media.' );
-		$this->assertSame( $heir, (int) $repo->get( $public, 'drive_id' ), 'A personal drive must follow its new owner.' );
-
+		$this->assertNull( get_post( $album ), 'The album went to the heir instead of being deleted.' );
+		$this->assertNull( get_post( $collection ), 'The collection went to the heir instead of being deleted.' );
+		$this->assertSame( $heir, (int) get_post( $page )->post_author, 'WordPress content still goes to the heir.' );
 		$this->assertSame( $successor, $this->author_of( $team ), 'A Space file still goes to its Space, not to the heir.' );
-		$this->assertFalse( $this->exists( $dm ), 'A DM attachment is deleted; its message stays from a deleted account.' );
 		$this->assertSame( $this->successor, $this->author_of( $outsider ), 'Another member\'s media is untouched.' );
-	}
-
-	/**
-	 * The Delete Users screen offers "Attribute all content to" for a member
-	 * whose only content is media; WordPress alone asks only about posts.
-	 */
-	public function test_a_member_with_only_media_is_offered_the_choice(): void {
-		$this->assertFalse( (bool) apply_filters( 'users_have_additional_content', false, array( $this->leaver ) ) ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- core hook.
-
-		$this->seed_document( $this->leaver, 'user', $this->leaver, 'public' );
-
-		$this->assertTrue( (bool) apply_filters( 'users_have_additional_content', false, array( $this->leaver ) ) ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- core hook.
 	}
 
 	/**

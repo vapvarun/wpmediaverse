@@ -5821,50 +5821,6 @@ class MediaRepository implements MediaRepositoryInterface {
 	}
 
 	/**
-	 * Hand a member's media to another member, the way WordPress hands over posts.
-	 *
-	 * Used when an account is deleted with "Attribute all content to". Privacy is untouched. A personal drive IS its owner, so a
-	 * `user` drive that named the old author now names the new one; team drives
-	 * keep their drive. DM attachments are left out: they belong to the
-	 * sender's messages, which stay from a deleted account without their files,
-	 * so the erase job deletes them (owner decisions 2026-09-27, 2026-12-29). Stories are
-	 * left out too: they are the departing member's own 24 hour posts, so the
-	 * author cascade deletes them.
-	 *
-	 * @since 2.6.0
-	 *
-	 * @param int $from Author being removed.
-	 * @param int $to   Author receiving the media.
-	 * @return int[] Media ids that moved.
-	 */
-	public function reassign_author_media( int $from, int $to ): array {
-		global $wpdb;
-
-		if ( $from <= 0 || $to <= 0 || $from === $to ) {
-			return array();
-		}
-
-		$table = $wpdb->prefix . 'mvs_media_index';
-		// phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
-		$ids = array_map( 'intval', (array) $wpdb->get_col( $wpdb->prepare( "SELECT media_id FROM {$table} WHERE post_author = %d AND privacy <> 'dm' AND status <> 'story'", $from ) ) );
-
-		if ( ! $ids ) {
-			return array();
-		}
-
-		// phpcs:disable WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
-		$wpdb->query( $wpdb->prepare( "UPDATE {$table} SET drive_id = %d WHERE post_author = %d AND privacy <> 'dm' AND status <> 'story' AND drive_type = 'user' AND drive_id = %d", $to, $from, $from ) );
-		$wpdb->query( $wpdb->prepare( "UPDATE {$table} SET post_author = %d, updated_at = %s WHERE post_author = %d AND privacy <> 'dm' AND status <> 'story'", $to, current_time( 'mysql', true ), $from ) );
-		// phpcs:enable
-
-		foreach ( $ids as $id ) {
-			self::invalidate_row_cache( $id );
-		}
-
-		return $ids;
-	}
-
-	/**
 	 * Every row a member authored that lives on somebody ELSE'S drive.
 	 *
 	 * The rows a departing member must NOT take with them (§15 T1). A document
