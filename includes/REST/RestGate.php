@@ -254,6 +254,12 @@ final class RestGate {
 				'methods' => array( 'DELETE' ),
 				'mode'    => 'exempt',
 			),
+			// Marking their own onboarding done touches nothing but their own flag; refused, the app loops on it.
+			array(
+				'pattern' => '#^/mvs/v1/me/onboarding/complete$#',
+				'methods' => array( 'POST' ),
+				'mode'    => 'exempt',
+			),
 		);
 	}
 
@@ -461,13 +467,15 @@ final class RestGate {
 	}
 
 	/**
-	 * Writes a paused member's sign-ins may still make: ask for or cancel the deletion, and sign out (drop a
-	 * device, revoke the app's own application password). Pattern => methods.
+	 * Writes a paused member's sign-ins may still make: ask for or cancel the deletion, sign out (drop a device,
+	 * revoke the app's own application password), and mark their own onboarding done so the app does not loop on
+	 * it. Pattern => methods.
 	 */
 	private const PAUSED_WRITES = array(
 		'#^/mvs/v1/account/delete(/cancel)?$#' => array( 'POST' ),
 		'#^/mvs/v1/me/deletion$#'              => array( 'DELETE' ),
 		'#^/mvs/v1/me/devices(/.+)?$#'         => array( 'POST', 'DELETE' ),
+		'#^/mvs/v1/me/onboarding/complete$#'   => array( 'POST' ),
 		'#^/wp/v2/users/(me|\d+)/application-passwords(/.+)?$#' => array( 'DELETE' ),
 	);
 

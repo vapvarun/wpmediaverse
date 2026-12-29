@@ -522,6 +522,14 @@ class AccountDeletionWaitTest extends WP_UnitTestCase {
 		$this->assertSame( 200, $server->dispatch( new WP_REST_Request( 'POST', '/wp/v2/users/me' ) )->get_status(), 'Writes come back after the cancel.' );
 	}
 
+	public function test_paused_member_can_finish_onboarding_so_the_app_does_not_loop(): void {
+		wp_set_current_user( $this->member );
+		$this->service()->request( $this->member, 'pw-12345' );
+		$response = rest_get_server()->dispatch( new WP_REST_Request( 'POST', '/mvs/v1/me/onboarding/complete' ) );
+		$this->assertSame( 200, $response->get_status(), wp_json_encode( $response->get_data() ) );
+		$this->assertSame( '1', (string) get_user_meta( $this->member, 'mvs_onboarded', true ) );
+	}
+
 	public function test_paused_member_can_revoke_the_app_password_to_sign_out(): void {
 		add_filter( 'wp_is_application_passwords_available', '__return_true' );
 		$created = \WP_Application_Passwords::create_new_application_password( $this->member, array( 'name' => 'app' ) );
