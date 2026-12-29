@@ -714,7 +714,7 @@ class AccountDeletionWaitTest extends WP_UnitTestCase {
 	public function test_users_sitemap_leaves_out_a_paused_member(): void {
 		wp_set_current_user( $this->member );
 		$this->service()->request( $this->member, 'pw-12345' );
-		$args = apply_filters( 'wp_sitemaps_users_query_args', array() ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- core hook.
-		$this->assertContains( $this->member, (array) ( $args['exclude'] ?? array() ) );
+		$args = apply_filters( 'wp_sitemaps_users_query_args', array( 'fields' => 'ID' ) ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- core hook.
+		$this->assertNotContains( $this->member, array_map( 'intval', ( new \WP_User_Query( $args ) )->get_results() ) );
 	}
 }

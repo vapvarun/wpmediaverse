@@ -78,6 +78,15 @@ class PublicListingTest extends WP_UnitTestCase {
 		$this->assertContains( $other, $ids() );
 		$this->assertSame( 404, $get( '/wp/v2/users/' . $member )->get_status() );
 		$this->assertSame( 200, $get( '/wp/v2/users/' . $other )->get_status() );
+		$by_query = new \WP_REST_Request( 'GET', '/wp/v2/users/' . $other );
+		$by_query->set_query_params( array( 'id' => $member ) );
+		$this->assertSame( 404, rest_do_request( $by_query )->get_status(), 'A ?id= query cannot fetch them through another path.' );
+		$this->assertSame( 404, rest_do_request( new \WP_REST_Request( 'HEAD', '/wp/v2/users/' . $member ) )->get_status() );
+		$named = new \WP_REST_Request( 'GET', '/wp/v2/users' );
+		$named->set_query_params( array( 'include' => array( $member ) ) );
+		$this->assertSame( array(), array_column( rest_do_request( $named )->get_data(), 'id' ), 'include= cannot name them.' );
+		$sitemap = new \WP_User_Query( apply_filters( 'wp_sitemaps_users_query_args', array( 'include' => array( $member ), 'fields' => 'ID' ) ) );
+		$this->assertSame( array(), $sitemap->get_results() );
 
 		wp_set_current_user( $member );
 		$this->assertSame( 200, $get( '/wp/v2/users/' . $member )->get_status(), 'The member still reads their own account.' );
