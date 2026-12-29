@@ -146,7 +146,7 @@ Reaction emoji are Microsoft Fluent Emoji (https://github.com/microsoft/fluentui
 * Fix      - A message sent from the app or the API keeps the words after a "<" sign.
 * Fix      - Searching a conversation finds text with &, < or >, such as "R&D".
 * Fix      - The unread message total drops at once when a message is deleted or unsent.
-* Fix      - A media or document title over 255 characters is refused with a clear message instead of a server error.
+* Fix      - A media or document title over 255 characters is refused with a clear message instead of a server error, in the app, the website and the wp-admin document screen; a < sign counts as 4 characters.
 * Fix      - Edit is offered on a message only while its sender can still write in that conversation.
 * Fix      - A chat thread and its live updates load with the same few queries however many messages carry reactions or are still open to edit.
 * Fix      - The Explore Feed, Member Photos and PDF Viewer shortcodes no longer log a PHP warning on WordPress before 7.1.
