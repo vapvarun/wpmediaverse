@@ -344,9 +344,9 @@ final class ConfigController extends WP_REST_Controller {
 	 * owners have filled it in — which is what makes this scale to thousands of
 	 * sites with zero configuration.
 	 *
-	 * `abuse_contact_email` defaults to the site admin's address: on a UGC site
-	 * somebody must receive abuse reports, and the owner is that somebody until
-	 * they nominate a moderator.
+	 * `abuse_contact_email` is only the address the owner typed. Anyone can read
+	 * this endpoint, so a blank setting sends null and the app hides the row,
+	 * rather than publishing the site admin's own address.
 	 *
 	 * @since 2.1.0
 	 *
@@ -355,14 +355,12 @@ final class ConfigController extends WP_REST_Controller {
 	private function get_legal(): array {
 		$privacy = get_privacy_policy_url();
 
-		$abuse = (string) get_option( 'mvs_abuse_contact_email', '' );
-
 		$legal = array(
 			'privacy_policy_url'       => '' !== $privacy ? $privacy : null,
 			'terms_url'                => (string) get_option( 'mvs_terms_url', '' ),
 			'eula_url'                 => (string) get_option( 'mvs_eula_url', '' ),
 			'community_guidelines_url' => (string) get_option( 'mvs_guidelines_url', '' ),
-			'abuse_contact_email'      => '' !== $abuse ? $abuse : (string) get_option( 'admin_email' ),
+			'abuse_contact_email'      => (string) get_option( 'mvs_abuse_contact_email', '' ),
 			// The plugin's own words for Delete my account (the wait, what goes, what stays); the app shows them.
 			'account_deletion_notice'  => \WPMediaVerse\Services\AccountDeletionService::notice( 0 ),
 		);

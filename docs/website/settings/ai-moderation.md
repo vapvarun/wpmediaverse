@@ -58,7 +58,7 @@ When this constant is defined, the settings page field is disabled and shows a n
 | Approve uploads before they appear **(Pro)** | Off | Hold a member's first upload, or every upload, until a moderator approves it. See [AI Moderation](../features/ai-moderation.md). |
 | Auto-Hide Threshold | 3 | Number of reports before media is hidden automatically and added to the moderation queue. Set to 0 to turn this off. |
 
-The Terms of Service URL and Abuse Contact Email moved from this tab to **Settings > Mobile App** in 2.6.0.
+The Terms of Service URL and Abuse contact email moved from this tab to **Settings > Mobile App** in 2.6.0.
 
 ## Moderation Queue
 

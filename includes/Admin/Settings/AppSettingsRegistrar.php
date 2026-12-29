@@ -86,7 +86,7 @@ class AppSettingsRegistrar {
 			}
 		}
 
-		// Somebody must receive abuse reports. Defaults to the site admin.
+		// Where app users write about abuse. Public, so never filled from the admin email.
 		register_setting(
 			$group,
 			'mvs_abuse_contact_email',
@@ -98,14 +98,13 @@ class AppSettingsRegistrar {
 		);
 		FieldRenderer::add_field(
 			'mvs_abuse_contact_email',
-			__( 'Abuse Contact Email', 'wpmediaverse' ),
+			__( 'Abuse contact email', 'wpmediaverse' ),
 			array( FieldRenderer::class, 'render_text_field' ),
 			$page,
 			'mvs_app',
 			array(
 				'option'      => 'mvs_abuse_contact_email',
-				'description' => __( 'Where members can reach a person about abuse. Shown in the mobile app. Blank uses the site admin email.', 'wpmediaverse' ),
-				'placeholder' => get_option( 'admin_email' ),
+				'description' => __( 'Shown in the mobile app, so people can email you about abuse. App stores ask for one. Anyone can read it, so use an address made for this. Leave blank to hide the row.', 'wpmediaverse' ),
 			)
 		);
 	}
