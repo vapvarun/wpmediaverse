@@ -37,6 +37,7 @@ final class PublicListing {
 			self::hook_rest_post_query( $post_type, $object );
 		}
 		add_action( 'registered_post_type', array( self::class, 'hook_rest_post_query' ), 10, 2 );
+		add_action( 'bp_pre_user_query_construct', array( self::class, 'hide_paused_bp_members' ) );
 		add_filter( 'rest_request_before_callbacks', array( self::class, 'hide_paused_rest_user' ), 10, 3 );
 		add_action( 'template_redirect', array( self::class, 'hide_paused_member_page' ), 1 );
 	}
@@ -90,21 +91,31 @@ final class PublicListing {
 	}
 
 	/**
-	 * A REST post list by author (?author=<id>, core's author__in) leaves out the members paused for deletion, the
+	 * A REST post list (with or without ?author= / ?author_exclude=) leaves out the members paused for deletion, the
 	 * same as the front-end lists, except for the member and viewers who may list users.
 	 *
 	 * @param array<string, mixed> $args WP_Query args.
 	 * @return array<string, mixed>
 	 */
 	public static function filter_rest_posts( $args ) {
-		if ( empty( $args['author__in'] ) || current_user_can( 'list_users' ) ) {
-			return $args;
-		}
-		$hidden = \WPMediaVerse\Services\AccountDeletionService::hidden_from_viewer_ids();
+		$hidden = current_user_can( 'list_users' ) ? array() : \WPMediaVerse\Services\AccountDeletionService::hidden_from_viewer_ids();
 		if ( $hidden ) {
-			$args['author__in'] = array_values( array_diff( array_map( 'intval', (array) $args['author__in'] ), $hidden ) ) ?: array( 0 );
+			self::narrow_authors( $args, static fn( array $left ): array => array_merge( $left, $hidden ) );
 		}
 		return $args;
+	}
+
+	/**
+	 * BuddyPress member lists (the Members directory and its search, GET /buddypress/v1/members) leave out the members
+	 * paused for deletion, except for the member and viewers who may list users.
+	 *
+	 * @param object $query BP_User_Query, before it runs.
+	 */
+	public static function hide_paused_bp_members( $query ): void {
+		$hidden = current_user_can( 'list_users' ) ? array() : \WPMediaVerse\Services\AccountDeletionService::hidden_from_viewer_ids();
+		if ( $hidden ) {
+			$query->query_vars['exclude'] = array_merge( wp_parse_id_list( $query->query_vars['exclude'] ?? array() ), $hidden );
+		}
 	}
 
 	/**
@@ -210,7 +221,7 @@ final class PublicListing {
 				)
 				: self::meta_query()
 		);
-		self::narrow_authors( $query, array( self::class, 'hidden_authors' ) );
+		self::narrow_authors( $query->query_vars, array( self::class, 'hidden_authors' ) );
 	}
 
 	/**
@@ -232,29 +243,29 @@ final class PublicListing {
 		if ( ctype_digit( (string) $query->get( 'author' ) ) && ! $query->get( 'author__in' ) ) {
 			return; // ?author=<id>: one member, the 404 gate's job.
 		}
-		self::narrow_authors( $query, static fn( array $left ): array => array_merge( $left, $paused ) );
+		self::narrow_authors( $query->query_vars, static fn( array $left ): array => array_merge( $left, $paused ) );
 	}
 
 	/**
 	 * Leave the hidden members out of a query's authors.
 	 *
-	 * @param \WP_Query $query Query.
-	 * @param callable  $hide  Authors already left out => every author to leave out.
+	 * @param array<string, mixed> $vars WP_Query vars ($query->query_vars, or the REST query args).
+	 * @param callable             $hide Authors already left out => every author to leave out.
 	 */
-	private static function narrow_authors( $query, callable $hide ): void {
+	private static function narrow_authors( array &$vars, callable $hide ): void {
 		// Read `author` the way WP_Query does: a list where a minus sign, a zero or an empty entry leaves out.
-		$raw    = urldecode( (string) $query->get( 'author' ) );
+		$raw    = urldecode( (string) ( $vars['author'] ?? '' ) );
 		$listed = in_array( $raw, array( '', '0' ), true ) ? array() : array_map( 'intval', (array) preg_split( '/[,\s]+/', $raw ) );
-		$named  = array_merge( array_filter( $listed, static fn( int $id ): bool => $id > 0 ), array_map( 'intval', (array) $query->get( 'author__in' ) ) );
-		$left   = array_merge( (array) $query->get( 'author__not_in' ), array_map( 'abs', array_filter( $listed, static fn( int $id ): bool => $id <= 0 ) ) );
+		$named  = array_merge( array_filter( $listed, static fn( int $id ): bool => $id > 0 ), array_map( 'intval', (array) ( $vars['author__in'] ?? array() ) ) );
+		$left   = array_merge( array_map( 'intval', (array) ( $vars['author__not_in'] ?? array() ) ), array_map( 'abs', array_filter( $listed, static fn( int $id ): bool => $id <= 0 ) ) );
 		$hidden = $hide( $left );
 		if ( $named && ! $left && ! array_intersect( $named, $hidden ) ) {
 			return;
 		}
 		// WP_Query drops the authors it is asked for once anyone is left out, so it gets one list, never both.
-		$query->set( 'author', '' );
-		$query->set( 'author__in', $named ? ( array_values( array_diff( $named, $hidden ) ) ?: array( 0 ) ) : array() );
-		$query->set( 'author__not_in', $named ? array() : $hidden );
+		$vars['author']         = '';
+		$vars['author__in']     = $named ? ( array_values( array_diff( $named, $hidden ) ) ?: array( 0 ) ) : array();
+		$vars['author__not_in'] = $named ? array() : $hidden;
 	}
 
 	/**
