@@ -341,7 +341,8 @@ const { state, actions } = store( 'mvs/media-social', {
 				} );
 				if ( ! res.ok ) {
 					ctx.isFavorite = previous;
-					sharedUI.actions.showToast( ( state.i18n?.favoriteUpdateFailed || 'Could not save. Please try again.' ), 'error' );
+					// The site's reason first (a paused account, a block): it says why, and what to do.
+					sharedUI.actions.showToast( res.data?.message || ( state.i18n?.favoriteUpdateFailed || 'Could not save. Please try again.' ), 'error' );
 				}
 			} catch ( e ) {
 				ctx.isFavorite = previous;
@@ -506,7 +507,7 @@ const { state, actions } = store( 'mvs/media-social', {
 				} );
 				if ( ! res.ok ) {
 					ctx.isFollowing = previous;
-					sharedUI.actions.showToast( ( state.i18n?.followFailed || 'Follow action failed.' ), 'error' );
+					sharedUI.actions.showToast( res.data?.message || ( state.i18n?.followFailed || 'Follow action failed.' ), 'error' );
 				}
 			} catch {
 				ctx.isFollowing = previous;

@@ -66,6 +66,57 @@ class MemberEraseRepository {
 	}
 
 	/**
+	 * Delete a page of the member's reactions and recount the items they were on: a like count never counts someone
+	 * who is gone. The recount reads the (media_id, user_id) key.
+	 *
+	 * @since 2.8.3
+	 *
+	 * @param int $user_id Member.
+	 * @param int $limit   Rows per page.
+	 * @return int Reaction rows deleted.
+	 */
+	public function delete_reactions( int $user_id, int $limit ): int {
+		global $wpdb;
+		$reactions = $wpdb->prefix . 'mvs_reactions';
+		$rows      = (array) $wpdb->get_results( $wpdb->prepare( "SELECT id, media_id FROM {$reactions} WHERE user_id = %d LIMIT %d", $user_id, $limit ) );
+		if ( ! $rows ) {
+			return 0;
+		}
+		$ids     = implode( ',', array_map( 'intval', wp_list_pluck( $rows, 'id' ) ) );
+		$media   = implode( ',', array_unique( array_map( 'intval', wp_list_pluck( $rows, 'media_id' ) ) ) );
+		$deleted = (int) $wpdb->query( "DELETE FROM {$reactions} WHERE id IN ( {$ids} )" ); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- lists of ints.
+		$wpdb->query( "UPDATE {$wpdb->prefix}mvs_media_stats s SET reactions = ( SELECT COUNT(*) FROM {$reactions} r WHERE r.media_id = s.media_id ) WHERE s.media_id IN ( {$media} )" ); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- lists of ints.
+		$wpdb->query( "UPDATE {$wpdb->prefix}mvs_media_index i SET reaction_count = ( SELECT COUNT(*) FROM {$reactions} r WHERE r.media_id = i.media_id ) WHERE i.media_id IN ( {$media} )" ); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- lists of ints.
+		return $deleted;
+	}
+
+	/**
+	 * Delete a page of the messages the member sent (an erase that does not keep them) and set each thread's last
+	 * line again, so the inbox never previews a message that is gone.
+	 *
+	 * @since 2.8.3
+	 *
+	 * @param int $user_id Member.
+	 * @param int $limit   Rows per page.
+	 * @return int Message rows deleted.
+	 */
+	public function delete_messages( int $user_id, int $limit ): int {
+		global $wpdb;
+		$messages = $wpdb->prefix . 'mvs_messages';
+		$rows     = (array) $wpdb->get_results( $wpdb->prepare( "SELECT id, conversation_id FROM {$messages} WHERE sender_id = %d LIMIT %d", $user_id, $limit ) );
+		if ( ! $rows ) {
+			return 0;
+		}
+		$ids     = implode( ',', array_map( 'intval', wp_list_pluck( $rows, 'id' ) ) );
+		$deleted = (int) $wpdb->query( "DELETE FROM {$messages} WHERE id IN ( {$ids} )" ); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- list of ints.
+		$service = \WPMediaVerse\Core\Plugin::messaging_service();
+		foreach ( array_unique( array_map( 'intval', wp_list_pluck( $rows, 'conversation_id' ) ) ) as $conversation_id ) {
+			$service->refresh_conversation_last_message( $conversation_id );
+		}
+		return $deleted;
+	}
+
+	/**
 	 * The member leaves a page of their conversations; each thread that leaves empty goes, with its messages. Only
 	 * the threads of this page are checked (both reads use indexed columns).
 	 *

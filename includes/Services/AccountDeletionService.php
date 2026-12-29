@@ -559,6 +559,33 @@ class AccountDeletionService {
 	}
 
 	/**
+	 * Whether a paused member is hidden from the current viewer: from everyone but themselves and the site's moderators.
+	 *
+	 * @since 2.8.3
+	 *
+	 * @param int $user_id The member.
+	 * @return bool
+	 */
+	public static function hidden_from_viewer( int $user_id ): bool {
+		return in_array( $user_id, self::hidden_from_viewer_ids(), true );
+	}
+
+	/**
+	 * The paused members the current viewer may not see, for a list to leave out.
+	 *
+	 * @since 2.8.3
+	 *
+	 * @return int[]
+	 */
+	public static function hidden_from_viewer_ids(): array {
+		$paused = self::paused_ids();
+		if ( ! $paused || current_user_can( 'moderate_mvs_media' ) ) {
+			return array();
+		}
+		return array_values( array_diff( $paused, array( get_current_user_id() ) ) );
+	}
+
+	/**
 	 * Paused member ids on this site: one indexed meta_key read per request.
 	 *
 	 * @return int[]

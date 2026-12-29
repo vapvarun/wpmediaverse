@@ -717,4 +717,179 @@ class AccountDeletionWaitTest extends WP_UnitTestCase {
 		$args = apply_filters( 'wp_sitemaps_users_query_args', array( 'fields' => 'ID' ) ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- core hook.
 		$this->assertNotContains( $this->member, array_map( 'intval', ( new \WP_User_Query( $args ) )->get_results() ) );
 	}
+	/** The friend's thread with the member, after the member's own deletion has run. */
+	private function delete_member_with_a_thread(): int {
+		$seeded = $this->seed( 0 );
+		global $wpdb;
+		$thread = (int) $wpdb->get_var( $wpdb->prepare( "SELECT conversation_id FROM {$wpdb->prefix}mvs_messages WHERE id = %d", $seeded['sent'] ) );
+		$wpdb->update( $wpdb->prefix . 'mvs_conversation_participants', array( 'status' => 'active' ), array( 'conversation_id' => $thread ) );
+		$wpdb->update( $wpdb->prefix . 'mvs_conversations', array( 'last_message_id' => $seeded['sent'] ), array( 'id' => $thread ) );
+		wp_set_current_user( $this->member );
+		$this->service()->request( $this->member, 'pw-12345' );
+		$this->run_job( $this->member );
+		$this->assertFalse( get_userdata( $this->member ) );
+		return $thread;
+	}
+
+	public function test_after_the_deletion_the_friends_chat_is_with_a_deleted_account(): void {
+		$thread    = $this->delete_member_with_a_thread();
+		$messaging = Plugin::messaging_service();
+		wp_set_current_user( $this->friend );
+
+		$conv   = $messaging->get_conversation( $thread, $this->friend );
+		$others = array_values( array_filter( $conv->participants, fn( $p ) => (int) $p['id'] !== $this->friend ) );
+		$this->assertCount( 1, $others, 'The chat has nobody but the friend in it: every client names it after the friend.' );
+		$this->assertSame( 'Deleted account', $others[0]['display_name'] );
+		$this->assertSame( get_avatar_url( 0, array( 'size' => 96 ) ), $others[0]['avatar_url'] );
+
+		$listed = wp_json_encode( $messaging->get_conversations( $this->friend ) );
+		$this->assertStringContainsString( 'Deleted account', $listed, 'The inbox row names the friend.' );
+
+		$messages = $messaging->get_messages( $thread, $this->friend );
+		$this->assertSame( 'Deleted account', $messages[0]->sender_name ?? '', 'The kept message has no sender name.' );
+
+		$sent = $messaging->send_message( $thread, $this->friend, array( 'content' => 'anyone there?' ) );
+		$this->assertFalse( $sent['success'], 'A message went to an account that is gone.' );
+	}
+
+	public function test_paused_member_is_hidden_on_album_collection_follow_lists_and_member_pages(): void {
+		$seeded     = $this->seed( 0 );
+		$collection = self::factory()->post->create(
+			array(
+				'post_type'   => 'mvs_collection',
+				'post_author' => $this->member,
+			)
+		);
+		wp_set_current_user( $this->member );
+		$this->service()->request( $this->member, 'pw-12345' );
+		$privacy = Plugin::container()->get( 'privacy' );
+		$follows = Plugin::container()->get( 'follows' );
+
+		// The member still sees their own.
+		$this->assertTrue( $privacy->can_view( $seeded['album'], $this->member, \WPMediaVerse\Services\PrivacyService::SPACE_CPT ) );
+
+		// Others, and visitors, do not.
+		foreach ( array( $this->friend, 0 ) as $viewer ) {
+			wp_set_current_user( $viewer );
+			$this->assertFalse( $privacy->can_view( $seeded['album'], $viewer, \WPMediaVerse\Services\PrivacyService::SPACE_CPT ), 'Album shown to ' . $viewer );
+			$this->assertFalse( $privacy->can_view( $collection, $viewer, \WPMediaVerse\Services\PrivacyService::SPACE_CPT ), 'Collection shown to ' . $viewer );
+			$this->assertSame( 404, rest_get_server()->dispatch( new WP_REST_Request( 'GET', '/mvs/v1/albums/' . $seeded['album'] ) )->get_status() );
+			$this->assertSame( 404, rest_get_server()->dispatch( new WP_REST_Request( 'GET', '/mvs/v1/collections/' . $collection ) )->get_status() );
+			$this->assertNotContains( $this->member, $follows->get_followers( $this->friend )['users'] );
+			$this->assertNotContains( $this->member, $follows->get_following( $this->friend )['users'] );
+			$this->assertSame(
+				array(
+					'followers' => 0,
+					'following' => 0,
+				),
+				$follows->get_counts( $this->friend )
+			);
+
+			$this->go_to( '/?author=' . $this->member );
+			\WPMediaVerse\PostTypes\PublicListing::hide_paused_member_page();
+			$this->assertTrue( is_404(), 'The author page of a paused member was served to ' . $viewer );
+		}
+
+		// Cancel: back everywhere.
+		$this->service()->cancel( $this->member );
+		wp_set_current_user( $this->friend );
+		$this->assertContains( $this->member, Plugin::container()->get( 'follows' )->get_followers( $this->friend )['users'] );
+		$this->assertTrue( ( new \WPMediaVerse\Services\PrivacyService() )->can_view( $seeded['album'], $this->friend, \WPMediaVerse\Services\PrivacyService::SPACE_CPT ) );
+	}
+
+	public function test_the_deletion_recounts_the_likes_the_member_gave(): void {
+		global $wpdb;
+		$seeded = $this->seed( 0 );
+		$wpdb->insert(
+			$wpdb->prefix . 'mvs_reactions',
+			array(
+				'media_id'      => $seeded['friend_media'],
+				'user_id'       => $this->friend,
+				'reaction_type' => 'like',
+				'created_at'    => current_time( 'mysql', true ),
+			)
+		);
+		$wpdb->replace(
+			$wpdb->prefix . 'mvs_media_stats',
+			array(
+				'media_id'  => $seeded['friend_media'],
+				'reactions' => 2,
+			)
+		);
+		$wpdb->update( $wpdb->prefix . 'mvs_media_index', array( 'reaction_count' => 2 ), array( 'media_id' => $seeded['friend_media'] ) );
+
+		wp_set_current_user( $this->member );
+		$this->service()->request( $this->member, 'pw-12345' );
+		$this->run_job( $this->member );
+
+		$this->assertSame( 1, (int) $wpdb->get_var( $wpdb->prepare( "SELECT reaction_count FROM {$wpdb->prefix}mvs_media_index WHERE media_id = %d", $seeded['friend_media'] ) ), 'The like count still counts the deleted member.' );
+		$this->assertSame( 1, (int) $wpdb->get_var( $wpdb->prepare( "SELECT reactions FROM {$wpdb->prefix}mvs_media_stats WHERE media_id = %d", $seeded['friend_media'] ) ) );
+	}
+
+	public function test_wp_admin_delete_sets_the_thread_preview_again(): void {
+		global $wpdb;
+		$messaging = Plugin::messaging_service();
+		$thread    = (int) $messaging->find_or_create_conversation( $this->friend, $this->member )['conversation_id'];
+		$wpdb->update( $wpdb->prefix . 'mvs_conversation_participants', array( 'status' => 'active' ), array( 'conversation_id' => $thread ) );
+		$messaging->send_message( $thread, $this->friend, array( 'content' => 'from the friend' ) );
+		$messaging->send_message( $thread, $this->member, array( 'content' => 'last word of the member' ) );
+
+		require_once ABSPATH . 'wp-admin/includes/user.php';
+		wp_delete_user( $this->member );
+		$this->run_job( $this->member );
+
+		$this->assertSame( 0, $this->count_rows( 'mvs_messages', 'sender_id', $this->member ) );
+		$preview = (string) $wpdb->get_var( $wpdb->prepare( "SELECT last_message_preview FROM {$wpdb->prefix}mvs_conversations WHERE id = %d", $thread ) );
+		$this->assertStringNotContainsString( 'last word of the member', $preview, 'The inbox previews a message that is gone.' );
+	}
+	public function test_paused_members_own_follow_lists_answer_not_found(): void {
+		$this->seed( 0 );
+		wp_set_current_user( $this->member );
+		$this->service()->request( $this->member, 'pw-12345' );
+		foreach ( array( 'followers', 'following' ) as $list ) {
+			wp_set_current_user( $this->member );
+			$this->assertSame( 200, rest_get_server()->dispatch( new WP_REST_Request( 'GET', "/mvs/v1/users/{$this->member}/{$list}" ) )->get_status(), 'The member lost their own ' . $list );
+			foreach ( array( $this->friend, 0 ) as $viewer ) {
+				wp_set_current_user( $viewer );
+				$this->assertSame( 404, rest_get_server()->dispatch( new WP_REST_Request( 'GET', "/mvs/v1/users/{$this->member}/{$list}" ) )->get_status(), $list . ' of a paused member answered ' . $viewer );
+			}
+		}
+	}
+
+	public function test_paused_members_author_feed_prints_nothing_of_them(): void {
+		wp_update_user(
+			array(
+				'ID'           => $this->member,
+				'display_name' => 'Zed Pausedname',
+			)
+		);
+		self::factory()->post->create(
+			array(
+				'post_author' => $this->member,
+				'post_title'  => 'Secret post title',
+				'post_status' => 'publish',
+			)
+		);
+		wp_set_current_user( $this->member );
+		$this->service()->request( $this->member, 'pw-12345' );
+		wp_set_current_user( $this->friend );
+
+		$this->go_to( '/?feed=rss2&author=' . $this->member );
+		$this->assertTrue( is_feed() );
+		\WPMediaVerse\PostTypes\PublicListing::hide_paused_member_page();
+		$this->assertTrue( is_404() );
+		$this->assertFalse( is_feed(), 'The feed still runs.' );
+
+		// The feed body is the loop: what it would print for each item.
+		ob_start();
+		while ( have_posts() ) {
+			the_post();
+			the_title_rss();
+			the_author();
+		}
+		$body = (string) ob_get_clean();
+		$this->assertSame( 0, $GLOBALS['wp_query']->post_count );
+		$this->assertStringNotContainsString( 'Secret post title', $body );
+		$this->assertStringNotContainsString( 'Zed Pausedname', $body );
+	}
 }

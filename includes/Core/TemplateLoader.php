@@ -1863,7 +1863,7 @@ class TemplateLoader {
 		}
 
 		// A member paused for deletion is hidden from everyone but themselves and the site's moderators.
-		if ( $user && get_current_user_id() !== (int) $user->ID && \WPMediaVerse\Services\AccountDeletionService::is_paused( (int) $user->ID ) && ! current_user_can( 'moderate_mvs_media' ) ) {
+		if ( $user && \WPMediaVerse\Services\AccountDeletionService::hidden_from_viewer( (int) $user->ID ) ) {
 			$user = false;
 		}
 

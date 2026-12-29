@@ -32,6 +32,33 @@ final class PublicListing {
 		add_filter( 'wp_sitemaps_users_query_args', array( self::class, 'filter_users_sitemap' ) );
 		add_filter( 'rest_user_query', array( self::class, 'filter_rest_users' ) );
 		add_filter( 'rest_request_before_callbacks', array( self::class, 'hide_paused_rest_user' ), 10, 3 );
+		add_action( 'template_redirect', array( self::class, 'hide_paused_member_page' ), 1 );
+	}
+
+	/**
+	 * The author archive (/?author=<id>) and the BuddyPress member page of a member paused for deletion answer as for
+	 * no such member, except to the member and the site's moderators.
+	 */
+	public static function hide_paused_member_page(): void {
+		$user_id = is_author() ? (int) get_queried_object_id() : ( function_exists( 'bp_displayed_user_id' ) ? (int) bp_displayed_user_id() : 0 );
+		if ( ! $user_id || ! \WPMediaVerse\Services\AccountDeletionService::hidden_from_viewer( $user_id ) ) {
+			return;
+		}
+		if ( function_exists( 'buddypress' ) ) {
+			// What BuddyPress does for an unknown member slug: no displayed member, no component.
+			buddypress()->displayed_user    = new \stdClass();
+			buddypress()->current_component = '';
+		}
+		global $wp_query;
+		$wp_query->set_404();
+		// set_404() keeps is_feed and the posts: the author feed would still print them, with the name.
+		$wp_query->is_feed     = false;
+		$wp_query->posts       = array();
+		$wp_query->post        = null;
+		$wp_query->post_count  = 0;
+		$wp_query->found_posts = 0;
+		status_header( 404 );
+		nocache_headers();
 	}
 
 	/**

@@ -710,7 +710,7 @@ class MessagingService {
 		$blocked = $user_id ? array_map( 'intval', \WPMediaVerse\Core\Plugin::container()->get( 'reports' )->get_blocked_either_way_ids( $user_id ) ) : array();
 		foreach ( $conversations as &$conv ) {
 			$cid                        = (int) $conv->id;
-			$conv->participants         = $this->mask_blocked_presence( $participants_by_conversation[ $cid ] ?? array(), $user_id, $blocked );
+			$conv->participants         = self::with_deleted_account( $conv, $this->mask_blocked_presence( $participants_by_conversation[ $cid ] ?? array(), $user_id, $blocked ) );
 			$conv->unread_count         = $unread_by_conversation[ $cid ] ?? 0;
 			$conv->created_at_gmt       = self::to_iso8601( (string) ( $conv->created_at ?? '' ) );
 			$conv->last_activity_at_gmt = self::to_iso8601( (string) ( $conv->last_activity_at ?? '' ) );
@@ -820,6 +820,50 @@ class MessagingService {
 	 */
 	private function blocked_ids( int $viewer_id ): array {
 		return $viewer_id ? array_map( 'intval', \WPMediaVerse\Core\Plugin::container()->get( 'reports' )->get_blocked_either_way_ids( $viewer_id ) ) : array();
+	}
+
+	/**
+	 * Who a deleted account is to the people left in its conversations: "Deleted account" with the default avatar.
+	 *
+	 * @since 2.8.3
+	 *
+	 * @return array{name:string,avatar:string}
+	 */
+	public static function deleted_account(): array {
+		return array(
+			'name'   => __( 'Deleted account', 'wpmediaverse' ),
+			'avatar' => (string) get_avatar_url( 0, array( 'size' => 96 ) ),
+		);
+	}
+
+	/**
+	 * A one to one thread whose other member deleted their account has only the viewer left in it: name the other
+	 * side "Deleted account", or every client names the thread after the viewer.
+	 *
+	 * @since 2.8.3
+	 *
+	 * @param object                         $conv         Conversation row.
+	 * @param array<int,array<string,mixed>> $participants Its participants.
+	 * @return array<int,array<string,mixed>>
+	 */
+	private static function with_deleted_account( object $conv, array $participants ): array {
+		if ( 'direct' !== ( $conv->type ?? '' ) || count( $participants ) > 1 ) {
+			return $participants;
+		}
+		$gone           = self::deleted_account();
+		$participants[] = array(
+			'id'               => 0,
+			'role'             => 'member',
+			'display_name'     => $gone['name'],
+			'avatar_url'       => $gone['avatar'],
+			'profile_url'      => '',
+			'status'           => 'deleted',
+			'last_read_at'     => null,
+			'last_read_at_gmt' => null,
+			'is_online'        => false,
+			'last_active'      => null,
+		);
+		return $participants;
 	}
 
 	/**
@@ -1027,7 +1071,7 @@ class MessagingService {
 			$this->ensure_group_admin( $conversation_id );
 		}
 
-		$conv->participants         = $this->mask_blocked_presence( $this->get_participants( $conversation_id ), $user_id );
+		$conv->participants         = self::with_deleted_account( $conv, $this->mask_blocked_presence( $this->get_participants( $conversation_id ), $user_id ) );
 		$conv->unread_count         = $this->get_conversation_unread_count( $conversation_id, $user_id );
 		$conv->created_at_gmt       = self::to_iso8601( (string) ( $conv->created_at ?? '' ) );
 		$conv->last_activity_at_gmt = self::to_iso8601( (string) ( $conv->last_activity_at ?? '' ) );
@@ -2022,7 +2066,8 @@ class MessagingService {
 			$access = $this->can_message( $sender_id, (int) $p['id'] );
 			return $access['allowed'] ? '' : (string) $access['reason'];
 		}
-		return '';
+		// Nobody else is left: the other member deleted their account.
+		return 'invalid_recipient';
 	}
 
 	/**
@@ -2513,7 +2558,7 @@ class MessagingService {
 
 		foreach ( $rows as &$row ) {
 			$sender              = get_userdata( (int) $row->sender_id );
-			$row->sender_name    = $sender ? $sender->display_name : '';
+			$row->sender_name    = $sender ? $sender->display_name : self::deleted_account()['name'];
 			$row->sender_avatar  = get_avatar_url( (int) $row->sender_id, array( 'size' => 64 ) );
 			$row->created_at_gmt = self::to_iso8601( (string) $row->created_at );
 		}
@@ -2742,6 +2787,10 @@ class MessagingService {
 				$msg->sender_name        = $sender->display_name;
 				$msg->sender_avatar      = get_avatar_url( $msg->sender_id, array( 'size' => 64 ) );
 				$msg->sender_profile_url = \WPMediaVerse\Core\Plugin::container()->get( 'template_helpers' )->get_user_profile_url( (int) $msg->sender_id );
+			} elseif ( 'system' !== ( $msg->message_type ?? '' ) ) {
+				// A message from an account deleted since: it stays, from "Deleted account".
+				$msg->sender_name   = self::deleted_account()['name'];
+				$msg->sender_avatar = self::deleted_account()['avatar'];
 			}
 
 			// Attachment / media-share payloads are never shipped for deleted
@@ -3279,7 +3328,7 @@ class MessagingService {
 	 *
 	 * @param int $conversation_id Conversation ID.
 	 */
-	private function refresh_conversation_last_message( int $conversation_id ): void {
+	public function refresh_conversation_last_message( int $conversation_id ): void {
 		if ( $conversation_id <= 0 ) {
 			return;
 		}
@@ -4114,6 +4163,10 @@ class MessagingService {
 				$msg->sender_name        = $sender->display_name;
 				$msg->sender_avatar      = get_avatar_url( $msg->sender_id, array( 'size' => 64 ) );
 				$msg->sender_profile_url = \WPMediaVerse\Core\Plugin::container()->get( 'template_helpers' )->get_user_profile_url( (int) $msg->sender_id );
+			} elseif ( 'system' !== ( $msg->message_type ?? '' ) ) {
+				// A message from an account deleted since: it stays, from "Deleted account".
+				$msg->sender_name   = self::deleted_account()['name'];
+				$msg->sender_avatar = self::deleted_account()['avatar'];
 			}
 			$this->open_metadata( $msg, $user_id, $refusals );
 			// Additive UTC-ISO timestamp for the app (stored value is UTC but unmarked).

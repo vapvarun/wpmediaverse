@@ -84,6 +84,16 @@ class MemberPurger {
 				continue;
 			}
 
+			// Rows that a count or a preview stands on: the like counts and each thread's last line are set again.
+			if ( 'mvs_reactions' === $table ) {
+				$removed += ( new \WPMediaVerse\Repository\MemberEraseRepository() )->delete_reactions( $user_id, $limit );
+				continue;
+			}
+			if ( 'mvs_messages' === $table ) {
+				$removed += ( new \WPMediaVerse\Repository\MemberEraseRepository() )->delete_messages( $user_id, $limit );
+				continue;
+			}
+
 			foreach ( $spec['columns'] as $column ) {
 				if ( ! $this->column_exists( $full, $column ) ) {
 					continue;
