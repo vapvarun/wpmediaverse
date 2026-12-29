@@ -83,8 +83,10 @@ class CapabilityMapTest extends WP_UnitTestCase {
 			);
 		}
 
+		// Pro grants these (its migrator); Free alone (MVS_TEST_NO_PRO=1, or no Pro checkout) never holds them.
+		$pro_only = defined( 'MVS_PRO_VERSION' ) ? array() : (array) ( $this->map['pro_only'] ?? array() );
 		foreach ( $declared as $role => $caps ) {
-			$removed = array_values( array_diff( (array) $caps, (array) ( $live[ $role ] ?? array() ) ) );
+			$removed = array_values( array_diff( (array) $caps, (array) ( $live[ $role ] ?? array() ), $pro_only ) );
 
 			$this->assertSame( array(), $removed, "Role {$role} no longer holds declared capabilities: " . implode( ', ', $removed ) );
 		}
