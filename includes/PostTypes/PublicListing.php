@@ -32,6 +32,11 @@ final class PublicListing {
 		add_filter( 'wp_sitemaps_posts_query_args', array( self::class, 'filter_sitemap' ), 10, 2 );
 		add_filter( 'wp_sitemaps_users_query_args', array( self::class, 'filter_users_sitemap' ) );
 		add_filter( 'rest_user_query', array( self::class, 'filter_rest_users' ) );
+		// Every REST post type's list query, whether registered before this runs or after.
+		foreach ( get_post_types( array( 'show_in_rest' => true ), 'objects' ) as $post_type => $object ) {
+			self::hook_rest_post_query( $post_type, $object );
+		}
+		add_action( 'registered_post_type', array( self::class, 'hook_rest_post_query' ), 10, 2 );
 		add_filter( 'rest_request_before_callbacks', array( self::class, 'hide_paused_rest_user' ), 10, 3 );
 		add_action( 'template_redirect', array( self::class, 'hide_paused_member_page' ), 1 );
 	}
@@ -70,6 +75,36 @@ final class PublicListing {
 	 */
 	public static function filter_rest_users( $args ) {
 		return current_user_can( 'list_users' ) ? $args : self::filter_users_sitemap( $args );
+	}
+
+	/**
+	 * Hook a REST post type's list query (/wp/v2/posts?author=..., pages, attachments, ours).
+	 *
+	 * @param string        $post_type Post type.
+	 * @param \WP_Post_Type $object    Its object.
+	 */
+	public static function hook_rest_post_query( $post_type, $object ): void {
+		if ( ! empty( $object->show_in_rest ) ) {
+			add_filter( "rest_{$post_type}_query", array( self::class, 'filter_rest_posts' ) );
+		}
+	}
+
+	/**
+	 * A REST post list by author (?author=<id>, core's author__in) leaves out the members paused for deletion, the
+	 * same as the front-end lists, except for the member and viewers who may list users.
+	 *
+	 * @param array<string, mixed> $args WP_Query args.
+	 * @return array<string, mixed>
+	 */
+	public static function filter_rest_posts( $args ) {
+		if ( empty( $args['author__in'] ) || current_user_can( 'list_users' ) ) {
+			return $args;
+		}
+		$hidden = \WPMediaVerse\Services\AccountDeletionService::hidden_from_viewer_ids();
+		if ( $hidden ) {
+			$args['author__in'] = array_values( array_diff( array_map( 'intval', (array) $args['author__in'] ), $hidden ) ) ?: array( 0 );
+		}
+		return $args;
 	}
 
 	/**
