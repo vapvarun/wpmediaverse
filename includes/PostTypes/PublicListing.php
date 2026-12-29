@@ -63,7 +63,7 @@ final class PublicListing {
 		if ( get_current_user_id() === $user_id || current_user_can( 'list_users' ) || ! \WPMediaVerse\Services\AccountDeletionService::is_paused( $user_id ) ) {
 			return $response;
 		}
-		return new \WP_Error( 'rest_user_invalid_id', __( 'This account could not be found.', 'wpmediaverse' ), array( 'status' => 404 ) );
+		return new \WP_Error( 'rest_user_invalid_id', __( 'User not found.', 'wpmediaverse' ), array( 'status' => 404 ) );
 	}
 
 	/**
