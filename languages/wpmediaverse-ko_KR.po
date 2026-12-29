@@ -2503,12 +2503,12 @@ msgid "Shown in the mobile app under About. Leave blank if you have none."
 msgstr "모바일 앱의 '정보' 항목에 표시돼요. 없다면 비워 두세요."
 
 #: includes/Admin/Settings/AppSettingsRegistrar.php:101
-msgid "Abuse Contact Email"
+msgid "Abuse contact email"
 msgstr "악용 신고 연락처 이메일"
 
 #: includes/Admin/Settings/AppSettingsRegistrar.php:107
-msgid "Where members can reach a person about abuse. Shown in the mobile app. Blank uses the site admin email."
-msgstr "멤버가 악용 관련 문의를 할 수 있는 담당자 이메일이에요. 모바일 앱에 표시돼요. 비워 두면 사이트 관리자 이메일을 사용해요."
+msgid "Shown in the mobile app, so people can email you about abuse. App stores ask for one. Anyone can read it, so use an address made for this. Leave blank to hide the row."
+msgstr ""
 
 #: includes/Admin/Settings/DisplaySettingsRegistrar.php:29
 msgid "Media Display"

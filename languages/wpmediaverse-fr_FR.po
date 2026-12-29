@@ -2803,17 +2803,12 @@ msgstr ""
 "vous n'en avez pas."
 
 #: includes/Admin/Settings/AppSettingsRegistrar.php:101
-msgid "Abuse Contact Email"
+msgid "Abuse contact email"
 msgstr "E-mail de contact pour les abus"
 
 #: includes/Admin/Settings/AppSettingsRegistrar.php:107
-msgid ""
-"Where members can reach a person about abuse. Shown in the mobile app. Blank "
-"uses the site admin email."
+msgid "Shown in the mobile app, so people can email you about abuse. App stores ask for one. Anyone can read it, so use an address made for this. Leave blank to hide the row."
 msgstr ""
-"Adresse où les membres peuvent joindre une personne en cas d'abus. Affichée "
-"dans l'application mobile. Si ce champ est vide, l'adresse e-mail de "
-"l'administrateur du site est utilisée."
 
 #: includes/Admin/Settings/DisplaySettingsRegistrar.php:29
 msgid "Media Display"
