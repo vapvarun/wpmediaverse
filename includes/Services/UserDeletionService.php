@@ -41,9 +41,9 @@ class UserDeletionService {
 		add_action( 'deleted_user', array( $this, 'handle_user_deletion' ), 10, 2 );
 		add_action( 'remove_user_from_blog', array( $this, 'handle_user_removed_from_blog' ), 10, 3 );
 		// The member's own photo goes before core hands their posts to the "Attribute all content to" user, and their
-		// albums and collections are set aside for the delete job (always deleted, owner 2026-12-29).
+		// albums and collections are recorded for the delete job and made private (always deleted, owner 2026-12-29).
 		add_action( 'delete_user', array( $this, 'delete_avatar' ) );
-		add_action( 'delete_user', array( AccountDeletionService::class, 'set_aside_albums' ) );
+		add_action( 'delete_user', array( AccountDeletionService::class, 'record_albums' ) );
 		// Jobs queued before 2.8.3 land on the one paged delete job.
 		foreach ( array( self::CASCADE_HOOK, self::PURGE_HOOK ) as $hook ) {
 			add_action(
@@ -305,7 +305,7 @@ class UserDeletionService {
 	public function handle_user_removed_from_blog( int $user_id, int $blog_id, $reassign = null ): void {
 		unset( $blog_id );
 		// Fires before core reassigns this site's posts.
-		AccountDeletionService::set_aside_albums( $user_id );
+		AccountDeletionService::record_albums( $user_id );
 		$this->handle_user_deletion( $user_id, $reassign );
 	}
 }

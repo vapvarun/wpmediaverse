@@ -45,6 +45,9 @@ class AccountDeletionService {
 	/** Option prefix of one member's job state. */
 	private const JOB_PREFIX = 'mvs_erase_';
 
+	/** A departing member's albums and collections, recorded on `delete_user` for the delete job (record_albums()). */
+	private const ALBUMS_PREFIX = 'mvs_erase_albums_';
+
 	/** Tries per page before the job stops and logs; a failed page runs again after 5, 10, then 20 minutes. */
 	private const STEP_TRIES = 3;
 
@@ -926,19 +929,8 @@ class AccountDeletionService {
 		// Albums and collections (their item rows go with them), views on other members' media (recounted), and the
 		// member's conversations (a thread left with nobody goes with its messages).
 		$rows  = new \WPMediaVerse\Repository\MemberEraseRepository();
-		$aside = self::set_aside_album_ids( $uid );
-		$aside = $aside ? get_posts(
-			array(
-				'post_type'      => array( 'mvs_album', 'mvs_collection' ),
-				'post_status'    => 'any',
-				'post__in'       => $aside,
-				'fields'         => 'ids',
-				'posts_per_page' => $batch,
-				'orderby'        => 'ID',
-				'order'          => 'ASC',
-			)
-		) : array();
-		foreach ( array_merge( array_map( 'intval', $aside ), $rows->album_ids( $uid, $batch ) ) as $album_id ) {
+		$work += self::delete_recorded_albums( $uid, $batch );
+		foreach ( $rows->album_ids( $uid, $batch ) as $album_id ) {
 			$work += wp_delete_post( $album_id, true ) ? 1 : 0;
 		}
 		$work += $rows->delete_views( $uid, $batch );
@@ -1043,7 +1035,7 @@ class AccountDeletionService {
 	 * @return bool
 	 */
 	private static function holds( int $uid ): bool {
-		if ( ( new \WPMediaVerse\Privacy\MemberPurger() )->holds( $uid ) || ( new \WPMediaVerse\Repository\MemberEraseRepository() )->album_ids( $uid, 1 ) || self::set_aside_album_ids( $uid ) ) {
+		if ( ( new \WPMediaVerse\Privacy\MemberPurger() )->holds( $uid ) || ( new \WPMediaVerse\Repository\MemberEraseRepository() )->album_ids( $uid, 1 ) || get_option( self::ALBUMS_PREFIX . $uid ) ) {
 			return true;
 		}
 		/**
@@ -1117,37 +1109,62 @@ class AccountDeletionService {
 	 * @return string
 	 */
 	/**
-	 * Take a departing member's albums and collections out of core's reach before `wp_delete_user()` hands their posts to
-	 * the "Attribute all content to" user: they are always deleted (owner, 2026-12-29), by the delete job, a page at a
-	 * time. Runs on `delete_user` and `remove_user_from_blog`, before core reassigns. The ids ride on the job's state.
+	 * A departing member's albums and collections are always deleted (owner, 2026-12-29), even when core is about to
+	 * hand their posts to the "Attribute all content to" user. Runs on `delete_user` and `remove_user_from_blog`, before
+	 * core reassigns: records their ids in an option of their own that only the delete job clears (a deleted account
+	 * cannot be cancelled), and makes them private at once so nothing stays public until the job deletes them.
 	 *
 	 * @param int $uid The departing member.
 	 * @return void
 	 */
-	public static function set_aside_albums( int $uid ): void {
+	public static function record_albums( int $uid ): void {
 		global $wpdb;
-		// ponytail: one list per member, capped at 10,000 albums and collections; page it if a member ever has more.
-		$ids = ( new \WPMediaVerse\Repository\MemberEraseRepository() )->album_ids( $uid, 10000 );
-		if ( ! $ids ) {
-			return;
+		$repo = new \WPMediaVerse\Repository\MemberEraseRepository();
+		$ids  = array();
+		do {
+			$page = $repo->album_ids( $uid, 500, $ids ? (int) end( $ids ) : 0 );
+			$full = 500 === count( $page );
+			if ( $page ) {
+				$wpdb->query( "UPDATE {$wpdb->posts} SET post_status = 'private' WHERE post_status <> 'trash' AND ID IN ( " . implode( ',', $page ) . ' )' ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQL.NotPrepared -- a list of ints.
+				array_map( 'clean_post_cache', $page );
+				$ids = array_merge( $ids, $page );
+			}
+		} while ( $full );
+		if ( $ids ) {
+			$key = self::ALBUMS_PREFIX . $uid;
+			update_option( $key, array_values( array_unique( array_merge( array_map( 'intval', (array) get_option( $key, array() ) ), $ids ) ) ), false );
 		}
-		$wpdb->query( "UPDATE {$wpdb->posts} SET post_author = 0 WHERE ID IN ( " . implode( ',', $ids ) . ' )' ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQL.NotPrepared -- a list of ints.
-		array_map( 'clean_post_cache', $ids );
-		$state           = get_option( self::erase_key( $uid ) );
-		$state           = is_array( $state ) ? $state : array();
-		$state['albums'] = array_values( array_unique( array_merge( self::set_aside_album_ids( $uid ), $ids ) ) );
-		update_option( self::erase_key( $uid ), $state, false );
 	}
 
 	/**
-	 * Albums and collections set aside for a departing member's delete job.
+	 * Delete a page of the albums and collections record_albums() kept for the member, whatever their status and author
+	 * now, taking each id off the list; the option goes when the list is empty.
 	 *
-	 * @param int $uid The member.
-	 * @return int[]
+	 * @param int $uid   The member.
+	 * @param int $batch Page size.
+	 * @return int Posts deleted.
 	 */
-	private static function set_aside_album_ids( int $uid ): array {
-		$state = get_option( self::erase_key( $uid ) );
-		return is_array( $state ) ? array_map( 'intval', (array) ( $state['albums'] ?? array() ) ) : array();
+	private static function delete_recorded_albums( int $uid, int $batch ): int {
+		$key = self::ALBUMS_PREFIX . $uid;
+		$ids = array_map( 'intval', (array) get_option( $key, array() ) );
+		if ( ! $ids ) {
+			return 0;
+		}
+		$deleted = 0;
+		$page    = array_slice( $ids, 0, $batch );
+		foreach ( $page as $id ) {
+			$post = get_post( $id );
+			if ( $post && in_array( $post->post_type, array( 'mvs_album', 'mvs_collection' ), true ) ) {
+				$deleted += wp_delete_post( $id, true ) ? 1 : 0;
+			}
+		}
+		$left = array_slice( $ids, $batch );
+		if ( $left ) {
+			update_option( $key, $left, false );
+		} else {
+			delete_option( $key );
+		}
+		return max( 1, $deleted );
 	}
 
 	private static function erase_key( int $uid ): string {
