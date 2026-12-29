@@ -30,6 +30,40 @@ final class PublicListing {
 		add_action( 'pre_get_posts', array( self::class, 'filter_listing' ) );
 		add_filter( 'wp_sitemaps_posts_query_args', array( self::class, 'filter_sitemap' ), 10, 2 );
 		add_filter( 'wp_sitemaps_users_query_args', array( self::class, 'filter_users_sitemap' ) );
+		add_filter( 'rest_user_query', array( self::class, 'filter_rest_users' ) );
+		add_filter( 'rest_request_before_callbacks', array( self::class, 'hide_paused_rest_user' ), 10, 3 );
+	}
+
+	/**
+	 * Core's REST user list leaves out a member paused for deletion too, except for viewers who may list users.
+	 *
+	 * @param array<string, mixed> $args WP_User_Query args.
+	 * @return array<string, mixed>
+	 */
+	public static function filter_rest_users( $args ) {
+		return current_user_can( 'list_users' ) ? $args : self::filter_users_sitemap( $args );
+	}
+
+	/**
+	 * GET or HEAD /wp/v2/users/<id> for a paused member answers as core does for no such user, except to the member
+	 * and to viewers who may list users. Reads the id the controller will use ($request['id']: a ?id= query beats
+	 * the path), after routing.
+	 *
+	 * @param mixed            $response Response so far.
+	 * @param array            $handler  Route handler.
+	 * @param \WP_REST_Request $request  Request.
+	 * @return mixed
+	 */
+	public static function hide_paused_rest_user( $response, $handler, $request ) { // phpcs:ignore Generic.CodeAnalysis.UnusedFunctionParameter.FoundBeforeLastUsed -- rest_request_before_callbacks signature.
+		if ( is_wp_error( $response ) || ! $request instanceof \WP_REST_Request || ! in_array( $request->get_method(), array( 'GET', 'HEAD' ), true )
+			|| ! preg_match( '#^/wp/v2/users/\d+/?$#i', (string) $request->get_route() ) ) {
+			return $response;
+		}
+		$user_id = (int) $request['id'];
+		if ( get_current_user_id() === $user_id || current_user_can( 'list_users' ) || ! \WPMediaVerse\Services\AccountDeletionService::is_paused( $user_id ) ) {
+			return $response;
+		}
+		return new \WP_Error( 'rest_user_invalid_id', __( 'User not found.', 'wpmediaverse' ), array( 'status' => 404 ) );
 	}
 
 	/**
@@ -40,10 +74,14 @@ final class PublicListing {
 	 * @return array<string, mixed>
 	 */
 	public static function filter_users_sitemap( $args ) {
-		$paused = \WPMediaVerse\Services\AccountDeletionService::paused_ids();
-		if ( $paused ) {
-			$args['exclude'] = array_merge( (array) ( $args['exclude'] ?? array() ), $paused );
-		}
+		global $wpdb;
+		// A clause, not an exclude list: WP_User_Query ANDs it with everything else, so include= cannot name them.
+		$args                 = (array) $args;
+		$args['meta_query']   = (array) ( $args['meta_query'] ?? array() ); // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_query -- NOT EXISTS on one usermeta key.
+		$args['meta_query'][] = array(
+			'key'     => $wpdb->get_blog_prefix() . \WPMediaVerse\Services\AccountDeletionService::PAUSE_OPTION,
+			'compare' => 'NOT EXISTS',
+		);
 		return $args;
 	}
 
