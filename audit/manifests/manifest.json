@@ -3138,6 +3138,14 @@
       "consumed_by": []
     },
     {
+      "name": "mvs_app_dark_logo_url",
+      "type": "filter",
+      "args_signature": [],
+      "args_count": 1,
+      "where": "includes/REST/Controller/ConfigController.php dark_logo_url()",
+      "consumed_by": []
+    },
+    {
       "name": "mvs_app_config_features",
       "type": "filter",
       "args_signature": [],

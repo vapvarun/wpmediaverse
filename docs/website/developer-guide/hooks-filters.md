@@ -1172,6 +1172,26 @@ add_filter( 'mvs_app_config_branding', function( array $branding ) : array {
 
 ---
 
+#### `mvs_app_dark_logo_url`
+
+Filters the dark-mode logo sent as `branding.logo_dark_url` in `GET /app/config`. The default is the active theme's dark logo: Reign's `reign_dark_mode_logo`, or `dark_mode_logo` in BuddyX and BuddyX Pro. Use it to supply the dark logo of another theme.
+
+**Parameters:**
+
+| Parameter | Type | Description |
+|-----------|------|-------------|
+| `$url` | string | Dark logo URL, or an empty string |
+
+**Returns:** `string`
+
+```php
+add_filter( 'mvs_app_dark_logo_url', function( string $url ) : string {
+    return $url ?: (string) get_theme_mod( 'my_theme_dark_logo', '' );
+} );
+```
+
+---
+
 #### `mvs_app_config_layout`
 
 Filters the feed layout slug (`grid|instagram|pinterest|flickr|dribbble`) reported to the app so it presents media the way the site owner configured Explore. Pro supplies it from its `mvs_pro_feed_layout` setting; Free always defaults to `grid`.

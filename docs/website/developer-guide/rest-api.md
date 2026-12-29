@@ -929,7 +929,7 @@ Added in 1.9.0 to support a native mobile/headless client: a public pre-login co
 
 **Auth:** Public.
 
-Single call a client makes before theming itself and deciding which feature surfaces to mount. Returns branding and feature flags. The `branding` block is the shape every Wbcom app reads on sign-in (Jetonomy and BuddyNext send the same one): `app_name` (the site title unless `mvs_app_config_branding` sets one), `accent_color`, `logo_url`, `login_bg_url` (empty string when unset) and `color_scheme_default` (`auto` or `dark`). The top-level `accent_color`, `logo_url`, `login_bg_url` and `dark_mode_default` carry the same values for older readers.
+Single call a client makes before theming itself and deciding which feature surfaces to mount. Returns branding and feature flags. The `branding` block is the shape every Wbcom app reads on sign-in (Jetonomy and BuddyNext send the same one): `app_name` (the site title unless `mvs_app_config_branding` sets one), `accent_color`, `logo_url`, `login_bg_url` (empty string when unset) and `color_scheme_default` (`auto` or `dark`). The top-level `accent_color`, `logo_url`, `login_bg_url` and `dark_mode_default` carry the same values for older readers. The block also carries the site's own marks for the app header and sign-in, the same three fields every Wbcom app reads, each an empty string when unset: `site_icon_url` (the Site Icon at 512 px), `logo_light_url` (the theme's Custom Logo at full size) and `logo_dark_url` (the active theme's dark-mode logo from Reign, BuddyX or BuddyX Pro; another theme supplies its own through `mvs_app_dark_logo_url`).
 
 **Response:**
 
@@ -944,6 +944,9 @@ Single call a client makes before theming itself and deciding which feature surf
     "accent_color": "",
     "logo_url": "",
     "login_bg_url": "",
+    "site_icon_url": "https://example.com/wp-content/uploads/icon-512x512.png",
+    "logo_light_url": "https://example.com/wp-content/uploads/logo.png",
+    "logo_dark_url": "https://example.com/wp-content/uploads/logo-dark.png",
     "color_scheme_default": "auto"
   },
   "layout": "grid",
