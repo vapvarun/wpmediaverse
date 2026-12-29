@@ -68,6 +68,26 @@ class AppConfigContractTest extends WP_UnitTestCase {
 		$this->assertSame( 'abuse@example.com', $this->config()->get_data()['legal']['abuse_contact_email'] );
 	}
 
+	/** The Mobile App tab says so while the app is on and no abuse contact is set; only then. */
+	public function test_an_empty_abuse_contact_is_flagged_on_the_mobile_app_tab(): void {
+		$field = static function (): string {
+			ob_start();
+			\WPMediaVerse\Admin\Settings\AppSettingsRegistrar::render_abuse_contact_field( array( 'option' => 'mvs_abuse_contact_email' ) );
+			return (string) ob_get_clean();
+		};
+		$note  = 'Your app has no abuse contact';
+
+		delete_option( 'mvs_abuse_contact_email' );
+		$this->assertStringNotContainsString( $note, $field(), 'App off: nothing to say' );
+
+		add_filter( 'mvs_app_enabled', '__return_true' );
+		$this->assertStringContainsString( $note, $field() );
+		$this->assertStringContainsString( 'name="mvs_abuse_contact_email"', $field() );
+
+		update_option( 'mvs_abuse_contact_email', 'abuse@example.com' );
+		$this->assertStringNotContainsString( $note, $field() );
+	}
+
 	/**
 	 * The shared branding block the app's sign-in reads, filled from the same values as the top-level keys.
 	 */
