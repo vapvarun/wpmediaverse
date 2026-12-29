@@ -925,8 +925,20 @@ class AccountDeletionService {
 
 		// Albums and collections (their item rows go with them), views on other members' media (recounted), and the
 		// member's conversations (a thread left with nobody goes with its messages).
-		$rows = new \WPMediaVerse\Repository\MemberEraseRepository();
-		foreach ( $rows->album_ids( $uid, $batch ) as $album_id ) {
+		$rows  = new \WPMediaVerse\Repository\MemberEraseRepository();
+		$aside = self::set_aside_album_ids( $uid );
+		$aside = $aside ? get_posts(
+			array(
+				'post_type'      => array( 'mvs_album', 'mvs_collection' ),
+				'post_status'    => 'any',
+				'post__in'       => $aside,
+				'fields'         => 'ids',
+				'posts_per_page' => $batch,
+				'orderby'        => 'ID',
+				'order'          => 'ASC',
+			)
+		) : array();
+		foreach ( array_merge( array_map( 'intval', $aside ), $rows->album_ids( $uid, $batch ) ) as $album_id ) {
 			$work += wp_delete_post( $album_id, true ) ? 1 : 0;
 		}
 		$work += $rows->delete_views( $uid, $batch );
@@ -1031,7 +1043,7 @@ class AccountDeletionService {
 	 * @return bool
 	 */
 	private static function holds( int $uid ): bool {
-		if ( ( new \WPMediaVerse\Privacy\MemberPurger() )->holds( $uid ) || ( new \WPMediaVerse\Repository\MemberEraseRepository() )->album_ids( $uid, 1 ) ) {
+		if ( ( new \WPMediaVerse\Privacy\MemberPurger() )->holds( $uid ) || ( new \WPMediaVerse\Repository\MemberEraseRepository() )->album_ids( $uid, 1 ) || self::set_aside_album_ids( $uid ) ) {
 			return true;
 		}
 		/**
@@ -1104,6 +1116,40 @@ class AccountDeletionService {
 	 * @param int $uid The member.
 	 * @return string
 	 */
+	/**
+	 * Take a departing member's albums and collections out of core's reach before `wp_delete_user()` hands their posts to
+	 * the "Attribute all content to" user: they are always deleted (owner, 2026-12-29), by the delete job, a page at a
+	 * time. Runs on `delete_user` and `remove_user_from_blog`, before core reassigns. The ids ride on the job's state.
+	 *
+	 * @param int $uid The departing member.
+	 * @return void
+	 */
+	public static function set_aside_albums( int $uid ): void {
+		global $wpdb;
+		// ponytail: one list per member, capped at 10,000 albums and collections; page it if a member ever has more.
+		$ids = ( new \WPMediaVerse\Repository\MemberEraseRepository() )->album_ids( $uid, 10000 );
+		if ( ! $ids ) {
+			return;
+		}
+		$wpdb->query( "UPDATE {$wpdb->posts} SET post_author = 0 WHERE ID IN ( " . implode( ',', $ids ) . ' )' ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQL.NotPrepared -- a list of ints.
+		array_map( 'clean_post_cache', $ids );
+		$state           = get_option( self::erase_key( $uid ) );
+		$state           = is_array( $state ) ? $state : array();
+		$state['albums'] = array_values( array_unique( array_merge( self::set_aside_album_ids( $uid ), $ids ) ) );
+		update_option( self::erase_key( $uid ), $state, false );
+	}
+
+	/**
+	 * Albums and collections set aside for a departing member's delete job.
+	 *
+	 * @param int $uid The member.
+	 * @return int[]
+	 */
+	private static function set_aside_album_ids( int $uid ): array {
+		$state = get_option( self::erase_key( $uid ) );
+		return is_array( $state ) ? array_map( 'intval', (array) ( $state['albums'] ?? array() ) ) : array();
+	}
+
 	private static function erase_key( int $uid ): string {
 		return self::JOB_PREFIX . $uid;
 	}

@@ -513,8 +513,7 @@ in this pass — manifest only, for review before Phase 2.
 | MV-PRV-002 | Personal Data Export: MediaVerse Media | Free | compact | none | `audit/journeys/privacy/gdpr-export-erase.md` |
 | MV-PRV-003 | Personal Data Export: Social Data | Free | compact | none | `audit/journeys/privacy/gdpr-export-erase.md` |
 | MV-PRV-004 | Personal Data Erasure: MediaVerse | Free | compact | none | `audit/journeys/privacy/gdpr-export-erase.md` |
-| MV-PRV-005 | User deletion: "Attribute all content to" | Free | compact | none | `audit/journeys/privacy/user-deletion.md` |
-| MV-PRV-006 | User deletion: media-only members get reassignment | Free | compact | none | `audit/journeys/privacy/user-deletion.md` |
+| MV-PRV-005 | User deletion: "Attribute all content to" still deletes the member's media | Free | compact | none | `audit/journeys/privacy/user-deletion.md` |
 | MV-PRV-007 | Member self-service account deletion | Free | compact | none | `audit/journeys/privacy/user-deletion.md` |
 | MV-PRV-008 | Remove Data on Delete (cross-reference) | Free | compact | = MV-SET-006 | `audit/journeys/privacy/gdpr-export-erase.md` |
 | MV-PRV-009 | Privacy Policy content suggestion | Free | compact | none | `audit/journeys/privacy/gdpr-export-erase.md` |

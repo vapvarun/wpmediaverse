@@ -3025,27 +3025,15 @@ Free frontend, then Free admin, settings, tools and REST, then Pro.
 - **Settings that change it:** None.
 - **Edge cases:** Erasure of a member who is the OTHER party in an active DM conversation with a non-erased member: confirmed, the conversation thread itself is NOT destroyed for the remaining participant, as long as they are still an active participant. What actually happens: the erased member's own participation row and every message THEY sent are permanently deleted (not just anonymized) — so the remaining participant will see that side of the conversation disappear, while the thread itself and the remaining participant's own messages stay intact. If erasing a member would leave a conversation with no participants at all, the whole thread is cleaned up.
 
-#### MV-PRV-005 — User deletion: "Attribute all content to" (reassign)
+#### MV-PRV-005 — User deletion: "Attribute all content to" still deletes the member's media
 - **Edition:** Free
 - **Who:** Any admin able to delete users (Users > All Users > Delete).
 - **Where:** wp-admin > Users > Delete (the native WordPress delete-user screen)
-- **Setup:** A member with media (some in a shared "team drive" context if applicable) and a second member to reassign to.
-- **Steps:** 1. Delete a member who has media, choosing "Attribute all content to" a specific successor. 2. Confirm the successor now owns that media (author changed), stats/reactions/album membership on those items are preserved, not reset. 3. Repeat choosing "Delete all content" instead — confirm their media cascades to deletion (batched, not a single giant synchronous query for a heavy account).
-- **Expected:** `deleted_user` action hook, `$reassign` carries the "Attribute all content to" choice exactly as WordPress core provides it. Reassignment happens in two phases: first any "team drive" media gets a filtered fallback successor (if the chosen reassign target doesn't apply there), then everything else goes to the admin's explicit choice.
-- **UX expectation:** The reassignment dropdown is native WordPress UI — this task's job is to confirm MediaVerse actually HOOKS it correctly, i.e. picking a successor must visibly move authorship, not just leave orphaned rows silently pointing at a deleted user ID.
+- **Setup:** A member with photos, an album, a collection, a Space (team drive) document and one WordPress page, plus a second member to attribute content to.
+- **Steps:** 1. Delete the member, choosing "Attribute all content to" the second member. 2. Run the background jobs. 3. Repeat with "Delete all content".
+- **Expected:** Owner decision 2026-12-29: the member's MediaVerse photos, albums and collections are always deleted, whoever deletes the account and with or without a reassign, by the paged delete job. Only WordPress content (the page) goes to the chosen member, and a Space document still goes to its Space. Messages the member sent stay, from "Deleted account", without their files.
+- **UX expectation:** Nothing of the member's MediaVerse media appears under the chosen member's name.
 - **Settings that change it:** None (a one-time action).
-- **Edge cases:** Reassigning to a target who is ALSO being deleted in the same batch, or who doesn't exist — code guards against reassigning to the same user being deleted or to a nonexistent user (`get_userdata( $reassign )` check).
-
-#### MV-PRV-006 — User deletion: media-only members get the reassignment choice
-- **Edition:** Free
-- **Who:** Same as MV-PRV-005.
-- **Where:** wp-admin > Users > Delete
-- **Setup:** A member who has ONLY MediaVerse media/content and zero WordPress posts/pages/comments of their own (the case WordPress core alone would normally skip the reassignment UI for, since core only checks posts).
-- **Steps:** 1. Attempt to delete such a member. 2. Confirm WordPress STILL shows the "What should be done with content owned by this user?" reassignment section, even though they have no native posts.
-- **Expected:** `users_have_additional_content` filter (a real WordPress core filter) is hooked so MediaVerse-only content counts as "has content" for this purpose — without this hook, WordPress would silently offer no reassignment choice and the admin might not realize the member owned anything.
-- **UX expectation:** This is a "must NOT happen" case in reverse — a media-only member being deleted with NO reassignment option shown would be a real defect (their media would just cascade-delete or orphan with no owner choice offered). Confirm the section genuinely appears.
-- **Settings that change it:** None.
-- **Edge cases:** Confirmed: a member with exactly one trashed (not published) media item still counts toward "has additional content" — the check that looks for a member's media doesn't filter by status at all, so trashed, draft, pending or published items all count equally toward showing the reassignment section.
 
 #### MV-PRV-007 — Member self-service account deletion
 - **Edition:** Free

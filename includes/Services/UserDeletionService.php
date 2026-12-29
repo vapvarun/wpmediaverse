@@ -40,11 +40,10 @@ class UserDeletionService {
 		// Both carry WordPress's "Attribute all content to" choice as $reassign.
 		add_action( 'deleted_user', array( $this, 'handle_user_deletion' ), 10, 2 );
 		add_action( 'remove_user_from_blog', array( $this, 'handle_user_removed_from_blog' ), 10, 3 );
-		// WordPress only offers that choice when the user owns posts, so a member
-		// with only media was never asked and lost it all.
-		add_filter( 'users_have_additional_content', array( $this, 'users_have_media' ), 10, 2 );
-		// The member's own photo goes before core hands their posts to the "Attribute all content to" user.
+		// The member's own photo goes before core hands their posts to the "Attribute all content to" user, and their
+		// albums and collections are set aside for the delete job (always deleted, owner 2026-12-29).
 		add_action( 'delete_user', array( $this, 'delete_avatar' ) );
+		add_action( 'delete_user', array( AccountDeletionService::class, 'set_aside_albums' ) );
 		// Jobs queued before 2.8.3 land on the one paged delete job.
 		foreach ( array( self::CASCADE_HOOK, self::PURGE_HOOK ) as $hook ) {
 			add_action(
@@ -54,33 +53,6 @@ class UserDeletionService {
 				}
 			);
 		}
-	}
-
-	/**
-	 * Tell the Delete Users screen that these members own media.
-	 *
-	 * Makes WordPress show "Attribute all content to" for a member whose only
-	 * content is media.
-	 *
-	 * @since 2.6.0
-	 *
-	 * @param bool  $has_content Answer so far.
-	 * @param int[] $user_ids    Users being deleted.
-	 * @return bool
-	 */
-	public function users_have_media( $has_content, $user_ids ): bool {
-		if ( $has_content ) {
-			return true;
-		}
-
-		$repo = \WPMediaVerse\Core\Plugin::container()->get( 'media_repository' );
-		foreach ( (array) $user_ids as $user_id ) {
-			if ( $repo->author_media_ids( (int) $user_id, 1 ) ) {
-				return true;
-			}
-		}
-
-		return false;
 	}
 
 	/**
@@ -225,9 +197,10 @@ class UserDeletionService {
 	 * Whoever deletes a user (wp-admin, WP-CLI, another plugin, the member's own deletion), clear what MediaVerse
 	 * stored for that id, in pages, in the background.
 	 *
-	 * What others depend on is handed over first, here: team-drive documents to the team (or an administrator),
-	 * each group chat the member ran to a new admin, and, when the admin chose "Attribute all content to", the
-	 * member's media to that person. Everything else goes in AccountDeletionService's one paged job.
+	 * What others depend on is handed over first, here: team-drive documents to the team (or an administrator) and
+	 * each group chat the member ran to a new admin. The member's own media, albums and collections are always
+	 * deleted, also when the admin chose "Attribute all content to" (owner, 2026-12-29): everything else goes in
+	 * AccountDeletionService's one paged job.
 	 *
 	 * @param int      $user_id  User ID being deleted.
 	 * @param int|null $reassign Member receiving the content, or null to erase it.
@@ -238,15 +211,8 @@ class UserDeletionService {
 		}
 		$container = \WPMediaVerse\Core\Plugin::container();
 
+		unset( $reassign );
 		$this->reassign_team_drive_media( $user_id );
-
-		$reassign = (int) $reassign;
-		if ( $reassign > 0 && $reassign !== $user_id && get_userdata( $reassign ) ) {
-			$container->get( 'media_repository' )->reassign_author_media( $user_id, $reassign );
-			if ( $container->has( 'cache' ) ) {
-				$container->get( 'cache' )->flush_all();
-			}
-		}
 
 		// A group must not wait for the background job without an admin.
 		$messaging = \WPMediaVerse\Core\Plugin::messaging_service();
@@ -338,6 +304,8 @@ class UserDeletionService {
 	 */
 	public function handle_user_removed_from_blog( int $user_id, int $blog_id, $reassign = null ): void {
 		unset( $blog_id );
+		// Fires before core reassigns this site's posts.
+		AccountDeletionService::set_aside_albums( $user_id );
 		$this->handle_user_deletion( $user_id, $reassign );
 	}
 }
