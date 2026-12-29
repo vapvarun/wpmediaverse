@@ -834,7 +834,7 @@ class AccountDeletionWaitTest extends WP_UnitTestCase {
 		$this->assertSame( 1, (int) $wpdb->get_var( $wpdb->prepare( "SELECT reactions FROM {$wpdb->prefix}mvs_media_stats WHERE media_id = %d", $seeded['friend_media'] ) ) );
 	}
 
-	public function test_wp_admin_delete_sets_the_thread_preview_again(): void {
+	public function test_wp_admin_delete_keeps_the_members_messages_from_a_deleted_account(): void {
 		global $wpdb;
 		$messaging = Plugin::messaging_service();
 		$thread    = (int) $messaging->find_or_create_conversation( $this->friend, $this->member )['conversation_id'];
@@ -847,8 +847,10 @@ class AccountDeletionWaitTest extends WP_UnitTestCase {
 		$this->run_job( $this->member );
 
 		$this->assertSame( 0, $this->count_rows( 'mvs_messages', 'sender_id', $this->member ) );
-		$preview = (string) $wpdb->get_var( $wpdb->prepare( "SELECT last_message_preview FROM {$wpdb->prefix}mvs_conversations WHERE id = %d", $thread ) );
-		$this->assertStringNotContainsString( 'last word of the member', $preview, 'The inbox previews a message that is gone.' );
+		$kept = $wpdb->get_row( $wpdb->prepare( "SELECT sender_id FROM {$wpdb->prefix}mvs_messages WHERE conversation_id = %d AND content = %s", $thread, 'last word of the member' ) );
+		$this->assertNotNull( $kept, 'The message stays in the friend\'s conversation, whoever deletes the account.' );
+		$this->assertSame( 0, (int) $kept->sender_id, 'It is from a deleted account.' );
+		$this->assertSame( 'Deleted account', $messaging->get_messages( $thread, $this->friend )[1]->sender_name ?? '' );
 	}
 	public function test_paused_members_own_follow_lists_answer_not_found(): void {
 		$this->seed( 0 );

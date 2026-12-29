@@ -893,8 +893,8 @@ class AccountDeletionService {
 	 * @param int  $uid   The member.
 	 * @param int  $page  1-based page.
 	 * @param int  $batch Row cap per kind.
-	 * @param bool $own   The member's own deletion: their team files go to the team first, and their messages stay
-	 *                    from a deleted account. Their avatar goes on `delete_user` (UserDeletionService).
+	 * @param bool $own   The member's own deletion: their team files go to the team first. Their avatar goes on
+	 *                    `delete_user` (UserDeletionService).
 	 * @return int Rows touched; 0 means drained; -1 when a page was found and none of it could be removed.
 	 */
 	private function erase_pass( int $uid, int $page, int $batch, bool $own ): int {
@@ -932,8 +932,10 @@ class AccountDeletionService {
 		$work += $rows->delete_views( $uid, $batch );
 		$work += $rows->leave_conversations( $uid, $batch );
 
-		// Every other mapped table, a page each (Pro's tables too), and media comments.
-		$counts = ( new \WPMediaVerse\Privacy\MemberPurger() )->purge( $uid, $own, $batch, self::ERASED_HERE );
+		// Every other mapped table, a page each (Pro's tables too), and media comments. Messages the member sent stay
+		// in the other person's conversation, from a deleted account, whoever deletes the account (owner rule): only
+		// their files went above, with their media.
+		$counts = ( new \WPMediaVerse\Privacy\MemberPurger() )->purge( $uid, true, $batch, self::ERASED_HERE );
 		$work  += $counts['removed'] + $counts['retained'];
 
 		/**

@@ -174,7 +174,7 @@ class DepartingMemberTest extends WP_UnitTestCase {
 	 * WordPress hands posts to the chosen member; media goes to them too instead
 	 * of being erased. Everything moves with its privacy kept, a personal drive follows
 	 * its new owner, Space files still go to their Space, and only DM
-	 * attachments go with the erased messages (owner decision 2026-09-27).
+	 * attachments are deleted; their messages stay, from a deleted account.
 	 */
 	public function test_attribute_all_content_to_keeps_the_media(): void {
 		$heir     = self::factory()->user->create( array( 'role' => 'administrator' ) );
@@ -207,7 +207,7 @@ class DepartingMemberTest extends WP_UnitTestCase {
 		$this->assertSame( $heir, (int) $repo->get( $public, 'drive_id' ), 'A personal drive must follow its new owner.' );
 
 		$this->assertSame( $successor, $this->author_of( $team ), 'A Space file still goes to its Space, not to the heir.' );
-		$this->assertFalse( $this->exists( $dm ), 'A DM attachment goes with the erased messages.' );
+		$this->assertFalse( $this->exists( $dm ), 'A DM attachment is deleted; its message stays from a deleted account.' );
 		$this->assertSame( $this->successor, $this->author_of( $outsider ), 'Another member\'s media is untouched.' );
 	}
 
