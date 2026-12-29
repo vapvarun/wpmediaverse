@@ -962,4 +962,56 @@ class AccountDeletionWaitTest extends WP_UnitTestCase {
 		wp_set_current_user( self::factory()->user->create( array( 'role' => 'administrator' ) ) );
 		$this->assertSame( array( $own ), $listed( (string) $this->member ), 'A viewer who may list users lost them' );
 	}
+
+	public function test_rest_post_lists_with_author_exclude_or_no_author_leave_a_paused_member_out(): void {
+		$third  = self::factory()->user->create();
+		$own    = self::factory()->post->create( array( 'post_author' => $this->member ) );
+		$other  = self::factory()->post->create( array( 'post_author' => $this->friend ) );
+		$thirds = self::factory()->post->create( array( 'post_author' => $third ) );
+		wp_set_current_user( $this->member );
+		$this->service()->request( $this->member, 'pw-12345' );
+		$listed = function ( array $params ): array {
+			$request = new WP_REST_Request( 'GET', '/wp/v2/posts' );
+			foreach ( $params as $key => $value ) {
+				$request->set_param( $key, $value );
+			}
+			$ids = wp_list_pluck( rest_get_server()->dispatch( $request )->get_data(), 'id' );
+			sort( $ids );
+			return $ids;
+		};
+		wp_set_current_user( $this->friend );
+		$this->assertSame(
+			array( $other ),
+			$listed(
+				array(
+					'author'         => "{$this->friend},{$this->member},{$third}",
+					'author_exclude' => (string) $third,
+				)
+			),
+			'author + author_exclude'
+		);
+		$this->assertSame( array( $thirds ), $listed( array( 'author_exclude' => (string) $this->friend ) ), 'author_exclude alone' );
+		$this->assertNotContains( $own, $listed( array() ), 'no author param' );
+		$this->assertContains( $other, $listed( array() ), 'no author param lost the others' );
+		wp_set_current_user( $this->member );
+		$this->assertContains( $own, $listed( array() ), 'The member lost their own posts' );
+	}
+
+	public function test_buddypress_member_lists_leave_a_paused_member_out(): void {
+		wp_set_current_user( $this->member );
+		$this->service()->request( $this->member, 'pw-12345' );
+		$query = static function ( $exclude ) {
+			$bp_query = (object) array( 'query_vars' => array( 'exclude' => $exclude ) );
+			do_action( 'bp_pre_user_query_construct', $bp_query ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- BuddyPress hook.
+			return wp_parse_id_list( $bp_query->query_vars['exclude'] );
+		};
+		wp_set_current_user( $this->friend );
+		$this->assertSame( array( 5, 6, $this->member ), $query( '5,6' ), 'An existing exclude is kept, the paused member added' );
+		wp_set_current_user( 0 );
+		$this->assertSame( array( $this->member ), $query( false ) );
+		wp_set_current_user( $this->member );
+		$this->assertSame( array(), $query( false ), 'The member sees themselves' );
+		wp_set_current_user( self::factory()->user->create( array( 'role' => 'administrator' ) ) );
+		$this->assertSame( array(), $query( false ), 'A viewer who may list users sees them' );
+	}
 }

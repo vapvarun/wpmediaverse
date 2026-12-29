@@ -300,7 +300,7 @@ const { state, actions } = store( 'mvs/media-social', {
 					// Roll back the optimistic update.
 					ctx.userReaction = previousReaction;
 					ctx.reactions = previousReactions;
-					sharedUI.actions.showToast( ( state.i18n?.reactionSaveFailed || 'Could not save reaction.' ), 'error' );
+					sharedUI.actions.showToast( res.data?.message || ( state.i18n?.reactionSaveFailed || 'Could not save reaction.' ), 'error' );
 					return;
 				}
 				// Reconcile with server-truth so the count matches reality after race conditions.
