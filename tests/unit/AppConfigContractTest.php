@@ -120,6 +120,22 @@ class AppConfigContractTest extends WP_UnitTestCase {
 	}
 
 	/**
+	 * The owner's own app logo (Pro Mobile App Branding) is the light logo, and no dark logo is sent.
+	 */
+	public function test_owners_own_logo_is_the_light_logo_with_no_dark_logo(): void {
+		set_theme_mod( 'custom_logo', self::factory()->attachment->create_object( 'logo.png', 0, array( 'post_mime_type' => 'image/png' ) ) );
+		set_theme_mod( 'reign_dark_mode_logo', 'https://example.test/reign-dark.png' );
+		$own = static fn( $b ) => array_merge( $b, array( 'logo_url' => 'https://example.test/own-logo.png' ) );
+		add_filter( 'mvs_app_config_branding', $own );
+
+		$branding = $this->config()->get_data()['branding'];
+		remove_filter( 'mvs_app_config_branding', $own );
+		remove_theme_mods();
+		$this->assertSame( 'https://example.test/own-logo.png', $branding['logo_light_url'] );
+		$this->assertSame( '', $branding['logo_dark_url'] );
+	}
+
+	/**
 	 * The site's marks: Site Icon, light logo (Custom Logo) and the theme's dark logo (Reign's setting, then the filter).
 	 */
 	public function test_branding_sends_site_icon_and_light_and_dark_logos(): void {

@@ -147,12 +147,13 @@ final class ConfigController extends WP_REST_Controller {
 		 *
 		 * @param array $branding Branding values.
 		 */
-		$branding = (array) apply_filters(
+		$theme_logo = wp_get_attachment_image_url( (int) get_theme_mod( 'custom_logo' ), 'medium' ) ?: null;
+		$branding   = (array) apply_filters(
 			'mvs_app_config_branding',
 			array(
 				'accent_color'      => null,
 				// The site's own logo until an add-on names another.
-				'logo_url'          => wp_get_attachment_image_url( (int) get_theme_mod( 'custom_logo' ), 'medium' ) ?: null,
+				'logo_url'          => $theme_logo,
 				'login_bg_url'      => null,
 				'dark_mode_default' => false,
 			)
@@ -170,6 +171,11 @@ final class ConfigController extends WP_REST_Controller {
 		 */
 		$layout = (string) apply_filters( 'mvs_app_config_layout', 'grid' );
 
+		// The owner's own app logo (Pro Mobile App Branding) is the app's light logo, with no dark logo so dark
+		// mode shows the same tile. The theme's logos are used only while logo_url is still the theme's.
+		$own_logo = (string) ( $branding['logo_url'] ?? '' );
+		$own_logo = $own_logo !== (string) $theme_logo ? $own_logo : '';
+
 		$config = self::app_contract() + array(
 			'accent_color'      => $branding['accent_color'] ?? null,
 			'logo_url'          => $branding['logo_url'] ?? null,
@@ -185,8 +191,8 @@ final class ConfigController extends WP_REST_Controller {
 				'login_bg_url'         => (string) ( $branding['login_bg_url'] ?? '' ),
 				// The site's own marks for the app header and sign-in, the same three fields every Wbcom app reads.
 				'site_icon_url'        => (string) get_site_icon_url( 512 ),
-				'logo_light_url'       => (string) wp_get_attachment_image_url( (int) get_theme_mod( 'custom_logo' ), 'full' ),
-				'logo_dark_url'        => $this->dark_logo_url(),
+				'logo_light_url'       => '' !== $own_logo ? $own_logo : (string) wp_get_attachment_image_url( (int) get_theme_mod( 'custom_logo' ), 'full' ),
+				'logo_dark_url'        => '' !== $own_logo ? '' : $this->dark_logo_url(),
 				'color_scheme_default' => empty( $branding['dark_mode_default'] ) ? 'auto' : 'dark',
 			),
 			'layout'            => $layout,
@@ -455,11 +461,11 @@ final class ConfigController extends WP_REST_Controller {
 							'type'        => 'string',
 						),
 						'logo_light_url' => array(
-							'description' => __( 'The theme logo (Custom Logo) at full size, or an empty string.', 'wpmediaverse' ),
+							'description' => __( 'The owner\'s own app logo when set, else the theme logo (Custom Logo) at full size, or an empty string.', 'wpmediaverse' ),
 							'type'        => 'string',
 						),
 						'logo_dark_url'  => array(
-							'description' => __( 'The active theme\'s dark-mode logo, or an empty string.', 'wpmediaverse' ),
+							'description' => __( 'The active theme\'s dark-mode logo; an empty string when the owner\'s own app logo is used or the theme has none.', 'wpmediaverse' ),
 							'type'        => 'string',
 						),
 					),
