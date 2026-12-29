@@ -58,4 +58,32 @@ class PublicListingTest extends WP_UnitTestCase {
 		}
 		remove_filter( 'mvs_blocked_either_way_ids', $hide );
 	}
+
+	public function test_a_paused_member_leaves_core_rest_users_but_not_for_themselves_or_admins(): void {
+		$member = self::factory()->user->create();
+		$other  = self::factory()->user->create();
+		$admin  = self::factory()->user->create( array( 'role' => 'administrator' ) );
+		self::factory()->post->create( array( 'post_author' => $member ) );
+		self::factory()->post->create( array( 'post_author' => $other ) );
+		update_user_option( $member, \WPMediaVerse\Services\AccountDeletionService::PAUSE_OPTION, time() + DAY_IN_SECONDS );
+		$memo = new \ReflectionProperty( \WPMediaVerse\Services\AccountDeletionService::class, 'paused_memo' );
+		$memo->setAccessible( true );
+		$memo->setValue( null, null );
+
+		$get = static fn( string $route ) => rest_do_request( new \WP_REST_Request( 'GET', $route ) );
+		$ids = static fn() => array_column( $get( '/wp/v2/users' )->get_data(), 'id' );
+
+		wp_set_current_user( $other );
+		$this->assertNotContains( $member, $ids() );
+		$this->assertContains( $other, $ids() );
+		$this->assertSame( 404, $get( '/wp/v2/users/' . $member )->get_status() );
+		$this->assertSame( 200, $get( '/wp/v2/users/' . $other )->get_status() );
+
+		wp_set_current_user( $member );
+		$this->assertSame( 200, $get( '/wp/v2/users/' . $member )->get_status(), 'The member still reads their own account.' );
+
+		wp_set_current_user( $admin );
+		$this->assertContains( $member, $ids() );
+		$this->assertSame( 200, $get( '/wp/v2/users/' . $member )->get_status() );
+	}
 }

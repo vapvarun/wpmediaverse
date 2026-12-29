@@ -30,6 +30,39 @@ final class PublicListing {
 		add_action( 'pre_get_posts', array( self::class, 'filter_listing' ) );
 		add_filter( 'wp_sitemaps_posts_query_args', array( self::class, 'filter_sitemap' ), 10, 2 );
 		add_filter( 'wp_sitemaps_users_query_args', array( self::class, 'filter_users_sitemap' ) );
+		add_filter( 'rest_user_query', array( self::class, 'filter_rest_users' ) );
+		add_filter( 'rest_pre_dispatch', array( self::class, 'hide_paused_rest_user' ), 10, 3 );
+	}
+
+	/**
+	 * Core's REST user list leaves out a member paused for deletion too, except for viewers who may list users.
+	 *
+	 * @param array<string, mixed> $args WP_User_Query args.
+	 * @return array<string, mixed>
+	 */
+	public static function filter_rest_users( $args ) {
+		return current_user_can( 'list_users' ) ? $args : self::filter_users_sitemap( $args );
+	}
+
+	/**
+	 * GET /wp/v2/users/<id> for a paused member answers as core does for no such user, except to the member and to
+	 * viewers who may list users.
+	 *
+	 * @param mixed            $result  Response so far.
+	 * @param \WP_REST_Server  $server  Server.
+	 * @param \WP_REST_Request $request Request.
+	 * @return mixed
+	 */
+	public static function hide_paused_rest_user( $result, $server, $request ) { // phpcs:ignore Generic.CodeAnalysis.UnusedFunctionParameter.FoundBeforeLastUsed -- rest_pre_dispatch signature.
+		if ( null !== $result || ! $request instanceof \WP_REST_Request || 'GET' !== $request->get_method()
+			|| ! preg_match( '#^/wp/v2/users/(\d+)/?$#i', untrailingslashit( (string) $request->get_route() ), $match ) ) {
+			return $result;
+		}
+		$user_id = (int) $match[1];
+		if ( get_current_user_id() === $user_id || current_user_can( 'list_users' ) || ! \WPMediaVerse\Services\AccountDeletionService::is_paused( $user_id ) ) {
+			return $result;
+		}
+		return new \WP_Error( 'rest_user_invalid_id', __( 'Invalid user ID.', 'default' ), array( 'status' => 404 ) ); // phpcs:ignore WordPress.WP.I18n.TextDomainMismatch -- core's own words for no such user.
 	}
 
 	/**

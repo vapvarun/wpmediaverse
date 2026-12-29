@@ -142,6 +142,7 @@ Reaction emoji are Microsoft Fluent Emoji (https://github.com/microsoft/fluentui
 * Improve  - After a decision, the moderation screen stays on the tab you were working through, and its menu count is right at once.
 * Improve  - The floating upload button shows an upload arrow, so it is not mistaken for a new post button.
 * Fix      - Changing your profile photo deletes your old picture only when it is your own file on this site.
+* Fix      - A member whose account waits to be deleted is left out of the WordPress users API for everyone but site staff, as in the users sitemap.
 * Fix      - A message sent from the app or the API keeps the words after a "<" sign.
 * Fix      - Searching a conversation finds text with &, < or >, such as "R&D".
 * Fix      - The unread message total drops at once when a message is deleted or unsent.
