@@ -1401,14 +1401,14 @@
   "settings": [
     {
       "key": "mvs_abuse_contact_email",
-      "group": "moderation",
+      "group": "app",
       "type": "string",
       "default": "",
-      "registered_in_option_group": "mvs_settings_moderation",
-      "section": null,
+      "registered_in_option_group": "mvs_settings_app",
+      "section": "mvs_app",
       "sanitize_callback": "sanitize_email",
-      "where": "includes/Admin/Settings/SettingsRegistrar.php:821",
-      "controls": "Abuse-report contact address published to the app (App Store guideline 1.2)."
+      "where": "includes/Admin/Settings/AppSettingsRegistrar.php:90",
+      "controls": "Abuse contact email published to the app (App Store guideline 1.2). Blank sends null and the app hides the row; never the admin email."
     },
     {
       "key": "mvs_ai_auto_analyze",

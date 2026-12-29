@@ -62,10 +62,10 @@ Duplicate detection checks only the member's own uploads; a file another member 
 |---|---|---|---|
 | `mvs_app_password_login` | App Login | boolean | `true` |
 | `mvs_terms_url` | Terms of Service URL | string | *(empty)* |
-| `mvs_abuse_contact_email` | Abuse Contact Email | string | *(empty - uses the site admin email)* |
+| `mvs_abuse_contact_email` | Abuse contact email | string | *(empty - the app hides its Report a problem row; never the site admin email)* |
 | `mvs_eula_url` | EULA URL - no screen control since 2.6.0 (set in code/WP-CLI) | string | *(empty - standard Apple licence)* |
 
-All four are on the **Mobile App** tab since 2.6.0. App Sign-In moved there from General, and the Terms of Service URL and Abuse Contact Email moved from Moderation.
+All four are on the **Mobile App** tab since 2.6.0. App Sign-In moved there from General, and the Terms of Service URL and Abuse contact email moved from Moderation.
 
 `mvs_app_password_login` controls whether members may exchange their WordPress password for an Application Password to sign in to a mobile app. Turn it off when you require everyone through the interactive login - for example when you enforce two-factor authentication. Also filterable at runtime via `mvs_app_password_login_enabled`.
 

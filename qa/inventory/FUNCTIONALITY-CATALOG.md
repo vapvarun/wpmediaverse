@@ -1967,13 +1967,13 @@ Free frontend, then Free admin, settings, tools and REST, then Pro.
 - **Settings that change it:** "Members Only" (`mvs_members_only`), default `false`. Filters: `mvs_rest_require_auth`, `mvs_rest_can_access`.
 - **Edge cases:** `/serve` (signed media) and `/app/config` stay exempt from this gate even when Members Only is on — a signed URL a logged-out person already holds still works.
 
-#### MV-SET-015 — Mobile App tab (App Sign-In, Terms, Abuse Contact, EULA)
+#### MV-SET-015 — Mobile App tab (App Sign-In, Terms, Abuse contact, EULA)
 - **Edition:** Free
 - **Who:** Admin sets.
 - **Where:** MediaVerse > Settings > Mobile App
 - **Setup:** None.
-- **Steps:** 1. Turn off "App Sign-In". 2. Attempt `POST /mvs/v1/auth/app-password` as a member. 3. Set a Terms of Service URL and Abuse Contact Email; check `GET /mvs/v1/app/config`.
-- **Expected:** `mvs_app_password_login` (boolean, default `true`) — off refuses the Application Password exchange (filterable via `mvs_app_password_login_enabled`). `mvs_terms_url` / `mvs_abuse_contact_email` (both empty by default, contact falls back to site admin email) surface in the app config endpoint. `mvs_eula_url` (empty default, "standard Apple licence" fallback) has no screen control since 2.6.0.
+- **Steps:** 1. Turn off "App Sign-In". 2. Attempt `POST /mvs/v1/auth/app-password` as a member. 3. Set a Terms of Service URL and Abuse contact email; check `GET /mvs/v1/app/config`.
+- **Expected:** `mvs_app_password_login` (boolean, default `true`) — off refuses the Application Password exchange (filterable via `mvs_app_password_login_enabled`). `mvs_terms_url` / `mvs_abuse_contact_email` (both empty by default; an empty contact sends null, never the site admin email) surface in the app config endpoint. `mvs_eula_url` (empty default, "standard Apple licence" fallback) has no screen control since 2.6.0.
 - **UX expectation:** All four fields moved to this tab in 2.6.0 from General/Moderation — a tester following old docs/screenshots looking on General or Moderation for these fields is expected to be redirected mentally to Mobile App; the settings page itself must not still show these fields duplicated on the old tabs.
 - **Settings that change it:** As listed.
 - **Edge cases:** Confirmed: turning off App Sign-In does NOT revoke Application Passwords already issued, and it does not even stop them from working. This setting only gates the `/auth/app-password` exchange endpoint (issuing a NEW credential) — WordPress's own native Application Password authentication for credentials already issued keeps working regardless of this toggle. A member who already has an app password can keep using it after the admin turns App Sign-In off.

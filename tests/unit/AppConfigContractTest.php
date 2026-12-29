@@ -55,6 +55,20 @@ class AppConfigContractTest extends WP_UnitTestCase {
 	}
 
 	/**
+	 * The abuse contact is public, so it is only ever the address the owner typed. Blank sends none, and the app
+	 * hides its Report a problem row, rather than publishing the site admin's own address.
+	 */
+	public function test_abuse_contact_is_the_owners_setting_and_never_the_admin_email(): void {
+		update_option( 'admin_email', 'owner-private@example.com' );
+
+		delete_option( 'mvs_abuse_contact_email' );
+		$this->assertNull( $this->config()->get_data()['legal']['abuse_contact_email'] );
+
+		update_option( 'mvs_abuse_contact_email', 'abuse@example.com' );
+		$this->assertSame( 'abuse@example.com', $this->config()->get_data()['legal']['abuse_contact_email'] );
+	}
+
+	/**
 	 * The shared branding block the app's sign-in reads, filled from the same values as the top-level keys.
 	 */
 	public function test_branding_block_matches_the_shared_shape(): void {
