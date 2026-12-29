@@ -1014,4 +1014,42 @@ class AccountDeletionWaitTest extends WP_UnitTestCase {
 		wp_set_current_user( self::factory()->user->create( array( 'role' => 'administrator' ) ) );
 		$this->assertSame( array(), $query( false ), 'A viewer who may list users sees them' );
 	}
+
+	public function test_buddypress_user_ids_lists_leave_a_paused_member_out(): void {
+		wp_set_current_user( $this->member );
+		$this->service()->request( $this->member, 'pw-12345' );
+		wp_set_current_user( $this->friend );
+		$bp_query = (object) array(
+			'query_vars' => array(
+				'exclude'  => false,
+				'user_ids' => "{$this->friend},{$this->member}",
+			),
+		);
+		do_action( 'bp_pre_user_query_construct', $bp_query ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- BuddyPress hook.
+		$this->assertSame( array( $this->friend ), $bp_query->query_vars['user_ids'] );
+		$bp_query->query_vars['user_ids'] = array( $this->member );
+		do_action( 'bp_pre_user_query_construct', $bp_query ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- BuddyPress hook.
+		$this->assertSame( array( 0 ), $bp_query->query_vars['user_ids'], 'Nobody left: no one, never everyone' );
+	}
+
+	public function test_buddypress_single_member_and_sub_routes_answer_not_found(): void {
+		wp_set_current_user( $this->member );
+		$this->service()->request( $this->member, 'pw-12345' );
+		$guard = function ( string $route, array $url_params, array $query = array() ) {
+			$request = new WP_REST_Request( 'GET', $route );
+			$request->set_url_params( $url_params );
+			$request->set_query_params( $query );
+			$result = \WPMediaVerse\PostTypes\PublicListing::hide_paused_rest_user( null, array(), $request );
+			return is_wp_error( $result ) ? $result->get_error_data()['status'] : 200;
+		};
+		wp_set_current_user( $this->friend );
+		$this->assertSame( 404, $guard( "/buddypress/v1/members/{$this->member}", array( 'id' => $this->member ) ) );
+		$this->assertSame( 404, $guard( "/buddypress/v1/members/{$this->member}/avatar", array( 'user_id' => $this->member ) ) );
+		$this->assertSame( 404, $guard( "/buddypress/v1/members/{$this->friend}/cover", array( 'user_id' => $this->friend ), array( 'user_id' => $this->member ) ), 'A query user_id beats the path' );
+		$this->assertSame( 200, $guard( "/buddypress/v1/members/{$this->friend}", array( 'id' => $this->friend ) ) );
+		wp_set_current_user( $this->member );
+		$this->assertSame( 200, $guard( "/buddypress/v1/members/{$this->member}/avatar", array( 'user_id' => $this->member ) ), 'The member sees themselves' );
+		wp_set_current_user( self::factory()->user->create( array( 'role' => 'administrator' ) ) );
+		$this->assertSame( 200, $guard( "/buddypress/v1/members/{$this->member}", array( 'id' => $this->member ) ) );
+	}
 }
