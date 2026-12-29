@@ -92,7 +92,7 @@ class AppSettingsRegistrar {
 			'mvs_abuse_contact_email',
 			array(
 				'type'              => 'string',
-				'sanitize_callback' => 'sanitize_email',
+				'sanitize_callback' => array( Sanitizers::class, 'sanitize_abuse_contact_email' ),
 				'default'           => '',
 			)
 		);

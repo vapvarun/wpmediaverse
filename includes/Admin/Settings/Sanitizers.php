@@ -249,6 +249,28 @@ class Sanitizers {
 	}
 
 	/**
+	 * The abuse contact: a complete address, or blank to hide the app's row.
+	 *
+	 * On its own, sanitize_email() turned a typo such as "desk@lakeside" into '', which wiped the saved address under
+	 * "Settings saved." A typo now keeps the saved address and says so; the update-settings ability refuses it (400).
+	 *
+	 * @param mixed $value Raw input.
+	 * @return string
+	 */
+	public static function sanitize_abuse_contact_email( $value ): string {
+		$typed = trim( (string) $value );
+		if ( '' === $typed || is_email( $typed ) ) {
+			return sanitize_email( $typed );
+		}
+		add_settings_error(
+			'mvs_abuse_contact_email',
+			'mvs_abuse_contact_email_invalid',
+			__( 'Abuse contact email was not changed: that is not a complete email address.', 'wpmediaverse' )
+		);
+		return (string) get_option( 'mvs_abuse_contact_email', '' );
+	}
+
+	/**
 	 * Sanitize a password/API key option — preserve existing value when empty.
 	 *
 	 * @param string $value New value.
