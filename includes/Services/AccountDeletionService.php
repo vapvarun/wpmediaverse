@@ -82,6 +82,13 @@ class AccountDeletionService {
 	private static ?array $paused_memo = null;
 
 	/**
+	 * Members deleting their account through another plugin, memoised per posts last_changed: [ stamp, ids ].
+	 *
+	 * @var array{0:string,1:int[]}|null
+	 */
+	private static ?array $elsewhere_memo = null;
+
+	/**
 	 * Register hooks.
 	 */
 	public function init(): void {
@@ -581,11 +588,32 @@ class AccountDeletionService {
 	 * @return int[]
 	 */
 	public static function hidden_from_viewer_ids(): array {
-		$paused = self::paused_ids();
+		$paused = array_values( array_unique( array_merge( self::paused_ids(), self::deleting_elsewhere_ids() ) ) );
 		if ( ! $paused || current_user_can( 'moderate_mvs_media' ) ) {
 			return array();
 		}
 		return array_values( array_diff( $paused, array( get_current_user_id() ) ) );
+	}
+
+	/**
+	 * Members waiting on their own deletion through another plugin (BuddyNext, Jetonomy, ...): each pauses with its own
+	 * marker, and the confirmed core erasure request for their current address is the one signal every plugin shares.
+	 * Hidden from others like our own paused members; writes stay that plugin's gate. Never an administrator. The
+	 * other plugin's Cancel deletes the request, which shows them again.
+	 *
+	 * @return int[]
+	 */
+	private static function deleting_elsewhere_ids(): array {
+		$changed = wp_cache_get_last_changed( 'posts' ); // Bumped when a request is confirmed, completed or deleted.
+		if ( null === self::$elsewhere_memo || self::$elsewhere_memo[0] !== $changed ) {
+			global $wpdb;
+			// ponytail: confirmed requests are few and short-lived; LIMIT 200 caps a site that never completes them.
+			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- memoised per posts last_changed.
+			$ids                  = $wpdb->get_col( "SELECT u.ID FROM {$wpdb->posts} p INNER JOIN {$wpdb->users} u ON u.user_email = p.post_title WHERE p.post_type = 'user_request' AND p.post_name = 'remove_personal_data' AND p.post_status = 'request-confirmed' LIMIT 200" );
+			$ids                  = array_filter( array_map( 'intval', (array) $ids ), static fn( int $id ): bool => ! user_can( $id, 'manage_options' ) );
+			self::$elsewhere_memo = array( $changed, array_values( $ids ) );
+		}
+		return self::$elsewhere_memo[1];
 	}
 
 	/**

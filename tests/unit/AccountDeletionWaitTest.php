@@ -805,6 +805,45 @@ class AccountDeletionWaitTest extends WP_UnitTestCase {
 		$this->assertTrue( ( new \WPMediaVerse\Services\PrivacyService() )->can_view( $seeded['album'], $this->friend, \WPMediaVerse\Services\PrivacyService::SPACE_CPT ) );
 	}
 
+	public function test_a_member_waiting_on_deletion_through_another_plugin_is_hidden_from_others(): void {
+		// Another plugin (BuddyNext, say) paused them with its own marker; the confirmed core request is what we see.
+		$request = wp_create_user_request( get_userdata( $this->member )->user_email, 'remove_personal_data', array( 'other_plugin_delete_account' => true ) );
+		wp_update_post(
+			array(
+				'ID'          => $request,
+				'post_status' => 'request-confirmed',
+			)
+		);
+		// Another member's request hides only them.
+		$other  = self::factory()->user->create();
+		$theirs = wp_create_user_request( get_userdata( $other )->user_email, 'remove_personal_data' );
+		wp_update_post(
+			array(
+				'ID'          => $theirs,
+				'post_status' => 'request-confirmed',
+			)
+		);
+
+		foreach ( array( $this->friend, 0 ) as $viewer ) {
+			wp_set_current_user( $viewer );
+			$this->assertSame( 404, rest_get_server()->dispatch( new WP_REST_Request( 'GET', '/mvs/v1/users/' . $this->member ) )->get_status(), 'Profile served to ' . $viewer );
+			$this->go_to( '/?author=' . $this->member );
+			\WPMediaVerse\PostTypes\PublicListing::hide_paused_member_page();
+			$this->assertTrue( is_404(), 'Author page served to ' . $viewer );
+		}
+		wp_set_current_user( $this->friend );
+		$this->assertSame( 200, rest_get_server()->dispatch( new WP_REST_Request( 'GET', '/mvs/v1/users/' . $this->friend ) )->get_status(), 'A member with no request is shown' );
+
+		// The member themself still reads their own profile.
+		wp_set_current_user( $this->member );
+		$this->assertSame( 200, rest_get_server()->dispatch( new WP_REST_Request( 'GET', '/mvs/v1/users/' . $this->member ) )->get_status() );
+
+		// The other plugin's Cancel deletes the request: shown again.
+		wp_delete_post( $request, true );
+		wp_set_current_user( $this->friend );
+		$this->assertSame( 200, rest_get_server()->dispatch( new WP_REST_Request( 'GET', '/mvs/v1/users/' . $this->member ) )->get_status() );
+	}
+
 	public function test_the_deletion_recounts_the_likes_the_member_gave(): void {
 		global $wpdb;
 		$seeded = $this->seed( 0 );
