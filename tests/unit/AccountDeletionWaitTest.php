@@ -939,4 +939,27 @@ class AccountDeletionWaitTest extends WP_UnitTestCase {
 		$this->go_to( '/?author=' . $this->friend . ',' . $this->member );
 		$this->assertContains( $own, wp_list_pluck( $GLOBALS['wp_query']->posts, 'ID' ), 'The member lost their own posts' );
 	}
+
+	public function test_rest_post_lists_by_author_leave_a_paused_member_out(): void {
+		$own   = self::factory()->post->create( array( 'post_author' => $this->member ) );
+		$other = self::factory()->post->create( array( 'post_author' => $this->friend ) );
+		wp_set_current_user( $this->member );
+		$this->service()->request( $this->member, 'pw-12345' );
+		$listed = function ( string $author ): array {
+			$request = new WP_REST_Request( 'GET', '/wp/v2/posts' );
+			$request->set_param( 'author', $author );
+			return wp_list_pluck( rest_get_server()->dispatch( $request )->get_data(), 'id' );
+		};
+
+		foreach ( array( $this->friend, 0 ) as $viewer ) {
+			wp_set_current_user( $viewer );
+			$this->assertSame( array(), $listed( (string) $this->member ), "/wp/v2/posts?author=<paused> listed them to {$viewer}" );
+			$this->assertSame( array( $other ), $listed( $this->friend . ',' . $this->member ), "author=<friend>,<paused> as {$viewer}" );
+		}
+
+		wp_set_current_user( $this->member );
+		$this->assertSame( array( $own ), $listed( (string) $this->member ), 'The member lost their own posts' );
+		wp_set_current_user( self::factory()->user->create( array( 'role' => 'administrator' ) ) );
+		$this->assertSame( array( $own ), $listed( (string) $this->member ), 'A viewer who may list users lost them' );
+	}
 }
