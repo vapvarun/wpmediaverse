@@ -690,7 +690,7 @@ class RestGateTest extends WP_UnitTestCase {
 			'POST /mvs/v1/me/dismiss'               => 'self',
 			'POST /mvs/v1/me/interests'             => 'self',
 			'POST /mvs/v1/me/notifications/read'    => 'self',
-			'POST /mvs/v1/me/onboarding/complete'   => 'self',
+			'POST /mvs/v1/me/onboarding/complete'   => 'exempt',
 			'POST /mvs/v1/me/profile'               => 'self',
 			'POST /mvs/v1/media'                    => 'self',
 			'POST /mvs/v1/media/1'                  => 'self',
