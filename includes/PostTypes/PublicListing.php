@@ -125,10 +125,12 @@ final class PublicListing {
 	}
 
 	/**
-	 * GET or HEAD of a paused member by id answers as for no such user, except to the member and to viewers who may
-	 * list users: /wp/v2/users/<id>, /buddypress/v1/members/<id> and its sub-routes (avatar, cover, ...). Checks both
-	 * the id in the path and the one the controller reads ($request['id'], or 'user_id' on a sub-route: a query
-	 * argument beats the path), after routing.
+	 * GET or HEAD naming a paused member answers as for no such user, except to the member, moderators and viewers
+	 * who may list users. One rule, so every current and future sub-route is covered:
+	 *  - /wp/v2/users/<id> and its sub-routes: the path id and the id the controller reads (id, or user_id below it);
+	 *  - any /buddypress/ route: the members/<id> path id and the id a members route reads, the <user_id> ending
+	 *    xprofile/<field>/data/<user_id>, and any user_id argument (xprofile fields and groups, avatar, cover, ...).
+	 * A query argument beats the path in the controller, so both are checked, after routing.
 	 *
 	 * @param mixed            $response Response so far.
 	 * @param array<mixed>     $handler  Route handler.
@@ -136,19 +138,27 @@ final class PublicListing {
 	 * @return mixed
 	 */
 	public static function hide_paused_rest_user( $response, $handler, $request ) { // phpcs:ignore Generic.CodeAnalysis.UnusedFunctionParameter.FoundBeforeLastUsed -- rest_request_before_callbacks signature.
-		if ( is_wp_error( $response ) || ! $request instanceof \WP_REST_Request || ! in_array( $request->get_method(), array( 'GET', 'HEAD' ), true )
-			|| ! preg_match( '#^/(?:wp/v2/users|buddypress/v[12]/members)/(\d+)(/.*)?$#i', (string) $request->get_route(), $m ) ) {
+		if ( is_wp_error( $response ) || ! $request instanceof \WP_REST_Request || ! in_array( $request->get_method(), array( 'GET', 'HEAD' ), true ) ) {
 			return $response;
 		}
-		$viewer = get_current_user_id();
-		if ( current_user_can( 'list_users' ) ) {
-			return $response;
-		}
-		$ids = array_unique( array( (int) $m[1], (int) $request[ empty( $m[2] ) || '/' === $m[2] ? 'id' : 'user_id' ] ) );
-		foreach ( $ids as $user_id ) {
-			if ( $user_id !== $viewer && \WPMediaVerse\Services\AccountDeletionService::is_paused( $user_id ) ) {
-				return new \WP_Error( 'rest_user_invalid_id', __( 'User not found.', 'wpmediaverse' ), array( 'status' => 404 ) );
+		$route = (string) $request->get_route();
+		$ids   = array();
+		if ( preg_match( '#^/wp/v2/users/(\d+)(/.*)?$#i', $route, $m ) ) {
+			$ids = array( (int) $m[1], (int) $request[ empty( $m[2] ) || '/' === $m[2] ? 'id' : 'user_id' ] );
+		} elseif ( 0 === stripos( $route, '/buddypress/' ) ) {
+			$ids[] = (int) $request['user_id'];
+			if ( preg_match( '#^/buddypress/v[12]/members/(\d+)(/.*)?$#i', $route, $m ) ) {
+				$ids[] = (int) $m[1];
+				$ids[] = empty( $m[2] ) || '/' === $m[2] ? (int) $request['id'] : 0;
+			} elseif ( preg_match( '#^/buddypress/v[12]/xprofile/\d+/data/(\d+)/?$#i', $route, $m ) ) {
+				$ids[] = (int) $m[1];
 			}
+		}
+		if ( ! array_filter( $ids ) || current_user_can( 'list_users' ) ) {
+			return $response;
+		}
+		if ( array_intersect( $ids, \WPMediaVerse\Services\AccountDeletionService::hidden_from_viewer_ids() ) ) {
+			return new \WP_Error( 'rest_user_invalid_id', __( 'User not found.', 'wpmediaverse' ), array( 'status' => 404 ) );
 		}
 		return $response;
 	}

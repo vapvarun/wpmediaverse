@@ -1047,6 +1047,22 @@ class AccountDeletionWaitTest extends WP_UnitTestCase {
 		$this->assertSame( 404, $guard( "/buddypress/v1/members/{$this->member}/avatar", array( 'user_id' => $this->member ) ) );
 		$this->assertSame( 404, $guard( "/buddypress/v1/members/{$this->friend}/cover", array( 'user_id' => $this->friend ), array( 'user_id' => $this->member ) ), 'A query user_id beats the path' );
 		$this->assertSame( 200, $guard( "/buddypress/v1/members/{$this->friend}", array( 'id' => $this->friend ) ) );
+		$this->assertSame( 404, $guard( "/buddypress/v1/xprofile/1/data/{$this->member}", array( 'field_id' => 1 ) ), 'xprofile data, path id' );
+		$this->assertSame( 404, $guard( "/buddypress/v1/xprofile/1/data/{$this->friend}", array( 'field_id' => 1 ), array( 'user_id' => $this->member ) ), 'xprofile data, query user_id' );
+		$this->assertSame( 404, $guard( '/buddypress/v1/xprofile/fields', array(), array( 'user_id' => $this->member ) ), 'xprofile fields?user_id=' );
+		$this->assertSame( 404, $guard( '/buddypress/v1/xprofile/groups', array(), array( 'user_id' => $this->member ) ), 'xprofile groups?user_id=' );
+		$this->assertSame( 404, $guard( "/buddypress/v1/members/{$this->member}/some-future-route", array() ), 'any members sub-route' );
+		$this->assertSame(
+			200,
+			$guard(
+				"/buddypress/v1/xprofile/1/data/{$this->friend}",
+				array(
+					'field_id' => 1,
+					'user_id'  => $this->friend,
+				)
+			)
+		);
+		$this->assertSame( 200, $guard( '/buddypress/v1/xprofile/fields', array() ) );
 		wp_set_current_user( $this->member );
 		$this->assertSame( 200, $guard( "/buddypress/v1/members/{$this->member}/avatar", array( 'user_id' => $this->member ) ), 'The member sees themselves' );
 		wp_set_current_user( self::factory()->user->create( array( 'role' => 'administrator' ) ) );
