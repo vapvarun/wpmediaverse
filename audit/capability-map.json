@@ -18,7 +18,7 @@
         "",
         "CapabilityMapTest asserts the live role grants still match `roles`, so widening a",
         "grant fails CI, and that no own-scope capability is used as a bare authority check",
-        "outside `bare_check_allowlist`."
+        "outside `bare_check_allowlist`. `pro_only` lists capabilities only Pro grants, so a Free-alone run does not expect them."
     ],
     "scope": {
         "read_mvs_media": "feature",
@@ -45,6 +45,9 @@
         "manage_mvs_settings": "site",
         "manage_mvs_documents": "site"
     },
+    "pro_only": [
+        "manage_mvs_documents"
+    ],
     "roles": {
         "administrator": [
             "delete_mvs_media",
