@@ -187,6 +187,7 @@ Reaction emoji are Microsoft Fluent Emoji (https://github.com/microsoft/fluentui
 * Fix      - The Documents count is the number of files in your own library; it included files you added to a group or Space.
 * Fix      - On a phone, the button that removes a photo from the upload window is round, and "Popular tags" shows only when there are any.
 * Fix      - An item's moderation history keeps every decision; only the last one was kept and none were shown.
+* Fix      - App login with a password sends administrators, editors and members with two-factor login (BuddyNext, Two Factor, Wordfence Login Security, WP 2FA) to the website, closes with the app when Pro is not licensed, and refuses logins WordPress would rewrite so they cannot dodge the lockout.
 * Dev      - New filter `mvs_can_take_part` and `can_take_part` in `GET /media/{id}`: one answer for reacting, commenting, saving and sharing. `ModerationService::hold()` and `release()` let a host plugin hold an item for review and end its own hold.
 * Dev      - Channels: a plugin that owns a place can give it one conversation (`Messaging\Channels`) and decide who reads, writes, reacts and moderates through the new filter `mvs_channel_access`.
 * Dev      - `mvs_message_sent` passes a sixth argument with the message's `content` and `parent_id`.

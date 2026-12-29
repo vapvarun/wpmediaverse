@@ -49,7 +49,7 @@ class AppSettingsRegistrar {
 			array(
 				'option'      => 'mvs_app_password_login',
 				'label'       => __( 'Let members log in to a mobile app with their WordPress password.', 'wpmediaverse' ),
-				'description' => __( 'Turn this off if every member must use the full login, for example with two-factor login.', 'wpmediaverse' ),
+				'description' => __( 'Administrators, editors and members with two-factor login (BuddyNext, Two Factor, Wordfence Login Security or WP 2FA) always log in on your website. Turn this off to send every member there.', 'wpmediaverse' ),
 			)
 		);
 

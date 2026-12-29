@@ -74,7 +74,8 @@ class AuthController extends WP_REST_Controller {
 					'username'    => array(
 						'required'          => true,
 						'type'              => 'string',
-						'sanitize_callback' => 'sanitize_text_field',
+						'maxLength'         => 100,
+						'validate_callback' => 'rest_validate_request_arg',
 						'description'       => __( 'Your email address or username.', 'wpmediaverse' ),
 					),
 					'password'    => array(
@@ -126,15 +127,29 @@ class AuthController extends WP_REST_Controller {
 	 * @return WP_REST_Response|WP_Error
 	 */
 	public function issue_app_password( WP_REST_Request $request ) {
-		// Throttle BEFORE a credential is read. Two failure buckets, because
-		// one alone is not enough: the IP bucket stops one host grinding
-		// through passwords, the username bucket stops a distributed run at
-		// a single account. Only rejected CREDENTIALS count against them.
+		// The coarse per-IP request cap first — every attempt counts here, bounding even a slow distributed probe,
+		// and it runs before any username work.
+		$coarse = RateLimiter::check( 'auth_app_password', 20, 10 * MINUTE_IN_SECONDS );
+		if ( is_wp_error( $coarse ) ) {
+			return $coarse;
+		}
+
+		// Core sanitizes the login again inside wp_authenticate(), and one sanitize_user() pass is not idempotent
+		// (`member%4&a;1@...` becomes `member%41@...`, then `member@...`). A login it would change is refused with
+		// the uniform answer, so the bucket below is always keyed on the exact login core tries. No real login
+		// changes. Not counted as a failure; nothing is looked up.
 		$username = (string) $request->get_param( 'username' );
-		$ip       = ! empty( $_SERVER['REMOTE_ADDR'] )
+		if ( strlen( $username ) > 100 || trim( sanitize_user( $username ) ) !== $username ) {
+			return AppCredentials::login_failed();
+		}
+
+		// Throttle BEFORE a credential is read, like wp-login.php: by address and by exactly the login typed. A run
+		// is only refused with 429 by those two, the same for an account that exists and one that does not. Only
+		// rejected CREDENTIALS count against them.
+		$ip      = ! empty( $_SERVER['REMOTE_ADDR'] )
 			? sanitize_text_field( wp_unslash( $_SERVER['REMOTE_ADDR'] ) )
 			: 'unknown';
-		$buckets  = array( 'ip:' . $ip, 'user:' . strtolower( $username ) );
+		$buckets = array( 'ip:' . $ip, 'typed:' . strtolower( $username ) );
 
 		foreach ( $buckets as $bucket ) {
 			$wait = AppCredentials::lockout_seconds( $bucket );
@@ -148,13 +163,6 @@ class AuthController extends WP_REST_Controller {
 					)
 				);
 			}
-		}
-
-		// The coarse per-IP request cap on top — every attempt counts here,
-		// bounding even a slow distributed probe.
-		$coarse = RateLimiter::check( 'auth_app_password', 20, 10 * MINUTE_IN_SECONDS );
-		if ( is_wp_error( $coarse ) ) {
-			return $coarse;
 		}
 
 		$app_name = (string) $request->get_param( 'app_name' );
@@ -180,9 +188,8 @@ class AuthController extends WP_REST_Controller {
 			return $result;
 		}
 
-		foreach ( $buckets as $bucket ) {
-			AppCredentials::clear_failures( $bucket );
-		}
+		// Not the IP bucket: signing in to one's own account must not reset a run against others.
+		AppCredentials::clear_failures( $buckets[1] );
 
 		$response = new WP_REST_Response( $result, 200 );
 		$response->header( 'Cache-Control', 'no-store' );

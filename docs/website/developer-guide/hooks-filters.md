@@ -62,6 +62,7 @@ Every hook Free and Pro fire, generated from the code (`php bin/hooks-reference.
 | `mvs_app_enabled` | filter | Free | 2.8.2 |
 | `mvs_app_interests_cache_ttl` | filter | Free | 1.9.0 |
 | `mvs_app_page_ids` | filter | Free | 2.0.0 |
+| `mvs_app_password_requires_interactive` | filter | Free | 2.8.3 |
 | `mvs_app_password_login_enabled` | filter | Free | 2.3.0 |
 | `mvs_app_scheme` | filter | Free | 2.3.0 |
 | `mvs_app_template` | filter | Free | 2.0.0 |
@@ -3731,6 +3732,7 @@ Hooks marked **(Pro)** are fired by MediaVerse Pro and never run when only Free 
 | `mvs_app_connect_schemes` | filter | `array( AppAuthorizeAccess::app_scheme()` | Filter the custom URL schemes the MediaVerse app-connect flow may deliver a credential to. Every scheme here can RECEIVE an Application Password - add a scheme only for an app you ship, never a wildcard. |
 | `mvs_app_credential_issued` | action | `$user->ID, $app_id, $app_name` | Fires after a member exchanges their password for an app credential. The credential itself is deliberately NOT passed. |
 | `mvs_app_page_ids` | filter | `$ids )` | Filters the pages that render with the plugin's full-bleed app template. A site owner can add a page (e.g. |
+| `mvs_app_password_requires_interactive` | filter | `$needs`, `$user` | Filter whether a member must log in on the website (core's authorize screen) instead of the app's password form, for example because another plugin gives them a second factor. |
 | `mvs_app_password_login_enabled` | filter | `$on` | Filter whether members may exchange a WordPress password for an Application Password. |
 | `mvs_app_scheme` | filter | `self::DEFAULT_APP_SCHEME` | Filter the mobile app's deep-link scheme. |
 | `mvs_app_template` | filter | `$resolved, $post_id` | Filters the fallback app-page template path. |

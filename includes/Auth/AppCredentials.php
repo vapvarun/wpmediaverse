@@ -107,7 +107,8 @@ class AppCredentials {
 	 * on the interactive flow, and turning this off is how they say so.
 	 */
 	public static function is_enabled(): bool {
-		$on = (bool) get_option( 'mvs_app_password_login', true );
+		// The app itself must be on (Pro, valid licence): the same rule `/app/config` advertises as `app_enabled`.
+		$on = self::app_enabled() && (bool) get_option( 'mvs_app_password_login', true );
 
 		/**
 		 * Filter whether members may exchange a WordPress password for an
@@ -170,11 +171,7 @@ class AppCredentials {
 		}
 
 		if ( ! $user instanceof WP_User ) {
-			return new WP_Error(
-				'mvs_login_failed',
-				__( 'The username or password you entered is incorrect.', 'wpmediaverse' ),
-				array( 'status' => 401 )
-			);
+			return self::login_failed();
 		}
 
 		// `wp_authenticate()` does not log anyone in, but a site's own
@@ -189,6 +186,13 @@ class AppCredentials {
 		$suspended = RestGuards::deny_if_suspended( (int) $user->ID, true );
 		if ( $suspended instanceof WP_Error ) {
 			return $suspended;
+		}
+
+		// A password is one factor. A member who set up a second one goes through core's authorize screen, where
+		// their two-factor plugin runs; minting here would walk them past it. Not a failed attempt: the password
+		// was right.
+		if ( self::requires_interactive( $user ) ) {
+			return self::second_factor_error();
 		}
 
 		if ( ! wp_is_application_passwords_available_for_user( $user ) ) {
@@ -322,18 +326,69 @@ class AppCredentials {
 				// Uniform on purpose: `invalid_username` vs
 				// `incorrect_password` is exactly the oracle that answers
 				// "does this account exist?".
-				return new WP_Error(
-					'mvs_login_failed',
-					__( 'The username or password you entered is incorrect.', 'wpmediaverse' ),
-					array( 'status' => 401 )
-				);
+				return self::login_failed();
 			}
 		}
 
+		return self::second_factor_error();
+	}
+
+	/**
+	 * The one answer for a wrong login or password: telling them apart says whether an account exists.
+	 *
+	 * @since 2.8.3
+	 */
+	public static function login_failed(): WP_Error {
+		return new WP_Error(
+			'mvs_login_failed',
+			__( 'The username or password you entered is incorrect.', 'wpmediaverse' ),
+			array( 'status' => 401 )
+		);
+	}
+
+	/**
+	 * The 409 that sends the member to the website sign-in, which can complete a second step.
+	 */
+	private static function second_factor_error(): WP_Error {
 		return new WP_Error(
 			'mvs_second_factor',
 			__( 'This site needs another step to sign you in. Use the WordPress approval screen instead.', 'wpmediaverse' ),
 			array( 'status' => 409 )
 		);
+	}
+
+	/**
+	 * Does this member sign in with a second factor? Administrators and editors always do (the website is where
+	 * their second factor runs), as does anyone whose site hands sign-in to another plugin we cannot ask.
+	 * BuddyNext, Two Factor, Wordfence Login Security and WP 2FA are read through their own APIs; any other plugin
+	 * answers through the filter.
+	 *
+	 * @since 2.8.3
+	 *
+	 * @param WP_User $user The member whose password was right.
+	 */
+	private static function requires_interactive( WP_User $user ): bool {
+		$id     = (int) $user->ID;
+		$bn_2fa = class_exists( '\BuddyNext\Auth\TwoFactorService' );
+		$owner  = (string) ( AppConnect::bridge_info()['owner'] ?? '' );
+		// Fails closed: staff accounts, and a site where another plugin owns sign-in and we cannot ask it (BuddyNext
+		// can be asked, through its TwoFactorService, when that class is there).
+		$needs = user_can( $user, 'manage_options' ) || user_can( $user, 'edit_others_posts' )
+			|| ( 'wpmediaverse' !== $owner && ! ( 'buddynext' === $owner && $bn_2fa ) )
+			|| ( $bn_2fa && ( \BuddyNext\Auth\TwoFactorService::is_enabled( $id ) || \BuddyNext\Auth\TwoFactorService::is_required_for( $user ) ) )
+			|| ( class_exists( 'Two_Factor_Core' ) && method_exists( 'Two_Factor_Core', 'is_user_using_two_factor' ) && \Two_Factor_Core::is_user_using_two_factor( $id ) )
+			|| ( class_exists( '\WordfenceLS\Controller_Users' ) && method_exists( '\WordfenceLS\Controller_Users', 'has_2fa_active' ) && \WordfenceLS\Controller_Users::shared()->has_2fa_active( $user ) )
+			|| ( class_exists( '\WP2FA\Admin\Helpers\User_Helper' ) && method_exists( '\WP2FA\Admin\Helpers\User_Helper', 'is_user_using_two_factor' ) && \WP2FA\Admin\Helpers\User_Helper::is_user_using_two_factor( $id ) );
+
+		/**
+		 * Filter whether a member must sign in through the website (core's authorize screen) instead of the
+		 * app's password form, e.g. because another plugin gives them a second factor.
+		 *
+		 * @since 2.8.3
+		 *
+		 * @param bool    $needs Whether the member has a second factor.
+		 * @param WP_User $user  The member.
+		 */
+		return (bool) apply_filters( 'mvs_app_password_requires_interactive', $needs, $user );
 	}
 }
