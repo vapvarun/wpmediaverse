@@ -37,11 +37,12 @@ class MemberEraseRepository {
 	 *
 	 * @param int $user_id Member.
 	 * @param int $limit   Page size.
+	 * @param int $after   Only ids above this one (keyset paging).
 	 * @return int[]
 	 */
-	public function album_ids( int $user_id, int $limit ): array {
+	public function album_ids( int $user_id, int $limit, int $after = 0 ): array {
 		global $wpdb;
-		return array_map( 'intval', (array) $wpdb->get_col( $wpdb->prepare( "SELECT ID FROM {$wpdb->posts} WHERE post_type IN ( 'mvs_album', 'mvs_collection' ) AND post_author = %d ORDER BY ID ASC LIMIT %d", $user_id, $limit ) ) );
+		return array_map( 'intval', (array) $wpdb->get_col( $wpdb->prepare( "SELECT ID FROM {$wpdb->posts} WHERE post_type IN ( 'mvs_album', 'mvs_collection' ) AND post_author = %d AND ID > %d ORDER BY ID ASC LIMIT %d", $user_id, $after, $limit ) ) );
 	}
 
 	/**

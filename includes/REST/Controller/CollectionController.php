@@ -531,7 +531,7 @@ class CollectionController extends WP_REST_Controller {
 		}
 
 		$user_id = get_current_user_id();
-		if ( (int) $post->post_author === $user_id || \WPMediaVerse\Services\PrivacyService::staff_sees( $user_id ) ) {
+		if ( ( $user_id > 0 && (int) $post->post_author === $user_id ) || \WPMediaVerse\Services\PrivacyService::staff_sees( $user_id ) ) {
 			return true;
 		}
 
@@ -576,7 +576,7 @@ class CollectionController extends WP_REST_Controller {
 			return new WP_Error( 'mvs_not_found', __( 'Collection not found.', 'wpmediaverse' ), array( 'status' => 404 ) );
 		}
 
-		if ( (int) $post->post_author === $user_id || current_user_can( $others_cap ) ) {
+		if ( ( $user_id > 0 && (int) $post->post_author === $user_id ) || current_user_can( $others_cap ) ) {
 			return true;
 		}
 

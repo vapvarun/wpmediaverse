@@ -197,6 +197,13 @@ class DepartingMemberTest extends WP_UnitTestCase {
 				'post_author' => $this->leaver,
 			)
 		);
+		$trashed    = self::factory()->post->create(
+			array(
+				'post_type'   => 'mvs_album',
+				'post_author' => $this->leaver,
+				'post_status' => 'trash',
+			)
+		);
 
 		$successor = $this->successor;
 		add_filter(
@@ -209,8 +216,12 @@ class DepartingMemberTest extends WP_UnitTestCase {
 		);
 
 		wp_delete_user( $this->leaver, $heir );
+		$this->assertSame( 'private', get_post_status( $album ), 'Nothing of the member stays public until the job runs.' );
+		$this->assertSame( $heir, (int) get_post( $collection )->post_author, 'The author is never set to 0 (that is a guest).' );
 		$this->run_deletion_queue();
 
+		$this->assertNull( get_post( $trashed ), 'A trashed album is deleted too.' );
+		$this->assertFalse( get_option( 'mvs_erase_albums_' . $this->leaver ), 'The list goes once it is empty.' );
 		foreach ( array( $public, $private, $dm ) as $id ) {
 			$this->assertFalse( $this->exists( $id ), 'The member\'s media went to the heir instead of being deleted.' );
 		}
@@ -219,6 +230,25 @@ class DepartingMemberTest extends WP_UnitTestCase {
 		$this->assertSame( $heir, (int) get_post( $page )->post_author, 'WordPress content still goes to the heir.' );
 		$this->assertSame( $successor, $this->author_of( $team ), 'A Space file still goes to its Space, not to the heir.' );
 		$this->assertSame( $this->successor, $this->author_of( $outsider ), 'Another member\'s media is untouched.' );
+	}
+
+	/**
+	 * A collection with no author (post_author 0) is nobody's: a signed-out visitor neither sees nor edits it.
+	 */
+	public function test_a_guest_cannot_view_or_edit_an_ownerless_collection(): void {
+		$collection = self::factory()->post->create(
+			array(
+				'post_type'   => 'mvs_collection',
+				'post_author' => 0,
+				'post_status' => 'private',
+			)
+		);
+		wp_set_current_user( 0 );
+		$this->assertNotSame( 200, rest_get_server()->dispatch( new \WP_REST_Request( 'GET', '/mvs/v1/collections/' . $collection ) )->get_status() );
+		$edit = new \WP_REST_Request( 'PUT', '/mvs/v1/collections/' . $collection );
+		$edit->set_param( 'title', 'mine now' );
+		$this->assertNotSame( 200, rest_get_server()->dispatch( $edit )->get_status() );
+		$this->assertNotSame( 'mine now', get_the_title( $collection ) );
 	}
 
 	/**
