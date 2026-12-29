@@ -2150,6 +2150,7 @@ const { state, actions } = store( 'mvs/shared-ui', {
 					}
 				} else {
 					state.lightboxIsFavorited = previous;
+					actions.showToast( res.data?.message || state.i18n?.favoriteUpdateFailed || 'Could not save. Please try again.', 'error' );
 				}
 			} catch {
 				state.lightboxIsFavorited = previous;

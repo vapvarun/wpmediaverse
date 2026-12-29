@@ -250,7 +250,7 @@ class UserController extends WP_REST_Controller {
 		$user    = get_userdata( $user_id );
 
 		// A member paused for deletion is hidden from everyone but themselves and the site's moderators.
-		if ( ! $user || ( get_current_user_id() !== (int) $user->ID && \WPMediaVerse\Services\AccountDeletionService::is_paused( (int) $user->ID ) && ! current_user_can( 'moderate_mvs_media' ) ) ) {
+		if ( ! $user || \WPMediaVerse\Services\AccountDeletionService::hidden_from_viewer( (int) $user->ID ) ) {
 			return new WP_Error( 'mvs_user_not_found', __( 'User not found.', 'wpmediaverse' ), array( 'status' => 404 ) );
 		}
 
