@@ -892,4 +892,43 @@ class AccountDeletionWaitTest extends WP_UnitTestCase {
 		$this->assertStringNotContainsString( 'Secret post title', $body );
 		$this->assertStringNotContainsString( 'Zed Pausedname', $body );
 	}
+	public function test_an_author_list_with_a_paused_member_leaves_their_posts_out(): void {
+		$own   = self::factory()->post->create(
+			array(
+				'post_author' => $this->member,
+				'post_title'  => 'Paused member post',
+			)
+		);
+		$other = self::factory()->post->create(
+			array(
+				'post_author' => $this->friend,
+				'post_title'  => 'Friend post',
+			)
+		);
+		wp_set_current_user( $this->member );
+		$this->service()->request( $this->member, 'pw-12345' );
+		wp_set_current_user( $this->friend );
+
+		foreach ( array( '/?author=' . $this->friend . ',' . $this->member, '/?feed=rss2&author=' . $this->friend . ',' . $this->member ) as $url ) {
+			$this->go_to( $url );
+			$ids = wp_list_pluck( $GLOBALS['wp_query']->posts, 'ID' );
+			$this->assertNotContains( $own, $ids, $url . ' listed the paused member' );
+			$this->assertContains( $other, $ids, $url . ' lost the other author' );
+		}
+
+		$query = new \WP_Query(
+			array(
+				'author__in' => array( $this->friend, $this->member ),
+				'feed'       => 'rss2',
+			)
+		);
+		$this->assertNotContains( $own, wp_list_pluck( $query->posts, 'ID' ), 'author__in listed the paused member' );
+
+		$this->go_to( '/?author=' . $this->friend );
+		$this->assertSame( array( $other ), wp_list_pluck( $GLOBALS['wp_query']->posts, 'ID' ), 'A single other author changed' );
+
+		wp_set_current_user( $this->member );
+		$this->go_to( '/?author=' . $this->friend . ',' . $this->member );
+		$this->assertContains( $own, wp_list_pluck( $GLOBALS['wp_query']->posts, 'ID' ), 'The member lost their own posts' );
+	}
 }
