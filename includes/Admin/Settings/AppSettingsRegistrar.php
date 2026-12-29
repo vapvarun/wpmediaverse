@@ -112,13 +112,16 @@ class AppSettingsRegistrar {
 	/**
 	 * The abuse contact field, with a note while the app is on and no address is set.
 	 *
+	 * Reads the saved option: a site that sets the contact only through the mvs_app_config_legal filter
+	 * still sees the note.
+	 *
 	 * @param array<string, mixed> $args Field args.
 	 */
 	public static function render_abuse_contact_field( array $args ): void {
 		FieldRenderer::render_text_field( $args );
 		if ( '' === (string) get_option( 'mvs_abuse_contact_email', '' ) && \WPMediaVerse\Auth\AppCredentials::app_enabled() ) {
 			printf(
-				'<div class="notice notice-info inline mvs-notice-mt"><p>%s</p></div>',
+				'<div class="notice notice-info inline"><p>%s</p></div>',
 				esc_html__( "Your app has no abuse contact, so members can't report abuse from it, and app stores ask for one. Add an address made for this.", 'wpmediaverse' )
 			);
 		}
