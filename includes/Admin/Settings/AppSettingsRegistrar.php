@@ -99,7 +99,7 @@ class AppSettingsRegistrar {
 		FieldRenderer::add_field(
 			'mvs_abuse_contact_email',
 			__( 'Abuse contact email', 'wpmediaverse' ),
-			array( FieldRenderer::class, 'render_text_field' ),
+			array( self::class, 'render_abuse_contact_field' ),
 			$page,
 			'mvs_app',
 			array(
@@ -107,5 +107,20 @@ class AppSettingsRegistrar {
 				'description' => __( 'Shown in the mobile app, so people can email you about abuse. App stores ask for one. Anyone can read it, so use an address made for this. Leave blank to hide the row.', 'wpmediaverse' ),
 			)
 		);
+	}
+
+	/**
+	 * The abuse contact field, with a note while the app is on and no address is set.
+	 *
+	 * @param array<string, mixed> $args Field args.
+	 */
+	public static function render_abuse_contact_field( array $args ): void {
+		FieldRenderer::render_text_field( $args );
+		if ( '' === (string) get_option( 'mvs_abuse_contact_email', '' ) && \WPMediaVerse\Auth\AppCredentials::app_enabled() ) {
+			printf(
+				'<div class="notice notice-info inline mvs-notice-mt"><p>%s</p></div>',
+				esc_html__( "Your app has no abuse contact, so members can't report abuse from it, and app stores ask for one. Add an address made for this.", 'wpmediaverse' )
+			);
+		}
 	}
 }
