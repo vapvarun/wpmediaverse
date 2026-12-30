@@ -94,6 +94,9 @@ class AppPasswordHardeningTest extends WP_UnitTestCase {
 	}
 
 	public function test_the_bridge_owner_decides_who_may_mint(): void {
+		if ( class_exists( '\\BuddyNext\\Auth\\TwoFactorService' ) ) {
+			$this->markTestSkipped( 'The BuddyNext stub is already loaded in this process.' );
+		}
 		$as = fn( string $owner ) => fn( $info ) => array_merge( $info, array( 'owner' => $owner ) );
 
 		add_filter( 'mvs_app_connect_bridge', $as( 'some-login-plugin' ) );
@@ -118,5 +121,49 @@ class AppPasswordHardeningTest extends WP_UnitTestCase {
 		$this->assertSame( 429, $this->sign_in( 'member' )->get_status() );
 		$this->assertSame( 0, $this->rows() );
 		$this->assertSame( 401, $this->sign_in( 'ghost', 'guess' )->get_status(), 'An unknown login is not locked by it.' );
+	}
+
+	public function test_empty_fields_get_the_wrong_password_answer_even_with_a_session_cookie(): void {
+		$_COOKIE[ LOGGED_IN_COOKIE ] = wp_generate_auth_cookie( $this->user_id, time() + HOUR_IN_SECONDS, 'logged_in' );
+		foreach ( array( array( '', '' ), array( '', self::PASSWORD ), array( 'member', '   ' ), array( 'member', '' ) ) as $i => $pair ) {
+			$response = $this->sign_in( $pair[0], $pair[1] );
+			$this->assertSame( 401, $response->get_status(), "case {$i}" );
+			$this->assertSame( 'mvs_login_failed', $response->as_error()->get_error_code(), "case {$i}" );
+		}
+		unset( $_COOKIE[ LOGGED_IN_COOKIE ] );
+		$this->assertSame( 0, $this->rows() );
+	}
+
+	public function test_the_address_ceiling_does_not_follow_the_signed_in_user(): void {
+		// Signed-in callers used to get their own bucket per user, so cycling accounts from one address never met the
+		// ceiling. It is per address, 20 an hour.
+		$other = self::factory()->user->create();
+		$last  = 0;
+		for ( $i = 0; $i < 21; $i++ ) {
+			wp_set_current_user( 0 === $i % 2 ? $other : $this->user_id );
+			$last = $this->sign_in( 'member' )->get_status();
+		}
+
+		$this->assertSame( 429, $last );
+	}
+
+	public function test_a_minted_credential_is_never_cached(): void {
+		$response = $this->sign_in( 'member' );
+
+		$this->assertSame( 200, $response->get_status() );
+		$this->assertSame( 'no-store', $response->get_headers()['Cache-Control'] ?? '' );
+	}
+
+	public function test_buddynext_two_factor_is_honoured_when_the_plugin_owns_sign_in(): void {
+		require_once dirname( __DIR__ ) . '/fixtures/buddynext-two-factor.php';
+		\BuddyNext\Auth\TwoFactorService::$enabled = array( $this->user_id );
+
+		$response = $this->sign_in( 'member' ); // MediaVerse is the bridge owner here (no BuddyNext app service).
+		$this->assertSame( 409, $response->get_status() );
+		$this->assertSame( 'mvs_second_factor', $response->as_error()->get_error_code() );
+		$this->assertSame( 0, $this->rows() );
+
+		\BuddyNext\Auth\TwoFactorService::$enabled = array();
+		$this->assertSame( 200, $this->sign_in( 'member' )->get_status(), 'A member without BuddyNext two-factor still mints.' );
 	}
 }

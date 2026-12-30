@@ -129,7 +129,7 @@ class AuthController extends WP_REST_Controller {
 	public function issue_app_password( WP_REST_Request $request ) {
 		// The coarse per-IP request cap first — every attempt counts here, bounding even a slow distributed probe,
 		// and it runs before any username work.
-		$coarse = RateLimiter::check( 'auth_app_password', 20, 10 * MINUTE_IN_SECONDS );
+		$coarse = RateLimiter::check( 'auth_app_password', 20, HOUR_IN_SECONDS, true );
 		if ( is_wp_error( $coarse ) ) {
 			return $coarse;
 		}
@@ -139,17 +139,15 @@ class AuthController extends WP_REST_Controller {
 		// the uniform answer, so the bucket below is always keyed on the exact login core tries. No real login
 		// changes. Not counted as a failure; nothing is looked up.
 		$username = (string) $request->get_param( 'username' );
-		if ( strlen( $username ) > 100 || trim( sanitize_user( $username ) ) !== $username ) {
+		// Empty fields would reach core's cookie check inside wp_authenticate(): the wrong-password answer comes first.
+		if ( '' === $username || '' === trim( (string) $request->get_param( 'password' ) ) || strlen( $username ) > 100 || trim( sanitize_user( $username ) ) !== $username ) {
 			return AppCredentials::login_failed();
 		}
 
 		// Throttle BEFORE a credential is read, like wp-login.php: by address and by exactly the login typed. A run
 		// is only refused with 429 by those two, the same for an account that exists and one that does not. Only
 		// rejected CREDENTIALS count against them.
-		$ip      = ! empty( $_SERVER['REMOTE_ADDR'] )
-			? sanitize_text_field( wp_unslash( $_SERVER['REMOTE_ADDR'] ) )
-			: 'unknown';
-		$buckets = array( 'ip:' . $ip, 'typed:' . strtolower( $username ) );
+		$buckets = array( 'ip:' . RateLimiter::get_client_ip(), 'typed:' . strtolower( $username ) );
 
 		foreach ( $buckets as $bucket ) {
 			$wait = AppCredentials::lockout_seconds( $bucket );
