@@ -94,6 +94,9 @@ class AppPasswordHardeningTest extends WP_UnitTestCase {
 	}
 
 	public function test_the_bridge_owner_decides_who_may_mint(): void {
+		if ( class_exists( '\\BuddyNext\\Auth\\TwoFactorService' ) ) {
+			$this->markTestSkipped( 'The BuddyNext stub is already loaded in this process.' );
+		}
 		$as = fn( string $owner ) => fn( $info ) => array_merge( $info, array( 'owner' => $owner ) );
 
 		add_filter( 'mvs_app_connect_bridge', $as( 'some-login-plugin' ) );
@@ -149,5 +152,18 @@ class AppPasswordHardeningTest extends WP_UnitTestCase {
 
 		$this->assertSame( 200, $response->get_status() );
 		$this->assertSame( 'no-store', $response->get_headers()['Cache-Control'] ?? '' );
+	}
+
+	public function test_buddynext_two_factor_is_honoured_when_the_plugin_owns_sign_in(): void {
+		require_once dirname( __DIR__ ) . '/fixtures/buddynext-two-factor.php';
+		\BuddyNext\Auth\TwoFactorService::$enabled = array( $this->user_id );
+
+		$response = $this->sign_in( 'member' ); // MediaVerse is the bridge owner here (no BuddyNext app service).
+		$this->assertSame( 409, $response->get_status() );
+		$this->assertSame( 'mvs_second_factor', $response->as_error()->get_error_code() );
+		$this->assertSame( 0, $this->rows() );
+
+		\BuddyNext\Auth\TwoFactorService::$enabled = array();
+		$this->assertSame( 200, $this->sign_in( 'member' )->get_status(), 'A member without BuddyNext two-factor still mints.' );
 	}
 }
