@@ -63,6 +63,8 @@ Every hook Free and Pro fire, generated from the code (`php bin/hooks-reference.
 | `mvs_app_interests_cache_ttl` | filter | Free | 1.9.0 |
 | `mvs_app_page_ids` | filter | Free | 2.0.0 |
 | `mvs_app_password_requires_interactive` | filter | Free | 2.8.3 |
+| `mvs_trust_proxy_headers` | filter | Free | 2.8.3 |
+| `mvs_trusted_proxy_hops` | filter | Free | 2.8.3 |
 | `mvs_app_password_login_enabled` | filter | Free | 2.3.0 |
 | `mvs_app_scheme` | filter | Free | 2.3.0 |
 | `mvs_app_template` | filter | Free | 2.0.0 |
@@ -3733,6 +3735,8 @@ Hooks marked **(Pro)** are fired by MediaVerse Pro and never run when only Free 
 | `mvs_app_credential_issued` | action | `$user->ID, $app_id, $app_name` | Fires after a member exchanges their password for an app credential. The credential itself is deliberately NOT passed. |
 | `mvs_app_page_ids` | filter | `$ids )` | Filters the pages that render with the plugin's full-bleed app template. A site owner can add a page (e.g. |
 | `mvs_app_password_requires_interactive` | filter | `$needs`, `$user` | Filter whether a member must log in on the website (core's authorize screen) instead of the app's password form, for example because another plugin gives them a second factor. |
+| `mvs_trust_proxy_headers` | filter | `$trust` | Whether X-Forwarded-For is trusted for the address used by the login lockout and rate limits. Default `false`: only the connection address counts. |
+| `mvs_trusted_proxy_hops` | filter | `$hops` | How many trusted proxies append to X-Forwarded-For; the entry that many from the right is used. Default 1. |
 | `mvs_app_password_login_enabled` | filter | `$on` | Filter whether members may exchange a WordPress password for an Application Password. |
 | `mvs_app_scheme` | filter | `self::DEFAULT_APP_SCHEME` | Filter the mobile app's deep-link scheme. |
 | `mvs_app_template` | filter | `$resolved, $post_id` | Filters the fallback app-page template path. |

@@ -420,18 +420,23 @@ class AppCredentials {
 	 */
 	private static function second_factor_wanted( WP_User $user ): bool {
 		$id     = (int) $user->ID;
-		$call   = static fn( array $cb, ...$args ): bool => is_callable( $cb ) && (bool) call_user_func( $cb, ...$args );
+		// A plugin whose class is here but whose method is not (a version we do not know) is asked in vain: yes.
+		$call   = static fn( array $cb, ...$args ): bool => class_exists( ltrim( $cb[0], '\\' ) ) && ( ! is_callable( $cb ) || (bool) call_user_func( $cb, ...$args ) );
 		$checks = array(
 			static fn(): bool => $call( array( '\BuddyNext\Auth\TwoFactorService', 'is_enabled' ), $id )
 				|| $call( array( '\BuddyNext\Auth\TwoFactorService', 'is_required_for' ), $user ),
 			static fn(): bool => $call( array( 'Two_Factor_Core', 'is_user_using_two_factor' ), $id ),
 			static function () use ( $user ): bool {
-				if ( ! is_callable( array( '\WordfenceLS\Controller_Users', 'shared' ) ) ) {
+				if ( ! class_exists( '\WordfenceLS\Controller_Users' ) ) {
 					return false;
 				}
+				if ( ! is_callable( array( '\WordfenceLS\Controller_Users', 'shared' ) ) ) {
+					return true;
+				}
 				$wf = call_user_func( array( '\WordfenceLS\Controller_Users', 'shared' ) );
-				// Set up, or required for one of the member's roles and not set up yet.
-				return $wf->has_2fa_active( $user ) || ( is_callable( array( $wf, 'requires_2fa' ) ) && $wf->requires_2fa( $user ) );
+				// Set up, or required for one of the member's roles and not set up yet; a version that cannot say counts as yes.
+				return ! is_callable( array( $wf, 'has_2fa_active' ) ) || $wf->has_2fa_active( $user )
+					|| ! is_callable( array( $wf, 'requires_2fa' ) ) || $wf->requires_2fa( $user );
 			},
 			static fn(): bool => $call( array( '\WP2FA\Admin\Helpers\User_Helper', 'is_user_using_two_factor' ), $id )
 				|| $call( array( '\WP2FA\Admin\Helpers\User_Helper', 'is_enforced' ), $id, true ),
