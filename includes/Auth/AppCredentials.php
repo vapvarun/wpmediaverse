@@ -45,9 +45,14 @@ use WPMediaVerse\REST\RestGuards;
 class AppCredentials {
 
 	/**
-	 * Failed attempts allowed per bucket before lockout.
+	 * Failed attempts allowed for one typed login before lockout.
 	 */
 	private const MAX_FAILURES = 5;
+
+	/**
+	 * Failed attempts allowed for one address before lockout: more, because members share addresses.
+	 */
+	private const MAX_IP_FAILURES = 30;
 
 	/**
 	 * Failure-count window (and lockout length) in seconds.
@@ -266,7 +271,8 @@ class AppCredentials {
 	 */
 	public static function lockout_seconds( string $bucket ): int {
 		$data = get_transient( self::failure_key( $bucket ) );
-		if ( ! is_array( $data ) || ( $data['count'] ?? 0 ) < self::MAX_FAILURES ) {
+		$max = str_starts_with( $bucket, 'ip:' ) ? self::MAX_IP_FAILURES : self::MAX_FAILURES;
+		if ( ! is_array( $data ) || ( $data['count'] ?? 0 ) < $max ) {
 			return 0;
 		}
 		return max( 0, self::FAILURE_WINDOW - ( time() - (int) ( $data['start'] ?? 0 ) ) );

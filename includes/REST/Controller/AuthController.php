@@ -127,13 +127,6 @@ class AuthController extends WP_REST_Controller {
 	 * @return WP_REST_Response|WP_Error
 	 */
 	public function issue_app_password( WP_REST_Request $request ) {
-		// The coarse per-IP request cap first — every attempt counts here, bounding even a slow distributed probe,
-		// and it runs before any username work.
-		$coarse = RateLimiter::check( 'auth_app_password', 20, HOUR_IN_SECONDS, true );
-		if ( is_wp_error( $coarse ) ) {
-			return $coarse;
-		}
-
 		// Core sanitizes the login again inside wp_authenticate(), and one sanitize_user() pass is not idempotent
 		// (`member%4&a;1@...` becomes `member%41@...`, then `member@...`). A login it would change is refused with
 		// the uniform answer, so the bucket below is always keyed on the exact login core tries. No real login
@@ -144,9 +137,10 @@ class AuthController extends WP_REST_Controller {
 			return AppCredentials::login_failed();
 		}
 
-		// Throttle BEFORE a credential is read, like wp-login.php: by address and by exactly the login typed. A run
-		// is only refused with 429 by those two, the same for an account that exists and one that does not. Only
-		// rejected CREDENTIALS count against them.
+		// Throttle BEFORE a credential is read, like wp-login.php: by address (30 wrong tries in 15 minutes, so a shared
+		// network is not locked out by members signing in) and by exactly the login typed (5). A run is only refused
+		// with 429 by those two, the same for an account that exists and one that does not. Only rejected
+		// CREDENTIALS count against them; a success counts for nothing.
 		$buckets = array( 'ip:' . RateLimiter::get_client_ip(), 'typed:' . strtolower( $username ) );
 
 		foreach ( $buckets as $bucket ) {

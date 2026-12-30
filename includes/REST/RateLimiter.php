@@ -47,12 +47,10 @@ class RateLimiter {
 	 * @param string $action  Action identifier (e.g. 'media_create').
 	 * @param int    $limit   Max requests per window.
 	 * @param int    $window  Window in seconds.
-	 * @param bool   $by_ip   Count by client address even when someone is signed in. For doors where the caller
-	 *                        is not yet who they claim (sign-in), so a stray session cookie cannot pick the bucket.
 	 * @return true|WP_Error True if allowed, WP_Error if rate limited.
 	 */
-	public static function check( string $action, int $limit = self::DEFAULT_LIMIT, int $window = self::DEFAULT_WINDOW, bool $by_ip = false ) {
-		$key        = self::get_key( $action, $by_ip );
+	public static function check( string $action, int $limit = self::DEFAULT_LIMIT, int $window = self::DEFAULT_WINDOW ) {
+		$key        = self::get_key( $action );
 		$use_object_cache = wp_using_ext_object_cache();
 
 		$data = $use_object_cache ? wp_cache_get( $key, self::CACHE_GROUP ) : get_transient( $key );
@@ -139,11 +137,10 @@ class RateLimiter {
 	 * Build a transient key from action + user/IP.
 	 *
 	 * @param string $action Action identifier.
-	 * @param bool   $by_ip  Key on the client address even for a signed-in caller.
 	 * @return string
 	 */
-	private static function get_key( string $action, bool $by_ip = false ): string {
-		$user_id = $by_ip ? 0 : get_current_user_id();
+	private static function get_key( string $action ): string {
+		$user_id = get_current_user_id();
 		if ( $user_id ) {
 			$identifier = 'u' . $user_id;
 		} else {
