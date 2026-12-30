@@ -9,7 +9,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-29T02:08:19+00:00\n"
+"POT-Creation-Date: 2026-12-30T05:53:05+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: wpmediaverse\n"
@@ -136,7 +136,7 @@ msgstr ""
 #: includes/Core/Plugin.php:151
 #: includes/Core/Plugin.php:3147
 #: includes/Core/TemplateHelpers.php:1634
-#: includes/Messaging/MessagingService.php:3239
+#: includes/Messaging/MessagingService.php:3288
 #: includes/REST/Controller/CollectionController.php:743
 #: templates/partials/dashboard-content.php:173
 #: templates/partials/usage-history.php:31
@@ -152,7 +152,7 @@ msgstr ""
 #: includes/Core/Plugin.php:3148
 #: includes/Core/TemplateHelpers.php:1635
 #: includes/Core/TemplateHelpers.php:2709
-#: includes/Messaging/MessagingService.php:3240
+#: includes/Messaging/MessagingService.php:3289
 #: includes/REST/Controller/CollectionController.php:744
 #: templates/partials/dashboard-content.php:174
 #: templates/partials/usage-history.php:32
@@ -1949,7 +1949,7 @@ msgid "Deletion scheduled for %s"
 msgstr ""
 
 #: includes/Admin/MemberModeration.php:145
-#: includes/Services/AccountDeletionService.php:687
+#: includes/Services/AccountDeletionService.php:717
 #: templates/partials/account-deletion.php:44
 msgid "Cancel deletion"
 msgstr ""
@@ -2660,7 +2660,7 @@ msgid "Let members log in to a mobile app with their WordPress password."
 msgstr ""
 
 #: includes/Admin/Settings/AppSettingsRegistrar.php:52
-msgid "Turn this off if every member must use the full login, for example with two-factor login."
+msgid "Administrators, editors and members with two-factor login (BuddyNext, Two Factor, Wordfence Login Security, WP 2FA, Solid Security, All-In-One Security, Shield, miniOrange or Loginizer) always log in on your website. If you use another two-factor plugin, turn this off. When it is off, every member logs in on your website."
 msgstr ""
 
 #: includes/Admin/Settings/AppSettingsRegistrar.php:60
@@ -2677,6 +2677,10 @@ msgstr ""
 
 #: includes/Admin/Settings/AppSettingsRegistrar.php:107
 msgid "Shown in the mobile app, so people can email you about abuse. App stores ask for one. Anyone can read it, so use an address made for this. Leave blank to hide the row."
+msgstr ""
+
+#: includes/Admin/Settings/AppSettingsRegistrar.php:125
+msgid "Your app has no abuse contact, so members can't report abuse from it, and app stores ask for one. Add an address made for this."
 msgstr ""
 
 #: includes/Admin/Settings/DisplaySettingsRegistrar.php:29
@@ -3176,6 +3180,10 @@ msgstr ""
 
 #: includes/Admin/Settings/Sanitizers.php:243
 msgid "Pick at least one file type. With none ticked, members could not upload anything, so the previous selection was kept."
+msgstr ""
+
+#: includes/Admin/Settings/Sanitizers.php:268
+msgid "Abuse contact email was not changed: that is not a complete email address."
 msgstr ""
 
 #. translators: %s: where files are now stored, e.g. "Amazon S3"
@@ -3987,28 +3995,27 @@ msgstr[1] ""
 msgid "The app is not turned on for this community. Ask the site owner."
 msgstr ""
 
-#: includes/Auth/AppCredentials.php:145
+#: includes/Auth/AppCredentials.php:146
 msgid "This site has turned off app login. Ask the site owner to enable it."
 msgstr ""
 
-#: includes/Auth/AppCredentials.php:156
+#: includes/Auth/AppCredentials.php:157
 msgid "This site cannot issue app passwords. It needs a secure (https) connection."
 msgstr ""
 
-#: includes/Auth/AppCredentials.php:175
-#: includes/Auth/AppCredentials.php:327
-msgid "The username or password you entered is incorrect."
-msgstr ""
-
-#: includes/Auth/AppCredentials.php:197
+#: includes/Auth/AppCredentials.php:209
 msgid "App login is not available for this account."
 msgstr ""
 
-#: includes/Auth/AppCredentials.php:216
+#: includes/Auth/AppCredentials.php:228
 msgid "This site could not issue an app password. Ask the site owner to check their settings."
 msgstr ""
 
-#: includes/Auth/AppCredentials.php:335
+#: includes/Auth/AppCredentials.php:354
+msgid "The username or password you entered is incorrect."
+msgstr ""
+
+#: includes/Auth/AppCredentials.php:365
 msgid "This site needs another step to sign you in. Use the WordPress approval screen instead."
 msgstr ""
 
@@ -5207,31 +5214,31 @@ msgid "Reaction"
 msgstr ""
 
 #: includes/Core/Plugin.php:3145
-#: includes/Messaging/MessagingService.php:3237
+#: includes/Messaging/MessagingService.php:3286
 msgid "Voice message"
 msgstr ""
 
 #: includes/Core/Plugin.php:3146
 #: includes/Core/TemplateHelpers.php:1633
-#: includes/Messaging/MessagingService.php:3238
+#: includes/Messaging/MessagingService.php:3287
 msgid "Photo"
 msgstr ""
 
 #: includes/Core/Plugin.php:3149
-#: includes/Messaging/MessagingService.php:3241
-#: includes/Messaging/MessagingService.php:3242
+#: includes/Messaging/MessagingService.php:3290
+#: includes/Messaging/MessagingService.php:3291
 #: templates/media-single.php:521
 #: templates/media-single.php:524
 msgid "File"
 msgstr ""
 
 #: includes/Core/Plugin.php:3150
-#: includes/Messaging/MessagingService.php:3243
+#: includes/Messaging/MessagingService.php:3292
 msgid "Shared a media"
 msgstr ""
 
 #: includes/Core/Plugin.php:3151
-#: includes/Messaging/MessagingService.php:3257
+#: includes/Messaging/MessagingService.php:3306
 msgid "Attachment"
 msgstr ""
 
@@ -6555,8 +6562,12 @@ msgstr ""
 msgid "This message could not be delivered."
 msgstr ""
 
+#: includes/Messaging/MessagingService.php:834
+msgid "Deleted account"
+msgstr ""
+
 #. translators: %d: how many conversations a member may pin
-#: includes/Messaging/MessagingService.php:1433
+#: includes/Messaging/MessagingService.php:1477
 #, php-format
 msgid "You can pin up to %d conversation. Unpin one first."
 msgid_plural "You can pin up to %d conversations. Unpin one first."
@@ -6564,7 +6575,7 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %d: number of other members added.
-#: includes/Messaging/MessagingService.php:1676
+#: includes/Messaging/MessagingService.php:1720
 #, php-format
 msgid "%d other"
 msgid_plural "%d others"
@@ -6572,12 +6583,12 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: 1: member who added people, 2: the people added, as a list ("Ben, Carol and Dan").
-#: includes/Messaging/MessagingService.php:1684
+#: includes/Messaging/MessagingService.php:1728
 #, php-format
 msgid "%1$s added %2$s"
 msgstr ""
 
-#: includes/Messaging/MessagingService.php:2794
+#: includes/Messaging/MessagingService.php:2843
 #: templates/partials/chat-message.php:101
 msgid "This message was deleted"
 msgstr ""
@@ -6655,7 +6666,8 @@ msgstr ""
 msgid "No collections found in Trash."
 msgstr ""
 
-#: includes/PostTypes/PublicListing.php:66
+#: includes/PostTypes/PublicListing.php:161
+#: includes/REST/Controller/FollowController.php:267
 #: includes/REST/Controller/ReportController.php:205
 #: includes/REST/Controller/UserController.php:254
 #: includes/REST/Controller/UserController.php:692
@@ -6788,31 +6800,31 @@ msgstr ""
 msgid "Include each album's viewable media ids (costly on large albums; the list carries media_count either way)."
 msgstr ""
 
-#: includes/REST/Controller/AuthController.php:78
+#: includes/REST/Controller/AuthController.php:79
 msgid "Your email address or username."
 msgstr ""
 
-#: includes/REST/Controller/AuthController.php:83
+#: includes/REST/Controller/AuthController.php:84
 msgid "Your account password."
 msgstr ""
 
-#: includes/REST/Controller/AuthController.php:89
+#: includes/REST/Controller/AuthController.php:90
 msgid "Name shown beside this credential in your profile."
 msgstr ""
 
-#: includes/REST/Controller/AuthController.php:95
+#: includes/REST/Controller/AuthController.php:96
 msgid "Stable per-install id, so a repeat login replaces the row instead of adding another."
 msgstr ""
 
-#: includes/REST/Controller/AuthController.php:101
+#: includes/REST/Controller/AuthController.php:102
 msgid "Label for the credential when app_name is not sent (the shared app login sends this)."
 msgstr ""
 
-#: includes/REST/Controller/AuthController.php:144
+#: includes/REST/Controller/AuthController.php:157
 msgid "Too many login attempts. Please wait a few minutes and try again."
 msgstr ""
 
-#: includes/REST/Controller/AuthController.php:169
+#: includes/REST/Controller/AuthController.php:175
 msgid "MediaVerse app"
 msgstr ""
 
@@ -6986,43 +6998,55 @@ msgstr ""
 msgid "You must be logged in to comment."
 msgstr ""
 
-#: includes/REST/Controller/ConfigController.php:271
+#: includes/REST/Controller/ConfigController.php:281
 msgid "This community has not turned on the app."
 msgstr ""
 
-#: includes/REST/Controller/ConfigController.php:426
+#: includes/REST/Controller/ConfigController.php:455
 msgid "Name, logo and colours the app shows on sign-in, in the shape every Wbcom app reads."
 msgstr ""
 
-#: includes/REST/Controller/ConfigController.php:431
+#: includes/REST/Controller/ConfigController.php:460
+msgid "The Site Icon at 512 px, or an empty string."
+msgstr ""
+
+#: includes/REST/Controller/ConfigController.php:464
+msgid "The owner's own app logo when set, else the theme logo (Custom Logo) at full size, or an empty string."
+msgstr ""
+
+#: includes/REST/Controller/ConfigController.php:468
+msgid "The active theme's dark-mode logo; an empty string when the owner's own app logo is used or the theme has none."
+msgstr ""
+
+#: includes/REST/Controller/ConfigController.php:474
 msgid "Which app this site serves."
 msgstr ""
 
-#: includes/REST/Controller/ConfigController.php:437
+#: includes/REST/Controller/ConfigController.php:480
 msgid "App contract version."
 msgstr ""
 
-#: includes/REST/Controller/ConfigController.php:442
+#: includes/REST/Controller/ConfigController.php:485
 msgid "Whether the app may connect: Pro active with an active licence."
 msgstr ""
 
-#: includes/REST/Controller/ConfigController.php:447
+#: includes/REST/Controller/ConfigController.php:490
 msgid "Why the app is not turned on (code and member-facing message); null when it is."
 msgstr ""
 
-#: includes/REST/Controller/ConfigController.php:456
+#: includes/REST/Controller/ConfigController.php:499
 msgid "Lowest supported app version (semver); empty for none."
 msgstr ""
 
-#: includes/REST/Controller/ConfigController.php:461
+#: includes/REST/Controller/ConfigController.php:504
 msgid "Changes whenever the config changes."
 msgstr ""
 
-#: includes/REST/Controller/ConfigController.php:515
+#: includes/REST/Controller/ConfigController.php:558
 msgid "Messaging limits: max_pinned, how many conversations a member may pin; edit_window, seconds a sent message can be edited (0 = off); remove_for_me, whether a member may remove a message from their own view."
 msgstr ""
 
-#: includes/REST/Controller/ConfigController.php:525
+#: includes/REST/Controller/ConfigController.php:568
 msgid "Upload limits per door (media, chat, avatar): max_size in bytes, allowed_mimes, accept."
 msgstr ""
 
@@ -7297,7 +7321,7 @@ msgstr ""
 msgid "This request is still being processed. Try again in a moment."
 msgstr ""
 
-#: includes/REST/RateLimiter.php:79
+#: includes/REST/RateLimiter.php:81
 #: templates/partials/account-deletion.php:26
 msgid "Too many requests. Please try again later."
 msgstr ""
@@ -7310,121 +7334,121 @@ msgstr ""
 msgid "Your account is suspended, so you cannot post or interact right now."
 msgstr ""
 
-#: includes/Services/AccountDeletionService.php:197
+#: includes/Services/AccountDeletionService.php:200
 msgid "That password is not right. Try again, or choose \"I don't know my password\" to confirm by email."
 msgstr ""
 
-#: includes/Services/AccountDeletionService.php:206
+#: includes/Services/AccountDeletionService.php:209
 msgid "The deletion request could not be saved. Please try again."
 msgstr ""
 
-#: includes/Services/AccountDeletionService.php:250
+#: includes/Services/AccountDeletionService.php:253
 msgid "Check your email and open the confirmation link. Nothing changes until you do."
 msgstr ""
 
-#: includes/Services/AccountDeletionService.php:302
+#: includes/Services/AccountDeletionService.php:305
 msgid "Sign in to confirm. Sign in to the account that asked to be deleted, and this link opens again. Nothing changes until then."
 msgstr ""
 
-#: includes/Services/AccountDeletionService.php:303
+#: includes/Services/AccountDeletionService.php:306
 msgid "Sign in"
 msgstr ""
 
-#: includes/Services/AccountDeletionService.php:304
+#: includes/Services/AccountDeletionService.php:307
 msgid "Sign in to confirm"
 msgstr ""
 
-#: includes/Services/AccountDeletionService.php:350
+#: includes/Services/AccountDeletionService.php:353
 msgid "Account not found."
 msgstr ""
 
-#: includes/Services/AccountDeletionService.php:353
+#: includes/Services/AccountDeletionService.php:356
 msgid "Account deletion is not available on this site."
 msgstr ""
 
-#: includes/Services/AccountDeletionService.php:357
+#: includes/Services/AccountDeletionService.php:360
 msgid "Administrators cannot delete their own account here. Ask another administrator, or remove your admin role first."
 msgstr ""
 
-#: includes/Services/AccountDeletionService.php:385
+#: includes/Services/AccountDeletionService.php:388
 #: templates/partials/account-deletion.php:28
 msgid "The site owner is already handling a request to erase this account's data."
 msgstr ""
 
-#: includes/Services/AccountDeletionService.php:481
+#: includes/Services/AccountDeletionService.php:484
 msgid "Your account is already being deleted, so it can no longer be cancelled."
 msgstr ""
 
-#: includes/Services/AccountDeletionService.php:482
+#: includes/Services/AccountDeletionService.php:485
 msgid "No deletion is scheduled for this account."
 msgstr ""
 
-#: includes/Services/AccountDeletionService.php:504
+#: includes/Services/AccountDeletionService.php:507
 msgid "Your account is no longer scheduled for deletion."
 msgstr ""
 
 #. translators: %s: date the deletion starts.
-#: includes/Services/AccountDeletionService.php:536
+#: includes/Services/AccountDeletionService.php:539
 #, php-format
 msgid "MediaVerse: this member asked to delete their own account. Nothing is erased before %s; then the account and everything they posted are deleted."
 msgstr ""
 
-#: includes/Services/AccountDeletionService.php:590
+#: includes/Services/AccountDeletionService.php:620
 msgid "Your account is waiting to be deleted, so it can't post or change anything. Choose Cancel deletion to use it again."
 msgstr ""
 
-#: includes/Services/AccountDeletionService.php:600
+#: includes/Services/AccountDeletionService.php:630
 msgid "with everything you posted: your photos, videos, documents, albums, comments, reactions, follows and saved items."
 msgstr ""
 
-#: includes/Services/AccountDeletionService.php:601
+#: includes/Services/AccountDeletionService.php:631
 msgid "Messages you sent stay in the other person's conversation, from a deleted account, without the photos and files you sent in them. Usage records are kept for accounting, without your name."
 msgstr ""
 
 #. translators: 1: date, 2: what is deleted and what is kept.
-#: includes/Services/AccountDeletionService.php:604
+#: includes/Services/AccountDeletionService.php:634
 #, php-format
 msgid "Your account will be deleted on %1$s, %2$s"
 msgstr ""
 
-#: includes/Services/AccountDeletionService.php:605
+#: includes/Services/AccountDeletionService.php:635
 msgid "Until then it is paused: you can't post, and others can't see you or your media. Changed your mind? Choose Cancel deletion before that date."
 msgstr ""
 
 #. translators: 1: number of days, 2: what is deleted and what is kept.
-#: includes/Services/AccountDeletionService.php:609
+#: includes/Services/AccountDeletionService.php:639
 #, php-format
 msgid "Your account is paused at once and deleted %1$d day later, %2$s"
 msgid_plural "Your account is paused at once and deleted %1$d days later, %2$s"
 msgstr[0] ""
 msgstr[1] ""
 
-#: includes/Services/AccountDeletionService.php:610
+#: includes/Services/AccountDeletionService.php:640
 msgid "You can cancel any time before then."
 msgstr ""
 
-#: includes/Services/AccountDeletionService.php:669
+#: includes/Services/AccountDeletionService.php:699
 msgid "Use the Cancel deletion button on your profile page."
 msgstr ""
 
-#: includes/Services/AccountDeletionService.php:676
+#: includes/Services/AccountDeletionService.php:706
 msgid "This link no longer cancels anything: the deletion was already cancelled or has started."
 msgstr ""
 
-#: includes/Services/AccountDeletionService.php:681
+#: includes/Services/AccountDeletionService.php:711
 msgid "Cancel the deletion of your account? It works again at once, with everything you posted."
 msgstr ""
 
-#: includes/Services/AccountDeletionService.php:688
+#: includes/Services/AccountDeletionService.php:718
 msgid "Cancel account deletion"
 msgstr ""
 
-#: includes/Services/AccountDeletionService.php:695
+#: includes/Services/AccountDeletionService.php:725
 #: templates/partials/account-deletion.php:24
 msgid "Your account deletion is cancelled. Your account works again."
 msgstr ""
 
-#: includes/Services/AccountDeletionService.php:695
+#: includes/Services/AccountDeletionService.php:725
 msgid "Deletion cancelled"
 msgstr ""
 
