@@ -78,8 +78,9 @@ class AppCredentials {
 	 * May the MediaVerse app connect to this site at all?
 	 *
 	 * Every app is Pro-only (owner rule, 2026-12-20). This fails closed: Free alone answers false, and Pro answers
-	 * true while its licence is valid, with no grace period. `/app/config` reports it as `app_enabled`, and
-	 * exchange() refuses sign-in when it is false.
+	 * true while Pro is active and its licence is valid. A licence past its saved date stays on for 7 days while
+	 * the store has not answered; expired, disabled or invalid turns it off at once. `/app/config` reports it as
+	 * `app_enabled`, and exchange() refuses sign-in when it is false.
 	 *
 	 * @since 2.8.2
 	 */
