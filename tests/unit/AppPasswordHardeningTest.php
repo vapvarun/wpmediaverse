@@ -38,11 +38,13 @@ class AppPasswordHardeningTest extends WP_UnitTestCase {
 		foreach ( array( '\\BuddyNext\\Auth\\TwoFactorService' => array( 'enabled', 'required' ), '\\WordfenceLS\\Controller_Users' => array( 'active', 'required' ), '\\WP2FA\\Admin\\Helpers\\User_Helper' => array( 'enforced' ), 'ITSEC_Two_Factor' => array( 'required' ) ) as $class => $props ) {
 			if ( class_exists( $class ) ) {
 				foreach ( $props as $prop ) {
-					$class::$$prop = array();
+					if ( property_exists( $class, $prop ) ) {
+						$class::$$prop = array();
+					}
 				}
 			}
 		}
-		if ( class_exists( 'ITSEC_Two_Factor' ) ) {
+		if ( class_exists( 'ITSEC_Two_Factor' ) && property_exists( 'ITSEC_Two_Factor', 'broken' ) ) {
 			\ITSEC_Two_Factor::$broken = false;
 		}
 		parent::tear_down();
@@ -96,7 +98,8 @@ class AppPasswordHardeningTest extends WP_UnitTestCase {
 	public function test_an_over_long_login_is_refused_before_any_lookup(): void {
 		$response = $this->sign_in( str_repeat( 'a', 101 ) );
 
-		$this->assertSame( 400, $response->get_status(), 'The route schema caps the login at 100 characters.' );
+		$this->assertSame( 401, $response->get_status(), 'The callback answers like a wrong password, not a schema 400.' );
+		$this->assertSame( 'mvs_login_failed', $response->as_error()->get_error_code() );
 		$this->assertSame( 0, $this->rows() );
 	}
 
@@ -264,5 +267,93 @@ class AppPasswordHardeningTest extends WP_UnitTestCase {
 		$this->assertSame( 200, $this->sign_in( 'member' )->get_status() );
 		$this->assertSame( 30, has_filter( 'authenticate', 'wp_authenticate_cookie' ) );
 		remove_filter( 'authenticate', 'wp_authenticate_cookie', 30 );
+	}
+
+	public function test_a_success_mid_run_keeps_the_address_count_and_clears_the_login(): void {
+		$_SERVER['REMOTE_ADDR'] = '198.51.100.202';
+		for ( $i = 0; $i < 29; $i++ ) {
+			$this->sign_in( 'nobody' . $i, 'wrong' );
+		}
+		$this->assertSame( 200, $this->sign_in( 'member' )->get_status(), 'The 30th try is allowed and right.' );
+		$this->assertSame( 401, $this->sign_in( 'nobody-last', 'wrong' )->get_status(), 'The 31st counts...' );
+
+		// ...so the address is now locked: a success did not reset it.
+		$this->assertSame( 429, $this->sign_in( 'member' )->get_status() );
+	}
+
+	public function test_a_success_clears_the_typed_login_only(): void {
+		for ( $i = 0; $i < 3; $i++ ) {
+			$_SERVER['REMOTE_ADDR'] = '198.51.100.' . ( 210 + $i );
+			$this->sign_in( 'member', 'wrong-' . $i );
+		}
+		$_SERVER['REMOTE_ADDR'] = '198.51.100.220';
+		$this->assertSame( 200, $this->sign_in( 'member' )->get_status() );
+
+		// The login's three failures are gone: five more wrong tries are needed to lock it again.
+		for ( $i = 0; $i < 4; $i++ ) {
+			$_SERVER['REMOTE_ADDR'] = '198.51.100.' . ( 230 + $i );
+			$this->assertSame( 401, $this->sign_in( 'member', 'wrong-' . $i )->get_status() );
+		}
+		$_SERVER['REMOTE_ADDR'] = '198.51.100.240';
+		$this->assertSame( 200, $this->sign_in( 'member' )->get_status() );
+	}
+
+	public function test_the_client_address_follows_a_trusted_proxy_only_when_the_site_opts_in(): void {
+		$_SERVER['REMOTE_ADDR']          = '10.0.0.1';
+		$_SERVER['HTTP_X_FORWARDED_FOR'] = '203.0.113.9, 198.51.100.7';
+
+		$this->assertSame( '10.0.0.1', \WPMediaVerse\REST\RateLimiter::get_client_ip(), 'The header is ignored by default.' );
+
+		add_filter( 'mvs_trust_proxy_headers', '__return_true' );
+		$this->assertSame( '198.51.100.7', \WPMediaVerse\REST\RateLimiter::get_client_ip(), 'One trusted hop: the entry the proxy appended.' );
+
+		add_filter( 'mvs_trusted_proxy_hops', static fn() => 2 );
+		$this->assertSame( '203.0.113.9', \WPMediaVerse\REST\RateLimiter::get_client_ip() );
+
+		$_SERVER['HTTP_X_FORWARDED_FOR'] = 'not-an-ip, also-not';
+		$this->assertSame( '10.0.0.1', \WPMediaVerse\REST\RateLimiter::get_client_ip(), 'An invalid entry falls back to the connection address.' );
+		unset( $_SERVER['HTTP_X_FORWARDED_FOR'] );
+	}
+
+	public function test_the_app_config_says_whether_the_password_form_will_be_answered(): void {
+		update_option( 'mvs_app_password_login', 0 );
+		$this->assertFalse( \WPMediaVerse\Auth\AppConnect::auth_block()['password'] );
+
+		update_option( 'mvs_app_password_login', 1 );
+		$this->assertTrue( \WPMediaVerse\Auth\AppConnect::auth_block()['password'] );
+
+		remove_filter( 'mvs_app_enabled', '__return_true' );
+		$this->assertFalse( \WPMediaVerse\Auth\AppConnect::auth_block()['password'], 'The app switch closes it too.' );
+		add_filter( 'mvs_app_enabled', '__return_true' );
+
+		add_filter( 'wp_is_application_passwords_available', '__return_false', 99 );
+		$this->assertFalse( \WPMediaVerse\Auth\AppConnect::auth_block()['password'], 'No secure connection, no password form.' );
+	}
+
+	/**
+	 * A two-factor plugin whose class is here but whose method is not: asked in vain, so the member goes to the website.
+	 *
+	 * @dataProvider incomplete_two_factor_plugins
+	 * @runInSeparateProcess
+	 * @preserveGlobalState disabled
+	 */
+	public function test_a_two_factor_plugin_we_cannot_ask_counts_as_yes( string $stub ): void {
+		require_once dirname( __DIR__ ) . '/fixtures/two-factor-incomplete-' . $stub . '.php';
+
+		$response = $this->sign_in( 'member' );
+		$this->assertSame( 409, $response->get_status(), $stub );
+		$this->assertSame( 0, $this->rows() );
+	}
+
+	/**
+	 * @return array<string,array{0:string}>
+	 */
+	public function incomplete_two_factor_plugins(): array {
+		return array(
+			'Two Factor without its question'   => array( 'two-factor' ),
+			'WP 2FA without its question'       => array( 'wp2fa' ),
+			'Wordfence without requires_2fa'    => array( 'wordfence' ),
+			'BuddyNext without is_required_for' => array( 'buddynext' ),
+		);
 	}
 }

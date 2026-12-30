@@ -165,6 +165,9 @@ class AppConnect {
 			// site-level toggle is the truth the app can act on (it opens
 			// the site's own registration page in the browser).
 			'register'                => (bool) get_option( 'users_can_register' ),
+			// Whether the password form will be answered: the same reader the route uses (owner switch and the app
+			// switch) and the secure connection it needs. Off closes only the form; the approval screen still works.
+			'password'                => AppCredentials::is_enabled() && wp_is_application_passwords_available(),
 			'app_passwords_available' => wp_is_application_passwords_available(),
 			'connect_url'             => (string) ( $bridge['connect_url'] ?? '' ),
 			'connect_schemes'         => array_values( (array) ( $bridge['connect_schemes'] ?? array() ) ),
