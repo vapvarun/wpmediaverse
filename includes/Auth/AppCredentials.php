@@ -163,8 +163,16 @@ class AppCredentials {
 		// would also accept an application password here, so a leaked key could mint a new one that
 		// outlives its own revoke.
 		add_filter( 'application_password_is_api_request', '__return_false', PHP_INT_MAX );
-		$user = wp_authenticate( $username, $password );
-		remove_filter( 'application_password_is_api_request', '__return_false', PHP_INT_MAX );
+		// Only the typed password may pass here: a browser's login cookie never mints an app password.
+		$cookie = remove_filter( 'authenticate', 'wp_authenticate_cookie', 30 );
+		try {
+			$user = wp_authenticate( $username, $password );
+		} finally {
+			remove_filter( 'application_password_is_api_request', '__return_false', PHP_INT_MAX );
+			if ( $cookie ) {
+				add_filter( 'authenticate', 'wp_authenticate_cookie', 30, 3 );
+			}
+		}
 
 		if ( is_wp_error( $user ) ) {
 			return self::translate_auth_error( $user );
@@ -285,6 +293,8 @@ class AppCredentials {
 		}
 
 		++$data['count'];
+		// ponytail: read-then-write, so a concurrent burst can pass the limit unless the site has a persistent object cache;
+		// upgrade to an atomic counter (wp_cache_incr / one SQL increment) if that ever matters.
 		set_transient( $key, $data, self::FAILURE_WINDOW );
 	}
 
@@ -368,17 +378,14 @@ class AppCredentials {
 	 * @param WP_User $user The member whose password was right.
 	 */
 	private static function requires_interactive( WP_User $user ): bool {
-		$id     = (int) $user->ID;
-		$bn_2fa = class_exists( '\BuddyNext\Auth\TwoFactorService' );
 		$owner  = (string) ( AppConnect::bridge_info()['owner'] ?? '' );
-		// Fails closed: staff accounts, and a site where another plugin owns sign-in and we cannot ask it (BuddyNext
-		// can be asked, through its TwoFactorService, when that class is there).
+		$wanted = self::second_factor_wanted( $user );
+		// BuddyNext answered, for this member, that they have no second factor.
+		$bn_confirmed_none = is_callable( array( '\BuddyNext\Auth\TwoFactorService', 'is_enabled' ) ) && ! $wanted;
+		// Fails closed: staff accounts, and a site where another plugin owns sign-in and cannot be asked.
 		$needs = user_can( $user, 'manage_options' ) || user_can( $user, 'edit_others_posts' )
-			|| ( 'wpmediaverse' !== $owner && ! ( 'buddynext' === $owner && $bn_2fa ) )
-			|| ( $bn_2fa && ( \BuddyNext\Auth\TwoFactorService::is_enabled( $id ) || \BuddyNext\Auth\TwoFactorService::is_required_for( $user ) ) )
-			|| ( class_exists( 'Two_Factor_Core' ) && method_exists( 'Two_Factor_Core', 'is_user_using_two_factor' ) && \Two_Factor_Core::is_user_using_two_factor( $id ) )
-			|| ( class_exists( '\WordfenceLS\Controller_Users' ) && method_exists( '\WordfenceLS\Controller_Users', 'has_2fa_active' ) && \WordfenceLS\Controller_Users::shared()->has_2fa_active( $user ) )
-			|| ( class_exists( '\WP2FA\Admin\Helpers\User_Helper' ) && method_exists( '\WP2FA\Admin\Helpers\User_Helper', 'is_user_using_two_factor' ) && \WP2FA\Admin\Helpers\User_Helper::is_user_using_two_factor( $id ) );
+			|| ( 'wpmediaverse' !== $owner && ! ( 'buddynext' === $owner && $bn_confirmed_none ) )
+			|| $wanted;
 
 		/**
 		 * Filter whether a member must sign in through the website (core's authorize screen) instead of the
@@ -390,5 +397,72 @@ class AppCredentials {
 		 * @param WP_User $user  The member.
 		 */
 		return (bool) apply_filters( 'mvs_app_password_requires_interactive', $needs, $user );
+	}
+
+	/**
+	 * Does a two-factor plugin on this site want a second step from this member, set up or required by role?
+	 *
+	 * Asked of every member, whoever owns the app bridge. Known: BuddyNext, Two Factor, Wordfence Login Security,
+	 * WP 2FA, Solid Security, All-In-One Security, Shield, miniOrange and Loginizer (the last two site-wide). For any
+	 * other plugin the owner uses the `mvs_app_password_requires_interactive` filter or turns password sign-in off. A plugin that
+	 * throws when asked counts as yes.
+	 *
+	 * @since 2.8.3
+	 *
+	 * @param WP_User $user The member.
+	 * @return bool
+	 */
+	private static function second_factor_wanted( WP_User $user ): bool {
+		$id     = (int) $user->ID;
+		$call   = static fn( array $cb, ...$args ): bool => is_callable( $cb ) && (bool) call_user_func( $cb, ...$args );
+		$checks = array(
+			static fn(): bool => $call( array( '\BuddyNext\Auth\TwoFactorService', 'is_enabled' ), $id )
+				|| $call( array( '\BuddyNext\Auth\TwoFactorService', 'is_required_for' ), $user ),
+			static fn(): bool => $call( array( 'Two_Factor_Core', 'is_user_using_two_factor' ), $id ),
+			static function () use ( $user ): bool {
+				if ( ! is_callable( array( '\WordfenceLS\Controller_Users', 'shared' ) ) ) {
+					return false;
+				}
+				$wf = call_user_func( array( '\WordfenceLS\Controller_Users', 'shared' ) );
+				// Set up, or required for one of the member's roles and not set up yet.
+				return $wf->has_2fa_active( $user ) || ( is_callable( array( $wf, 'requires_2fa' ) ) && $wf->requires_2fa( $user ) );
+			},
+			static fn(): bool => $call( array( '\WP2FA\Admin\Helpers\User_Helper', 'is_user_using_two_factor' ), $id )
+				|| $call( array( '\WP2FA\Admin\Helpers\User_Helper', 'is_enforced' ), $id, true ),
+			static function () use ( $id ): bool {
+				if ( ! is_callable( array( 'ITSEC_Two_Factor', 'get_instance' ) ) ) {
+					return false;
+				}
+				$solid = call_user_func( array( 'ITSEC_Two_Factor', 'get_instance' ) );
+				return (bool) $solid->is_user_using_two_factor( $id ) || (bool) $solid->user_requires_two_factor( $id );
+			},
+			static function () use ( $id ): bool {
+				$tfa = $GLOBALS['simba_two_factor_authentication'] ?? null; // All-In-One Security and Simba's own plugin.
+				return is_object( $tfa ) && $tfa->is_activated_for_user( $id )
+					&& ( $tfa->is_activated_by_user( $id ) || $tfa->is_required_for_user( $id ) );
+			},
+			static function () use ( $user ): bool {
+				if ( ! function_exists( 'shield_security_get_plugin' ) ) {
+					return false;
+				}
+				// @phpstan-ignore-next-line Shield is optional; its function is unknown to the analyser.
+				return (bool) shield_security_get_plugin()->getController()->comps->mfa->isSubjectToLoginIntent( $user );
+			},
+			// No per-member answer from these two: two-factor switched on for the site counts.
+			static fn(): bool => defined( 'MO2F_VERSION' )
+				&& ( 1 === (int) get_site_option( 'mo2f_activate_plugin', 1 ) || 1 === (int) get_site_option( 'mo2f_allow_user_optin' ) ),
+			static fn(): bool => defined( 'LOGINIZER_VERSION' )
+				&& array() !== array_filter( array_intersect_key( (array) get_option( 'loginizer_2fa', array() ), array_flip( array( '2fa_app', '2fa_email', '2fa_email_force', '2fa_passkey', 'question' ) ) ) ),
+		);
+		foreach ( $checks as $check ) {
+			try {
+				if ( $check() ) {
+					return true;
+				}
+			} catch ( \Throwable $e ) {
+				return true;
+			}
+		}
+		return false;
 	}
 }
