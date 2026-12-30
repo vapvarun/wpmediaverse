@@ -557,6 +557,13 @@ class Plugin {
 	private static function register_rest_layer(): void {
 		// Register REST API routes.
 		add_action( 'rest_api_init', array( self::class, 'register_rest_routes' ) );
+		// A request signed in with an application password never gets website login cookies.
+		add_action(
+			'application_password_did_authenticate',
+			static function (): void {
+				add_filter( 'send_auth_cookies', array( \WPMediaVerse\Auth\AppCredentials::class, 'block_auth_cookies' ), PHP_INT_MAX );
+			}
+		);
 		\WPMediaVerse\REST\ArgValidation::register();
 
 		// Block/suspension gate for every write route in both namespaces. Runs at

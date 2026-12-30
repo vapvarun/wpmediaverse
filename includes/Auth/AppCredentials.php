@@ -107,6 +107,17 @@ class AppCredentials {
 	}
 
 	/**
+	 * Stop auth cookies for the rest of a request an application password signed in, so an app key (through
+	 * core's own /wp/v2/users/me password change, say) never becomes a website session. Named, at the last
+	 * priority, so no other filter or temporary stop takes it off.
+	 *
+	 * @return bool Always false.
+	 */
+	public static function block_auth_cookies(): bool {
+		return false;
+	}
+
+	/**
 	 * Is the credentials exchange available on this site?
 	 *
 	 * Owner switch, default ON. An owner running 2FA will want every member
