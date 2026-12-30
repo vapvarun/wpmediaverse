@@ -33,6 +33,21 @@ class AppPasswordHardeningTest extends WP_UnitTestCase {
 		);
 	}
 
+	public function tear_down() {
+		unset( $GLOBALS['simba_two_factor_authentication'], $_COOKIE[ AUTH_COOKIE ] );
+		foreach ( array( '\\BuddyNext\\Auth\\TwoFactorService' => array( 'enabled', 'required' ), '\\WordfenceLS\\Controller_Users' => array( 'active', 'required' ), '\\WP2FA\\Admin\\Helpers\\User_Helper' => array( 'enforced' ), 'ITSEC_Two_Factor' => array( 'required' ) ) as $class => $props ) {
+			if ( class_exists( $class ) ) {
+				foreach ( $props as $prop ) {
+					$class::$$prop = array();
+				}
+			}
+		}
+		if ( class_exists( 'ITSEC_Two_Factor' ) ) {
+			\ITSEC_Two_Factor::$broken = false;
+		}
+		parent::tear_down();
+	}
+
 	private function sign_in( string $who, string $password = self::PASSWORD ): WP_REST_Response {
 		$req = new WP_REST_Request( 'POST', '/mvs/v1/auth/app-password' );
 		$req->set_header( 'content-type', 'application/json' );
@@ -165,5 +180,79 @@ class AppPasswordHardeningTest extends WP_UnitTestCase {
 
 		\BuddyNext\Auth\TwoFactorService::$enabled = array();
 		$this->assertSame( 200, $this->sign_in( 'member' )->get_status(), 'A member without BuddyNext two-factor still mints.' );
+	}
+
+	/**
+	 * Each plugin's own answer, from the stand-ins in tests/fixtures/two-factor-plugins.php.
+	 *
+	 * @return array<string,array{0:string}>
+	 */
+	public function second_factor_plugins(): array {
+		return array(
+			'Wordfence role requirement' => array( 'wordfence' ),
+			'WP 2FA enforced'            => array( 'wp2fa' ),
+			'Solid Security required'    => array( 'solid' ),
+			'All-In-One Security'        => array( 'simba' ),
+			'BuddyNext required by role' => array( 'buddynext' ),
+			'a plugin that throws'       => array( 'throws' ),
+		);
+	}
+
+	/**
+	 * @dataProvider second_factor_plugins
+	 */
+	public function test_each_known_two_factor_plugin_sends_the_member_to_the_website( string $plugin ): void {
+		require_once dirname( __DIR__ ) . '/fixtures/two-factor-plugins.php';
+		require_once dirname( __DIR__ ) . '/fixtures/buddynext-two-factor.php';
+
+		// Nothing wanted: the member signs in, so the plugins below are what changed the answer.
+		$this->assertSame( 200, $this->sign_in( 'member' )->get_status() );
+		foreach ( WP_Application_Passwords::get_user_application_passwords( $this->user_id ) as $row ) {
+			WP_Application_Passwords::delete_application_password( $this->user_id, $row['uuid'] );
+		}
+
+		switch ( $plugin ) {
+			case 'wordfence':
+				\WordfenceLS\Controller_Users::$required = array( $this->user_id );
+				break;
+			case 'wp2fa':
+				\WP2FA\Admin\Helpers\User_Helper::$enforced = array( $this->user_id );
+				break;
+			case 'solid':
+				\ITSEC_Two_Factor::$required = array( $this->user_id );
+				break;
+			case 'simba':
+				$GLOBALS['simba_two_factor_authentication']           = new \Test_Simba_TFA();
+				$GLOBALS['simba_two_factor_authentication']->required = array( $this->user_id );
+				break;
+			case 'buddynext':
+				\BuddyNext\Auth\TwoFactorService::$required = array( $this->user_id );
+				break;
+			case 'throws':
+				\ITSEC_Two_Factor::$broken = true;
+				break;
+		}
+
+		$response = $this->sign_in( 'member' );
+		$this->assertSame( 409, $response->get_status(), $plugin );
+		$this->assertSame( 'mvs_second_factor', $response->as_error()->get_error_code() );
+		$this->assertSame( 0, $this->rows() );
+	}
+
+	public function test_a_login_cookie_never_stands_in_for_the_password(): void {
+		// Core hooks the cookie check inside wp_signon(); put it where wp-login.php has it, then try "0"/"0", which
+		// core's empty() takes to mean "use the cookie".
+		add_filter( 'authenticate', 'wp_authenticate_cookie', 30, 3 );
+		$_COOKIE[ AUTH_COOKIE ] = wp_generate_auth_cookie( $this->user_id, time() + HOUR_IN_SECONDS, 'auth' );
+
+		foreach ( array( array( '0', '0' ), array( '0', self::PASSWORD ), array( 'member', '0' ) ) as $i => $pair ) {
+			$this->assertSame( 401, $this->sign_in( $pair[0], $pair[1] )->get_status(), "case {$i}" );
+		}
+		$this->assertSame( 0, $this->rows() );
+		$this->assertSame( 30, has_filter( 'authenticate', 'wp_authenticate_cookie' ), 'The cookie check is back after sign-in.' );
+
+		$this->assertSame( 200, $this->sign_in( 'member' )->get_status() );
+		$this->assertSame( 30, has_filter( 'authenticate', 'wp_authenticate_cookie' ) );
+		remove_filter( 'authenticate', 'wp_authenticate_cookie', 30 );
 	}
 }

@@ -20,6 +20,13 @@ class TwoFactorService {
 	public static $enabled = array();
 
 	/**
+	 * Member ids whose role BuddyNext requires a second factor for.
+	 *
+	 * @var int[]
+	 */
+	public static $required = array();
+
+	/**
 	 * Whether the member has a second factor.
 	 *
 	 * @param int $user_id Member.
@@ -34,6 +41,6 @@ class TwoFactorService {
 	 * @param \WP_User $user Member.
 	 */
 	public static function is_required_for( $user ): bool {
-		return false;
+		return in_array( (int) $user->ID, self::$required, true );
 	}
 }
