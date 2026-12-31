@@ -19,10 +19,11 @@ class BlockRestClientTest extends WP_UnitTestCase {
 
 	public function set_up(): void {
 		parent::set_up();
+		// A script an earlier test left queued can need mvs-rest, which then counts as queued too.
+		$GLOBALS['wp_scripts'] = new \WP_Scripts();
 		if ( ! wp_script_is( 'mvs-rest', 'registered' ) ) {
 			wp_register_script( 'mvs-rest', '', array(), '1' );
 		}
-		wp_dequeue_script( 'mvs-rest' );
 	}
 
 	public function test_an_mvs_block_enqueues_the_rest_client_and_passes_content_through(): void {

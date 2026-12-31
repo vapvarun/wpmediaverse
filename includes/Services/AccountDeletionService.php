@@ -722,6 +722,9 @@ class AccountDeletionService {
 		}
 		$result = $this->cancel( $user_id );
 		if ( '' !== $key ) {
+			if ( is_wp_error( $result ) ) {
+				wp_die( esc_html( $result->get_error_message() ), '', array( 'response' => 409 ) );
+			}
 			wp_die( esc_html__( 'Your account deletion is cancelled. Your account works again.', 'wpmediaverse' ), esc_html__( 'Deletion cancelled', 'wpmediaverse' ), array( 'response' => 200 ) );
 		}
 		$back = wp_get_referer() ? wp_get_referer() : home_url( '/' );
@@ -850,11 +853,17 @@ class AccountDeletionService {
 				delete_user_option( $user_id, self::PAUSE_OPTION );
 				self::$paused_memo = null;
 				self::flush_cache();
-				LoggerService::warning( 'account-deletion', "The account deletion of user {$user_id} was dropped: request {$request_id} is no longer their confirmed Delete my account request. The account is unpaused and nothing was deleted." );
+				LoggerService::warning( 'account-deletion', "The account deletion of user {$user_id} was dropped: request {$request_id} is no longer their confirmed Delete my account request. The account is unpaused and nothing more is deleted." );
 				return;
 			}
 			if ( time() < $after ) {
 				self::queue_at( $after, $user_id );
+				return;
+			}
+			// Asked before every page: finish_own_delete() would refuse once everything is erased.
+			if ( ! self::first_admin_id( $user_id ) ) {
+				self::queue_at( time() + DAY_IN_SECONDS, $user_id );
+				self::log_unfinished( $user_id, 'no administrator to hand the site content to; tried again in a day' );
 				return;
 			}
 		}

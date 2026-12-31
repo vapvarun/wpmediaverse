@@ -1070,4 +1070,45 @@ class AccountDeletionWaitTest extends WP_UnitTestCase {
 		wp_set_current_user( self::factory()->user->create( array( 'role' => 'administrator' ) ) );
 		$this->assertSame( 200, $guard( "/buddypress/v1/members/{$this->member}", array( 'id' => $this->member ) ) );
 	}
+
+	public function test_with_no_administrator_nothing_is_erased_and_the_job_waits(): void {
+		$this->seed( 2 );
+		$this->assertIsArray( $this->service()->request( $this->member, 'pw-12345' ) );
+		$admins = get_users( array( 'role' => 'administrator' ) );
+		foreach ( $admins as $admin ) {
+			$admin->set_role( 'editor' );
+		}
+		update_user_option( $this->member, AccountDeletionService::PAUSE_OPTION, time() - 1 );
+		foreach ( range( 1, 5 ) as $unused ) {
+			$this->run_through_scheduler( $this->member );
+		}
+		$this->assertCount( 2, Plugin::container()->get( 'media_repository' )->author_media_ids( $this->member, 10 ) );
+		$this->assertTrue( AccountDeletionService::is_paused( $this->member ) );
+
+		$admins[0]->set_role( 'administrator' );
+		$this->run_job( $this->member );
+		$this->assertFalse( get_userdata( $this->member ), 'It finishes once there is an administrator.' );
+	}
+
+	public function test_a_cancel_link_used_too_late_does_not_say_it_worked(): void {
+		$this->seed( 1 );
+		$this->service()->request( $this->member, 'pw-12345' );
+		update_user_option( $this->member, AccountDeletionService::PAUSE_OPTION, time() - 1 );
+		$memo = new \ReflectionProperty( AccountDeletionService::class, 'paused_memo' );
+		$memo->setValue( null, null );
+		$key = new \ReflectionMethod( AccountDeletionService::class, 'cancel_key' );
+
+		$_SERVER['REQUEST_METHOD'] = 'POST';
+		$_POST                     = array( 'key' => $key->invoke( null, $this->member ), 'user_id' => $this->member );
+		$_REQUEST                  = $_POST;
+		$_GET                      = $_POST;
+		$said                      = $this->die_message();
+		$_POST                     = array();
+		$_REQUEST                  = array();
+		$_GET                      = array();
+		$_SERVER['REQUEST_METHOD'] = 'GET';
+
+		$this->assertTrue( AccountDeletionService::is_paused( $this->member ) );
+		$this->assertStringContainsString( 'can no longer be cancelled', $said );
+	}
 }

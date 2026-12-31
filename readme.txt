@@ -160,6 +160,9 @@ Reaction emoji are Microsoft Fluent Emoji (https://github.com/microsoft/fluentui
 * Fix      - Deleting a post deletes every photo or file in it and its activity, not only the photo on screen.
 * Fix      - On a multisite network, a member's profile photo is no longer lost when their profile is viewed on another site.
 * Fix      - Mobile App: an incomplete Abuse contact email keeps the address already saved and says why, instead of erasing it.
+* Fix      - The email link that cancels an account deletion no longer says it worked when the deletion had already started.
+* Fix      - With no administrator on the site, a member's account deletion erases nothing until there is one.
+* Fix      - A photo on a BuddyPress Media tab opens one viewer, not two.
 * Dev      - `mvs_report_submitted` passes what the member wrote, and `mvs_conversation_read` passes the conversation type.
 * Dev      - New action `mvs_prime_channel_access`, so the plugin that owns a channel's place can load what its answer needs for a whole list at once.
 * Dev      - `mvs_hold_uploads_for_moderation` also passes the media type and whether the file is sent in a chat. New action `mvs_held_upload_published`.
