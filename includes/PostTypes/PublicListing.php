@@ -211,7 +211,7 @@ final class PublicListing {
 	/**
 	 * Add the members hidden from this viewer to the authors a listing leaves out.
 	 *
-	 * @param array $authors Authors already left out.
+	 * @param mixed[] $authors Authors already left out.
 	 * @return int[]
 	 */
 	private static function hidden_authors( array $authors ): array {
@@ -263,7 +263,7 @@ final class PublicListing {
 		if ( ! $paused || ( ! $query->get( 'author' ) && ! $query->get( 'author__in' ) ) ) {
 			return;
 		}
-		if ( ctype_digit( (string) $query->get( 'author' ) ) && ! $query->get( 'author__in' ) ) {
+		if ( preg_match( '/^\d+$/D', (string) $query->get( 'author' ) ) && ! $query->get( 'author__in' ) ) {
 			return; // ?author=<id>: one member, the 404 gate's job.
 		}
 		self::narrow_authors( $query->query_vars, static fn( array $left ): array => array_merge( $left, $paused ) );

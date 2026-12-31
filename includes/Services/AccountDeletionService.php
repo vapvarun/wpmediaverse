@@ -713,6 +713,7 @@ class AccountDeletionService {
 					. '<input type="hidden" name="action" value="mvs_cancel_account_deletion" />'
 					. '<input type="hidden" name="user_id" value="' . (int) $user_id . '" />'
 					. '<input type="hidden" name="key" value="' . esc_attr( $key ) . '" />'
+					// gate-ok: a wp_die() page prints no enqueued stylesheet.
 					. '<style>.button.button-large.mvs-cancel-deletion{min-height:44px;padding:10px 20px;line-height:1.4}</style>'
 					. '<button type="submit" class="button button-primary button-large mvs-cancel-deletion">' . esc_html__( 'Cancel deletion', 'wpmediaverse' ) . '</button></form>',
 					esc_html__( 'Cancel account deletion', 'wpmediaverse' ),
@@ -1127,15 +1128,13 @@ class AccountDeletionService {
 	 * @return void
 	 */
 	public static function record_albums( int $uid ): void {
-		global $wpdb;
 		$repo = new \WPMediaVerse\Repository\MemberEraseRepository();
 		$ids  = array();
 		do {
 			$page = $repo->album_ids( $uid, 500, $ids ? (int) end( $ids ) : 0 );
 			$full = 500 === count( $page );
 			if ( $page ) {
-				$wpdb->query( "UPDATE {$wpdb->posts} SET post_status = 'private' WHERE post_status <> 'trash' AND ID IN ( " . implode( ',', $page ) . ' )' ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQL.NotPrepared -- a list of ints.
-				array_map( 'clean_post_cache', $page );
+				$repo->make_private( $page );
 				$ids = array_merge( $ids, $page );
 			}
 		} while ( $full );

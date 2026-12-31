@@ -136,6 +136,8 @@ final class ConfigController extends WP_REST_Controller {
 			)
 		);
 
+		$theme_logo = wp_get_attachment_image_url( (int) get_theme_mod( 'custom_logo' ), 'medium' ) ?: null;
+
 		/**
 		 * White-label branding exposed to clients via /app/config.
 		 *
@@ -147,8 +149,7 @@ final class ConfigController extends WP_REST_Controller {
 		 *
 		 * @param array $branding Branding values.
 		 */
-		$theme_logo = wp_get_attachment_image_url( (int) get_theme_mod( 'custom_logo' ), 'medium' ) ?: null;
-		$branding   = (array) apply_filters(
+		$branding = (array) apply_filters(
 			'mvs_app_config_branding',
 			array(
 				'accent_color'      => null,

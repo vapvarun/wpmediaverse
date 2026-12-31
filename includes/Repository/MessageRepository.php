@@ -449,8 +449,8 @@ class MessageRepository {
 				return;
 			}
 			$in = implode( ',', $ids );
-			$wpdb->query( "DELETE FROM {$wpdb->prefix}mvs_message_reactions WHERE message_id IN ({$in})" );
-		} while ( $wpdb->query( "DELETE FROM {$wpdb->prefix}mvs_messages WHERE id IN ({$in})" ) );
+			$wpdb->query( "DELETE FROM {$wpdb->prefix}mvs_message_reactions WHERE message_id IN ({$in})" ); // gate-ok: $in is a list of ints.
+		} while ( $wpdb->query( "DELETE FROM {$wpdb->prefix}mvs_messages WHERE id IN ({$in})" ) ); // gate-ok: $in is a list of ints.
 		// phpcs:enable WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
 	}
 }

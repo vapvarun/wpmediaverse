@@ -150,18 +150,9 @@
      * so a later plain declaration beats the earlier conditional one. Declared
      * after it, the @supports override never applied.
      *
-     * This line shipped with its operands REVERSED - (l - threshold) instead of
-     * (threshold - l) - so it returned white on light fills and black on dark
-     * ones, the exact inverse of the rule. #6366f1 happened to come out right
-     * anyway, which is why it survived: the wrong formula and a threshold on
-     * the wrong side of the default cancelled out on that one colour.
-     * Basecamp 10300601366.
-     *
-     * Fixed by correcting the direction AND moving the threshold to the real
-     * crossover (see --mvs-contrast-flip-l above). Neither alone is enough:
-     * correcting the direction at 0.62 regresses #6366f1 from black 4.70 to
-     * white 4.47, which is why this sat unfixed. Together, #6366f1 stays black
-     * at 4.70 and the pale fills stop getting white text at 1.28-1.43:1.
+     * Mind the direction: (threshold - l), not (l - threshold), which returns
+     * white on light fills. The threshold sits at the real crossover (see
+     * --mvs-contrast-flip-l above), so #6366f1 stays black at 4.70.
      *
      * Verified in-browser against contrast-color() on the same fills:
      *   #6366f1 black · #ffd400 black · #a7f3d0 black · #ff2d8f black
@@ -5429,36 +5420,6 @@ a.mvs-dashboard-card-title:hover {
         min-width: 100%;
     }
 }
-
-/* Section 27 "Theme Compatibility — Reign / BuddyBoss / Generic"
- * removed. Audit summary:
- *
- *  - .theme-flavor scoped rules — dead: no PHP/JS/template in the plugin
- *    emits .theme-flavor, and no theme adds it to <body>. Every rule was
- *    a no-op.
- *  - .mvs-bp-upload-btn scoped rules — dead: the upload button is
- *    emitted with id="mvs-bp-upload-btn" and class="mvs-btn", never with
- *    class="mvs-bp-upload-btn". Rules were also no-ops.
- *  - .buddyboss-theme .mvs-upload-dropzone / .mvs-upload-block —
- *    .mvs-upload-* only appears inside the media-upload Gutenberg block,
- *    which doesn't render inside BP surfaces; the rule never matched.
- *    Additionally, a dangling `.theme-flavor` selector with no rule body
- *    on the line above was silently hijacking this selector list, so the
- *    rules were doubly broken.
- *  - .buddyboss-theme #mvs-activity-media-btn — redundant with the
- *    consolidated #mvs-activity-media-btn rule now in bp-integration.css
- *    (same display/align/gap values).
- *  - .wb-reign-theme #whats-new-form #mvs-activity-media-btn margin-left
- *    — the only live theme-compat rule. Moved to bp-integration.css
- *    (Theme compatibility section) with the selector updated to scope
- *    on .mvs-activity-media-btn-wrap since that's now the flex row
- *    anchor (button no longer lays out on its own).
- *  - .mvs-bp-upload-btn, #mvs-activity-media-btn { max-width: 100% } —
- *    the button now lives inside .mvs-activity-media-btn-wrap which
- *    already has width: 100%; box-sizing: border-box on all button
- *    children via box-sizing: border-box inheritance from the baseline
- *    reset in bp-integration.css. No longer needed.
- */
 
 /* ==========================================================================
    26. Album Placeholder

@@ -524,9 +524,9 @@ class Shortcodes {
 		);
 
 		$mvs_dash_ctx = array(
-			'restUrl'  => esc_url_raw( rest_url( 'mvs/v1/' ) ),
-			'nonce'    => wp_create_nonce( 'wp_rest' ),
-			'userId'   => get_current_user_id(),
+			'restUrl' => esc_url_raw( rest_url( 'mvs/v1/' ) ),
+			'nonce'   => wp_create_nonce( 'wp_rest' ),
+			'userId'  => get_current_user_id(),
 		);
 
 		ob_start();
@@ -904,9 +904,9 @@ class Shortcodes {
 	/**
 	 * A drive view of the documents shortcode (a folder, or a root such as `shared`), which Pro's drive renders.
 	 *
-	 * @param string $drive   Drive key, e.g. 'my-drive'.
-	 * @param array  $args    Listing args; the page is added from the request.
-	 * @param string $missing What an editor is told when nothing renders it (Pro absent).
+	 * @param string  $drive   Drive key, e.g. 'my-drive'.
+	 * @param mixed[] $args    Listing args; the page is added from the request.
+	 * @param string  $missing What an editor is told when nothing renders it (Pro absent).
 	 * @return string
 	 */
 	private function drive_listing( string $drive, array $args, string $missing ): string {
@@ -1065,12 +1065,12 @@ class Shortcodes {
 
 		$mvs_doc_query = \WPMediaVerse\Core\Plugin::container()->get( 'media_repository' )->public_documents(
 			array(
-				'per_page' => $mvs_doc_per_page,
-				'page'     => $mvs_doc_page,
-				'doc_type' => $mvs_doc_filter,
-				'search'   => $mvs_doc_search,
-				'orderby'  => $mvs_doc_sort,
-				'order'    => $mvs_doc_order,
+				'per_page'  => $mvs_doc_per_page,
+				'page'      => $mvs_doc_page,
+				'doc_type'  => $mvs_doc_filter,
+				'search'    => $mvs_doc_search,
+				'orderby'   => $mvs_doc_sort,
+				'order'     => $mvs_doc_order,
 				'viewer_id' => get_current_user_id(),
 			)
 		);

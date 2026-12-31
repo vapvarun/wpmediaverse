@@ -59,13 +59,12 @@ Every hook Free and Pro fire, generated from the code (`php bin/hooks-reference.
 | `mvs_app_connect_bridge` | filter | Free | 2.3.0 |
 | `mvs_app_connect_schemes` | filter | Free | 2.3.0 |
 | `mvs_app_credential_issued` | action | Free | 2.3.0 |
+| `mvs_app_dark_logo_url` | filter | Free | 2.8.3 |
 | `mvs_app_enabled` | filter | Free | 2.8.2 |
 | `mvs_app_interests_cache_ttl` | filter | Free | 1.9.0 |
 | `mvs_app_page_ids` | filter | Free | 2.0.0 |
-| `mvs_app_password_requires_interactive` | filter | Free | 2.8.3 |
-| `mvs_trust_proxy_headers` | filter | Free | 2.8.3 |
-| `mvs_trusted_proxy_hops` | filter | Free | 2.8.3 |
 | `mvs_app_password_login_enabled` | filter | Free | 2.3.0 |
+| `mvs_app_password_requires_interactive` | filter | Free | 2.8.3 |
 | `mvs_app_scheme` | filter | Free | 2.3.0 |
 | `mvs_app_template` | filter | Free | 2.0.0 |
 | `mvs_apply_exif_orientation` | filter | Free | 2.3.0 |
@@ -377,6 +376,7 @@ Every hook Free and Pro fire, generated from the code (`php bin/hooks-reference.
 | `mvs_pro_inject_compete_nav` | filter | Pro | 1.6.0 |
 | `mvs_pro_leaderboard_cache_ttl` | filter | Pro | 1.9.0 |
 | `mvs_pro_leaderboard_xp_rows` | filter | Pro | 1.2.0 |
+| `mvs_pro_licence_grace_days` | filter | Pro | 2.8.3 |
 | `mvs_pro_loaded` | action | Pro | 1.0.0 |
 | `mvs_pro_zip_reader_available` | filter | Pro | 2.4.0 |
 | `mvs_profile_data` | filter | Free | 1.0.0 |
@@ -476,6 +476,8 @@ Every hook Free and Pro fire, generated from the code (`php bin/hooks-reference.
 | `mvs_tournament_match_resolved` | action | Pro | 1.0.0 |
 | `mvs_tournament_started` | action | Pro | 1.0.0 |
 | `mvs_tournament_updated` | action | Pro | 1.1.0 |
+| `mvs_trust_proxy_headers` | filter | Free | 2.8.3 |
+| `mvs_trusted_proxy_hops` | filter | Free | 2.8.3 |
 | `mvs_unsent_chat_file_hours` | filter | Free | 2.6.2 |
 | `mvs_upload_args` | filter | Free + Pro | 1.0.0 |
 | `mvs_upload_directory` | filter | Free | 1.0.0 |
