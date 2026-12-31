@@ -4289,6 +4289,37 @@
       "args_signature": [],
       "where": "includes/Services/AccountDeletionService.php:959",
       "consumed_by": []
+    },
+    {
+      "name": "mvs_app_password_requires_interactive",
+      "type": "filter",
+      "args_count": 2,
+      "args_signature": [
+        "bool $needs",
+        "WP_User $user"
+      ],
+      "where": "includes/Auth/AppCredentials.php",
+      "consumed_by": []
+    },
+    {
+      "name": "mvs_trust_proxy_headers",
+      "type": "filter",
+      "args_count": 1,
+      "args_signature": [
+        "bool $trust"
+      ],
+      "where": "includes/REST/RateLimiter.php",
+      "consumed_by": []
+    },
+    {
+      "name": "mvs_trusted_proxy_hops",
+      "type": "filter",
+      "args_count": 1,
+      "args_signature": [
+        "int $hops"
+      ],
+      "where": "includes/REST/RateLimiter.php",
+      "consumed_by": []
     }
   ],
   "generated": {

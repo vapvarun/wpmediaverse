@@ -283,7 +283,7 @@ class AppCredentials {
 	 */
 	public static function lockout_seconds( string $bucket ): int {
 		$data = get_transient( self::failure_key( $bucket ) );
-		$max = str_starts_with( $bucket, 'ip:' ) ? self::MAX_IP_FAILURES : self::MAX_FAILURES;
+		$max  = str_starts_with( $bucket, 'ip:' ) ? self::MAX_IP_FAILURES : self::MAX_FAILURES;
 		if ( ! is_array( $data ) || ( $data['count'] ?? 0 ) < $max ) {
 			return 0;
 		}
@@ -431,7 +431,7 @@ class AppCredentials {
 	 * @return bool
 	 */
 	private static function second_factor_wanted( WP_User $user ): bool {
-		$id     = (int) $user->ID;
+		$id = (int) $user->ID;
 		// A plugin whose class is here but whose method is not (a version we do not know) is asked in vain: yes.
 		$call   = static fn( array $cb, ...$args ): bool => class_exists( ltrim( $cb[0], '\\' ) ) && ( ! is_callable( $cb ) || (bool) call_user_func( $cb, ...$args ) );
 		$checks = array(
@@ -468,7 +468,6 @@ class AppCredentials {
 				if ( ! function_exists( 'shield_security_get_plugin' ) ) {
 					return false;
 				}
-				// @phpstan-ignore-next-line Shield is optional; its function is unknown to the analyser.
 				return (bool) shield_security_get_plugin()->getController()->comps->mfa->isSubjectToLoginIntent( $user );
 			},
 			// No per-member answer from these two: two-factor switched on for the site counts.

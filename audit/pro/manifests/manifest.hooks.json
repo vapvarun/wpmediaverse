@@ -1230,6 +1230,16 @@
       "args_signature": [],
       "consumed_by": [],
       "where": "includes/REST/DocumentController.php:512"
+    },
+    {
+      "name": "mvs_pro_licence_grace_days",
+      "type": "filter",
+      "args_count": 1,
+      "args_signature": [
+        "int $days"
+      ],
+      "where": "includes/License/License.php",
+      "consumed_by": []
     }
   ],
   "generated": {

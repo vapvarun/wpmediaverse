@@ -479,6 +479,24 @@ class MediaRepository implements MediaRepositoryInterface {
 
 
 	/**
+	 * Count again the reactions on some media, after reactions were deleted in bulk.
+	 *
+	 * @since 2.8.3
+	 *
+	 * @param int[] $media_ids Media ids.
+	 */
+	public function recount_reactions( array $media_ids ): void {
+		global $wpdb;
+		$media_ids = array_unique( array_map( 'intval', $media_ids ) );
+		if ( ! $media_ids ) {
+			return;
+		}
+		$list = implode( ',', $media_ids );
+		$wpdb->query( "UPDATE {$wpdb->prefix}mvs_media_index i SET reaction_count = ( SELECT COUNT(*) FROM {$wpdb->prefix}mvs_reactions r WHERE r.media_id = i.media_id ) WHERE i.media_id IN ( {$list} )" ); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- gate-ok: a list of ints.
+		array_map( array( self::class, 'invalidate_row_cache' ), $media_ids );
+	}
+
+	/**
 	 * Drop a media's cached row. Called on every set / set_many / delete.
 	 *
 	 * @since 1.2.1
@@ -2584,7 +2602,7 @@ class MediaRepository implements MediaRepositoryInterface {
 	 * @param int    $space_id   Space drive id.
 	 * @param bool   $space_root Listing the space root (native rows filed in no folder).
 	 * @param string $status     Listing status; linked files join the live listing only.
-	 * @return array{0: string, 1: array} WHERE part and its params.
+	 * @return array{0: string, 1: mixed[]} WHERE part and its params.
 	 */
 	private function space_drive_clause( int $space_id, bool $space_root, string $status ): array {
 		global $wpdb;

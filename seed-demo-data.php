@@ -923,7 +923,7 @@ mvs_seed_log( '  Demo users ready: ' . count( $demo_user_ids ) );
 // A profile photo for each demo member, so the people side of the demo is not a
 // row of grey placeholders. The attachment is authored by the member, so the
 // cleanup's wp_delete_user() removes it with them.
-$avatar_key   = \WPMediaVerse\Services\ProfileService::AVATAR_META_KEY;
+$avatar_key = \WPMediaVerse\Services\ProfileService::AVATAR_META_KEY;
 foreach ( $demo_user_ids as $demo_login => $duid ) {
 	$avatar_file = $demo_dir . 'avatars/' . $demo_login . '.webp';
 	if ( ! get_user_meta( $duid, 'mvs_demo_user', true ) || get_user_meta( $duid, $avatar_key, true ) || ! is_readable( $avatar_file ) ) {
@@ -1112,7 +1112,7 @@ mvs_seed_log( 'Creating albums...' );
 $created_albums = array();
 
 foreach ( array_values( $albums_config ) as $album_idx => $album_cfg ) {
-	$album_at = $mvs_demo_date( $album_idx + 1, count( $albums_config ) + 1 );
+	$album_at     = $mvs_demo_date( $album_idx + 1, count( $albums_config ) + 1 );
 	$album_author = $fallback_user_id;
 	if ( ! empty( $album_cfg['user'] ) && isset( $demo_user_ids[ $album_cfg['user'] ] ) ) {
 		$album_author = $demo_user_ids[ $album_cfg['user'] ];
@@ -1125,7 +1125,6 @@ foreach ( array_values( $albums_config ) as $album_idx => $album_cfg ) {
 			'post_content'  => $album_cfg['description'],
 			'post_status'   => 'publish',
 			'post_author'   => $album_author,
-			'post_date'     => get_date_from_gmt( gmdate( 'Y-m-d H:i:s', $album_at ) ),
 			'post_date_gmt' => gmdate( 'Y-m-d H:i:s', $album_at ),
 		),
 		true
@@ -1214,7 +1213,6 @@ foreach ( array_values( $collections_config ) as $col_idx => $col_cfg ) {
 				'post_content'  => $col_cfg['description'],
 				'post_status'   => 'publish',
 				'post_author'   => $fallback_user_id,
-				'post_date'     => get_date_from_gmt( $col_at ),
 				'post_date_gmt' => $col_at,
 			),
 			true

@@ -515,15 +515,13 @@ class PrivacyService {
 	}
 
 	/**
-	 * Perform the actual access check.
+	 * Which kind of thing an ID is: an album or collection post, or a media row.
 	 *
-	 * @param int $media_id Media post ID.
-	 * @param int $user_id  User ID.
-	 * @return bool
+	 * @param int    $media_id Media, album or collection ID.
+	 * @param string $space    ID space the caller holds, one of the SPACE_* constants.
+	 * @return bool|null True for an album or collection, false for media, null when it is neither.
 	 */
-	private function check_access( int $media_id, int $user_id, string $space = self::SPACE_AUTO ): bool {
-		// Resolve the item's author, and with it which KIND of thing this ID is.
-		//
+	private function is_cpt_id( int $media_id, string $space ): ?bool {
 		// Albums and collections are CPTs; media lives in mvs_media_index. Since
 		// 2.4.0 those are two clean ID spaces — a CPT never writes an index row — so
 		// the post type is authoritative and cheap to trust.
@@ -566,36 +564,50 @@ class PrivacyService {
 			// The caller holds a post and says so. Never consult the index -
 			// a colliding photo must not decide an album's visibility.
 			if ( ! $is_cpt ) {
-				return false;
+				return null;
 			}
-			$treat_as_cpt = true;
-		} elseif ( self::SPACE_MEDIA === $space ) {
-			if ( ! $in_index ) {
-				return false;
-			}
-			$treat_as_cpt = false;
-		} else {
-			// Legacy one-argument callers. Media wins the collision: post-type
-			// first is what served a private photo because a published album
-			// shared its integer; media_type-first alone is what
-			// denied an album owner their own album. Neither is
-			// right for both, so AUTO takes the side where the failure is a
-			// refusal rather than a leak, and the CPT callers below say 'cpt'.
-			if ( $is_media ) {
-				$treat_as_cpt = false;
-			} elseif ( $is_cpt ) {
-				$treat_as_cpt = true;
-			} else {
-				return false;
-			}
+			return true;
 		}
+		if ( self::SPACE_MEDIA === $space ) {
+			if ( ! $in_index ) {
+				return null;
+			}
+			return false;
+		}
+
+		// Legacy one-argument callers. Media wins the collision: post-type
+		// first is what served a private photo because a published album
+		// shared its integer; media_type-first alone is what
+		// denied an album owner their own album. Neither is
+		// right for both, so AUTO takes the side where the failure is a
+		// refusal rather than a leak, and the CPT callers below say 'cpt'.
+		if ( $is_media ) {
+			return false;
+		}
+		return $is_cpt ? true : null;
+	}
+
+	/**
+	 * Perform the actual access check.
+	 *
+	 * @param int $media_id Media post ID.
+	 * @param int $user_id  User ID.
+	 * @return bool
+	 */
+	private function check_access( int $media_id, int $user_id, string $space = self::SPACE_AUTO ): bool {
+		$repo          = \WPMediaVerse\Core\Plugin::container()->get( 'media_repository' );
+		$allowed_types = array( 'mvs_album', 'mvs_collection' );
+		$treat_as_cpt  = $this->is_cpt_id( $media_id, $space );
+		if ( null === $treat_as_cpt ) {
+			return false;
+		}
+		// Media has none, whatever post shares its integer.
+		$post_type = $treat_as_cpt ? get_post_type( $media_id ) : '';
 
 		if ( $treat_as_cpt ) {
 			$author_id = (int) get_post_field( 'post_author', $media_id );
 		} else {
 			$author_id = $repo->get_author( $media_id );
-			// From here on this ID is media, whatever post shares its integer.
-			$post_type = '';
 		}
 
 		// Media, albums and collections of a member paused for deletion are hidden from everyone but them and the

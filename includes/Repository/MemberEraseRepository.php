@@ -46,6 +46,20 @@ class MemberEraseRepository {
 	}
 
 	/**
+	 * Make posts private at once; one in the trash stays there.
+	 *
+	 * @since 2.8.3
+	 *
+	 * @param int[] $ids Post ids.
+	 */
+	public function make_private( array $ids ): void {
+		global $wpdb;
+		$list = implode( ',', array_map( 'intval', $ids ) );
+		$wpdb->query( "UPDATE {$wpdb->posts} SET post_status = 'private' WHERE post_status <> 'trash' AND ID IN ( {$list} )" ); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- gate-ok: a list of ints.
+		array_map( 'clean_post_cache', $ids );
+	}
+
+	/**
 	 * Delete a page of the member's views and recount the items they were on.
 	 *
 	 * @param int $user_id Member.
@@ -61,8 +75,8 @@ class MemberEraseRepository {
 		}
 		$ids     = implode( ',', array_map( 'intval', wp_list_pluck( $rows, 'id' ) ) );
 		$media   = implode( ',', array_unique( array_map( 'intval', wp_list_pluck( $rows, 'media_id' ) ) ) );
-		$deleted = (int) $wpdb->query( "DELETE FROM {$views} WHERE id IN ( {$ids} )" ); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- lists of ints.
-		$wpdb->query( "UPDATE {$wpdb->prefix}mvs_media_stats s SET views = ( SELECT COUNT(*) FROM {$views} v WHERE v.media_id = s.media_id ) WHERE s.media_id IN ( {$media} )" ); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- lists of ints.
+		$deleted = (int) $wpdb->query( "DELETE FROM {$views} WHERE id IN ( {$ids} )" ); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- gate-ok: lists of ints.
+		$wpdb->query( "UPDATE {$wpdb->prefix}mvs_media_stats s SET views = ( SELECT COUNT(*) FROM {$views} v WHERE v.media_id = s.media_id ) WHERE s.media_id IN ( {$media} )" ); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- gate-ok: lists of ints.
 		return $deleted;
 	}
 
@@ -85,9 +99,9 @@ class MemberEraseRepository {
 		}
 		$ids     = implode( ',', array_map( 'intval', wp_list_pluck( $rows, 'id' ) ) );
 		$media   = implode( ',', array_unique( array_map( 'intval', wp_list_pluck( $rows, 'media_id' ) ) ) );
-		$deleted = (int) $wpdb->query( "DELETE FROM {$reactions} WHERE id IN ( {$ids} )" ); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- lists of ints.
-		$wpdb->query( "UPDATE {$wpdb->prefix}mvs_media_stats s SET reactions = ( SELECT COUNT(*) FROM {$reactions} r WHERE r.media_id = s.media_id ) WHERE s.media_id IN ( {$media} )" ); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- lists of ints.
-		$wpdb->query( "UPDATE {$wpdb->prefix}mvs_media_index i SET reaction_count = ( SELECT COUNT(*) FROM {$reactions} r WHERE r.media_id = i.media_id ) WHERE i.media_id IN ( {$media} )" ); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- lists of ints.
+		$deleted = (int) $wpdb->query( "DELETE FROM {$reactions} WHERE id IN ( {$ids} )" ); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- gate-ok: lists of ints.
+		$wpdb->query( "UPDATE {$wpdb->prefix}mvs_media_stats s SET reactions = ( SELECT COUNT(*) FROM {$reactions} r WHERE r.media_id = s.media_id ) WHERE s.media_id IN ( {$media} )" ); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- gate-ok: lists of ints.
+		\WPMediaVerse\Core\Plugin::container()->get( 'media_repository' )->recount_reactions( array_map( 'intval', wp_list_pluck( $rows, 'media_id' ) ) );
 		return $deleted;
 	}
 
@@ -109,7 +123,7 @@ class MemberEraseRepository {
 			return 0;
 		}
 		$ids     = implode( ',', array_map( 'intval', wp_list_pluck( $rows, 'id' ) ) );
-		$deleted = (int) $wpdb->query( "DELETE FROM {$messages} WHERE id IN ( {$ids} )" ); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- list of ints.
+		$deleted = (int) $wpdb->query( "DELETE FROM {$messages} WHERE id IN ( {$ids} )" ); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- gate-ok: list of ints.
 		$service = \WPMediaVerse\Core\Plugin::messaging_service();
 		foreach ( array_unique( array_map( 'intval', wp_list_pluck( $rows, 'conversation_id' ) ) ) as $conversation_id ) {
 			$service->refresh_conversation_last_message( $conversation_id );
@@ -134,11 +148,11 @@ class MemberEraseRepository {
 		}
 		$in   = implode( ',', $ids );
 		$left = (int) $wpdb->query( $wpdb->prepare( "DELETE FROM {$participants} WHERE user_id = %d AND conversation_id IN ( {$in} )", $user_id ) ); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- list of ints.
-		$kept = array_map( 'intval', (array) $wpdb->get_col( "SELECT DISTINCT conversation_id FROM {$participants} WHERE conversation_id IN ( {$in} )" ) ); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- list of ints.
+		$kept = array_map( 'intval', (array) $wpdb->get_col( "SELECT DISTINCT conversation_id FROM {$participants} WHERE conversation_id IN ( {$in} )" ) ); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- gate-ok: list of ints.
 		$gone = implode( ',', array_diff( $ids, $kept ) );
 		if ( '' !== $gone ) {
-			$wpdb->query( "DELETE FROM {$wpdb->prefix}mvs_messages WHERE conversation_id IN ( {$gone} )" ); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- list of ints.
-			$wpdb->query( "DELETE FROM {$wpdb->prefix}mvs_conversations WHERE id IN ( {$gone} )" ); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- list of ints.
+			$wpdb->query( "DELETE FROM {$wpdb->prefix}mvs_messages WHERE conversation_id IN ( {$gone} )" ); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- gate-ok: list of ints.
+			$wpdb->query( "DELETE FROM {$wpdb->prefix}mvs_conversations WHERE id IN ( {$gone} )" ); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- gate-ok: list of ints.
 		}
 		return $left;
 	}
@@ -164,6 +178,6 @@ class MemberEraseRepository {
 	 */
 	public function any_row( string $table, string $condition ): bool {
 		global $wpdb;
-		return (bool) $wpdb->get_var( "SELECT 1 FROM `{$table}` WHERE {$condition} LIMIT 1" ); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- prepared by MemberDataMap::member_condition().
+		return (bool) $wpdb->get_var( "SELECT 1 FROM `{$table}` WHERE {$condition} LIMIT 1" ); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- gate-ok: prepared by MemberDataMap::member_condition().
 	}
 }

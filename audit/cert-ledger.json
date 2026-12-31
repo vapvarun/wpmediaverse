@@ -1,7 +1,7 @@
 {
     "ok": true,
     "summary": {
-        "pass": 72,
+        "pass": 75,
         "fail": 0,
         "hole": 0
     },
@@ -99,6 +99,12 @@
         {
             "check": "boot",
             "entity": "/mvs/v1",
+            "status": "pass",
+            "detail": "GET -> 200"
+        },
+        {
+            "check": "boot",
+            "entity": "/mvs/v1/account/delete",
             "status": "pass",
             "detail": "GET -> 200"
         },
@@ -296,6 +302,12 @@
         },
         {
             "check": "boot",
+            "entity": "/mvs/v1/me/counts",
+            "status": "pass",
+            "detail": "GET -> 200"
+        },
+        {
+            "check": "boot",
             "entity": "/mvs/v1/me/notifications/count",
             "status": "pass",
             "detail": "GET -> 200"
@@ -399,6 +411,12 @@
         {
             "check": "boot",
             "entity": "/mvs/v1/me/conversations",
+            "status": "pass",
+            "detail": "GET -> 200"
+        },
+        {
+            "check": "boot",
+            "entity": "/mvs/v1/conversations",
             "status": "pass",
             "detail": "GET -> 200"
         },
