@@ -1866,6 +1866,7 @@ const { state, actions } = store( 'mvs/shared-ui', {
 
 		// --- Lightbox ---
 		async openLightbox( event ) {
+			if ( event.target.closest( 'a[href]' ) && ( event.metaKey || event.ctrlKey || event.shiftKey || event.altKey ) ) return; // A link opened in a new tab or window.
 			event.preventDefault();
 			const ctx = getContext();
 			const mediaId = ctx.mediaId;
