@@ -95,6 +95,8 @@ Go to **MediaVerse > Competitions > Tournaments** and click **Create Tournament*
 | Point Rewards: Round Win | Points awarded each time a player wins a match (default 150) |
 | Point Rewards: Champion | Points awarded to the tournament winner (default 500) |
 
+> **Points need WB Gamification.** Without it, members see no points on these pages and none are given. A reward set to 0 gives no points.
+
 ## Settings Reference
 
 | Setting | Key | Default |
