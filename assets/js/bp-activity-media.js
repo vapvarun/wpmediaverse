@@ -713,6 +713,10 @@
 				return;
 			}
 
+			if ( e.target.closest( 'a[href]' ) && ( e.metaKey || e.ctrlKey || e.shiftKey || e.altKey ) ) {
+				return; // A link opened in a new tab or window.
+			}
+
 			e.preventDefault();
 			e.stopPropagation();
 

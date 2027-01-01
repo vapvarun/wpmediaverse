@@ -357,7 +357,7 @@ body:has(.mvs-chat-panel[data-open="true"]):not(:has(.mvs-chat-root--left)) .mvs
 	display: none !important;
 }
 
-.mvs-modal-preview-thumb {
+.mvs-modal-preview-thumb.mvs-modal-preview-thumb {
 	width: 80px;
 	height: 80px;
 	object-fit: cover;

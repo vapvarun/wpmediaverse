@@ -102,6 +102,11 @@
 			}
 		}
 
+		// Opening the link in a new tab or window is the browser's to handle.
+		if ( clickedLink && ( e.metaKey || e.ctrlKey || e.shiftKey || e.altKey ) ) {
+			return;
+		}
+
 		// Interactive control BUTTONS inside a card (like, comment, bookmark,
 		// share, mute, follow, carousel, expand, etc.) run their own action — the
 		// generic lightbox-open must not swallow their clicks (the expand button

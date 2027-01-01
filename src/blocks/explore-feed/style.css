@@ -105,7 +105,7 @@ input.mvs-explore-search:focus-visible {
 	background: var( --mvs-surface-2, #f6f7f7 );
 }
 
-.mvs-explore-suggestion__thumb {
+.mvs-explore-suggestion__thumb.mvs-explore-suggestion__thumb {
 	width: 36px;
 	height: 36px;
 	border-radius: 6px;

@@ -194,6 +194,8 @@ Reaction emoji are Microsoft Fluent Emoji (https://github.com/microsoft/fluentui
 * Fix      - App login with a password answers an empty login or password like a wrong password, and counts only wrong tries against a shared network (30 in 15 minutes) and against a login (5), so members signing in on shared Wi-Fi are no longer locked out.
 * Fix      - The app is told whether password login will be answered (it no longer shows a form that always fails), a two-factor plugin we cannot ask counts as yes, and sites behind a proxy can opt in to the real visitor address for the login limits.
 * Fix      - App login with a password no longer lets a login cookie stand in for the password, and sends members of more two-factor plugins (Solid Security, All-In-One Security, Shield, miniOrange, Loginizer, Wordfence and WP 2FA role requirements) to the website.
+* Fix      - Pictures in blocks and shortcodes keep their size and shape when a theme or page builder styles every image on the page.
+* Fix      - Ctrl, Cmd or Shift + click on a photo link opens the photo's page in a new tab or window instead of the viewer.
 * Security - A mobile app key can no longer be exchanged for a website login cookie.
 * Dev      - New filter `mvs_can_take_part` and `can_take_part` in `GET /media/{id}`: one answer for reacting, commenting, saving and sharing. `ModerationService::hold()` and `release()` let a host plugin hold an item for review and end its own hold.
 * Dev      - Channels: a plugin that owns a place can give it one conversation (`Messaging\Channels`) and decide who reads, writes, reacts and moderates through the new filter `mvs_channel_access`.

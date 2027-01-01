@@ -115,6 +115,7 @@ const sharedUI = store( 'mvs/shared-ui' );
  * @param {number[]} listIds Ids of the list on screen, so Next and Previous step through it.
  */
 function openSharedLightbox( event, mediaId, listIds ) {
+	if ( event.target.closest( 'a[href]' ) && ( event.metaKey || event.ctrlKey || event.shiftKey || event.altKey ) ) return; // A link opened in a new tab or window.
 	event.preventDefault();
 	if ( ! mediaId ) return;
 	const tile = getElement().ref;

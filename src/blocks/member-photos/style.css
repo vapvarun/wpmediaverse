@@ -72,7 +72,7 @@
 }
 
 /* The avatar IMG covers the gradient initials when Gravatar resolves. */
-.mvs-member-photos-card__avatar {
+.mvs-member-photos-card__avatar.mvs-member-photos-card__avatar {
 	position: absolute;
 	inset: 0;
 	width: 100% !important;
