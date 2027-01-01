@@ -63,6 +63,8 @@ Go to **MediaVerse > Competitions > Photo Challenges** and click **Create Challe
 | Point Rewards: 1st, 2nd, 3rd | Points awarded to the top three entries (defaults 200, 100, 50) |
 | Point Rewards: Participation | Points awarded to everyone who entered (default 10) |
 
+> **Points need WB Gamification.** Without it, members see no points on these pages and none are given. A reward set to 0 gives no points.
+
 The dates must be in order: start, then entry end, then voting end. Times use your site's timezone. The challenge cover image follows the leading entry automatically.
 
 ## Autopilot
