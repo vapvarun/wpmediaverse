@@ -428,9 +428,9 @@ abstract class BaseBPTabIntegration {
 				'restUrl' => esc_url_raw( rest_url( 'mvs/v1/' ) ),
 				'nonce'   => wp_create_nonce( 'wp_rest' ),
 				'i18n'    => array(
-					'confirmMedia' => __( 'Delete this media? This cannot be undone.', 'wpmediaverse' ),
+					'confirmMedia' => __( 'Delete this post and every photo or file in it? This cannot be undone.', 'wpmediaverse' ),
 					'confirmAlbum' => __( 'Delete this album? Media items inside it will remain in your library.', 'wpmediaverse' ),
-					'mediaDeleted' => __( 'Media deleted.', 'wpmediaverse' ),
+					'mediaDeleted' => __( 'Post deleted.', 'wpmediaverse' ),
 					'albumDeleted' => __( 'Album deleted.', 'wpmediaverse' ),
 					'deleteFailed' => __( 'Delete failed.', 'wpmediaverse' ),
 				),
@@ -479,7 +479,7 @@ abstract class BaseBPTabIntegration {
 			 */
 			?>
 			<div class="mvs-bp-upload-fields">
-				<input type="text" id="mvs-bp-upload-title" class="mvs-bp-upload-field"
+				<input type="text" id="mvs-bp-upload-title" maxlength="<?php echo esc_attr( (string) \WPMediaVerse\Services\MemberText::TITLE_LENGTH ); ?>" class="mvs-bp-upload-field"
 					placeholder="<?php esc_attr_e( 'Title (optional)', 'wpmediaverse' ); ?>"
 					aria-label="<?php esc_attr_e( 'Title (optional)', 'wpmediaverse' ); ?>" />
 				<textarea id="mvs-bp-upload-description" class="mvs-bp-upload-field" rows="2"

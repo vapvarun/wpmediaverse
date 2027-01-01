@@ -60,6 +60,9 @@ class AdminAggregatesService {
 	 */
 	private CacheService $cache;
 
+	/** How long view, reaction and download figures may lag behind members, in seconds. The Stats screen states it. */
+	public const ENGAGEMENT_TTL = 5 * MINUTE_IN_SECONDS;
+
 	public function __construct( CacheService $cache ) {
 		$this->cache = $cache;
 	}
@@ -122,7 +125,7 @@ class AdminAggregatesService {
 				// phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.NotPrepared
 				return (int) $wpdb->get_var(
 					$wpdb->prepare(
-						"SELECT COUNT(*) FROM {$wpdb->prefix}mvs_media_index WHERE status = 'publish' AND {$type_sql}",
+						"SELECT COUNT(*) FROM {$wpdb->prefix}mvs_media_index WHERE status = 'publish' AND ( privacy IS NULL OR privacy != 'dm' ) AND {$type_sql}",
 						...$type_params
 					)
 				);
@@ -162,10 +165,10 @@ class AdminAggregatesService {
 	 * @since 2.4.0
 	 *
 	 * @param string $since Optional `Y-m-d H:i:s` floor on the media's creation.
-	 * @return array{total_views:int, total_reactions:int, total_comments:int, total_shares:int}
+	 * @return array{total_views:int, total_reactions:int, total_comments:int, total_shares:int, total_downloads:int}
 	 */
 	public function engagement_totals( string $since = '' ): array {
-		$key = 'admin_engagement_totals_' . ( '' === $since ? 'all' : md5( $since ) );
+		$key = 'admin_engagement_totals_v2_' . ( '' === $since ? 'all' : md5( $since ) );
 
 		$totals = $this->cache->remember_persistent(
 			$key,
@@ -176,7 +179,8 @@ class AdminAggregatesService {
 				$sums  = 'COALESCE(SUM(s.views), 0) AS total_views,
 					COALESCE(SUM(s.reactions), 0) AS total_reactions,
 					COALESCE(SUM(s.comments), 0) AS total_comments,
-					COALESCE(SUM(s.shares), 0) AS total_shares';
+					COALESCE(SUM(s.shares), 0) AS total_shares,
+					COALESCE(SUM(s.downloads), 0) AS total_downloads';
 
 				if ( '' === $since ) {
 					// phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQL.NotPrepared -- gate-ok: $sums is the fixed SUM list above; $stats is the prefixed table name
@@ -201,8 +205,10 @@ class AdminAggregatesService {
 					'total_reactions' => (int) ( $row['total_reactions'] ?? 0 ),
 					'total_comments'  => (int) ( $row['total_comments'] ?? 0 ),
 					'total_shares'    => (int) ( $row['total_shares'] ?? 0 ),
+					'total_downloads' => (int) ( $row['total_downloads'] ?? 0 ),
 				);
-			}
+			},
+			self::ENGAGEMENT_TTL
 		);
 
 		return is_array( $totals ) ? $totals : array(
@@ -210,6 +216,7 @@ class AdminAggregatesService {
 			'total_reactions' => 0,
 			'total_comments'  => 0,
 			'total_shares'    => 0,
+			'total_downloads' => 0,
 		);
 	}
 
@@ -278,7 +285,8 @@ class AdminAggregatesService {
 				);
 
 				return is_array( $found ) ? $found : array();
-			}
+			},
+			self::ENGAGEMENT_TTL
 		);
 
 		return is_array( $rows ) ? $rows : array();
@@ -293,7 +301,8 @@ class AdminAggregatesService {
 			static function (): int {
 				global $wpdb;
 				return (int) $wpdb->get_var( "SELECT COALESCE(SUM(views), 0) FROM {$wpdb->prefix}mvs_media_stats" ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.NotPrepared
-			}
+			},
+			self::ENGAGEMENT_TTL
 		);
 	}
 
@@ -306,7 +315,8 @@ class AdminAggregatesService {
 			static function (): int {
 				global $wpdb;
 				return (int) $wpdb->get_var( "SELECT COUNT(*) FROM {$wpdb->prefix}mvs_reactions" ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.NotPrepared
-			}
+			},
+			self::ENGAGEMENT_TTL
 		);
 	}
 
@@ -319,7 +329,8 @@ class AdminAggregatesService {
 			static function (): int {
 				global $wpdb;
 				return (int) $wpdb->get_var( "SELECT COUNT(*) FROM {$wpdb->prefix}mvs_favorites" ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.NotPrepared
-			}
+			},
+			self::ENGAGEMENT_TTL
 		);
 	}
 

@@ -408,6 +408,20 @@ class AlbumService {
 			return new \WP_Error( 'mvs_missing_title', __( 'Album title is required.', 'wpmediaverse' ), array( 'status' => 400 ) );
 		}
 
+		$text_refusal = MemberText::refusal(
+			'album',
+			0,
+			$author_id,
+			array(
+				'title'       => $title,
+				'description' => (string) ( $args['description'] ?? '' ),
+			),
+			$args
+		);
+		if ( $text_refusal ) {
+			return $text_refusal;
+		}
+
 		$album_id = wp_insert_post(
 			array(
 				'post_type'     => 'mvs_album',
@@ -447,6 +461,7 @@ class AlbumService {
 		// already made unique.
 		$this->set_privacy( $album_id, $privacy );
 		$this->set_album_type( $album_id, $album_type );
+		MemberText::saved( 'album', $album_id, $author_id );
 
 		// Group association — only honour when the author is actually a member.
 		$group_id = isset( $args['group_id'] ) ? absint( $args['group_id'] ) : 0;
@@ -511,9 +526,31 @@ class AlbumService {
 			return true;
 		}
 
-		$result = wp_update_post( $update, true );
+		$text_refusal = MemberText::refusal(
+			'album',
+			$album_id,
+			get_current_user_id(),
+			array(
+				'title'       => $update['post_title'] ?? '',
+				'description' => $update['post_content'] ?? '',
+			),
+			array(),
+			array(
+				'title'       => $post->post_title,
+				'description' => $post->post_content,
+			)
+		);
+		if ( $text_refusal ) {
+			return $text_refusal;
+		}
 
-		return is_wp_error( $result ) ? $result : true;
+		$result = wp_update_post( $update, true );
+		if ( is_wp_error( $result ) ) {
+			return $result;
+		}
+		MemberText::saved( 'album', $album_id, get_current_user_id() );
+
+		return true;
 	}
 
 	/**

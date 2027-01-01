@@ -6,7 +6,7 @@
  * Override by copying to your-theme/wpmediaverse/media-single.php
  *
  * @package WPMediaVerse
- * @version 2.8.2
+ * @version 2.8.3
  */
 
 defined( 'ABSPATH' ) || exit;
@@ -84,9 +84,7 @@ $mvs_is_owner = is_user_logged_in() && $mvs_author_id === get_current_user_id();
 // Who may drive the edit affordance. Ownership alone hid it from a role the
 // owner delegated "Edit Others" to — REST honoured the capability, the template
 // never asked (Basecamp 10285691473). Mirrors update_item_permissions_check().
-$mvs_can_edit = $mvs_is_owner
-	? current_user_can( 'edit_mvs_medias' )
-	: current_user_can( 'edit_others_mvs_medias' );
+$mvs_can_edit = \WPMediaVerse\Capabilities\MediaCapabilities::can_edit_media( $mvs_media_id, get_current_user_id() );
 
 $duration_display = '';
 if ( $mvs_duration ) {
@@ -266,7 +264,9 @@ $mvs_archive_url = \WPMediaVerse\Core\Plugin::container()->get( 'template_helper
 					// so a chip on screen always means "this one is restricted".
 					if ( 'public' !== $mvs_privacy ) :
 						// The drive's words, so a file reads the same here as in its drive.
-						$mvs_privacy_labels = \WPMediaVerse\Core\Plugin::document_privacy_labels( get_current_user_id() === $mvs_author_id ? 'self' : 'owner' );
+						// Someone who is neither the owner nor site staff reads a private file because it was shared with them.
+						$mvs_reader         = \WPMediaVerse\Services\PrivacyService::staff_sees( get_current_user_id(), (int) $mvs_media_id ) ? 'owner' : 'shared';
+						$mvs_privacy_labels = \WPMediaVerse\Core\Plugin::document_privacy_labels( get_current_user_id() === $mvs_author_id ? 'self' : $mvs_reader );
 						?>
 						<span class="mvs-media-meta__privacy">
 							<i data-lucide="lock" aria-hidden="true"></i>
@@ -617,6 +617,9 @@ $mvs_archive_url = \WPMediaVerse\Core\Plugin::container()->get( 'template_helper
 				}
 			}
 
+			// May look but not take part (PrivacyService::can_take_part()): no Save or Share. A saved item can still be taken back.
+			$mvs_takes_part = \WPMediaVerse\Services\PrivacyService::can_take_part( (int) $mvs_media_id, $mvs_current_user_id );
+
 			$mvs_social_ctx = array(
 				'mediaId'             => $mvs_media_id,
 				'restUrl'             => esc_url_raw( rest_url( 'mvs/v1/' ) ),
@@ -684,6 +687,7 @@ $mvs_archive_url = \WPMediaVerse\Core\Plugin::container()->get( 'template_helper
 							data-wp-bind--aria-pressed="context.item.active"
 							data-wp-bind--data-reaction-type="context.item.type"
 							data-wp-bind--aria-label="context.item.label"
+							<?php disabled( ! \WPMediaVerse\Social\ReactionService::can_react( (int) $mvs_media_id, get_current_user_id() ) ); ?>
 							data-wp-on--click="actions.toggleReaction">
 							<img class="mvs-reaction-emoji" data-wp-bind--src="context.item.icon" alt="" width="20" height="20" />
 							<span class="mvs-count" data-wp-text="context.item.count" data-wp-bind--hidden="!context.item.count"></span>
@@ -708,7 +712,8 @@ $mvs_archive_url = \WPMediaVerse\Core\Plugin::container()->get( 'template_helper
 					$mvs_keep_icon      = $mvs_legacy_fav ? 'star' : 'bookmark';
 					$mvs_keep_label     = $mvs_legacy_fav ? __( 'Favorite', 'wpmediaverse' ) : __( 'Save', 'wpmediaverse' );
 					$mvs_keep_login     = $mvs_legacy_fav ? __( 'Log in to favorite', 'wpmediaverse' ) : __( 'Log in to save', 'wpmediaverse' );
-					$mvs_show_keep      = $mvs_legacy_fav || ! $mvs_collections_on;
+					$mvs_may_keep       = $mvs_takes_part || $mvs_is_favorited;
+					$mvs_show_keep      = $mvs_may_keep && ( $mvs_legacy_fav || ! $mvs_collections_on );
 					?>
 					<?php if ( $mvs_show_keep && is_user_logged_in() && ! $mvs_is_owner ) : ?>
 						<?php
@@ -722,7 +727,10 @@ $mvs_archive_url = \WPMediaVerse\Core\Plugin::container()->get( 'template_helper
 						<button class="mvs-favorite-btn mvs-btn--icon-collapse" type="button"
 							data-wp-class--active="context.isFavorite"
 							data-wp-bind--aria-pressed="context.isFavorite"
-							<?php if ( ! $mvs_legacy_fav ) : ?>data-wp-bind--aria-label="state.favoriteLabel"<?php endif; ?>
+							<?php
+							if ( ! $mvs_legacy_fav ) :
+								?>
+								data-wp-bind--aria-label="state.favoriteLabel"<?php endif; ?>
 							data-wp-on--click="actions.toggleFavorite"
 							data-mvs-tooltip="<?php echo esc_attr( $mvs_keep_label ); ?>"
 							aria-pressed="false"
@@ -742,7 +750,7 @@ $mvs_archive_url = \WPMediaVerse\Core\Plugin::container()->get( 'template_helper
 					<?php
 					// "Save to collection" is separate from the heart (a like). Rendered
 					// only when a collections backend (Pro) enables it via the filter.
-					if ( is_user_logged_in() && $mvs_collections_on ) :
+					if ( is_user_logged_in() && $mvs_collections_on && $mvs_may_keep ) :
 						?>
 						<button class="mvs-collect-btn mvs-btn--icon-collapse" type="button"
 							data-mvs-collections-trigger
@@ -770,6 +778,7 @@ $mvs_archive_url = \WPMediaVerse\Core\Plugin::container()->get( 'template_helper
 					 */
 					do_action( 'mvs_media_single_actions', $mvs_media_id, $mvs_author_id, $mvs_is_owner );
 					?>
+					<?php if ( $mvs_takes_part ) : ?>
 					<button class="mvs-share-btn mvs-btn--icon-collapse" type="button"
 						data-wp-on--click="actions.handleShare"
 						data-mvs-tooltip="<?php esc_attr_e( 'Share', 'wpmediaverse' ); ?>"
@@ -777,6 +786,7 @@ $mvs_archive_url = \WPMediaVerse\Core\Plugin::container()->get( 'template_helper
 						<i data-lucide="share-2" aria-hidden="true"></i>
 						<span class="mvs-btn__label" data-wp-text="context.shareLabel"><?php esc_html_e( 'Share', 'wpmediaverse' ); ?></span>
 					</button>
+					<?php endif; ?>
 					<?php
 					// Report button gate: the mvs_reports_enabled filter over the Reports setting.
 					$mvs_reports_enabled = \WPMediaVerse\Social\ReportService::reports_enabled();
@@ -792,7 +802,7 @@ $mvs_archive_url = \WPMediaVerse\Core\Plugin::container()->get( 'template_helper
 						<button class="mvs-btn mvs-btn--small mvs-btn--danger mvs-btn--icon-collapse" type="button"
 							data-wp-on--click="actions.confirmDelete"
 							data-mvs-tooltip="<?php esc_attr_e( 'Delete', 'wpmediaverse' ); ?>"
-							aria-label="<?php esc_attr_e( 'Delete this media', 'wpmediaverse' ); ?>">
+							aria-label="<?php esc_attr_e( 'Delete this post', 'wpmediaverse' ); ?>">
 							<i data-lucide="trash-2" aria-hidden="true"></i>
 							<span class="mvs-btn__label"><?php esc_html_e( 'Delete', 'wpmediaverse' ); ?></span>
 						</button>

@@ -153,6 +153,11 @@ $mvs_grid_repo = \WPMediaVerse\Core\Plugin::container()->get( 'media_repository'
 list( $mvs_priv_sql, $mvs_priv_params ) = $mvs_grid_repo->explore_privacy_clause( 'm', get_current_user_id(), (int) $mvs_user_id );
 $where  .= ' AND ' . $mvs_priv_sql;
 $params  = array_merge( $params, $mvs_priv_params );
+list( $mvs_hidden_sql, $mvs_hidden_params ) = $mvs_grid_repo->hidden_authors_clause( 'm', get_current_user_id() );
+if ( '' !== $mvs_hidden_sql ) {
+	$where .= ' AND ' . $mvs_hidden_sql;
+	$params = array_merge( $params, $mvs_hidden_params );
+}
 
 if ( $mvs_user_id > 0 ) {
 	$where   .= ' AND m.post_author = %d';

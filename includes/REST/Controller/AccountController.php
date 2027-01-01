@@ -14,27 +14,17 @@ use WP_Error;
 use WP_REST_Request;
 use WP_REST_Response;
 use WP_REST_Server;
-use WPMediaVerse\REST\RateLimiter;
 use WPMediaVerse\Services\AccountDeletionService;
 
 /**
- * DELETE /me — a member deletes their own account.
+ * A member deletes their own account (Account Deletion Standard).
  *
- * Apple App Store guideline 5.1.1(v) requires any app that lets you create an
- * account to let you begin deleting it from inside the app. WordPress's own
- * erasure path is the admin-mediated Tools -> Erase Personal Data
- * flow, which a member cannot complete themselves — so on its own the mobile app could not
- * ship at all.
- *
- * A member is, at the end of the day, a WordPress user: deletion goes through
- * wp_delete_user(), core fires `deleted_user`, and the existing
- * UserDeletionService cascade runs unchanged. No purge logic is reimplemented
- * here, and no parallel identity system is invented.
- *
- * Route shape is DELETE on the `me` resource, matching the existing /me/*
- * namespace (ProfileController already owns DELETE /me/avatar). The password is
- * required — see AccountDeletionService for why that matters when the caller
- * authenticated with an Application Password.
+ * `POST /account/delete` with `password` starts the 7-day wait (200 scheduled, 403 mvs_bad_password, 429); with
+ * `method=email` core emails its privacy confirmation link, which starts it when opened (200 pending, 429).
+ * `GET /account/delete` says where it stands; `POST /account/delete/cancel` takes it back. A legacy `confirm`
+ * field is ignored.
+ * `DELETE /me` and `GET|DELETE /me/deletion` are the same calls under their 2.1 names, for apps already installed.
+ * The rules live in AccountDeletionService; this class only maps HTTP onto it.
  */
 class AccountController {
 
@@ -65,29 +55,45 @@ class AccountController {
 	 * Register the routes.
 	 */
 	public function register_routes(): void {
+		$auth = array( $this, 'auth_check' );
+		register_rest_route(
+			$this->namespace,
+			'/account/delete',
+			array(
+				array(
+					'methods'             => WP_REST_Server::CREATABLE,
+					'callback'            => array( $this, 'delete_account' ),
+					'permission_callback' => $auth,
+					'args'                => $this->password_arg(),
+				),
+				array(
+					'methods'             => WP_REST_Server::READABLE,
+					'callback'            => array( $this, 'get_status' ),
+					'permission_callback' => $auth,
+				),
+			)
+		);
+		register_rest_route(
+			$this->namespace,
+			'/account/delete/cancel',
+			array(
+				'methods'             => WP_REST_Server::CREATABLE,
+				'callback'            => array( $this, 'cancel_deletion' ),
+				'permission_callback' => $auth,
+			)
+		);
+
+		// The 2.1 names, kept for apps already installed: the same calls.
 		register_rest_route(
 			$this->namespace,
 			'/me',
 			array(
-				array(
-					'methods'             => WP_REST_Server::DELETABLE,
-					'callback'            => array( $this, 'delete_account' ),
-					'permission_callback' => array( $this, 'auth_check' ),
-					'args'                => array(
-						'password' => array(
-							'type'        => 'string',
-							'description' => __( 'The account password, re-entered.', 'wpmediaverse' ),
-						),
-						'confirm'  => array(
-							'type'        => 'string',
-							'required'    => true,
-							'description' => __( 'Must be the literal string DELETE.', 'wpmediaverse' ),
-						),
-					),
-				),
+				'methods'             => WP_REST_Server::DELETABLE,
+				'callback'            => array( $this, 'delete_account' ),
+				'permission_callback' => $auth,
+				'args'                => $this->password_arg(),
 			)
 		);
-
 		register_rest_route(
 			$this->namespace,
 			'/me/deletion',
@@ -95,12 +101,12 @@ class AccountController {
 				array(
 					'methods'             => WP_REST_Server::READABLE,
 					'callback'            => array( $this, 'get_status' ),
-					'permission_callback' => array( $this, 'auth_check' ),
+					'permission_callback' => $auth,
 				),
 				array(
 					'methods'             => WP_REST_Server::DELETABLE,
 					'callback'            => array( $this, 'cancel_deletion' ),
-					'permission_callback' => array( $this, 'auth_check' ),
+					'permission_callback' => $auth,
 				),
 			)
 		);
@@ -116,86 +122,55 @@ class AccountController {
 	}
 
 	/**
-	 * DELETE /me — request deletion of your own account.
+	 * The account password the final confirm asks for.
 	 *
-	 * @param WP_REST_Request $request Request.
-	 * @return WP_REST_Response|WP_Error
+	 * @return array<string, array<string, string>>
 	 */
-	public function delete_account( WP_REST_Request $request ) {
-		$limited = RateLimiter::check( 'account_delete', 3, HOUR_IN_SECONDS );
-		if ( is_wp_error( $limited ) ) {
-			return $limited;
-		}
-
-		$user_id = get_current_user_id();
-
-		// A deliberate, explicit confirmation. Guards against a mis-wired client
-		// firing DELETE /me by accident — which is not a recoverable mistake.
-		$confirm = (string) $request->get_param( 'confirm' );
-		if ( 'DELETE' !== strtoupper( trim( $confirm ) ) ) {
-			return new WP_Error(
-				'mvs_confirmation_required',
-				__( 'Confirm deletion by sending confirm=DELETE.', 'wpmediaverse' ),
-				array( 'status' => 400 )
-			);
-		}
-
-		$result = $this->service->request( $user_id, (string) $request->get_param( 'password' ) );
-
-		if ( is_wp_error( $result ) ) {
-			return $result;
-		}
-
-		return new WP_REST_Response( $result, 'deleted' === $result['status'] ? 200 : 202 );
-	}
-
-	/**
-	 * GET /me/deletion — is a deletion pending, and when does it run?
-	 *
-	 * The app needs this on boot: a member who requested deletion and then signs
-	 * back in must be told the date, and offered a way out.
-	 *
-	 * @return WP_REST_Response
-	 */
-	public function get_status(): WP_REST_Response {
-		$user_id = get_current_user_id();
-		$when    = $this->service->scheduled_at( $user_id );
-
-		if ( $when <= 0 ) {
-			return new WP_REST_Response(
-				array(
-					'status' => 'active',
-				),
-				200
-			);
-		}
-
-		return new WP_REST_Response(
-			array(
-				'status'        => 'scheduled',
-				'scheduled_for' => gmdate( 'c', $when ),
-				'message'       => sprintf(
-					/* translators: %s: date the account will be deleted. */
-					__( 'Your account will be permanently deleted on %s. You can cancel until then.', 'wpmediaverse' ),
-					\WPMediaVerse\Core\TemplateHelpers::date_label( $when )
-				),
+	private function password_arg(): array {
+		return array(
+			'password' => array(
+				'type'        => 'string',
+				'description' => __( 'The account password.', 'wpmediaverse' ),
 			),
-			200
+			'method'   => array(
+				'type'        => 'string',
+				'enum'        => array( 'password', 'email' ),
+				'default'     => 'password',
+				'description' => __( 'email: for a member who does not know a password, core emails a confirmation link instead.', 'wpmediaverse' ),
+			),
 		);
 	}
 
 	/**
-	 * DELETE /me/deletion — cancel a pending deletion.
+	 * Start the wait with the account password, or (method=email) have core email its confirmation link.
+	 *
+	 * @param WP_REST_Request $request Request.
+	 * @return WP_REST_Response|WP_Error 200 with the status: scheduled, or pending for the email.
+	 */
+	public function delete_account( WP_REST_Request $request ) {
+		$user_id = get_current_user_id();
+		$result  = 'email' === $request->get_param( 'method' )
+			? $this->service->send_link( $user_id )
+			: $this->service->request( $user_id, (string) $request->get_param( 'password' ) );
+		return is_wp_error( $result ) ? $result : new WP_REST_Response( $result, 200 );
+	}
+
+	/**
+	 * Where the member's deletion stands: active, scheduled (with the date and Cancel) or deleting.
+	 *
+	 * @return WP_REST_Response
+	 */
+	public function get_status(): WP_REST_Response {
+		return new WP_REST_Response( $this->service->status( get_current_user_id() ), 200 );
+	}
+
+	/**
+	 * Cancel a pending deletion: the account works again at once.
 	 *
 	 * @return WP_REST_Response|WP_Error
 	 */
 	public function cancel_deletion() {
 		$result = $this->service->cancel( get_current_user_id() );
-
-		if ( is_wp_error( $result ) ) {
-			return $result;
-		}
-
-		return new WP_REST_Response( $result, 200 );
+		return is_wp_error( $result ) ? $result : new WP_REST_Response( $result, 200 );
 	}
 }

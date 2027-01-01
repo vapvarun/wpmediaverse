@@ -344,13 +344,14 @@ class CommentService {
 		 * @since 2.4.0
 		 * @since 2.8.1 The default follows the item's allow_comments switch.
 		 *
-		 * @param bool $can      Default: the item's comments switch.
+		 * @param bool $can      Default: the item's comments switch, and whether the member may take part at all.
 		 * @param int  $media_id Media ID.
 		 * @param int  $user_id  Commenter.
 		 */
 		return (bool) apply_filters(
 			'mvs_can_comment',
-			\WPMediaVerse\Core\Plugin::container()->get( 'media_repository' )->comments_allowed( $media_id ),
+			\WPMediaVerse\Core\Plugin::container()->get( 'media_repository' )->comments_allowed( $media_id )
+				&& \WPMediaVerse\Services\PrivacyService::can_take_part( $media_id, $user_id ),
 			$media_id,
 			$user_id
 		);
@@ -429,6 +430,11 @@ class CommentService {
 			);
 		}
 
+		$text_refusal = \WPMediaVerse\Services\MemberText::refusal( 'comment', 0, $user_id, array( 'content' => $content ), array( 'media_id' => $media_id ) );
+		if ( $text_refusal ) {
+			return $text_refusal;
+		}
+
 		// comment_post_ID is deliberately 0: a media comment is NOT tied to a WP
 		// post. The media id lives in the MEDIA_META_KEY meta. See the constant's
 		// docblock for why storing it in comment_post_ID leaked onto real posts.
@@ -464,6 +470,7 @@ class CommentService {
 		 * @param string $source     Source of the comment (e.g. 'bp_activity').
 		 */
 		do_action( 'mvs_comment_created', $media_id, $user_id, $comment_id, $content, $source );
+		\WPMediaVerse\Services\MemberText::saved( 'comment', (int) $comment_id, $user_id );
 
 		// Parse @mentions in the comment so mentioned users get notified. The
 		// whole mention pipeline (MentionService -> mvs_mentions_created ->
@@ -484,16 +491,22 @@ class CommentService {
 	/**
 	 * Get comments for a media item (threaded).
 	 *
-	 * @param int $media_id Media post ID.
-	 * @param int $per_page Comments per page.
-	 * @param int $page     Page number.
+	 * @param int      $media_id  Media post ID.
+	 * @param int      $per_page  Comments per page.
+	 * @param int      $page      Page number.
+	 * @param int|null $viewer_id Leave out members hidden from this viewer (since 2.8.3). Null for every comment.
 	 * @return array{comments: array, total: int}
 	 */
-	public function get_for_media( int $media_id, int $per_page = 20, int $page = 1 ): array {
+	public function get_for_media( int $media_id, int $per_page = 20, int $page = 1, ?int $viewer_id = null ): array {
+		$scope = self::media_scope_args( $media_id );
+		if ( null !== $viewer_id && ! \WPMediaVerse\Services\PrivacyService::staff_sees( $viewer_id, $media_id ) ) {
+			$scope['author__not_in'] = \WPMediaVerse\Core\Plugin::container()->get( 'reports' )->get_blocked_either_way_ids( $viewer_id );
+		}
+
 		// Count total top-level comments.
 		$total = (int) get_comments(
 			array_merge(
-				self::media_scope_args( $media_id ),
+				$scope,
 				array(
 					'parent' => 0,
 					'count'  => true,
@@ -504,7 +517,7 @@ class CommentService {
 		// Fetch top-level comments for the current page.
 		$top_level = get_comments(
 			array_merge(
-				self::media_scope_args( $media_id ),
+				$scope,
 				array(
 					'parent'  => 0,
 					'number'  => $per_page,
@@ -522,7 +535,7 @@ class CommentService {
 		if ( $top_level ) {
 			$replies_raw = get_comments(
 				array_merge(
-					self::media_scope_args( $media_id ),
+					$scope,
 					array(
 						'parent__in' => array_map( static fn( $c ) => (int) $c->comment_ID, $top_level ),
 						'orderby'    => 'comment_date_gmt',
@@ -557,18 +570,25 @@ class CommentService {
 	 *
 	 * @since 2.7.1
 	 *
-	 * @param int[] $media_ids Media ids (a page of cards).
-	 * @param int   $per_media Comments per media, newest first.
+	 * @since 2.8.3 Takes the viewer.
+	 *
+	 * @param int[]    $media_ids Media ids (a page of cards).
+	 * @param int      $per_media Comments per media, newest first.
+	 * @param int|null $viewer_id Viewer (0 for a visitor): leaves out members hidden from them, as get_for_media() does.
 	 * @return array<int, array<int, array<string, mixed>>> media_id => formatted comments.
 	 */
-	public function get_previews_for_media( array $media_ids, int $per_media = 2 ): array {
+	public function get_previews_for_media( array $media_ids, int $per_media = 2, ?int $viewer_id = null ): array {
 		$ids       = array_values( array_unique( array_filter( array_map( 'intval', $media_ids ) ) ) );
 		$per_media = max( 1, $per_media );
 		if ( ! $ids ) {
 			return array();
 		}
 
-		$media_of = \WPMediaVerse\Core\Plugin::container()->get( 'media_repository' )->newest_comment_ids_per_media( $ids, $per_media, self::MEDIA_META_KEY, self::COMMENT_TYPE );
+		$hidden = null === $viewer_id || \WPMediaVerse\Services\PrivacyService::staff_sees( $viewer_id )
+			? array()
+			: array_flip( \WPMediaVerse\Core\Plugin::container()->get( 'reports' )->get_blocked_either_way_ids( $viewer_id ) );
+		// Two spare per media, so a preview survives the newest one or two being from someone hidden.
+		$media_of = \WPMediaVerse\Core\Plugin::container()->get( 'media_repository' )->newest_comment_ids_per_media( $ids, $per_media + ( $hidden ? 2 : 0 ), self::MEDIA_META_KEY, self::COMMENT_TYPE );
 		if ( ! $media_of ) {
 			return array();
 		}
@@ -594,7 +614,10 @@ class CommentService {
 
 		$out = array();
 		foreach ( $comments as $comment ) {
-			$out[ $media_of[ (int) $comment->comment_ID ] ][] = $this->format_comment_with_replies( $comment, array() );
+			$media_id = $media_of[ (int) $comment->comment_ID ];
+			if ( ! isset( $hidden[ (int) $comment->user_id ] ) && count( $out[ $media_id ] ?? array() ) < $per_media ) {
+				$out[ $media_id ][] = $this->format_comment_with_replies( $comment, array() );
+			}
 		}
 
 		return $out;
@@ -845,7 +868,7 @@ class CommentService {
 		$queries = new \WPMediaVerse\Repository\MediaIntegrityRepository();
 
 		// Every media item, not only those with a stats row: a never-viewed item with comments has none.
-		$rows = $queries->stored_comment_counts( $after_media_id, $limit );
+		$rows    = $queries->stored_comment_counts( $after_media_id, $limit );
 		$stopped = array(
 			'scanned' => 0,
 			'fixed'   => 0,

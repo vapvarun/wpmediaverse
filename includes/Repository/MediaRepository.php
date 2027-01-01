@@ -479,6 +479,24 @@ class MediaRepository implements MediaRepositoryInterface {
 
 
 	/**
+	 * Count again the reactions on some media, after reactions were deleted in bulk.
+	 *
+	 * @since 2.8.3
+	 *
+	 * @param int[] $media_ids Media ids.
+	 */
+	public function recount_reactions( array $media_ids ): void {
+		global $wpdb;
+		$media_ids = array_unique( array_map( 'intval', $media_ids ) );
+		if ( ! $media_ids ) {
+			return;
+		}
+		$list = implode( ',', $media_ids );
+		$wpdb->query( "UPDATE {$wpdb->prefix}mvs_media_index i SET reaction_count = ( SELECT COUNT(*) FROM {$wpdb->prefix}mvs_reactions r WHERE r.media_id = i.media_id ) WHERE i.media_id IN ( {$list} )" ); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- gate-ok: a list of ints.
+		array_map( array( self::class, 'invalidate_row_cache' ), $media_ids );
+	}
+
+	/**
 	 * Drop a media's cached row. Called on every set / set_many / delete.
 	 *
 	 * @since 1.2.1
@@ -1158,15 +1176,15 @@ class MediaRepository implements MediaRepositoryInterface {
 				$where[]                                      = $mvs_privacy_sql;
 				$params                                       = array_merge( $params, $mvs_privacy_params );
 
-				// Lists hide media both ways across a block;
-				// the stories bar is a list.
-				$blocked = \WPMediaVerse\Core\Plugin::container()->get( 'reports' )->get_blocked_either_way_ids( $viewer_id );
-				if ( $blocked ) {
-					$where[] = 'idx.post_author NOT IN (' . implode( ',', array_fill( 0, count( $blocked ), '%d' ) ) . ')';
-					$params  = array_merge( $params, $blocked );
-				}
 			} else {
 				$where[] = "idx.privacy = 'public'";
+			}
+
+			// Lists hide media both ways across a block; the stories bar is a list.
+			list( $hidden_sql, $hidden_params ) = $this->hidden_authors_clause( 'idx', $viewer_id );
+			if ( '' !== $hidden_sql ) {
+				$where[] = $hidden_sql;
+				$params  = array_merge( $params, $hidden_params );
 			}
 		}
 
@@ -1262,10 +1280,13 @@ class MediaRepository implements MediaRepositoryInterface {
 	 *
 	 * @since 2.4.0
 	 *
+	 * @since 2.8.3 Leaves out members hidden from everyone; the board is one shared list.
+	 *
 	 * @param string $window all|30d|7d.
+	 * @param int    $keep   Member whose own rank is asked for: always counted, 0 for the board.
 	 * @return string SQL condition against alias `i`.
 	 */
-	private function ranking_condition( string $window ): string {
+	private function ranking_condition( string $window, int $keep = 0 ): string {
 		global $wpdb;
 
 		$cond = "i.status = 'publish' AND i.moderation_status = 'approved' AND i.privacy = 'public' AND i.post_author > 0";
@@ -1276,6 +1297,11 @@ class MediaRepository implements MediaRepositoryInterface {
 		list( $type_sql, $type_params ) = MediaTypes::in_clause( MediaTypes::MEDIA_LIBRARY, 'i.media_type' );
 
 		$cond .= ' AND ' . (string) $wpdb->prepare( $type_sql, $type_params ); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared
+
+		list( $hidden_sql, $hidden_ids ) = $this->hidden_authors_clause( 'i', 0 );
+		if ( '' !== $hidden_sql ) {
+			$cond .= $wpdb->prepare( " AND ( {$hidden_sql} OR i.post_author = %d )", array_merge( $hidden_ids, array( $keep ) ) ); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders
+		}
 
 		$days = array(
 			'30d' => 30,
@@ -1391,7 +1417,7 @@ class MediaRepository implements MediaRepositoryInterface {
 		$window = in_array( $window, array( 'all', '30d', '7d' ), true ) ? $window : 'all';
 
 		$index = $wpdb->prefix . 'mvs_media_index';
-		$cond  = $this->ranking_condition( $window );
+		$cond  = $this->ranking_condition( $window, $user_id );
 
 		if ( 'media_count' === $metric ) {
 			// phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.DirectDatabaseQuery.NoCaching
@@ -1547,13 +1573,15 @@ class MediaRepository implements MediaRepositoryInterface {
 		$limit = max( 1, min( 1000, $limit ) );
 		$like  = '%' . $wpdb->esc_like( $query ) . '%';
 
+		$not_chat = self::not_dm_sql( '' );
+
 		if ( $scope ) {
 			list( $scope_sql, $scope_params ) = $this->document_scope_clause( 'media_id', $scope );
 			// phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.DirectDatabaseQuery.NoCaching
 			$ids = (array) $wpdb->get_col(
 				$wpdb->prepare(
 					"SELECT media_id FROM {$wpdb->prefix}mvs_media_index
-					  WHERE media_type = 'document' AND status = 'publish' AND title LIKE %s AND {$scope_sql}
+					  WHERE media_type = 'document' AND status = 'publish' AND title LIKE %s AND {$scope_sql} AND {$not_chat}
 					  ORDER BY title ASC LIMIT %d", // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
 					...array_merge( array( $like ), $scope_params, array( $limit ) )
 				)
@@ -1569,8 +1597,9 @@ class MediaRepository implements MediaRepositoryInterface {
 				  WHERE media_type = 'document'
 				    AND status = 'publish'
 				    AND title LIKE %s
+				    AND {$not_chat}
 				  ORDER BY title ASC
-				  LIMIT %d",
+				  LIMIT %d", // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
 				$like,
 				$limit
 			)
@@ -1615,6 +1644,8 @@ class MediaRepository implements MediaRepositoryInterface {
 		$limit = max( 1, min( 500, $limit ) );
 		$like  = '%' . $wpdb->esc_like( $query ) . '%';
 
+		$not_chat = self::not_dm_sql( 'm.' );
+
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.DirectDatabaseQuery.NoCaching
 		$ids = (array) $wpdb->get_col(
 			$wpdb->prepare(
@@ -1628,8 +1659,9 @@ class MediaRepository implements MediaRepositoryInterface {
 				    AND m.status = 'publish'
 				    AND m.post_author = %d
 				    AND ( t.name LIKE %s OR t.slug LIKE %s )
+				    AND {$not_chat}
 				  ORDER BY m.created_at DESC
-				  LIMIT %d",
+				  LIMIT %d", // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
 				$author_id,
 				$like,
 				$like,
@@ -1660,8 +1692,9 @@ class MediaRepository implements MediaRepositoryInterface {
 
 		list( $type_sql, $type_params ) = MediaTypes::in_clause( MediaTypes::DOCUMENTS );
 
-		$index  = $wpdb->prefix . 'mvs_media_index';
-		$params = array_merge( $type_params, array( $cursor, $limit ) );
+		$index     = $wpdb->prefix . 'mvs_media_index';
+		$params    = array_merge( $type_params, array( $cursor, $limit ) );
+		$type_sql .= ' AND ' . self::not_dm_sql( '' );
 
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.NotPrepared
 		$ids = (array) $wpdb->get_col(
@@ -1698,6 +1731,7 @@ class MediaRepository implements MediaRepositoryInterface {
 	 * @param array $args {
 	 *     @type int    $author Owner to scope to, or 0 for the whole site.
 	 *     @type string $status publish|trash|any. Default publish.
+	 *     @type int    $drive  Member whose own drive to count, the same rows drive_documents() lists. 2.8.3.
 	 * }
 	 * @return int
 	 */
@@ -1708,7 +1742,7 @@ class MediaRepository implements MediaRepositoryInterface {
 
 		list( $type_sql, $type_params ) = MediaTypes::in_clause( $types );
 
-		$where  = array( $type_sql );
+		$where  = array( $type_sql, self::not_dm_sql( '' ) );
 		$params = $type_params;
 
 		$author = isset( $args['author'] ) ? (int) $args['author'] : 0;
@@ -1718,13 +1752,24 @@ class MediaRepository implements MediaRepositoryInterface {
 			$params[] = $author;
 		}
 
+		$drive = isset( $args['drive'] ) ? (int) $args['drive'] : 0;
+		if ( $drive > 0 ) {
+			list( $drive_sql, $drive_params ) = self::own_drive_clause( $drive, $drive );
+			$where[]                          = $drive_sql;
+			$params                           = array_merge( $params, $drive_params );
+		}
+
 		// `any` is the pre-existing behaviour — trashed rows included — kept as
 		// the default so the health check keeps counting what it always counted.
 		$status = ( isset( $args['status'] ) && in_array( $args['status'], array( 'publish', 'trash', 'any' ), true ) )
 			? (string) $args['status']
 			: 'any';
 
-		if ( 'any' !== $status ) {
+		if ( 'publish' === $status && ! empty( $args['held_for'] ) ) {
+			// The same rows drive_documents() lists for this member.
+			$where[]  = "( status = 'publish' OR ( status = 'draft' AND moderation_status = 'pending' AND post_author = %d ) )";
+			$params[] = (int) $args['held_for'];
+		} elseif ( 'any' !== $status ) {
 			$where[]  = 'status = %s';
 			$params[] = $status;
 		}
@@ -1946,14 +1991,19 @@ class MediaRepository implements MediaRepositoryInterface {
 
 		list( $type_sql, $params ) = MediaTypes::in_clause( $types );
 
-		$where    = array( $type_sql, 'status = %s' );
+		$where    = array( $type_sql, 'status = %s', self::not_dm_sql( '' ) );
 		$params[] = 'publish';
 
 		if ( $public_only ) {
-			$where[]  = 'privacy = %s';
-			$params[] = 'public';
-			$where[]  = 'moderation_status = %s';
-			$params[] = 'approved';
+			$where[]                         = 'privacy = %s';
+			$params[]                        = 'public';
+			$where[]                         = 'moderation_status = %s';
+			$params[]                        = 'approved';
+			list( $hidden_sql, $hidden_ids ) = $this->hidden_authors_clause( '', (int) ( $args['viewer_id'] ?? 0 ) );
+			if ( '' !== $hidden_sql ) {
+				$where[] = $hidden_sql;
+				$params  = array_merge( $params, $hidden_ids );
+			}
 		}
 
 		if ( $author > 0 ) {
@@ -2072,7 +2122,7 @@ class MediaRepository implements MediaRepositoryInterface {
 
 		list( $type_sql, $type_params ) = MediaTypes::in_clause( MediaTypes::DOCUMENT_LIBRARY );
 
-		$where  = array( $type_sql );
+		$where  = array( $type_sql, self::not_dm_sql( '' ) );
 		$params = $type_params;
 
 		if ( '' !== $doc_type ) {
@@ -2163,6 +2213,7 @@ class MediaRepository implements MediaRepositoryInterface {
 	 *     @type int    $per_page Rows per page. Default 20.
 	 *     @type int    $page     1-based page. Default 1.
 	 *     @type string $doc_type Optional MIME-group filter, e.g. 'pdf'.
+	 *     @type int    $viewer_id Viewer; members hidden from them are left out. 0 for a visitor (since 2.8.3).
 	 * }
 	 * @return array{items: array<int, array<string, mixed>>, total: int, pages: int}
 	 */
@@ -2189,6 +2240,12 @@ class MediaRepository implements MediaRepositoryInterface {
 
 		$where  = array( $type_sql, 'privacy = %s', 'status = %s', 'moderation_status = %s' );
 		$params = array_merge( $type_params, array( 'public', 'publish', 'approved' ) );
+
+		list( $hidden_sql, $hidden_ids ) = $this->hidden_authors_clause( '', (int) ( $args['viewer_id'] ?? 0 ) );
+		if ( '' !== $hidden_sql ) {
+			$where[] = $hidden_sql;
+			$params  = array_merge( $params, $hidden_ids );
+		}
 
 		if ( '' !== $doc_type ) {
 			list( $mime_sql, $mime_params ) = $this->document_type_clause( $doc_type );
@@ -2298,6 +2355,7 @@ class MediaRepository implements MediaRepositoryInterface {
 	 *     @type int    $per_page  Default 50.
 	 *     @type int    $page      Default 1.
 	 *     @type string $status    publish|trash. Default publish.
+	 *     @type int    $held_for  With publish: also list this member's own uploads that wait for approval.
 	 *     @type array  $visible_to Optional viewer spec from Pro's PermissionService
 	 *                              (see document_visibility_clause()). When given,
 	 *                              rows AND total are limited to what that viewer
@@ -2358,7 +2416,7 @@ class MediaRepository implements MediaRepositoryInterface {
 				// document and wrong for a document at a Space drive ROOT, which
 				// has no folder and is not its author's. Pro's privacy ladder
 				// reads them.
-				"SELECT media_id, title, slug, description, post_author, media_type, file_type, file_size, privacy, folder_id, drive_type, drive_id, created_at
+				"SELECT media_id, title, slug, description, post_author, media_type, file_type, file_size, privacy, folder_id, drive_type, drive_id, created_at, moderation_status
 				   FROM {$index}
 				  WHERE {$where_sql}
 				  ORDER BY {$orderby} {$order}, media_id {$order}
@@ -2440,11 +2498,33 @@ class MediaRepository implements MediaRepositoryInterface {
 		// yet openable there by id.
 		$space_root = ! $any_folder && 0 === $folder_id && 'space' === $drive_type && $drive_id > 0;
 		$where      = ( $any_folder || $space_root )
-			? array( $type_sql, 'status = %s' )
-			: array( $type_sql, 'folder_id = %d', 'status = %s' );
+			? array( $type_sql, 'status = %s', self::not_dm_sql( '' ) )
+			: array( $type_sql, 'folder_id = %d', 'status = %s', self::not_dm_sql( '' ) );
 		$params     = ( $any_folder || $space_root )
 			? array_merge( $type_params, array( $status ) )
 			: array_merge( $type_params, array( $folder_id, $status ) );
+
+		// A held upload is a draft, so its owner would not find what they just added. Asked for only when they have one:
+		// every other listing keeps the plain `status =` the index is built for.
+		$held_for = 'publish' === $status ? (int) ( $args['held_for'] ?? 0 ) : 0;
+		$held     = $held_for > 0 ? $this->query_count(
+			array(
+				'author_id'         => $held_for,
+				'status'            => 'draft',
+				'moderation_status' => 'pending',
+				'privacy'           => 'any',
+				'media_types'       => MediaTypes::DOCUMENTS,
+			)
+		) : 0;
+		if ( $held > 0 ) {
+			$where[ (int) array_search( 'status = %s', $where, true ) ] = "( status = %s OR ( status = 'draft' AND moderation_status = 'pending' AND post_author = " . $held_for . ' ) )';
+		}
+
+		// For a change of who may see a drive's files, never for a listing: one waiting for approval, rejected or in the
+		// trash can be published again. 2.8.3.
+		if ( ! empty( $args['unpublished'] ) ) {
+			$where[ (int) array_search( 'status = %s', $where, true ) ] = "( status = %s OR status IN ( 'draft', 'trash' ) )";
+		}
 
 		// ROOT SCOPING IS THE DRIVE, NOT THE AUTHOR.
 		//
@@ -2481,54 +2561,13 @@ class MediaRepository implements MediaRepositoryInterface {
 			// ownerless row belongs to no personal drive, so listing it under
 			// one was never right.
 			if ( 'space' === $drive_type ) {
-				// A SPACE DRIVE LISTS TWO SETS AS ONE: the documents whose HOME is
-				// this space, plus documents linked in from another home drive via
-				// mvs_media_spaces (a member adding an existing file to this space).
-				// The link is what lets one file appear in several spaces without a
-				// copy — see Migrator v33 / MediaSpaceRepository.
-				//
-				// The subquery costs the drive index the same way the legacy OR
-				// above does, and for the same reason (an OR/IN can't satisfy the
-				// composite left-to-right). Accepted here: a space drive is a
-				// bounded, human-sized library (one community's files), not the
-				// whole-site personal-drive hot path the index comment agonises
-				// over. mvs_media_spaces.space_id is indexed, so the inner lookup
-				// is a key read.
-				// ponytail: correlated subquery per space-root listing; denormalise
-				// a space_id column onto the index if a single space ever grows past
-				// what this comfortably scans.
-				//
-				// The folder predicate applies to the NATIVE set only (see
-				// $space_root above): a linked file sits at the space root
-				// whatever folder it is filed in at home.
-				//
-				// Linked files join the LIVE listing only. `status` above already
-				// keeps a linked file its owner trashed out of the live view; the
-				// trash view is the space's OWN bin, and a file trashed on its
-				// owner's drive is theirs to restore there, not the space's.
-				$native   = $space_root
-					? '( drive_type = %s AND drive_id = %d AND folder_id = 0 )'
-					: '( drive_type = %s AND drive_id = %d )';
-				$params[] = $drive_type;
-				$params[] = $drive_id;
-
-				if ( 'publish' === $status ) {
-					$spaces_tbl = $wpdb->prefix . 'mvs_media_spaces';
-					$where[]    = "( {$native} OR media_id IN ( SELECT media_id FROM {$spaces_tbl} WHERE space_id = %d ) )";
-					$params[]   = $drive_id;
-				} else {
-					$where[] = $native;
-				}
-			} elseif ( self::drive_backfill_finished() ) {
-				$where[]  = 'drive_type = %s';
-				$where[]  = 'drive_id = %d';
-				$params[] = $drive_type;
-				$params[] = $drive_id;
+				list( $space_sql, $space_params ) = $this->space_drive_clause( $drive_id, $space_root, $status );
+				$where[]                          = $space_sql;
+				$params                           = array_merge( $params, $space_params );
 			} else {
-				$where[]  = '( ( drive_id = %d AND drive_type = %s ) OR ( drive_id = 0 AND post_author = %d ) )';
-				$params[] = $drive_id;
-				$params[] = $drive_type;
-				$params[] = $author > 0 ? $author : $drive_id;
+				list( $drive_sql, $drive_params ) = self::own_drive_clause( $drive_id, $author > 0 ? $author : $drive_id, $drive_type );
+				$where[]                          = $drive_sql;
+				$params                           = array_merge( $params, $drive_params );
 			}
 		}
 
@@ -2553,6 +2592,70 @@ class MediaRepository implements MediaRepositoryInterface {
 		}
 
 		return array( $where, $params );
+	}
+
+	/**
+	 * SQL for the documents a space drive lists: those whose home is the space, plus those linked into it.
+	 *
+	 * @since 2.8.3
+	 *
+	 * @param int    $space_id   Space drive id.
+	 * @param bool   $space_root Listing the space root (native rows filed in no folder).
+	 * @param string $status     Listing status; linked files join the live listing only.
+	 * @return array{0: string, 1: mixed[]} WHERE part and its params.
+	 */
+	private function space_drive_clause( int $space_id, bool $space_root, string $status ): array {
+		global $wpdb;
+
+		// A SPACE DRIVE LISTS TWO SETS AS ONE: the documents whose HOME is
+		// this space, plus documents linked in from another home drive via
+		// mvs_media_spaces (a member adding an existing file to this space).
+		// The link is what lets one file appear in several spaces without a
+		// copy — see Migrator v33 / MediaSpaceRepository.
+		//
+		// The subquery costs the drive index the same way the legacy OR
+		// in drive_documents_scope() does, and for the same reason (an OR/IN can't satisfy the
+		// composite left-to-right). Accepted here: a space drive is a
+		// bounded, human-sized library (one community's files), not the
+		// whole-site personal-drive hot path the index comment agonises
+		// over. mvs_media_spaces.space_id is indexed, so the inner lookup
+		// is a key read.
+		// ponytail: correlated subquery per space-root listing; denormalise
+		// a space_id column onto the index if a single space ever grows past
+		// what this comfortably scans.
+		//
+		// The folder predicate applies to the NATIVE set only (see
+		// $space_root in drive_documents_scope()): a linked file sits at the space root
+		// whatever folder it is filed in at home.
+		//
+		// Linked files join the LIVE listing only. The `status` predicate already
+		// keeps a linked file its owner trashed out of the live view; the
+		// trash view is the space's OWN bin, and a file trashed on its
+		// owner's drive is theirs to restore there, not the space's.
+		$native = $space_root
+			? '( drive_type = %s AND drive_id = %d AND folder_id = 0 )'
+			: '( drive_type = %s AND drive_id = %d )';
+		if ( 'publish' !== $status ) {
+			return array( $native, array( 'space', $space_id ) );
+		}
+		$spaces_tbl = $wpdb->prefix . 'mvs_media_spaces';
+		return array( "( {$native} OR media_id IN ( SELECT media_id FROM {$spaces_tbl} WHERE space_id = %d ) )", array( 'space', $space_id, $space_id ) );
+	}
+
+	/**
+	 * SQL for the documents that live on one drive. The list and its count both use it.
+	 *
+	 * Until the backfill has stamped every row, one without a drive belongs to its author.
+	 *
+	 * @param int    $drive_id   Drive.
+	 * @param int    $author     Author of the rows without a drive.
+	 * @param string $drive_type Drive kind.
+	 * @return array{0:string,1:array<int,scalar>} Fragment and params.
+	 */
+	private static function own_drive_clause( int $drive_id, int $author, string $drive_type = 'user' ): array {
+		return self::drive_backfill_finished()
+			? array( 'drive_type = %s AND drive_id = %d', array( $drive_type, $drive_id ) )
+			: array( '( ( drive_type = %s AND drive_id = %d ) OR ( drive_id = 0 AND post_author = %d ) )', array( $drive_type, $drive_id, $author ) );
 	}
 
 	/**
@@ -4169,37 +4272,68 @@ class MediaRepository implements MediaRepositoryInterface {
 	 *
 	 * Sister method to `count_by_group()`. The gallery group is identified by
 	 * the `media_group` meta value (a generated key shared across all items
-	 * in one gallery upload). Group items are ordered by the `group_position`
-	 * meta cast to UNSIGNED so positions sort numerically rather than
-	 * lexically. Status filter ensures only published items appear in the
-	 * gallery expansion.
+	 * in one gallery upload; UploadService writes `group_position` with it).
+	 * Group items are ordered by the `group_position` meta cast to UNSIGNED so
+	 * positions sort numerically rather than lexically.
 	 *
 	 * @since 1.3.0
+	 * @since 2.8.3 `$status` '' means any status; `$author_id` limits to one author.
 	 *
 	 * @param string $media_group Group key (from `media_group` meta).
-	 * @param string $status      Status filter on mvs_media_index. Default 'publish'.
+	 * @param string $status      Status filter on mvs_media_index, '' for any. Default 'publish'.
+	 * @param int    $author_id   Only this author's items; 0 for any. Default 0.
 	 * @return array<int> Media IDs in group-position order.
 	 */
-	public function get_group_media_ids( string $media_group, string $status = 'publish' ): array {
+	public function get_group_media_ids( string $media_group, string $status = 'publish', int $author_id = 0 ): array {
 		global $wpdb;
 
 		if ( '' === $media_group ) {
 			return array();
 		}
 
+		$where = '';
+		$args  = array( $media_group );
+		if ( '' !== $status ) {
+			$where .= ' AND mi.status = %s';
+			$args[] = $status;
+		}
+		if ( $author_id > 0 ) {
+			$where .= ' AND mi.post_author = %d';
+			$args[] = $author_id;
+		}
+
 		$rows = $wpdb->get_col( // phpcs:ignore WordPress.DB.DirectDatabaseQuery
-			$wpdb->prepare(
+			$wpdb->prepare( // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- $where holds only placeholders.
 				"SELECT mm1.media_id FROM {$wpdb->prefix}mvs_media_meta mm1
 				INNER JOIN {$wpdb->prefix}mvs_media_meta mm2 ON mm1.media_id = mm2.media_id AND mm2.meta_key = 'group_position'
-				INNER JOIN {$wpdb->prefix}mvs_media_index mi ON mm1.media_id = mi.media_id AND mi.status = %s
-				WHERE mm1.meta_key = 'media_group' AND mm1.meta_value = %s
+				INNER JOIN {$wpdb->prefix}mvs_media_index mi ON mm1.media_id = mi.media_id
+				WHERE mm1.meta_key = 'media_group' AND mm1.meta_value = %s{$where}
 				ORDER BY CAST(mm2.meta_value AS UNSIGNED) ASC",
-				$status,
-				$media_group
+				$args
 			)
 		);
 
 		return array_map( 'absint', (array) $rows );
+	}
+
+	/**
+	 * Every item of the post a media item belongs to: its gallery (`media_group`)
+	 * members by the same author, in any status, or just the item itself.
+	 *
+	 * Deleting a post deletes all of it (owner rule, 2.8.3): a gallery is one
+	 * post on the website grid and in the app, so deleting its cover alone left
+	 * the other photos, and their activity, behind.
+	 *
+	 * @since 2.8.3
+	 *
+	 * @param int $media_id Any item of the post.
+	 * @return int[] Media ids, the given one included.
+	 */
+	public function post_media_ids( int $media_id ): array {
+		$group  = (string) $this->get( $media_id, 'media_group' );
+		$author = (int) $this->get_author( $media_id );
+		$ids    = $author > 0 ? $this->get_group_media_ids( $group, '', $author ) : array();
+		return array_values( array_unique( array_merge( array( $media_id ), $ids ) ) );
 	}
 
 	/**
@@ -4366,7 +4500,7 @@ class MediaRepository implements MediaRepositoryInterface {
 	 */
 	private function resolve_profile_privacy_mode( int $author_id, int $viewer, bool $include_private = false ): string {
 		$is_owner_self = ( $author_id === $viewer ) && $viewer > 0;
-		$is_admin      = $viewer > 0 && user_can( $viewer, 'moderate_mvs_media' );
+		$is_admin      = \WPMediaVerse\Services\PrivacyService::staff_sees( $viewer );
 
 		if ( $is_owner_self || $include_private || $is_admin ) {
 			return 'any';
@@ -5076,25 +5210,18 @@ class MediaRepository implements MediaRepositoryInterface {
 		// query() and query_count() both build from these parts, so the list and
 		// the count can never disagree - which is the other half of that problem.
 		//
-		// Gated on viewer_id > 0, and that is sufficient rather than lucky:
-		// explore.php passes viewer_id 0 for anonymous visitors (public-only
-		// anyway) AND for moderators, who are meant to see everything. Single
+		// A visitor (viewer 0) is asked for too, since a hidden member is hidden from everyone. Not for 'any':
+		// that is no viewer's list but a job, a command or an admin screen, which must see every item. Single
 		// author listings DO reach this clause and depend on it: it is what
 		// empties the profile of an author the viewer themselves blocked, list
 		// and count alike (ProfileBlockListingTest). Since 2.6.0 it also drops
 		// authors who blocked the viewer, so Explore and feeds hide both ways.
 		$mvs_viewer = (int) $args['viewer_id'];
-		if ( $mvs_viewer > 0 ) {
-			if ( ! isset( self::$blocked_cache[ $mvs_viewer ] ) ) {
-				// Either direction: the author blocked the viewer, or the viewer
-				// blocked the author. Explore and every feed listing share this
-				// clause, and showed a blocked member the blocker's media
-				self::$blocked_cache[ $mvs_viewer ] = \WPMediaVerse\Core\Plugin::container()->get( 'reports' )->get_blocked_either_way_ids( $mvs_viewer );
-			}
-			$mvs_blocked = self::$blocked_cache[ $mvs_viewer ];
-			if ( $mvs_blocked ) {
-				$where[] = 'm.post_author NOT IN (' . implode( ',', array_fill( 0, count( $mvs_blocked ), '%d' ) ) . ')';
-				$params  = array_merge( $params, array_map( 'intval', $mvs_blocked ) );
+		if ( $mvs_viewer > 0 || 'any' !== (string) $args['privacy'] ) {
+			list( $hidden_sql, $hidden_params ) = $this->hidden_authors_clause( 'm', $mvs_viewer );
+			if ( '' !== $hidden_sql ) {
+				$where[] = $hidden_sql;
+				$params  = array_merge( $params, $hidden_params );
 			}
 		}
 
@@ -5293,7 +5420,7 @@ class MediaRepository implements MediaRepositoryInterface {
 		if ( ! $viewer_id ) {
 			return 'public';
 		}
-		if ( user_can( $viewer_id, 'moderate_mvs_media' ) ) {
+		if ( \WPMediaVerse\Services\PrivacyService::staff_sees( $viewer_id ) ) {
 			return 'any';
 		}
 		return 'visible';
@@ -5387,6 +5514,7 @@ class MediaRepository implements MediaRepositoryInterface {
 	 *     @type string $type     One known media type; '' means the media library.
 	 *     @type string $status   Exact status; '' means everything except trash and stories.
 	 *     @type string $privacy  Exact privacy level; '' means any.
+	 *     @type bool   $open_only Only items open to members or awaiting a decision (since 2.8.3).
 	 *     @type int    $per_page Page size.
 	 *     @type int    $offset   Offset.
 	 * }
@@ -5435,7 +5563,11 @@ class MediaRepository implements MediaRepositoryInterface {
 		}
 
 		// Chat files live only in their conversation, never in a media list.
-		$where[] = "privacy != 'dm'";
+		$listable = "privacy != 'dm'";
+		if ( ! empty( $args['open_only'] ) ) {
+			$listable .= " AND ( privacy IN ( 'public', 'members', 'loggedin' ) OR moderation_status IN ( 'pending', 'flagged', 'rejected' ) )";
+		}
+		$where[] = $listable;
 		if ( '' !== $privacy ) {
 			$where[]  = 'privacy = %s';
 			$params[] = $privacy;
@@ -5458,7 +5590,7 @@ class MediaRepository implements MediaRepositoryInterface {
 		);
 
 		$rows = $wpdb->get_results(
-			$wpdb->prepare( "SELECT status, COUNT(*) AS cnt FROM {$table} WHERE {$type_sql} AND privacy != 'dm' GROUP BY status", ...$type_params ),
+			$wpdb->prepare( "SELECT status, COUNT(*) AS cnt FROM {$table} WHERE {$type_sql} AND {$listable} GROUP BY status", ...$type_params ),
 			ARRAY_A
 		);
 		// phpcs:enable WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.DirectDatabaseQuery.NoCaching
@@ -5704,50 +5836,6 @@ class MediaRepository implements MediaRepositoryInterface {
 		$ids = $wpdb->get_col( $wpdb->prepare( $sql, ...$params ) );
 
 		return array_map( 'intval', (array) $ids );
-	}
-
-	/**
-	 * Hand a member's media to another member, the way WordPress hands over posts.
-	 *
-	 * Used when an account is deleted with "Attribute all content to". Privacy is untouched. A personal drive IS its owner, so a
-	 * `user` drive that named the old author now names the new one; team drives
-	 * keep their drive. DM attachments are left out: they live inside the
-	 * sender's messages, which are erased with the account, so the caller
-	 * deletes them with those messages (owner decision 2026-09-27). Stories are
-	 * left out too: they are the departing member's own 24 hour posts, so the
-	 * author cascade deletes them.
-	 *
-	 * @since 2.6.0
-	 *
-	 * @param int $from Author being removed.
-	 * @param int $to   Author receiving the media.
-	 * @return int[] Media ids that moved.
-	 */
-	public function reassign_author_media( int $from, int $to ): array {
-		global $wpdb;
-
-		if ( $from <= 0 || $to <= 0 || $from === $to ) {
-			return array();
-		}
-
-		$table = $wpdb->prefix . 'mvs_media_index';
-		// phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
-		$ids = array_map( 'intval', (array) $wpdb->get_col( $wpdb->prepare( "SELECT media_id FROM {$table} WHERE post_author = %d AND privacy <> 'dm' AND status <> 'story'", $from ) ) );
-
-		if ( ! $ids ) {
-			return array();
-		}
-
-		// phpcs:disable WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
-		$wpdb->query( $wpdb->prepare( "UPDATE {$table} SET drive_id = %d WHERE post_author = %d AND privacy <> 'dm' AND status <> 'story' AND drive_type = 'user' AND drive_id = %d", $to, $from, $from ) );
-		$wpdb->query( $wpdb->prepare( "UPDATE {$table} SET post_author = %d, updated_at = %s WHERE post_author = %d AND privacy <> 'dm' AND status <> 'story'", $to, current_time( 'mysql', true ), $from ) );
-		// phpcs:enable
-
-		foreach ( $ids as $id ) {
-			self::invalidate_row_cache( $id );
-		}
-
-		return $ids;
 	}
 
 	/**
@@ -6029,6 +6117,28 @@ class MediaRepository implements MediaRepositoryInterface {
 	}
 
 	/**
+	 * SQL that drops the authors hidden from a viewer: a block either way, or hidden from everyone by a community plugin.
+	 *
+	 * @since 2.8.3
+	 *
+	 * @param string $alias     Table alias holding post_author, '' for none.
+	 * @param int    $viewer_id Viewer, 0 for a visitor.
+	 * @return array{0:string,1:int[]} Fragment without a leading AND ('' when nobody is hidden) and its params.
+	 */
+	public function hidden_authors_clause( string $alias, int $viewer_id ): array {
+		if ( ! isset( self::$blocked_cache[ $viewer_id ] ) ) {
+			self::$blocked_cache[ $viewer_id ] = \WPMediaVerse\Core\Plugin::container()->get( 'reports' )->get_blocked_either_way_ids( $viewer_id );
+		}
+		$hidden = self::$blocked_cache[ $viewer_id ];
+		if ( ! $hidden ) {
+			return array( '', array() );
+		}
+		$alias = preg_replace( '/[^a-zA-Z0-9_]/', '', $alias );
+
+		return array( ( '' !== $alias ? $alias . '.' : '' ) . 'post_author NOT IN (' . implode( ',', array_fill( 0, count( $hidden ), '%d' ) ) . ')', $hidden );
+	}
+
+	/**
 	 * The same explore gate as resolve_explore_privacy_mode(), but as a raw
 	 * SQL fragment for callers that can't route through query() because they
 	 * join extra tables (story meta, Pro feed layouts). Returns
@@ -6060,7 +6170,7 @@ class MediaRepository implements MediaRepositoryInterface {
 		if ( ! $viewer_id ) {
 			return array( "{$prefix}privacy = 'public'", array() );
 		}
-		if ( user_can( $viewer_id, 'moderate_mvs_media' ) ) {
+		if ( \WPMediaVerse\Services\PrivacyService::staff_sees( $viewer_id ) ) {
 			// Everything but chat files, which live only in their conversation.
 			return array( self::not_dm_sql( $prefix ), array() );
 		}
@@ -6554,6 +6664,9 @@ class MediaRepository implements MediaRepositoryInterface {
 		// The cloud is one cached list for every viewer, so it counts only what
 		// anyone may see: a tag used only on private items is not shown.
 		list( $public_sql ) = $this->explore_privacy_clause( 'm', 0 );
+		// The site-wide cloud leaves out members hidden from everyone; a profile's own tags stay as they are.
+		list( $hidden_sql, $hidden_ids ) = $author_id > 0 ? array( '', array() ) : $this->hidden_authors_clause( 'm', 0 );
+		$hidden_sql                      = '' !== $hidden_sql ? "AND {$hidden_sql}" : '';
 		// One member's tags (author_date index), for a profile.
 		$author_sql    = $author_id > 0 ? 'AND m.post_author = %d' : '';
 		$author_params = $author_id > 0 ? array( $author_id ) : array();
@@ -6569,11 +6682,12 @@ class MediaRepository implements MediaRepositoryInterface {
 				  AND m.status = 'publish'
 				  AND m.moderation_status = 'approved'
 				  AND {$public_sql}
+				  {$hidden_sql}
 				  {$author_sql}
 				GROUP BY t.term_id
 			) AS qualifying";
 
-		$type_params = array_merge( $type_params, $author_params );
+		$type_params = array_merge( $type_params, $hidden_ids, $author_params );
 
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL
 		return (int) $wpdb->get_var( $type_params ? $wpdb->prepare( $sql, $type_params ) : $sql );
@@ -6614,7 +6728,10 @@ class MediaRepository implements MediaRepositoryInterface {
 		// The cloud is one cached list for every viewer, so it counts only what
 		// anyone may see: a tag used only on private items is not shown.
 		list( $public_sql ) = $this->explore_privacy_clause( 'm', 0 );
-		$author_sql         = $author_id > 0 ? 'AND m.post_author = %d' : '';
+		// The site-wide cloud leaves out members hidden from everyone; a profile's own tags stay as they are.
+		list( $hidden_sql, $hidden_ids ) = $author_id > 0 ? array( '', array() ) : $this->hidden_authors_clause( 'm', 0 );
+		$hidden_sql                      = '' !== $hidden_sql ? "AND {$hidden_sql}" : '';
+		$author_sql                      = $author_id > 0 ? 'AND m.post_author = %d' : '';
 
 		$sql = "SELECT t.term_id, t.name, t.slug, COUNT(*) AS media_count
 			FROM {$wpdb->term_relationships} tr
@@ -6626,12 +6743,13 @@ class MediaRepository implements MediaRepositoryInterface {
 			AND m.status = 'publish'
 			AND m.moderation_status = 'approved'
 			AND {$public_sql}
+			{$hidden_sql}
 			{$author_sql}
 			GROUP BY t.term_id, t.name, t.slug
 			ORDER BY media_count DESC, MAX(m.created_at) DESC, t.name ASC
 			LIMIT %d";
 
-		$params   = array_merge( $type_params, $author_id > 0 ? array( $author_id ) : array() );
+		$params   = array_merge( $type_params, $hidden_ids, $author_id > 0 ? array( $author_id ) : array() );
 		$params[] = $limit;
 
 		$rows = $wpdb->get_results( $wpdb->prepare( $sql, $params ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL
@@ -7526,12 +7644,14 @@ class MediaRepository implements MediaRepositoryInterface {
 	 * Pass the last id of the previous page as $after_id to walk the drive: a caller
 	 * that leaves some items in place still reaches the ones after them.
 	 *
-	 * @param int $space_id Space id.
-	 * @param int $limit    Rows to return, 1 to 500.
-	 * @param int $after_id Return only ids greater than this (0 = from the oldest).
+	 * @param int  $space_id    Space id.
+	 * @param int  $limit       Rows to return, 1 to 500.
+	 * @param int  $after_id    Return only ids greater than this (0 = from the oldest).
+	 * @param bool $unpublished 2.8.3: also the ones waiting for approval, rejected or in the trash, which can all be published
+	 *                          again. For a change of who may see the space's files.
 	 * @return int[] Media ids, oldest first.
 	 */
-	public function space_drive_media_ids( int $space_id, int $limit = 100, int $after_id = 0 ): array {
+	public function space_drive_media_ids( int $space_id, int $limit = 100, int $after_id = 0, bool $unpublished = false ): array {
 		global $wpdb;
 
 		if ( $space_id <= 0 ) {
@@ -7540,9 +7660,11 @@ class MediaRepository implements MediaRepositoryInterface {
 
 		list( $type_sql, $type_params ) = MediaTypes::in_clause( MediaTypes::MEDIA );
 
+		$status_sql = $unpublished ? '' : "AND status = 'publish'";
+
 		$ids = $wpdb->get_col( // phpcs:ignore WordPress.DB.DirectDatabaseQuery
 			$wpdb->prepare(
-				"SELECT media_id FROM {$this->index_table()} WHERE drive_type = 'space' AND drive_id = %d AND status = 'publish' AND {$type_sql} AND media_id > %d ORDER BY media_id ASC LIMIT %d", // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+				"SELECT media_id FROM {$this->index_table()} WHERE drive_type = 'space' AND drive_id = %d {$status_sql} AND {$type_sql} AND media_id > %d ORDER BY media_id ASC LIMIT %d", // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
 				array_merge( array( $space_id ), $type_params, array( max( 0, $after_id ), max( 1, min( 500, $limit ) ) ) )
 			)
 		);

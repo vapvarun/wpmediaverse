@@ -113,4 +113,37 @@ class MessageDeletedQuoteTest extends WP_UnitTestCase {
 		$this->assertSame( 'Asha', $preview['sender'] );
 		$this->assertFalse( $preview['is_deleted'] );
 	}
+
+	/**
+	 * @dataProvider kinds
+	 */
+	public function test_a_removed_message_leaves_the_unread_total_at_once( string $remove ): void {
+		$a       = self::factory()->user->create();
+		$b       = self::factory()->user->create();
+		$service = Plugin::container()->get( 'messaging' );
+		$convo   = (int) $service->find_or_create_conversation( $a, $b )['conversation_id'];
+		$msg     = (int) $service->send_message( $convo, $a, array( 'content' => 'hello' ) )['message_id'];
+
+		$GLOBALS['wpdb']->update( $GLOBALS['wpdb']->prefix . 'mvs_conversation_participants', array( 'status' => 'active' ), array( 'conversation_id' => $convo ) );
+		delete_transient( 'mvs_dm_unread_' . $b );
+		$this->assertSame( 1, $service->get_total_unread( $b ) );
+		$service->$remove( $msg, $a );
+		$this->assertSame( 0, $service->get_total_unread( $b ) );
+	}
+
+	/**
+	 * Text after a "<" is kept, and search matches what a reader sees.
+	 */
+	public function test_typed_signs_are_kept_and_found(): void {
+		$a       = self::factory()->user->create();
+		$b       = self::factory()->user->create();
+		$service = Plugin::container()->get( 'messaging' );
+		$convo   = (int) $service->find_or_create_conversation( $a, $b )['conversation_id'];
+		$service->send_message( $convo, $a, array( 'content' => 'R&D use x<y please' ) );
+
+		foreach ( array( 'R&D', 'x<y please' ) as $typed ) {
+			$this->assertCount( 1, $service->search_messages( $convo, $a, $typed ), $typed );
+		}
+		$this->assertCount( 0, $service->search_messages( $convo, $a, 'amp' ) );
+	}
 }

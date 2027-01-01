@@ -43,10 +43,14 @@ class MemberPurger {
 	 * Delete the member from every ERASE table, and anonymise them in every
 	 * RETAIN table.
 	 *
-	 * @param int $user_id Member being erased.
+	 * @param int      $user_id       Member being erased.
+	 * @param bool     $keep_messages The member's own account deletion: the messages they sent stay in the other
+	 *                                person's conversation, from a deleted account (sender cleared), instead of going.
+	 * @param int      $batch         Rows per table and column; 0 for the eraser's own page size.
+	 * @param string[] $skip          Mapped tables the caller clears itself (the delete job's media, views, threads).
 	 * @return array{removed:int, retained:int} Counts.
 	 */
-	public function purge( int $user_id ): array {
+	public function purge( int $user_id, bool $keep_messages = false, int $batch = 0, array $skip = array() ): array {
 		global $wpdb;
 
 		$removed  = 0;
@@ -59,7 +63,14 @@ class MemberPurger {
 			);
 		}
 
-		foreach ( MemberDataMap::erase_map() as $table => $spec ) {
+		list( $erase_map, $retain_map ) = self::maps( $keep_messages );
+		$erase_map                      = array_diff_key( $erase_map, array_flip( $skip ) );
+		$limit                          = $batch > 0 ? $batch : self::BATCH;
+
+		// Media comments are WordPress comments, not a mapped table: a page of them, each with its replies.
+		$removed += $this->purge_comments( $user_id, $batch > 0 ? $batch : self::MEDIA_BATCH );
+
+		foreach ( $erase_map as $table => $spec ) {
 			$full = $wpdb->prefix . $table;
 
 			if ( ! $this->table_exists( $full ) ) {
@@ -73,13 +84,23 @@ class MemberPurger {
 				continue;
 			}
 
+			// Rows that a count or a preview stands on: the like counts and each thread's last line are set again.
+			if ( 'mvs_reactions' === $table ) {
+				$removed += ( new \WPMediaVerse\Repository\MemberEraseRepository() )->delete_reactions( $user_id, $limit );
+				continue;
+			}
+			if ( 'mvs_messages' === $table ) {
+				$removed += ( new \WPMediaVerse\Repository\MemberEraseRepository() )->delete_messages( $user_id, $limit );
+				continue;
+			}
+
 			foreach ( $spec['columns'] as $column ) {
 				if ( ! $this->column_exists( $full, $column ) ) {
 					continue;
 				}
 
 				$deleted = $wpdb->query( // phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQL.NotPrepared -- condition from MemberDataMap::member_condition(), prepared there.
-					"DELETE FROM `{$full}` WHERE " . MemberDataMap::member_condition( $spec, $column, $user_id ) . ' LIMIT ' . (int) self::BATCH
+					"DELETE FROM `{$full}` WHERE " . MemberDataMap::member_condition( $spec, $column, $user_id ) . ' LIMIT ' . $limit
 				);
 
 				$removed += max( 0, (int) $deleted );
@@ -88,7 +109,7 @@ class MemberPurger {
 
 		// Retained rows are anonymised, not left intact. The record survives; the
 		// person does not.
-		foreach ( MemberDataMap::retain_map() as $table => $spec ) {
+		foreach ( $retain_map as $table => $spec ) {
 			$full = $wpdb->prefix . $table;
 
 			if ( ! $this->table_exists( $full ) ) {
@@ -105,7 +126,7 @@ class MemberPurger {
 				// set `anonymise_unique` and get a per-row id no account can have.
 				$to      = empty( $spec['anonymise_unique'] ) ? '0' : MemberDataMap::ANONYMOUS_ID_BASE . ' - `id`';
 				$updated = $wpdb->query( // phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQL.NotPrepared -- condition from MemberDataMap::member_condition(), prepared there.
-					"UPDATE `{$full}` SET `{$column}` = {$to} WHERE " . MemberDataMap::member_condition( $spec, $column, $user_id ) . ' LIMIT ' . (int) self::BATCH
+					"UPDATE `{$full}` SET `{$column}` = {$to} WHERE " . MemberDataMap::member_condition( $spec, $column, $user_id ) . ' LIMIT ' . $limit
 				);
 
 				$retained += max( 0, (int) $updated );
@@ -128,20 +149,98 @@ class MemberPurger {
 	}
 
 	/**
-	 * Delete one batch of the member's media through the repository cascade.
+	 * The erase and retain maps, with the member's sent messages moved to retain for their own deletion.
 	 *
-	 * When account deletion has already queued its own cascade for this member,
-	 * that job owns the media: deleting the rows here first would leave it
-	 * nothing to find, and the files nothing to remove them.
+	 * @param bool $keep_messages Keep sent messages, from a deleted account.
+	 * @return array{0: array<string, array<string, mixed>>, 1: array<string, array<string, mixed>>}
+	 */
+	private static function maps( bool $keep_messages ): array {
+		$erase  = MemberDataMap::erase_map();
+		$retain = MemberDataMap::retain_map();
+		if ( $keep_messages && isset( $erase['mvs_messages'] ) ) {
+			$retain['mvs_messages'] = $erase['mvs_messages'];
+			unset( $erase['mvs_messages'] );
+		}
+		return array( $erase, $retain );
+	}
+
+	/**
+	 * Delete a page of the member's media comments (WordPress comments of the mvs_comment type).
+	 *
+	 * @param int $user_id Member.
+	 * @param int $limit   Page size.
+	 * @return int Comments deleted.
+	 */
+	private function purge_comments( int $user_id, int $limit ): int {
+		$ids     = get_comments(
+			array(
+				'user_id' => $user_id,
+				'type'    => \WPMediaVerse\Social\CommentService::COMMENT_TYPE,
+				'status'  => 'all',
+				'fields'  => 'ids',
+				'number'  => $limit,
+				'orderby' => 'comment_ID',
+				'order'   => 'ASC',
+			)
+		);
+		$deleted = 0;
+		foreach ( (array) $ids as $id ) {
+			$deleted += wp_delete_comment( (int) $id, true ) ? 1 : 0;
+		}
+		return $deleted;
+	}
+
+	/**
+	 * Whether anything of this member is left: in the erase map (residue()), their media comments, or a retained row
+	 * still naming them. Decides whether a delete job is queued at all.
+	 *
+	 * @since 2.8.3
+	 *
+	 * @param int $user_id Member.
+	 * @return bool
+	 */
+	public function holds( int $user_id ): bool {
+		global $wpdb;
+
+		if ( $user_id <= 0 ) {
+			return false;
+		}
+		if ( $this->residue( $user_id ) > 0 ) {
+			return true;
+		}
+		if ( get_comments(
+			array(
+				'user_id' => $user_id,
+				'type'    => \WPMediaVerse\Social\CommentService::COMMENT_TYPE,
+				'status'  => 'all',
+				'fields'  => 'ids',
+				'number'  => 1,
+			)
+		) ) {
+			return true;
+		}
+		$rows = new \WPMediaVerse\Repository\MemberEraseRepository();
+		foreach ( MemberDataMap::retain_map() as $table => $spec ) {
+			$full = $wpdb->prefix . $table;
+			if ( ! $this->table_exists( $full ) ) {
+				continue;
+			}
+			foreach ( $spec['columns'] as $column ) {
+				if ( $this->column_exists( $full, $column ) && $rows->any_row( $full, MemberDataMap::member_condition( $spec, $column, $user_id ) ) ) {
+					return true;
+				}
+			}
+		}
+		return false;
+	}
+
+	/**
+	 * Delete one batch of the member's media through the repository cascade.
 	 *
 	 * @param int $user_id Member.
 	 * @return int Media items deleted.
 	 */
 	private function purge_media( int $user_id ): int {
-		if ( \WPMediaVerse\Services\UserDeletionService::cascade_pending( $user_id ) ) {
-			return 0;
-		}
-
 		$repo    = \WPMediaVerse\Core\Plugin::container()->get( 'media_repository' );
 		$deleted = 0;
 		foreach ( $repo->author_media_ids( $user_id, self::MEDIA_BATCH ) as $media_id ) {

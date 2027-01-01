@@ -51,6 +51,7 @@ class EmailService {
 	public function init(): void {
 		add_action( 'mvs_notification_created', array( $this, 'on_notification' ), 20, 8 );
 		add_action( 'mvs_account_deletion_requested', array( $this, 'on_deletion_requested' ), 10, 2 );
+		add_action( 'mvs_account_deletion_cancelled', array( $this, 'on_deletion_cancelled' ), 10, 1 );
 		add_action( 'template_redirect', array( $this, 'maybe_unsubscribe' ), 1 );
 	}
 
@@ -297,8 +298,8 @@ class EmailService {
 	}
 
 	/**
-	 * Always confirm a scheduled account deletion: it is how a member learns
-	 * that someone with their password asked for it.
+	 * Always tell the member the deletion date, with a Cancel link: it is how they learn that someone signed in
+	 * as them asked for it.
 	 *
 	 * @param int $user_id      Member.
 	 * @param int $scheduled_at When deletion runs (Unix time).
@@ -316,22 +317,47 @@ class EmailService {
 	}
 
 	/**
+	 * Tell the member their deletion was cancelled, from whichever door (app, website, email link, wp-admin).
+	 * The paused account keeps its sign-ins so the member can cancel, so a cancel by someone holding a stolen
+	 * session must not pass unnoticed.
+	 *
+	 * @param int|string $user_id Member.
+	 */
+	public function on_deletion_cancelled( $user_id ): void {
+		$user_id  = (int) $user_id;
+		$switched = switch_to_user_locale( $user_id );
+		try {
+			$site = wp_specialchars_decode( get_bloginfo( 'name' ), ENT_QUOTES ); // decode-ok: site name for a plain-text email subject.
+			/* translators: %s: site name. */
+			$subject = sprintf( __( 'Your %s account deletion was cancelled', 'wpmediaverse' ), $site );
+			$body    = __( 'Your account deletion was cancelled. Your account and everything you posted stay as they were.', 'wpmediaverse' ) . "\n\n" . sprintf(
+				/* translators: %s: link to reset the password. */
+				__( "If this wasn't you, change your password now:\n%s", 'wpmediaverse' ),
+				wp_lostpassword_url()
+			);
+			$this->send( $user_id, 'account_deletion', $subject, $body, false );
+		} finally {
+			if ( $switched ) {
+				restore_previous_locale();
+			}
+		}
+	}
+
+	/**
 	 * Build and send the deletion confirmation (runs in the recipient's locale).
 	 *
 	 * @param int $user_id      Member.
 	 * @param int $scheduled_at When deletion runs (Unix time).
 	 */
 	private function deletion_email( int $user_id, int $scheduled_at ): void {
-		$site    = wp_specialchars_decode( get_bloginfo( 'name' ), ENT_QUOTES ); // decode-ok: site name for a plain-text email subject.
-		$date    = \WPMediaVerse\Core\TemplateHelpers::date_label( (int) $scheduled_at );
+		$site = wp_specialchars_decode( get_bloginfo( 'name' ), ENT_QUOTES ); // decode-ok: site name for a plain-text email subject.
 
 		/* translators: %s: site name. */
-		$subject = sprintf( __( 'Your %s account is scheduled for deletion', 'wpmediaverse' ), $site );
-		$body    = sprintf(
-			/* translators: 1: date the account will be deleted, 2: login URL. */
-			__( "Your account and everything you uploaded will be permanently deleted on %1\$s.\n\nIf you did not ask for this, or you changed your mind, log in before then to cancel:\n%2\$s", 'wpmediaverse' ),
-			$date,
-			wp_login_url()
+		$subject = sprintf( __( 'Your %s account will be deleted', 'wpmediaverse' ), $site );
+		$body    = \WPMediaVerse\Services\AccountDeletionService::notice( (int) $scheduled_at ) . "\n\n" . sprintf(
+			/* translators: %s: link that cancels the deletion. */
+			__( "If you did not ask for this, or you changed your mind, cancel it here:\n%s", 'wpmediaverse' ),
+			\WPMediaVerse\Services\AccountDeletionService::cancel_url( $user_id )
 		);
 
 		$this->send( $user_id, 'account_deletion', $subject, $body, false );
@@ -350,6 +376,10 @@ class EmailService {
 	private function send( int $user_id, string $type, string $subject, string $body, bool $unsubscribe ): bool {
 		$user = get_userdata( $user_id );
 		if ( ! $user || ! is_email( $user->user_email ) ) {
+			return false;
+		}
+		// A member paused for deletion is told only about the deletion.
+		if ( 'account_deletion' !== $type && \WPMediaVerse\Services\AccountDeletionService::is_paused( $user_id ) ) {
 			return false;
 		}
 

@@ -58,6 +58,7 @@ class ActivitySyncIntegration {
 		add_action( 'mvs_before_media_insert', array( $this, 'mark_upload_in_progress' ) );
 		add_action( 'mvs_media_uploaded', array( $this, 'flag_activity_upload' ), 5 );
 		add_action( 'mvs_media_uploaded', array( $this, 'record_upload_activity' ) );
+		add_action( 'mvs_held_upload_published', array( $this, 'record_upload_activity' ) );
 		add_action( 'mvs_media_before_delete', array( $this, 'remember_activity_of_deleted_media' ) );
 		add_action( 'mvs_media_deleted', array( $this, 'clean_activities_for_media' ), 10, 2 );
 		add_action( 'mvs_comment_created', array( $this, 'sync_media_comment_to_activity' ), 10, 5 );
@@ -419,6 +420,11 @@ class ActivitySyncIntegration {
 		// integration is active (on BuddyNext, BuddyPress is always disabled so
 		// this integration never runs at all).
 		if ( 'dm' === (string) \WPMediaVerse\Core\Plugin::container()->get( 'media_repository' )->get( $media_id, 'privacy' ) ) {
+			return;
+		}
+
+		// Waiting for a moderator: the entry is written when it is approved (mvs_held_upload_published).
+		if ( 'pending' === (string) \WPMediaVerse\Core\Plugin::container()->get( 'media_repository' )->get( $media_id, 'moderation_status' ) ) {
 			return;
 		}
 

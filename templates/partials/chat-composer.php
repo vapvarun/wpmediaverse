@@ -3,7 +3,7 @@
  * Chat composer — text input, attachment picker, voice recorder, send button.
  *
  * @package WPMediaVerse
- * @version 2.6.0
+ * @version 2.8.3
  * @since   1.1.0
  */
 
@@ -17,6 +17,14 @@ defined( 'ABSPATH' ) || exit;
 			<span data-wp-text="state.replyToContent"></span>
 		</div>
 		<button class="mvs-chat-composer__reply-close" data-wp-on--click="actions.clearReply" type="button" aria-label="<?php esc_attr_e( 'Cancel reply', 'wpmediaverse' ); ?>">&times;</button>
+	</div>
+
+	<!-- Editing a sent message -->
+	<div class="mvs-chat-composer__reply-preview" data-wp-bind--hidden="!state.editingId" hidden>
+		<div class="mvs-chat-composer__reply-text">
+			<strong><?php esc_html_e( 'Editing message', 'wpmediaverse' ); ?></strong>
+		</div>
+		<button class="mvs-chat-composer__reply-close" data-wp-on--click="actions.cancelEdit" type="button" aria-label="<?php esc_attr_e( 'Cancel editing', 'wpmediaverse' ); ?>">&times;</button>
 	</div>
 
 	<!-- Attachment preview / upload state (image thumb, or a chip for video/PDF/other files) -->

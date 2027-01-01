@@ -245,6 +245,11 @@ class DocumentListPage {
 			self::redirect_with_notice( 1, 'empty_title', $media_id );
 			return;
 		}
+		// Longer than the column holds: refused in words, never a save that silently keeps the old title.
+		if ( \WPMediaVerse\Services\MemberText::title_too_long( $title ) ) {
+			self::redirect_with_notice( 1, 'title_too_long', $media_id );
+			return;
+		}
 
 		$update = array(
 			'title'       => $title,
@@ -570,6 +575,9 @@ class DocumentListPage {
 				// A refusal, not a success. It says which field and why, because
 				// "could not save" leaves the member hunting for the reason.
 				return __( 'A document needs a title, so nothing was saved.', 'wpmediaverse' );
+
+			case 'title_too_long':
+				return \WPMediaVerse\Services\MemberText::title_too_long_message();
 		}
 
 		return '';
@@ -589,6 +597,6 @@ class DocumentListPage {
 		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- display-only.
 		$outcome = isset( $_GET['mvs_outcome'] ) ? sanitize_key( wp_unslash( $_GET['mvs_outcome'] ) ) : '';
 
-		return in_array( $outcome, array( 'empty_title', 'none_selected' ), true ) ? 'notice-error' : 'notice-success';
+		return in_array( $outcome, array( 'empty_title', 'title_too_long', 'none_selected' ), true ) ? 'notice-error' : 'notice-success';
 	}
 }

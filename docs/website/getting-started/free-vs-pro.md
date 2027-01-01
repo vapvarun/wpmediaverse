@@ -89,7 +89,7 @@ Free and Pro release in lockstep and share the same version number. See the [cha
 | Media list with bulk actions | Yes | Yes |
 | Settings (General, Display, Messages, Storage, AI, Moderation, Mobile App, Webhooks) | Yes | Yes |
 | Webhooks | Yes | Yes |
-| Stats page (uploads, views, reactions) | Yes | Yes |
+| Stats page (views, reactions, downloads; updated every 5 minutes) | Yes | Yes |
 | Competitions dashboard | -- | Yes |
 | Challenge manager with challenge themes | -- | Yes |
 | Tournament bracket manager | -- | Yes |
@@ -156,7 +156,7 @@ MediaVerse Free is not a stripped-down trial. It is a complete media platform wi
 - Full upload system with drag & drop, bulk upload, and duplicate detection
 - Albums, collections, and gallery groups
 - Complete social layer: follows, reactions, comments, favorites, mentions, sharing
-- Built-in direct messaging with voice messages, file sharing, and read receipts
+- Built-in direct messaging with voice messages and file sharing
 - User profiles with follow/message buttons and media grids
 - AI content moderation and tagging via OpenAI
 - A fair-use storage limit per member

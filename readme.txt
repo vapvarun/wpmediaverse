@@ -3,7 +3,7 @@ Contributors: vapvarun, wbcomdesigns
 Tags: media, gallery, buddypress, social media, albums
 Requires at least: 6.5
 Tested up to: 7.2
-Stable tag: 2.8.2
+Stable tag: 2.8.3
 Requires PHP: 8.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
@@ -124,6 +124,85 @@ The importers ship in MediaVerse Pro. With Pro active, run `wp mvs import-rtmedi
 Reaction emoji are Microsoft Fluent Emoji (https://github.com/microsoft/fluentui-emoji), licensed CC BY 4.0.
 
 == Changelog ==
+
+= 2.8.3 - January 2027 =
+
+* New      - Reorder the photos on your album page by dragging, or with buttons on a phone and by keyboard.
+* New      - Delete account on the Edit Profile page: confirm with your password, or by an emailed link if you have none, then the account is paused for 7 days with a Cancel link before everything you posted is deleted.
+* New      - Users > Deletion pending lists the accounts waiting to be deleted, soonest first, each with Cancel.
+* Improve  - Deleting a member clears their MediaVerse data in small background steps, so a very active member never times out.
+* Improve  - The mobile app shows your site logo when no app logo is set.
+* Improve  - Online Status Visibility also covers when a member read a direct message, and BuddyNext follows it.
+* Improve  - With BuddyNext active, its account deletion setting also decides whether the MediaVerse app can delete an account.
+* Improve  - The Stats screen shows downloads, and its figures are at most 5 minutes old.
+* Improve  - A private document someone shared with you is marked Shared with you.
+* Improve  - The photo edit window links to the album that sets who can see the photo.
+* Improve  - Every upload box says which file types it takes and how large a file can be.
+* Improve  - The chat attach button names the file types and size it takes.
+* Improve  - After a decision, the moderation screen stays on the tab you were working through, and its menu count is right at once.
+* Improve  - The floating upload button shows an upload arrow, so it is not mistaken for a new post button.
+* Improve  - The abuse contact in the mobile app is only the address you set, and leaving it blank hides the row.
+* Improve  - While the app is on and no Abuse contact email is set, the Mobile App tab says so beside the field.
+* Fix      - Deleting a member always deletes their photos, albums and collections, also when the admin picks Attribute all content to; their WordPress posts still go to that person.
+* Fix      - Messages a deleted member sent stay in the other person's conversation, from a deleted account, also when the account is deleted in wp-admin or by another plugin.
+* Fix      - Starting a chat with a member another plugin reports as not found answers the same as for a member who does not exist.
+* Fix      - Changing your profile photo deletes your old picture only when it is your own file on this site.
+* Fix      - A member whose account waits to be deleted is left out of the WordPress users API for everyone but site staff, as in the users sitemap.
+* Fix      - A message sent from the app or the API keeps the words after a "<" sign.
+* Fix      - Searching a conversation finds text with &, < or >, such as "R&D".
+* Fix      - The unread message total drops at once when a message is deleted or unsent.
+* Fix      - A media or document title over 255 characters is refused with a clear message instead of a server error, in the app, the website and the wp-admin document screen; a < sign counts as 4 characters.
+* Fix      - Edit is offered on a message only while its sender can still write in that conversation.
+* Fix      - A chat thread and its live updates load with the same few queries however many messages carry reactions or are still open to edit.
+* Fix      - The Explore Feed, Member Photos and PDF Viewer shortcodes no longer log a PHP warning on WordPress before 7.1.
+* Fix      - Member Photos links to the BuddyPress profile without a deprecation notice on BuddyPress 12 and later.
+* Fix      - A file sent from BuddyNext or the app shows in the chat panel instead of an empty bubble.
+* Fix      - Deleting a post deletes every photo or file in it and its activity, not only the photo on screen.
+* Fix      - On a multisite network, a member's profile photo is no longer lost when their profile is viewed on another site.
+* Fix      - Mobile App: an incomplete Abuse contact email keeps the address already saved and says why, instead of erasing it.
+* Fix      - The email link that cancels an account deletion no longer says it worked when the deletion had already started.
+* Fix      - With no administrator on the site, a member's account deletion erases nothing until there is one.
+* Fix      - A photo on a BuddyPress Media tab opens one viewer, not two.
+* Dev      - `mvs_report_submitted` passes what the member wrote, and `mvs_conversation_read` passes the conversation type.
+* Dev      - New action `mvs_prime_channel_access`, so the plugin that owns a channel's place can load what its answer needs for a whole list at once.
+* Dev      - `mvs_hold_uploads_for_moderation` also passes the media type and whether the file is sent in a chat. New action `mvs_held_upload_published`.
+* Dev      - New filters `mvs_message_edit_window` and `mvs_message_remove_for_me`, action `mvs_message_edited`, and `PATCH /messages/{id}`.
+* Dev      - `UserDeletionService::purge_member_rows()`, `process_cascade_batch()` and `cascade_pending()` are deprecated and forward to the one account erase job.
+* Fix      - With BuddyNext active, the chat button, messages and media buttons use the community's color; without it, the chat button uses the theme's on every page.
+* Fix      - Saved links follow who can see an item now, not who could when the link was made.
+* Fix      - Members hidden by the community plugin are left out of every list, for visitors too.
+* Fix      - An unsent or deleted message shows one note, with no reactions and no quoted reply, and takes no new reaction.
+* Fix      - A site moderator reviews public media and what is reported or held, everywhere the plugin lists or decides on media. Administrators keep full access.
+* Fix      - Albums, collections, documents and comments leave out members in a block with the viewer.
+* Fix      - A block between two members of a group chat no longer stops them writing to the group.
+* Fix      - A chat list shows the message before one that was deleted, on every open screen.
+* Fix      - Deleting a chat with thousands of messages finishes the job when it was cut short.
+* Fix      - A photo waiting for approval follows its Space when the Space changes who can see it or is deleted.
+* Dev      - New actions `mvs_message_changed` and `mvs_message_typing`, for live updates.
+* Dev      - New filter `mvs_member_text_check` and action `mvs_member_text_saved`: a host plugin checks captions, comments, and album, collection, document and folder names, new and edited, in one place.
+* Fix      - A message request can be reported, and a deleted message no longer counts as unread.
+* Fix      - Photos on your own album page fill the row like they do for visitors.
+* Fix      - Reordering an album keeps a move made just before Load More, and a tap on a photo while reordering no longer opens it.
+* Fix      - Comment previews and feeds of one member's albums follow the same member rules as every other list.
+* Dev      - New filters `mvs_dm_store_file` and `mvs_message_media_share`: an add-on can store its own file type in a chat and say how the message shows it.
+* Dev      - `GET /feed` takes a `type`: `media_upload`, `media_reaction`, `media_comment` or `user_follow`.
+* Fix      - A member who may only look at an item gets no buttons to save, share, react or comment.
+* Fix      - The Documents count is the number of files in your own library; it included files you added to a group or Space.
+* Fix      - On a phone, the button that removes a photo from the upload window is round, and "Popular tags" shows only when there are any.
+* Fix      - An item's moderation history keeps every decision; only the last one was kept and none were shown.
+* Fix      - App login with a password sends administrators, editors and members with two-factor login (BuddyNext, Two Factor, Wordfence Login Security, WP 2FA) to the website, closes with the app when Pro is not licensed, and refuses logins WordPress would rewrite so they cannot dodge the lockout.
+* Fix      - App login with a password answers an empty login or password like a wrong password, and counts only wrong tries against a shared network (30 in 15 minutes) and against a login (5), so members signing in on shared Wi-Fi are no longer locked out.
+* Fix      - The app is told whether password login will be answered (it no longer shows a form that always fails), a two-factor plugin we cannot ask counts as yes, and sites behind a proxy can opt in to the real visitor address for the login limits.
+* Fix      - App login with a password no longer lets a login cookie stand in for the password, and sends members of more two-factor plugins (Solid Security, All-In-One Security, Shield, miniOrange, Loginizer, Wordfence and WP 2FA role requirements) to the website.
+* Security - A mobile app key can no longer be exchanged for a website login cookie.
+* Dev      - New filter `mvs_can_take_part` and `can_take_part` in `GET /media/{id}`: one answer for reacting, commenting, saving and sharing. `ModerationService::hold()` and `release()` let a host plugin hold an item for review and end its own hold.
+* Dev      - Channels: a plugin that owns a place can give it one conversation (`Messaging\Channels`) and decide who reads, writes, reacts and moderates through the new filter `mvs_channel_access`.
+* Dev      - `mvs_message_sent` passes a sixth argument with the message's `content` and `parent_id`.
+* Dev      - New filter `mvs_can_react`: a host plugin can close an item to new reactions. `GET /media/{id}` says so in `can_comment` and `can_react`.
+* Dev      - A photo's `album` in the REST reply has `link` and `inherits_privacy`.
+* Dev      - `user_can( $user, 'moderate_mvs_media', $media_id )` is asked per item, so `user_has_cap` can answer for one item (0 for every item).
+* Dev      - `GET /media` without `author` no longer sends `X-WP-Total`: it was an estimate that changed with every page. `X-WP-TotalPages` still says whether more follow.
+* Dev      - `GET /conversations` returns the member's conversations, the same as `GET /me/conversations`.
 
 = 2.8.2 - December 2026 =
 

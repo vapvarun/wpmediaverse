@@ -41,7 +41,7 @@ The four challenge emails are on until you switch them off, on new installs and 
 
 > **BuddyNext sites:** when BuddyNext is active, MediaVerse sends none of its activity emails and this section does not appear. BuddyNext sends member emails for MediaVerse activity, and members choose them in BuddyNext's notification settings. The account deletion confirmation is always sent.
 
-Account deletion confirmations are always sent: they are how a member learns that someone with their password asked to delete the account.
+Account deletion emails are always sent: they give the member the deletion date and a Cancel link, so a deletion asked from a stolen session can still be undone.
 
 Emails come from your site name and the admin email address (Settings > General in WordPress). A member can stop them with "Email me about activity" in their profile settings, or with the link at the bottom of any email. That link opens a page on your site that names it and asks before it unsubscribes, so a mail scanner opening the link changes nothing; the one-click unsubscribe in mail apps such as Gmail works straight away. Developers can change the wording with the `mvs_email_subject` and `mvs_email_body` filters.
 

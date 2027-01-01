@@ -699,7 +699,8 @@
 				}
 			}
 
-			if ( ! target || ! target.closest( BP_SELECTORS ) ) { return; }
+			// A media grid (profile and group Media tabs) opens through its own lightbox handler.
+			if ( ! target || ! target.closest( BP_SELECTORS ) || target.closest( '[data-mvs-grid-container]' ) ) { return; }
 
 			var mediaId = parseInt( target.getAttribute( 'data-mvs-media-id' ), 10 );
 

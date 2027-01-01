@@ -95,6 +95,7 @@ class ActivityService {
 	 * @param array $args {
 	 *     Query arguments.
 	 *     @type string $scope    'public' (all), 'following' (followed users), 'user' (single user).
+	 *     @type string $type     Only this type (one of TYPES). Default: every type.
 	 *     @type int    $user_id  For 'user' scope or 'following' scope base.
 	 *     @type int    $per_page Results per page.
 	 *     @type int    $page     Page number.
@@ -132,17 +133,18 @@ class ActivityService {
 			$params       = array_merge( $params, $ids );
 		}
 
-		// Exclude blocked users if viewer is logged in.
+		if ( ! empty( $args['type'] ) ) {
+			$where   .= ' AND a.type = %s';
+			$params[] = (string) $args['type'];
+		}
+
+		// Exclude members hidden from this viewer.
 		$viewer_id = get_current_user_id();
-		$blocked   = array();
-		if ( $viewer_id ) {
-			$reports = \WPMediaVerse\Core\Plugin::container()->get( 'reports' );
-			$blocked = $reports->get_blocked_either_way_ids( $viewer_id );
-			if ( ! empty( $blocked ) ) {
-				$block_placeholders = implode( ',', array_fill( 0, count( $blocked ), '%d' ) );
-				$where             .= " AND a.user_id NOT IN ({$block_placeholders})"; // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
-				$params             = array_merge( $params, $blocked );
-			}
+		$blocked   = \WPMediaVerse\Core\Plugin::container()->get( 'reports' )->get_blocked_either_way_ids( $viewer_id );
+		if ( $blocked ) {
+			$block_placeholders = implode( ',', array_fill( 0, count( $blocked ), '%d' ) );
+			$where             .= " AND a.user_id NOT IN ({$block_placeholders})"; // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+			$params             = array_merge( $params, $blocked );
 		}
 
 		// `since` / `after` (2.8.2): newer items only, or the page after a cursor row.

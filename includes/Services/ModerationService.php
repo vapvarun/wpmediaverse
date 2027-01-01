@@ -51,6 +51,63 @@ class ModerationService {
 	}
 
 	/**
+	 * Whether a new upload waits for a moderator before anybody else sees it.
+	 *
+	 * The one question every upload door asks, documents included.
+	 *
+	 * @since 2.8.3
+	 *
+	 * @param int    $user_id    Uploading user ID.
+	 * @param string $media_type image|video|audio|document.
+	 * @param bool   $is_dm      Whether the file is sent in a chat.
+	 * @return bool
+	 */
+	public static function holds_new_upload( int $user_id, string $media_type, bool $is_dm = false ): bool {
+		/**
+		 * Filter: hold new uploads for manual moderation before they go live.
+		 *
+		 * Default false - members publish immediately. A site running a curated
+		 * community returns true to store the upload as draft +
+		 * moderation_status=pending, where it appears in the moderation queue for
+		 * a moderator to approve. Reactive moderation of reported content is
+		 * separate and always available. WPMediaVerse Pro answers this from its
+		 * "Approve uploads before they appear" setting.
+		 *
+		 * @since 1.6.0
+		 * @since 2.8.3 Added $media_type and $is_dm.
+		 *
+		 * @param bool   $hold       Whether to hold the upload. Default false.
+		 * @param int    $user_id    Uploading user ID.
+		 * @param string $media_type image|video|audio|document.
+		 * @param bool   $is_dm      Whether the file is sent in a chat.
+		 */
+		return (bool) apply_filters( 'mvs_hold_uploads_for_moderation', false, $user_id, $media_type, $is_dm );
+	}
+
+	/**
+	 * Send an approved item back for approval when its file was replaced and new uploads wait for a moderator.
+	 *
+	 * The item stays published, so its links, posts and folders survive; only its author and moderators see it until
+	 * it is approved again.
+	 *
+	 * @since 2.8.3
+	 *
+	 * @param int    $media_id   Media ID.
+	 * @param int    $user_id    Who replaced the file.
+	 * @param string $media_type image|video|audio|document.
+	 */
+	public function recheck_replaced( int $media_id, int $user_id, string $media_type ): void {
+		$log    = $this->get_log( $media_id );
+		$status = $this->get_status( $media_id );
+		// A hold() ends by itself with an approval, so a file changed meanwhile would come back unseen.
+		$open  = self::STATUS_APPROVED === $status || ( self::STATUS_FLAGGED === $status && ! empty( end( $log )['by'] ) );
+		$is_dm = 'dm' === (string) \WPMediaVerse\Core\Plugin::container()->get( 'media_repository' )->get( $media_id, 'privacy' );
+		if ( $open && self::holds_new_upload( $user_id, $media_type, $is_dm ) ) {
+			$this->set_status( $media_id, self::STATUS_PENDING, $user_id );
+		}
+	}
+
+	/**
 	 * Get the moderation status for a media item.
 	 *
 	 * @param int $media_id Media ID (mvs_media_index PK, not a wp_posts ID).
@@ -67,9 +124,10 @@ class ModerationService {
 	 * @param int    $media_id Media ID (mvs_media_index PK, not a wp_posts ID).
 	 * @param string $status   One of the STATUS_* constants.
 	 * @param int    $user_id  Moderator user ID (0 for automated).
+	 * @param string $by       Plugin that holds the item, see hold(). Kept in the item's moderation log.
 	 * @return bool
 	 */
-	public function set_status( int $media_id, string $status, int $user_id = 0 ): bool {
+	public function set_status( int $media_id, string $status, int $user_id = 0, string $by = '' ): bool {
 		$allowed = array( self::STATUS_PENDING, self::STATUS_APPROVED, self::STATUS_FLAGGED, self::STATUS_REJECTED );
 		if ( ! in_array( $status, $allowed, true ) ) {
 			return false;
@@ -83,10 +141,11 @@ class ModerationService {
 		// and safety_refuses() kept hiding it from everyone but the owner and moderators.
 		if ( self::STATUS_APPROVED === $status && self::STATUS_PENDING === $old_status && 'draft' === (string) $repo->get_raw( $media_id, 'status' ) ) {
 			$repo->set( $media_id, 'status', 'publish' );
+			$went_live = true;
 		}
 
 		// Log moderation action.
-		$this->log_action( $media_id, $status, $user_id );
+		$this->log_action( $media_id, $status, $user_id, $by );
 
 		/**
 		 * Fires when a media item's moderation status changes.
@@ -100,7 +159,67 @@ class ModerationService {
 		 */
 		do_action( 'mvs_moderation_changed', $media_id, $status, $old_status, $user_id );
 
+		if ( ! empty( $went_live ) ) {
+			/**
+			 * Fires when an upload that waited for approval is published for the first time.
+			 *
+			 * Whatever announces a new upload (an activity entry, a webhook, a copy to another account) skips a held
+			 * one on mvs_media_uploaded and runs here instead.
+			 *
+			 * @since 2.8.3
+			 *
+			 * @param int $media_id Media ID.
+			 */
+			do_action( 'mvs_held_upload_published', $media_id );
+		}
+
 		return true;
+	}
+
+	/**
+	 * Hold an approved item for review on behalf of another plugin, such as a photo whose post was hidden.
+	 *
+	 * Held is MediaVerse's own flagged state: only the author and moderators see the item, in every list and by link.
+	 * release() puts it back exactly as it was. An item that is already held for another reason is left alone.
+	 *
+	 * @since 2.8.3
+	 *
+	 * @param int    $media_id Media ID.
+	 * @param string $by       Plugin slug.
+	 * @return bool True when the item is now held by this plugin.
+	 */
+	public function hold( int $media_id, string $by ): bool {
+		return self::STATUS_APPROVED === $this->get_status( $media_id )
+			&& $this->set_status( $media_id, self::STATUS_FLAGGED, 0, $by );
+	}
+
+	/**
+	 * End a hold() of the same plugin. Does nothing once anybody else decided on the item since.
+	 *
+	 * @since 2.8.3
+	 *
+	 * @param int    $media_id Media ID.
+	 * @param string $by       Plugin slug.
+	 * @param int    $user_id  Moderator user ID (0 for automated).
+	 * @return bool
+	 */
+	public function release( int $media_id, string $by, int $user_id = 0 ): bool {
+		return $this->is_held_by( $media_id, $by ) && $this->set_status( $media_id, self::STATUS_APPROVED, $user_id );
+	}
+
+	/**
+	 * Whether this plugin's hold() is what keeps the item back.
+	 *
+	 * @since 2.8.3
+	 *
+	 * @param int    $media_id Media ID.
+	 * @param string $by       Plugin slug.
+	 * @return bool
+	 */
+	public function is_held_by( int $media_id, string $by ): bool {
+		$log = $this->get_log( $media_id );
+
+		return self::STATUS_FLAGGED === $this->get_status( $media_id ) && ( end( $log )['by'] ?? '' ) === $by;
 	}
 
 	/**
@@ -233,19 +352,15 @@ class ModerationService {
 	 * @param int    $media_id Media ID (mvs_media_index PK, not a wp_posts ID).
 	 * @param string $status   New status.
 	 * @param int    $user_id  Moderator user ID (0 for automated).
+	 * @param string $by       Plugin that holds the item, empty for none.
 	 */
-	private function log_action( int $media_id, string $status, int $user_id ): void {
-		$log = \WPMediaVerse\Core\Plugin::container()->get( 'media_repository' )->get( $media_id, 'moderation_log' );
-
-		if ( ! is_array( $log ) ) {
-			$log = array();
-		}
-
+	private function log_action( int $media_id, string $status, int $user_id, string $by = '' ): void {
+		$log   = $this->get_log( $media_id );
 		$log[] = array(
 			'status'  => $status,
 			'user_id' => $user_id,
 			'date'    => current_time( 'mysql', true ),
-		);
+		) + ( '' !== $by ? array( 'by' => $by ) : array() );
 
 		\WPMediaVerse\Core\Plugin::container()->get( 'media_repository' )->set( $media_id, 'moderation_log', $log );
 	}
@@ -258,6 +373,7 @@ class ModerationService {
 	 */
 	public function get_log( int $media_id ): array {
 		$log = \WPMediaVerse\Core\Plugin::container()->get( 'media_repository' )->get( $media_id, 'moderation_log' );
+		$log = is_string( $log ) ? json_decode( $log, true ) : $log; // The repository stores a list as JSON and returns the text.
 		return is_array( $log ) ? $log : array();
 	}
 

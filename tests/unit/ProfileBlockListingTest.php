@@ -100,4 +100,32 @@ class ProfileBlockListingTest extends WP_UnitTestCase {
 		$this->assertSame( 1, $this->tiles( $this->author ), 'the owner lost their own listing' );
 		$this->assertSame( 1, $this->tiles( $admin ), 'a moderator lost the listing' );
 	}
+
+	/** BuddyNext hides a shadow-banned member from everyone, visitors (viewer 0) included, through this filter. */
+	private function hide_author_from_everyone(): void {
+		add_filter( 'mvs_blocked_either_way_ids', fn( $ids ) => array_merge( $ids, array( $this->author ) ) );
+	}
+
+	public function test_a_visitor_sees_nothing_of_a_member_hidden_from_everyone(): void {
+		$this->assertSame( 1, $this->tiles( 0 ) );
+		$this->hide_author_from_everyone();
+		\WPMediaVerse\Repository\MediaRepository::reset_test_cache();
+		wp_set_current_user( 0 );
+
+		$this->assertSame( 0, $this->tiles( 0 ), 'A visitor was shown the hidden member.' );
+		$this->assertSame( 0, $this->repo()->count_visible_by_author( $this->author, 0 ) );
+
+		$request = new \WP_REST_Request( 'GET', '/mvs/v1/media' );
+		$request->set_param( 'author', $this->author );
+		$this->assertSame( array(), rest_do_request( $request )->get_data(), 'The media list showed the hidden member.' );
+		$this->assertStringNotContainsString( 'Blocked listing fixture', render_block( array( 'blockName' => 'mvs/media-grid', 'attrs' => array( 'userId' => $this->author ), 'innerBlocks' => array(), 'innerHTML' => '', 'innerContent' => array() ) ) );
+	}
+
+	public function test_a_job_still_reads_a_hidden_members_items(): void {
+		$this->hide_author_from_everyone();
+		\WPMediaVerse\Repository\MediaRepository::reset_test_cache();
+		wp_set_current_user( 0 );
+
+		$this->assertCount( 1, $this->repo()->query( array( 'author_id' => $this->author ) ), 'A job or command lost the hidden member\'s items.' );
+	}
 }

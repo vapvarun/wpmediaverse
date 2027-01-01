@@ -190,7 +190,7 @@ class CommentController extends WP_REST_Controller {
 		$per_page = \WPMediaVerse\REST\Pagination::resolve_per_page( $request );
 		$page     = (int) $request->get_param( 'page' );
 
-		$result = $this->comments->get_for_media( $media_id, $per_page, $page );
+		$result = $this->comments->get_for_media( $media_id, $per_page, $page, get_current_user_id() );
 
 		$response = rest_ensure_response( $result['comments'] );
 		$response->header( 'X-WP-Total', $result['total'] );
@@ -387,6 +387,11 @@ class CommentController extends WP_REST_Controller {
 			return new WP_Error( 'mvs_empty_comment', __( 'Comment content is required.', 'wpmediaverse' ), array( 'status' => 400 ) );
 		}
 
+		$text_refusal = \WPMediaVerse\Services\MemberText::refusal( 'comment', (int) $comment_id, get_current_user_id(), array( 'content' => $content ), array( 'media_id' => CommentService::comment_media_id( (int) $comment_id ) ), array( 'content' => $comment->comment_content ) );
+		if ( $text_refusal ) {
+			return $text_refusal;
+		}
+
 		$result = wp_update_comment(
 			array(
 				'comment_ID'      => $comment_id,
@@ -401,6 +406,7 @@ class CommentController extends WP_REST_Controller {
 
 		if ( $result > 0 ) {
 			update_comment_meta( $comment_id, CommentService::EDITED_META, gmdate( 'Y-m-d H:i:s' ) );
+			\WPMediaVerse\Services\MemberText::saved( 'comment', (int) $comment_id, get_current_user_id() );
 		}
 
 		$updated = get_comment( $comment_id );

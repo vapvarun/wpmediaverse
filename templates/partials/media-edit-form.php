@@ -10,7 +10,7 @@
  *
  * @package WPMediaVerse
  * @since   2.7.0
- * @version 2.8.1
+ * @version 2.8.3
  *
  * @var string $mvs_edit_prefix Prefix that keeps element ids unique when the form is on the page twice.
  */
@@ -28,7 +28,7 @@ $mvs_edit_prefix = isset( $mvs_edit_prefix ) ? sanitize_html_class( (string) $mv
 	<div class="mvs-modal-fields" data-wp-bind--hidden="state.editModalLoading">
 		<div class="mvs-modal-field">
 			<label for="<?php echo esc_attr( $mvs_edit_prefix ); ?>-title"><?php esc_html_e( 'Title', 'wpmediaverse' ); ?></label>
-			<input type="text" id="<?php echo esc_attr( $mvs_edit_prefix ); ?>-title" class="mvs-modal-field-input"
+			<input type="text" id="<?php echo esc_attr( $mvs_edit_prefix ); ?>-title" class="mvs-modal-field-input" maxlength="<?php echo esc_attr( (string) \WPMediaVerse\Services\MemberText::TITLE_LENGTH ); ?>"
 				aria-describedby="<?php echo esc_attr( $mvs_edit_prefix ); ?>-title-hint"
 				data-wp-on--input="actions.updateEditTitle"
 				data-wp-bind--value="state.editModalTitle"
@@ -92,6 +92,7 @@ $mvs_edit_prefix = isset( $mvs_edit_prefix ) ? sanitize_html_class( (string) $mv
 				<?php \WPMediaVerse\Core\TemplateHelpers::privacy_options(); ?>
 			</select>
 			<p id="<?php echo esc_attr( $mvs_edit_prefix ); ?>-privacy-album" class="mvs-modal-note" hidden data-wp-bind--hidden="!state.editPrivacyFollowsAlbum" data-wp-text="state.editPrivacyFollowsText"></p>
+			<p class="mvs-modal-note" hidden data-wp-bind--hidden="!state.editModalAlbum.link"><a target="_blank" rel="noopener" data-wp-bind--href="state.editModalAlbum.link"><?php esc_html_e( 'Open the album', 'wpmediaverse' ); ?><span class="mvs-sr-only"> <?php esc_html_e( '(opens in a new tab)', 'wpmediaverse' ); ?></span></a></p>
 		</div>
 		<?php endif; ?>
 		<?php if ( (bool) get_option( 'mvs_allow_downloads', true ) ) : ?>

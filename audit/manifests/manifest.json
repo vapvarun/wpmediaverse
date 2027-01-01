@@ -1193,6 +1193,36 @@
         "permission": "closure (logged-in check)",
         "purpose": "Get suggested users to follow",
         "file": "includes/REST/Controller/UserController.php:156"
+      },
+      {
+        "route": "/mvs/v1/account/delete",
+        "methods": [
+          "POST"
+        ],
+        "handler": "AccountController::delete_account",
+        "permission": "auth_check",
+        "purpose": "Delete my account: the password, or method=email for WordPress's confirmation link; starts the 7-day wait",
+        "file": "includes/REST/Controller/AccountController.php:61"
+      },
+      {
+        "route": "/mvs/v1/account/delete",
+        "methods": [
+          "GET"
+        ],
+        "handler": "AccountController::get_status",
+        "permission": "auth_check",
+        "purpose": "Where the member's account deletion stands",
+        "file": "includes/REST/Controller/AccountController.php:61"
+      },
+      {
+        "route": "/mvs/v1/account/delete/cancel",
+        "methods": [
+          "POST"
+        ],
+        "handler": "AccountController::cancel_deletion",
+        "permission": "auth_check",
+        "purpose": "Cancel a pending account deletion",
+        "file": "includes/REST/Controller/AccountController.php:61"
       }
     ]
   },
@@ -1371,14 +1401,14 @@
   "settings": [
     {
       "key": "mvs_abuse_contact_email",
-      "group": "moderation",
+      "group": "app",
       "type": "string",
       "default": "",
-      "registered_in_option_group": "mvs_settings_moderation",
-      "section": null,
+      "registered_in_option_group": "mvs_settings_app",
+      "section": "mvs_app",
       "sanitize_callback": "sanitize_email",
-      "where": "includes/Admin/Settings/SettingsRegistrar.php:821",
-      "controls": "Abuse-report contact address published to the app (App Store guideline 1.2)."
+      "where": "includes/Admin/Settings/AppSettingsRegistrar.php:90",
+      "controls": "Abuse contact email published to the app (App Store guideline 1.2). Blank sends null and the app hides the row; never the admin email."
     },
     {
       "key": "mvs_ai_auto_analyze",
@@ -3108,6 +3138,14 @@
       "consumed_by": []
     },
     {
+      "name": "mvs_app_dark_logo_url",
+      "type": "filter",
+      "args_signature": [],
+      "args_count": 1,
+      "where": "includes/REST/Controller/ConfigController.php dark_logo_url()",
+      "consumed_by": []
+    },
+    {
       "name": "mvs_app_config_features",
       "type": "filter",
       "args_signature": [],
@@ -4162,14 +4200,26 @@
       "consumed_by": []
     },
     {
+      "name": "mvs_held_upload_published",
+      "type": "action",
+      "args_count": 1,
+      "args_signature": [
+        "int $media_id"
+      ],
+      "where": "includes/Services/ModerationService.php:170",
+      "consumed_by": []
+    },
+    {
       "name": "mvs_hold_uploads_for_moderation",
       "type": "filter",
-      "args_count": 2,
+      "args_count": 4,
       "args_signature": [
         "bool $hold",
-        "int $user_id"
+        "int $user_id",
+        "string $media_type",
+        "bool $is_dm"
       ],
-      "where": "includes/Services/UploadService.php:395",
+      "where": "includes/Services/ModerationService.php:84",
       "consumed_by": []
     },
     {
@@ -7046,7 +7096,7 @@
       ],
       "qa_bounces": [
         "Dashboard album Edit reads GET /albums/{id} for its selection; filter mvs_album_list_include_items",
-        "MemberPurger routes mvs_media_index through delete_cascade (batch 50); skips while UserDeletionService::cascade_pending()",
+        "MemberPurger routes mvs_media_index through delete_cascade (batch 50); the delete job passes its own batch and clears media, views and threads itself",
         "Migrator::acquire_lock() wraps WP_Upgrader::create_lock (LOCK_NAME mvs_migrator)",
         "bp-tab-upload.js uses mvsRest.uploadMedia (fields.extra)",
         "admin_media_list and privacy_levels_in_use leave out 'dm'",
@@ -7248,7 +7298,9 @@
     "delta_2026_12_20_pp03": "2.8.2 targeted delta (Pro PP-03). GET /mvs-pro/v1/stories items gain reaction (the viewer's type or empty, via ReactionService::get_user_reactions_map) and can_reply (MessagingService::can_message, once per author; false on your own story). Reacting to a story is POST/DELETE /mvs/v1/media/{id}/reactions (same type twice toggles off); GET /mvs-pro/v1/stories/{id}/viewers already returns each viewer's reaction and the counts. No table, option or hook added.",
     "delta_2026_12_20_pp04": "2.8.2 targeted delta (Pro PP-04). /mvs/v1/app/config features.groups = Free messaging service present. Group routes (mvs-pro/v1, registered only while Free messaging runs): POST /groups; PUT /groups/{id}; POST /groups/{id}/participants; DELETE /groups/{id}/participants/{user_id}; PUT /groups/{id}/participants/{user_id}/role; POST /groups/{id}/leave. Creating a group or adding a member refuses anyone the actor could not message directly (can_message, incl. blocks and message requests) and any suspended member (RestGuards::deny_if_suspended). No table, option or hook added.",
     "delta_2026_12_20_pf08": "2.8.2 targeted delta (PF-08, owner decision 5). New REST\\Idempotency::run()/args(). POST /mvs/v1/media, POST /mvs/v1/media/{id}/comments and POST /mvs/v1/conversations/{id}/messages accept client_request_id (8-64 of A-Za-z0-9_-) or an Idempotency-Key header: first success 201, a repeat by the same member 200 with the same item, a repeat during the first 409 mvs_request_in_progress (MySQL GET_LOCK, no wait), a bad header 400, a repeat after the item was deleted creates it again. Stored as transient mvs_idem_<md5> for 24h (uninstall already clears _transient_mvs_*). The message send now returns the message it sent, not the conversation's newest. No table, column, option or hook added.",
-    "delta_2026_12_23_query_authors_tags": "2.8.2 targeted delta (card 10623252235). MediaRepository::query(), query_count() and count_up_to() accept authors_not_in (int[]; positive ids, deduped; empty adds no clause; m.post_author NOT IN, a row filter on the driving index) and search_tags (bool, default false: the search also matches items carrying the mvs_tag whose slug is sanitize_title(search), via an INNER JOIN on a UNION of the FULLTEXT match and term_relationships, so both indexes are used and each item counts once). Both live in build_query_parts(), so the list and both counts agree; the trending cache key already hashes where, join and params. No table, column, option or hook added."
+    "delta_2026_12_23_query_authors_tags": "2.8.2 targeted delta (card 10623252235). MediaRepository::query(), query_count() and count_up_to() accept authors_not_in (int[]; positive ids, deduped; empty adds no clause; m.post_author NOT IN, a row filter on the driving index) and search_tags (bool, default false: the search also matches items carrying the mvs_tag whose slug is sanitize_title(search), via an INNER JOIN on a UNION of the FULLTEXT match and term_relationships, so both indexes are used and each item counts once). Both live in build_query_parts(), so the list and both counts agree; the trending cache key already hashes where, join and params. No table, column, option or hook added.",
+    "delta_2026_12_29_member_media_always_deleted": "2.8.3 targeted delta (owner decision 2026-12-29). Every account deletion deletes the member's media, albums and collections, with or without a reassign: UserDeletionService no longer hands media to the reassign user (MediaRepository::reassign_author_media() and the users_have_additional_content answer removed); AccountDeletionService::record_albums() runs on delete_user and remove_user_from_blog, before core reassigns: it records the member's mvs_album/mvs_collection ids in option mvs_erase_albums_{id} (cleared only by the delete job) and sets them private at once; post_author is never touched. erase_pass() deletes the recorded ids a page at a time (wp_delete_post force, any status). MemberEraseRepository::album_ids() takes an after-id for keyset paging. CollectionController owner checks require a signed-in user. Team-drive documents still go to their Space. The erase job keeps the messages a member sent (sender 0) on every account deletion. No route, table or option added.",
+    "delta_2026_12_31_v283_close": "2.8.3 targeted delta, read from the diff since the previous entry (deterministic generator not run). No new table, option or CLI command. New filters: mvs_app_password_requires_interactive (a two-factor plugin sends the member to the website), mvs_trust_proxy_headers (default false) and mvs_trusted_proxy_hops (default 1) for the app login lockout address. MediaRepository::recount_reactions() is the one recount after an erase; MemberEraseRepository::make_private() used by AccountDeletionService. docs/api/openapi.json regenerated: GET and POST /account/delete, POST /account/delete/cancel, PATCH /messages/{id}, GET /conversations were missing."
   },
   "category_sources": {
     "rest": [

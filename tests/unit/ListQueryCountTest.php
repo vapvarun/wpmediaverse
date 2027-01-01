@@ -177,6 +177,17 @@ class ListQueryCountTest extends WP_UnitTestCase {
 			$this->assertSame( array_column( $expected, 'content' ), array_column( $got, 'content' ) );
 		}
 
+		// Someone hidden from this viewer is left out, and the ones behind them move up.
+		$other = self::factory()->user->create( array( 'role' => 'author' ) );
+		$comments->add( $ids[3], $other, 'Hidden from a visitor' );
+		$hide = static fn( array $hidden ): array => array_merge( $hidden, array( $other ) );
+		add_filter( 'mvs_blocked_either_way_ids', $hide );
+		$this->assertContains( 'Hidden from a visitor', array_column( $comments->get_previews_for_media( $ids, 2 )[ $ids[3] ], 'content' ) );
+		$seen = array_column( $comments->get_previews_for_media( $ids, 2, 0 )[ $ids[3] ], 'content' );
+		$this->assertCount( 2, $seen );
+		$this->assertNotContains( 'Hidden from a visitor', $seen );
+		remove_filter( 'mvs_blocked_either_way_ids', $hide );
+
 		wp_cache_flush();
 		$before = $wpdb->num_queries;
 		$comments->get_previews_for_media( array_slice( $ids, 0, 3 ), 2 );

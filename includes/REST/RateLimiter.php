@@ -152,12 +152,37 @@ class RateLimiter {
 	/**
 	 * Get the client IP address.
 	 *
+	 * REMOTE_ADDR, unless the site opts in to a trusted reverse proxy with `mvs_trust_proxy_headers`: then the
+	 * entry of X-Forwarded-For that many trusted hops from the right (never the leftmost, which is whatever the
+	 * client typed). An entry that is not a valid IP falls back to REMOTE_ADDR.
+	 *
 	 * @return string
 	 */
-	private static function get_client_ip(): string {
-		if ( ! empty( $_SERVER['REMOTE_ADDR'] ) ) {
-			return sanitize_text_field( wp_unslash( $_SERVER['REMOTE_ADDR'] ) );
+	public static function get_client_ip(): string {
+		$ip = ! empty( $_SERVER['REMOTE_ADDR'] ) ? sanitize_text_field( wp_unslash( $_SERVER['REMOTE_ADDR'] ) ) : '127.0.0.1';
+
+		/**
+		 * Whether this site sits behind a reverse proxy or CDN whose X-Forwarded-For is trusted.
+		 *
+		 * @since 2.8.3
+		 *
+		 * @param bool $trust Default false: plain hosts let a client send any header.
+		 */
+		if ( ! apply_filters( 'mvs_trust_proxy_headers', false ) || empty( $_SERVER['HTTP_X_FORWARDED_FOR'] ) ) {
+			return $ip;
 		}
-		return '127.0.0.1';
+
+		/**
+		 * How many trusted proxies sit in front of WordPress and each append to X-Forwarded-For.
+		 *
+		 * @since 2.8.3
+		 *
+		 * @param int $hops Default 1 (one CDN or load balancer).
+		 */
+		$hops  = max( 1, (int) apply_filters( 'mvs_trusted_proxy_hops', 1 ) );
+		$chain = array_map( 'trim', explode( ',', sanitize_text_field( wp_unslash( $_SERVER['HTTP_X_FORWARDED_FOR'] ) ) ) );
+		$seen  = $chain[ count( $chain ) - $hops ] ?? '';
+
+		return false !== filter_var( $seen, FILTER_VALIDATE_IP ) ? $seen : $ip;
 	}
 }

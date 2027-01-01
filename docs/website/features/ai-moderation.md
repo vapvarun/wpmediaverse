@@ -46,6 +46,24 @@ curl -X POST https://yoursite.com/wp-json/mvs/v1/moderation/123/analyze \
 2. Review the flagged item and its AI analysis result.
 3. Click **Approve** to publish or **Reject** to move to draft.
 
+## Approve Uploads Before They Appear **(Pro)**
+
+By default a member's upload appears straight away. To check uploads first, go to **MediaVerse > Settings > Moderation** and choose **Approve uploads before they appear**:
+
+| Choice | What Happens |
+|--------|-------------|
+| Off - uploads appear at once | Uploads appear straight away. |
+| Until a member has one approved upload | New members wait until you approve one upload. After that their uploads appear straight away. |
+| Every upload, from every member | Each photo, video, audio file and document waits for a moderator. |
+
+- A waiting upload is seen only by the member who added it and by moderators. It is marked **Under review** for them, and it is in no list, search result or link for anybody else.
+- Waiting uploads are listed under **MediaVerse > Moderation > Pending Review**. The member gets a notification when you approve or reject one.
+- A file that replaces an approved one waits again. The old link shows the new file once you approve it.
+- Uploads by moderators and administrators, and files sent in messages, never wait.
+- With BuddyNext, a post waits with its files and goes live when the last one is approved. If you reject its only file and the post has no text, the post is rejected too. You can also approve the post and its files together under **BuddyNext > Moderation > Pending**. A Space's own moderators cannot approve waiting files.
+
+Uploads added before you turn this on stay visible.
+
 ## Budget Control
 
 Set a monthly spending cap at **MediaVerse > Settings > AI > Monthly AI Budget ($)**. The default is 10. MediaVerse counts an estimated $0.01 per call and stops making AI calls when the estimate reaches the budget; they resume next month. Set it to 0 for no limit. Real cost depends on the model, so also set a billing limit with your AI provider.

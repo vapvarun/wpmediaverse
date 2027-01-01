@@ -55,9 +55,10 @@ When this constant is defined, the settings page field is disabled and shows a n
 | When AI Flags Content | Hide until I review it | What happens when AI flags an upload. Shown only while AI Moderation is on. Options: **Hide until I review it** (hidden from everyone except the author and moderators until you approve it), **Reject (move to draft)**, **Delete permanently** (removes the media and its files from local and cloud storage - cannot be undone). |
 | AI Flag Criteria | All 6 categories on | Which content categories the AI flags: Nudity / sexual content, Violence / gore, Hate / harassment, Self-harm, Drugs, Spam. Unchecking all categories restores every category, so the rule can never go blank. Shown only while AI Moderation is on. |
 | Custom Flag Terms | (empty) | Optional comma-separated terms the AI should also flag beyond the built-in categories - for example `weapons, gambling, political content, competitor logos`. Shown only while AI Moderation is on. |
+| Approve uploads before they appear **(Pro)** | Off | Hold a member's first upload, or every upload, until a moderator approves it. See [AI Moderation](../features/ai-moderation.md). |
 | Auto-Hide Threshold | 3 | Number of reports before media is hidden automatically and added to the moderation queue. Set to 0 to turn this off. |
 
-The Terms of Service URL and Abuse Contact Email moved from this tab to **Settings > Mobile App** in 2.6.0.
+The Terms of Service URL and Abuse contact email moved from this tab to **Settings > Mobile App** in 2.6.0.
 
 ## Moderation Queue
 

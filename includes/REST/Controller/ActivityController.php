@@ -67,6 +67,11 @@ class ActivityController extends WP_REST_Controller {
 						'default' => 'public',
 						'enum'    => array( 'public', 'following' ),
 					),
+					'type'     => array(
+						'description' => __( 'Only this kind of activity.', 'wpmediaverse' ),
+						'type'        => 'string',
+						'enum'        => ActivityService::TYPES,
+					),
 					'per_page' => array(
 						'type'    => 'integer',
 						'default' => 20,
@@ -129,6 +134,7 @@ class ActivityController extends WP_REST_Controller {
 		$data = $this->activities->get_feed(
 			array(
 				'scope'    => $scope,
+				'type'     => (string) $request->get_param( 'type' ),
 				'user_id'  => get_current_user_id(),
 				'per_page' => \WPMediaVerse\REST\Pagination::resolve_per_page( $request ),
 				'page'     => \WPMediaVerse\REST\Pagination::resolve_page( $request ),

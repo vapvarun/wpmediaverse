@@ -52,7 +52,7 @@ class RateLimitHeadersTest extends WP_UnitTestCase {
 
 	public function test_app_login_lockout_carries_retry_after(): void {
 		for ( $i = 0; $i < 5; $i++ ) {
-			\WPMediaVerse\Auth\AppCredentials::record_failure( 'user:locked-member' );
+			\WPMediaVerse\Auth\AppCredentials::record_failure( 'typed:locked-member' );
 		}
 		$request = new \WP_REST_Request( 'POST', '/mvs/v1/auth/app-password' );
 		$request->set_param( 'username', 'locked-member' );

@@ -2778,16 +2778,12 @@ msgstr ""
 "Wordt getoond in de mobiele app onder Over. Laat leeg als je er geen hebt."
 
 #: includes/Admin/Settings/AppSettingsRegistrar.php:101
-msgid "Abuse Contact Email"
+msgid "Abuse contact email"
 msgstr "E-mailadres voor misbruikmeldingen"
 
 #: includes/Admin/Settings/AppSettingsRegistrar.php:107
-msgid ""
-"Where members can reach a person about abuse. Shown in the mobile app. Blank "
-"uses the site admin email."
+msgid "Shown in the mobile app, so people can email you about abuse. App stores ask for one. Anyone can read it, so use an address made for this. Leave blank to hide the row."
 msgstr ""
-"Waar leden iemand kunnen bereiken over misbruik. Wordt getoond in de mobiele "
-"app. Leeg laten gebruikt het e-mailadres van de sitebeheerder."
 
 #: includes/Admin/Settings/DisplaySettingsRegistrar.php:29
 msgid "Media Display"

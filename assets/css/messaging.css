@@ -13,11 +13,11 @@
 	/* Every chat colour comes from the theme-mapped --mvs-* tokens in frontend.css
 	   (Reign, BuddyX, BuddyX Pro, BuddyNext, generic themes), so the bubbles, reactions,
 	   menus and composer match the theme. The second value is only for a page without
-	   frontend.css. Basecamp 10581127036: the chat read --color-theme-primary, which
+	   frontend.css, where the chat button still shows: BuddyNext's color, then the theme's button. Basecamp 10581127036: the chat read --color-theme-primary, which
 	   Reign and BuddyX never set, so its accents stayed #0095f6 beside a themed bubble. */
-	--mvs-chat-primary: var(--mvs-primary, var(--color-theme-primary, #0b6fd0));
-	--mvs-chat-primary-text: var(--mvs-primary-text, var(--mvs-chat-primary));
-	--mvs-chat-primary-hover: var(--mvs-primary-hover, var(--color-link-hover, #0a5fb4));
+	--mvs-chat-primary: var(--mvs-primary, var(--bn-accent-solid, var(--reign-site-button-bg-color, var(--button-background-color, var(--color-theme-primary, #0b6fd0)))));
+	--mvs-chat-primary-text: var(--mvs-primary-text, var(--bn-accent-text, var(--mvs-chat-primary)));
+	--mvs-chat-primary-hover: var(--mvs-primary-hover, color-mix(in oklab, var(--mvs-chat-primary) 82%, #000));
 	--mvs-chat-bg: var(--mvs-bg, var(--color-theme-body, #fff));
 	/* Derived, not a theme surface: Reign gives every surface the body colour, which
 	   would leave hover states and chips invisible against the panel. */
@@ -28,10 +28,10 @@
 	/* Filled controls and the sent bubble carry text, so they take the button pair from
 	 * frontend.css (fill darkened until its text reaches 4.5:1). Without frontend.css the
 	 * fallback #0b6fd0 keeps white at 5.3:1; #0095f6 was 3.2. */
-	--mvs-chat-fill: var(--mvs-btn-primary-bg, #0b6fd0);
-	--mvs-chat-on-fill: var(--mvs-btn-primary-fg, #fff);
-	--mvs-chat-fill-hover: var(--mvs-btn-primary-bg-hover, #0a5fb4);
-	--mvs-chat-on-fill-hover: var(--mvs-btn-primary-fg-hover, #fff);
+	--mvs-chat-fill: var(--mvs-btn-primary-bg, var(--bn-accent-solid, var(--reign-site-button-bg-color, var(--button-background-color, var(--color-theme-primary, #0b6fd0)))));
+	--mvs-chat-on-fill: var(--mvs-btn-primary-fg, var(--bn-accent-fg, var(--reign-site-button-text-color, var(--button-text-color, #fff))));
+	--mvs-chat-fill-hover: var(--mvs-btn-primary-bg-hover, color-mix(in oklab, var(--mvs-chat-fill) 82%, #000));
+	--mvs-chat-on-fill-hover: var(--mvs-btn-primary-fg-hover, var(--mvs-chat-on-fill));
 	--mvs-chat-bubble-sent: var(--mvs-chat-fill);
 	--mvs-chat-bubble-sent-text: var(--mvs-chat-on-fill);
 	--mvs-chat-bubble-received: color-mix(in srgb, var(--mvs-chat-text) 9%, var(--mvs-chat-bg));
@@ -917,9 +917,8 @@ body:has(.mvs-chat-root--left) .mvs-fab-container {
 	background: var(--mvs-chat-bg);
 	border-radius: 20px;
 	box-shadow: var(--mvs-chat-shadow);
-	padding: 4px 8px;
-	display: flex;
-	gap: 4px;
+	padding: 4px;
+	display: flex; /* No gap: your own message has ten buttons and the panel is 360px wide. */
 	z-index: 10;
 }
 
@@ -1031,7 +1030,12 @@ body:has(.mvs-chat-root--left) .mvs-fab-container {
 	font-size: 24px;
 }
 
+.mvs-chat-msg__file > span:last-child {
+	min-width: 0;
+}
+
 .mvs-chat-msg__file-name {
+	display: block;
 	font-size: 13px;
 	font-weight: 500;
 	overflow: hidden;

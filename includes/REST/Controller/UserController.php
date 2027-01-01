@@ -249,7 +249,8 @@ class UserController extends WP_REST_Controller {
 		$user_id = $request->get_param( 'id' );
 		$user    = get_userdata( $user_id );
 
-		if ( ! $user ) {
+		// A member paused for deletion is hidden from everyone but themselves and the site's moderators.
+		if ( ! $user || \WPMediaVerse\Services\AccountDeletionService::hidden_from_viewer( (int) $user->ID ) ) {
 			return new WP_Error( 'mvs_user_not_found', __( 'User not found.', 'wpmediaverse' ), array( 'status' => 404 ) );
 		}
 
@@ -402,7 +403,7 @@ class UserController extends WP_REST_Controller {
 		$user_query = new \WP_User_Query(
 			array(
 				// In the query, so the pages and the total agree.
-				'exclude'        => $current_id ? \WPMediaVerse\Core\Plugin::container()->get( 'reports' )->get_blocked_either_way_ids( $current_id ) : array(),
+				'exclude'        => \WPMediaVerse\Core\Plugin::container()->get( 'reports' )->get_blocked_either_way_ids( $current_id ),
 				'meta_query'     => array( // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_query -- one NOT EXISTS on an indexed key.
 					array(
 						'key'     => 'mvs_suspended',

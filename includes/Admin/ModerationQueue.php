@@ -109,6 +109,8 @@ class ModerationQueue {
 		}
 
 		$user_id = get_current_user_id();
+		// The forms post to the tab they are on: go back to it, so a moderator can work down the queue.
+		$tab = isset( $_GET['tab'] ) ? array( 'tab' => sanitize_key( $_GET['tab'] ) ) : array(); // phpcs:ignore WordPress.Security.NonceVerification.Recommended
 
 		// Bulk actions.
 		if ( isset( $_POST['mvs_bulk_action'] ) && isset( $_POST['mvs_bulk_ids'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Missing
@@ -129,6 +131,9 @@ class ModerationQueue {
 			$count       = 0;
 
 			foreach ( $ids as $media_id ) {
+				if ( ! \WPMediaVerse\Services\PrivacyService::staff_sees( $user_id, $media_id ) ) {
+					continue; // A private item nobody reported is not in a site moderator's queue.
+				}
 				if ( 'bulk_approve' === $bulk_action ) {
 					$this->moderation->approve( $media_id, $user_id );
 					++$count;
@@ -146,7 +151,7 @@ class ModerationQueue {
 						'page'    => self::PAGE_SLUG,
 						'updated' => $redirect_action,
 						'count'   => $count,
-					),
+					) + $tab,
 					admin_url( 'admin.php' )
 				)
 			);
@@ -165,7 +170,7 @@ class ModerationQueue {
 		$action   = sanitize_text_field( wp_unslash( $_POST['mvs_moderation_action'] ) );
 		$media_id = isset( $_POST['media_id'] ) ? absint( $_POST['media_id'] ) : 0;
 
-		if ( ! $media_id ) {
+		if ( ! $media_id || ! \WPMediaVerse\Services\PrivacyService::staff_sees( $user_id, $media_id ) ) {
 			return;
 		}
 
@@ -184,7 +189,7 @@ class ModerationQueue {
 				array(
 					'page'    => self::PAGE_SLUG,
 					'updated' => $action,
-				),
+				) + $tab,
 				admin_url( 'admin.php' )
 			)
 		);

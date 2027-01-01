@@ -209,6 +209,7 @@ All Action Scheduler jobs are in group `mvs`. Retention is the rule in 3.8.
 | `mvs_cloud_repatriate_media` | media made non-public while its bytes sit on the cloud driver | 1 per media, deduped (pending only) | `{ media_id }` |
 | `mvs_user_deletion_cascade` | member deleted | 1, continues per 100 media | `[ user_id ]` or `[ user_id, rest ]` |
 | `mvs_user_deletion_purge` | member deleted | 1 | `[ user_id ]` |
+| `mvs_erase_user` | a member's own deletion (after the 7-day wait) or any user deleted | 1 pending per member (unique), continues per page of 100 rows, 5 s apart; a page retries 3 times, then logs | `[ user_id, blog_id ]` |
 | `mvs_tag_merge_batch` | large tag merge in admin | 1, continues per batch | `[ source, target, offset ]` |
 | `mvs_tag_forget_batch` | tag deleted | 1 per `FORGET_BATCH` items (first runs inline) | `[ name, ids ]` (exception 3.2) |
 | `mvs_close_orphan_reports` | migration v46 | 1, continues per 500 reports | `[ cursor ]` |
@@ -336,7 +337,7 @@ The last column says what repairs a job if it is lost anyway.
 | `mvs_pro_transcribe_media` (Pro) | a member asked for captions | delete the captions, then generate again |
 | `mvs_cloud_repatriate_media` | finishes a privacy change already made | manual `wp mvs migrate-storage --from=<cloud> --to=local --include-non-public --media-id=<id>`; nothing finds which |
 | `mvs_rotate_media_files` | finishes a privacy tightening, trash or rejection; old direct URLs stay valid until it runs | **none** |
-| `mvs_user_deletion_cascade`, `mvs_user_deletion_purge` | finishes a member deletion; the user id lives only here | **none** (the eraser needs the user to exist) |
+| `mvs_user_deletion_cascade`, `mvs_user_deletion_purge`, `mvs_erase_user` | finishes a member deletion; the user id lives only here | **none** (the eraser needs the user to exist) |
 | `mvs_term_names_refresh` | finishes a category or tag change; the list of items lives only here | rename the term and back |
 | `mvs_category_names_repair` | the 2.8.2 check of stored category names runs once | rename the category and back |
 | `mvs_tag_forget_batch` | finishes a tag deletion; the name lives only here | **none** |

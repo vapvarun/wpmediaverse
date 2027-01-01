@@ -20,7 +20,7 @@ Group your own uploads into an album - tell a story, document a trip, or build a
 3. Choose a privacy level: Public, Members, Followers, Friends (only when BuddyPress friends is active), or Only me
 4. Under **Select Media**, click thumbnails to pick photos from your uploads - select as many as you like. Click **Set Cover** on a photo to make it the cover
 5. Click **Create** - your album is live and appears on your profile
-6. To change it later, open **Edit Album**, adjust the details or the media, and click **Save**. The window opens with the album's current photos already selected. On the album page, **Add Media** adds more photos
+6. To change it later, open **Edit Album**, adjust the details or the media, and click **Save**. The window opens with the album's current photos already selected. On the album page, **Add Media** adds more photos. **Reorder** lets you drag them into order or move them with the arrow buttons, which also work with a keyboard and on a phone; each move is saved. Choose **Done** when finished. A playlist keeps the order its tracks were added in
 7. To share your album, copy the album link from the album page and send it to anyone
 
 ![Albums tab in My Media with the Create Album button](../images/my-media-albums.webp)

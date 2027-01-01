@@ -159,7 +159,8 @@ class CollectionService {
 		$is_public = 'public' === (string) $repo->get( $media_id, 'privacy' );
 
 		// A story is a 24 hour post, never collected.
-		$allowed = $is_media && ( $is_own || $is_public ) && 'story' !== (string) $repo->get( $media_id, 'status' );
+		$allowed = $is_media && ( $is_own || $is_public ) && 'story' !== (string) $repo->get( $media_id, 'status' )
+			&& PrivacyService::can_take_part( $media_id, $curator_id );
 
 		/**
 		 * Filters whether a media item may join a collection.

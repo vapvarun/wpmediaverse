@@ -62,12 +62,12 @@ Duplicate detection checks only the member's own uploads; a file another member 
 |---|---|---|---|
 | `mvs_app_password_login` | App Login | boolean | `true` |
 | `mvs_terms_url` | Terms of Service URL | string | *(empty)* |
-| `mvs_abuse_contact_email` | Abuse Contact Email | string | *(empty - uses the site admin email)* |
+| `mvs_abuse_contact_email` | Abuse contact email | string | *(empty - the app hides its Report a problem row, and while the app is on the Mobile App tab shows a note asking for one; never the site admin email)* |
 | `mvs_eula_url` | EULA URL - no screen control since 2.6.0 (set in code/WP-CLI) | string | *(empty - standard Apple licence)* |
 
-All four are on the **Mobile App** tab since 2.6.0. App Sign-In moved there from General, and the Terms of Service URL and Abuse Contact Email moved from Moderation.
+All four are on the **Mobile App** tab since 2.6.0. App Sign-In moved there from General, and the Terms of Service URL and Abuse contact email moved from Moderation.
 
-`mvs_app_password_login` controls whether members may exchange their WordPress password for an Application Password to sign in to a mobile app. Turn it off when you require everyone through the interactive login - for example when you enforce two-factor authentication. Also filterable at runtime via `mvs_app_password_login_enabled`.
+`mvs_app_password_login` controls whether members may exchange their WordPress password for an Application Password to sign in to a mobile app. Turn it off when you require everyone through the interactive login - for example when you enforce two-factor authentication. Also filterable at runtime via `mvs_app_password_login_enabled`. Whatever this says, administrators and editors, members with two-factor login from BuddyNext, Two Factor, Wordfence Login Security, WP 2FA, Solid Security, All-In-One Security, Shield, miniOrange or Loginizer (the last two count when two-factor is on for the site; a plugin that cannot answer counts as yes), and every member on a site where another plugin owns sign-in always get a 409 (`mvs_second_factor`) and log in on the website; if you use any other two-factor plugin, turn App Login off or add it through the `mvs_app_password_requires_interactive` filter (`$needs`, `$user`). The route is also closed while the app is off (Pro not active or licence not valid), the same rule as `app_enabled` on `/app/config`. A login over 100 characters, or one WordPress would rewrite (HTML entities; surrounding spaces are trimmed), is refused with the usual wrong-login answer. Only wrong tries count against the lockout: 5 for one typed login and 30 for one address, in 15 minutes. Correct logins never count, so many members on one shared network can log in.
 
 ### Display
 
@@ -92,8 +92,8 @@ All four are on the **Mobile App** tab since 2.6.0. App Sign-In moved there from
 | `mvs_messaging_enabled` | Messages (turn on private messages) | boolean | `true` |
 | `mvs_dm_access` | Who can send messages | string | `everyone` |
 | `mvs_dm_min_age` | Minimum Account Age (days) | integer | `0` |
-| `mvs_chat_panel_visibility` | Chat Panel Visibility (hidden while BuddyNext is active) | string | `everywhere` |
-| `mvs_chat_position` | Chat Button Position (hidden while BuddyNext is active) | string | `right` |
+| `mvs_chat_panel_visibility` | Chat Panel Visibility | string | `everywhere` |
+| `mvs_chat_position` | Chat Button Position | string | `right` |
 | `mvs_show_online_status` | Online Status Visibility | string | `everyone` |
 | `mvs_comment_edit_window` | *(no settings field - filterable)* | integer | `900` (15 minutes) |
 
@@ -107,6 +107,7 @@ All four are on the **Mobile App** tab since 2.6.0. App Sign-In moved there from
 |---|---|---|---|
 | `mvs_guidelines_url` | Community Guidelines URL | string | *(empty)* |
 | `mvs_enable_reports` | Member Reporting | boolean | `true` |
+| `mvs_upload_approval` (Pro) | Approve uploads before they appear | string: `off`, `first`, `all` | `off` |
 | `mvs_report_auto_hide_threshold` | Auto-Hide Threshold | integer | `3` |
 | `mvs_ai_auto_moderate` | AI Moderation | boolean | `false` |
 | `mvs_moderation_auto_action` | When AI Flags Content | string | `flag` |

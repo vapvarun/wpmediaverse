@@ -53,7 +53,7 @@ $mvs_classes = trim(
 		)
 	)
 );
-$wrapper = get_block_wrapper_attributes( array( 'class' => $mvs_classes ) );
+$wrapper = empty( $mvs_shortcode_context ) ? get_block_wrapper_attributes( array( 'class' => $mvs_classes ) ) : 'class="' . esc_attr( $mvs_classes ) . '"';
 
 // A block-configuration notice is shown to editors and NOBODY else: a visitor
 // gets nothing rather than an instruction meant for whoever placed the block —

@@ -2503,12 +2503,12 @@ msgid "Shown in the mobile app under About. Leave blank if you have none."
 msgstr "モバイルアプリの「このアプリについて」に表示されます。ない場合は空欄のままにしてください。"
 
 #: includes/Admin/Settings/AppSettingsRegistrar.php:101
-msgid "Abuse Contact Email"
+msgid "Abuse contact email"
 msgstr "不正利用の連絡先メール"
 
 #: includes/Admin/Settings/AppSettingsRegistrar.php:107
-msgid "Where members can reach a person about abuse. Shown in the mobile app. Blank uses the site admin email."
-msgstr "不正利用について担当者に連絡できる宛先です。モバイルアプリに表示されます。空欄の場合は、サイト管理者のメールアドレスが使われます。"
+msgid "Shown in the mobile app, so people can email you about abuse. App stores ask for one. Anyone can read it, so use an address made for this. Leave blank to hide the row."
+msgstr ""
 
 #: includes/Admin/Settings/DisplaySettingsRegistrar.php:29
 msgid "Media Display"

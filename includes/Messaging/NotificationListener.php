@@ -31,8 +31,22 @@ class NotificationListener {
 	 */
 	public function init(): void {
 		add_action( 'mvs_message_sent', array( $this, 'on_message_sent' ), 10, 5 );
+		add_action( 'mvs_message_deleted', array( $this, 'on_message_deleted' ) );
 
 		$this->init_privacy();
+	}
+
+	/**
+	 * A removed message no longer counts as unread for anyone in its conversation.
+	 *
+	 * @since 2.8.3
+	 *
+	 * @param int $message_id Message ID.
+	 */
+	public function on_message_deleted( int $message_id ): void {
+		foreach ( $this->service->get_participants( $this->service->get_message_conversation_id( $message_id ) ) as $participant ) {
+			delete_transient( 'mvs_dm_unread_' . $participant['id'] );
+		}
 	}
 
 	/**
@@ -147,6 +161,10 @@ class NotificationListener {
 	 * @return array
 	 */
 	public function erase_data( string $email_address, int $page = 1 ): array {
+		$hold = \WPMediaVerse\Services\AccountDeletionService::eraser_hold( $email_address, false ); // The member's own deletion is waiting.
+		if ( $hold ) {
+			return $hold;
+		}
 		$user = get_user_by( 'email', $email_address );
 		if ( ! $user ) {
 			return array(

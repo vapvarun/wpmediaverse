@@ -42,7 +42,7 @@ Follows, reactions, comments with mentions, favorites, sharing, and reporting. M
 
 **Direct messages built in**
 
-One-to-one and group conversations, with media attachments, voice messages, read receipts, message requests, archiving, and per-member controls over who may start a conversation. No second plugin.
+One-to-one and group conversations, with media attachments, voice messages, message requests, archiving, and per-member controls over who may start a conversation. No second plugin.
 
 **Moderation that scales past friendly**
 

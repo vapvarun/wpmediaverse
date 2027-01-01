@@ -93,6 +93,56 @@ class BigSiteMessagingAdminTest extends WP_UnitTestCase {
 	}
 
 	/**
+	 * The live poll and its reaction sweep read reactions for all their rows at once:
+	 * 12 reacted messages cost what 3 do.
+	 */
+	public function test_poll_and_reaction_sweep_query_count_does_not_grow_with_message_count(): void {
+		$this->assertSame( $this->poll_costs( 3 ), $this->poll_costs( 12 ) );
+	}
+
+	/**
+	 * Queries poll() and poll_reaction_updates() run for a thread of $count reacted messages.
+	 *
+	 * @param int $count Messages.
+	 * @return array{poll:int, sweep:int}
+	 */
+	private function poll_costs( int $count ): array {
+		global $wpdb;
+		$service      = Plugin::container()->get( 'messaging' );
+		$author       = self::factory()->user->create();
+		$other        = self::factory()->user->create();
+		$conversation = $service->find_or_create_conversation( $author, $other );
+		$ids          = array();
+		for ( $i = 0; $i < $count; $i++ ) {
+			$message = $service->send_message( (int) $conversation['conversation_id'], $author, array( 'content' => 'msg ' . $i ) );
+			$ids[]   = (int) $message['message_id'];
+			$service->add_reaction( (int) $message['message_id'], $other, 'love' );
+		}
+		$since = gmdate( 'Y-m-d H:i:s', time() - HOUR_IN_SECONDS );
+
+		$before = $wpdb->num_queries;
+		$polled = $service->poll( $other, $since );
+		$poll   = $wpdb->num_queries - $before;
+
+		// Old messages that changed since the cursor are the sweep's rows.
+		$ids_in = implode( ',', $ids );
+		$wpdb->query( "UPDATE {$wpdb->prefix}mvs_messages SET created_at = DATE_SUB( UTC_TIMESTAMP(), INTERVAL 2 HOUR ), updated_at = UTC_TIMESTAMP() WHERE id IN ({$ids_in})" ); // phpcs:ignore WordPress.DB
+		$before = $wpdb->num_queries;
+		$swept  = $service->poll_reaction_updates( $other, $since );
+		$sweep  = $wpdb->num_queries - $before;
+
+		$this->assertCount( $count, $polled );
+		$this->assertCount( $count, $swept );
+		foreach ( array_merge( $polled, $swept ) as $row ) {
+			$this->assertNotEmpty( is_array( $row ) ? $row['reactions'] : $row->reactions, 'Every fixture message carries its reaction.' );
+		}
+		return array(
+			'poll'  => $poll,
+			'sweep' => $sweep,
+		);
+	}
+
+	/**
 	 * Deleting a user with media schedules the cascade batch instead of
 	 * running `delete_cascade()` inline on the `deleted_user` request.
 	 *
@@ -132,7 +182,7 @@ class BigSiteMessagingAdminTest extends WP_UnitTestCase {
 			}
 		);
 
-		as_unschedule_all_actions( UserDeletionService::CASCADE_HOOK );
+		as_unschedule_all_actions( \WPMediaVerse\Services\AccountDeletionService::ERASE_HOOK );
 
 		Plugin::container()->get( 'user_deletion' )->handle_user_deletion( $author );
 
@@ -144,8 +194,8 @@ class BigSiteMessagingAdminTest extends WP_UnitTestCase {
 			'delete_cascade() must not run inline on the deleted_user request when Action Scheduler is available — it must be batched.'
 		);
 		$this->assertNotFalse(
-			as_next_scheduled_action( UserDeletionService::CASCADE_HOOK ),
-			'Deleting a user must schedule the cascade batch rather than silently doing nothing.'
+			as_next_scheduled_action( \WPMediaVerse\Services\AccountDeletionService::ERASE_HOOK ),
+			'Deleting a user must schedule the paged delete job rather than silently doing nothing.'
 		);
 
 		// Don't leave a live job pointed at this fixture author for whatever
@@ -154,18 +204,15 @@ class BigSiteMessagingAdminTest extends WP_UnitTestCase {
 	}
 
 	/**
-	 * A batch over the per-run cap reschedules the remainder instead of
-	 * processing everything inline — and running a batch actually deletes.
+	 * A cascade job queued before 2.8.3 lands on the one paged delete job of the member, nothing deleted inline.
 	 */
-	public function test_user_deletion_batch_processes_and_reschedules_remainder(): void {
+	public function test_legacy_cascade_job_lands_on_the_paged_delete_job(): void {
 		if ( ! function_exists( 'as_next_scheduled_action' ) || ! function_exists( 'as_unschedule_all_actions' ) ) {
 			$this->markTestSkipped( 'Action Scheduler not loaded.' );
 		}
 
-		$service = Plugin::container()->get( 'user_deletion' );
-		$repo    = Plugin::container()->get( 'media_repository' );
-		$author  = self::factory()->user->create();
-
+		$repo     = Plugin::container()->get( 'media_repository' );
+		$author   = self::factory()->user->create();
 		$media_id = (int) $repo->insert(
 			array(
 				'title'       => 'Batch fixture',
@@ -174,23 +221,13 @@ class BigSiteMessagingAdminTest extends WP_UnitTestCase {
 				'file_url'    => 'https://example.com/wp-content/uploads/wpmediaverse/2026/09/batch-fixture.jpg',
 			)
 		);
+		as_unschedule_all_actions( \WPMediaVerse\Services\AccountDeletionService::ERASE_HOOK );
 
-		// 150 ids: a real one plus 149 already-gone ones. delete_cascade() is
-		// a no-op on a missing row (deletes 0 child rows, still returns true —
-		// MediaRepository::delete_cascade()), so the padding proves the batch
-		// cap without needing 150 real uploads.
-		$media_ids   = array_merge( array( $media_id ), range( 900001, 900001 + 148 ) );
-		$this->assertCount( 150, $media_ids );
+		do_action( UserDeletionService::CASCADE_HOOK, $author, array( $media_id ) );
 
-		as_unschedule_all_actions( UserDeletionService::CASCADE_HOOK );
-
-		$service->process_cascade_batch( $author, $media_ids );
-
-		$this->assertFalse( $repo->exists( $media_id ), 'The real media item in the first batch must be deleted.' );
-		$this->assertNotFalse(
-			as_next_scheduled_action( UserDeletionService::CASCADE_HOOK ),
-			'150 ids is more than one batch (100) — the remainder must be rescheduled, not dropped.'
-		);
+		$this->assertTrue( $repo->exists( $media_id ), 'Nothing is deleted inline.' );
+		$this->assertNotFalse( as_next_scheduled_action( \WPMediaVerse\Services\AccountDeletionService::ERASE_HOOK, array( $author, get_current_blog_id() ) ), 'The member\'s paged delete job is queued.' );
+		as_unschedule_all_actions( \WPMediaVerse\Services\AccountDeletionService::ERASE_HOOK );
 	}
 
 	/**
@@ -224,8 +261,8 @@ class BigSiteMessagingAdminTest extends WP_UnitTestCase {
 			)
 		);
 
-		$activity_id  = 555001;
-		$activity_obj = new \stdClass();
+		$activity_id      = 555001;
+		$activity_obj     = new \stdClass();
 		$activity_obj->id = $activity_id;
 
 		add_filter( 'mvs_activity_media_ids', fn() => array( $media_id ) );

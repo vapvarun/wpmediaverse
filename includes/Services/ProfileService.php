@@ -535,6 +535,7 @@ class ProfileService {
 		$attachment_id = wp_insert_attachment(
 			array(
 				'post_title'     => sprintf( 'MVS Avatar - User %d', $user_id ),
+				'post_author'    => $user_id,
 				'post_mime_type' => $upload['type'],
 				'post_status'    => 'inherit',
 			),
@@ -553,11 +554,7 @@ class ProfileService {
 		);
 		wp_update_attachment_metadata( $attachment_id, $metadata );
 
-		// Delete old avatar attachment if exists.
-		$old_avatar_id = $this->get_custom_avatar_id( $user_id );
-		if ( $old_avatar_id ) {
-			wp_delete_attachment( $old_avatar_id, true );
-		}
+		self::delete_avatar_file( $this->get_custom_avatar_id( $user_id ), $user_id );
 
 		// Store new avatar.
 		update_user_meta( $user_id, self::AVATAR_META_KEY, $attachment_id );
@@ -576,6 +573,24 @@ class ProfileService {
 	}
 
 	/**
+	 * Delete a member's avatar file, only when it is their own attachment on this site.
+	 *
+	 * The avatar meta is network-wide on multisite and can name any id, so the file goes only on the site that
+	 * holds it, as theirs; anything else stays.
+	 *
+	 * @param int $attachment_id Attachment the avatar meta names.
+	 * @param int $user_id       Member.
+	 * @return bool Whether a file was deleted.
+	 */
+	public static function delete_avatar_file( int $attachment_id, int $user_id ): bool {
+		$file = $attachment_id ? get_post( $attachment_id ) : null;
+		if ( ! $file || 'attachment' !== $file->post_type || (int) $file->post_author !== $user_id ) {
+			return false;
+		}
+		return (bool) wp_delete_attachment( $attachment_id, true );
+	}
+
+	/**
 	 * Delete the custom avatar for a user (reverts to Gravatar).
 	 *
 	 * @since 1.1.0
@@ -590,7 +605,7 @@ class ProfileService {
 			return false;
 		}
 
-		wp_delete_attachment( $attachment_id, true );
+		self::delete_avatar_file( $attachment_id, $user_id );
 		delete_user_meta( $user_id, self::AVATAR_META_KEY );
 
 		/**
@@ -706,9 +721,8 @@ class ProfileService {
 	public function get_custom_avatar_id( int $user_id ): int {
 		$id = (int) get_user_meta( $user_id, self::AVATAR_META_KEY, true );
 
-		// Verify attachment still exists.
+		// The meta is network-wide on multisite: a picture held by another site is missing here, not gone.
 		if ( $id && ! wp_attachment_is_image( $id ) ) {
-			delete_user_meta( $user_id, self::AVATAR_META_KEY );
 			return 0;
 		}
 

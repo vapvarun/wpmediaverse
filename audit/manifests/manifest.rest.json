@@ -153,6 +153,16 @@
         "file": "includes/Messaging/MessagingController.php:228"
       },
       {
+        "route": "/mvs/v1/messages/(?P<id>\\d+)",
+        "methods": [
+          "PATCH"
+        ],
+        "handler": "MessagingController::edit_message",
+        "permission": "check_auth",
+        "purpose": "Delete a message",
+        "file": "includes/Messaging/MessagingController.php:228"
+      },
+      {
         "route": "/mvs/v1/messages/(?P<id>\\d+)/reactions",
         "methods": [
           "DELETE"
@@ -203,14 +213,44 @@
         "file": "includes/Messaging/MessagingController.php:354"
       },
       {
+        "route": "/mvs/v1/account/delete",
+        "methods": [
+          "POST"
+        ],
+        "handler": "AccountController::delete_account",
+        "permission": "auth_check",
+        "purpose": "Start the caller's own account deletion: password -> 200 scheduled (403 mvs_bad_password, 429); method=email -> core emails its confirmation link, 200 pending",
+        "file": "includes/REST/Controller/AccountController.php:61"
+      },
+      {
+        "route": "/mvs/v1/account/delete",
+        "methods": [
+          "GET"
+        ],
+        "handler": "AccountController::get_status",
+        "permission": "auth_check",
+        "purpose": "Where the caller's own deletion stands: active, scheduled (date, can_cancel) or deleting",
+        "file": "includes/REST/Controller/AccountController.php:61"
+      },
+      {
+        "route": "/mvs/v1/account/delete/cancel",
+        "methods": [
+          "POST"
+        ],
+        "handler": "AccountController::cancel_deletion",
+        "permission": "auth_check",
+        "purpose": "Cancel the caller's pending account deletion",
+        "file": "includes/REST/Controller/AccountController.php:78"
+      },
+      {
         "route": "/mvs/v1/me",
         "methods": [
           "DELETE"
         ],
         "handler": "AccountController::delete_account",
         "permission": "auth_check",
-        "purpose": "Request deletion of the caller's own account (password + literal DELETE confirmation)",
-        "file": "includes/REST/Controller/AccountController.php:68"
+        "purpose": "Start the caller's own account deletion with the account password (2.1 name of POST /account/delete)",
+        "file": "includes/REST/Controller/AccountController.php:89"
       },
       {
         "route": "/mvs/v1/me/deletion",
@@ -220,7 +260,7 @@
         "handler": "AccountController::cancel_deletion",
         "permission": "auth_check",
         "purpose": "Cancel a pending account-deletion request",
-        "file": "includes/REST/Controller/AccountController.php:91"
+        "file": "includes/REST/Controller/AccountController.php:99"
       },
       {
         "route": "/mvs/v1/me/deletion",
@@ -230,7 +270,7 @@
         "handler": "AccountController::get_status",
         "permission": "auth_check",
         "purpose": "Status of a pending account-deletion request",
-        "file": "includes/REST/Controller/AccountController.php:91"
+        "file": "includes/REST/Controller/AccountController.php:99"
       },
       {
         "route": "/mvs/v1/feed",

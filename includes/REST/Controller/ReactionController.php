@@ -182,6 +182,10 @@ class ReactionController extends WP_REST_Controller {
 			return new WP_Error( 'mvs_invalid_type', __( 'Invalid reaction type.', 'wpmediaverse' ), array( 'status' => 400 ) );
 		}
 
+		if ( ! ReactionService::can_react( (int) $media_id, get_current_user_id() ) ) {
+			return new WP_Error( 'mvs_reactions_closed', __( 'This item is closed to new reactions.', 'wpmediaverse' ), array( 'status' => 403 ) );
+		}
+
 		$result = $this->reactions->toggle( $media_id, get_current_user_id(), $reaction_type );
 
 		/**

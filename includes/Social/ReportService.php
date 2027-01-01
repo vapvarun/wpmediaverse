@@ -242,8 +242,9 @@ class ReportService {
 		 * @param string $target_type Target type.
 		 * @param int    $target_id   Target ID.
 		 * @param string $reason      Report reason.
+		 * @param string $details     What the member wrote with it. Since 2.8.3.
 		 */
-		do_action( 'mvs_report_submitted', $report_id, $reporter_id, $target_type, $target_id, $reason );
+		do_action( 'mvs_report_submitted', $report_id, $reporter_id, $target_type, $target_id, $reason, sanitize_textarea_field( $details ) );
 
 		return $report_id;
 	}
@@ -311,7 +312,12 @@ class ReportService {
 				? __( '"%1$s" from %2$s (deleted by the sender)', 'wpmediaverse' )
 				/* translators: 1: message excerpt, 2: sender name. */
 				: __( '"%1$s" from %2$s', 'wpmediaverse' );
-			return array( sprintf( $label, $preview['content'], $preview['sender'] ), '', __( 'Message', 'wpmediaverse' ) );
+			$label = sprintf( $label, $preview['content'], $preview['sender'] );
+			if ( $preview['earlier'] ) {
+				/* translators: %s: the message's wording before each edit, separated by " / ". */
+				$label .= ' ' . sprintf( __( '(edited, before: %s)', 'wpmediaverse' ), implode( ' / ', $preview['earlier'] ) );
+			}
+			return array( $label, '', __( 'Message', 'wpmediaverse' ) );
 		}
 
 		$user = get_userdata( $id );
@@ -487,15 +493,16 @@ class ReportService {
 	 * @param string $target_type Target type.
 	 * @param int    $target_id   Target id.
 	 * @param string $status      resolved | dismissed.
+	 * @param int[]  $reporters   Only the reports of these members; empty for everyone's. Since 2.8.3.
 	 * @return int Rows closed.
 	 */
-	public function close_pending_for_target( string $target_type, int $target_id, string $status ): int {
+	public function close_pending_for_target( string $target_type, int $target_id, string $status, array $reporters = array() ): int {
 		if ( ! in_array( $status, array( 'resolved', 'dismissed' ), true ) ) {
 			return 0;
 		}
 
 		$closed = 0;
-		foreach ( ( new \WPMediaVerse\Repository\ReportRepository() )->pending_ids_for_target( $target_type, $target_id ) as $id ) {
+		foreach ( ( new \WPMediaVerse\Repository\ReportRepository() )->pending_ids_for_target( $target_type, $target_id, $reporters ) as $id ) {
 			$closed += $this->update_status( $id, $status ) ? 1 : 0;
 		}
 
@@ -647,6 +654,11 @@ class ReportService {
 	public function is_blocked_either_way( int $user_a, int $user_b ): bool {
 		// This order loads $user_a's relations once and both answers come from them, so a list asking about one member
 		// against many costs one query. Callers pass the constant side first.
+		// A member paused for deletion is out of reach both ways: no follows, no messages in new or existing threads.
+		$paused = \WPMediaVerse\Services\AccountDeletionService::paused_ids();
+		if ( $paused && $user_a !== $user_b && array_intersect( array( $user_a, $user_b ), $paused ) ) {
+			return true;
+		}
 		return $this->is_blocked( $user_b, $user_a ) || $this->is_blocked( $user_a, $user_b );
 	}
 
@@ -694,14 +706,16 @@ class ReportService {
 	 *
 	 * @since 2.6.0
 	 *
-	 * @param int $user_id User ID.
+	 * @since 2.8.3 Asked for a visitor (0) too: they block nobody, but a community plugin may hide members from everyone.
+	 *
+	 * @param int $user_id User ID, 0 for a visitor.
 	 * @return int[]
 	 */
 	public function get_blocked_either_way_ids( int $user_id ): array {
 		global $wpdb;
 
 		$table = $wpdb->prefix . 'mvs_blocks';
-		$ids   = $wpdb->get_col( // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+		$ids   = $user_id <= 0 ? array() : $wpdb->get_col( // phpcs:ignore WordPress.DB.DirectDatabaseQuery
 			$wpdb->prepare(
 				"SELECT blocked_id FROM {$table} WHERE blocker_id = %d UNION SELECT blocker_id FROM {$table} WHERE blocked_id = %d", // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
 				$user_id,
@@ -720,9 +734,12 @@ class ReportService {
 		 * @since 2.7.0
 		 *
 		 * @param int[] $ids     Member ids in a block relationship with the viewer.
-		 * @param int   $user_id The viewer.
+		 * @param int   $user_id The viewer, 0 for a visitor.
 		 */
 		$ids = (array) apply_filters( 'mvs_blocked_either_way_ids', $ids, $user_id );
+
+		// A member paused for deletion is hidden from everyone else, the same way.
+		$ids = array_merge( $ids, array_diff( \WPMediaVerse\Services\AccountDeletionService::paused_ids(), array( $user_id ) ) );
 
 		return array_values( array_unique( array_map( 'intval', $ids ) ) );
 	}

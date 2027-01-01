@@ -147,7 +147,7 @@ class Plugin {
 	private static function card_builders_i18n(): array {
 		return array(
 			'timeZone'     => TemplateHelpers::display_timezone(),
-			'deleteMedia'  => __( 'Delete media', 'wpmediaverse' ),
+			'deleteMedia'  => __( 'Delete post', 'wpmediaverse' ),
 			'video'        => __( 'Video', 'wpmediaverse' ),
 			'viewMedia'    => __( 'View media', 'wpmediaverse' ),
 			'stats'        => __( 'Stats', 'wpmediaverse' ),
@@ -557,6 +557,13 @@ class Plugin {
 	private static function register_rest_layer(): void {
 		// Register REST API routes.
 		add_action( 'rest_api_init', array( self::class, 'register_rest_routes' ) );
+		// A request signed in with an application password never gets website login cookies.
+		add_action(
+			'application_password_did_authenticate',
+			static function (): void {
+				add_filter( 'send_auth_cookies', array( \WPMediaVerse\Auth\AppCredentials::class, 'block_auth_cookies' ), PHP_INT_MAX );
+			}
+		);
 		\WPMediaVerse\REST\ArgValidation::register();
 
 		// Block/suspension gate for every write route in both namespaces. Runs at
@@ -1660,7 +1667,7 @@ class Plugin {
 					'tooLarge'     => sprintf(
 						/* translators: %s: size limit, e.g. "100 MB". */
 						__( 'This file is larger than %s, the most this site accepts.', 'wpmediaverse' ),
-						size_format( \WPMediaVerse\Core\SettingsHelper::get_max_upload_size( get_current_user_id() ) )
+						\WPMediaVerse\Core\SettingsHelper::max_upload_size_label( get_current_user_id() )
 					),
 					'typeRefused'  => __( 'This file type is not allowed.', 'wpmediaverse' ),
 					/* translators: 1: why the files were left out, 2: comma-separated file names. */
@@ -1700,6 +1707,39 @@ class Plugin {
 			MVS_PLUGIN_URL . 'assets/css/frontend/load-more.css',
 			array(),
 			self::asset_version( 'assets/css/frontend/load-more.css' )
+		);
+	}
+
+	/**
+	 * The album reorder control's script and its words. Registered only; an album page enqueues it.
+	 *
+	 * @since 2.8.3
+	 */
+	private static function register_album_order_script(): void {
+		wp_register_script(
+			'mvs-album-order',
+			MVS_PLUGIN_URL . 'assets/js/frontend/album-order.js',
+			array( 'mvs-rest' ),
+			self::asset_version( 'assets/js/frontend/album-order.js' ),
+			array(
+				'in_footer' => true,
+				'strategy'  => 'defer',
+			)
+		);
+		wp_localize_script(
+			'mvs-album-order',
+			'mvsAlbumOrder',
+			array(
+				'i18n' => array(
+					'reorder'  => __( 'Reorder', 'wpmediaverse' ),
+					'done'     => __( 'Done', 'wpmediaverse' ),
+					'help'     => __( 'Drag an item, or use its arrows. Changes save as you go.', 'wpmediaverse' ),
+					/* translators: 1: the item's new place, 2: how many items are shown. */
+					'position' => __( 'Moved to %1$s of %2$s.', 'wpmediaverse' ),
+					'saved'    => __( 'New order saved.', 'wpmediaverse' ),
+					'failed'   => __( 'Could not save the new order, so it was put back.', 'wpmediaverse' ),
+				),
+			)
 		);
 	}
 
@@ -1797,6 +1837,7 @@ class Plugin {
 			wp_enqueue_script( 'mvs-collection-filter' );
 			wp_enqueue_script( 'mvs-messages-scroll' );
 			wp_enqueue_script( 'mvs-album-cover' );
+			wp_enqueue_script( 'mvs-album-order' );
 			wp_enqueue_script( 'mvs-album-playlist' );
 
 			wp_enqueue_style(
@@ -2187,6 +2228,8 @@ class Plugin {
 			)
 		);
 
+		self::register_album_order_script();
+
 		// BP-integration script — wires up per-item delete/edit actions on
 		// owner-visible grid cards. Declares `mvs-lucide` as a dep so the
 		// `<i data-lucide="trash-2">` icons we emit on action buttons are
@@ -2517,15 +2560,17 @@ class Plugin {
 	 *
 	 * @since 2.4.0
 	 *
-	 * @param string $context 'self' (the owner is reading) or 'owner' (somebody
-	 *                        else is editing this member's document).
+	 * @param string $context 'self' (the owner is reading), 'owner' (somebody
+	 *                        else is editing this member's document) or 'shared'
+	 *                        (someone it was shared with is reading; since 2.8.3).
 	 * @return array<string, string> Privacy value => label.
 	 */
 	public static function document_privacy_labels( string $context = 'self' ): array {
 		$labels = array(
-			'private' => 'owner' === $context
-				? __( 'Only the owner', 'wpmediaverse' )
-				: __( 'Only me', 'wpmediaverse' ),
+			'private' => array(
+				'owner'  => __( 'Only the owner', 'wpmediaverse' ),
+				'shared' => __( 'Shared with you', 'wpmediaverse' ),
+			)[ $context ] ?? __( 'Only me', 'wpmediaverse' ),
 			'space'   => __( 'Everyone on this drive', 'wpmediaverse' ),
 			'members' => __( 'All site members', 'wpmediaverse' ),
 			'public'  => __( 'Anyone', 'wpmediaverse' ),
@@ -2541,7 +2586,7 @@ class Plugin {
 		 * @since 2.4.0
 		 *
 		 * @param array<string, string> $labels  Privacy value => label.
-		 * @param string                $context 'self' or 'owner'.
+		 * @param string                $context 'self', 'owner' or 'shared' (since 2.8.3).
 		 */
 		$labels = (array) apply_filters( 'mvs_document_privacy_labels', $labels, $context );
 
@@ -3067,6 +3112,7 @@ class Plugin {
 			// Checked before upload, so an over-limit video is refused at once
 			// instead of after the member waits for the whole file to send.
 			'attachmentMaxBytes' => \WPMediaVerse\Messaging\MessagingController::max_attachment_size(),
+			'removeForMe'        => \WPMediaVerse\Messaging\MessagingService::can_remove_for_me( get_current_user_id() ),
 			'attachmentAccept'   => \WPMediaVerse\Services\UploadService::accept_attribute( \WPMediaVerse\Messaging\MessagingController::allowed_attachment_types() ),
 			'attachmentTooLarge' => \WPMediaVerse\Messaging\MessagingController::attachment_too_large_message(),
 			'nonce'              => wp_create_nonce( 'wp_rest' ),
@@ -3092,7 +3138,7 @@ class Plugin {
 				'Upload failed'                        => __( 'Upload failed', 'wpmediaverse' ),
 				/* translators: %s: file name */
 				'Uploading %s…'                        => __( 'Uploading %s…', 'wpmediaverse' ),
-				'Only image, video, and audio files can be shared in messages.' => __( 'Only image, video, and audio files can be shared in messages.', 'wpmediaverse' ),
+				'This type of file cannot be sent in a message.' => __( 'This type of file cannot be sent in a message.', 'wpmediaverse' ),
 				'Microphone access denied'             => __( 'Microphone access denied', 'wpmediaverse' ),
 				'You reacted. Tap to remove.'          => __( 'You reacted. Tap to remove.', 'wpmediaverse' ),
 				'Reacted'                              => __( 'Reacted', 'wpmediaverse' ),
@@ -3141,11 +3187,12 @@ class Plugin {
 				'Search users…'                        => __( 'Search users…', 'wpmediaverse' ),
 				'Remove member'                        => __( 'Remove member', 'wpmediaverse' ),
 				'Remove this member from the group?'   => __( 'Remove this member from the group?', 'wpmediaverse' ),
-				'Remove'                               => __( 'Remove', 'wpmediaverse' ),
 				'Leave group'                          => __( 'Leave group', 'wpmediaverse' ),
 				'Leave this group? You will no longer receive its messages.' => __( 'Leave this group? You will no longer receive its messages.', 'wpmediaverse' ),
 				'Leave'                                => __( 'Leave', 'wpmediaverse' ),
 				'Delete this message for everyone? This cannot be undone.' => __( 'Delete this message for everyone? This cannot be undone.', 'wpmediaverse' ),
+				'Remove this message for you? Everyone else still sees it. This cannot be undone.' => __( 'Remove this message for you? Everyone else still sees it. This cannot be undone.', 'wpmediaverse' ),
+				'Remove'                               => __( 'Remove', 'wpmediaverse' ),
 				'Unsend this message for everyone? Any attached file is deleted too.' => __( 'Unsend this message for everyone? Any attached file is deleted too.', 'wpmediaverse' ),
 				'Delete'                               => __( 'Delete', 'wpmediaverse' ),
 				'Unsend'                               => __( 'Unsend', 'wpmediaverse' ),

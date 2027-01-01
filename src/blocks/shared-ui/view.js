@@ -642,6 +642,9 @@ const { state, actions } = store( 'mvs/shared-ui', {
 		// first time the upload or edit modal opens).
 		popularTags: [],
 		popularTagsLoaded: false,
+		get hasPopularTags() {
+			return state.popularTags.length > 0;
+		},
 
 		get lightboxImageUrl() {
 			const d = state.lightboxMediaData;
@@ -847,9 +850,20 @@ const { state, actions } = store( 'mvs/shared-ui', {
 		get lightboxHideDownload() {
 			return ! state.lightboxAllowDownload;
 		},
-		// The owner's per-item comments switch; absent (older builds) means on.
+		// The owner's per-item switch, or this viewer may not comment here; absent means on.
 		get lightboxCommentsOff() {
-			return state.lightboxMediaData?.allow_comments === false;
+			const d = state.lightboxMediaData;
+			return d?.allow_comments === false || d?.can_comment === false;
+		},
+		get lightboxReactionsOff() {
+			return state.lightboxMediaData?.can_react === false;
+		},
+		// May look but not take part. Taking back what was saved stays possible.
+		get lightboxHideShare() {
+			return state.lightboxMediaData?.can_take_part === false;
+		},
+		get lightboxHideSave() {
+			return state.lightboxHideShare && ! state.lightboxIsFavorited;
 		},
 		// "Be the first to say something" invites a comment the item refuses.
 		get lightboxHideNoComments() {
@@ -2136,6 +2150,7 @@ const { state, actions } = store( 'mvs/shared-ui', {
 					}
 				} else {
 					state.lightboxIsFavorited = previous;
+					actions.showToast( res.data?.message || state.i18n?.favoriteUpdateFailed || 'Could not save. Please try again.', 'error' );
 				}
 			} catch {
 				state.lightboxIsFavorited = previous;

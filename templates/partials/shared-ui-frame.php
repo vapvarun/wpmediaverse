@@ -9,7 +9,7 @@
  * - Toast notifications
  *
  * @package WPMediaVerse
- * @version 2.8.1
+ * @version 2.8.3
  */
 
 defined( 'ABSPATH' ) || exit;
@@ -149,7 +149,7 @@ wp_interactivity_state(
 			\WPMediaVerse\Services\UploadService::hard_refused_mimes()
 		)
 	);
-	$mvs_out = wp_interactivity_data_wp_context(
+	$mvs_out           = wp_interactivity_data_wp_context(
 		array(
 			'restUrl'        => $mvs_rest_url,
 			'nonce'          => $mvs_nonce,
@@ -177,9 +177,11 @@ wp_interactivity_state(
 		data-wp-context='<?php echo esc_attr( (string) wp_json_encode( array( 'uploadMode' => 'photo' ) ) ); ?>'>
 		<button class="mvs-fab" data-wp-on--click="actions.openUploadModal"
 			aria-label="<?php esc_attr_e( 'Upload media', 'wpmediaverse' ); ?>">
-			<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" width="24" height="24" aria-hidden="true">
-				<line x1="12" y1="5" x2="12" y2="19"></line>
-				<line x1="5" y1="12" x2="19" y2="12"></line>
+			<?php // The upload arrow, not a plus: on a phone the host's own "+" (new post) sits right beside it. ?>
+			<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="24" height="24" aria-hidden="true">
+				<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+				<polyline points="17 8 12 3 7 8"></polyline>
+				<line x1="12" y1="3" x2="12" y2="15"></line>
 			</svg>
 		</button>
 	</div>
@@ -264,6 +266,7 @@ wp_interactivity_state(
 							<line x1="12" y1="3" x2="12" y2="15"></line>
 						</svg>
 						<p><?php esc_html_e( 'Drag & drop files here or click to browse', 'wpmediaverse' ); ?></p>
+						<p class="mvs-upload-limits"><?php echo esc_html( \WPMediaVerse\Core\TemplateHelpers::upload_limits_text() ); ?></p>
 					</div>
 				</div>
 
@@ -309,7 +312,7 @@ wp_interactivity_state(
 							<summary class="mvs-modal-details__summary"><?php esc_html_e( 'Add details', 'wpmediaverse' ); ?></summary>
 							<div class="mvs-modal-field" data-wp-bind--hidden="state.uploadTitleUnused">
 								<?php // A placeholder is a hint that vanishes on the first keystroke, so it cannot be the field's name. The Tags input below already had an aria-label; these two were missed (Basecamp 10252222135). ?>
-								<input type="text" aria-label="<?php esc_attr_e( 'Media title', 'wpmediaverse' ); ?>" placeholder="<?php esc_attr_e( 'Title (optional)', 'wpmediaverse' ); ?>" data-wp-on--input="actions.updateUploadTitle" data-wp-bind--value="state.uploadModalTitle" />
+								<input type="text" maxlength="<?php echo esc_attr( (string) \WPMediaVerse\Services\MemberText::TITLE_LENGTH ); ?>" aria-label="<?php esc_attr_e( 'Media title', 'wpmediaverse' ); ?>" placeholder="<?php esc_attr_e( 'Title (optional)', 'wpmediaverse' ); ?>" data-wp-on--input="actions.updateUploadTitle" data-wp-bind--value="state.uploadModalTitle" />
 							</div>
 							<div class="mvs-modal-field">
 								<textarea rows="2" aria-label="<?php esc_attr_e( 'Media description', 'wpmediaverse' ); ?>" placeholder="<?php esc_attr_e( 'Description (optional)', 'wpmediaverse' ); ?>" data-wp-on--input="actions.updateUploadDescription" data-wp-bind--value="state.uploadModalDescription"></textarea>
@@ -335,7 +338,7 @@ wp_interactivity_state(
 							<div class="mvs-modal-field" data-wp-bind--hidden="!state.isCreatingNewAlbum">
 								<input type="text" placeholder="<?php esc_attr_e( 'New album name', 'wpmediaverse' ); ?>" aria-label="<?php esc_attr_e( 'New album name', 'wpmediaverse' ); ?>" data-wp-on--input="actions.updateNewAlbumName" data-wp-bind--value="state.uploadModalNewAlbumName" />
 							</div>
-							<div class="mvs-tag-pills" data-wp-bind--hidden="!state.popularTagsLoaded" role="group" aria-label="<?php esc_attr_e( 'Popular tags', 'wpmediaverse' ); ?>">
+							<div class="mvs-tag-pills" hidden data-wp-bind--hidden="!state.hasPopularTags" role="group" aria-label="<?php esc_attr_e( 'Popular tags', 'wpmediaverse' ); ?>">
 								<span class="mvs-tag-pills__label"><?php esc_html_e( 'Popular tags:', 'wpmediaverse' ); ?></span>
 								<template data-wp-each="state.popularTags">
 									<button type="button" class="mvs-tag-pill" data-wp-on--click="actions.addUploadTag" data-wp-bind--data-mvs-tag-name="context.item.name"><span data-wp-text="context.item.name"></span></button>
@@ -534,7 +537,7 @@ wp_interactivity_state(
 					foreach ( \WPMediaVerse\Social\ReactionService::TYPES as $mvs_reaction ) :
 						$mvs_state_key = ucfirst( $mvs_reaction );
 						?>
-						<button class="mvs-lightbox-reaction" type="button" data-reaction="<?php echo esc_attr( $mvs_reaction ); ?>" data-wp-on--click="actions.lightboxToggleReaction" data-wp-class--active="state.lightboxUserReactionIs<?php echo esc_attr( $mvs_state_key ); ?>" data-wp-bind--aria-pressed="state.lightboxUserReactionIs<?php echo esc_attr( $mvs_state_key ); ?>" aria-label="<?php echo esc_attr( $mvs_reaction_labels[ $mvs_reaction ] ?? $mvs_state_key ); ?>">
+						<button class="mvs-lightbox-reaction" type="button" data-reaction="<?php echo esc_attr( $mvs_reaction ); ?>" data-wp-bind--disabled="state.lightboxReactionsOff" data-wp-on--click="actions.lightboxToggleReaction" data-wp-class--active="state.lightboxUserReactionIs<?php echo esc_attr( $mvs_state_key ); ?>" data-wp-bind--aria-pressed="state.lightboxUserReactionIs<?php echo esc_attr( $mvs_state_key ); ?>" aria-label="<?php echo esc_attr( $mvs_reaction_labels[ $mvs_reaction ] ?? $mvs_state_key ); ?>">
 							<img src="<?php echo esc_url( \WPMediaVerse\Core\TemplateHelpers::emoji_url( $mvs_reaction ) ); ?>" alt="" width="20" height="20" aria-hidden="true" /> <span data-wp-text="state.lightboxReactionCount_<?php echo esc_attr( $mvs_reaction ); ?>"></span>
 						</button>
 					<?php endforeach; ?>
@@ -563,19 +566,19 @@ wp_interactivity_state(
 					$mvs_collections_on = (bool) apply_filters( 'mvs_collections_enabled', false );
 					?>
 					<?php if ( $mvs_is_logged_in && $mvs_legacy_fav ) : ?>
-						<button class="mvs-lightbox-action mvs-lb-fav" data-mvs-fav-toggle data-mvs-label-on="<?php esc_attr_e( 'Favorited', 'wpmediaverse' ); ?>" data-mvs-label-off="<?php esc_attr_e( 'Favorite', 'wpmediaverse' ); ?>" data-wp-on--click="actions.lightboxToggleFavorite" data-wp-class--active="state.lightboxIsFavorited" aria-label="<?php esc_attr_e( 'Favorite this media', 'wpmediaverse' ); ?>" data-wp-bind--aria-pressed="state.lightboxIsFavorited">
+						<button class="mvs-lightbox-action mvs-lb-fav" data-wp-bind--hidden="state.lightboxHideSave" data-mvs-fav-toggle data-mvs-label-on="<?php esc_attr_e( 'Favorited', 'wpmediaverse' ); ?>" data-mvs-label-off="<?php esc_attr_e( 'Favorite', 'wpmediaverse' ); ?>" data-wp-on--click="actions.lightboxToggleFavorite" data-wp-class--active="state.lightboxIsFavorited" aria-label="<?php esc_attr_e( 'Favorite this media', 'wpmediaverse' ); ?>" data-wp-bind--aria-pressed="state.lightboxIsFavorited">
 							<i data-lucide="star" aria-hidden="true"></i>
 							<span class="mvs-lightbox-action__label" data-wp-text="state.lightboxFavoriteLabel"></span>
 						</button>
 					<?php endif; ?>
 					<?php if ( $mvs_is_logged_in && $mvs_collections_on ) : ?>
 						<?php // Shows saved while the item is in the member's Favorites, like the Free button (Basecamp 10364776932). ?>
-						<button class="mvs-lightbox-action mvs-lb-save" type="button" data-wp-on--click="actions.lightboxOpenCollections" data-wp-class--active="state.lightboxIsFavorited" data-wp-bind--aria-pressed="state.lightboxIsFavorited" aria-pressed="false" aria-label="<?php esc_attr_e( 'Save this media to a collection', 'wpmediaverse' ); ?>">
+						<button class="mvs-lightbox-action mvs-lb-save" type="button" data-wp-on--click="actions.lightboxOpenCollections" data-wp-bind--hidden="state.lightboxHideSave" data-wp-class--active="state.lightboxIsFavorited" data-wp-bind--aria-pressed="state.lightboxIsFavorited" aria-pressed="false" aria-label="<?php esc_attr_e( 'Save this media to a collection', 'wpmediaverse' ); ?>">
 							<i data-lucide="bookmark" aria-hidden="true"></i>
 							<span class="mvs-lightbox-action__label" data-wp-text="state.lightboxSaveLabel"><?php esc_html_e( 'Save', 'wpmediaverse' ); ?></span>
 						</button>
 					<?php elseif ( $mvs_is_logged_in && ! $mvs_legacy_fav ) : ?>
-						<button class="mvs-lightbox-action mvs-lb-save" type="button" data-mvs-fav-toggle data-mvs-label-on="<?php esc_attr_e( 'Saved', 'wpmediaverse' ); ?>" data-mvs-label-off="<?php esc_attr_e( 'Save', 'wpmediaverse' ); ?>" data-wp-on--click="actions.lightboxToggleFavorite" data-wp-class--active="state.lightboxIsFavorited" data-wp-bind--aria-pressed="state.lightboxIsFavorited" aria-pressed="false" aria-label="<?php esc_attr_e( 'Save this media', 'wpmediaverse' ); ?>">
+						<button class="mvs-lightbox-action mvs-lb-save" type="button" data-mvs-fav-toggle data-wp-bind--hidden="state.lightboxHideSave" data-mvs-label-on="<?php esc_attr_e( 'Saved', 'wpmediaverse' ); ?>" data-mvs-label-off="<?php esc_attr_e( 'Save', 'wpmediaverse' ); ?>" data-wp-on--click="actions.lightboxToggleFavorite" data-wp-class--active="state.lightboxIsFavorited" data-wp-bind--aria-pressed="state.lightboxIsFavorited" aria-pressed="false" aria-label="<?php esc_attr_e( 'Save this media', 'wpmediaverse' ); ?>">
 							<i data-lucide="bookmark" aria-hidden="true"></i>
 							<span class="mvs-lightbox-action__label" data-wp-text="state.lightboxSaveLabel"></span>
 						</button>
@@ -602,7 +605,7 @@ wp_interactivity_state(
 							<span class="mvs-lightbox-action__label"><?php esc_html_e( 'Edit', 'wpmediaverse' ); ?></span>
 						</button>
 					<?php endif; ?>
-					<button class="mvs-lightbox-action mvs-lb-share" data-wp-on--click="actions.lightboxShare" aria-label="<?php esc_attr_e( 'Share this media', 'wpmediaverse' ); ?>">
+					<button class="mvs-lightbox-action mvs-lb-share" data-wp-bind--hidden="state.lightboxHideShare" data-wp-on--click="actions.lightboxShare" aria-label="<?php esc_attr_e( 'Share this media', 'wpmediaverse' ); ?>">
 						<i data-lucide="share-2" aria-hidden="true"></i>
 						<span class="mvs-lightbox-action__label"><?php esc_html_e( 'Share', 'wpmediaverse' ); ?></span>
 					</button>

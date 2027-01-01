@@ -120,6 +120,11 @@ final class RestGuards {
 			return null;
 		}
 
+		// A member waiting for their own deletion is paused: no writes, but they may sign in to cancel.
+		if ( ! $but_deletion && \WPMediaVerse\Services\AccountDeletionService::is_paused( $actor ) ) {
+			return new WP_Error( 'mvs_account_paused', \WPMediaVerse\Services\AccountDeletionService::paused_message(), array( 'status' => 403 ) );
+		}
+
 		$key = $actor . ( $but_deletion ? ':sign-in' : '' );
 		if ( ! isset( self::$suspended_cache[ $key ] ) ) {
 			$suspended = (bool) get_user_meta( $actor, 'mvs_suspended', true )

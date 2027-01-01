@@ -38,18 +38,7 @@ class FollowService {
 			return false;
 		}
 
-		// Check if either user has blocked the other.
-		global $wpdb;
-		$blocked = $wpdb->get_var(
-			$wpdb->prepare( // phpcs:ignore WordPress.DB.DirectDatabaseQuery
-				"SELECT COUNT(*) FROM {$wpdb->prefix}mvs_blocks WHERE (blocker_id = %d AND blocked_id = %d) OR (blocker_id = %d AND blocked_id = %d)", // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
-				$follower_id,
-				$following_id,
-				$following_id,
-				$follower_id
-			)
-		);
-		if ( $blocked ) {
+		if ( \WPMediaVerse\Core\Plugin::container()->get( 'reports' )->is_blocked_either_way( $follower_id, $following_id ) ) {
 			return false;
 		}
 
@@ -82,6 +71,7 @@ class FollowService {
 
 		// Use INSERT IGNORE to handle race conditions — if two concurrent requests
 		// both pass the check, only one will succeed; the other silently no-ops.
+		global $wpdb;
 		$table  = $wpdb->prefix . 'mvs_follows';
 		$result = $wpdb->query( // phpcs:ignore WordPress.DB.DirectDatabaseQuery
 			$wpdb->prepare(
@@ -235,14 +225,14 @@ class FollowService {
 
 		$total = (int) $wpdb->get_var( // phpcs:ignore WordPress.DB.DirectDatabaseQuery
 			$wpdb->prepare(
-				"SELECT COUNT(*) FROM {$wpdb->prefix}mvs_follows WHERE following_id = %d AND status = 'active'",
+				"SELECT COUNT(*) FROM {$wpdb->prefix}mvs_follows WHERE following_id = %d AND status = 'active'" . self::not_hidden( 'follower_id' ), // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- list of ints.
 				$user_id
 			)
 		);
 
 		$ids = $wpdb->get_col( // phpcs:ignore WordPress.DB.DirectDatabaseQuery
 			$wpdb->prepare(
-				"SELECT follower_id FROM {$wpdb->prefix}mvs_follows WHERE following_id = %d AND status = 'active' ORDER BY created_at DESC, id DESC LIMIT %d OFFSET %d",
+				"SELECT follower_id FROM {$wpdb->prefix}mvs_follows WHERE following_id = %d AND status = 'active'" . self::not_hidden( 'follower_id' ) . ' ORDER BY created_at DESC, id DESC LIMIT %d OFFSET %d', // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- list of ints.
 				$user_id,
 				$per_page,
 				$offset
@@ -272,14 +262,14 @@ class FollowService {
 
 		$total = (int) $wpdb->get_var( // phpcs:ignore WordPress.DB.DirectDatabaseQuery
 			$wpdb->prepare(
-				"SELECT COUNT(*) FROM {$wpdb->prefix}mvs_follows WHERE follower_id = %d AND status = 'active'",
+				"SELECT COUNT(*) FROM {$wpdb->prefix}mvs_follows WHERE follower_id = %d AND status = 'active'" . self::not_hidden( 'following_id' ), // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- list of ints.
 				$user_id
 			)
 		);
 
 		$ids = $wpdb->get_col( // phpcs:ignore WordPress.DB.DirectDatabaseQuery
 			$wpdb->prepare(
-				"SELECT following_id FROM {$wpdb->prefix}mvs_follows WHERE follower_id = %d AND status = 'active' ORDER BY created_at DESC, id DESC LIMIT %d OFFSET %d",
+				"SELECT following_id FROM {$wpdb->prefix}mvs_follows WHERE follower_id = %d AND status = 'active'" . self::not_hidden( 'following_id' ) . ' ORDER BY created_at DESC, id DESC LIMIT %d OFFSET %d', // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- list of ints.
 				$user_id,
 				$per_page,
 				$offset
@@ -290,6 +280,17 @@ class FollowService {
 			'users' => array_map( 'intval', $ids ),
 			'total' => $total,
 		);
+	}
+
+	/**
+	 * SQL leaving out the members paused for deletion that this viewer may not see ('' when none).
+	 *
+	 * @param string $column follower_id or following_id.
+	 * @return string
+	 */
+	private static function not_hidden( string $column ): string {
+		$hidden = \WPMediaVerse\Services\AccountDeletionService::hidden_from_viewer_ids();
+		return $hidden ? " AND {$column} NOT IN (" . implode( ',', array_map( 'intval', $hidden ) ) . ')' : '';
 	}
 
 	/**
@@ -306,14 +307,14 @@ class FollowService {
 		// phpcs:disable WordPress.DB.DirectDatabaseQuery
 		$followers = (int) $wpdb->get_var(
 			$wpdb->prepare(
-				"SELECT COUNT(*) FROM {$wpdb->prefix}mvs_follows WHERE following_id = %d AND status = 'active'",
+				"SELECT COUNT(*) FROM {$wpdb->prefix}mvs_follows WHERE following_id = %d AND status = 'active'" . self::not_hidden( 'follower_id' ), // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- list of ints.
 				$user_id
 			)
 		);
 
 		$following = (int) $wpdb->get_var(
 			$wpdb->prepare(
-				"SELECT COUNT(*) FROM {$wpdb->prefix}mvs_follows WHERE follower_id = %d AND status = 'active'",
+				"SELECT COUNT(*) FROM {$wpdb->prefix}mvs_follows WHERE follower_id = %d AND status = 'active'" . self::not_hidden( 'following_id' ), // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- list of ints.
 				$user_id
 			)
 		);

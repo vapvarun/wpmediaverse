@@ -343,11 +343,17 @@ class CollectionController extends WP_REST_Controller {
 			return new WP_Error( 'mvs_missing_title', __( 'Collection title is required.', 'wpmediaverse' ), array( 'status' => 400 ) );
 		}
 
+		$description  = \WPMediaVerse\Core\TemplateHelpers::description_to_save( $request->get_param( 'description' ) );
+		$text_refusal = \WPMediaVerse\Services\MemberText::refusal( 'collection', 0, get_current_user_id(), compact( 'title', 'description' ) );
+		if ( $text_refusal ) {
+			return $text_refusal;
+		}
+
 		$post_id = wp_insert_post(
 			array(
 				'post_type'    => 'mvs_collection',
 				'post_title'   => $title,
-				'post_content' => \WPMediaVerse\Core\TemplateHelpers::description_to_save( $request->get_param( 'description' ) ),
+				'post_content' => $description,
 				'post_status'  => 'publish',
 				'post_author'  => get_current_user_id(),
 			),
@@ -357,6 +363,7 @@ class CollectionController extends WP_REST_Controller {
 		if ( is_wp_error( $post_id ) ) {
 			return $post_id;
 		}
+		\WPMediaVerse\Services\MemberText::saved( 'collection', (int) $post_id, get_current_user_id() );
 
 		// Visibility. Two levels only - see CollectionService::PRIVACY_LEVELS.
 		$this->collections->set_privacy( $post_id, (string) ( $request->get_param( 'privacy' ) ?? 'public' ) );
@@ -411,6 +418,25 @@ class CollectionController extends WP_REST_Controller {
 			$update_data['post_content'] = \WPMediaVerse\Core\TemplateHelpers::description_to_save( $description );
 		}
 
+		$post         = get_post( (int) $collection_id );
+		$text_refusal = \WPMediaVerse\Services\MemberText::refusal(
+			'collection',
+			(int) $collection_id,
+			get_current_user_id(),
+			array(
+				'title'       => $update_data['post_title'] ?? '',
+				'description' => $update_data['post_content'] ?? '',
+			),
+			array(),
+			array(
+				'title'       => (string) ( $post->post_title ?? '' ),
+				'description' => (string) ( $post->post_content ?? '' ),
+			)
+		);
+		if ( $text_refusal ) {
+			return $text_refusal;
+		}
+
 		// Only when the caller actually sent it, so an edit of the title alone
 		// does not reset visibility to the default.
 		$privacy = $request->get_param( 'privacy' );
@@ -423,6 +449,7 @@ class CollectionController extends WP_REST_Controller {
 			if ( is_wp_error( $result ) ) {
 				return $result;
 			}
+			\WPMediaVerse\Services\MemberText::saved( 'collection', (int) $collection_id, get_current_user_id() );
 		}
 
 		return rest_ensure_response( $this->prepare_collection_response( get_post( $collection_id ) ) );
@@ -504,7 +531,7 @@ class CollectionController extends WP_REST_Controller {
 		}
 
 		$user_id = get_current_user_id();
-		if ( (int) $post->post_author === $user_id || current_user_can( 'moderate_mvs_media' ) ) {
+		if ( ( $user_id > 0 && (int) $post->post_author === $user_id ) || \WPMediaVerse\Services\PrivacyService::staff_sees( $user_id ) ) {
 			return true;
 		}
 
@@ -529,7 +556,9 @@ class CollectionController extends WP_REST_Controller {
 	 * @return bool|WP_Error
 	 */
 	public function delete_item_permissions_check( $request ) {
-		return $this->owner_or_refuse( $request, 'moderate_mvs_media' );
+		return \WPMediaVerse\Services\PrivacyService::may_remove_space( (int) $request->get_param( 'id' ), get_current_user_id() ) && 'mvs_collection' === get_post_type( (int) $request->get_param( 'id' ) )
+			? true
+			: $this->owner_or_refuse( $request, 'manage_mvs_settings' );
 	}
 
 	/**
@@ -547,7 +576,7 @@ class CollectionController extends WP_REST_Controller {
 			return new WP_Error( 'mvs_not_found', __( 'Collection not found.', 'wpmediaverse' ), array( 'status' => 404 ) );
 		}
 
-		if ( (int) $post->post_author === $user_id || current_user_can( $others_cap ) ) {
+		if ( ( $user_id > 0 && (int) $post->post_author === $user_id ) || current_user_can( $others_cap ) ) {
 			return true;
 		}
 
@@ -620,7 +649,7 @@ class CollectionController extends WP_REST_Controller {
 			'cover_url'   => $this->cover_from_media_ids( $cover_ids ),
 			'is_owner'    => $is_owner,
 			'can_edit'    => $can_edit,
-			'can_delete'  => $is_owner || ( $viewer > 0 && current_user_can( 'moderate_mvs_media' ) ),
+			'can_delete'   => \WPMediaVerse\Services\PrivacyService::may_remove_space( (int) $post->ID, $viewer ),
 			'privacy'     => $this->collections->get_privacy( $post->ID ),
 			'total'       => $total,
 			'is_favorites' => (bool) \WPMediaVerse\Social\FavoriteService::favorites_owner( $post->ID ),

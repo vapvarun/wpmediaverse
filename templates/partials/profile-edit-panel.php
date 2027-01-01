@@ -13,7 +13,7 @@
  * Expects: $mvs_current_user, $mvs_avatar_url, $mvs_has_custom, $mvs_dash_active.
  *
  * @package WPMediaVerse
- * @version 2.8.0
+ * @version 2.8.3
  * @since   2.4.0
  */
 
@@ -181,6 +181,7 @@ $mvs_deferred  = $mvs_community['fields'];
 					// Rendered here, inside the mvs/profile-edit region that owns
 					// actions.unblockMember, it reaches every install.
 					require MVS_PLUGIN_DIR . 'templates/partials/blocked-members.php';
+					require MVS_PLUGIN_DIR . 'templates/partials/account-deletion.php';
 					?>
 			</div>
 			</div>

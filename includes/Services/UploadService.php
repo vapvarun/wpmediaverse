@@ -134,6 +134,38 @@ class UploadService {
 	}
 
 	/**
+	 * Duplicate detection, per the `mvs_duplicate_action` setting.
+	 *
+	 * `skip` refuses a file the member already uploaded; `warn` lets it through and records the
+	 * existing id, which the REST response surfaces through get_last_duplicate_warning().
+	 *
+	 * @since 2.8.3
+	 *
+	 * @param string $hash    SHA-256 of the file.
+	 * @param int    $user_id Uploader.
+	 * @return WP_Error|null Null when the upload may go on.
+	 */
+	private function duplicate_refusal( string $hash, int $user_id ): ?WP_Error {
+		$duplicate_action = get_option( 'mvs_duplicate_action', 'warn' );
+		$existing         = 'allow' === $duplicate_action ? 0 : (int) $this->find_by_hash( $hash, $user_id );
+		if ( ! $existing ) {
+			return null;
+		}
+		if ( 'skip' === $duplicate_action ) {
+			return new WP_Error(
+				'mvs_duplicate',
+				__( 'This file has already been uploaded.', 'wpmediaverse' ),
+				array(
+					'status'            => 409,
+					'existing_media_id' => $existing,
+				)
+			);
+		}
+		$this->last_duplicate_warning = $existing;
+		return null;
+	}
+
+	/**
 	 * Handle a file upload.
 	 *
 	 * @param array $file    $_FILES array element (tmp_name, name, size, type).
@@ -148,12 +180,22 @@ class UploadService {
 		// Chat scope is set by the messaging flow through a server-side flag, never by the client's privacy field.
 		$is_dm = ! empty( $args['_dm_context'] );
 
-		$mvs_refusal = $this->host_refusal( $file, $user_id, $args );
+		// The host's refusal first, then the site's word check on the title and caption (a chat file has neither).
+		$mvs_refusal = $this->host_refusal( $file, $user_id, $args ) ?? ( $is_dm ? null : MemberText::refusal(
+			'media',
+			0,
+			$user_id,
+			array(
+				'title'       => (string) ( $args['title'] ?? '' ),
+				'description' => (string) ( $args['description'] ?? '' ),
+			),
+			$args
+		) );
 		if ( $mvs_refusal ) {
 			return $mvs_refusal;
 		}
 
-		$mime = $this->admit( $file, $user_id, $is_dm );
+		$mime   = $this->admit( $file, $user_id, $is_dm );
 		$normal = is_wp_error( $mime ) ? $mime : HeicConverter::normalise( $file, $mime );
 		if ( is_wp_error( $normal ) ) {
 			return $normal;
@@ -166,25 +208,9 @@ class UploadService {
 		// Compute SHA-256 hash.
 		$hash = hash_file( 'sha256', $file['tmp_name'] );
 
-		// Duplicate detection.
-		$duplicate_action = get_option( 'mvs_duplicate_action', 'warn' );
-		if ( 'allow' !== $duplicate_action && ! $is_dm ) {
-			$existing = $this->find_by_hash( $hash, $user_id );
-			if ( $existing ) {
-				if ( 'skip' === $duplicate_action ) {
-					return new WP_Error(
-						'mvs_duplicate',
-						__( 'This file has already been uploaded.', 'wpmediaverse' ),
-						array(
-							'status'            => 409,
-							'existing_media_id' => $existing,
-						)
-					);
-				}
-				// 'warn' — upload proceeds, but record the existing ID so the
-				// REST response can surface a warning via $upload_service->get_last_duplicate_warning().
-				$this->last_duplicate_warning = (int) $existing;
-			}
+		$duplicate = $is_dm ? null : $this->duplicate_refusal( $hash, $user_id );
+		if ( $duplicate ) {
+			return $duplicate;
 		}
 
 		// Normalise orientation BEFORE anything reads or rewrites the pixels.
@@ -419,25 +445,7 @@ class UploadService {
 			$status = $args['status'];
 		}
 
-		/**
-		 * Filter: hold ALL new uploads for manual moderation before they go live.
-		 *
-		 * Default false - members publish immediately (the engagement-first
-		 * default for this community platform; the only standing limit on a
-		 * member is their Pro storage/upload quota). A site running a curated
-		 * community returns true to hold every new upload as draft +
-		 * moderation_status=pending, where it appears in the moderation queue for
-		 * an admin/moderator to approve. This is a deliberate, site-wide opt-in,
-		 * NOT the default flow. Reactive moderation of
-		 * reported content (community-guideline violations) is separate and
-		 * always available via the reports + moderation queue.
-		 *
-		 * @since 1.6.0
-		 *
-		 * @param bool $hold    Whether to hold uploads for pre-moderation. Default false.
-		 * @param int  $user_id Uploading user ID.
-		 */
-		$held_for_moderation = (bool) apply_filters( 'mvs_hold_uploads_for_moderation', false, $user_id );
+		$held_for_moderation = ModerationService::holds_new_upload( $user_id, $media_type, $is_dm );
 		$moderation_status   = 'approved';
 		if ( $held_for_moderation ) {
 			$status            = 'story' === $status ? 'story' : 'draft'; // A held story stays out of listings as a story.
@@ -642,6 +650,10 @@ class UploadService {
 			$user_id,
 			$media_type
 		);
+
+		if ( ! $is_dm ) {
+			MemberText::saved( 'media', (int) $media_id, $user_id );
+		}
 
 		return $media_id;
 	}
@@ -867,7 +879,7 @@ class UploadService {
 		// (pdf-viewer block, legacy_document rows, /serve content-type
 		// whitelist) is intentionally left intact so historical PDF media keeps
 		// rendering. We only block NEW uploads here.
-		$allowed    = $is_dm ? \WPMediaVerse\Messaging\MessagingController::allowed_attachment_types() : $this->get_allowed_types();
+		$allowed     = $is_dm ? \WPMediaVerse\Messaging\MessagingController::allowed_attachment_types() : $this->get_allowed_types();
 		$mvs_refusal = $this->reject_unsupported_mime( $mime );
 		if ( $mvs_refusal ) {
 			LoggerService::error(
@@ -1334,7 +1346,7 @@ class UploadService {
 				sprintf(
 					/* translators: %s: maximum file size, e.g. "10 MB". */
 					__( 'This file is larger than %s, the most this site accepts.', 'wpmediaverse' ),
-					size_format( $max_size )
+					\WPMediaVerse\Core\SettingsHelper::max_upload_size_label( $user_id )
 				),
 				array( 'status' => 400 )
 			);
@@ -1384,16 +1396,31 @@ class UploadService {
 	 */
 	public static function mime_extension_map(): array {
 		return array(
-			'image/jpeg' => '.jpg,.jpeg',
-			'image/png'  => '.png',
-			'image/gif'  => '.gif',
-			'image/webp' => '.webp',
-			'video/mp4'  => '.mp4,.m4v',
-			'video/webm' => '.webm',
-			'audio/mpeg' => '.mp3',
-			'audio/ogg'  => '.ogg',
-			'audio/mp4'  => '.m4a',
-			'image/heic' => '.heic,.heif',
+			'image/jpeg'                              => '.jpg,.jpeg',
+			'image/png'                               => '.png',
+			'image/gif'                               => '.gif',
+			'image/webp'                              => '.webp',
+			'video/mp4'                               => '.mp4,.m4v',
+			'video/webm'                              => '.webm',
+			'audio/mpeg'                              => '.mp3',
+			'audio/ogg'                               => '.ogg',
+			'audio/mp4'                               => '.m4a',
+			'image/heic'                              => '.heic,.heif',
+			// Documents, for the chat picker when Pro adds them.
+			'application/pdf'                         => '.pdf',
+			'application/msword'                      => '.doc',
+			'application/vnd.openxmlformats-officedocument.wordprocessingml.document' => '.docx',
+			'application/vnd.ms-excel'                => '.xls',
+			'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' => '.xlsx',
+			'application/vnd.ms-powerpoint'           => '.ppt',
+			'application/vnd.openxmlformats-officedocument.presentationml.presentation' => '.pptx',
+			'application/vnd.oasis.opendocument.text' => '.odt',
+			'application/vnd.oasis.opendocument.spreadsheet' => '.ods',
+			'application/vnd.oasis.opendocument.presentation' => '.odp',
+			'text/plain'                              => '.txt',
+			'text/markdown'                           => '.md',
+			'text/csv'                                => '.csv',
+			'application/rtf'                         => '.rtf',
 		);
 	}
 

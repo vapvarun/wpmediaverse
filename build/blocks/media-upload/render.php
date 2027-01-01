@@ -172,6 +172,7 @@ wp_interactivity_state(
 			</svg>
 		</div>
 		<p class="mvs-upload-text" data-wp-bind--hidden="state.hasPending"><?php esc_html_e( 'Drag & drop files here or click to browse', 'wpmediaverse' ); ?></p>
+		<p class="mvs-upload-limits"><?php echo esc_html( \WPMediaVerse\Core\TemplateHelpers::upload_limits_text() ); ?></p>
 		<?php \WPMediaVerse\Core\TemplateHelpers::upload_picked_list( 'context.pendingItems', 'state.hasPending' ); ?>
 		<input type="file" class="mvs-upload-input" multiple
 			aria-label="<?php esc_attr_e( 'Choose files to upload', 'wpmediaverse' ); ?>"

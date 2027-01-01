@@ -122,6 +122,43 @@
       "writes": true,
       "get_reachable": false,
       "source": "wpmediaverse/includes/Admin/OverviewPage.php:648"
+    },
+    "admin_post_mvs_request_account_deletion": {
+      "surface": "admin_post",
+      "callback": "WPMediaVerse\\Services\\AccountDeletionService::handle_request_post",
+      "audience": "member",
+      "capability": "is_user_logged_in",
+      "nonce_action": "mvs_request_account_deletion",
+      "nonce_field": "_wpnonce",
+      "writes": true,
+      "get_reachable": false,
+      "delegates_to": "WPMediaVerse\\Services\\AccountDeletionService::request",
+      "reason": "A member starts their own account deletion from the website (password, or the email confirm); the service refuses administrators and checks the password.",
+      "source": "wpmediaverse/includes/Services/AccountDeletionService.php:84"
+    },
+    "admin_post_mvs_cancel_account_deletion": {
+      "surface": "admin_post",
+      "callback": "WPMediaVerse\\Services\\AccountDeletionService::handle_cancel_post",
+      "audience": "member",
+      "capability": "is_user_logged_in",
+      "nonce_action": "mvs_cancel_account_deletion",
+      "nonce_field": "_wpnonce",
+      "writes": true,
+      "get_reachable": false,
+      "reason": "A member cancels their own pending deletion from the Cancel deletion button on their profile page (a POST, own account only). The site owner cancels anyone's from Users (MemberModeration). The email's link carries a key instead of the nonce (see the nopriv entry).",
+      "source": "wpmediaverse/includes/Services/AccountDeletionService.php:93"
+    },
+    "admin_post_nopriv_mvs_cancel_account_deletion": {
+      "surface": "admin_post_nopriv",
+      "callback": "WPMediaVerse\\Services\\AccountDeletionService::handle_cancel_post",
+      "audience": "public",
+      "capability": "",
+      "nonce_action": "mvs_cancel_account_deletion",
+      "nonce_field": "_wpnonce",
+      "writes": true,
+      "get_reachable": false,
+      "reason": "The Cancel link in the deletion email works signed out, so a deletion asked from a stolen session can be undone. The key acts for the one member it names: bound to that user and the current wait (wp_hash), it dies with the wait and can only cancel. Opening the link shows a one-button form; only its POST cancels, so link scanners cancel nothing.",
+      "source": "wpmediaverse/includes/Services/AccountDeletionService.php:94"
     }
   }
 }

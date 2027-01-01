@@ -144,7 +144,7 @@ class MessagingSettingsRegistrar {
 					'followers' => __( 'Followers only', 'wpmediaverse' ),
 					'nobody'    => __( 'Nobody', 'wpmediaverse' ),
 				),
-				'description' => __( 'Who can see that a member is online right now.', 'wpmediaverse' ),
+				'description' => __( 'Who can see that a member is online right now, and when they read a direct message.', 'wpmediaverse' ),
 			)
 		);
 	}

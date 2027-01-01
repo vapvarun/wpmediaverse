@@ -44,6 +44,8 @@ const EXEMPT = array(
 	'mvs_finalize_expired_challenges'   => 'Action Scheduler action',
 	'mvs_resolve_expired_matches'       => 'Action Scheduler action',
 	'mvs_start_registered_tournaments'  => 'Action Scheduler action',
+	// Answered in Social/PushService.php, applied by the host app (BuddyNext).
+	'mediaverse_app_reaches_user'       => 'host filter MediaVerse answers',
 );
 
 $plugins = array(

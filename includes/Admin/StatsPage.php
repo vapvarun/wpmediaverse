@@ -11,6 +11,7 @@ use WPMediaVerse\Core\MediaTypes;
 
 defined( 'ABSPATH' ) || exit;
 
+use WPMediaVerse\Services\AdminAggregatesService;
 use WPMediaVerse\Services\AIService;
 
 /**
@@ -202,6 +203,39 @@ class StatsPage {
 	}
 
 	/**
+	 * The engagement totals for the chosen range, and how fresh they are.
+	 *
+	 * @since 2.8.3
+	 *
+	 * @param array<string, int> $totals total_views, total_reactions and total_downloads.
+	 */
+	private function render_engagement_cards( array $totals ): void {
+		?>
+		<div class="mvs-admin-stats">
+			<div class="mvs-stat-card mvs-stat-card--accent">
+				<span class="mvs-stat-number"><?php echo esc_html( number_format_i18n( (int) $totals['total_views'] ) ); ?></span>
+				<span class="mvs-stat-label"><?php esc_html_e( 'Total Views', 'wpmediaverse' ); ?></span>
+			</div>
+			<div class="mvs-stat-card mvs-stat-card--accent">
+				<span class="mvs-stat-number"><?php echo esc_html( number_format_i18n( (int) $totals['total_reactions'] ) ); ?></span>
+				<span class="mvs-stat-label"><?php esc_html_e( 'Reactions', 'wpmediaverse' ); ?></span>
+			</div>
+			<div class="mvs-stat-card mvs-stat-card--accent">
+				<span class="mvs-stat-number"><?php echo esc_html( number_format_i18n( (int) $totals['total_downloads'] ) ); ?></span>
+				<span class="mvs-stat-label"><?php esc_html_e( 'Downloads', 'wpmediaverse' ); ?></span>
+			</div>
+		</div>
+		<p class="description">
+			<?php
+			$mvs_minutes = (int) ( AdminAggregatesService::ENGAGEMENT_TTL / MINUTE_IN_SECONDS );
+			/* translators: %s: number of minutes. */
+			echo esc_html( sprintf( _n( 'These figures are updated every %s minute.', 'These figures are updated every %s minutes.', $mvs_minutes, 'wpmediaverse' ), number_format_i18n( $mvs_minutes ) ) );
+			?>
+		</p>
+		<?php
+	}
+
+	/**
 	 * Render the overview stats tab content.
 	 */
 	private function render_overview_tab(): void {
@@ -252,17 +286,7 @@ class StatsPage {
 			<?php endif; ?>
 		</div>
 
-		<?php // --- Stat Cards --- ?>
-		<div class="mvs-admin-stats">
-			<div class="mvs-stat-card mvs-stat-card--accent">
-				<span class="mvs-stat-number"><?php echo esc_html( number_format_i18n( (int) $totals['total_views'] ) ); ?></span>
-				<span class="mvs-stat-label"><?php esc_html_e( 'Total Views', 'wpmediaverse' ); ?></span>
-			</div>
-			<div class="mvs-stat-card mvs-stat-card--accent">
-				<span class="mvs-stat-number"><?php echo esc_html( number_format_i18n( (int) $totals['total_reactions'] ) ); ?></span>
-				<span class="mvs-stat-label"><?php esc_html_e( 'Reactions', 'wpmediaverse' ); ?></span>
-			</div>
-		</div>
+		<?php $this->render_engagement_cards( $totals ); ?>
 
 		<?php // --- Two Column Layout --- ?>
 		<div class="mvs-admin-columns mvs-admin-columns--2-1">

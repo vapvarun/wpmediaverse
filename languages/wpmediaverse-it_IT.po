@@ -2784,16 +2784,12 @@ msgid "Shown in the mobile app under About. Leave blank if you have none."
 msgstr "Mostrato nell'app mobile sotto Info. Lascia vuoto se non ne hai."
 
 #: includes/Admin/Settings/AppSettingsRegistrar.php:101
-msgid "Abuse Contact Email"
+msgid "Abuse contact email"
 msgstr "Email per le segnalazioni di abuso"
 
 #: includes/Admin/Settings/AppSettingsRegistrar.php:107
-msgid ""
-"Where members can reach a person about abuse. Shown in the mobile app. Blank "
-"uses the site admin email."
+msgid "Shown in the mobile app, so people can email you about abuse. App stores ask for one. Anyone can read it, so use an address made for this. Leave blank to hide the row."
 msgstr ""
-"Dove i membri possono contattare una persona per segnalare abusi. Mostrato "
-"nell'app mobile. Se vuoto, viene usata l'email dell'amministratore del sito."
 
 #: includes/Admin/Settings/DisplaySettingsRegistrar.php:29
 msgid "Media Display"

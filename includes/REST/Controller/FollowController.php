@@ -216,10 +216,13 @@ class FollowController extends WP_REST_Controller {
 	 * Get followers of a user.
 	 *
 	 * @param WP_REST_Request $request Request.
-	 * @return WP_REST_Response
+	 * @return WP_REST_Response|WP_Error
 	 */
 	public function get_followers( $request ) {
 		$user_id  = $request->get_param( 'id' );
+		if ( \WPMediaVerse\Services\AccountDeletionService::hidden_from_viewer( (int) $user_id ) ) {
+			return self::paused_not_found();
+		}
 		$per_page = \WPMediaVerse\REST\Pagination::resolve_per_page( $request );
 		$page     = (int) $request->get_param( 'page' );
 
@@ -236,10 +239,13 @@ class FollowController extends WP_REST_Controller {
 	 * Get users that a user follows.
 	 *
 	 * @param WP_REST_Request $request Request.
-	 * @return WP_REST_Response
+	 * @return WP_REST_Response|WP_Error
 	 */
 	public function get_following( $request ) {
 		$user_id  = $request->get_param( 'id' );
+		if ( \WPMediaVerse\Services\AccountDeletionService::hidden_from_viewer( (int) $user_id ) ) {
+			return self::paused_not_found();
+		}
 		$per_page = \WPMediaVerse\REST\Pagination::resolve_per_page( $request );
 		$page     = (int) $request->get_param( 'page' );
 
@@ -250,6 +256,15 @@ class FollowController extends WP_REST_Controller {
 		$response->header( 'X-WP-Total', $data['total'] );
 
 		return $response;
+	}
+
+	/**
+	 * A member paused for deletion answers as no such member, the same as GET /users/<id>.
+	 *
+	 * @return WP_Error
+	 */
+	private static function paused_not_found(): WP_Error {
+		return new WP_Error( 'mvs_user_not_found', __( 'User not found.', 'wpmediaverse' ), array( 'status' => 404 ) );
 	}
 
 	/**

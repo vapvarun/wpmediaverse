@@ -272,6 +272,27 @@ class AbilitiesTest extends WP_UnitTestCase {
 		}
 	}
 
+	/** A typo in the abuse contact keeps the saved address on every write path; blank still clears it. */
+	public function test_a_mistyped_abuse_contact_keeps_the_saved_one(): void {
+		require_once ABSPATH . 'wp-admin/includes/template.php';
+		( new \WPMediaVerse\Admin\Settings\SettingsRegistrar() )->register_all(); // As wp-admin does on admin_init.
+		update_option( 'mvs_abuse_contact_email', 'abuse@example.com' );
+
+		$GLOBALS['wp_settings_errors'] = array();
+		update_option( 'mvs_abuse_contact_email', 'desk@lakeside' );
+		$this->assertSame( 'abuse@example.com', get_option( 'mvs_abuse_contact_email' ), 'The settings screen keeps it' );
+		$this->assertSame( 'mvs_abuse_contact_email_invalid', get_settings_errors( 'mvs_abuse_contact_email' )[0]['code'] ?? '' );
+		$GLOBALS['wp_settings_errors'] = array();
+
+		$res = $this->call( 'wpmediaverse/update-settings', array( 'values' => array( 'mvs_abuse_contact_email' => 'desk@lakeside' ) ) );
+		$this->assertSame( 400, $res->get_status(), wp_json_encode( $res->get_data() ) );
+		$this->assertSame( 'abuse@example.com', get_option( 'mvs_abuse_contact_email' ) );
+
+		$res = $this->call( 'wpmediaverse/update-settings', array( 'values' => array( 'mvs_abuse_contact_email' => '' ) ) );
+		$this->assertSame( 200, $res->get_status(), wp_json_encode( $res->get_data() ) );
+		$this->assertSame( '', get_option( 'mvs_abuse_contact_email' ), 'Blank still clears it' );
+	}
+
 	public function test_a_switch_refuses_a_value_that_is_not_true_or_false(): void {
 		update_option( 'mvs_messaging_enabled', '1' );
 		foreach ( array( 'maybe', 'yes please', 2 ) as $bad ) {

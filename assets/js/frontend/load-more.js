@@ -25,19 +25,28 @@
 	// Auto-load observer (set up at the bottom), re-armed after each page.
 	var autoObserver = null;
 
-	// Album owner: the same wrap + "Set as cover" button templates/album.php
-	// renders, so an appended image can be picked as the cover too.
-	function wrapWithSetCover( node, mediaId, label ) {
+	// Album owner: the same wrap templates/album.php renders, so an appended item can be moved too, and an appended
+	// image can be picked as the cover.
+	function wrapForOwner( node, mediaId, label, isImage, moveButtons ) {
 		var wrap = document.createElement( 'div' );
 		wrap.className = 'mvs-album-item-wrap';
 		wrap.dataset.mediaId = String( mediaId );
+		wrap.dataset.mvsOrderItem = String( mediaId );
+		// The wrap is the grid's tile, so it takes the tile's width.
+		wrap.style.setProperty( '--mvs-ar', node.style.getPropertyValue( '--mvs-ar' ) );
+		wrap.appendChild( node );
+		if ( moveButtons ) {
+			wrap.appendChild( moveButtons.cloneNode( true ) );
+		}
+		if ( ! isImage ) {
+			return wrap;
+		}
 		var btn = document.createElement( 'button' );
 		btn.type = 'button';
 		btn.className = 'mvs-album-set-cover';
 		btn.dataset.mediaId = String( mediaId );
 		btn.innerHTML = '<span class="mvs-icon"><i data-lucide="star" aria-hidden="true"></i></span><span class="mvs-album-set-cover__label"></span>';
 		btn.lastChild.textContent = label;
-		wrap.appendChild( node );
 		wrap.appendChild( btn );
 		return wrap;
 	}
@@ -106,6 +115,11 @@
 		// interactive control" beats listing the layouts that have one — the next
 		// layout with a field would have reintroduced it (Coding Rule 22).
 		if ( e.target.closest( 'button, input, textarea, select, label, [contenteditable]' ) ) {
+			return;
+		}
+		// The owner is arranging this album: a tap beside the arrows opens nothing.
+		if ( gridContainer.closest( '.is-arranging' ) ) {
+			e.preventDefault();
 			return;
 		}
 
@@ -243,13 +257,14 @@
 				if ( builder && gridContainer ) {
 					items.forEach( function ( item ) {
 						var node = builder( item, gridContainer );
-						if ( node && config.setCover && 'image' === item.media_type ) {
-							node = wrapWithSetCover( node, item.id, config.setCover );
+						if ( node && config.setCover ) {
+							node = wrapForOwner( node, item.id, config.setCover, 'image' === item.media_type, gridContainer.querySelector( '.mvs-album-move' ) );
 						}
 						if ( node ) {
 							gridContainer.appendChild( node );
 						}
 					} );
+					gridContainer.dispatchEvent( new CustomEvent( 'mvs:items-appended', { bubbles: true } ) );
 				}
 
 				// Re-render any Lucide placeholders the builder added.

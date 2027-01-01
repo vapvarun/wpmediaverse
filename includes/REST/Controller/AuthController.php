@@ -72,10 +72,9 @@ class AuthController extends WP_REST_Controller {
 				'permission_callback' => '__return_true',
 				'args'                => array(
 					'username'    => array(
-						'required'          => true,
-						'type'              => 'string',
-						'sanitize_callback' => 'sanitize_text_field',
-						'description'       => __( 'Your email address or username.', 'wpmediaverse' ),
+						'required'    => true,
+						'type'        => 'string',
+						'description' => __( 'Your email address or username.', 'wpmediaverse' ),
 					),
 					'password'    => array(
 						'required'    => true,
@@ -126,15 +125,21 @@ class AuthController extends WP_REST_Controller {
 	 * @return WP_REST_Response|WP_Error
 	 */
 	public function issue_app_password( WP_REST_Request $request ) {
-		// Throttle BEFORE a credential is read. Two failure buckets, because
-		// one alone is not enough: the IP bucket stops one host grinding
-		// through passwords, the username bucket stops a distributed run at
-		// a single account. Only rejected CREDENTIALS count against them.
-		$username = (string) $request->get_param( 'username' );
-		$ip       = ! empty( $_SERVER['REMOTE_ADDR'] )
-			? sanitize_text_field( wp_unslash( $_SERVER['REMOTE_ADDR'] ) )
-			: 'unknown';
-		$buckets  = array( 'ip:' . $ip, 'user:' . strtolower( $username ) );
+		// Core sanitizes the login again inside wp_authenticate(), and one sanitize_user() pass is not idempotent
+		// (`member%4&a;1@...` becomes `member%41@...`, then `member@...`). A login it would change is refused with
+		// the uniform answer, so the bucket below is always keyed on the exact login core tries. No real login
+		// changes. Not counted as a failure; nothing is looked up.
+		$username = trim( (string) $request->get_param( 'username' ) ); // A phone keyboard adds a space after an email.
+		// Core's cookie check treats empty() fields ("0" too) as "use the login cookie"; refuse them the same way.
+		if ( empty( $username ) || empty( trim( (string) $request->get_param( 'password' ) ) ) || strlen( $username ) > 100 || trim( sanitize_user( $username ) ) !== $username ) {
+			return AppCredentials::login_failed();
+		}
+
+		// Throttle BEFORE a credential is read, like wp-login.php: by address (30 wrong tries in 15 minutes, so a shared
+		// network is not locked out by members signing in) and by exactly the login typed (5). A run is only refused
+		// with 429 by those two, the same for an account that exists and one that does not. Only rejected
+		// CREDENTIALS count against them; a success counts for nothing.
+		$buckets = array( 'ip:' . RateLimiter::get_client_ip(), 'typed:' . strtolower( $username ) );
 
 		foreach ( $buckets as $bucket ) {
 			$wait = AppCredentials::lockout_seconds( $bucket );
@@ -148,13 +153,6 @@ class AuthController extends WP_REST_Controller {
 					)
 				);
 			}
-		}
-
-		// The coarse per-IP request cap on top — every attempt counts here,
-		// bounding even a slow distributed probe.
-		$coarse = RateLimiter::check( 'auth_app_password', 20, 10 * MINUTE_IN_SECONDS );
-		if ( is_wp_error( $coarse ) ) {
-			return $coarse;
 		}
 
 		$app_name = (string) $request->get_param( 'app_name' );
@@ -180,9 +178,8 @@ class AuthController extends WP_REST_Controller {
 			return $result;
 		}
 
-		foreach ( $buckets as $bucket ) {
-			AppCredentials::clear_failures( $bucket );
-		}
+		// Not the IP bucket: signing in to one's own account must not reset a run against others.
+		AppCredentials::clear_failures( $buckets[1] );
 
 		$response = new WP_REST_Response( $result, 200 );
 		$response->header( 'Cache-Control', 'no-store' );

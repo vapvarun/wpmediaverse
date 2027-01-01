@@ -50,4 +50,4 @@ fdfea0f561afe490ff93b83260ca9d2cd934c3b2
 bb48ee15be5d75e0ef8af7ecfe594547d73224e3  # 2.8.0, release review 2026-12-16: S3 and DO Spaces constructors read different options into the same fields (DO extends S3)
 15e4a72d00373b1dac8d1394c73fbb8700c93142  # 2.8.1, release review 2026-12-16: battle_invite and document_shared are two notification declarations, data only
 01510c1b1a7b03234849f83323ef44d097bd576e  # 2.8.0, release review 2026-12-16: exact COUNT vs capped COUNT over the one shared query builder
-46536c8b1bfcf2beca46d911043840c365977745  # 2.8.0, release review 2026-12-16: Challenges and Battles renderers seed different templates and stores
+055d7bafd110f4dd5680e2523041258ece6825f9  # 2.8.3, failing-tests review 2026-12-28: MediaRepository and Pro PermissionService each empty their own static caches; same shape, unrelated state

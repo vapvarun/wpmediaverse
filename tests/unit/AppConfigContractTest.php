@@ -55,17 +55,59 @@ class AppConfigContractTest extends WP_UnitTestCase {
 	}
 
 	/**
+	 * The abuse contact is public, so it is only ever the address the owner typed. Blank sends none, and the app
+	 * hides its Report a problem row, rather than publishing the site admin's own address.
+	 */
+	public function test_abuse_contact_is_the_owners_setting_and_never_the_admin_email(): void {
+		update_option( 'admin_email', 'owner-private@example.com' );
+
+		delete_option( 'mvs_abuse_contact_email' );
+		$this->assertNull( $this->config()->get_data()['legal']['abuse_contact_email'] );
+
+		update_option( 'mvs_abuse_contact_email', 'abuse@example.com' );
+		$this->assertSame( 'abuse@example.com', $this->config()->get_data()['legal']['abuse_contact_email'] );
+	}
+
+	/** The Mobile App tab says so while the app is on and no abuse contact is set; only then. */
+	public function test_an_empty_abuse_contact_is_flagged_on_the_mobile_app_tab(): void {
+		$field = static function (): string {
+			ob_start();
+			\WPMediaVerse\Admin\Settings\AppSettingsRegistrar::render_abuse_contact_field( array( 'option' => 'mvs_abuse_contact_email' ) );
+			return (string) ob_get_clean();
+		};
+		$note  = 'Your app has no abuse contact';
+
+		delete_option( 'mvs_abuse_contact_email' );
+		$this->assertStringNotContainsString( $note, $field(), 'App off: nothing to say' );
+
+		add_filter( 'mvs_app_enabled', '__return_true' );
+		$this->assertStringContainsString( $note, $field() );
+		$this->assertStringContainsString( 'name="mvs_abuse_contact_email"', $field() );
+
+		update_option( 'mvs_abuse_contact_email', 'abuse@example.com' );
+		$this->assertStringNotContainsString( $note, $field() );
+	}
+
+	/**
 	 * The shared branding block the app's sign-in reads, filled from the same values as the top-level keys.
 	 */
 	public function test_branding_block_matches_the_shared_shape(): void {
 		$data = $this->config()->get_data();
 
-		$this->assertSame( array( 'app_name', 'accent_color', 'logo_url', 'login_bg_url', 'color_scheme_default' ), array_keys( $data['branding'] ) );
+		$this->assertSame( array( 'app_name', 'accent_color', 'logo_url', 'login_bg_url', 'site_icon_url', 'logo_light_url', 'logo_dark_url', 'color_scheme_default' ), array_keys( $data['branding'] ) );
 		$this->assertSame( get_bloginfo( 'name' ), $data['branding']['app_name'], 'No app name set: the site title.' );
 		$this->assertSame( '', $data['branding']['logo_url'] );
 		$this->assertSame( 'auto', $data['branding']['color_scheme_default'] );
 
-		$set = static fn( $b ) => array_merge( $b, array( 'logo_url' => 'https://example.test/logo.png', 'accent_color' => '#7c3aed', 'dark_mode_default' => true, 'app_name' => 'Shutterbugs' ) );
+		$set  = static fn( $b ) => array_merge(
+			$b,
+			array(
+				'logo_url'          => 'https://example.test/logo.png',
+				'accent_color'      => '#7c3aed',
+				'dark_mode_default' => true,
+				'app_name'          => 'Shutterbugs',
+			)
+		);
 		add_filter( 'mvs_app_config_branding', $set );
 		$data = $this->config()->get_data();
 		remove_filter( 'mvs_app_config_branding', $set );
@@ -75,6 +117,47 @@ class AppConfigContractTest extends WP_UnitTestCase {
 		$this->assertSame( 'dark', $data['branding']['color_scheme_default'] );
 		$this->assertSame( 'Shutterbugs', $data['branding']['app_name'] );
 		$this->assertSame( 'https://example.test/logo.png', $data['logo_url'], 'The top-level key stays for older readers.' );
+	}
+
+	/**
+	 * The owner's own app logo (Pro Mobile App Branding) is the light logo, and no dark logo is sent.
+	 */
+	public function test_owners_own_logo_is_the_light_logo_with_no_dark_logo(): void {
+		set_theme_mod( 'custom_logo', self::factory()->attachment->create_object( 'logo.png', 0, array( 'post_mime_type' => 'image/png' ) ) );
+		set_theme_mod( 'reign_dark_mode_logo', 'https://example.test/reign-dark.png' );
+		$own = static fn( $b ) => array_merge( $b, array( 'logo_url' => 'https://example.test/own-logo.png' ) );
+		add_filter( 'mvs_app_config_branding', $own );
+
+		$branding = $this->config()->get_data()['branding'];
+		remove_filter( 'mvs_app_config_branding', $own );
+		remove_theme_mods();
+		$this->assertSame( 'https://example.test/own-logo.png', $branding['logo_light_url'] );
+		$this->assertSame( '', $branding['logo_dark_url'] );
+	}
+
+	/**
+	 * The site's marks: Site Icon, light logo (Custom Logo) and the theme's dark logo (Reign's setting, then the filter).
+	 */
+	public function test_branding_sends_site_icon_and_light_and_dark_logos(): void {
+		$logo_id = self::factory()->attachment->create_object( 'logo.png', 0, array( 'post_mime_type' => 'image/png' ) );
+		$dark_id = self::factory()->attachment->create_object( 'logo-dark.png', 0, array( 'post_mime_type' => 'image/png' ) );
+		$icon    = static fn() => 'https://example.test/icon-512.png';
+		add_filter( 'get_site_icon_url', $icon );
+		set_theme_mod( 'custom_logo', $logo_id );
+		set_theme_mod( 'reign_dark_mode_logo', $dark_id );
+
+		$branding = $this->config()->get_data()['branding'];
+		$this->assertSame( 'https://example.test/icon-512.png', $branding['site_icon_url'] );
+		$this->assertSame( wp_get_attachment_url( $logo_id ), $branding['logo_light_url'] );
+		$this->assertSame( wp_get_attachment_url( $dark_id ), $branding['logo_dark_url'] );
+
+		$other    = static fn() => 'https://example.test/other-theme-dark.png';
+		add_filter( 'mvs_app_dark_logo_url', $other );
+		$branding = $this->config()->get_data()['branding'];
+		remove_filter( 'mvs_app_dark_logo_url', $other );
+		remove_filter( 'get_site_icon_url', $icon );
+		remove_theme_mods();
+		$this->assertSame( 'https://example.test/other-theme-dark.png', $branding['logo_dark_url'] );
 	}
 
 	public function test_free_alone_answers_app_disabled_with_a_reason(): void {

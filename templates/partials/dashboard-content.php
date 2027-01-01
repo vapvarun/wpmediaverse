@@ -6,7 +6,7 @@
  * Expects $mvs_dash_ctx (array) to be set before inclusion.
  *
  * @package WPMediaVerse
- * @version 2.8.2
+ * @version 2.8.3
  */
 
 defined( 'ABSPATH' ) || exit;
@@ -828,6 +828,7 @@ wp_interactivity_state(
 				<input type="file" multiple accept="<?php echo esc_attr( \WPMediaVerse\Services\UploadService::accept_attribute( $mvs_allowed_mimes ) ); ?>" class="mvs-upload-file-input" style="display:none"
 					data-wp-on--change="actions.handleUploadFileSelect" />
 			</div>
+			<p class="mvs-upload-limits"><?php echo esc_html( \WPMediaVerse\Core\TemplateHelpers::upload_limits_text() ); ?></p>
 			<?php
 			// Real labels, visually hidden. A placeholder is a HINT: it vanishes
 			// on the first keystroke, so a screen-reader user never hears the
@@ -840,7 +841,7 @@ wp_interactivity_state(
 			<div class="mvs-dashboard-upload-fields" data-wp-bind--hidden="!state.upload.hasPending" hidden>
 				<p class="mvs-upload-fields-hint" hidden data-wp-bind--hidden="!state.uploadAppliesToAll" data-wp-text="state.uploadAppliesToAll"></p>
 				<label class="mvs-sr-only" for="mvs-upload-meta-title"><?php esc_html_e( 'Media title', 'wpmediaverse' ); ?></label>
-				<input type="text" id="mvs-upload-meta-title" placeholder="<?php esc_attr_e( 'Title (optional)', 'wpmediaverse' ); ?>" class="mvs-upload-meta-title"
+				<input type="text" id="mvs-upload-meta-title" maxlength="<?php echo esc_attr( (string) \WPMediaVerse\Services\MemberText::TITLE_LENGTH ); ?>" placeholder="<?php esc_attr_e( 'Title (optional)', 'wpmediaverse' ); ?>" class="mvs-upload-meta-title"
 					data-wp-on--input="actions.setUploadTitle" />
 				<label class="mvs-sr-only" for="mvs-upload-meta-desc"><?php esc_html_e( 'Media description', 'wpmediaverse' ); ?></label>
 				<textarea id="mvs-upload-meta-desc" placeholder="<?php esc_attr_e( 'Description (optional)', 'wpmediaverse' ); ?>" class="mvs-upload-meta-desc" rows="2"

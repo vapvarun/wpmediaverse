@@ -211,6 +211,11 @@ class MediaController extends WP_REST_Controller {
 							'required'          => true,
 							'sanitize_callback' => 'absint',
 						),
+						'whole_post' => array(
+							'description' => __( 'Delete the whole post: every photo or file of the gallery the item is in.', 'wpmediaverse' ),
+							'type'        => 'boolean',
+							'default'     => false,
+						),
 					),
 				),
 			)
@@ -224,42 +229,6 @@ class MediaController extends WP_REST_Controller {
 				'methods'             => WP_REST_Server::CREATABLE,
 				'callback'            => array( $this, 'replace_file' ),
 				'permission_callback' => array( $this, 'update_item_permissions_check' ),
-				'args'                => array(
-					'id' => array(
-						'type'              => 'integer',
-						'required'          => true,
-						'sanitize_callback' => 'absint',
-					),
-				),
-			)
-		);
-
-		// POST /media/{id}/view — record a view.
-		register_rest_route(
-			$this->namespace,
-			'/' . $this->rest_base . '/(?P<id>[\d]+)/view',
-			array(
-				'methods'             => WP_REST_Server::CREATABLE,
-				'callback'            => array( $this, 'record_view' ),
-				'permission_callback' => '__return_true',
-				'args'                => array(
-					'id' => array(
-						'type'              => 'integer',
-						'required'          => true,
-						'sanitize_callback' => 'absint',
-					),
-				),
-			)
-		);
-
-		// POST /media/{id}/download — record a download event + increment downloads stat.
-		register_rest_route(
-			$this->namespace,
-			'/' . $this->rest_base . '/(?P<id>[\d]+)/download',
-			array(
-				'methods'             => WP_REST_Server::CREATABLE,
-				'callback'            => array( $this, 'record_download' ),
-				'permission_callback' => '__return_true',
 				'args'                => array(
 					'id' => array(
 						'type'              => 'integer',
@@ -300,12 +269,48 @@ class MediaController extends WP_REST_Controller {
 	}
 
 	/**
-	 * Routes that answer about one item without returning it: share events,
-	 * linked spaces, a viewability check.
+	 * Routes that answer about one item without returning it: view, download and
+	 * share events, linked spaces, a viewability check.
 	 *
 	 * @since 2.6.2
 	 */
 	private function register_item_info_routes(): void {
+		// POST /media/{id}/view — record a view.
+		register_rest_route(
+			$this->namespace,
+			'/' . $this->rest_base . '/(?P<id>[\d]+)/view',
+			array(
+				'methods'             => WP_REST_Server::CREATABLE,
+				'callback'            => array( $this, 'record_view' ),
+				'permission_callback' => '__return_true',
+				'args'                => array(
+					'id' => array(
+						'type'              => 'integer',
+						'required'          => true,
+						'sanitize_callback' => 'absint',
+					),
+				),
+			)
+		);
+
+		// POST /media/{id}/download — record a download event + increment downloads stat.
+		register_rest_route(
+			$this->namespace,
+			'/' . $this->rest_base . '/(?P<id>[\d]+)/download',
+			array(
+				'methods'             => WP_REST_Server::CREATABLE,
+				'callback'            => array( $this, 'record_download' ),
+				'permission_callback' => '__return_true',
+				'args'                => array(
+					'id' => array(
+						'type'              => 'integer',
+						'required'          => true,
+						'sanitize_callback' => 'absint',
+					),
+				),
+			)
+		);
+
 		// POST /media/{id}/share — record a share event + increment shares stat.
 		register_rest_route(
 			$this->namespace,
@@ -662,15 +667,10 @@ class MediaController extends WP_REST_Controller {
 		}
 
 		// Exclude media from anyone on either side of a block with the viewer.
-		if ( $user_id ) {
-			$blocked_ids = \WPMediaVerse\Core\Plugin::container()->get( 'reports' )->get_blocked_either_way_ids( (int) $user_id );
-			if ( $blocked_ids ) {
-				$placeholders = implode( ',', array_fill( 0, count( $blocked_ids ), '%d' ) );
-				$where[]      = "post_author NOT IN ($placeholders)"; // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
-				foreach ( $blocked_ids as $bid ) {
-					$params[] = (int) $bid;
-				}
-			}
+		list( $hidden_sql, $hidden_params ) = \WPMediaVerse\Core\Plugin::container()->get( 'media_repository' )->hidden_authors_clause( '', (int) $user_id );
+		if ( '' !== $hidden_sql ) {
+			$where[] = $hidden_sql;
+			$params  = array_merge( $params, $hidden_params );
 		}
 
 		// Exclude non-cover gallery group items from feeds (only when explicitly requested).
@@ -799,7 +799,10 @@ class MediaController extends WP_REST_Controller {
 		}
 
 		$response = rest_ensure_response( $items );
-		$response->header( 'X-WP-Total', $total );
+		// Without an author nothing was counted, so there is no total to state: only whether a page follows.
+		if ( $author ) {
+			$response->header( 'X-WP-Total', $total );
+		}
 		$response->header( 'X-WP-TotalPages', (int) ceil( $total / $per_page ) );
 		// Only the newest-first date order takes `after`. The cursor is the last id the query read, before
 		// `mvs_feed_media_ids` (a boost can add an older item) or prepare (an item can drop out) changed the page.
@@ -840,6 +843,12 @@ class MediaController extends WP_REST_Controller {
 		if ( is_array( $data ) && ! empty( $data['allow_download'] ) && is_user_logged_in() ) {
 			$download             = \WPMediaVerse\Core\Plugin::container()->get( 'signed_urls' )->generate( $media_id, get_current_user_id(), 0, true );
 			$data['download_url'] = is_string( $download ) ? $download : '';
+		}
+		if ( is_array( $data ) ) {
+			// What this viewer may do here, for the lightbox and the app. On the single item only: a host answers per item.
+			$data['can_take_part'] = PrivacyService::can_take_part( $media_id, get_current_user_id() );
+			$data['can_comment']   = \WPMediaVerse\Social\CommentService::can_comment( $media_id, get_current_user_id() );
+			$data['can_react']     = \WPMediaVerse\Social\ReactionService::can_react( $media_id, get_current_user_id() );
 		}
 		return rest_ensure_response( $data );
 	}
@@ -1328,8 +1337,13 @@ class MediaController extends WP_REST_Controller {
 
 		$update_data = array_merge( $update_data, $this->item_switches( $request, $media_id ) );
 
+		$before       = \WPMediaVerse\Core\Plugin::container()->get( 'media_repository' )->edit_snapshot( $media_id );
+		$text_refusal = \WPMediaVerse\Services\MemberText::refusal( 'media', $media_id, get_current_user_id(), array_intersect_key( $update_data, array_flip( array( 'title', 'description' ) ) ), array(), $before );
+		if ( $text_refusal ) {
+			return $text_refusal;
+		}
+
 		// Every refusal above ran before any write; from here on the edit lands.
-		$before = \WPMediaVerse\Core\Plugin::container()->get( 'media_repository' )->edit_snapshot( $media_id );
 
 		$privacy_changed = false;
 		if ( $choice ) {
@@ -1367,6 +1381,7 @@ class MediaController extends WP_REST_Controller {
 
 		// Announced before a refusal too: the fields written above did change.
 		\WPMediaVerse\Core\Plugin::container()->get( 'media_repository' )->announce_edit( $media_id, $before, get_current_user_id() );
+		\WPMediaVerse\Services\MemberText::saved( 'media', $media_id, get_current_user_id() );
 		if ( $refused ) {
 			return $refused;
 		}
@@ -1516,6 +1531,31 @@ class MediaController extends WP_REST_Controller {
 	}
 
 	/**
+	 * Refuse to replace a document through the media route.
+	 *
+	 * Documents are replaced through the Pro document route, which keeps the old version
+	 * (`_mvs_replaced_from`) and checks folder grants. Here the new bytes would be stored in the
+	 * MEDIA tree on the active driver (a public cloud bucket), the row re-typed from its MIME, and
+	 * the old file deleted through the cloud driver while the local copy stayed on disk. Same
+	 * refusal as the media feed.
+	 *
+	 * @since 2.8.3
+	 *
+	 * @param int $media_id Media item.
+	 * @return \WP_Error|null Null when the item is not a document.
+	 */
+	private static function document_replace_refusal( int $media_id ): ?\WP_Error {
+		if ( ! in_array( (string) Plugin::container()->get( 'media_repository' )->get_raw( $media_id, 'media_type' ), MediaTypes::DOCUMENTS, true ) ) {
+			return null;
+		}
+		return new \WP_Error(
+			'mvs_document_route',
+			__( 'Documents are replaced through the document routes, not the media routes.', 'wpmediaverse' ),
+			array( 'status' => 400 )
+		);
+	}
+
+	/**
 	 * Replace the file of an existing media item.
 	 *
 	 * Accepts a new file upload, stores it, updates the media index,
@@ -1536,18 +1576,9 @@ class MediaController extends WP_REST_Controller {
 			return new \WP_Error( 'mvs_not_found', __( 'Media item not found.', 'wpmediaverse' ), array( 'status' => 404 ) );
 		}
 
-		// Documents are replaced through the Pro document route, which keeps
-		// the old version (`_mvs_replaced_from`) and checks folder grants. Here
-		// the new bytes would be stored in the MEDIA tree on the active driver
-		// (a public cloud bucket), the row re-typed from its MIME, and the old
-		// file deleted through the cloud driver while the local copy stayed on
-		// disk. Same refusal as the media feed.
-		if ( in_array( (string) \WPMediaVerse\Core\Plugin::container()->get( 'media_repository' )->get_raw( $media_id, 'media_type' ), MediaTypes::DOCUMENTS, true ) ) {
-			return new \WP_Error(
-				'mvs_document_route',
-				__( 'Documents are replaced through the document routes, not the media routes.', 'wpmediaverse' ),
-				array( 'status' => 400 )
-			);
+		$mvs_refusal = self::document_replace_refusal( $media_id );
+		if ( $mvs_refusal ) {
+			return $mvs_refusal;
 		}
 
 		$files       = $request->get_file_params();
@@ -1712,6 +1743,7 @@ class MediaController extends WP_REST_Controller {
 				'media_type' => $media_type,
 			)
 		);
+		\WPMediaVerse\Core\Plugin::container()->get( 'moderation' )->recheck_replaced( $media_id, get_current_user_id(), $media_type );
 
 		// Keep original_filename in sync with the replacement: store the new
 		// display name when the strategy hashed the on-disk basename (so
@@ -1888,18 +1920,35 @@ class MediaController extends WP_REST_Controller {
 			return new WP_Error( 'mvs_not_found', __( 'Media item not found.', 'wpmediaverse' ), array( 'status' => 404 ) );
 		}
 
-		$author_id = \WPMediaVerse\Core\Plugin::container()->get( 'media_repository' )->get_author( $media_id );
+		$repo = \WPMediaVerse\Core\Plugin::container()->get( 'media_repository' );
+
+		// whole_post: the member deletes the post, so every photo or file of its
+		// gallery goes with it. Without it only the named item is deleted (a
+		// library list, where each file is its own row).
+		$ids = $request->get_param( 'whole_post' ) ? $repo->post_media_ids( $media_id ) : array( $media_id );
 
 		// delete_all() -> delete_cascade() fires `mvs_media_files_orphaned` first, so
 		// StorageCleanupService reclaims the original AND every variant (thumbnails,
-		// WebP/AVIF, posters) from local + cloud asynchronously, and also clears
-		// mvs_tag/mvs_category term relationships. No inline cleanup here.
-		\WPMediaVerse\Core\Plugin::container()->get( 'media_repository' )->delete_all( $media_id );
+		// WebP/AVIF, posters) from local + cloud asynchronously, clears
+		// mvs_tag/mvs_category term relationships and, through mvs_media_deleted,
+		// the item's activity. A sibling the member may not edit stays.
+		$user_id = get_current_user_id();
+		$deleted = array();
+		foreach ( $ids as $id ) {
+			if ( $id === $media_id || \WPMediaVerse\Capabilities\MediaCapabilities::can_edit_media( $id, $user_id, 'delete_mvs_medias', 'delete_others_mvs_medias' ) ) {
+				$repo->delete_all( $id );
+				$deleted[] = $id;
+			}
+		}
 
 		// mvs_media_deleted is now fired inside MediaRepository::delete_cascade()
 		// (the single funnel for every delete path), so it is NOT fired here —
 		// doing so would double-fire it on the REST path (audit 2026-06-04).
 
+		// A post's items can show as separate tiles (an album page): the ids tell the page every tile to take away.
+		if ( $request->get_param( 'whole_post' ) ) {
+			return new WP_REST_Response( array( 'deleted' => $deleted ), 200 );
+		}
 		return new WP_REST_Response( null, 204 );
 	}
 
@@ -2172,6 +2221,10 @@ class MediaController extends WP_REST_Controller {
 		if ( ! $this->privacy->can_view( $media_id, $user_id ) ) {
 			// Hidden looks exactly like missing: a 403 here told the caller a private item exists.
 			return new WP_Error( 'mvs_not_found', __( 'Media item not found.', 'wpmediaverse' ), array( 'status' => 404 ) );
+		}
+
+		if ( ! PrivacyService::can_take_part( $media_id, $user_id ) ) {
+			return new WP_Error( 'mvs_cannot_take_part', __( 'You can view this item, but not share it.', 'wpmediaverse' ), array( 'status' => 403 ) );
 		}
 
 		global $wpdb;
@@ -2515,25 +2568,15 @@ class MediaController extends WP_REST_Controller {
 	public static function prime_preview_comments( array $media_ids, int $viewer_id ): void {
 		self::$preview_comment_map = array();
 		$container                 = Plugin::container();
-		// Three per media, so a preview survives the newest one or two being from a blocked member.
-		$previews = $container->get( 'comments' )->get_previews_for_media( $media_ids, 3 );
-		if ( ! $previews ) {
-			return;
-		}
-		$hidden = $viewer_id > 0 ? array_flip( $container->get( 'reports' )->get_blocked_either_way_ids( $viewer_id ) ) : array();
-		foreach ( $previews as $media_id => $comments ) {
-			foreach ( $comments as $comment ) {
-				if ( isset( $hidden[ (int) $comment['author'] ] ) ) {
-					continue;
-				}
-				self::$preview_comment_map[ (int) $media_id ] = array(
-					'id'            => (int) $comment['id'],
-					'author_name'   => (string) $comment['author_name'],
-					'author_avatar' => (string) $comment['author_avatar'],
-					'content'       => wp_html_excerpt( wp_strip_all_tags( (string) $comment['content'] ), 140, '…' ),
-				);
-				break;
-			}
+		foreach ( $container->get( 'comments' )->get_previews_for_media( $media_ids, 1, $viewer_id ) as $media_id => $comments ) {
+			$comment = $comments[0];
+
+			self::$preview_comment_map[ (int) $media_id ] = array(
+				'id'            => (int) $comment['id'],
+				'author_name'   => (string) $comment['author_name'],
+				'author_avatar' => (string) $comment['author_avatar'],
+				'content'       => wp_html_excerpt( wp_strip_all_tags( (string) $comment['content'] ), 140, '…' ),
+			);
 		}
 	}
 
@@ -2547,18 +2590,22 @@ class MediaController extends WP_REST_Controller {
 	 *
 	 * @param int         $album_id    Photo's album pointer.
 	 * @param string|null $own_privacy The member's own choice, or null to omit it.
+	 * @param int         $media_id    Photo.
 	 * @return array<string, mixed>|null
 	 */
-	private function album_summary( int $album_id, ?string $own_privacy ): ?array {
+	private function album_summary( int $album_id, ?string $own_privacy, int $media_id ): ?array {
 		$album = $album_id > 0 ? get_post( $album_id ) : null;
 		if ( ! $album || 'mvs_album' !== $album->post_type || 'publish' !== $album->post_status ) {
 			return null;
 		}
 
 		$summary = array(
-			'id'      => $album_id,
-			'title'   => $album->post_title,
-			'privacy' => \WPMediaVerse\Core\Plugin::container()->get( 'albums' )->get_privacy( $album_id ),
+			'id'               => $album_id,
+			'title'            => $album->post_title,
+			'privacy'          => \WPMediaVerse\Core\Plugin::container()->get( 'albums' )->get_privacy( $album_id ),
+			'link'             => (string) get_permalink( $album ),
+			// False on a host's space album: the photo keeps its own privacy there, so an edit form leaves it open.
+			'inherits_privacy' => \WPMediaVerse\Core\Plugin::container()->get( 'albums' )->inherits_privacy( $album_id, array( $media_id ) ),
 		);
 		if ( null !== $own_privacy ) {
 			$summary['own_privacy'] = '' !== $own_privacy ? $own_privacy : null;
@@ -2692,12 +2739,8 @@ class MediaController extends WP_REST_Controller {
 		// the button on screen and a member clicking it got a 403 from the API
 		// while a delegated "Edit Others" role had no
 		// affordance at all.
-		$can_edit   = $is_own
-			? user_can( $viewer_id, 'edit_mvs_medias' )
-			: ( $viewer_id > 0 && user_can( $viewer_id, 'edit_others_mvs_medias' ) );
-		$can_delete = $is_own
-			? user_can( $viewer_id, 'delete_mvs_medias' )
-			: ( $viewer_id > 0 && user_can( $viewer_id, 'delete_others_mvs_medias' ) );
+		$can_edit   = \WPMediaVerse\Capabilities\MediaCapabilities::can_edit_media( (int) $media_id, $viewer_id );
+		$can_delete = \WPMediaVerse\Capabilities\MediaCapabilities::can_edit_media( (int) $media_id, $viewer_id, 'delete_mvs_medias', 'delete_others_mvs_medias' );
 
 		// The same rule the /download route enforces, so the app never shows a Download button that gets a 403.
 		$allow_download_raw = isset( $all['allow_download'] ) ? (string) $all['allow_download'] : '';
@@ -2770,7 +2813,7 @@ class MediaController extends WP_REST_Controller {
 			'privacy'           => $privacy_value,
 			// The album this photo is in, whose privacy it shows with, or null. own_privacy (what the member chose,
 			// back in force when the photo leaves the album) only for whoever may edit the photo.
-			'album'             => $this->album_summary( (int) ( $all['album_id'] ?? 0 ), $can_edit ? (string) ( $all['own_privacy'] ?? '' ) : null ),
+			'album'             => $this->album_summary( (int) ( $all['album_id'] ?? 0 ), $can_edit ? (string) ( $all['own_privacy'] ?? '' ) : null, $media_id ),
 			'allow_download'    => $allow_download,
 			'allow_comments'    => '0' !== ( isset( $all['allow_comments'] ) ? (string) $all['allow_comments'] : '' ),
 			// Display filename — original user-provided name when the upload

@@ -33,6 +33,12 @@ A native or headless client calls `GET /wp-json/mvs/v1/app/config` once, before 
 
 Full request/response details for `/app/config` plus the Pro-only push and leaderboard routes below are in the [Pro REST API Reference](../developer-guide/pro-rest-api.md#app-mobile-app-new-in-190).
 
+## Minimum age: 16
+
+The app is for people aged 16 or older. The first time it opens, it asks the phone for an age range, or asks for a month and year of birth. Anyone younger cannot use the app. The rule is the same for every site, and there is no setting for it. The app does not send the date of birth to your site.
+
+Your website has no such limit, so younger members can keep using it in a browser.
+
 ## Push Notifications
 
 Once a member is logged in, the app registers its Expo push token with your site. Pro then sends the notifications MediaVerse creates for that member to the device, and skips conversations the member has muted. Push needs no setting; it does nothing until a device registers.

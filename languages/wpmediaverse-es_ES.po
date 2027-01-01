@@ -2788,17 +2788,12 @@ msgstr ""
 "tienes."
 
 #: includes/Admin/Settings/AppSettingsRegistrar.php:101
-msgid "Abuse Contact Email"
+msgid "Abuse contact email"
 msgstr "Correo de contacto para denuncias de abuso"
 
 #: includes/Admin/Settings/AppSettingsRegistrar.php:107
-msgid ""
-"Where members can reach a person about abuse. Shown in the mobile app. Blank "
-"uses the site admin email."
+msgid "Shown in the mobile app, so people can email you about abuse. App stores ask for one. Anyone can read it, so use an address made for this. Leave blank to hide the row."
 msgstr ""
-"Dónde pueden contactar los miembros con una persona para denunciar abusos. "
-"Se muestra en la aplicación móvil. Si se deja en blanco, se usa el correo "
-"del administrador del sitio."
 
 #: includes/Admin/Settings/DisplaySettingsRegistrar.php:29
 msgid "Media Display"

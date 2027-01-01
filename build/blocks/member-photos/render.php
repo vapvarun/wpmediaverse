@@ -91,7 +91,7 @@ $mvs_classes = trim(
 		)
 	)
 );
-$wrapper = get_block_wrapper_attributes( array( 'class' => $mvs_classes ) );
+$wrapper = empty( $mvs_shortcode_context ) ? get_block_wrapper_attributes( array( 'class' => $mvs_classes ) ) : 'class="' . esc_attr( $mvs_classes ) . '"';
 
 // Empty state — no user resolvable.
 if ( $mvs_member_resolved_user_id <= 0 ) {
@@ -137,7 +137,9 @@ if ( $mvs_member_user_obj ) {
 // Profile URL — prefer BP profile when BP is active, else WP author archive.
 $mvs_member_profile_url = '';
 if ( $mvs_member_user_obj ) {
-	if ( function_exists( 'bp_core_get_user_domain' ) ) {
+	if ( function_exists( 'bp_members_get_user_url' ) ) {
+		$mvs_member_profile_url = bp_members_get_user_url( $mvs_member_resolved_user_id );
+	} elseif ( function_exists( 'bp_core_get_user_domain' ) ) {
 		$mvs_member_profile_url = bp_core_get_user_domain( $mvs_member_resolved_user_id );
 	}
 	if ( empty( $mvs_member_profile_url ) ) {

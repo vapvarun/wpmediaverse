@@ -188,6 +188,12 @@
       "object_id": true,
       "writes": false
     },
+    "GET /mvs/v1/conversations": {
+      "audience": "member",
+      "permission_callback": "WPMediaVerse\\Messaging\\MessagingController::check_auth",
+      "object_id": false,
+      "writes": false
+    },
     "GET /mvs/v1/conversations/(?P<id>\\d+)": {
       "audience": "member",
       "permission_callback": "WPMediaVerse\\Messaging\\MessagingController::check_auth",
@@ -510,6 +516,12 @@
       "object_id": true,
       "writes": true
     },
+    "PATCH /mvs/v1/messages/(?P<id>\\d+)": {
+      "audience": "member",
+      "permission_callback": "WPMediaVerse\\Messaging\\MessagingController::check_auth",
+      "object_id": true,
+      "writes": true
+    },
     "POST /mvs/v1/admin/welcome/dismiss": {
       "audience": "guarded",
       "permission_callback": "WPMediaVerse\\REST\\Controller\\AdminController::logged_in_permissions_check",
@@ -810,6 +822,24 @@
       "audience": "admin",
       "permission_callback": "WPMediaVerse\\REST\\Controller\\UserController::manage_users_check",
       "object_id": true,
+      "writes": true
+    },
+    "POST /mvs/v1/account/delete": {
+      "audience": "member",
+      "permission_callback": "WPMediaVerse\\REST\\Controller\\AccountController::auth_check",
+      "object_id": false,
+      "writes": true
+    },
+    "GET /mvs/v1/account/delete": {
+      "audience": "member",
+      "permission_callback": "WPMediaVerse\\REST\\Controller\\AccountController::auth_check",
+      "object_id": false,
+      "writes": false
+    },
+    "POST /mvs/v1/account/delete/cancel": {
+      "audience": "member",
+      "permission_callback": "WPMediaVerse\\REST\\Controller\\AccountController::auth_check",
+      "object_id": false,
       "writes": true
     }
   }

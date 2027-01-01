@@ -55,6 +55,12 @@ done
 # OTHER used-but-undefined token is a bug.
 ALLOW='^--mvs-(grid-gap|blur|overlay-opacity|container-width|story-avatar-size|pro-(padding|margin)-(tablet|mobile))$'
 
+# Block Typography knobs MVS_CSS writes inline on a block's wrapper. Allowed only
+# in the stylesheets of the blocks that carry that Typography; anywhere else they
+# would never be set.
+TYPO_KNOB='^--mvs-(font-size|font-weight|letter-spacing|text-transform)$'
+TYPO_FILES='^(assets/css/frontend/load-more\.css|src/blocks/explore-feed/style\.css)$'
+
 fail=0
 
 # ── (A) Phantom tokens ───────────────────────────────────────────────────────
@@ -67,6 +73,17 @@ used="$(
     | grep -oE -- '--mvs-[a-z0-9-]+' | sort -u
 )"
 phantom="$(comm -23 <(printf '%s\n' "$used") <(printf '%s\n' "$defined") | grep -vE "$ALLOW" || true)"
+# Drop a Typography knob only when every file that reads it is a Typography stylesheet.
+kept=""
+while IFS= read -r tok; do
+  [ -z "$tok" ] && continue
+  if printf '%s\n' "$tok" | grep -qE "$TYPO_KNOB" \
+    && ! grep -lE -- "var\([[:space:]]*$tok\b" "${css_files[@]}" 2>/dev/null | grep -qvE "$TYPO_FILES"; then
+    continue
+  fi
+  kept="$kept$tok"$'\n'
+done <<< "$phantom"
+phantom="$kept"
 
 if [ -n "$phantom" ]; then
   while IFS= read -r tok; do

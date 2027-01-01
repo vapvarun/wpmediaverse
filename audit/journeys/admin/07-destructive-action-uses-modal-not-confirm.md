@@ -60,7 +60,7 @@ Cancel button aborts the destructive action without making an API call.
 - **Expect**: a `<dialog>` element with id `mvs-frontend-confirm-dialog`
   appears in the DOM. The `.open` attribute is true. The
   `.mvs-frontend-confirm-dialog__message` text reads
-  `"Delete this media? This cannot be undone."`. The
+  `"Delete this post and every photo or file in it? This cannot be undone."`. The
   `.mvs-frontend-confirm-ok` button text reads `"Delete"` and the dialog
   carries the `mvs-frontend-confirm-dialog--destructive` class (red OK
   button). NO `window.confirm()` browser dialog appears.

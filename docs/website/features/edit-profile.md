@@ -57,11 +57,21 @@ This choice shows only when your site owner has turned on at least one MediaVers
 2. Pick **Yes** to get emails about things you would otherwise miss, or **No** to stop them.
 3. Click **Save**.
 
-Account deletion confirmations are always sent. Each email also has an unsubscribe link at the bottom.
+Account deletion emails are always sent. Each other email has an unsubscribe link at the bottom.
 
 ## Save or Cancel
 
 Click **Save** to keep your changes. Click **Cancel** to leave without saving.
+
+## Delete Your Account
+
+At the bottom of the editor, **Delete account** removes your account and everything you posted: photos, videos, documents, albums, comments, reactions, follows and saved items. Messages you sent stay in the other person's conversation, from a deleted account.
+
+1. Click **Delete my account** and read what will happen.
+2. Enter your password and click **Delete my account** again. If you signed up with Google or Apple, or don't know your password, click **I don't know my password** instead: you get an email with a confirmation link, and opening it confirms.
+3. Your account is paused at once and deleted 7 days later. You get an email with the date and a **Cancel** link.
+
+While it waits you can't post, and others can't see you or your media. Changed your mind? Click **Cancel deletion** here, or the link in the email, before the date. You get an email saying the deletion was cancelled; if you did not cancel it, change your password. Site administrators delete accounts from **Users** in wp-admin instead.
 
 ## Related
 

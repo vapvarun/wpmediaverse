@@ -90,6 +90,10 @@ class GDPRService {
 	 * @return array{items_removed: bool, items_retained: bool, messages: array, done: bool}
 	 */
 	public function erase_member( string $email_address, int $page = 1 ): array {
+		$hold = AccountDeletionService::eraser_hold( $email_address ); // The member's own deletion is waiting.
+		if ( $hold ) {
+			return $hold;
+		}
 		$user = get_user_by( 'email', $email_address );
 
 		if ( ! $user ) {
@@ -327,9 +331,13 @@ class GDPRService {
 	 *
 	 * @param string $email_address User email.
 	 * @param int    $page          Page number.
-	 * @return array{items_removed: int, items_retained: int, messages: array, done: bool}
+	 * @return array{items_removed: int|bool, items_retained: int|bool, messages: array, done: bool}
 	 */
 	public function erase_social( string $email_address, int $page = 1 ): array {
+		$hold = AccountDeletionService::eraser_hold( $email_address, false ); // The member's own deletion is waiting.
+		if ( $hold ) {
+			return $hold;
+		}
 		$user = get_user_by( 'email', $email_address );
 		if ( ! $user ) {
 			return array(
@@ -431,9 +439,13 @@ class GDPRService {
 	 *
 	 * @param string $email_address User email.
 	 * @param int    $page          Page number.
-	 * @return array{items_removed: int, items_retained: int, messages: array, done: bool}
+	 * @return array{items_removed: int|bool, items_retained: int|bool, messages: array, done: bool}
 	 */
 	public function erase_media( string $email_address, int $page = 1 ): array {
+		$hold = AccountDeletionService::eraser_hold( $email_address, false ); // The member's own deletion is waiting.
+		if ( $hold ) {
+			return $hold;
+		}
 		$user = get_user_by( 'email', $email_address );
 		if ( ! $user ) {
 			return array(

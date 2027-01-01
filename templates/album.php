@@ -8,7 +8,7 @@
  * Override by copying to your-theme/wpmediaverse/album.php
  *
  * @package WPMediaVerse
- * @version 2.8.2
+ * @version 2.8.3
  */
 
 defined( 'ABSPATH' ) || exit;
@@ -57,7 +57,7 @@ $mvs_archive_url = \WPMediaVerse\Core\Plugin::container()->get( 'template_helper
 		$mvs_is_playlist    = 'playlist' === $album_type;
 
 		// A moderator may take someone else's album down, never edit it.
-		$mvs_can_remove_album = $mvs_is_album_owner || ( is_user_logged_in() && current_user_can( 'moderate_mvs_media' ) );
+		$mvs_can_remove_album = \WPMediaVerse\Services\PrivacyService::may_remove_space( $mvs_album_id, get_current_user_id() );
 
 		// Media items in album order, status=publish only. Routes through
 		// AlbumService + MediaRepository::get_batch so the request-scope
@@ -250,7 +250,13 @@ $mvs_archive_url = \WPMediaVerse\Core\Plugin::container()->get( 'template_helper
 								<span class="mvs-icon"><i data-lucide="images" aria-hidden="true"></i></span> <?php esc_html_e( 'Choose from your media', 'wpmediaverse' ); ?>
 							</a>
 						<?php endif; ?>
+						<?php if ( ! $mvs_is_playlist && count( $items ) > 1 ) : ?>
+							<button type="button" class="mvs-btn mvs-btn--secondary" data-mvs-order-toggle aria-pressed="false">
+								<span class="mvs-icon"><i data-lucide="arrow-left-right" aria-hidden="true"></i></span> <span data-mvs-order-label><?php esc_html_e( 'Reorder', 'wpmediaverse' ); ?></span>
+							</button>
+						<?php endif; ?>
 					</div>
+					<p class="mvs-album-order-status" data-mvs-order-status role="status"></p>
 					<div id="mvs-album-upload-wrap" class="mvs-bp-upload-wrap" style="display:none;"
 						data-album-id="<?php echo esc_attr( (string) get_the_ID() ); ?>">
 						<?php
@@ -352,15 +358,14 @@ $mvs_archive_url = \WPMediaVerse\Core\Plugin::container()->get( 'template_helper
 				// Basecamp 10297763824.
 				$mvs_layout_class = \WPMediaVerse\Core\SettingsHelper::grid_layout_class();
 				?>
-				<div class="mvs-media-grid mvs-cols-<?php echo (int) $mvs_grid_cols; ?><?php echo $mvs_layout_class ? ' ' . esc_attr( $mvs_layout_class ) : ''; ?>" data-mvs-grid-container>
+				<div class="mvs-media-grid mvs-cols-<?php echo (int) $mvs_grid_cols; ?><?php echo $mvs_layout_class ? ' ' . esc_attr( $mvs_layout_class ) : ''; ?>" data-mvs-grid-container<?php echo $mvs_is_album_owner ? ' data-mvs-order="' . esc_url( rest_url( 'mvs/v1/albums/' . $mvs_album_id . '/reorder' ) ) . '"' : ''; ?>>
 					<?php
 					foreach ( $items as $item_row ) :
 						$media_id = (int) $item_row['media_id'];
 						$is_image = isset( $item_row['media_type'] ) && 'image' === $item_row['media_type'];
 						$is_cover = $media_id === $mvs_current_cover;
-						$show_cov = $mvs_is_album_owner && $is_image;
-						if ( $show_cov ) {
-							echo '<div class="mvs-album-item-wrap" data-media-id="' . esc_attr( (string) $media_id ) . '">';
+						if ( $mvs_is_album_owner ) {
+							echo '<div class="mvs-album-item-wrap" data-media-id="' . esc_attr( (string) $media_id ) . '" data-mvs-order-item="' . esc_attr( (string) $media_id ) . '"' . \WPMediaVerse\Core\Plugin::container()->get( 'template_helpers' )->grid_item_ar_style( $item_row ) . '>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- the helper returns an escaped style attribute.
 						}
 						\WPMediaVerse\Core\Plugin::container()->get( 'template_helpers' )->render_grid_item(
 							$media_id,
@@ -370,12 +375,18 @@ $mvs_archive_url = \WPMediaVerse\Core\Plugin::container()->get( 'template_helper
 								'show_overlay' => false,
 							)
 						);
-						if ( $show_cov ) {
+						if ( $mvs_is_album_owner ) {
+							?>
+							<span class="mvs-album-move">
+								<button type="button" class="mvs-btn mvs-btn--secondary" data-mvs-move="back" aria-label="<?php esc_attr_e( 'Move earlier', 'wpmediaverse' ); ?>"><i data-lucide="arrow-left" aria-hidden="true"></i></button>
+								<button type="button" class="mvs-btn mvs-btn--secondary" data-mvs-move="on" aria-label="<?php esc_attr_e( 'Move later', 'wpmediaverse' ); ?>"><i data-lucide="arrow-right" aria-hidden="true"></i></button>
+							</span>
+							<?php
 							if ( $is_cover ) {
 								?>
 								<span class="mvs-album-cover-badge"><?php esc_html_e( 'Cover', 'wpmediaverse' ); ?></span>
 								<?php
-							} else {
+							} elseif ( $is_image ) {
 								?>
 								<button type="button" class="mvs-album-set-cover" data-media-id="<?php echo esc_attr( (string) $media_id ); ?>">
 									<span class="mvs-icon"><i data-lucide="star" aria-hidden="true"></i></span>

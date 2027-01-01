@@ -340,6 +340,11 @@ body:has(.mvs-chat-panel[data-open="true"]):not(:has(.mvs-chat-root--left)) .mvs
 	font-size: 14px;
 }
 
+.mvs-modal-dropzone-placeholder .mvs-upload-limits {
+	margin-block-start: 4px;
+	font-size: 13px;
+}
+
 /* ─── Previews ─── */
 .mvs-modal-previews {
 	display: flex;
@@ -419,6 +424,17 @@ body:has(.mvs-chat-panel[data-open="true"]):not(:has(.mvs-chat-root--left)) .mvs
 	cursor: pointer;
 	padding: 0;
 	transition: transform 0.15s ease;
+}
+
+/* A round 22px mark on an 80px thumbnail: the 44px floor for touch goes to the area around it, not to its shape. */
+.mvs-modal-preview .mvs-modal-preview-remove {
+	min-height: 0;
+}
+
+.mvs-modal-preview-remove::before {
+	content: "";
+	position: absolute;
+	inset: -11px;
 }
 
 .mvs-modal-preview-remove:hover,

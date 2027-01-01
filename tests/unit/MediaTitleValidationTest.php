@@ -143,4 +143,61 @@ class MediaTitleValidationTest extends WP_UnitTestCase {
 		$this->assertLessThan( 300, $res->get_status() );
 		$this->assertSame( 'Untouched', $this->stored_title( $id ) );
 	}
+
+	/**
+	 * A title longer than the column holds is refused in words, never a failed or silently lost save.
+	 */
+	public function test_a_title_over_the_limit_is_refused(): void {
+		$refusal = static fn( int $length ) => \WPMediaVerse\Services\MemberText::refusal( 'media', 0, 1, array( 'title' => str_repeat( 'a', $length ) ) );
+		$this->assertNull( $refusal( 255 ) );
+		$this->assertSame( 'mvs_title_too_long', $refusal( 256 )->get_error_code() );
+	}
+
+	/**
+	 * The limit counts the title as stored: a "<" is kept as "&lt;". One over is refused in words with a 400, the
+	 * stored title untouched; exactly full still saves whole.
+	 */
+	public function test_a_title_over_the_stored_limit_is_refused_with_why(): void {
+		$id   = $this->make_media();
+		$over = str_repeat( 'a', 252 ) . '<'; // 253 typed, 256 stored.
+		$res  = $this->patch_title( $id, $over );
+
+		$this->assertSame( 400, $res->get_status() );
+		$this->assertSame( 'mvs_title_too_long', $res->get_data()['code'] ?? '' );
+		$this->assertStringContainsString( 'A < sign counts as 4 characters', (string) ( $res->get_data()['message'] ?? '' ) );
+		$this->assertSame( 'Original', $this->stored_title( $id ), 'Refused, never a silent save.' );
+
+		$full = str_repeat( 'a', 251 ) . '<'; // 255 stored.
+		$this->assertLessThan( 300, $this->patch_title( $id, $full )->get_status() );
+		$this->assertSame( $full, html_entity_decode( $this->stored_title( $id ), ENT_QUOTES ) );
+	}
+
+	/**
+	 * The wp-admin document screen refuses it the same way, never a save that silently keeps the old title.
+	 */
+	public function test_the_admin_document_screen_refuses_an_over_long_title(): void {
+		$id = $this->make_media();
+		$this->repo()->set_many( $id, array( 'media_type' => \WPMediaVerse\Core\MediaTypes::DOCUMENT_LIBRARY[0] ) );
+		$nonce                = wp_create_nonce( 'mvs_save_document_' . $id );
+		$_POST['_wpnonce']    = $nonce;
+		$_REQUEST['_wpnonce'] = $nonce;
+		$_POST['mvs_title']   = str_repeat( 'a', 252 ) . '<';
+		add_filter(
+			'wp_redirect',
+			static function ( $location ) {
+				throw new \RuntimeException( $location ); // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- test.
+			}
+		);
+		$save = new \ReflectionMethod( \WPMediaVerse\Admin\DocumentListPage::class, 'handle_single_save' );
+		$save->setAccessible( true );
+		try {
+			$save->invoke( null, $id );
+			$this->fail( 'The save must redirect.' );
+		} catch ( \RuntimeException $redirect ) {
+			$this->assertStringContainsString( 'mvs_outcome=title_too_long', $redirect->getMessage() );
+		} finally {
+			unset( $_POST['_wpnonce'], $_REQUEST['_wpnonce'], $_POST['mvs_title'] );
+		}
+		$this->assertSame( 'Original', $this->stored_title( $id ) );
+	}
 }

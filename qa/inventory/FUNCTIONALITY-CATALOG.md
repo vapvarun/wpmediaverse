@@ -526,6 +526,7 @@ Free frontend, then Free admin, settings, tools and REST, then Pro.
 - **UX expectation:** Success removes the card from every listing you're viewing without a full reload where technically feasible; on the single-media page itself, a redirect away makes sense after delete (verify in browser which happens). No way to trigger the delete twice from a double-click (the confirm gate itself prevents this).
 - **Settings that change it:** none.
 - **Edge cases:** Deleting an item that's inside an album must clean up the `mvs_album_items` row too (no dangling reference, no broken tile left in the album).
+- **Whole post:** the single-media page and the BuddyPress profile/group grid delete the whole post (`DELETE /mvs/v1/media/{id}?whole_post=1`): every photo or file of the gallery the item is in, by the same author, with each item's activity. The confirm says so. The dashboard's file list deletes only the file it names (no `whole_post`). Steps: post 2 photos, delete from the single page, check both are gone from the profile grid and count and from the activity feed.
 
 #### MV-MED-013 — Report a media item
 - **Edition:** Free
@@ -1966,13 +1967,13 @@ Free frontend, then Free admin, settings, tools and REST, then Pro.
 - **Settings that change it:** "Members Only" (`mvs_members_only`), default `false`. Filters: `mvs_rest_require_auth`, `mvs_rest_can_access`.
 - **Edge cases:** `/serve` (signed media) and `/app/config` stay exempt from this gate even when Members Only is on — a signed URL a logged-out person already holds still works.
 
-#### MV-SET-015 — Mobile App tab (App Sign-In, Terms, Abuse Contact, EULA)
+#### MV-SET-015 — Mobile App tab (App Sign-In, Terms, Abuse contact, EULA)
 - **Edition:** Free
 - **Who:** Admin sets.
 - **Where:** MediaVerse > Settings > Mobile App
 - **Setup:** None.
-- **Steps:** 1. Turn off "App Sign-In". 2. Attempt `POST /mvs/v1/auth/app-password` as a member. 3. Set a Terms of Service URL and Abuse Contact Email; check `GET /mvs/v1/app/config`.
-- **Expected:** `mvs_app_password_login` (boolean, default `true`) — off refuses the Application Password exchange (filterable via `mvs_app_password_login_enabled`). `mvs_terms_url` / `mvs_abuse_contact_email` (both empty by default, contact falls back to site admin email) surface in the app config endpoint. `mvs_eula_url` (empty default, "standard Apple licence" fallback) has no screen control since 2.6.0.
+- **Steps:** 1. Turn off "App Sign-In". 2. Attempt `POST /mvs/v1/auth/app-password` as a member. 3. Set a Terms of Service URL and Abuse contact email; check `GET /mvs/v1/app/config`.
+- **Expected:** `mvs_app_password_login` (boolean, default `true`) — off refuses the Application Password exchange (filterable via `mvs_app_password_login_enabled`). `mvs_terms_url` / `mvs_abuse_contact_email` (both empty by default; an empty contact sends null, never the site admin email) surface in the app config endpoint. `mvs_eula_url` (empty default, "standard Apple licence" fallback) has no screen control since 2.6.0.
 - **UX expectation:** All four fields moved to this tab in 2.6.0 from General/Moderation — a tester following old docs/screenshots looking on General or Moderation for these fields is expected to be redirected mentally to Mobile App; the settings page itself must not still show these fields duplicated on the old tabs.
 - **Settings that change it:** As listed.
 - **Edge cases:** Confirmed: turning off App Sign-In does NOT revoke Application Passwords already issued, and it does not even stop them from working. This setting only gates the `/auth/app-password` exchange endpoint (issuing a NEW credential) — WordPress's own native Application Password authentication for credentials already issued keeps working regardless of this toggle. A member who already has an app password can keep using it after the admin turns App Sign-In off.
@@ -3024,38 +3025,26 @@ Free frontend, then Free admin, settings, tools and REST, then Pro.
 - **Settings that change it:** None.
 - **Edge cases:** Erasure of a member who is the OTHER party in an active DM conversation with a non-erased member: confirmed, the conversation thread itself is NOT destroyed for the remaining participant, as long as they are still an active participant. What actually happens: the erased member's own participation row and every message THEY sent are permanently deleted (not just anonymized) — so the remaining participant will see that side of the conversation disappear, while the thread itself and the remaining participant's own messages stay intact. If erasing a member would leave a conversation with no participants at all, the whole thread is cleaned up.
 
-#### MV-PRV-005 — User deletion: "Attribute all content to" (reassign)
+#### MV-PRV-005 — User deletion: "Attribute all content to" still deletes the member's media
 - **Edition:** Free
 - **Who:** Any admin able to delete users (Users > All Users > Delete).
 - **Where:** wp-admin > Users > Delete (the native WordPress delete-user screen)
-- **Setup:** A member with media (some in a shared "team drive" context if applicable) and a second member to reassign to.
-- **Steps:** 1. Delete a member who has media, choosing "Attribute all content to" a specific successor. 2. Confirm the successor now owns that media (author changed), stats/reactions/album membership on those items are preserved, not reset. 3. Repeat choosing "Delete all content" instead — confirm their media cascades to deletion (batched, not a single giant synchronous query for a heavy account).
-- **Expected:** `deleted_user` action hook, `$reassign` carries the "Attribute all content to" choice exactly as WordPress core provides it. Reassignment happens in two phases: first any "team drive" media gets a filtered fallback successor (if the chosen reassign target doesn't apply there), then everything else goes to the admin's explicit choice.
-- **UX expectation:** The reassignment dropdown is native WordPress UI — this task's job is to confirm MediaVerse actually HOOKS it correctly, i.e. picking a successor must visibly move authorship, not just leave orphaned rows silently pointing at a deleted user ID.
+- **Setup:** A member with photos, an album, a collection, a Space (team drive) document and one WordPress page, plus a second member to attribute content to.
+- **Steps:** 1. Delete the member, choosing "Attribute all content to" the second member. 2. Run the background jobs. 3. Repeat with "Delete all content".
+- **Expected:** Owner decision 2026-12-29: the member's MediaVerse photos, albums and collections are always deleted, whoever deletes the account and with or without a reassign, by the paged delete job. Only WordPress content (the page) goes to the chosen member, and a Space document still goes to its Space. Messages the member sent stay, from "Deleted account", without their files.
+- **UX expectation:** Nothing of the member's MediaVerse media appears under the chosen member's name.
 - **Settings that change it:** None (a one-time action).
-- **Edge cases:** Reassigning to a target who is ALSO being deleted in the same batch, or who doesn't exist — code guards against reassigning to the same user being deleted or to a nonexistent user (`get_userdata( $reassign )` check).
-
-#### MV-PRV-006 — User deletion: media-only members get the reassignment choice
-- **Edition:** Free
-- **Who:** Same as MV-PRV-005.
-- **Where:** wp-admin > Users > Delete
-- **Setup:** A member who has ONLY MediaVerse media/content and zero WordPress posts/pages/comments of their own (the case WordPress core alone would normally skip the reassignment UI for, since core only checks posts).
-- **Steps:** 1. Attempt to delete such a member. 2. Confirm WordPress STILL shows the "What should be done with content owned by this user?" reassignment section, even though they have no native posts.
-- **Expected:** `users_have_additional_content` filter (a real WordPress core filter) is hooked so MediaVerse-only content counts as "has content" for this purpose — without this hook, WordPress would silently offer no reassignment choice and the admin might not realize the member owned anything.
-- **UX expectation:** This is a "must NOT happen" case in reverse — a media-only member being deleted with NO reassignment option shown would be a real defect (their media would just cascade-delete or orphan with no owner choice offered). Confirm the section genuinely appears.
-- **Settings that change it:** None.
-- **Edge cases:** Confirmed: a member with exactly one trashed (not published) media item still counts toward "has additional content" — the check that looks for a member's media doesn't filter by status at all, so trashed, draft, pending or published items all count equally toward showing the reassignment section.
 
 #### MV-PRV-007 — Member self-service account deletion
 - **Edition:** Free
-- **Who:** Any logged-in member, for their own account only.
-- **Where:** `DELETE /mvs/v1/me/deletion` (REST; the frontend UI trigger is typically a profile/settings page control), `GET /mvs/v1/me/deletion` to check status
-- **Setup:** A test member account with a real password (not SSO-only, since password confirmation is required).
-- **Steps:** 1. Request deletion, confirming with the account password. 2. Confirm the account enters a grace period (`mvs_account_deletion_grace_days`, filterable) rather than deleting immediately, and is suspended (browsable-only) during the wait. 3. Confirm every Application Password and active session is revoked immediately on request (defends against a stolen-session deletion). 4. Cancel the pending deletion by signing in with the real password before the grace period ends — confirm the account returns to normal (this is also reachable via MV-ADM-015's "Cancel" link on the admin side). Do the same in the app: `POST /mvs/v1/auth/app-password` with the account password answers 200, `GET /mvs/v1/me/deletion` gives the date and `DELETE /mvs/v1/me/deletion` cancels.
-- **Expected:** `Services/AccountDeletionService::request()` requires the account password even if the caller authenticated via Application Password (the plugin's stated genuine-second-factor reasoning) — wrong password returns `mvs_invalid_password`. A grace period of 0 (owner-configured) deletes immediately with no window.
-- **UX expectation:** A wrong password on the deletion request must give a clear, specific error, not a generic failure — and the immediate credential/session revocation should be something a tester can independently verify (e.g. confirm an app password issued before the request stops working right after the request, even though the account isn't deleted yet).
-- **Settings that change it:** `mvs_account_deletion_grace_days` filter (no settings-screen UI — code/filter only).
-- **Edge cases:** Asking twice while a deletion is pending changes nothing (same date, and Cancel still lifts the suspension). A member a moderator suspended, before or after the request, is still refused at app sign-in (403 `mvs_account_suspended`). A cron sweep (`process_due()`) executes deletion for every account whose grace period has expired — confirm a member who cancelled in time is correctly excluded from that sweep, not accidentally caught by a race.
+- **Who:** Any logged-in member who is not an administrator, for their own account only.
+- **Where:** Website: Edit Profile page and the dashboard's profile panel, **Delete account** section. App/REST: `POST /mvs/v1/account/delete` (`password`, or `method=email`), `GET /mvs/v1/account/delete`, `POST /mvs/v1/account/delete/cancel` (2.1 names `DELETE /me`, `GET|DELETE /me/deletion` still answer). wp-admin: **Users > Deletion pending** view, MediaVerse column Cancel link, profile screen row.
+- **Setup:** A member with a known password, some media, comments, follows, a DM with another member. A second member without a known password for the email path.
+- **Steps:** 1. Open Delete account, read the warning, enter a wrong password: refused with a clear message. 2. Enter the right password: the section shows the deletion date and **Cancel deletion**; an email arrives with the date and a Cancel link; Tools > Erase Personal Data shows a confirmed request. 3. As another member: the paused member's profile 404s, their media is gone from feeds and search, messaging them is refused. 4. As the paused member: posting anything answers 403 `mvs_account_paused`; signing in to the app still works. 5. Cancel (website, email link signed out, or wp-admin): everything is back. The email link first shows a page with one **Cancel deletion** button; opening the link alone cancels nothing. While paused, signing out of the app (revoking its app password) works. Tools > Erase Personal Data on the paused member's request erases nothing and names the date. 6. Second member: **I don't know my password** emails WordPress's confirmation link; opening it signed in starts the wait (signed out, it asks to sign in and changes nothing; after an email address change the old link is gone). 7. Shorten the wait (`mvs_account_delete_wait`), run Action Scheduler (`wp action-scheduler run --hooks=mvs_erase_user`): pages of 100 rows run 5 s apart until the account is gone and the request completed.
+- **Expected:** One pending `mvs_erase_user` job per member at any time. After the wait: media (with files), albums, comments, reactions, views, follows, favorites, notifications, devices are gone; sent messages stay with sender 0; usage records are kept without the member; WordPress posts or pages they wrote belong to the first administrator.
+- **UX expectation:** Two steps (warning, then password confirm), never a "type DELETE" box. Dates in the site's date format. Works at 390px.
+- **Settings that change it:** `mvs_account_deletion_allowed`, `mvs_account_deletion_password_required`, `mvs_account_delete_wait`, `mvs_account_delete_batch`, `mvs_account_delete_gap` (filters only).
+- **Edge cases:** Five password tries an hour per member, counted before the check (the right password is refused once the limit is hit); three email links an hour. An erasure request the site owner already filed is never adopted (409). Asking twice keeps the date. A member who asked before 2.8.3 is moved to the new wait by the daily job, keeping their date. Deleting a user in wp-admin (any user) queues the same paged job for their MediaVerse data. A failed page retries after 5, 10, 20 minutes, then logs in MediaVerse > Logs.
 
 #### MV-PRV-008 — Remove Data on Delete (uninstall coverage, cross-reference)
 - **Edition:** Free

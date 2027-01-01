@@ -10,7 +10,7 @@ Send private messages, share photos, record voice notes, and have real conversat
 - Attach photos, videos, or audio, or share a media item from the gallery straight into chat
 - Record and send short voice messages
 - React to individual messages with any emoji
-- See typing indicators and read receipts in real time
+- See typing indicators in real time
 - Mute noisy conversations, pin important ones, or archive old chats
 - Search across all your messages to find anything instantly
 - Control who can message you: everyone, followers only, mutual followers only, or nobody
@@ -107,6 +107,8 @@ When someone types, a two-person chat shows "typing...". A group chat shows "Ben
 - If a message is refused, the reason appears on the message and there is no **Retry** button.
 - If you block a member, or they block you, neither of you can reopen the conversation, and neither sees the other's online status.
 - A deleted message has no menu, reactions or Reply.
+- With MediaVerse Pro you can edit your own message for 15 minutes after sending it. Everyone in the conversation sees the new words and the note **Edited**, on an open screen too. Only site moderators can read the earlier wording, and only when the message is reported.
+- With MediaVerse Pro you can use **Remove for me** on any message, yours or not. It leaves your view and your search. Everyone else still sees it, and it cannot be brought back.
 
 ## For Site Owners
 
@@ -116,7 +118,7 @@ When someone types, a two-person chat shows "typing...". A group chat shows "Ben
 4. A member can make their own setting stricter than the site's (for example, mutual followers only), never looser.
 5. Set a **Minimum Account Age** (in days) to stop brand-new accounts from sending messages.
 6. The chat panel appears automatically for signed-in members, no shortcode needed. **Chat Panel Visibility** limits where it shows: everywhere (default), MediaVerse pages only, BuddyPress pages only (when BuddyPress is active), or never (members use only the /messages/ page).
-7. **Online Status Visibility** sets who can see that a member is online: everyone (default), followers only, or nobody. How often the chat checks for new messages is set in code, see Transport below.
+7. **Online Status Visibility** sets who can see that a member is online, and when they read a direct message: everyone (default), followers only, or nobody. How often the chat checks for new messages is set in code, see Transport below.
 
 Messaging yourself is refused with "You can't send a message to yourself".
 
@@ -147,13 +149,12 @@ There are three ways to start or open a conversation:
 | Feature | Description |
 |---------|-------------|
 | Text messages | Plain text with @mention support |
-| Media attachments | Attach images, video, or audio. MediaVerse is a media platform, so documents (PDF, DOC, ZIP) are not accepted in chat as of 2.2.0 - a developer can extend the list with the `mvs_dm_allowed_file_types` filter. While a file uploads, the composer shows an "Uploading..." chip and Send waits for the upload to finish |
+| Media attachments | Attach images, video, or audio. With MediaVerse Pro and Documents turned on, members can also send a PDF, Word, Excel, PowerPoint, OpenDocument, text, Markdown, CSV or RTF file (Pro, since 2.8.3). Only the people in that conversation can open it: a PDF opens in the browser, other files download, and the file does not appear in anyone's document library. When downloads are off, only PDFs can be sent. ZIP files are not accepted. While a file uploads, the composer shows an "Uploading..." chip and Send waits for the upload to finish |
 | Media sharing | Share a MediaVerse media item directly into a conversation |
 | Voice messages | Record and send short audio clips |
 | Emoji reactions | React to individual messages with any emoji |
 | Typing indicators | Shows a live indicator when the other user is typing |
-| Read receipts | Delivered and read timestamps shown per message |
-| Message deletion | One "for everyone" control on your own message: **Unsend** within 15 minutes of sending removes the message and any attached file; after that, **Delete** replaces its content with "This message was deleted". Both ask before they act |
+| Message deletion | One "for everyone" control on your own message: **Unsend** within 15 minutes of sending removes the message and any attached file; after that, **Delete** removes the message. Both leave "This message was deleted" in its place, with no reactions, and ask before they act |
 
 ## Conversation Management
 
@@ -224,6 +225,8 @@ Start a new conversation.
 
 ### GET /me/conversations
 
+`GET /conversations` answers the same.
+
 List all conversations for the current user. Excludes archived conversations unless `?include_archived=1` is passed.
 
 **Parameters:**
@@ -289,7 +292,7 @@ Upload a file to use as a DM attachment. Returns the WordPress attachment ID to 
 
 **Body:** `multipart/form-data` with a `file` field.
 
-**Allowed types (2.2.0):** media only - `image/jpeg`, `image/png`, `image/gif`, `image/webp`, `audio/webm`, `audio/mp4`, `audio/mpeg`, `audio/ogg`, `video/mp4`, `video/webm`. The real MIME is sniffed server-side (`finfo`), so renaming a file does not bypass the check; anything else returns `400 File type not allowed.` Extend the list with the `mvs_dm_allowed_file_types` filter. (The `file` message type remains for messages sent before 2.2.0.)
+**Allowed types:** media - `image/jpeg`, `image/png`, `image/gif`, `image/webp`, `audio/webm`, `audio/mp4`, `audio/mpeg`, `audio/ogg`, `video/mp4`, `video/webm`. The real MIME is sniffed server-side (`finfo`), so renaming a file does not bypass the check; anything else returns `400 File type not allowed.` MediaVerse Pro adds the document types its Documents settings allow (2.8.3). Extend the list with the `mvs_dm_allowed_file_types` filter; a plugin that stores a type itself answers `mvs_dm_store_file`. `GET /app/config` lists the accepted types and size under `uploads.chat`. A document message carries `media_share.url`, `media_share.download_url` and `media_share.detail` (for example `PDF, 240 KB`).
 
 **Response:** `200 OK`
 
@@ -327,13 +330,19 @@ Delete a conversation for the current user. The conversation remains visible to 
 
 Soft-delete a message. Requires ownership of the message. The message record is kept but its content is replaced and `is_deleted` is set to `1`.
 
+Add `?for=me` to remove any message from your own view only (Pro, since 2.8.3).
+
+---
+
+### PATCH /messages/{id}
+
+Edit your own message: `{ "content": "New text" }` (Pro, since 2.8.3). Returns the message. Codes: `not_found` (404), `not_sender` and `edit_unavailable` (403), `window_expired` (410), `empty_content` and `content_too_long` (400), `rate_limited` (429). A message carries `edited_at_gmt` ('' when never edited) and `edit_until_gmt` ('' when you cannot edit it). `messaging.edit_window` and `messaging.remove_for_me` in `GET /app/config` say what the site allows.
+
 ---
 
 ### DELETE /messages/{id}/unsend
 
-Hard-delete a message. Only available within 15 minutes after sending. Requires ownership of the message. The message record is permanently removed.
-
-**Response:** `204 No Content`
+Remove a message and its attached file for everyone. Only available within 15 minutes after sending. Requires ownership of the message. The message stays in the thread with empty content, no reactions and `deleted_for_all` set to `1`.
 
 ---
 

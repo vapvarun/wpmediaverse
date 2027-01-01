@@ -39,6 +39,64 @@ class ReactionServiceTest extends WP_UnitTestCase {
 		);
 	}
 
+	/** One answer closes every way of taking part, and what somebody saved before can still be taken out. */
+	public function test_a_host_can_make_an_item_look_only(): void {
+		$member = self::factory()->user->create();
+		wp_set_current_user( $member );
+		$post      = function ( string $what, array $params = array() ): int {
+			$request = new \WP_REST_Request( 'POST', '/mvs/v1/media/' . $this->media_id . '/' . $what );
+			$request->set_body_params( $params );
+			return rest_do_request( $request )->get_status();
+		};
+		$favorites = \WPMediaVerse\Core\Plugin::container()->get( 'favorites' );
+		$this->assertSame( 200, $post( 'favorite' ) );
+
+		add_filter( 'mvs_can_take_part', fn( bool $can, int $media_id ): bool => $media_id !== $this->media_id && $can, 10, 2 );
+		$this->assertSame( 200, $post( 'favorite' ), 'Taking it out still works.' );
+		$this->assertFalse( $favorites->is_favorited( $this->media_id, $member ) );
+		$this->assertSame( array( 403, 403, 403, 403 ), array( $post( 'favorite' ), $post( 'share' ), $post( 'reactions', array( 'reaction_type' => 'like' ) ), $post( 'comments', array( 'content' => 'Hi' ) ) ) );
+		$this->assertFalse( rest_do_request( new \WP_REST_Request( 'GET', '/mvs/v1/media/' . $this->media_id ) )->get_data()['can_take_part'] );
+	}
+
+	/** Every decision stays in the history, and a plugin ends only its own hold. */
+	public function test_a_hold_is_released_only_by_its_plugin_and_the_history_stays(): void {
+		$service = \WPMediaVerse\Core\Plugin::container()->get( 'moderation' );
+		$this->assertTrue( $service->hold( $this->media_id, 'host' ) );
+		$this->assertFalse( $service->release( $this->media_id, 'another' ) );
+		$this->assertTrue( $service->release( $this->media_id, 'host', 7 ) );
+		$this->assertSame( array( 'flagged', 'approved' ), array_column( $service->get_log( $this->media_id ), 'status' ) );
+
+		$service->hold( $this->media_id, 'host' );
+		$service->set_status( $this->media_id, 'rejected', 1 );
+		$this->assertFalse( $service->release( $this->media_id, 'host' ), 'A moderator decided since.' );
+		$this->assertSame( 'rejected', $service->get_status( $this->media_id ) );
+		$this->assertFalse( $service->hold( $this->media_id, 'host' ), 'Never replaces somebody else\'s decision.' );
+	}
+
+	/**
+	 * A host closes an item through one filter: the route refuses, and the item says so to the lightbox and the app.
+	 */
+	public function test_a_host_can_close_an_item_to_reactions(): void {
+		wp_set_current_user( $this->user_id );
+		$react = function (): \WP_REST_Response {
+			$request = new \WP_REST_Request( 'POST', '/mvs/v1/media/' . $this->media_id . '/reactions' );
+			$request->set_param( 'reaction_type', 'like' );
+			return rest_do_request( $request );
+		};
+		$item  = fn(): array => (array) rest_do_request( new \WP_REST_Request( 'GET', '/mvs/v1/media/' . $this->media_id ) )->get_data();
+		$this->assertTrue( $item()['can_react'] );
+
+		$close = fn( bool $can, int $media_id ): bool => $media_id !== $this->media_id && $can;
+		add_filter( 'mvs_can_react', $close, 10, 2 );
+		add_filter( 'mvs_can_comment', $close, 10, 2 );
+		$this->assertSame( 403, $react()->get_status() );
+		$this->assertFalse( $item()['can_react'] );
+		$this->assertFalse( $item()['can_comment'] );
+		remove_filter( 'mvs_can_react', $close, 10 );
+		remove_filter( 'mvs_can_comment', $close, 10 );
+		$this->assertLessThan( 300, $react()->get_status() );
+	}
+
 	/**
 	 * Adding a reaction when none exists returns action=added.
 	 */

@@ -18,6 +18,12 @@ use WPMediaVerse\Core\Migrator;
  */
 class UninstallBatchesMediaCommentsTest extends WP_UnitTestCase {
 
+	/** Uninstall takes the capabilities from every role; later tests need them. */
+	public function tear_down(): void {
+		parent::tear_down();
+		\WPMediaVerse\Capabilities\MediaCapabilities::add_caps();
+	}
+
 	/**
 	 * Every comments DELETE is bounded, there is more than one, nothing is left, and a site's own comments stay.
 	 */

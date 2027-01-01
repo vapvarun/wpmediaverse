@@ -117,40 +117,43 @@ class MessagingController extends WP_REST_Controller {
 		$this->register_conversation_routes();
 		$this->register_thread_routes();
 		$this->register_message_action_routes();
+		$this->register_request_and_upload_routes();
 	}
 
 	/**
 	 * Conversation routes: list, create, read, update and delete a conversation.
 	 */
 	private function register_conversation_routes(): void {
-		// GET /me/conversations
-		register_rest_route(
-			$this->namespace,
-			'/me/conversations',
-			array(
-				'methods'             => WP_REST_Server::READABLE,
-				'callback'            => array( $this, 'list_conversations' ),
-				'permission_callback' => array( $this, 'check_auth' ),
-				'args'                => array(
-					'tab'      => array(
-						'type'    => 'string',
-						'default' => 'all',
-						'enum'    => array( 'all', 'unread', 'requests', 'archived' ),
+		// GET /me/conversations, and the same list at /conversations beside its POST.
+		foreach ( array( '/me/conversations', '/conversations' ) as $route ) {
+			register_rest_route(
+				$this->namespace,
+				$route,
+				array(
+					'methods'             => WP_REST_Server::READABLE,
+					'callback'            => array( $this, 'list_conversations' ),
+					'permission_callback' => array( $this, 'check_auth' ),
+					'args'                => array(
+						'tab'      => array(
+							'type'    => 'string',
+							'default' => 'all',
+							'enum'    => array( 'all', 'unread', 'requests', 'archived', 'channels' ),
+						),
+						'per_page' => array(
+							'type'    => 'integer',
+							'default' => 20,
+							'minimum' => 1,
+							'maximum' => 50,
+						),
+						'page'     => array(
+							'type'    => 'integer',
+							'default' => 1,
+							'minimum' => 1,
+						),
 					),
-					'per_page' => array(
-						'type'    => 'integer',
-						'default' => 20,
-						'minimum' => 1,
-						'maximum' => 50,
-					),
-					'page'     => array(
-						'type'    => 'integer',
-						'default' => 1,
-						'minimum' => 1,
-					),
-				),
-			)
-		);
+				)
+			);
+		}
 
 		// POST /conversations
 		register_rest_route(
@@ -329,18 +332,40 @@ class MessagingController extends WP_REST_Controller {
 	}
 
 	/**
-	 * What a member does with messages and threads: delete, unsend, read, typing, reactions, the poll, unread
-	 * count, message requests and attachment upload.
+	 * What a member does with messages and threads: edit, delete, unsend, read, typing, reactions, the poll and
+	 * the unread count.
 	 */
 	private function register_message_action_routes(): void {
-		// DELETE /messages/{id}
+		// PATCH /messages/{id} edits it; DELETE /messages/{id} deletes it for everyone, or with for=me from the caller's own view.
 		register_rest_route(
 			$this->namespace,
 			'/messages/(?P<id>\d+)',
 			array(
-				'methods'             => WP_REST_Server::DELETABLE,
-				'callback'            => array( $this, 'delete_message' ),
-				'permission_callback' => array( $this, 'check_auth' ),
+				array(
+					'methods'             => 'PATCH',
+					'callback'            => array( $this, 'edit_message' ),
+					'permission_callback' => array( $this, 'check_auth' ),
+					'args'                => array(
+						'content' => array(
+							'description' => __( 'The new text.', 'wpmediaverse' ),
+							'type'        => 'string',
+							'required'    => true,
+						),
+					),
+				),
+				array(
+					'methods'             => WP_REST_Server::DELETABLE,
+					'callback'            => array( $this, 'delete_message' ),
+					'permission_callback' => array( $this, 'check_auth' ),
+					'args'                => array(
+						'for' => array(
+							'description' => __( 'everyone deletes the message; me removes it from your own view only.', 'wpmediaverse' ),
+							'type'        => 'string',
+							'enum'        => array( 'everyone', 'me' ),
+							'default'     => 'everyone',
+						),
+					),
+				),
 			)
 		);
 
@@ -436,7 +461,12 @@ class MessagingController extends WP_REST_Controller {
 				'permission_callback' => array( $this, 'check_auth' ),
 			)
 		);
+	}
 
+	/**
+	 * Message requests (accept, decline) and the attachment upload.
+	 */
+	private function register_request_and_upload_routes(): void {
 		// POST /conversations/{id}/accept
 		register_rest_route(
 			$this->namespace,
@@ -563,7 +593,11 @@ class MessagingController extends WP_REST_Controller {
 		);
 
 		if ( ! $result['conversation_id'] ) {
-			$status = 'rate_limited' === $result['status'] ? 429 : 403;
+			// invalid_recipient answers 400, as for a recipient that does not exist above.
+			$status = array(
+				'rate_limited'      => 429,
+				'invalid_recipient' => 400,
+			)[ $result['status'] ] ?? 403;
 			return new WP_REST_Response(
 				array(
 					'error'   => $result['status'],
@@ -847,25 +881,7 @@ class MessagingController extends WP_REST_Controller {
 		$user_id = get_current_user_id();
 		$conv_id = (int) $request['id'];
 
-		// Block check: prevent messaging if either participant has blocked the other.
-		$container = \WPMediaVerse\Core\Plugin::container();
-		if ( $container->has( 'reports' ) ) {
-			$report_svc   = $container->get( 'reports' );
-			$participants = $this->service->get_participants( $conv_id );
-			foreach ( $participants as $p ) {
-				$pid = (int) ( $p['id'] ?? $p['user_id'] ?? 0 );
-				if ( $pid && $pid !== $user_id && $report_svc->is_blocked_either_way( $user_id, $pid ) ) {
-					return new WP_REST_Response(
-						array(
-							'error'   => 'blocked',
-							'message' => $this->service->denial_message( 'blocked' ),
-						),
-						403
-					);
-				}
-			}
-		}
-
+		// Blocks are send_message()'s answer: they close a one-to-one chat, never a whole group for two of its members.
 		$result = $this->service->send_message(
 			$conv_id,
 			$user_id,
@@ -886,6 +902,7 @@ class MessagingController extends WP_REST_Controller {
 			// conversation creation — see MessagingService::send_message().
 			$status_map = array(
 				'not_participant'        => 403,
+				'channel_read_only'      => 403,
 				'request_declined'       => 403,
 				'rate_limited'           => 429,
 				'dms_disabled'           => 403,
@@ -910,9 +927,54 @@ class MessagingController extends WP_REST_Controller {
 	}
 
 	/**
+	 * PATCH /messages/{id}
+	 *
+	 * @param WP_REST_Request $request Request.
+	 * @return WP_REST_Response The message as the caller now sees it.
+	 */
+	public function edit_message( WP_REST_Request $request ): WP_REST_Response {
+		$id      = (int) $request['id'];
+		$user_id = get_current_user_id();
+		$result  = $this->service->edit_message( $id, $user_id, (string) $request['content'] );
+		if ( ! $result['success'] ) {
+			return $this->refused( $result );
+		}
+		return new WP_REST_Response( $this->sent_message( $this->service->get_message_conversation_id( $id ), $user_id, $id ), 200 );
+	}
+
+	/**
+	 * A refused edit or removal: its reason code, and the words for it.
+	 *
+	 * @param array{error:string,message?:string} $result Service result.
+	 * @return WP_REST_Response
+	 */
+	private function refused( array $result ): WP_REST_Response {
+		$status = array(
+			'not_found'        => 404,
+			'window_expired'   => 410,
+			'rate_limited'     => 429,
+			'empty_content'    => 400,
+			'content_too_long' => 400,
+			'db_error'         => 500,
+		);
+		return new WP_REST_Response(
+			array(
+				'error'   => $result['error'],
+				'message' => $this->service->denial_message( $result['error'], (string) ( $result['message'] ?? '' ) ),
+			),
+			$status[ $result['error'] ] ?? 403
+		);
+	}
+
+	/**
 	 * DELETE /messages/{id}
 	 */
 	public function delete_message( WP_REST_Request $request ): WP_REST_Response {
+		if ( 'me' === $request['for'] ) {
+			$removed = $this->service->remove_message_for( (int) $request['id'], get_current_user_id() );
+			return $removed['success'] ? new WP_REST_Response( array( 'success' => true ), 200 ) : $this->refused( $removed );
+		}
+
 		$result = $this->service->delete_message( (int) $request['id'], get_current_user_id() );
 
 		if ( ! empty( $result['success'] ) ) {
@@ -977,11 +1039,23 @@ class MessagingController extends WP_REST_Controller {
 		// Same Rule 20 shape as the other gates in this file: `set_typing()` UPDATEs
 		// the participant row, so for a non-participant it matches nothing and
 		// this would still answer `{"success":true}`.
-		if ( ! $this->service->get_conversation( $conv_id, $user_id ) ) {
+		$conversation = $this->service->get_conversation( $conv_id, $user_id );
+		if ( ! $conversation ) {
 			return new WP_REST_Response( array( 'error' => 'not_found' ), 404 );
 		}
 
 		$this->service->set_typing( $conv_id, $user_id );
+
+		/**
+		 * Fires while a member types in a conversation, at most every few seconds.
+		 *
+		 * @since 2.8.3
+		 *
+		 * @param int    $conversation_id Conversation ID.
+		 * @param int    $user_id         Member typing.
+		 * @param string $type            Conversation type: direct, group or channel.
+		 */
+		do_action( 'mvs_message_typing', $conv_id, $user_id, (string) $conversation->type );
 		return new WP_REST_Response( array( 'success' => true ), 200 );
 	}
 
@@ -1066,6 +1140,11 @@ class MessagingController extends WP_REST_Controller {
 					),
 					200
 				);
+			}
+
+			if ( Channels::TYPE === $conversation->type ) {
+				$messages         = array_merge( $messages, $this->service->poll( $user_id, $since, $conv_id ) );
+				$reaction_updates = array_merge( $reaction_updates, $this->service->poll_reaction_updates( $user_id, (string) $since, $conv_id ) );
 			}
 
 			$typing = $this->service->get_typing_users( $conv_id, $user_id );
@@ -1177,31 +1256,49 @@ class MessagingController extends WP_REST_Controller {
 		// plain WordPress attachment under its original name in the public
 		// uploads folder would be listed by /wp/v2/media. handle() runs the chat
 		// type list, the chat size limit and the member's storage limit.
-		$media_id = \WPMediaVerse\Core\Plugin::container()->get( 'upload' )->handle(
-			$file,
-			get_current_user_id(),
-			array(
-				'privacy'     => 'dm',
-				'_dm_context' => true,
-			)
-		);
+		// The chat size limit holds for every chat file, also one an extension stores.
+		if ( (int) filesize( (string) $file['tmp_name'] ) > self::max_attachment_size() ) {
+			return new \WP_Error( 'mvs_file_too_large', self::attachment_too_large_message(), array( 'status' => 400 ) );
+		}
+		/**
+		 * Lets an extension store a chat file MediaVerse itself does not take (a document).
+		 *
+		 * Return the new item's id (stored with the 'dm' privacy), a WP_Error to refuse the
+		 * file, or null to leave it to MediaVerse. Its links come from `mvs_message_media_share`.
+		 *
+		 * @since 2.8.3
+		 *
+		 * @param int|\WP_Error|null $media_id Default null.
+		 * @param array              $file     The uploaded file (a `$_FILES` entry).
+		 * @param int                $user_id  Sender.
+		 */
+		$media_id = apply_filters( 'mvs_dm_store_file', null, $file, get_current_user_id() );
+		if ( null === $media_id ) {
+			$media_id = \WPMediaVerse\Core\Plugin::container()->get( 'upload' )->handle(
+				$file,
+				get_current_user_id(),
+				array(
+					'privacy'     => 'dm',
+					'_dm_context' => true,
+				)
+			);
+		}
 		if ( is_wp_error( $media_id ) ) {
 			return $media_id;
 		}
 		\WPMediaVerse\Core\Plugin::container()->get( 'upload' )->apply_client_poster( (int) $media_id, $files );
 		$real_mime = (string) \WPMediaVerse\Core\Plugin::container()->get( 'media_repository' )->get( (int) $media_id, 'file_type' );
 
-		$repo   = \WPMediaVerse\Core\Plugin::container()->get( 'media_repository' );
-		$signed = \WPMediaVerse\Core\Plugin::container()->get( 'signed_urls' );
-		$url    = $signed->generate( (int) $media_id, get_current_user_id() );
-		$thumb  = 'image' === $repo->get( (int) $media_id, 'media_type' ) ? $signed->generate_thumbnail( (int) $media_id, get_current_user_id() ) : '';
+		$share = (array) $this->service->media_share_for( (int) $media_id, get_current_user_id() );
+		$url   = (string) ( $share['url'] ?? '' );
+		$thumb = 'image' === ( $share['type'] ?? '' ) ? (string) ( $share['thumbnail'] ?? '' ) : '';
 
 		return new WP_REST_Response(
 			array(
 				'id'         => (int) $media_id,
 				'media_id'   => (int) $media_id,
-				'source_url' => is_string( $url ) ? $url : '',
-				'thumbnail'  => is_string( $thumb ) && '' !== $thumb ? $thumb : null,
+				'source_url' => $url,
+				'thumbnail'  => '' !== $thumb ? $thumb : null,
 				'type'       => $real_mime,
 			),
 			201
@@ -1209,8 +1306,19 @@ class MessagingController extends WP_REST_Controller {
 	}
 
 	/**
+	 * What a message may carry, on one line: "JPG, PNG, PDF up to 10 MB", as the upload route checks it.
+	 *
+	 * @since 2.8.3
+	 *
+	 * @return string Plain text, or '' when no type is allowed.
+	 */
+	public static function attachment_limits_text(): string {
+		return \WPMediaVerse\Core\TemplateHelpers::upload_limits_text( self::allowed_attachment_types(), size_format( self::max_attachment_size() ) );
+	}
+
+	/**
 	 * The file types a message attachment may be: the media types (image, video,
-	 * audio, voice notes); documents are out of scope. One list for this route
+	 * audio, voice notes), plus documents when Pro adds them. One list for this route
 	 * and for UploadService when it stores 'dm' media.
 	 *
 	 * @since 2.6.2

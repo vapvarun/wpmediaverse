@@ -2,7 +2,7 @@
 /**
  * Big-site readiness (50k media / 10k members target) — Free core.
  *
- * Covers the Migrator v37 index sweep, AccountDeletionService::process_due()
+ * Covers the Migrator v37 index sweep, AccountDeletionService::move_legacy()
  * SQL-side selection, LoggerService's social-event gate, and AIService's
  * atomic usage counters.
  *
@@ -58,31 +58,22 @@ class BigSiteFreeCoreTest extends WP_UnitTestCase {
 	}
 
 	/**
-	 * process_due() selects only accounts whose scheduled deletion is due,
-	 * via SQL (numeric meta_value <= now), not "every scheduled account then
-	 * filter in PHP".
-	 *
-	 * Would fail without the change only in spirit (both old and new code
-	 * reach the correct end result for this dataset) — the change proven by
-	 * reverting is that the old code fetched ALL scheduled users
-	 * unconditionally (meta_compare EXISTS) while the new code's SQL itself
-	 * excludes the future one. We assert that directly via a filter on
-	 * pre_get_users-adjacent get_users() args is overkill for a unit test,
-	 * so instead we assert the functional contract: only the due account is
-	 * deleted, the future one survives.
+	 * A deletion asked for before 2.8.3 moves to the new wait keeping its date; nothing is deleted inline.
 	 */
-	public function test_process_due_only_deletes_due_accounts(): void {
+	public function test_legacy_deletions_move_to_the_wait(): void {
 		$due_user    = self::factory()->user->create();
 		$future_user = self::factory()->user->create();
+		$future      = time() + DAY_IN_SECONDS;
 
 		update_user_meta( $due_user, AccountDeletionService::META_SCHEDULED, time() - DAY_IN_SECONDS );
-		update_user_meta( $future_user, AccountDeletionService::META_SCHEDULED, time() + DAY_IN_SECONDS );
+		update_user_meta( $future_user, AccountDeletionService::META_SCHEDULED, $future );
 
-		$service = new AccountDeletionService();
-		$service->process_due();
+		( new AccountDeletionService() )->move_legacy();
 
-		$this->assertFalse( get_userdata( $due_user ), 'Due account should have been deleted.' );
-		$this->assertInstanceOf( \WP_User::class, get_userdata( $future_user ), 'Future-dated account must survive.' );
+		$this->assertInstanceOf( \WP_User::class, get_userdata( $due_user ), 'Nothing is deleted inside the daily job.' );
+		$this->assertGreaterThan( 0, AccountDeletionService::delete_after( $due_user ) );
+		$this->assertSame( $future, AccountDeletionService::delete_after( $future_user ), 'The date the member was given is kept.' );
+		$this->assertSame( '', (string) get_user_meta( $future_user, AccountDeletionService::META_SCHEDULED, true ) );
 	}
 
 	/**
@@ -157,7 +148,17 @@ class BigSiteFreeCoreTest extends WP_UnitTestCase {
 
 	public function test_upgrade_keeps_this_months_ai_spend(): void {
 		$month = gmdate( 'Y-m' );
-		update_option( 'mvs_ai_usage', array( $month => array( 'calls' => 9, 'success' => 8, 'failed' => 1, 'cost' => 4.5 ) ) );
+		update_option(
+			'mvs_ai_usage',
+			array(
+				$month => array(
+					'calls'   => 9,
+					'success' => 8,
+					'failed'  => 1,
+					'cost'    => 4.5,
+				),
+			)
+		);
 		delete_option( 'mvs_ai_usage_' . $month . '_cost' );
 		delete_option( 'mvs_ai_usage_' . $month . '_calls' );
 

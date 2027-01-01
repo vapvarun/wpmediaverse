@@ -119,7 +119,7 @@ final class ConfigController extends WP_REST_Controller {
 				// whether this site's plugin is new enough to offer the endpoint,
 				// so an older site degrades to a web fallback instead of showing a
 				// button that 404s.
-				'account_deletion' => true,
+				'account_deletion' => \WPMediaVerse\Services\AccountDeletionService::allowed(),
 
 				// May a member sign in by typing their WordPress password
 				// (POST /auth/app-password), or must they go through the
@@ -136,6 +136,8 @@ final class ConfigController extends WP_REST_Controller {
 			)
 		);
 
+		$theme_logo = wp_get_attachment_image_url( (int) get_theme_mod( 'custom_logo' ), 'medium' ) ?: null;
+
 		/**
 		 * White-label branding exposed to clients via /app/config.
 		 *
@@ -151,7 +153,8 @@ final class ConfigController extends WP_REST_Controller {
 			'mvs_app_config_branding',
 			array(
 				'accent_color'      => null,
-				'logo_url'          => null,
+				// The site's own logo until an add-on names another.
+				'logo_url'          => $theme_logo,
 				'login_bg_url'      => null,
 				'dark_mode_default' => false,
 			)
@@ -169,6 +172,11 @@ final class ConfigController extends WP_REST_Controller {
 		 */
 		$layout = (string) apply_filters( 'mvs_app_config_layout', 'grid' );
 
+		// The owner's own app logo (Pro Mobile App Branding) is the app's light logo, with no dark logo so dark
+		// mode shows the same tile. The theme's logos are used only while logo_url is still the theme's.
+		$own_logo = (string) ( $branding['logo_url'] ?? '' );
+		$own_logo = $own_logo !== (string) $theme_logo ? $own_logo : '';
+
 		$config = self::app_contract() + array(
 			'accent_color'      => $branding['accent_color'] ?? null,
 			'logo_url'          => $branding['logo_url'] ?? null,
@@ -182,6 +190,10 @@ final class ConfigController extends WP_REST_Controller {
 				'accent_color'         => (string) ( $branding['accent_color'] ?? '' ),
 				'logo_url'             => (string) ( $branding['logo_url'] ?? '' ),
 				'login_bg_url'         => (string) ( $branding['login_bg_url'] ?? '' ),
+				// The site's own marks for the app header and sign-in, the same three fields every Wbcom app reads.
+				'site_icon_url'        => (string) get_site_icon_url( 512 ),
+				'logo_light_url'       => '' !== $own_logo ? $own_logo : (string) wp_get_attachment_image_url( (int) get_theme_mod( 'custom_logo' ), 'full' ),
+				'logo_dark_url'        => '' !== $own_logo ? '' : $this->dark_logo_url(),
 				'color_scheme_default' => empty( $branding['dark_mode_default'] ) ? 'auto' : 'dark',
 			),
 			'layout'            => $layout,
@@ -217,7 +229,9 @@ final class ConfigController extends WP_REST_Controller {
 
 			// Limits a client shows before the server refuses (a refused pin answers mvs_pin_limit with the same number).
 			'messaging'         => array(
-				'max_pinned' => \WPMediaVerse\Messaging\MessagingService::MAX_PINNED,
+				'max_pinned'    => \WPMediaVerse\Messaging\MessagingService::MAX_PINNED,
+				'edit_window'   => \WPMediaVerse\Messaging\MessagingService::edit_window( get_current_user_id() ),
+				'remove_for_me' => \WPMediaVerse\Messaging\MessagingService::can_remove_for_me( get_current_user_id() ),
 			),
 		);
 
@@ -328,6 +342,27 @@ final class ConfigController extends WP_REST_Controller {
 	}
 
 	/**
+	 * The active theme's dark-mode logo, for the app's dark scheme.
+	 *
+	 * Reign keeps `reign_dark_mode_logo` (an attachment id or a URL); BuddyX and BuddyX Pro keep
+	 * `dark_mode_logo` (a URL). Theme mods belong to the active theme, so only its key holds a value.
+	 *
+	 * @return string Absolute URL, or '' when the theme has none.
+	 */
+	private function dark_logo_url(): string {
+		$logo = get_theme_mod( 'reign_dark_mode_logo' ) ?: get_theme_mod( 'dark_mode_logo' );
+		$url  = is_numeric( $logo ) ? (string) wp_get_attachment_image_url( (int) $logo, 'full' ) : (string) $logo;
+
+		/**
+		 * Filter the dark-mode logo the app shows, so a theme MediaVerse does not know can supply its own.
+		 *
+		 * @since 2.8.3
+		 * @param string $url Dark logo URL, or ''.
+		 */
+		return esc_url_raw( (string) apply_filters( 'mvs_app_dark_logo_url', $url ) );
+	}
+
+	/**
 	 * The site's legal and safety surface, for a native client.
 	 *
 	 * App Store guideline 1.2 expects a UGC app to make its privacy policy
@@ -341,9 +376,9 @@ final class ConfigController extends WP_REST_Controller {
 	 * owners have filled it in — which is what makes this scale to thousands of
 	 * sites with zero configuration.
 	 *
-	 * `abuse_contact_email` defaults to the site admin's address: on a UGC site
-	 * somebody must receive abuse reports, and the owner is that somebody until
-	 * they nominate a moderator.
+	 * `abuse_contact_email` is only the address the owner typed. Anyone can read
+	 * this endpoint, so a blank setting sends null and the app hides the row,
+	 * rather than publishing the site admin's own address.
 	 *
 	 * @since 2.1.0
 	 *
@@ -352,14 +387,14 @@ final class ConfigController extends WP_REST_Controller {
 	private function get_legal(): array {
 		$privacy = get_privacy_policy_url();
 
-		$abuse = (string) get_option( 'mvs_abuse_contact_email', '' );
-
 		$legal = array(
 			'privacy_policy_url'       => '' !== $privacy ? $privacy : null,
 			'terms_url'                => (string) get_option( 'mvs_terms_url', '' ),
 			'eula_url'                 => (string) get_option( 'mvs_eula_url', '' ),
 			'community_guidelines_url' => (string) get_option( 'mvs_guidelines_url', '' ),
-			'abuse_contact_email'      => '' !== $abuse ? $abuse : (string) get_option( 'admin_email' ),
+			'abuse_contact_email'      => (string) get_option( 'mvs_abuse_contact_email', '' ),
+			// The plugin's own words for Delete my account (the wait, what goes, what stays); the app shows them.
+			'account_deletion_notice'  => \WPMediaVerse\Services\AccountDeletionService::notice( 0 ),
 		);
 
 		/**
@@ -421,6 +456,20 @@ final class ConfigController extends WP_REST_Controller {
 					'description' => __( 'Name, logo and colours the app shows on sign-in, in the shape every Wbcom app reads.', 'wpmediaverse' ),
 					'type'        => 'object',
 					'context'     => array( 'view' ),
+					'properties'  => array(
+						'site_icon_url'  => array(
+							'description' => __( 'The Site Icon at 512 px, or an empty string.', 'wpmediaverse' ),
+							'type'        => 'string',
+						),
+						'logo_light_url' => array(
+							'description' => __( 'The owner\'s own app logo when set, else the theme logo (Custom Logo) at full size, or an empty string.', 'wpmediaverse' ),
+							'type'        => 'string',
+						),
+						'logo_dark_url'  => array(
+							'description' => __( 'The active theme\'s dark-mode logo; an empty string when the owner\'s own app logo is used or the theme has none.', 'wpmediaverse' ),
+							'type'        => 'string',
+						),
+					),
 				),
 				'app'               => array(
 					'description' => __( 'Which app this site serves.', 'wpmediaverse' ),
@@ -507,11 +556,13 @@ final class ConfigController extends WP_REST_Controller {
 					'additionalProperties' => array( 'type' => 'boolean' ),
 				),
 				'messaging'         => array(
-					'description' => __( 'Messaging limits: max_pinned, how many conversations a member may pin.', 'wpmediaverse' ),
+					'description' => __( 'Messaging limits: max_pinned, how many conversations a member may pin; edit_window, seconds a sent message can be edited (0 = off); remove_for_me, whether a member may remove a message from their own view.', 'wpmediaverse' ),
 					'type'        => 'object',
 					'context'     => array( 'view' ),
 					'properties'  => array(
-						'max_pinned' => array( 'type' => 'integer' ),
+						'max_pinned'    => array( 'type' => 'integer' ),
+						'edit_window'   => array( 'type' => 'integer' ),
+						'remove_for_me' => array( 'type' => 'boolean' ),
 					),
 				),
 				'uploads'           => array(

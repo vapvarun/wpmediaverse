@@ -22,8 +22,8 @@ class AccountDeletionSweepHookTest extends WP_UnitTestCase {
 	public function test_sweep_runs_on_the_maintenance_job_only(): void {
 		$service = Plugin::container()->get( 'account_deletion' );
 
-		$this->assertNotFalse( has_action( Maintenance::HOOK, array( $service, 'process_due' ) ) );
-		$this->assertFalse( has_action( AccountDeletionService::CRON_HOOK, array( $service, 'process_due' ) ) );
+		$this->assertNotFalse( has_action( Maintenance::HOOK, array( $service, 'move_legacy' ) ) );
+		$this->assertFalse( has_action( AccountDeletionService::CRON_HOOK, array( $service, 'move_legacy' ) ) );
 	}
 
 	public function test_a_left_over_event_is_still_cleared(): void {

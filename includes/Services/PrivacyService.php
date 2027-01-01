@@ -44,6 +44,13 @@ class PrivacyService {
 	private $cache = array();
 
 	/**
+	 * Leave the moderator's own access out of the answer. See can_view_as_member().
+	 *
+	 * @var bool
+	 */
+	private $as_member = false;
+
+	/**
 	 * May this user choose a media item's privacy level?
 	 *
 	 * One answer for every picker and every write path. Settings > General >
@@ -297,6 +304,43 @@ class PrivacyService {
 	}
 
 	/**
+	 * Whether a moderator is let past an item's audience: one item, or every item (0).
+	 *
+	 * `moderate_mvs_media` alone says the member may work the moderation screens. Seeing what a member kept private is a
+	 * second question, so the item id goes along with the capability and a community plugin can answer it per item
+	 * (`user_has_cap`, third argument). A role that simply holds the capability sees everything, as before.
+	 *
+	 * @since 2.8.3
+	 *
+	 * @param int $user_id  Member.
+	 * @param int $media_id Media ID, 0 to ask about every item (lists, albums).
+	 * @return bool
+	 */
+	public static function staff_sees( int $user_id, int $media_id = 0 ): bool {
+		return $user_id > 0 && ( user_can( $user_id, 'manage_options' ) || user_can( $user_id, 'moderate_mvs_media', $media_id ) );
+	}
+
+	/**
+	 * Whether a member may take an album or collection down: its owner, or a moderator who can see it.
+	 *
+	 * The delete routes, their can_delete flags and every Delete button ask here.
+	 *
+	 * @since 2.8.3
+	 *
+	 * @param int $post_id Album or collection id.
+	 * @param int $user_id Member.
+	 * @return bool
+	 */
+	public static function may_remove_space( int $post_id, int $user_id ): bool {
+		if ( $user_id <= 0 ) {
+			return false;
+		}
+		return (int) get_post_field( 'post_author', $post_id ) === $user_id
+			|| ( user_can( $user_id, 'moderate_mvs_media' )
+				&& \WPMediaVerse\Core\Plugin::container()->get( 'privacy' )->can_view( $post_id, $user_id, self::SPACE_CPT ) );
+	}
+
+	/**
 	 * Run a WP_Query for albums or collections, keeping only the ones the viewer
 	 * may see in a list.
 	 *
@@ -320,7 +364,7 @@ class PrivacyService {
 	public static function query_listable_spaces( array $args, int $user_id ): \WP_Query {
 		global $wpdb;
 
-		if ( $user_id && user_can( $user_id, 'moderate_mvs_media' ) ) {
+		if ( self::staff_sees( $user_id ) ) {
 			return new \WP_Query( $args );
 		}
 
@@ -339,6 +383,12 @@ class PrivacyService {
 			);
 		} else {
 			$fragment = "( mvpriv.meta_value IS NULL OR mvpriv.meta_value = 'public' )";
+		}
+
+		// A member hidden from this viewer (a block either way, a shadow ban) has no albums here either.
+		list( $hidden_sql, $hidden_ids ) = \WPMediaVerse\Core\Plugin::container()->get( 'media_repository' )->hidden_authors_clause( $wpdb->posts, $user_id );
+		if ( '' !== $hidden_sql ) {
+			$fragment .= ' AND ' . $wpdb->prepare( $hidden_sql, ...$hidden_ids ); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- placeholders only.
 		}
 
 		$join_cb  = static function ( $join ) use ( $wpdb ) {
@@ -421,15 +471,57 @@ class PrivacyService {
 	}
 
 	/**
-	 * Perform the actual access check.
+	 * Whether the member could open this item without a moderator's access: what can_view() says to everyone else.
 	 *
-	 * @param int $media_id Media post ID.
-	 * @param int $user_id  User ID.
+	 * @since 2.8.3
+	 *
+	 * @param int $media_id Media ID.
+	 * @param int $user_id  Member.
 	 * @return bool
 	 */
-	private function check_access( int $media_id, int $user_id, string $space = self::SPACE_AUTO ): bool {
-		// Resolve the item's author, and with it which KIND of thing this ID is.
-		//
+	public function can_view_as_member( int $media_id, int $user_id ): bool {
+		$plain            = new self();
+		$plain->as_member = true;
+
+		return $plain->can_view( $media_id, $user_id, self::SPACE_MEDIA );
+	}
+
+	/**
+	 * May this member take part in an item they can see: react, comment, save or share it?
+	 *
+	 * The one base answer. ReactionService::can_react() and CommentService::can_comment() start from it, saving and
+	 * sharing ask it directly, and the buttons follow it. Taking something back (a reaction, a saved item) is never asked.
+	 *
+	 * @since 2.8.3
+	 *
+	 * @param int $media_id Media ID.
+	 * @param int $user_id  Member, 0 for a visitor.
+	 * @return bool
+	 */
+	public static function can_take_part( int $media_id, int $user_id ): bool {
+		/**
+		 * Filters whether a member may react to, comment on, save or share an item they can see.
+		 *
+		 * For a host plugin with members who may look but not take part, such as a moderator who opens a private
+		 * photo only to review a report. `mvs_can_react` and `mvs_can_comment` narrow their own action further.
+		 *
+		 * @since 2.8.3
+		 *
+		 * @param bool $can      Default true.
+		 * @param int  $media_id Media ID.
+		 * @param int  $user_id  Member, 0 for a visitor.
+		 */
+		return (bool) apply_filters( 'mvs_can_take_part', true, $media_id, $user_id );
+	}
+
+	/**
+	 * Which kind of thing an ID is: an album or collection post, or a media row.
+	 *
+	 * @param int    $media_id Media, album or collection ID.
+	 * @param string $space    ID space the caller holds, one of the SPACE_* constants.
+	 * @return bool|null True for an album or collection, false for media, null when it is neither.
+	 */
+	private function is_cpt_id( int $media_id, string $space ): ?bool {
 		// Albums and collections are CPTs; media lives in mvs_media_index. Since
 		// 2.4.0 those are two clean ID spaces — a CPT never writes an index row — so
 		// the post type is authoritative and cheap to trust.
@@ -472,40 +564,60 @@ class PrivacyService {
 			// The caller holds a post and says so. Never consult the index -
 			// a colliding photo must not decide an album's visibility.
 			if ( ! $is_cpt ) {
-				return false;
+				return null;
 			}
-			$treat_as_cpt = true;
-		} elseif ( self::SPACE_MEDIA === $space ) {
-			if ( ! $in_index ) {
-				return false;
-			}
-			$treat_as_cpt = false;
-		} else {
-			// Legacy one-argument callers. Media wins the collision: post-type
-			// first is what served a private photo because a published album
-			// shared its integer; media_type-first alone is what
-			// denied an album owner their own album. Neither is
-			// right for both, so AUTO takes the side where the failure is a
-			// refusal rather than a leak, and the CPT callers below say 'cpt'.
-			if ( $is_media ) {
-				$treat_as_cpt = false;
-			} elseif ( $is_cpt ) {
-				$treat_as_cpt = true;
-			} else {
-				return false;
-			}
+			return true;
 		}
+		if ( self::SPACE_MEDIA === $space ) {
+			if ( ! $in_index ) {
+				return null;
+			}
+			return false;
+		}
+
+		// Legacy one-argument callers. Media wins the collision: post-type
+		// first is what served a private photo because a published album
+		// shared its integer; media_type-first alone is what
+		// denied an album owner their own album. Neither is
+		// right for both, so AUTO takes the side where the failure is a
+		// refusal rather than a leak, and the CPT callers below say 'cpt'.
+		if ( $is_media ) {
+			return false;
+		}
+		return $is_cpt ? true : null;
+	}
+
+	/**
+	 * Perform the actual access check.
+	 *
+	 * @param int $media_id Media post ID.
+	 * @param int $user_id  User ID.
+	 * @return bool
+	 */
+	private function check_access( int $media_id, int $user_id, string $space = self::SPACE_AUTO ): bool {
+		$repo          = \WPMediaVerse\Core\Plugin::container()->get( 'media_repository' );
+		$allowed_types = array( 'mvs_album', 'mvs_collection' );
+		$treat_as_cpt  = $this->is_cpt_id( $media_id, $space );
+		if ( null === $treat_as_cpt ) {
+			return false;
+		}
+		// Media has none, whatever post shares its integer.
+		$post_type = $treat_as_cpt ? get_post_type( $media_id ) : '';
 
 		if ( $treat_as_cpt ) {
 			$author_id = (int) get_post_field( 'post_author', $media_id );
 		} else {
 			$author_id = $repo->get_author( $media_id );
-			// From here on this ID is media, whatever post shares its integer.
-			$post_type = '';
+		}
+
+		// Media, albums and collections of a member paused for deletion are hidden from everyone but them and the
+		// site's moderators.
+		if ( $author_id !== $user_id && \WPMediaVerse\Services\AccountDeletionService::is_paused( $author_id ) && ! user_can( $user_id, 'moderate_mvs_media' ) ) {
+			return false;
 		}
 
 		// Owners and admins always have access.
-		if ( $user_id && ( $author_id === $user_id || user_can( $user_id, 'moderate_mvs_media' ) ) ) {
+		if ( $user_id && ( $author_id === $user_id || ( ! $this->as_member && self::staff_sees( $user_id, $treat_as_cpt ? 0 : $media_id ) ) ) ) {
 			return true;
 		}
 
@@ -737,7 +849,7 @@ class PrivacyService {
 		$is_media  = $args['is_media'] ?? true;
 		$author_id = isset( $args['author_id'] ) ? (int) $args['author_id'] : (int) $repo->get_author( $media_id );
 
-		if ( $user_id > 0 && ( $author_id === $user_id || user_can( $user_id, 'moderate_mvs_media' ) ) ) {
+		if ( $user_id > 0 && ( $author_id === $user_id || ( ! $this->as_member && self::staff_sees( $user_id, $is_media ? $media_id : 0 ) ) ) ) {
 			return false;
 		}
 
@@ -870,7 +982,7 @@ class PrivacyService {
 		$level  = "CAST(COALESCE(NULLIF({$level_expr}, ''), '0') AS UNSIGNED)";
 		$public = "{$level} <= 0";
 
-		if ( $viewer_id > 0 && user_can( $viewer_id, 'moderate_mvs_media' ) ) {
+		if ( self::staff_sees( $viewer_id ) ) {
 			$sql = '1 = 1';
 		} elseif ( $viewer_id <= 0 ) {
 			$sql = $public;
@@ -889,10 +1001,13 @@ class PrivacyService {
 				$groups  = (array) ( groups_get_user_groups( $viewer_id )['groups'] ?? array() );
 				$parts[] = "( {$level} = " . self::privacy_to_level( 'group' ) . " AND {$args['group_expr']} IN ( " . $in( $groups ) . ' ) )';
 			}
-			$sql     = '( ' . implode( ' OR ', $parts ) . ' )';
+			$sql = '( ' . implode( ' OR ', $parts ) . ' )';
+		}
+
+		if ( '1 = 1' !== $sql ) {
 			$blocked = \WPMediaVerse\Core\Plugin::container()->get( 'reports' )->get_blocked_either_way_ids( $viewer_id );
 			if ( $blocked ) {
-				$sql .= " AND {$author_expr} NOT IN ( " . $in( $blocked ) . ' )';
+				$sql .= " AND {$author_expr} NOT IN ( " . implode( ',', array_map( 'intval', $blocked ) ) . ' )';
 			}
 		}
 
@@ -1133,7 +1248,7 @@ class PrivacyService {
 	 * @param int   $viewer_id Viewer (0 = visitor).
 	 */
 	public function prime_grants( array $media_ids, int $viewer_id ): void {
-		if ( $viewer_id > 0 && user_can( $viewer_id, 'moderate_mvs_media' ) ) {
+		if ( self::staff_sees( $viewer_id ) ) {
 			return;
 		}
 		$repo   = \WPMediaVerse\Core\Plugin::container()->get( 'media_repository' );
@@ -1262,9 +1377,6 @@ class PrivacyService {
 	public function can_list( int $media_id, int $viewer_id ): bool {
 		if ( ! $this->can_view( $media_id, $viewer_id ) ) {
 			return false;
-		}
-		if ( $viewer_id <= 0 ) {
-			return true;
 		}
 
 		if ( ! isset( $this->blocked_cache[ $viewer_id ] ) ) {

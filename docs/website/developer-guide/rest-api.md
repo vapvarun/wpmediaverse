@@ -57,7 +57,7 @@ List media items. Returns only rows the caller is allowed to see.
 
 An unknown `media_type`, `orderby` or `order` value (values are lower case) answers `400 rest_invalid_param`, the same as core routes.
 
-**Paging headers.** With `author` set (one member's listing, and `GET /me/media`), `X-WP-Total` is the exact count. Without it the site-wide feed does not count the whole library: it reads one item past the page, so `X-WP-TotalPages` is the current page + 1 while more items follow and the current page on the last one, and `X-WP-Total` is the items up to this page plus one when more follow. Page on with `page < X-WP-TotalPages`, or until a page comes back short.
+**Paging headers.** With `author` set (one member's listing, and `GET /me/media`), `X-WP-Total` is the exact count. Without it the site-wide feed does not count the whole library: it reads one item past the page, so `X-WP-TotalPages` is the current page + 1 while more items follow and the current page on the last one, and `X-WP-Total` is not sent (since 2.8.3; before, it was an estimate that grew with every page). Page on with `page < X-WP-TotalPages`, or until a page comes back short.
 
 Listings show a gallery (items uploaded together) as one tile. The first item the viewer may see carries the gallery count, and the `media_type`, `tag`, `category`, `s` and `group` filters apply to it. See `GET /media/{id}/group` to open the same set.
 
@@ -104,7 +104,7 @@ Upload a new media file.
 | Field | Required | Description |
 |-------|----------|-------------|
 | `file` | Yes | The file to upload |
-| `title` | No | Media title (defaults to filename) |
+| `title` | No | Media title, up to 255 characters (defaults to filename). A longer one returns 400 `mvs_title_too_long` |
 | `description` | No | Text description |
 | `privacy` | No | Privacy level (default: site setting) |
 | `custom_users` | When `privacy=custom` | User IDs who may see the item (Specific People) |
@@ -929,7 +929,7 @@ Added in 1.9.0 to support a native mobile/headless client: a public pre-login co
 
 **Auth:** Public.
 
-Single call a client makes before theming itself and deciding which feature surfaces to mount. Returns branding and feature flags. The `branding` block is the shape every Wbcom app reads on sign-in (Jetonomy and BuddyNext send the same one): `app_name` (the site title unless `mvs_app_config_branding` sets one), `accent_color`, `logo_url`, `login_bg_url` (empty string when unset) and `color_scheme_default` (`auto` or `dark`). The top-level `accent_color`, `logo_url`, `login_bg_url` and `dark_mode_default` carry the same values for older readers.
+Single call a client makes before theming itself and deciding which feature surfaces to mount. Returns branding and feature flags. The `branding` block is the shape every Wbcom app reads on sign-in (Jetonomy and BuddyNext send the same one): `app_name` (the site title unless `mvs_app_config_branding` sets one), `accent_color`, `logo_url`, `login_bg_url` (empty string when unset) and `color_scheme_default` (`auto` or `dark`). The top-level `accent_color`, `logo_url`, `login_bg_url` and `dark_mode_default` carry the same values for older readers. The block also carries the site's own marks for the app header and sign-in, the same three fields every Wbcom app reads, each an empty string when unset: `site_icon_url` (the Site Icon at 512 px), `logo_light_url` (the owner's own app logo from Pro's Mobile App Branding when set, else the theme's Custom Logo at full size) and `logo_dark_url` (empty when the owner's own logo is used, so dark mode shows the same logo; otherwise the active theme's dark-mode logo from Reign, BuddyX or BuddyX Pro, and another theme supplies its own through `mvs_app_dark_logo_url`).
 
 **Response:**
 
@@ -944,6 +944,9 @@ Single call a client makes before theming itself and deciding which feature surf
     "accent_color": "",
     "logo_url": "",
     "login_bg_url": "",
+    "site_icon_url": "https://example.com/wp-content/uploads/icon-512x512.png",
+    "logo_light_url": "https://example.com/wp-content/uploads/logo.png",
+    "logo_dark_url": "https://example.com/wp-content/uploads/logo-dark.png",
     "color_scheme_default": "auto"
   },
   "layout": "grid",
@@ -1097,6 +1100,7 @@ Return the activity feed.
 | Parameter | Type | Default | Description |
 |-----------|------|---------|-------------|
 | `scope` | string | `public` | `public` (all public media) or `following` (followed users) |
+| `type` | string | every type | Only this kind of activity: `media_upload`, `media_reaction`, `media_comment` or `user_follow` |
 | `per_page` | int | `20` | Items per page (max: 100) |
 | `page` | int | `1` | Page number |
 
@@ -1216,7 +1220,11 @@ Decline a message request - removes the conversation from the inbox.
 
 ### DELETE /messages/{id}
 
-Soft-delete a message for the current user (content hidden, record retained).
+Delete your own message for everyone (content hidden, record retained). `?for=me` removes any message from your own view only (Pro, since 2.8.3).
+
+### PATCH /messages/{id}
+
+Edit your own message while `edit_until_gmt` has not passed: `{ "content": "New text" }` (Pro, since 2.8.3). Returns the message with `edited_at_gmt` set. Changed messages also arrive in the poll's `reaction_updates`, with `content` and `edited_at_gmt`.
 
 ### DELETE /messages/{id}/unsend
 
@@ -1341,32 +1349,41 @@ Always send this over HTTPS. Store the returned credential in the platform keych
 
 ## Account
 
-### DELETE /me
+### POST /account/delete
 
-Schedule deletion of the authenticated member's own account.
+Start deleting the authenticated member's own account. The app (or website) shows a warning first; this call is the final confirm.
 
-**Auth:** Authenticated.
+**Auth:** Authenticated. Not available to administrators (`403` `mvs_delete_forbidden`).
 
 | Parameter | Type | Required | Description |
 |-----------|------|----------|-------------|
-| `confirm` | string | yes | Must be the literal string `DELETE`. |
-| `password` | string | conditional | The account password, re-entered. Required unless `mvs_account_deletion_password_required` is filtered to `false`. |
+| `password` | string | yes, unless `method` is `email` | The account password. |
+| `method` | string | no | `password` (default) or `email`. With `email`, WordPress emails its privacy confirmation link to the account address; opening it starts the wait. For members who signed up with Google or Apple, or forgot their password. |
 
-Deletion is not immediate. The request starts a grace period (default 30 days, filterable via `mvs_account_deletion_grace_days`; return `0` to delete on request). During the grace period the member can still cancel.
+Responses:
 
-### GET /me/deletion
+- `200` with `status: scheduled`: the account is paused at once and deleted after a 7-day wait (`mvs_account_delete_wait`, seconds). The member gets one email with the date and a Cancel link.
+- `200` with `status: pending`: (`method=email`) the confirmation link was sent; nothing changes until it is opened.
+- `403` `mvs_bad_password`: wrong password.
+- `429` `mvs_rate_limited`: too many tries. Password tries (5 an hour) and email links (3 an hour) are counted per member, before the password is checked.
+- `409` `mvs_request_open`: the site owner already filed an erasure request for this address.
+- `403` `mvs_account_deletion_disabled`: the site turned account deletion off (`mvs_account_deletion_allowed`, which BuddyNext answers with its own setting). `features.account_deletion` in `/app/config` says the same, and `features.account_deletion_notice` holds the wording for the warning screen.
 
-Return the authenticated member's pending deletion request, if any - including when it is scheduled to execute.
+A legacy `confirm` field is ignored. While paused, the member's sessions and app passwords may read, but every write on any REST route, core's included, answers `403` `mvs_account_paused`, except the account deletion routes, `/me/devices` and core's `DELETE /wp/v2/users/me/application-passwords/<uuid>` (signing out). WordPress's emailed confirmation link starts the wait only when the member opens it signed in, and only while the request's address is still the account's address; changing the address withdraws an unconfirmed link. The email's Cancel link opens a page with one **Cancel deletion** button: only pressing it (a POST) cancels. Cancelling from any entry point emails the member that the deletion was cancelled, with a link to change their password, and their profile, media and messages are hidden from everyone else. After the wait, one background job deletes everything they posted in pages and then deletes the account; content they authored outside MediaVerse goes to the first administrator. Messages they sent stay in the other person's conversation, from a deleted account.
 
-**Auth:** Authenticated.
+### GET /account/delete
 
-### DELETE /me/deletion
+Where the member's deletion stands: `status` is `active`, `scheduled` (with `delete_after`, `scheduled_for` and `can_cancel`) or `deleting` (started, no way back), plus `message`, the plugin's wording.
 
-Cancel a pending deletion request and restore the account to normal standing.
+### POST /account/delete/cancel
 
-**Auth:** Authenticated.
+Cancel a pending deletion: the account works again at once. `409` once deleting has started, `404` when nothing is waiting.
 
-> These three routes are the member-facing half of GDPR erasure. The admin-facing export and erasure tools are covered in [GDPR & Privacy](../features/gdpr-privacy.md).
+### DELETE /me, GET /me/deletion, DELETE /me/deletion
+
+The 2.1 names of the three calls above, kept for apps already installed. `DELETE /me` takes `password`.
+
+> These routes are the member-facing half of GDPR erasure. The admin-facing export and erasure tools are covered in [GDPR & Privacy](../features/gdpr-privacy.md).
 
 ### GET /me/transactions
 

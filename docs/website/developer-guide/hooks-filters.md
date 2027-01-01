@@ -17,9 +17,13 @@ Every hook Free and Pro fire, generated from the code (`php bin/hooks-reference.
 | `mvs_abilities_rest_table` | filter | Free | 2.8.2 |
 | `mvs_ability_public` | filter | Free | 2.8.2 |
 | `mvs_ability_setting_rules` | filter | Free | 2.8.2 |
+| `mvs_account_delete_batch` | filter | Free | 2.8.3 |
+| `mvs_account_delete_gap` | filter | Free | 2.8.3 |
+| `mvs_account_delete_wait` | filter | Free | 2.8.3 |
+| `mvs_account_deletion_allowed` | filter | Free | 2.8.3 |
 | `mvs_account_deletion_cancelled` | action | Free | 2.1.0 |
 | `mvs_account_deletion_executing` | action | Free | 2.1.0 |
-| `mvs_account_deletion_grace_days` | filter | Free | 2.1.0 |
+| `mvs_account_deletion_grace_days` | filter | Free | Deprecated 2.8.3, use `mvs_account_delete_wait` |
 | `mvs_account_deletion_password_required` | filter | Free | 2.1.0 |
 | `mvs_account_deletion_requested` | action | Free | 2.1.0 |
 | `mvs_active_layout` | filter | Pro | 1.0.0 |
@@ -55,10 +59,12 @@ Every hook Free and Pro fire, generated from the code (`php bin/hooks-reference.
 | `mvs_app_connect_bridge` | filter | Free | 2.3.0 |
 | `mvs_app_connect_schemes` | filter | Free | 2.3.0 |
 | `mvs_app_credential_issued` | action | Free | 2.3.0 |
+| `mvs_app_dark_logo_url` | filter | Free | 2.8.3 |
 | `mvs_app_enabled` | filter | Free | 2.8.2 |
 | `mvs_app_interests_cache_ttl` | filter | Free | 1.9.0 |
 | `mvs_app_page_ids` | filter | Free | 2.0.0 |
 | `mvs_app_password_login_enabled` | filter | Free | 2.3.0 |
+| `mvs_app_password_requires_interactive` | filter | Free | 2.8.3 |
 | `mvs_app_scheme` | filter | Free | 2.3.0 |
 | `mvs_app_template` | filter | Free | 2.0.0 |
 | `mvs_apply_exif_orientation` | filter | Free | 2.3.0 |
@@ -99,8 +105,10 @@ Every hook Free and Pro fire, generated from the code (`php bin/hooks-reference.
 | `mvs_can_edit_media` | filter | Free | 2.6.2 |
 | `mvs_can_follow` | filter | Free | 2.7.0 |
 | `mvs_can_move_to_drive` | filter | Free | 2.6.2 |
+| `mvs_can_react` | filter | Free | 2.8.3 |
 | `mvs_can_repair_thumb` | filter | Free | 1.3.0 |
 | `mvs_can_send_message` | filter | Free | 1.0.0 |
+| `mvs_can_take_part` | filter | Free | 2.8.3 |
 | `mvs_can_upload` | filter | Free | 2.7.1 |
 | `mvs_challenge_activated` | action | Pro | 1.1.3 |
 | `mvs_challenge_created` | action | Pro | 1.0.0 |
@@ -117,6 +125,7 @@ Every hook Free and Pro fire, generated from the code (`php bin/hooks-reference.
 | `mvs_challenge_finalized` | action | Pro | 1.0.0 |
 | `mvs_challenge_voting_started` | action | Pro | 1.1.3 |
 | `mvs_challenge_winner_named` | action | Pro | 1.3.0 |
+| `mvs_channel_access` | filter | Free | 2.8.3 |
 | `mvs_client_nav_deny_paths` | filter | Free | 2.8.0 |
 | `mvs_client_nav_enabled` | filter | Free | 2.8.0 |
 | `mvs_cloud_thumbnail_url` | filter | Free | 1.2.1 |
@@ -164,6 +173,7 @@ Every hook Free and Pro fire, generated from the code (`php bin/hooks-reference.
 | `mvs_dm_denial_reason` | filter | Free | 1.8.0 |
 | `mvs_dm_max_upload_size` | filter | Free | 1.0.0 |
 | `mvs_dm_message_rate_limit` | filter | Free | 1.0.0 |
+| `mvs_dm_store_file` | filter | Free | 2.8.3 |
 | `mvs_dm_unarchive_on_activity` | filter | Free | 2.3.0 |
 | `mvs_document_admin_main_panels` | filter | Free | 2.4.0 |
 | `mvs_document_admin_panels` | filter | Free | 2.4.0 |
@@ -211,6 +221,7 @@ Every hook Free and Pro fire, generated from the code (`php bin/hooks-reference.
 | `mvs_email_headers` | filter | Free | 2.8.0 |
 | `mvs_email_subject` | filter | Free | 2.6.0 |
 | `mvs_email_types` | filter | Free | 2.6.2 |
+| `mvs_erase_user_pass` | filter | Free | 2.8.3 |
 | `mvs_explore_query_args` | filter | Free | 1.4.0 |
 | `mvs_explore_tag_cloud_limit` | filter | Free | 2.3.0 |
 | `mvs_external_privacy_map` | filter | Free | 2.6.2 |
@@ -236,6 +247,7 @@ Every hook Free and Pro fire, generated from the code (`php bin/hooks-reference.
 | `mvs_group_conversation_created` | action | Free | 1.6.0 |
 | `mvs_group_conversation_max_participants` | filter | Free | 2.6.2 |
 | `mvs_has_custom_avatar` | filter | Free | 2.4.0 |
+| `mvs_held_upload_published` | action | Free | 2.8.3 |
 | `mvs_hide_submenu_slugs` | filter | Free | 1.1.3 |
 | `mvs_hold_uploads_for_moderation` | filter | Free | 1.6.0 |
 | `mvs_host_owned_notification_types` | filter | Free | 2.8.2 |
@@ -295,17 +307,26 @@ Every hook Free and Pro fire, generated from the code (`php bin/hooks-reference.
 | `mvs_media_updated` | action | Free | 2.8.0 |
 | `mvs_media_uploaded` | action | Free + Pro | 1.0.0 |
 | `mvs_member_erase_map` | filter | Free | 2.1.0 |
+| `mvs_member_has_data` | filter | Free | 2.8.3 |
 | `mvs_member_purged` | action | Free | 2.1.0 |
 | `mvs_member_retain_map` | filter | Free | 2.1.0 |
 | `mvs_member_suspension_changed` | action | Free | 2.1.0 |
+| `mvs_member_text_check` | filter | Free | 2.8.3 |
+| `mvs_member_text_saved` | action | Free | 2.8.3 |
 | `mvs_mentions_created` | action | Free | 1.0.0 |
+| `mvs_message_changed` | action | Free | 2.8.3 |
 | `mvs_message_content_check` | filter | Free | 1.9.0 |
 | `mvs_message_deleted` | action | Free | 1.0.0 |
+| `mvs_message_edit_window` | filter | Free | 2.8.3 |
+| `mvs_message_edited` | action | Free | 2.8.3 |
 | `mvs_message_max_length` | filter | Free | 1.0.0 |
+| `mvs_message_media_share` | filter | Free | 2.8.3 |
 | `mvs_message_reaction_added` | action | Free | 1.0.0 |
+| `mvs_message_remove_for_me` | filter | Free | 2.8.3 |
 | `mvs_message_request_accepted` | action | Free | 1.0.0 |
 | `mvs_message_sent` | action | Free | 1.0.0 |
 | `mvs_message_types` | filter | Free | 1.0.0 |
+| `mvs_message_typing` | action | Free | 2.8.3 |
 | `mvs_messages_slug` | filter | Free | 2.5.0 |
 | `mvs_messages_url` | filter | Free | 2.5.0 |
 | `mvs_messaging_enabled` | filter | Free | 2.6.0 |
@@ -330,6 +351,7 @@ Every hook Free and Pro fire, generated from the code (`php bin/hooks-reference.
 | `mvs_parent_route` | filter | Free | 1.1.2 |
 | `mvs_participant_added` | action | Free | 1.6.0 |
 | `mvs_participant_removed` | action | Free | 1.6.0 |
+| `mvs_prime_channel_access` | action | Free | 2.8.3 |
 | `mvs_privacy_can_view` | filter | Free | 1.0.0 |
 | `mvs_privacy_choices` | filter | Free | 2.5.0 |
 | `mvs_privacy_labels` | filter | Free | 2.5.0 |
@@ -354,6 +376,7 @@ Every hook Free and Pro fire, generated from the code (`php bin/hooks-reference.
 | `mvs_pro_inject_compete_nav` | filter | Pro | 1.6.0 |
 | `mvs_pro_leaderboard_cache_ttl` | filter | Pro | 1.9.0 |
 | `mvs_pro_leaderboard_xp_rows` | filter | Pro | 1.2.0 |
+| `mvs_pro_licence_grace_days` | filter | Pro | 2.8.3 |
 | `mvs_pro_loaded` | action | Pro | 1.0.0 |
 | `mvs_pro_zip_reader_available` | filter | Pro | 2.4.0 |
 | `mvs_profile_data` | filter | Free | 1.0.0 |
@@ -453,6 +476,8 @@ Every hook Free and Pro fire, generated from the code (`php bin/hooks-reference.
 | `mvs_tournament_match_resolved` | action | Pro | 1.0.0 |
 | `mvs_tournament_started` | action | Pro | 1.0.0 |
 | `mvs_tournament_updated` | action | Pro | 1.1.0 |
+| `mvs_trust_proxy_headers` | filter | Free | 2.8.3 |
+| `mvs_trusted_proxy_hops` | filter | Free | 2.8.3 |
 | `mvs_unsent_chat_file_hours` | filter | Free | 2.6.2 |
 | `mvs_upload_args` | filter | Free + Pro | 1.0.0 |
 | `mvs_upload_directory` | filter | Free | 1.0.0 |
@@ -1152,6 +1177,26 @@ add_filter( 'mvs_app_config_branding', function( array $branding ) : array {
 
 ---
 
+#### `mvs_app_dark_logo_url`
+
+Filters the dark-mode logo sent as `branding.logo_dark_url` in `GET /app/config`. The default is the active theme's dark logo: Reign's `reign_dark_mode_logo`, or `dark_mode_logo` in BuddyX and BuddyX Pro. Use it to supply the dark logo of another theme.
+
+**Parameters:**
+
+| Parameter | Type | Description |
+|-----------|------|-------------|
+| `$url` | string | Dark logo URL, or an empty string |
+
+**Returns:** `string`
+
+```php
+add_filter( 'mvs_app_dark_logo_url', function( string $url ) : string {
+    return $url ?: (string) get_theme_mod( 'my_theme_dark_logo', '' );
+} );
+```
+
+---
+
 #### `mvs_app_config_layout`
 
 Filters the feed layout slug (`grid|instagram|pinterest|flickr|dribbble`) reported to the app so it presents media the way the site owner configured Explore. Pro supplies it from its `mvs_pro_feed_layout` setting; Free always defaults to `grid`.
@@ -1381,7 +1426,7 @@ document.dispatchEvent( new CustomEvent( 'mvs:collections-changed', { detail: { 
 
 ### `mvs_can_create_conversation` **(New in 2.7.1)**
 
-Filters whether a member may create a group conversation. A host plugin that restricts members, for example a suspended one, answers here so every group creation path honours it. It fires for every group, including space and group channels created through `get_or_create_channel()`; check `$opts['container_type']` if you only want to stop member-made groups. Pro's group route answers 403 `mvs_group_create_forbidden` when it refuses.
+Filters whether a member may create a group conversation. A host plugin that restricts members, for example a suspended one, answers here so every group creation path honours it. A place's channel (a BuddyNext Space's chat) is not a group and is answered by `mvs_channel_access` instead. Pro's group route answers 403 `mvs_group_create_forbidden` when it refuses.
 
 ```php
 add_filter( 'mvs_can_create_conversation', function ( $allowed, $creator_id, $members, $opts ) {
@@ -1482,7 +1527,7 @@ add_filter( 'mvs_blocked_either_way_ids', function ( $ids, $user_id ) {
 | `mvs_mentions_created` | action | @mentions parsed from a comment | `$media_id`, `$mentioned_ids`, `$context`, `$comment_id` | 1.0 |
 | `mvs_user_unfollowed` | action | Follow relationship removed | `$follower_id`, `$following_id` | 1.0 |
 | `mvs_media_shared` | action | Media shared to external platform | `$media_id`, `$user_id`, `$platform` | 1.0 |
-| `mvs_report_submitted` | action | Content report filed | `$report_id`, `$reporter_id`, `$target_type`, `$target_id`, `$reason` | 1.0 |
+| `mvs_report_submitted` | action | Content report filed | `$report_id`, `$reporter_id`, `$target_type`, `$target_id`, `$reason`, `$details` (since 2.8.3) | 1.0 |
 | `mvs_report_resolved` | action | A pending report was resolved or dismissed (the reporter is notified that it was reviewed) | `$report_id`, `$reporter_id`, `$status` (`resolved` or `dismissed`) | 2.6.0 |
 | `mvs_email_subject` | filter | Subject of a member email | `$subject` (string), `$type` (`battle_invite`, `document_shared`, `report_resolved`, `new_follower`, `media_comment`, `account_deletion`), `$user_id` (int) | 2.6.0 |
 | `mvs_email_body` | filter | Plain-text body of a member email | `$body` (string), `$type`, `$user_id` (int) | 2.6.0 |
@@ -1789,6 +1834,8 @@ Fires after a message is stored, for every row in a conversation. That includes 
 
 A system line is not counted as unread and MediaVerse sends no notification for it. If your listener notifies members, awards points or counts messages, check `$message_type` and skip `system`. A listener registered with 4 arguments keeps working, but it cannot tell a system line from a message. Push it to open chats if you show messages live.
 
+Since 2.8.3 a sixth argument carries the message's `content` and `parent_id` (0 when it is not a reply). For a channel `$recipient_ids` is empty: the place's own plugin decides who is told.
+
 ```php
 add_action( 'mvs_message_sent', function( int $message_id, int $conversation_id, int $sender_id, array $recipient_ids, string $message_type = 'text' ) {
     // Show every row live, including system lines.
@@ -1874,13 +1921,22 @@ add_filter( 'mvs_dm_denial_message', function( string $message, string $reason )
 | `mvs_message_deleted` | action | Message deleted | `$message_id`, `$user_id`, `$is_unsend` | 1.0 |
 | `mvs_message_reaction_added` | action | Emoji reaction added to a message | `$message_id`, `$user_id`, `$emoji` | 1.0 |
 | `mvs_voice_message_sent` | action | Voice message sent | `$message_id`, `$conversation_id`, `$duration` | 1.0 |
-| `mvs_conversation_read` | action | Conversation marked as read | `$conversation_id`, `$user_id` | 1.0 |
+| `mvs_conversation_read` | action | Conversation marked as read | `$conversation_id`, `$user_id`, `$type` (since 2.8.3) | 1.0 |
 | `mvs_dm_access_level` | filter | Override DM access check result | `$access`, `$sender_id`, `$recipient_id` | 1.0 |
 | `mvs_dm_message_rate_limit` | filter | Max messages/minute per user | `$limit` (int), default `20` | 1.0 |
+| `mvs_dm_store_file` | filter | Store a chat upload yourself, for a type the media library does not take. Return the new media ID, a `WP_Error` to refuse, or `null` to let MediaVerse store it | `$media_id` (null), `$file` (array), `$user_id` | 2.8.3 |
+| `mvs_message_media_share` | filter | The attached item a message shows. Set `url`, `download_url` and `detail` (a short second line) for your own file type | `$data` (array), `$media_id`, `$viewer_id` | 2.8.3 |
+| `mvs_message_edit_window` | filter | Seconds a member may edit a sent message. 0 (the default) turns editing off; MediaVerse Pro answers 900 | `$seconds` (int), `$user_id` (int) |
+| `mvs_message_remove_for_me` | filter | Whether a member may remove a message from their own view only. Default false; MediaVerse Pro answers true | `$allowed` (bool), `$user_id` (int) |
+| `mvs_message_edited` | action | A member edited a message | `$message_id` (int), `$conversation_id` (int), `$user_id` (int), `$content` (string) |
+| `mvs_message_changed` | action | A message was edited, deleted, unsent or reacted to (since 2.8.3) | `$message_id` (int), `$conversation_id` (int) |
+| `mvs_member_text_check` | filter | What a member writes about media, before it is saved (since 2.8.3). Return a `WP_Error` to refuse it | `$allowed` (true), `$text` (field name => new or changed words), `$kind` (`media`, `document`, `album`, `collection`, `folder`, `comment`), `$object_id` (0 for a new item), `$user_id`, `$context` |
+| `mvs_member_text_saved` | action | The words asked about in `mvs_member_text_check` were saved (since 2.8.3) | `$kind`, `$object_id`, `$user_id` |
+| `mvs_message_typing` | action | A member is typing or recording in a conversation (since 2.8.3) | `$conversation_id` (int), `$user_id` (int), `$type` (string) |
 | `mvs_dm_convo_rate_limit` | filter | Max new conversations/hour | `$limit` (int), default `10` | 1.0 |
 | `mvs_message_max_length` | filter | Max message character length | `$length` (int), default `2000` | 1.0 |
 | `mvs_message_types` | filter | Allowed message type slugs | `$types` (array), default `text, media_share, image, video, audio, voice, file, system` | 1.0 |
-| `mvs_dm_allowed_file_types` | filter | Allowed MIME types for DM attachments. Since 2.2.0 the default is media only (image/video/audio) - `application/pdf` was removed; add it back here per-site to re-allow documents | `$types` (array), default image + video + audio MIME list | 1.0 |
+| `mvs_dm_allowed_file_types` | filter | Allowed MIME types for DM attachments. The default is media only (image/video/audio); MediaVerse Pro adds the document types its settings allow | `$types` (array), default image + video + audio MIME list | 1.0 |
 | `mvs_messaging_poll_intervals` | filter | Polling intervals (ms) for the chat client | `$intervals` (array), keys `active`/`list`/`background` | 1.0 |
 | `mvs_messaging_transport` | filter | Swap the messaging transport object (e.g. WebSocket instead of REST polling) | `$transport` (TransportInterface) | 1.0 |
 | `mvs_show_online_status` | filter | Filter online status visibility | `$show` (bool), `$viewer_id`, `$user_id` | 1.0 |
@@ -1970,6 +2026,18 @@ Whether a site whose AI action is still stored as the retired `hide` value also 
 add_filter( 'mvs_moderation_hide_sets_private', '__return_true' );
 ```
 
+### `mvs_held_upload_published`
+
+Fires when an upload that waited for approval is published for the first time. Use it for anything that announces a new upload: `mvs_media_uploaded` runs when the file is added, while nobody else may see it yet.
+
+**Parameters:**
+
+| Parameter | Type | Description |
+|-----------|------|-------------|
+| `$media_id` | int | Media ID |
+
+---
+
 ### `mvs_moderation_changed`
 
 Fires when a media item's moderation status changes via the REST API or admin UI.
@@ -1979,7 +2047,7 @@ Fires when a media item's moderation status changes via the REST API or admin UI
 | Parameter | Type | Description |
 |-----------|------|-------------|
 | `$media_id` | int | Media post ID |
-| `$status` | string | New status: `approved`, `rejected`, `flagged` |
+| `$status` | string | New status: `approved`, `rejected`, `flagged`, `pending` |
 | `$old_status` | string | Previous moderation status |
 | `$user_id` | int | Moderator user ID (0 if system-triggered) |
 
@@ -3644,9 +3712,15 @@ Hooks marked **(Pro)** are fired by MediaVerse Pro and never run when only Free 
 |------|------|-----------|-------------|
 | `mvs_account_deletion_cancelled` | action | `$user_id` | Fires when a member cancels their pending account deletion. |
 | `mvs_account_deletion_executing` | action | `$user_id` | Fires immediately before a member's account is destroyed. |
-| `mvs_account_deletion_grace_days` | filter | `self::DEFAULT_GRACE_DAYS` | Filter the account-deletion grace period, in days. Return 0 to delete immediately on request. |
-| `mvs_account_deletion_password_required` | filter | `true, $user->ID` | Filter whether account deletion requires the account password. |
-| `mvs_account_deletion_requested` | action | `$user_id, $when` | Fires when a member schedules their own account deletion. |
+| `mvs_account_deletion_allowed` | filter | `true` | Whether members may delete their own account. BuddyNext answers it with its own setting. Since 2.8.3 |
+| `mvs_account_deletion_grace_days` | filter | `7` | Deprecated 2.8.3: use `mvs_account_delete_wait` (seconds). |
+| `mvs_account_deletion_password_required` | filter | `true, $user_id` | Whether the final Delete account confirm asks for the account password. A member without one uses the email link. |
+| `mvs_account_delete_wait` | filter | `WEEK_IN_SECONDS, $user_id` | Seconds between the confirm and the start of the deleting; the account is paused meanwhile. Since 2.8.3 |
+| `mvs_account_delete_batch` | filter | `100` | Rows per kind one page of the delete job clears. Since 2.8.3 |
+| `mvs_account_delete_gap` | filter | `5` | Seconds between two pages of the delete job. Since 2.8.3 |
+| `mvs_erase_user_pass` | filter | `$work, $uid, $batch, $page, $own` | Rows an extension erased for a departing member in this page; return more than 0 while rows remain. Since 2.8.3 |
+| `mvs_member_has_data` | filter | `false, $uid` | Whether an extension holds data for this user, so the delete job is queued. Since 2.8.3 |
+| `mvs_account_deletion_requested` | action | `$user_id, $when` | Fires when a member's account is paused for deletion; the deleting starts at `$when`. |
 | `mvs_member_erase_map` | filter | `$map` | Filter the tables erased when a member is removed. The seam Pro uses to register its own member-bearing tables, so Pro data is covered by export, erasure, purge and verification without Pro reimplementing any of them. |
 | `mvs_member_purged` | action | `$user_id` | Fires after a member has been purged from the mapped tables. |
 | `mvs_member_retain_map` | filter | `$map` | Filter the tables retained (anonymised) when a member is erased. |
@@ -3662,6 +3736,9 @@ Hooks marked **(Pro)** are fired by MediaVerse Pro and never run when only Free 
 | `mvs_app_connect_schemes` | filter | `array( AppAuthorizeAccess::app_scheme()` | Filter the custom URL schemes the MediaVerse app-connect flow may deliver a credential to. Every scheme here can RECEIVE an Application Password - add a scheme only for an app you ship, never a wildcard. |
 | `mvs_app_credential_issued` | action | `$user->ID, $app_id, $app_name` | Fires after a member exchanges their password for an app credential. The credential itself is deliberately NOT passed. |
 | `mvs_app_page_ids` | filter | `$ids )` | Filters the pages that render with the plugin's full-bleed app template. A site owner can add a page (e.g. |
+| `mvs_app_password_requires_interactive` | filter | `$needs`, `$user` | Filter whether a member must log in on the website (core's authorize screen) instead of the app's password form, for example because another plugin gives them a second factor. |
+| `mvs_trust_proxy_headers` | filter | `$trust` | Whether X-Forwarded-For is trusted for the address used by the login lockout and rate limits. Default `false`: only the connection address counts. |
+| `mvs_trusted_proxy_hops` | filter | `$hops` | How many trusted proxies append to X-Forwarded-For; the entry that many from the right is used. Default 1. |
 | `mvs_app_password_login_enabled` | filter | `$on` | Filter whether members may exchange a WordPress password for an Application Password. |
 | `mvs_app_scheme` | filter | `self::DEFAULT_APP_SCHEME` | Filter the mobile app's deep-link scheme. |
 | `mvs_app_template` | filter | `$resolved, $post_id` | Filters the fallback app-page template path. |
@@ -3679,7 +3756,7 @@ Hooks marked **(Pro)** are fired by MediaVerse Pro and never run when only Free 
 |------|------|-----------|-------------|
 | `mvs_apply_exif_orientation` | filter | `true, $file_path, $mime` | Filters whether EXIF orientation is applied on upload. Escape hatch for sites that already normalise orientation upstream (some CDNs and phone-upload apps do) and would otherwise pay for the re-encode twice. Since 2.3.0. |
 | `mvs_filename_strategy_upgrade_default` | filter | `self::DEFAULT_FRESH` | Filter the default filename strategy applied when a site has not explicitly chosen one. Defaults to 'hashed' since 1.6.0. |
-| `mvs_hold_uploads_for_moderation` | filter | `false, $user_id` | Filter: hold ALL new uploads for manual moderation before they go live. Default false - members publish immediately (the engagement-first default for this community platform; the only standing limit on a member is their optional storage allowance). |
+| `mvs_hold_uploads_for_moderation` | filter | `false, $user_id, $media_type, $is_dm` | Filter: hold a new upload, or a replaced file, until a moderator approves it. Default false: uploads appear straight away. MediaVerse Pro answers it from **Approve uploads before they appear**. `$media_type` and `$is_dm` were added in 2.8.3. |
 | `mvs_list_held_uploads` | filter | `true, $user_id, $viewer` | Filter: whether a member's Media tab lists their uploads held for review (marked "Under review") to them and to moderators. Return false to list published items only. Since 2.8.0. |
 | `mvs_space_documents_move_home` | filter (Pro) | `true, $media_id` | Filter: when a BuddyNext Space is deleted, move each of its documents to its uploader's own drive as private. Return false to trash them with the Space instead. Since 2.8.0. |
 | `mvs_media_files_orphaned` | action | `$media_id, $orphaned_files` | Fires with every relative file path owned by a media item that is about to be torn down, so a cleanup listener can delete the bytes from disk and cloud asynchronously. |
@@ -3796,7 +3873,7 @@ defaults and the document UI degrades honestly rather than showing empty slots.
 | `mvs_documents_drive_html` | filter | `'', $drive, $args` | Renders a drive listing. Free's dashboard and the `[mvs_documents]` shortcode ask; Pro answers. Empty means "no Documents engine here". |
 | `mvs_document_viewer_html` **(Pro)** | filter | `'', $media_id, $mime` | Viewer markup for a document. Markup must be fully escaped. Returning `''` keeps the honest download fallback. |
 | `mvs_document_location_label` | filter | `'', $media_id` | Human-readable folder location for a document. Folders are a Pro concept, so Free renders nothing when nobody answers. |
-| `mvs_document_privacy_labels` | filter | `$labels, $context` | Privacy value to label map, so the drive, the settings default and the admin editor cannot offer three different names for one setting. `$context` is `self` or `owner`. |
+| `mvs_document_privacy_labels` | filter | `$labels, $context` | Privacy value to label map, so the drive, the settings default and the admin editor cannot offer three different names for one setting. `$context` is `self`, `owner` or, since 2.8.3, `shared` (someone the document was shared with is reading). |
 | `mvs_document_admin_panels` | filter | `'', $media_id, $row` | Markup for the facts column of the single-document admin screen (preview link, download link, drive location). Pro answers; markup must be escaped. |
 | `mvs_document_admin_main_panels` | filter | `'', $media_id, $row` | Markup appended to the admin single-document screen's main column. Must be escaped. Companion slot to `mvs_document_admin_panels` (the facts column). |
 | `mvs_document_pdf_height` **(Pro)** | filter | `'', $media_id` | CSS height for the inline PDF viewer. `'auto'` fits the content; `''` keeps the stylesheet default (`min(80vh, 800px)`). |
@@ -3843,6 +3920,10 @@ defaults and the document UI degrades honestly rather than showing empty slots.
 | `mvs_managed_caps` | filter | `$caps` | Capability to column-label map for the Permissions tab role matrix. Adding a cap here makes it grantable per role; the matrix already enumerates every role on the site. |
 | `mvs_privacy_levels` | filter | `array( 'public', 'members', 'loggedin', 'friends', 'group', 'space', 'private', 'dm', 'custom' )` | The accepted privacy vocabulary. An extension that adds a level must add it here too, or writes of that level are refused at the edge. |
 | `mvs_can_comment` | filter | `true, $media_id, $user_id` | Whether this member may comment on this item. Checked both by `CommentService` (which returns a 403) and by the single-media template (which hides the form). |
+| `mvs_channel_access` | filter | `array $access, $container_type, $container_id, $user_id` | What a member may do in the channel of a place your plugin owns: `read`, `write`, `react`, `moderate`, all `false` by default. Asked on every request, so access ends when your answer changes. Open a channel with `Channels::open( $container_type, $container_id, $user_id, $title )` and remove it with `Channels::delete()`. `mvs_message_sent` passes no recipients for a channel; your plugin decides who is told. |
+| `mvs_prime_channel_access` | action | `object[] $rows, $user_id` | Fires once before a member's channels are checked one by one. Load here what your `mvs_channel_access` answer needs for all of them. Each row has `id`, `container_type` and `container_id`. |
+| `mvs_can_take_part` | filter | `true, $media_id, $user_id` | Whether this member may do more than look at an item they can open. `false` closes reactions, comments, saving, sharing and adding to a collection at once: the routes return a 403, the buttons go, and the item's `can_take_part`, `can_react` and `can_comment` fields say so. What a member saved before can still be removed. |
+| `mvs_can_react` | filter | `true, $media_id, $user_id` | Whether this member may react to this item. The reactions route returns a 403 on `false`, and the item's `can_react` field turns the buttons off in the lightbox and on the single-media page. A single item also carries `can_comment`. |
 | `mvs_media_type_for_mime` | filter | `$type, $mime` | The media type resolved for an uploaded MIME. |
 | `mvs_dismissible_notices` | filter | `$notices` | The dismissible in-app banners, as banner key => user-meta key. |
 | `mvs_has_custom_avatar` | filter | `$has, $user_id` | Whether a member has a real uploaded avatar. Do not read `bp_get_user_has_avatar()` instead - it answers true for everyone once any plugin generates avatars. |

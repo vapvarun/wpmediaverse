@@ -24,6 +24,29 @@ class ReactionService {
 	const TYPES = array( 'like', 'love', 'haha', 'wow', 'sad', 'angry' );
 
 	/**
+	 * May this member react to this item? The one answer the write and every reaction row ask.
+	 *
+	 * @since 2.8.3
+	 *
+	 * @param int $media_id Media ID.
+	 * @param int $user_id  Member, 0 for a visitor.
+	 * @return bool
+	 */
+	public static function can_react( int $media_id, int $user_id ): bool {
+		/**
+		 * Whether a member may react to a media item. The pair of `mvs_can_comment`, for a host
+		 * plugin that closes an item to new activity (an archived community space).
+		 *
+		 * @since 2.8.3
+		 *
+		 * @param bool $can      Default: whether the member may take part at all (PrivacyService::can_take_part()).
+		 * @param int  $media_id Media ID.
+		 * @param int  $user_id  Member, 0 for a visitor.
+		 */
+		return (bool) apply_filters( 'mvs_can_react', \WPMediaVerse\Services\PrivacyService::can_take_part( $media_id, $user_id ), $media_id, $user_id );
+	}
+
+	/**
 	 * Toggle a reaction on a media item.
 	 *
 	 * If the user already reacted with the same type, remove it.

@@ -165,6 +165,9 @@ class AppConnect {
 			// site-level toggle is the truth the app can act on (it opens
 			// the site's own registration page in the browser).
 			'register'                => (bool) get_option( 'users_can_register' ),
+			// Whether the password form will be answered: the same reader the route uses (owner switch and the app
+			// switch) and the secure connection it needs. Off closes only the form; the approval screen still works.
+			'password'                => AppCredentials::is_enabled() && wp_is_application_passwords_available(),
 			'app_passwords_available' => wp_is_application_passwords_available(),
 			'connect_url'             => (string) ( $bridge['connect_url'] ?? '' ),
 			'connect_schemes'         => array_values( (array) ( $bridge['connect_schemes'] ?? array() ) ),
@@ -194,9 +197,9 @@ class AppConnect {
 	 *
 	 * @since 2.8.2
 	 *
-	 * @param \WP_Error $error   Errors core found in the request.
+	 * @param \WP_Error           $error   Errors core found in the request.
 	 * @param array<string,mixed> $request The authorize request (app_name, app_id, success_url, reject_url).
-	 * @param \WP_User  $user    The member authorizing the app.
+	 * @param \WP_User            $user    The member authorizing the app.
 	 */
 	public static function note_core_connect( $error, $request, $user ): void {
 		if ( ! $user instanceof \WP_User || ( $error instanceof \WP_Error && $error->has_errors() ) || ! is_array( $request ) ) {

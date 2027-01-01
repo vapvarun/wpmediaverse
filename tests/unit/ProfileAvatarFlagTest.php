@@ -88,4 +88,16 @@ class ProfileAvatarFlagTest extends WP_UnitTestCase {
 
 		$this->assertFalse( $seen, 'The filter should receive our own store answer as its default.' );
 	}
+
+	/**
+	 * A picture that is not an image on this site (held by another site of the network) reads as none here, and the
+	 * network-wide meta that points at it stays for the site that holds it.
+	 */
+	public function test_picture_missing_on_this_site_is_not_deleted(): void {
+		$user_id = self::factory()->user->create();
+		update_user_meta( $user_id, \WPMediaVerse\Services\ProfileService::AVATAR_META_KEY, 987654 );
+
+		$this->assertSame( 0, $this->svc->get_custom_avatar_id( $user_id ) );
+		$this->assertSame( '987654', get_user_meta( $user_id, \WPMediaVerse\Services\ProfileService::AVATAR_META_KEY, true ) );
+	}
 }

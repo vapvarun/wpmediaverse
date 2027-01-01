@@ -527,6 +527,21 @@ class SettingsHelper {
 	}
 
 	/**
+	 * The upload limit as members read it: "64 MB", "1.5 MB". The line on the upload boxes and every
+	 * "too large" answer use this, so they name the same number.
+	 *
+	 * @since 2.8.3
+	 *
+	 * @param int $user_id User the limit applies to.
+	 * @return string
+	 */
+	public static function max_upload_size_label( int $user_id = 0 ): string {
+		$size = self::get_max_upload_size( $user_id );
+		$unit = $size >= GB_IN_BYTES ? GB_IN_BYTES : ( $size >= MB_IN_BYTES ? MB_IN_BYTES : KB_IN_BYTES );
+		return (string) size_format( $size, $size % $unit ? 1 : 0 );
+	}
+
+	/**
 	 * The maximum upload size in bytes, already filtered.
 	 *
 	 * Exists so Pro's document ingest reads this the same way Free's media

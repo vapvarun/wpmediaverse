@@ -1568,7 +1568,7 @@ class TemplateHelpers implements TemplateHelpersInterface {
 		}
 		$valid_sizes = array_merge( get_intermediate_image_sizes(), array( 'full' ) );
 		$safe_size   = in_array( $size, $valid_sizes, true ) ? $size : \WPMediaVerse\Core\SettingsHelper::get_grid_thumb_size_key();
-		$mvs_out = $this->media_thumbnail(
+		$mvs_out     = $this->media_thumbnail(
 			$media_id,
 			array(
 				'size' => esc_attr( $safe_size ),
@@ -1663,6 +1663,39 @@ class TemplateHelpers implements TemplateHelpersInterface {
 			</template>
 		</ul>
 		<?php
+	}
+
+	/**
+	 * What an upload surface takes, on one line: "JPG, PNG, MP4 up to 2 MB". The owner's types and the
+	 * member's size limit, as the upload check reads them.
+	 *
+	 * @since 2.8.3
+	 *
+	 * @param string[]|null $mimes Types to list; the media library's by default.
+	 * @param string        $size  Size limit as shown; the member's upload limit by default.
+	 * @return string Plain text, or '' when no type is allowed.
+	 */
+	public static function upload_limits_text( ?array $mimes = null, string $size = '' ): string {
+		$mimes = $mimes ?? \WPMediaVerse\Services\UploadService::picker_mimes();
+		$map   = \WPMediaVerse\Services\UploadService::mime_extension_map();
+		$types = array();
+		foreach ( $mimes as $mime ) {
+			$types[] = isset( $map[ $mime ] ) ? strtok( $map[ $mime ], ',' ) : (string) wp_get_default_extension_for_mime_type( $mime );
+			if ( 'video/mp4' === $mime && \WPMediaVerse\Services\UploadService::allows_quicktime( $mimes ) ) {
+				$types[] = 'mov';
+			}
+		}
+		$types = array_unique( array_filter( array_map( static fn( string $type ): string => strtoupper( ltrim( $type, '.' ) ), $types ) ) );
+		if ( array() === $types ) {
+			return '';
+		}
+
+		return sprintf(
+			/* translators: 1: file types, e.g. JPG, PNG, MP4. 2: largest file size, e.g. 2 MB. */
+			__( '%1$s up to %2$s', 'wpmediaverse' ),
+			implode( ', ', $types ),
+			'' !== $size ? $size : \WPMediaVerse\Core\SettingsHelper::max_upload_size_label( get_current_user_id() )
+		);
 	}
 
 	/**
@@ -1879,7 +1912,7 @@ class TemplateHelpers implements TemplateHelpersInterface {
 			echo '<button type="button" class="mvs-grid-item-action mvs-media-edit-btn" data-media-id="' . esc_attr( (string) $media_id ) . '" aria-label="' . esc_attr__( 'Edit media settings', 'wpmediaverse' ) . '" title="' . esc_attr__( 'Edit settings', 'wpmediaverse' ) . '">';
 			echo '<i data-lucide="settings" aria-hidden="true"></i>';
 			echo '</button>';
-			echo '<button type="button" class="mvs-grid-item-action mvs-grid-item-action--danger mvs-media-delete-btn" data-media-id="' . esc_attr( (string) $media_id ) . '" aria-label="' . esc_attr__( 'Delete media', 'wpmediaverse' ) . '" title="' . esc_attr__( 'Delete media', 'wpmediaverse' ) . '">';
+			echo '<button type="button" class="mvs-grid-item-action mvs-grid-item-action--danger mvs-media-delete-btn" data-media-id="' . esc_attr( (string) $media_id ) . '" aria-label="' . esc_attr__( 'Delete post', 'wpmediaverse' ) . '" title="' . esc_attr__( 'Delete post', 'wpmediaverse' ) . '">';
 			echo '<i data-lucide="trash-2" aria-hidden="true"></i>';
 			echo '</button>';
 			echo '</div>';
@@ -3272,7 +3305,7 @@ class TemplateHelpers implements TemplateHelpersInterface {
 					'replaceFailed'        => __( 'Replace failed.', 'wpmediaverse' ),
 					// Owner delete.
 					'deleteAlbumConfirm'   => __( 'Delete this album? Media items will not be deleted.', 'wpmediaverse' ),
-					'deleteMediaConfirm'   => __( 'Delete this media item? This cannot be undone.', 'wpmediaverse' ),
+					'deleteMediaConfirm'   => __( 'Delete this post and every photo or file in it? This cannot be undone.', 'wpmediaverse' ),
 					'deleteAction'         => __( 'Delete', 'wpmediaverse' ),
 					// Report.
 					'loginToReport'        => __( 'Please log in to report content.', 'wpmediaverse' ),

@@ -326,7 +326,7 @@ class SignedUrlService {
 
 		return 'trash' === (string) $repo->get( $media_id, 'status' )
 			&& ! in_array( (string) $repo->get( $media_id, 'media_type' ), \WPMediaVerse\Core\MediaTypes::DOCUMENT_LIBRARY, true )
-			&& ! user_can( $viewer_id, 'moderate_mvs_media' );
+			&& ! PrivacyService::staff_sees( $viewer_id, $media_id );
 	}
 
 	/**
@@ -397,14 +397,17 @@ class SignedUrlService {
 		// back to the signed viewer id.
 		$privacy        = (string) \WPMediaVerse\Core\Plugin::container()->get( 'media_repository' )->get_raw( $media_id, 'privacy' );
 		$session_uid    = (int) get_current_user_id();
-		if ( 0 === $session_uid && $expired ) {
-			// A REST <img> fetch carries the login cookie but no nonce, so the user reads as 0. For an
-			// expired link only, read the cookie itself: the stale tab of someone who may still see the
+		// A link made while the item was open to all lasts for a year, so it never speaks for the member it was
+		// signed for: the item may have been made private since. Short links still do (the apps send no cookie).
+		$names_viewer   = ! $expired && ! self::is_stable_expiry( $this->serving_expires );
+		if ( 0 === $session_uid && ! $names_viewer ) {
+			// A REST <img> fetch carries the login cookie but no nonce, so the user reads as 0. For a link that
+			// names nobody, read the cookie itself: the stale tab of someone who may still see the
 			// item keeps working (can_view below decides), while the link stops being a pass for anyone else.
 			// GET-only and never writes, so the nonce's CSRF guard has nothing to protect here.
 			$session_uid = (int) wp_validate_auth_cookie( '', 'logged_in' );
 		}
-		$token_uid      = (int) ( $params[ self::PARAM_USER ] ?? 0 );
+		$token_uid      = $names_viewer ? (int) ( $params[ self::PARAM_USER ] ?? 0 ) : 0;
 		$viewer_user_id = $session_uid > 0 ? $session_uid : $token_uid;
 
 		if ( $expired ) {
@@ -802,7 +805,8 @@ class SignedUrlService {
 	 */
 	private function resolve_expiry( int $media_id, int $ttl ): int {
 		$repo      = \WPMediaVerse\Core\Plugin::container()->get( 'media_repository' );
-		$is_public = ( 'public' === (string) $repo->get_raw( $media_id, 'privacy' ) );
+		// Open to a visitor, not only set to public: a held or hidden member's item is shown to its owner through a short link.
+		$is_public = 'public' === (string) $repo->get_raw( $media_id, 'privacy' ) && $this->privacy->can_view( $media_id, 0 );
 
 		/**
 		 * Whether public media gets a render-stable (cacheable) signed URL.
@@ -827,7 +831,22 @@ class SignedUrlService {
 		// $ttl (between $ttl/2 and $ttl from minting); a rolling time() + $ttl
 		// made each render a new URL and the browser cache useless.
 		$window = max( 60, intdiv( $ttl, 2 ) );
-		return intdiv( time(), $window ) * $window + $ttl;
+		$expires = intdiv( time(), $window ) * $window + $ttl;
+		return self::is_stable_expiry( $expires ) ? $expires + 1 : $expires;
+	}
+
+	/**
+	 * Whether an expiry was made by the long-lived branch of resolve_expiry(): a month bucket plus one year.
+	 *
+	 * Told by its shape, not by the time left, so a link does not start to speak for its owner again near its end.
+	 *
+	 * @since 2.8.3
+	 *
+	 * @param int $expires The mvs_exp value.
+	 * @return bool
+	 */
+	private static function is_stable_expiry( int $expires ): bool {
+		return YEAR_IN_SECONDS % MONTH_IN_SECONDS === $expires % MONTH_IN_SECONDS;
 	}
 
 	/**
