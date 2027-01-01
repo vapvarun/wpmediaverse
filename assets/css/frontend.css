@@ -7665,7 +7665,7 @@ a.mvs-dashboard-card-thumb:focus-visible {
     color: inherit;
 }
 
-.mvs-lightbox-author-avatar {
+.mvs-lightbox-author-avatar.mvs-lightbox-author-avatar {
     width: 36px;
     height: 36px;
     border-radius: 50%;
@@ -8069,7 +8069,7 @@ a.mvs-dashboard-card-thumb:focus-visible {
     line-height: 0;
 }
 
-.mvs-lightbox-comment-avatar {
+.mvs-lightbox-comment-avatar.mvs-lightbox-comment-avatar {
     width: 40px;
     height: 40px;
     border-radius: 50%;
@@ -9765,7 +9765,7 @@ a.mvs-dashboard-tab:focus-visible {
    BuddyNext, so they look identical on every platform. One size for every
    reaction surface. */
 .mvs-reaction-emoji,
-.mvs-lightbox-reaction img {
+.mvs-lightbox-reaction.mvs-lightbox-reaction img {
     display: block;
     inline-size: 1.25rem;
     block-size: 1.25rem;
